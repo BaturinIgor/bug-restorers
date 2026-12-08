@@ -104,13 +104,8 @@ struct LevelStartPopup: View {
                         .foregroundColor(Theme.inkSoft)
                 }
 
-                if economy.streakNetActive && preview.context.isCampaign {
-                    HStack(spacing: 6) {
-                        Image(systemName: "flame.fill").foregroundColor(Theme.accent)
-                        Text(L("level.streak_net"))
-                    }
-                    .font(Theme.font(14, .bold))
-                    .foregroundColor(Theme.accentDark)
+                if preview.context.isCampaign && economy.store.state.firstTryStreak > 0 {
+                    StreakTierPanel(streak: economy.store.state.firstTryStreak)
                 }
 
                 if preview.context.isCampaign {
@@ -225,5 +220,52 @@ struct LivesEmptyView: View {
             }
         }
         .onAppear { Analytics.screen("lives_empty") }
+    }
+}
+
+// MARK: - Win-streak tiers
+
+/// "Streak N" with the 3 tier gifts (Net / Anthill / Ladybug): reached tiers lit, the next one shows
+/// how many wins are left. Shown on the level-start popup while the streak is > 0.
+struct StreakTierPanel: View {
+    let streak: Int
+
+    private let gifts: [(BoosterID, Int)] = zip([BoosterID.net, .anthill, .ladybug], Economy.streakTierThresholds).map { ($0, $1) }
+
+    var body: some View {
+        let toNext = Economy.streakTierThresholds.first { $0 > streak }.map { $0 - streak }
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "flame.fill").foregroundColor(Theme.accent)
+                Text(LF("win.streak", streak))
+            }
+            .font(Theme.font(15, .heavy))
+            .foregroundColor(Theme.accentDark)
+            HStack(spacing: 10) {
+                ForEach(gifts, id: \.1) { b, need in
+                    let on = streak >= need
+                    VStack(spacing: 2) {
+                        ZStack {
+                            Circle().fill(on ? Theme.accent : Color.black.opacity(0.15))
+                            Image(systemName: b.symbolName)
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundColor(on ? .white : Theme.inkSoft)
+                        }
+                        .frame(width: 40, height: 40)
+                        .overlay(Circle().strokeBorder(Theme.gold, lineWidth: on ? 2 : 1))
+                        .juicePulse(on, amount: 0.05, period: 1.2)
+                        Text("\(need)")
+                            .font(Theme.font(12, .heavy))
+                            .foregroundColor(on ? Theme.accentDark : Theme.inkSoft)
+                    }
+                }
+            }
+            if let toNext {
+                Text(LP("level.streak_next", toNext))
+                    .font(Theme.font(12, .bold))
+                    .foregroundColor(Theme.inkSoft)
+            }
+        }
+        .padding(.vertical, 6)
     }
 }

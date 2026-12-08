@@ -105305,6 +105305,74 @@
           }
         }
       }
+    },
+    "rescue.streak_burn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your streak of %ld will burn!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серия %ld сгорит!"
+          }
+        }
+      }
+    },
+    "level.streak_next.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld more win to the next gift"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё %ld победа до следующего подарка"
+          }
+        }
+      }
+    },
+    "level.streak_next.few": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld more wins to the next gift"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё %ld победы до следующего подарка"
+          }
+        }
+      }
+    },
+    "level.streak_next.many": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld more wins to the next gift"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё %ld побед до следующего подарка"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

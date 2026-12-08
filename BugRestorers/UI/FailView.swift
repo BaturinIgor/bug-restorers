@@ -108,6 +108,15 @@ struct RescueHeader: View {
                     .multilineTextAlignment(.center)
                     .juicePulse(true, amount: 0.05, period: 1.0)
             }
+            if Economy.shared.streakTier > 0 {
+                HStack(spacing: 6) {
+                    Image(systemName: "flame.fill").foregroundColor(Theme.accent)
+                    Text(LF("rescue.streak_burn", Economy.shared.store.state.firstTryStreak))
+                }
+                .font(Theme.font(15, .heavy))
+                .foregroundColor(Theme.accentDark)
+                .juicePulse(true, amount: 0.04, period: 0.8)
+            }
             Text(LF("rescue.cleared", info.pctCleared))
                 .font(Theme.font(16, .heavy))
                 .foregroundColor(Theme.ink)

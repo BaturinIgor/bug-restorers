@@ -133,11 +133,26 @@ extension Economy {
     /// Logs `booster_pre` (source: inv / coins / gems / gift / streak) and remembers it for boss analytics.
     func logPreLevelBooster(_ b: BoosterID, level: Int, source: String) {
         store.update { s in
-            if s.attempt.level == level { s.attempt.boostersPre.append(source == "streak" ? "streak_net" : b.rawValue) }
+            if s.attempt.level == level { s.attempt.boostersPre.append(source == "streak" ? "streak_" + b.rawValue : b.rawValue) }
         }
         Analytics.log(.boosterPre(booster: b.rawValue, level: level, source: source))
     }
 
     /// 3 first-try wins in a row: a free Net on the next launch (replaces v1's free ladybug).
     var streakNetActive: Bool { store.state.firstTryStreak >= 3 }
+
+    /// Win-streak tiers (first-try wins in a row). Each tier adds a free gift on the next campaign launch:
+    /// 1 (3+ wins) Net, 2 (6+) + Anthill, 3 (10+) + 1 Ladybug charge. A fail or a give-up burns the streak,
+    /// a rescue keeps it (same attempt) -> the rescue screen warns "your streak will burn".
+    static let streakTierThresholds = [3, 6, 10]
+
+    var streakTier: Int { Self.streakTier(for: store.state.firstTryStreak) }
+
+    static func streakTier(for streak: Int) -> Int { streakTierThresholds.filter { streak >= $0 }.count }
+
+    /// Wins still needed for the next tier (nil at the top tier).
+    var winsToNextStreakTier: Int? {
+        let s = store.state.firstTryStreak
+        return Self.streakTierThresholds.first { $0 > s }.map { $0 - s }
+    }
 }

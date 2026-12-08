@@ -170,12 +170,20 @@ enum GameLauncher {
             }
             economy.logPreLevelBooster(b, level: key, source: "inv")
         }
-        // First-try streak (3 wins in a row from the first attempt): a free Net on the next level.
+        // Win-streak tiers (Boosters.swift): 3+ first-try wins -> free Net, 6+ -> free Anthill, 10+ -> +1 Ladybug.
         let streak = ctx.isCampaign && economy.streakNetActive
+        let tier = ctx.isCampaign ? economy.streakTier : 0
+        var streakLadybugs = 0
         if streak && !pre.net {
             pre.net = true
             options.net = true
         }
+        if tier >= 2 && !pre.anthill {
+            pre.anthill = true
+            options.anthill = true
+            economy.logPreLevelBooster(.anthill, level: key, source: "streak")
+        }
+        if tier >= 3 { streakLadybugs = 1 }
         if options.bossMercy {
             pre.mercy = true
             economy.consumeBossMercy(level: key)
@@ -195,7 +203,7 @@ enum GameLauncher {
             Showcase.shared.startTryOn(plan, placement: OnboardingDirector.shared.isFirstSession ? "onboarding" : "showcase")
         }
         var launch = GameLaunch(request: req, level: lv, context: ctx, painting: painting, pixels: pixels,
-                                attempt: attempt, preselected: used, ladybugCharges: 0,
+                                attempt: attempt, preselected: used, ladybugCharges: streakLadybugs,
                                 freeUndos: baseUndo, bonusSpecies: bonusRaw.flatMap { Species(rawValue: $0) },
                                 startWithHint: false, streakBonus: streak, source: source,
                                 freeAttempt: options.freeAttempt || tryOn != nil)
