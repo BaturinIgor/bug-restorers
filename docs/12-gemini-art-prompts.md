@@ -1312,3 +1312,246 @@ BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gr
 STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
 App icon, square 1024x1024, no text. A thick ornate gold picture frame fills the icon. Inside: a starry night sky painting, the left half still covered with green moss grime, the right half freshly cleaned and vivid. In front: a big cheerful orange beetle with huge glossy eyes and a happy open smile, a few grime crumbs flying off to the side away from the mouth. Burgundy background around the frame. High contrast, readable at 60 pixels.
 ```
+
+
+## Часть 7. Персонажи, декор, награды (добавлено 8 дек)
+
+
+### Смотритель музея (наставник)
+Сначала мастер в новом чате, потом каждая эмоция в новом чате с прикреплённым `curator_master.png`.
+
+### 173. Смотритель: мастер (новый чат)
+Сохрани как: `curator_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+One single character, waist-up portrait, 3/4 view facing slightly left (towards the screen centre), centered, filling about 70% of the image, 1024x1024: an old wise stag beetle museum curator with round golden glasses, a small white moustache, a burgundy waistcoat with a gold pocket watch chain, holding a big magnifying glass. Friendly and kind expression.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 174. Смотритель: talk (новый чат + прикрепи curator_master.png)
+Сохрани как: `curator_talk.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, glasses, clothes, size and position. Only change the expression and pose to: talking warmly, mouth open, one front leg raised as if explaining. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 175. Смотритель: happy (новый чат + прикрепи curator_master.png)
+Сохрани как: `curator_happy.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, glasses, clothes, size and position. Only change the expression and pose to: laughing with joy, eyes closed in smiles, both front legs raised. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 176. Смотритель: wow (новый чат + прикрепи curator_master.png)
+Сохрани как: `curator_wow.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, glasses, clothes, size and position. Only change the expression and pose to: amazed, eyes wide, mouth round open, glasses slightly lifted. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 177. Смотритель: think (новый чат + прикрепи curator_master.png)
+Сохрани как: `curator_think.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, glasses, clothes, size and position. Only change the expression and pose to: thinking, one front leg on the chin, eyes looking up. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 178. Смотритель: point (новый чат + прикрепи curator_master.png)
+Сохрани как: `curator_point.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, glasses, clothes, size and position. Only change the expression and pose to: pointing to the right with the magnifying glass, encouraging smile. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 179. Смотритель: sad (новый чат + прикрепи curator_master.png)
+Сохрани как: `curator_sad.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, glasses, clothes, size and position. Only change the expression and pose to: a little sad but kind, eyebrows raised in sympathy. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+### Злодеи-грязнули (лица боссов)
+Мастер в новом чате, потом 2 позы с прикреплённым мастером.
+
+### 180. Злодей «Плесень»: мастер (новый чат)
+Сохрани как: `villain_mold_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+One single character, full body, front 3/4 view, centered, filling about 60% of the image, 1024x1024: a round wobbly green mold slime blob with fuzzy spots, small mischievous eyes and a sneaky grin. Funny villain, not scary, suitable for kids.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 181. Злодей «Плесень»: hit (новый чат + прикрепи villain_mold_master.png)
+Сохрани как: `villain_mold_hit.png`
+
+```
+Edit the attached character. Keep exactly the same design and colors. Only change the pose to: hit and squished, eyes shut tight, pieces flying off, comic pain. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 182. Злодей «Плесень»: defeat (новый чат + прикрепи villain_mold_master.png)
+Сохрани как: `villain_mold_defeat.png`
+
+```
+Edit the attached character. Keep exactly the same design and colors. Only change the pose to: defeated and shrunk to half size, dizzy spiral eyes, waving a tiny white flag. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 183. Злодей «Ржавчина»: мастер (новый чат)
+Сохрани как: `villain_rust_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+One single character, full body, front 3/4 view, centered, filling about 60% of the image, 1024x1024: a chunky rusty iron beetle-like creature made of orange-brown rust flakes, grumpy eyebrows. Funny villain, not scary, suitable for kids.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 184. Злодей «Ржавчина»: hit (новый чат + прикрепи villain_rust_master.png)
+Сохрани как: `villain_rust_hit.png`
+
+```
+Edit the attached character. Keep exactly the same design and colors. Only change the pose to: hit and squished, eyes shut tight, pieces flying off, comic pain. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 185. Злодей «Ржавчина»: defeat (новый чат + прикрепи villain_rust_master.png)
+Сохрани как: `villain_rust_defeat.png`
+
+```
+Edit the attached character. Keep exactly the same design and colors. Only change the pose to: defeated and shrunk to half size, dizzy spiral eyes, waving a tiny white flag. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 186. Злодей «Копоть»: мастер (новый чат)
+Сохрани как: `villain_soot_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+One single character, full body, front 3/4 view, centered, filling about 60% of the image, 1024x1024: a small dark soot cloud creature with smoky wisps, glowing yellow eyes and a smug smile. Funny villain, not scary, suitable for kids.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 187. Злодей «Копоть»: hit (новый чат + прикрепи villain_soot_master.png)
+Сохрани как: `villain_soot_hit.png`
+
+```
+Edit the attached character. Keep exactly the same design and colors. Only change the pose to: hit and squished, eyes shut tight, pieces flying off, comic pain. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 188. Злодей «Копоть»: defeat (новый чат + прикрепи villain_soot_master.png)
+Сохрани как: `villain_soot_defeat.png`
+
+```
+Edit the attached character. Keep exactly the same design and colors. Only change the pose to: defeated and shrunk to half size, dizzy spiral eyes, waving a tiny white flag. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 189. Злодей «Пыльный король»: мастер (новый чат)
+Сохрани как: `villain_dust_king_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+One single character, full body, front 3/4 view, centered, filling about 60% of the image, 1024x1024: a fat grey dust bunny king with a crooked tin crown and a cape made of cobwebs, pompous grin. Funny villain, not scary, suitable for kids.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 190. Злодей «Пыльный король»: hit (новый чат + прикрепи villain_dust_king_master.png)
+Сохрани как: `villain_dust_king_hit.png`
+
+```
+Edit the attached character. Keep exactly the same design and colors. Only change the pose to: hit and squished, eyes shut tight, pieces flying off, comic pain. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 191. Злодей «Пыльный король»: defeat (новый чат + прикрепи villain_dust_king_master.png)
+Сохрани как: `villain_dust_king_defeat.png`
+
+```
+Edit the attached character. Keep exactly the same design and colors. Only change the pose to: defeated and shrunk to half size, dizzy spiral eyes, waving a tiny white flag. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+### Декор музея (игрок украшает залы)
+
+### 192. Декор: decor_sheet_1
+Сохрани как: `decor_sheet_1.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 16 separate museum decoration objects on a 4x4 grid with wide magenta gaps, each object centered in its cell, standing, front 3/4 view, same scale feel and same light: marble statue of a beetle on a pedestal, bronze bust on a column, red velvet bench, potted palm, red velvet rope with two gold posts, glass display case with a vase, small fountain, crystal chandelier, tall floor candelabra, oriental rug, grandfather clock, globe on a stand, harp, knight armour, potted orchid, bookshelf.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 193. Декор: decor_sheet_2
+Сохрани как: `decor_sheet_2.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 16 separate museum decoration objects on a 4x4 grid with wide magenta gaps, each object centered in its cell, standing, front 3/4 view, same scale feel and same light: Greek amphora, Chinese porcelain vase, Egyptian sarcophagus, small sphinx statue, dinosaur skeleton model, butterfly collection frame, telescope, gramophone, easel with a blank canvas, sculptor's stand with clay, mosaic table, bonsai tree, stained-glass lamp, golden birdcage, marble column, small wishing well.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 194. Декор: decor_sheet_3
+Сохрани как: `decor_sheet_3.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 16 separate museum decoration objects on a 4x4 grid with wide magenta gaps, each object centered in its cell, standing, front 3/4 view, same scale feel and same light: Christmas tree with gold ornaments, wrapped gifts pile, snowman, garland of lights, Halloween pumpkin lantern, cute ghost-shaped lamp, spring flower arch, cherry blossom tree in a pot, Easter egg basket, summer beach umbrella, autumn maple tree in a pot, heart-shaped balloon bunch, birthday cake on a stand, fireworks rocket set, lantern string, party confetti cannon.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+### Награды
+
+### 195. Медали достижений
+Сохрани как: `medals_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 16 separate round achievement medals on a 4x4 grid with wide magenta gaps, each medal centered, gold rim with a ribbon, a simple symbol embossed in the centre: flag, checkered flag, stack of cards, open album book, calendar, play button, picture frame, three stars, trophy cup, treasure chest, puzzle piece, magnifying glass, paintbrush, beetle, crown, heart.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 196. Сундуки и паки
+Сохрани как: `chests_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 12 separate objects on a 4x3 grid with wide magenta gaps, same light: wooden chest closed, wooden chest open with glow, silver chest closed, silver chest open with glow, golden chest closed, golden chest open with glow, purple card pack sealed, purple card pack torn open with cards peeking out, golden card pack sealed, golden card pack torn open with light rays, gift box closed, gift box open with sparkles.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 197. Баннер ивента: banner_masterpiece_week
+Сохрани как: `banner_masterpiece_week.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Wide event banner illustration, 1536x512, no text, leave the left third calm and simple for a title: a famous-looking painting on an easel, half covered with green grime, a little beetle cleaning it, golden frame, spotlight. Warm burgundy and gold background.
+```
+
+### 198. Баннер ивента: banner_race
+Сохрани как: `banner_race.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Wide event banner illustration, 1536x512, no text, leave the left third calm and simple for a title: several cute beetles racing on a long painting canvas like a track, speed lines, finish flag. Warm burgundy and gold background.
+```
+
+### 199. Баннер ивента: banner_daily_puzzle
+Сохрани как: `banner_daily_puzzle.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Wide event banner illustration, 1536x512, no text, leave the left third calm and simple for a title: a calendar page and a puzzle board with coloured squares, a beetle thinking with a magnifying glass. Warm burgundy and gold background.
+```
