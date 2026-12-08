@@ -53,14 +53,13 @@ struct ProfileView: View {
                         stat("flame.fill", L("profile.streak"), "\(st.daily.loginStreak)")
                     }
 
+                    PrimaryButton(L("profile.achievements"), systemImage: "rosette", kind: .blue, fullWidth: true, fontSize: 16) {
+                        AppRouter.shared.replace(.profile, with: .achievements)
+                    }
+
                     if gameCenter.isAuthenticated {
-                        HStack(spacing: 10) {
-                            PrimaryButton(L("profile.leaderboards"), systemImage: "list.number", kind: .blue, fullWidth: true, fontSize: 16) {
-                                gameCenter.showLeaderboards()
-                            }
-                            PrimaryButton(L("profile.achievements"), systemImage: "rosette", kind: .blue, fullWidth: true, fontSize: 16) {
-                                gameCenter.showAchievements()
-                            }
+                        PrimaryButton(L("profile.leaderboards"), systemImage: "list.number", kind: .blue, fullWidth: true, fontSize: 16) {
+                            gameCenter.showLeaderboards()
                         }
                     } else {
                         PrimaryButton(L("profile.gc_sign_in"), systemImage: "gamecontroller.fill", kind: .blue, fullWidth: true) {

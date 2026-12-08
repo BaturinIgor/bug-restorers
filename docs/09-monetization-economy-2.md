@@ -862,3 +862,6 @@ User properties: `segment` (nonpayer / lapsed / minnow / dolphin / whale), `coin
 5. `ads_double_rule` `3stars_or_boss` против `any` с лимитом 2.
 
 Главные метрики: D7, ARPDAU, доля плативших к D7, rewarded на DAU, `rescue_shown` → `level_continue` (конверсия).
+
+## 11. Экран достижений в игре (добавлено 8 дек)
+20 достижений из `GameCenterService.Achievement` теперь видны внутри игры: Профиль → «Достижения» (`Overlay.achievements`, `UI/AchievementsView.swift`). Каждая строка: значок, название, условие, прогресс-бар `N/цель`, награда `gems_achievement` (RC, по умолчанию 5 кристаллов). Сверху общий прогресс; незавершённые идут первыми, ближайшие к цели наверху. Выдача по-прежнему автоматическая при выполнении условия; Game Center — дополнительная кнопка внизу. Тексты: ключи `ach.<id>` и `ach.<id>.desc` (пока en + ru, остальные 18 языков падают на английский).

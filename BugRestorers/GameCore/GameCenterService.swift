@@ -43,6 +43,40 @@ enum Achievement: String, CaseIterable {
     case dailyPuzzle7 = "daily_puzzle_7"
 
     var gcId: String { ProductID.prefix + "ach." + rawValue }
+
+    /// Localisation key of the title ("ach.<id>"); the description is "ach.<id>.desc".
+    var titleKey: String { "ach." + rawValue }
+
+    /// Target value shown in the in-game achievements screen.
+    var target: Int {
+        switch self {
+        case .firstWin, .firstSet, .albumComplete, .firstPainting, .raceWinFirst, .starChestFirst: return 1
+        case .levels10, .paintings10, .stars3x10, .raceWin10: return 10
+        case .levels50, .paintings50, .stars3x50, .uniqueCards50: return 50
+        case .levels100: return 100
+        case .levels200: return 200
+        case .login7Days, .dailyPuzzle7: return 7
+        case .ads25Day: return 25
+        case .paintings25: return 25
+        }
+    }
+
+    /// SF Symbol for the badge.
+    var symbol: String {
+        switch self {
+        case .firstWin: return "flag.fill"
+        case .levels10, .levels50, .levels100, .levels200: return "flag.checkered"
+        case .firstSet, .uniqueCards50: return "rectangle.stack.fill"
+        case .albumComplete: return "book.closed.fill"
+        case .login7Days: return "calendar"
+        case .ads25Day: return "play.rectangle.fill"
+        case .firstPainting, .paintings10, .paintings25, .paintings50: return "photo.artframe"
+        case .stars3x10, .stars3x50: return "star.fill"
+        case .raceWinFirst, .raceWin10: return "trophy.fill"
+        case .starChestFirst: return "shippingbox.fill"
+        case .dailyPuzzle7: return "puzzlepiece.fill"
+        }
+    }
 }
 
 @MainActor
@@ -152,6 +186,31 @@ final class GameCenterService: ObservableObject {
         if s.album.cards.values.filter({ $0 > 0 }).count >= 50 { unlock(.uniqueCards50) }
         if DailySystems.shared.dailyPuzzleStreak >= 7 { unlock(.dailyPuzzle7) }
     }
+
+    /// Current progress towards an achievement (clamped to its target).
+    func progress(_ a: Achievement) -> Int {
+        if store.state.achievementsUnlocked.contains(a.rawValue) { return a.target }
+        let s = store.state
+        let passed = max(0, s.maxLevel - 1)
+        let v: Int
+        switch a {
+        case .firstWin: v = s.levelsCompletedTotal
+        case .levels10, .levels50, .levels100, .levels200: v = passed
+        case .firstSet: v = s.album.completedSets.count
+        case .albumComplete: v = s.album.albumCompleted ? 1 : 0
+        case .login7Days: v = s.daily.bestLoginStreak
+        case .ads25Day: v = max(maxAdsToday, s.daily.adsWatchedToday)
+        case .firstPainting, .paintings10, .paintings25, .paintings50: v = s.completedPaintings.count
+        case .stars3x10, .stars3x50: v = s.levelStars.values.filter { $0 >= 3 }.count
+        case .raceWinFirst, .raceWin10: v = s.racesWon
+        case .starChestFirst: v = s.album.starChestsOpened
+        case .uniqueCards50: v = s.album.cards.values.filter { $0 > 0 }.count
+        case .dailyPuzzle7: v = DailySystems.shared.dailyPuzzleStreak
+        }
+        return min(a.target, max(0, v))
+    }
+
+    func isUnlocked(_ a: Achievement) -> Bool { store.state.achievementsUnlocked.contains(a.rawValue) }
 
     // MARK: Private
 
