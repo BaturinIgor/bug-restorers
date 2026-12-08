@@ -1,0 +1,252 @@
+//
+//  EventsView.swift
+//  UI
+//
+//  events: active live events with timers and progress, upcoming events, and the host that
+//  opens event_race / event_puzzle / event_stamp / event_pass / event_special.
+//
+
+import SwiftUI
+
+struct EventsView: View {
+    @ObservedObject private var events = LiveEvents.shared
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(L("events.title"))
+                    .font(Theme.font(26, .heavy))
+                    .foregroundColor(Theme.textOnDark)
+
+                if events.rewardsBlocked {
+                    Label(L("events.clock_warning"), systemImage: "clock.badge.exclamationmark")
+                        .font(Theme.font(13, .bold))
+                        .foregroundColor(Theme.red)
+                        .padding(10)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream))
+                }
+
+                let active = events.activeEvents
+                if active.isEmpty && events.race == nil {
+                    VStack(spacing: 10) {
+                        Image(systemName: "calendar.badge.clock")
+                            .font(.system(size: 44, weight: .bold))
+                            .foregroundColor(Theme.gold)
+                        Text(L("events.none"))
+                            .font(Theme.bodyFont)
+                            .foregroundColor(Theme.textOnDarkSoft)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(30)
+                }
+
+                if let race = events.race, race.finalPlace != nil, !race.rewardClaimed,
+                   !active.contains(where: { $0.id == race.eventId }) {
+                    let e = events.event(id: race.eventId)
+                        ?? LiveEventDef(id: race.eventId, type: LiveEventType.race.rawValue, start: race.joinedAt, end: race.endsAt)
+                    EventCard(event: e, finished: true)
+                }
+
+                ForEach(active) { e in
+                    EventCard(event: e, finished: false)
+                }
+
+                let upcoming = events.upcomingEvents(withinDays: 7).filter { $0.start > events.now }
+                if !upcoming.isEmpty {
+                    Text(L("events.upcoming"))
+                        .font(Theme.font(18, .heavy))
+                        .foregroundColor(Theme.textOnDarkSoft)
+                        .padding(.top, 8)
+                    ForEach(upcoming) { e in
+                        HStack(spacing: 10) {
+                            Image(systemName: e.kind?.symbolName ?? "calendar")
+                                .font(.system(size: 20, weight: .bold))
+                                .foregroundColor(e.kind?.accent ?? Theme.gold)
+                                .frame(width: 30)
+                            Text(e.kind?.title ?? e.type)
+                                .font(Theme.font(15, .heavy))
+                                .foregroundColor(Theme.textOnDark)
+                            Spacer()
+                            TimerLabel(until: e.start, prefix: L("events.starts_in"), font: Theme.font(13, .bold),
+                                       color: Theme.textOnDarkSoft, systemImage: "hourglass")
+                        }
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(Color.black.opacity(0.3)))
+                    }
+                }
+            }
+            .padding(16)
+        }
+    }
+}
+
+struct EventCard: View {
+    let event: LiveEventDef
+    let finished: Bool
+    @ObservedObject private var events = LiveEvents.shared
+
+    var body: some View {
+        let kind = event.kind ?? .race
+        let goal = events.goal(for: event)
+        let value = events.progressValue(for: event)
+        Button {
+            SoundEngine.shared.play(.click)
+            events.markSeen(event)
+            if kind == .double {
+                AppRouter.shared.showToast(L("events.double_info"))
+            } else {
+                AppRouter.shared.push(.event(event.id))
+            }
+        } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle()
+                        .fill(LinearGradient(colors: [kind.accent.opacity(0.7), kind.accent], startPoint: .top, endPoint: .bottom))
+                        .frame(width: 56, height: 56)
+                    Image(systemName: kind.symbolName)
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundColor(.white)
+                }
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack {
+                        Text(kind.title)
+                            .font(Theme.font(17, .heavy))
+                            .foregroundColor(Theme.ink)
+                        Spacer()
+                        if finished {
+                            Text(L("events.finished"))
+                                .font(Theme.font(12, .heavy))
+                                .foregroundColor(Theme.red)
+                        } else {
+                            TimerLabel(until: event.end, font: Theme.font(13, .bold), color: Theme.inkSoft)
+                        }
+                    }
+                    if goal > 0 {
+                        ProgressBar(value: Double(value) / Double(goal), height: 14, tint: kind.accent, label: "\(value)/\(goal)")
+                    } else {
+                        Text(L("events.double_info"))
+                            .font(Theme.font(12, .bold))
+                            .foregroundColor(Theme.inkSoft)
+                    }
+                }
+            }
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.creamGradient))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
+            .overlay(alignment: .topTrailing) {
+                Badge(count: events.progress(for: event).seen ? 0 : 1).offset(x: 4, y: -4)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Opens the right event screen by type.
+struct EventDetailHost: View {
+    let eventId: String
+    let onClose: () -> Void
+    @ObservedObject private var events = LiveEvents.shared
+
+    var body: some View {
+        Group {
+            if let e = events.event(id: eventId) ?? raceFallback {
+                switch e.kind {
+                case .race: RaceView(event: e, onClose: onClose)
+                case .puzzleEvent: PuzzleEventView(event: e, onClose: onClose)
+                case .stamp: StampView(event: e, onClose: onClose)
+                case .pass: PassView(event: e, onClose: onClose)
+                case .special: MasterpieceView(event: e, onClose: onClose)
+                case .double, .none: unknown
+                }
+            } else {
+                unknown
+            }
+        }
+        .onAppear {
+            if let e = events.event(id: eventId) {
+                events.markSeen(e)
+                Analytics.screen(e.kind?.screenId ?? "events")
+            }
+        }
+    }
+
+    private var raceFallback: LiveEventDef? {
+        guard let r = events.race, r.eventId == eventId else { return nil }
+        return LiveEventDef(id: r.eventId, type: LiveEventType.race.rawValue, start: r.joinedAt, end: r.endsAt)
+    }
+
+    private var unknown: some View {
+        Popup(title: L("events.title"), onClose: onClose) {
+            Text(L("events.ended"))
+                .font(Theme.bodyFont)
+                .foregroundColor(Theme.ink)
+                .padding(.bottom, 8)
+        }
+    }
+}
+
+/// Header of an event screen: back, title, timer.
+struct EventHeader: View {
+    let event: LiveEventDef
+    let onClose: () -> Void
+
+    var body: some View {
+        let kind = event.kind ?? .race
+        VStack(spacing: 6) {
+            ScreenHeader(title: kind.title, onBack: onClose)
+            if event.end > LiveEvents.shared.now {
+                TimerLabel(until: event.end, prefix: L("events.ends_in"), font: Theme.font(15, .bold), color: Theme.goldLight)
+            } else {
+                Text(L("events.finished"))
+                    .font(Theme.font(15, .bold))
+                    .foregroundColor(Theme.red)
+            }
+        }
+    }
+}
+
+/// Reward tiers with their state (reached / claimed / pending) and a "Claim" button for held rewards.
+struct EventTiersList: View {
+    let event: LiveEventDef
+    var track: String = "main"
+    @ObservedObject private var events = LiveEvents.shared
+
+    var body: some View {
+        let p = events.progress(for: event)
+        let value = events.progressValue(for: event)
+        let tiers = events.tiers(for: event).filter { $0.track == track }
+        let claimable = events.claimableTiers(for: event)
+        VStack(spacing: 8) {
+            if !claimable.isEmpty {
+                PrimaryButton(L("events.claim"), systemImage: "gift.fill", kind: .green, fullWidth: true) {
+                    let r = events.claimPending(event)
+                    if !r.isEmpty {
+                        SoundEngine.shared.play(.coin)
+                        AppRouter.shared.showToast(L("common.reward_received"))
+                        if r.packs.values.reduce(0, +) > 0 { AppRouter.shared.push(.packOpen) }
+                    }
+                }
+            }
+            ForEach(tiers) { tier in
+                let reached = value >= tier.threshold
+                let claimed = p.claimedTiers.contains(tier.id)
+                HStack(spacing: 10) {
+                    Text("\(tier.threshold)")
+                        .font(Theme.font(15, .heavy))
+                        .foregroundColor(reached ? .white : Theme.ink)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(reached ? Theme.green : Theme.creamDark))
+                    RewardRow(reward: tier.reward, iconSize: 16)
+                    Spacer()
+                    Image(systemName: claimed || (reached && !p.pendingTiers.contains(tier.id)) ? "checkmark.circle.fill"
+                                      : (reached ? "gift.fill" : "lock.fill"))
+                        .foregroundColor(reached ? Theme.green : Theme.inkSoft)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream.opacity(reached ? 1 : 0.7)))
+            }
+        }
+    }
+}

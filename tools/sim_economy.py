@@ -1,0 +1,1749 @@
+#!/usr/bin/env python3
+"""Bug Restorers: economy simulation (spec docs/09-monetization-economy-2.md).
+
+Two parts, stdlib only, run with `python3 -I`:
+
+1. Measure (slow, cached):  python3 -I tools/sim_economy.py --measure [--n 40] [--procs 4] [--levels A-B or --ids 30,45]
+   Plays the human-like bot of tools/sim_players.py on every level of levels_bugs.json and writes
+   tools/level_winrates.json. Per level:
+     p1          first-try win (free undos as in the game, no boosters, no continue)
+     s3, s2      share of first-try wins with 3 stars (moves <= par) / 2 stars (par + 1)
+     near        share of fails that are a near miss (<= 5 grime cells or <= 10% of the level's cells left)
+     c1 c2 c3    P(win | fail) after the 1st / 2nd / 3rd "Save the attempt" (cumulative), packages in CONTINUE
+     lb1 lb3     P(win | fail) with 1 / 3 ladybugs at the fail state
+     vac rb      P(win | fail) with a Vacuum (3x3) / a Rainbow bug (one colour) at the fail state
+   Pre-level boosters (every 5th level, every boss, every very-hard level):
+     ah          first-try win with "Anthill" (+2 charges, see ANTHILL)
+     xr          with "X-ray magnifier" (the first 2 moves are the solver's optimal moves)
+     un          with +1 undo ("Back in time" bought before the level)
+   Boss levels (BOSS_LEVELS): the bundled boss level ("boss": true, seed tuned by gen_levels.py --tune --boss,
+   charges >= par + 1 like every level), measured a second time with its own seed stream:
+     b_p1 b_ah b_xr b_un b_c1 b_lb3 b_vac b_rb   (as above)
+
+2. Economy (fast):  python3 -I tools/sim_economy.py [--players 1000] [--days 30] [--seed 1]
+   1000 players per segment x 30 days: sessions, lives, attempts with the measured win rates, continues,
+   boosters, rewarded ads with caps, purchases, rewards from levels / chests / daily / ad systems / pass /
+   album / events. Writes reports/economy_sim.md. All economy numbers live in CFG (= the RC values of the doc).
+
+3. Blestki (docs/10 4.2, 4.11):  appended to the same report by part 2 (or alone with --blestki-only)
+   F2P / minnow players over --blestki-days (240) days: duplicates by the real rarity of cards_bugs.json
+   (pack odds of the game, album season of 56 days), the 4 mastery sources (gold frame 2, first boss win 5,
+   museum room done 10, weekly masterpiece 10) and a weekly decision "star chest now or save for the Dream"
+   (1 500). Targets: median days to 1 500 earned blestki 140-200 (no ads) / 80-120 (ads); a chest opener
+   opens the small chest (300) at most every 14 days.
+"""
+import json
+import math
+import os
+import random
+import sys
+from collections import Counter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+LEVELS = os.path.join(ROOT, 'BugRestorers', 'Resources', 'levels_bugs.json')
+CACHE = os.path.join(HERE, 'level_winrates.json')
+REPORT = os.path.join(ROOT, 'reports', 'economy_sim.md')
+CARDS = os.path.join(ROOT, 'BugRestorers', 'Resources', 'cards_bugs.json')
+RC_JSON = os.path.join(HERE, 'remote_config_defaults.json')
+
+# Boss levels (doc section 3): 30 and 45 (introduction), every 25th level from 75, plus every 40th from 220
+# (very hard levels of 201+ that are not already a 25th).
+BOSS_LEVELS = sorted({30, 45} | set(range(75, 501, 25)) | set(range(220, 501, 40)))
+# "Save the attempt" packages: (extra charges, ladybugs). Doc section 1.1.
+CONTINUE = [(2, 0), (2, 1), (3, 2)]
+ANTHILL = 2
+
+
+# ===========================================================================
+# Part 1: measurement with the human-like bot
+# ===========================================================================
+def _imports():
+    sys.path.insert(0, HERE)
+    import gen_levels as G  # noqa
+    import sim_players as S  # noqa
+    return G, S
+
+
+def _remove_cells(g, solver, cells):
+    """One layer off every cell in `cells` (any colour); parts re-split. Returns freed sleeper species."""
+    cells = set(cells)
+    new_parts, freed = [], []
+    for p in g.parts:
+        hit = [j for j in p if j in cells]
+        if not hit:
+            new_parts.append(p)
+            continue
+        rest = dict(p)
+        for j in hit:
+            if rest[j] <= 1:
+                del rest[j]
+                if j in g.sleeper:
+                    freed.append(g.sleeper[j])
+            else:
+                rest[j] -= 1
+        if rest:
+            new_parts += solver.split(rest)
+    g.parts = sorted(new_parts, key=min)
+    for s in freed:
+        g.charges[s] += 1
+    g.moves += 1
+
+
+def _layers(g):
+    return sum(sum(p.values()) for p in g.parts)
+
+
+def _ladybug(g, solver):
+    """Ladybug policy: a cell under which a bug sleeps, else a cell of the smallest group."""
+    cand = [j for p in g.parts for j in p if j in g.sleeper and p[j] == 1]
+    if not cand:
+        p = min(g.parts, key=lambda q: (sum(q.values()), min(q)))
+        cand = [min(p)]
+    _remove_cells(g, solver, [cand[0]])
+
+
+def _human_loop(g, rnd, S, Solver, undos, ladybugs=0, banned=None, xray=0):
+    """sim_players.play_human from the current state; ladybugs are used only when no bug move is left.
+    xray: the next `xray` moves are the solver's optimal moves (if the solver finds one in its node limit)."""
+    banned = {} if banned is None else banned
+    while not g.won():
+        if xray > 0:
+            xray -= 1
+            try:
+                g.solver.nodes = 0
+                r = g.solver._ida(g.parts, tuple(g.charges))
+            except Exception:
+                r = None
+            if r:
+                sp, i = r[0]
+                pi = next(k for k, p in enumerate(g.parts) if i in p)
+                e = g.solver.eat(g.parts[pi], sp, i)
+                if e:
+                    g.play(pi, sp, e, i)
+                    continue
+        key = tuple(Solver.key(p) for p in g.parts), tuple(g.charges)
+        ban = banned.get(key, set())
+        m = None
+        if rnd.random() < S.SLIP:
+            pool = [x for x in g.legal(pruned=False) if len(x[3]) >= 2 and (x[1], x[3]) not in ban]
+            if pool:
+                m = rnd.choice(pool)
+        if m is None:
+            m = S.choose_smart(g, rnd, ban)
+        if m is None:
+            if ladybugs > 0:
+                ladybugs -= 1
+                _ladybug(g, g.solver)
+                continue
+            return False, undos
+        snap = g.snapshot()
+        g.play(m[0], m[1], m[3], m[2])
+        if undos > 0 and g.dead_end():
+            undos -= 1
+            g.restore(snap)
+            banned.setdefault(key, set()).add((m[1], m[3]))
+    return True, undos
+
+
+def _clone(g):
+    import copy
+    h = copy.copy(g)
+    h.parts = [dict(p) for p in g.parts]
+    h.charges = list(g.charges)
+    return h
+
+
+def _continue_charges(g, n):
+    """+n charges to the species whose best move eats the most right now (doc 1.1: the game picks them)."""
+    best = []
+    for sp in g.allowed:
+        m = 0
+        for p in g.parts:
+            for i in p:
+                e = g.solver.eat(p, sp, i)
+                if e:
+                    m = max(m, len(e))
+        best.append((m, -sp, sp))
+    best.sort(reverse=True)
+    order = [sp for m, _, sp in best if m > 0] or [best[0][2]]
+    for k in range(n):
+        g.charges[order[k % len(order)]] += 1
+
+
+def _vacuum(g, solver, w, h):
+    best, bw = -1, None
+    cells = {j: v for p in g.parts for j, v in p.items()}
+    for r0 in range(h - 2):
+        for c0 in range(w - 2):
+            win = [r * w + c for r in range(r0, r0 + 3) for c in range(c0, c0 + 3) if r * w + c in cells]
+            cleared = sum(1 for j in win if cells[j] == 1)
+            if cleared > best:
+                best, bw = cleared, win
+    if bw:
+        _remove_cells(g, solver, bw)
+
+
+def _rainbow(g, solver, colour_of):
+    cells = {j: v for p in g.parts for j, v in p.items()}
+    by = Counter()
+    for j, v in cells.items():
+        by[colour_of[j]] += 1 if v == 1 else 0
+    col = max(by, key=lambda c: (by[c], -c)) if by else None
+    if col is not None:
+        _remove_cells(g, solver, [j for j in cells if colour_of[j] == col])
+
+
+def _fail_branches(g, rnd, S, Solver, undos, lv):
+    """Every fail-state rescue from the same fail state. Returns dict of bools."""
+    G, _ = _imports()
+    out = {}
+    w, h = lv['width'], lv['height']
+    # continues, cumulative
+    c = _clone(g)
+    won = False
+    for k, (n, lb) in enumerate(CONTINUE):
+        if not won:
+            _continue_charges(c, n)
+            won, undos2 = _human_loop(c, rnd, S, Solver, 0, ladybugs=lb)
+        out['c%d' % (k + 1)] = won
+    for name, lb in (('lb1', 1), ('lb3', 3)):
+        c = _clone(g)
+        out[name] = _human_loop(c, rnd, S, Solver, 0, ladybugs=lb)[0]
+    c = _clone(g)
+    _vacuum(c, c.solver, w, h)
+    out['vac'] = _human_loop(c, rnd, S, Solver, 0)[0]
+    c = _clone(g)
+    _rainbow(c, c.solver, lv['grime'])
+    out['rb'] = _human_loop(c, rnd, S, Solver, 0)[0]
+    return out
+
+
+def _slack0(lv):
+    v = dict(lv)
+    cnt = Counter()
+    sol = lv['solution']
+    for mv in sol:
+        cnt[mv[0]] += 1
+    G, _ = _imports()
+    v['charges'] = {G.SPECIES[sp]: n for sp, n in cnt.items()}
+    return v
+
+
+def anthill_ranking(lv):
+    """Mirror of GameSession.speciesByUse (Swift): the level's squad (playable species with a charges entry, in
+    Species.allCases order; ladybug excluded) sorted by how often the stored solution uses them, most first,
+    ties by Species index. An empty squad falls back to the species of the solution."""
+    G, _ = _imports()
+    cnt = Counter(G.SPECIES[mv[0]] for mv in lv['solution'] if G.SPECIES[mv[0]] != 'ladybug')
+    squad = [s for s in G.SPECIES if s != 'ladybug' and s in lv['charges']]
+    pool = squad if squad else list(cnt)
+    return sorted(pool, key=lambda s: (-cnt[s], G.SP_INDEX[s]))
+
+
+def _anthill(lv):
+    """"Anthill" exactly as GameSession.init (Swift): for k in 0..<anthillCharges, +1 charge to
+    ranked[k % ranked.count] (ranked = anthill_ranking). With one squad species it gets both charges."""
+    v = dict(lv)
+    ch = dict(lv['charges'])
+    ranked = anthill_ranking(lv)
+    for k in range(ANTHILL if ranked else 0):
+        sp = ranked[k % len(ranked)]
+        ch[sp] = ch.get(sp, 0) + 1
+    v['charges'] = ch
+    return v
+
+
+def _measure_variant(lv, n, seed, full=True, pre=True):
+    G, S = _imports()
+    from gen_levels import Board, Solver, SP_INDEX
+    b = Board.from_level(lv)
+    allowed = [SP_INDEX[x] for x in lv['charges']]
+    solver = Solver.for_board(b, allowed, S.DEAD_END_NODES)
+    total_cells = sum(1 for x in lv['grime'] if x >= 0)
+    par = lv['par']
+    res = Counter()
+    wins = fails = 0
+    for k in range(n):
+        rnd = random.Random(seed * 7919 + k)
+        g = S.Game(lv, solver)
+        undos = S.free_undos(lv['id'])
+        won, left = _human_loop(g, rnd, S, Solver, undos)
+        if won:
+            wins += 1
+            res['s3'] += g.moves <= par
+            res['s2'] += g.moves == par + 1
+        else:
+            fails += 1
+            cells_left = sum(len(p) for p in g.parts)
+            res['near'] += cells_left <= 5 or cells_left <= 0.1 * total_cells
+            res['layers_left'] += _layers(g)
+            if full:
+                for key, v in _fail_branches(g, rnd, S, Solver, left, lv).items():
+                    res[key] += v
+    out = {'p1': wins / n, 's3': res['s3'] / max(1, wins), 's2': res['s2'] / max(1, wins)}
+    out['near'] = res['near'] / max(1, fails)
+    out['left'] = res['layers_left'] / max(1, fails)
+    if full:
+        for key in ('c1', 'c2', 'c3', 'lb1', 'lb3', 'vac', 'rb'):
+            out[key] = res[key] / fails if fails else 1.0
+    if pre:
+        for name, mk, kw in (('ah', _anthill, {}), ('xr', None, {'xray': 2}), ('un', None, {'undo': 1})):
+            lv2 = mk(lv) if mk else lv
+            b2 = Board.from_level(lv2)
+            s2 = Solver.for_board(b2, [SP_INDEX[x] for x in lv2['charges']], S.DEAD_END_NODES)
+            w2 = 0
+            for k in range(n):
+                rnd = random.Random(seed * 104729 + k)
+                g = S.Game(lv2, s2)
+                undos = S.free_undos(lv['id']) + kw.get('undo', 0)
+                w2 += _human_loop(g, rnd, S, Solver, undos, xray=kw.get('xray', 0))[0]
+            out[name] = w2 / n
+    return out
+
+
+def _measure_level(args):
+    lv, n = args
+    lid = lv['id']
+    pre = lid % 5 == 0 or lid in BOSS_LEVELS
+    r = {'id': lid, 'diff': lv['difficulty'], 'par': lv['par']}
+    r.update(_measure_variant(lv, n, lid, full=True, pre=pre))
+    if lid in BOSS_LEVELS:
+        # the bundled level is already the boss version (tools/boss_levels.json); _slack0 is kept for experiments
+        bv = _measure_variant(lv if lv.get('boss') else _slack0(lv), n, lid + 100000, full=True, pre=True)
+        for k in ('p1', 'ah', 'xr', 'un', 'c1', 'c2', 'lb1', 'lb3', 'vac', 'rb', 's3', 'near'):
+            r['b_' + k] = bv[k]
+    return {k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()}
+
+
+def measure(argv):
+    from multiprocessing import Pool
+    n = int(_arg(argv, '--n', 40))
+    procs = int(_arg(argv, '--procs', 4))
+    ids = _arg(argv, '--levels', None)
+    levels = json.load(open(LEVELS, encoding='utf-8'))
+    if ids:
+        a, b = map(int, ids.split('-'))
+        levels = [lv for lv in levels if a <= lv['id'] <= b]
+    sel = _arg(argv, '--ids', None)          # comma list, e.g. the boss levels after a boss retune
+    if sel:
+        want = {int(x) for x in sel.split(',')}
+        levels = [lv for lv in levels if lv['id'] in want]
+    # biggest first, for the pool
+    args = sorted([(lv, n) for lv in levels], key=lambda x: -(x[0]['id'] in BOSS_LEVELS) * 1000 - x[0]['id'])
+    with Pool(procs) as pool:
+        rows = pool.map(_measure_level, args, chunksize=1)
+    rows.sort(key=lambda r: r['id'])
+    old = {}
+    if os.path.exists(CACHE) and (ids or sel):
+        old = {r['id']: r for r in json.load(open(CACHE))['levels']}
+    for r in rows:
+        old[r['id']] = r
+    data = {'generated_by': 'python3 -I tools/sim_economy.py --measure --n %d' % n, 'n': n,
+            'bot': 'human-like (tools/sim_players.py, 15% slips, free undos on dead end)',
+            'continue_packages': CONTINUE, 'anthill_charges': ANTHILL, 'boss_levels': BOSS_LEVELS,
+            'levels': [old[k] for k in sorted(old)]}
+    with open(CACHE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, separators=(',', ':'))
+        f.write('\n')
+    print('wrote', CACHE, len(data['levels']), 'levels')
+
+
+def _arg(argv, name, default):
+    if name in argv:
+        return argv[argv.index(name) + 1]
+    return default
+
+
+
+
+# ===========================================================================
+# Part 2: economy simulation
+# ===========================================================================
+# Every number here is an RC value of docs/09 (section 9 "RC keys -> values"). Tuned with this script.
+CFG = {
+    # start + levels
+    'economy_start': {'coins': 200, 'lives': 5, 'gems': 0,
+                      'boosters': {'ladybug': 1, 'magnifier': 1, 'undo': 1, 'anthill': 0}},
+    'reward_level_coins_base': 10, 'reward_level_coins_per_star': 5,
+    'very_hard_coins_mult': 2, 'boss_coins_mult': 3,
+    'combo_bonus_cap': 20, 'combo_bonus_avg': 6, 'crumb_coins': 5,
+    'chest_every': 10, 'chest': {'coins': 50, 'boosters': 1, 'packs': {'common': 1}},
+    'boss_first_win': {'gems': 0, 'boosters': 0},
+    'tokens_per_win': 1, 'tokens_hard_win': 2, 'tokens_boss_win': 3,
+    # lives
+    'lives_max': 5, 'lives_regen_min': 30, 'lives_refill_cost_coins': 900, 'gems_lives_refill': 30,
+    'vip_extra_lives': 2, 'vip_regen_min': 20,
+    # save the attempt (continue)
+    'continue_cost_coins': 900, 'continue_coins_max_per_attempt': 1,
+    'gems_continue_prices': [29, 59, 99],
+    # boosters: coins / gems prices, unlock level
+    'booster_price_coins': {'ladybug': 450, 'magnifier': 300, 'undo': 300, 'anthill': 700, 'net': 300, 'xray': 500},
+    'booster_price_gems': {'ladybug': 29, 'magnifier': 19, 'undo': 19, 'anthill': 45, 'net': 19, 'xray': 35,
+                           'vacuum': 49, 'rainbow': 79},
+    'booster_unlock': {'ladybug': 6, 'undo': 15, 'magnifier': 15, 'net': 35, 'anthill': 45, 'xray': 70,
+                       'vacuum': 90, 'rainbow': 130},
+    'booster_inventory_cap': 9,
+    # ads
+    'ads_daily_cap': 15, 'ads_soft_cap': 12, 'ads_life_daily_cap': 3, 'ads_double_daily_cap': 2,
+    'ads_continue_per_attempt': 1,
+    'ad_ladder': [(1, {'coins': 30}), (3, {'chest_daily': 1}), (5, {'boosters': {'ladybug': 1}}),
+                  (8, {'boosters': 1, 'packs': {'single': 1}}), (12, {'gems': 3, 'packs': {'common': 1}})],
+    'daily_ad_goal_chest': {'coins': 60, 'packs': {'single': 1}, 'boosters_random': 0.5},
+    'ad_chest_seals': 20, 'ad_chest': {'gems': 10, 'packs': {'rare': 1}, 'boosters': {'vacuum': 1}},
+    'ads_inter_min_level': 25, 'ads_inter_cooldown_min': 5.0, 'ads_inter_daily_cap': 5,
+    'ads_inter_after_rewarded_min': 5.0, 'ads_inter_min_wins_in_session': 2,
+    'ecpm_rewarded': 3.0, 'ecpm_inter': 1.2, 'fill': 0.95,
+    # daily reward (7-day cycle)
+    'daily_reward': [{'coins': 50}, {'boosters': {'ladybug': 1}}, {'coins': 100}, {'packs': {'common': 1}},
+                     {'boosters': {'undo': 1}}, {'coins': 150}, {'packs': {'rare': 1}, 'gems': 5}],
+    'daily_tasks_tokens': 12, 'daily_tasks_coins': 60,
+    # season pass (14 days)
+    'pass_steps': 30, 'pass_tokens_per_step': 10,
+    'pass_free': {'coins_per_step': 40, 'boosters_every': 5, 'gems_total': 15, 'packs_every': 10},
+    'pass_gold': {'coins_per_step': 120, 'boosters_every': 2, 'gems_total': 60, 'skin': True},
+    # races / events (average per active day)
+    'events_coins_per_day': 40, 'events_boosters_per_day': 0.12, 'events_gems_per_day': 1.2,
+    # album
+    'album_cards': 108, 'set_size': 9, 'rarity_weights': [55, 27, 12, 5, 1],
+    'set_reward': {'coins': 300, 'gems': 10, 'boosters': 1},
+    'joker_silver_gems': 150, 'gold_block_last_days': 7,
+    # museum (stars -> tasks; decor choice: 2 free, 1 luxury for coins, 1 premium for gems)
+    'museum_unlock_level': 4, 'museum_task_stars_avg': 6, 'museum_cash_per_day': 30, 'museum_cash_level': 20,
+    'decor_luxury_coins_base': 250, 'decor_luxury_coins_per_level': 3, 'decor_luxury_want': 0.3,
+    'decor_coin_reserve': 200, 'decor_luxury_from_level': 13, 'decor_premium_gems': 59,
+    'decor_premium_prob': {'minnow': 0.03, 'dolphin': 0.08, 'whale': 0.12},
+    'pass_unlock_level': 30,
+    # VIP
+    'vip_daily_gems': 15,
+    # photo restore
+    'photo_free_per_week': 1, 'photo_extra_gems': 90,
+    'skin_price_gems': {'rare': 150, 'epic': 400, 'legendary': 900},
+    # blestki (= collection stars, docs/10 4.2): pack odds of the game, mastery sources, sinks
+    'pack_rules': {'single': (1, 1), 'common': (2, 1), 'rare': (4, 3), 'gold': (6, 4)},
+    'album_season_days': 56,
+    'blestki_sources': {'gold_frame': 2, 'boss_first_win': 5, 'room_done': 10, 'masterpiece_done': 10},
+    'museum_room_done_pack': 'common',
+    'masterpiece_level': 60, 'masterpiece_min_wins_week': 20, 'masterpiece_week_prob': 0.7,
+    'star_chest': {'small': (300, {'packs': {'rare': 1}, 'boosters': {'ladybug': 1, 'magnifier': 1, 'undo': 1}}),
+                   'big': (800, {'packs': {'gold': 1}, 'boosters': {'ladybug': 2, 'magnifier': 2, 'undo': 2}})},
+    'dream_price': 1500, 'dream_level': 10, 'dream_share': 0.5, 'big_chest_prob': 0.3,
+    # share of finished paintings that get the gold frame (11-12 of 12 stars). docs/10 4.2 assumes ~50% (players
+    # replay for 3 stars); None = only the bot's first-try stars (s3 0.2-0.36, no replays: a lower bound).
+    'gold_frame_share': 0.5,
+}
+
+
+def _rc_value(key, default):
+    try:
+        with open(RC_JSON, encoding='utf-8') as f:
+            v = json.load(f).get(key, default)
+        return json.loads(v) if isinstance(v, str) else v
+    except (OSError, ValueError):
+        return default
+
+
+def _museum_room_stars():
+    rooms = _rc_value('museum_rooms', [])
+    out = [int(r.get('stars', 55)) for r in rooms if isinstance(r, dict)]
+    return out or [50] + [55] * 14
+
+
+def _card_rarity():
+    """Rarity of album card k (set k // 9, the 12 sets of cards_bugs.json, weekly cards excluded)."""
+    try:
+        with open(CARDS, encoding='utf-8') as f:
+            data = json.load(f)
+        sets = [s['id'] for s in data['sets']]
+        by = {sid: [c['rarity'] for c in data['cards'] if c.get('setId') == sid] for sid in sets}
+        out = [r for sid in sets for r in by[sid][:CFG['set_size']]]
+        return out[:CFG['album_cards']] if len(out) >= CFG['album_cards'] else None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+MUSEUM_ROOM_STARS = _museum_room_stars()
+CARD_RARITY = _card_rarity() or [1 + (k % 9) // 3 for k in range(CFG['album_cards'])]
+CARDS_BY_RARITY = {r: [k for k, x in enumerate(CARD_RARITY) if x == r] for r in range(1, 6)}
+
+# Segment behaviour. share = share of DAU (for weighted ARPDAU); the rest are knobs of the behaviour model.
+SEGMENTS = {
+    'f2p_noads':  dict(share=0.30, sessions=(2, 4), session_min=(6, 10), skill=0.0, ad_appetite=(0, 0),
+                       ad_need=0.05, pay=False, coin_continue=0.35, gem_continue=0.0, buy_gems=0.0,
+                       lives_wait=True, iap={}),
+    'f2p_ads':    dict(share=0.63, sessions=(2, 5), session_min=(6, 10), skill=0.0, ad_appetite=(3, 12),
+                       ad_need=0.8, pay=False, coin_continue=0.35, gem_continue=0.0, buy_gems=0.0,
+                       lives_wait=True, iap={}),
+    'minnow':     dict(share=0.05, sessions=(3, 5), session_min=(7, 12), skill=0.1, ad_appetite=(1, 6),
+                       ad_need=0.5, pay=True, coin_continue=0.5, gem_continue=0.5, buy_gems=0.2,
+                       lives_wait=True,
+                       iap={'starter_pack': 0.55, 'no_ads': 0.2, 'pass_gold': 0.12, 'vip_monthly': 0.03}),
+    'dolphin':    dict(share=0.016, sessions=(3, 5), session_min=(8, 13), skill=0.15, ad_appetite=(0, 3),
+                       ad_need=0.3, pay=True, coin_continue=0.6, gem_continue=0.7, buy_gems=0.35,
+                       lives_wait=False,
+                       iap={'starter_pack': 0.8, 'no_ads': 0.35, 'pass_gold': 0.6, 'vip_monthly': 0.25,
+                            'vip_yearly': 0.05, 'skin_epic': 0.4, 'joker': 0.35, 'photo': 0.3}),
+    'whale':      dict(share=0.004, sessions=(3, 6), session_min=(9, 15), skill=0.2, ad_appetite=(0, 1),
+                       ad_need=0.1, pay=True, coin_continue=0.8, gem_continue=0.85, buy_gems=0.5,
+                       lives_wait=False,
+                       iap={'starter_pack': 0.9, 'no_ads': 0.5, 'pass_gold': 0.95, 'vip_monthly': 0.3,
+                            'vip_yearly': 0.35, 'skin_epic': 0.9, 'skin_legendary': 0.5, 'joker': 0.8,
+                            'photo': 0.6}),
+}
+GEM_PACKS = [(0.99, 80), (4.99, 440), (9.99, 930), (19.99, 1950), (49.99, 5000), (99.99, 10100)]
+PACK_BY_SEG = {'minnow': [0, 1], 'dolphin': [1, 2, 3], 'whale': [3, 4, 5]}
+PRICES = {'starter_pack': 1.99, 'no_ads': 4.99, 'pass_gold': 4.99, 'vip_monthly': 7.99, 'vip_yearly': 49.99,
+          'lives_unlimited_1h': 0.99}
+BOSS_KEYS = ('p1', 'ah', 'xr', 'un', 'c1', 'c2', 'lb1', 'lb3', 'vac', 'rb', 's3', 'near')
+BOOSTERS = ['ladybug', 'magnifier', 'undo', 'net', 'anthill', 'xray', 'vacuum', 'rainbow']
+
+
+def sigmoid(x):
+    return 1 / (1 + math.exp(-x))
+
+
+def logit(p):
+    p = min(0.995, max(0.005, p))
+    return math.log(p / (1 - p))
+
+
+class LevelTable:
+    """Per-level probabilities from tools/level_winrates.json, gaps filled from the nearest measured level."""
+
+    def __init__(self, path=CACHE, bosses=True):
+        data = json.load(open(path, encoding='utf-8'))
+        self.boss = set(data['boss_levels']) if bosses else set()
+        rows = {r['id']: r for r in data['levels']}
+        levels = {lv['id']: lv for lv in json.load(open(LEVELS, encoding='utf-8'))}
+        try:
+            btable = json.load(open(os.path.join(HERE, 'boss_levels.json'), encoding='utf-8'))
+        except (OSError, ValueError):
+            btable = {}
+        self.n = max(rows)
+        self.L = {}
+        pre = sorted(k for k, r in rows.items() if 'ah' in r)
+        for lid in range(1, self.n + 1):
+            r = dict(rows[lid])
+            r['cells'] = sum(1 for x in levels[lid]['grime'] if x >= 0)
+            r['boss'] = lid in self.boss
+            if not bosses:
+                r.pop('b_p1', None)
+            if 'ah' not in r:
+                near = min(pre, key=lambda k: (abs(k - lid), k))
+                q = rows[near]
+                for k in ('ah', 'xr', 'un'):
+                    r[k] = sigmoid(logit(r['p1']) + logit(q[k]) - logit(q['p1']))
+            if r['boss']:
+                # boss version: the bundled boss level (seed tuned by gen_levels.py --tune --boss). Old caches
+                # measured b_* on a slack-0 copy; then pick the variant closer to the 30% aim with Anthill >= 50%.
+                if levels[lid].get('boss'):
+                    cands = [(btable.get(str(lid), {}).get('variant', 'bundled'),
+                              {k: r.get('b_' + k, r[k]) for k in BOSS_KEYS})]
+                else:
+                    cands = [('slack0', {k: r['b_' + k] for k in BOSS_KEYS})]
+                    if r['diff'] >= 1:
+                        cands.append(('as_is', {k: r[k] for k in BOSS_KEYS}))
+                ok_ = [c for c in cands if c[1]['ah'] >= 0.5] or cands
+                name, vals = min(ok_, key=lambda c: abs(c[1]['p1'] - 0.27))
+                r.update(vals)
+                r['boss_variant'] = name
+            self.L[lid] = r
+
+    def get(self, lid):
+        """Levels past the bundled ones (the game generates them) reuse the last 100 bundled rows; a boss of
+        the extended table (every 25th from 75, every 40th from 220) takes a boss row, other levels a plain row."""
+        if lid <= self.n:
+            return self.L[lid]
+        first = max(1, self.n - 99)
+        base = first + (lid - first) % (self.n - first + 1)
+        boss = bool(self.boss) and ((lid - 75) % 25 == 0 or (lid - 220) % 40 == 0)
+        pool = [k for k in range(first, self.n + 1) if self.L[k]['boss'] == boss] or [base]
+        return self.L[min(pool, key=lambda k: (abs(k - base), k))]
+
+
+class Player:
+    def __init__(self, seg, rnd):
+        self.seg, self.S, self.rnd = seg, SEGMENTS[seg], rnd
+        st = CFG['economy_start']
+        self.level = 1
+        self.coins, self.gems, self.lives = st['coins'], st['gems'], st['lives']
+        self.boost = Counter(st['boosters'])
+        self.stars = 0
+        self.skill = rnd.gauss(self.S['skill'], 0.45)
+        self.attempts_on = 0
+        self.spend = Counter()          # $ by product
+        self.gem_sink = Counter()       # gems by sink
+        self.gem_src = Counter()
+        self.coin_sink = Counter()
+        self.coin_src = Counter()
+        self.boost_src = Counter()
+        self.boost_use = Counter()
+        self.vip_until = -1
+        self.no_ads = False
+        self.payer = False
+        self.ad_chest = 0
+        self.tokens = 0
+        self.pass_gold = False
+        self.cards = Counter()
+        self.blestki = 0                # balance
+        self.blestki_earned = 0         # earned since install (the "from zero, no spending" clock)
+        self.blestki_src = Counter()
+        self.blestki_1500_day = None
+        self.best = {}                  # level -> stars of the first win
+        self.rooms_done = 0
+        self.dreamer = None             # decided at dream_level
+        self.dreams = []                # days a 1 500 item was bought
+        self.chests = []                # (day, kind)
+        self.wins_week = 0
+        self.daily_day = 0
+        self.lives_t = 0.0              # minutes of the current life timer
+        self.minute = 0.0
+        self.unlimited_until = -1.0
+        self.log = []
+
+    # ---- helpers
+    def vip(self, day):
+        return day <= self.vip_until
+
+    def lives_max(self, day):
+        return CFG['lives_max'] + (CFG['vip_extra_lives'] if self.vip(day) else 0)
+
+    def regen(self, minutes, day):
+        per = CFG['vip_regen_min'] if self.vip(day) else CFG['lives_regen_min']
+        if self.lives >= self.lives_max(day):
+            self.lives_t = 0
+            return
+        self.lives_t += minutes
+        while self.lives_t >= per and self.lives < self.lives_max(day):
+            self.lives += 1
+            self.lives_t -= per
+
+    def earn(self, bundle, src):
+        for k, v in bundle.items():
+            if k == 'coins':
+                self.coins += v
+                self.coin_src[src] += v
+            elif k == 'gems':
+                self.gems += v
+                self.gem_src[src] += v
+            elif k == 'boosters':
+                if isinstance(v, int):
+                    for _ in range(v):
+                        self.add_booster(self.rnd.choice(self.unlocked_boosters(free=True)), src)
+                else:
+                    for b, n in v.items():
+                        for _ in range(n):
+                            self.add_booster(b, src)
+            elif k == 'packs':
+                for p, n in v.items():
+                    for _ in range(n):
+                        self.open_pack(p)
+            elif k == 'boosters_random':
+                if self.rnd.random() < v:
+                    self.add_booster(self.rnd.choice(self.unlocked_boosters(free=True)), src)
+
+    def unlocked_boosters(self, free=False):
+        out = [b for b in BOOSTERS if self.level >= CFG['booster_unlock'][b]]
+        if free:  # free drops never give the rainbow bug before 130 and are weighted to the cheap ones
+            out = [b for b in out if b != 'rainbow'] or ['ladybug']
+        return out or ['ladybug']
+
+    def add_booster(self, b, src):
+        if self.boost[b] < CFG['booster_inventory_cap']:
+            self.boost[b] += 1
+            self.boost_src[src] += 1
+        else:
+            self.coins += 50
+            self.coin_src['booster_overflow'] += 50
+
+    def open_pack(self, p):
+        """Like Album.openPack: rarity by weights, the last card of the pack at least min_rarity, a duplicate
+        gives blestki = its rarity."""
+        n, min_r = CFG['pack_rules'][p]
+        w = CFG['rarity_weights']
+        for i in range(n):
+            lo = min_r if i == n - 1 else 1
+            r = self.rnd.choices(range(lo, 6), weights=w[lo - 1:])[0]
+            pool = CARDS_BY_RARITY.get(r) or next(CARDS_BY_RARITY[x] for x in (r - 1, r + 1, r - 2, r + 2, 1)
+                                                   if CARDS_BY_RARITY.get(x))
+            c = self.rnd.choice(pool)
+            if self.cards[c] > 0:
+                self.earn_blestki(CARD_RARITY[c], 'duplicates')
+            self.cards[c] += 1
+
+    def earn_blestki(self, n, src):
+        if n <= 0:
+            return
+        self.blestki += n
+        self.blestki_earned += n
+        self.blestki_src[src] += n
+
+    def buy_gems(self, need, day, why):
+        """Buy the smallest pack of the segment's range that covers `need`. Returns True if bought."""
+        opts = PACK_BY_SEG.get(self.seg)
+        if not opts:
+            return False
+        for i in opts:
+            price, gems = GEM_PACKS[i]
+            first = ('gems%d' % i) not in self.spend
+            got = gems * (2 if first else 1)
+            if got >= need or i == opts[-1]:
+                self.spend['gems%d' % i] += price
+                self.spend['_gems_for_' + why] += price
+                self.gems += got
+                self.gem_src['iap'] += got
+                self.payer = True
+                return True
+        return False
+
+    def spend_gems(self, n, sink, day, buy_prob):
+        if self.gems < n:
+            if not self.S['pay'] or self.rnd.random() >= buy_prob or not self.buy_gems(n - self.gems, day, sink):
+                return False
+        self.gems -= n
+        self.gem_sink[sink] += n
+        return True
+
+
+def simulate(players=1000, days=30, seed=1, table=None, cfg_over=None):
+    if cfg_over:
+        CFG.update(cfg_over)
+    T = table or LevelTable()
+    out = {}
+    for seg in SEGMENTS:
+        rnd = random.Random(seed * 31 + list(SEGMENTS).index(seg))
+        res = [run_player(seg, random.Random(rnd.random()), T, days) for _ in range(players)]
+        out[seg] = res
+    return out
+
+
+def run_player(seg, rnd, T, days):
+    p = Player(seg, rnd)
+    S = p.S
+    daylog = []
+    p.boss_stats = Counter()
+    for day in range(1, days + 1):
+        d = Counter()
+        p.day_log = d
+        p.ads_today = 0
+        p.ads_life = 0
+        p.ads_double = 0
+        p.inter_today = 0
+        p.ladder_claimed = 0
+        start_level = p.level
+        # overnight: lives full
+        p.regen(8 * 60, day)
+        # daily reward (cycle of 7)
+        p.earn(CFG['daily_reward'][(day - 1) % 7], 'daily')
+        if p.vip(day):
+            p.earn({'gems': CFG['vip_daily_gems']}, 'vip')
+        # scheduled IAP decisions
+        scheduled_iap(p, day)
+        n_sess = rnd.randint(*S['sessions'])
+        gaps = sorted(rnd.uniform(0, 14 * 60) for _ in range(n_sess))
+        last = 0.0
+        appetite = rnd.randint(*S['ad_appetite']) if S['ad_appetite'][1] else 0
+        if p.no_ads and S['ad_appetite'][1] == 0:
+            appetite = 0
+        wins_today = 0
+        for si, t in enumerate(gaps):
+            p.regen(t - last, day)
+            last = t
+            budget = rnd.uniform(*S['session_min'])
+            used, w, stuck = play_session(p, T, day, budget, d)
+            wins_today += w
+            last += used
+            if stuck:
+                d['stuck_sessions'] += 1
+            # voluntary ladder views at the end of the session (spread over the day)
+            want = appetite * (si + 1) // n_sess - p.ads_today
+            for _ in range(max(0, want)):
+                if not watch_ad(p, 'ladder', day, d, voluntary=True):
+                    break
+        # events (races, puzzle, stamps, masterpiece) averaged per active day, scaled by wins
+        f = min(1.0, wins_today / 8)
+        p.earn({'coins': int(CFG['events_coins_per_day'] * f)}, 'events')
+        if rnd.random() < CFG['events_boosters_per_day'] * f:
+            p.add_booster(rnd.choice(p.unlocked_boosters(free=True)), 'events')
+        if rnd.random() < CFG['events_gems_per_day'] * f / 5:
+            p.earn({'gems': 5}, 'events')
+        # daily tasks: win 5, use 2 boosters (or 1 continue), watch 1 video (or win 8 for no-ads players)
+        if wins_today >= 5:
+            p.tokens += CFG['daily_tasks_tokens']
+            p.earn({'coins': CFG['daily_tasks_coins']}, 'daily_tasks')
+        pass_progress(p, day)
+        album_check(p, day)
+        museum(p, day)
+        blestki_day(p, day)
+        d['levels'] = p.level - start_level
+        d['wins'] = wins_today
+        d['coins'] = p.coins
+        d['gems'] = p.gems
+        d['boosters'] = sum(p.boost.values())
+        d['lives'] = p.lives
+        d['level'] = p.level
+        d['ads'] = p.ads_today
+        d['inter'] = p.inter_today
+        daylog.append(d)
+    return p, daylog
+
+
+def scheduled_iap(p, day):
+    S, rnd = p.S, p.rnd
+    iap = S['iap']
+    if not iap:
+        return
+    if day <= 3 and 'starter_pack' in iap and 'starter_pack' not in p.spend and p.level >= 5:
+        if rnd.random() < iap['starter_pack'] / 3:
+            p.spend['starter_pack'] += PRICES['starter_pack']
+            p.payer = True
+            p.earn({'coins': 1500, 'gems': 50, 'boosters': {'anthill': 1, 'ladybug': 2, 'undo': 2},
+                    'packs': {'rare': 1}}, 'iap')
+            p.unlimited_until = day + 0.08
+    if 'no_ads' in iap and not p.no_ads and p.level >= 25 and rnd.random() < iap['no_ads'] / 20:
+        p.no_ads = True
+        p.spend['no_ads'] += PRICES['no_ads']
+    # season pass at the start of each 14-day season (from level 40)
+    if (day - 1) % 14 == 0 or (p.level >= 40 and not p.pass_gold and (day - 1) % 14 < 3):
+        if p.level >= 40 and not p.pass_gold and rnd.random() < iap.get('pass_gold', 0) / 2:
+            p.pass_gold = True
+            p.spend['pass_gold'] += PRICES['pass_gold']
+            p.pass_bought_tokens = p.tokens
+    if p.level >= 40 and p.vip_until < day:
+        if rnd.random() < iap.get('vip_yearly', 0) / 10:
+            p.vip_until = 10 ** 6
+            p.spend['vip_yearly'] += PRICES['vip_yearly']
+        elif rnd.random() < iap.get('vip_monthly', 0) / 10:
+            p.vip_until = day + 29
+            p.spend['vip_monthly'] += PRICES['vip_monthly']
+    # cosmetics / collection / viral (gems): weekly decision
+    if day % 7 == 3:
+        for key, sink, price in (('skin_epic', 'skins', CFG['skin_price_gems']['epic']),
+                                 ('skin_legendary', 'skins', CFG['skin_price_gems']['legendary']),
+                                 ('photo', 'photo', CFG['photo_extra_gems'])):
+            if rnd.random() < iap.get(key, 0) / 2:
+                p.spend_gems(price, sink, day, 0.9)
+
+
+def pass_progress(p, day):
+    """Season pass: tokens -> steps, rewards of the free (and gold) track; resets every 14 days."""
+    st = CFG['pass_steps']
+    tps = CFG['pass_tokens_per_step']
+    if p.level < CFG['pass_unlock_level']:
+        p.tokens = 0
+        return
+    if not hasattr(p, 'pass_claimed'):
+        p.pass_claimed = 0
+    steps = min(st, p.tokens // tps)
+    for k in range(p.pass_claimed + 1, steps + 1):
+        fr = CFG['pass_free']
+        p.earn({'coins': fr['coins_per_step']}, 'pass')
+        if k % fr['boosters_every'] == 0:
+            p.earn({'boosters': 1}, 'pass')
+        if k % fr['packs_every'] == 0:
+            p.earn({'packs': {'rare': 1}}, 'pass')
+        if k in (10, 20, 30):
+            p.earn({'gems': fr['gems_total'] // 3}, 'pass')
+        if p.pass_gold:
+            gd = CFG['pass_gold']
+            p.earn({'coins': gd['coins_per_step']}, 'pass_gold')
+            if k % gd['boosters_every'] == 0:
+                p.earn({'boosters': 1}, 'pass_gold')
+            if k in (10, 20, 30):
+                p.earn({'gems': gd['gems_total'] // 3}, 'pass_gold')
+    p.pass_claimed = max(p.pass_claimed, steps)
+    if day % 14 == 0:
+        p.tokens = 0
+        p.pass_claimed = 0
+        p.pass_gold = False
+
+
+def museum(p, day):
+    """Stars -> renovation tasks. Each task: decor choice (2 free variants, 1 luxury for coins, 1 premium for
+    gems). The cash desk of the museum gives a small daily coin amount (cap)."""
+    if p.level < CFG['museum_unlock_level']:
+        return
+    if not hasattr(p, 'stars_spent'):
+        p.stars_spent = 0
+        p.tasks = 0
+    while p.stars - p.stars_spent >= CFG['museum_task_stars_avg']:
+        p.stars_spent += CFG['museum_task_stars_avg']
+        p.tasks += 1
+        price = CFG['decor_luxury_coins_base'] + CFG['decor_luxury_coins_per_level'] * p.level
+        if p.level >= CFG['decor_luxury_from_level'] and p.rnd.random() < CFG['decor_luxury_want']:
+            if p.coins >= price + CFG['decor_coin_reserve']:
+                p.coins -= price
+                p.coin_sink['decor_luxury'] += price
+            else:
+                p.day_log['cant_afford'] += 1
+                p.day_log['cant_afford_decor'] += 1
+        elif p.rnd.random() < CFG['decor_premium_prob'].get(p.seg, 0):
+            p.spend_gems(CFG['decor_premium_gems'], 'decor', day, p.S['buy_gems'])
+    # rooms are repaired in order; each finished room: +room_done blestki and a common pack
+    while p.rooms_done < len(MUSEUM_ROOM_STARS) and p.stars_spent >= sum(MUSEUM_ROOM_STARS[:p.rooms_done + 1]):
+        p.rooms_done += 1
+        p.earn_blestki(CFG['blestki_sources']['room_done'], 'room_done')
+        p.open_pack(CFG['museum_room_done_pack'])
+    if p.level >= CFG['museum_cash_level']:
+        p.earn({'coins': CFG['museum_cash_per_day']}, 'museum_cash')
+
+
+def blestki_day(p, day):
+    """Weekly masterpiece, the album season reset, the 1 500 clock and the weekly chest / Dream decision."""
+    if p.blestki_1500_day is None and p.blestki_earned >= CFG['dream_price']:
+        p.blestki_1500_day = day
+    if p.dreamer is None and p.level >= CFG['dream_level']:
+        p.dreamer = p.rnd.random() < CFG['dream_share']
+    if day % 7 == 0:
+        if (p.level >= CFG['masterpiece_level'] and p.wins_week >= CFG['masterpiece_min_wins_week']
+                and p.rnd.random() < CFG['masterpiece_week_prob']):
+            p.earn_blestki(CFG['blestki_sources']['masterpiece_done'], 'masterpiece_done')
+        p.wins_week = 0
+        if p.dreamer:
+            if p.blestki >= CFG['dream_price']:
+                p.blestki -= CFG['dream_price']
+                p.dreams.append(day)
+        elif p.dreamer is not None:
+            big, small = CFG['star_chest']['big'], CFG['star_chest']['small']
+            if p.blestki >= big[0] and p.rnd.random() < CFG['big_chest_prob']:
+                p.blestki -= big[0]
+                p.earn(big[1], 'star_chest')
+                p.chests.append((day, 'big'))
+            elif p.blestki >= small[0]:
+                p.blestki -= small[0]
+                p.earn(small[1], 'star_chest')
+                p.chests.append((day, 'small'))
+    if day % CFG['album_season_days'] == 0:
+        p.cards.clear()
+        p.sets_done = set()
+
+
+def album_check(p, day):
+    """Sets of 9; a set with 8/9 and the last card missing -> joker decision (gems)."""
+    ss = CFG['set_size']
+    if not hasattr(p, 'sets_done'):
+        p.sets_done = set()
+    for s in range(CFG['album_cards'] // ss):
+        if s in p.sets_done:
+            continue
+        have = sum(1 for c in range(s * ss, s * ss + ss) if p.cards[c] > 0)
+        if have == ss:
+            p.sets_done.add(s)
+            p.earn(CFG['set_reward'], 'album')
+        elif have == ss - 1 and p.rnd.random() < p.S['iap'].get('joker', 0) / 7:
+            if p.spend_gems(CFG['joker_silver_gems'], 'joker', day, 0.8):
+                miss = next(c for c in range(s * ss, s * ss + ss) if p.cards[c] == 0)
+                p.cards[miss] += 1
+
+
+def watch_ad(p, placement, day, d, voluntary=False):
+    """One rewarded view if the caps allow. Ladder / daily goal / ad chest rewards are granted here."""
+    if p.ads_today >= CFG['ads_daily_cap']:
+        return False
+    if voluntary and p.ads_today >= CFG['ads_soft_cap']:
+        return False
+    p.ads_today += 1
+    p.since_rw = 0.0
+    d['rewarded'] += 1
+    d['rw_' + placement] += 1
+    # ladder steps (any rewarded view counts)
+    for step, rew in CFG['ad_ladder']:
+        if p.ads_today == step:
+            if 'chest_daily' in rew:
+                p.earn(CFG['daily_ad_goal_chest'], 'ad_goal')
+            else:
+                mult = 2 if p.vip(day) else 1
+                r = {}
+                for k, v in rew.items():
+                    if k == 'coins' or k == 'gems':
+                        r[k] = v * mult
+                    else:
+                        r[k] = v
+                p.earn(r, 'ad_ladder')
+    p.ad_chest += 1
+    if p.ad_chest >= CFG['ad_chest_seals']:
+        p.ad_chest = 0
+        p.earn(CFG['ad_chest'], 'ad_chest')
+    return True
+
+
+def wants_ad(p, base):
+    """Need-based rewarded view (continue, life, x2): segment's ad_need scales the placement's base rate."""
+    return p.rnd.random() < base * p.S['ad_need'] / 0.8
+
+
+def attempt_minutes(row):
+    return 0.9 + 0.032 * row['cells']
+
+
+def play_session(p, T, day, budget, d):
+    """Plays attempts until the time budget is used or the player is stuck without lives.
+    Returns (minutes used, wins, stuck)."""
+    S, rnd = p.S, p.rnd
+    used = 0.0
+    wins = 0
+    since_inter = 99.0
+    p.since_rw = 99.0
+    while used < budget:
+        row = T.get(p.level)
+        unlimited = p.unlimited_until >= day
+        if p.lives <= 0 and not unlimited:
+            if not refill_lives(p, day, d):
+                d['stuck_events'] += 1
+                if p.coins < CFG['lives_refill_cost_coins']:
+                    d['stuck_hard'] += 1
+                return used, wins, True
+        mins = attempt_minutes(row)
+        used += mins
+        since_inter += mins
+        p.since_rw += mins
+        p.regen(mins, day)
+        won, stars = play_attempt(p, row, day, d)
+        p.minute += mins
+        if won:
+            wins += 1
+            level_win(p, row, stars, day, d)
+            # interstitial after a win
+            if (not p.no_ads and not p.vip(day) and not p.payer and p.level > CFG['ads_inter_min_level']
+                    and since_inter >= CFG['ads_inter_cooldown_min'] and p.inter_today < CFG['ads_inter_daily_cap']
+                    and p.since_rw >= CFG['ads_inter_after_rewarded_min']
+                    and wins >= CFG['ads_inter_min_wins_in_session']):
+                p.inter_today += 1
+                d['interstitial'] += 1
+                since_inter = 0
+                used += 0.5
+        else:
+            if not unlimited:
+                p.lives -= 1
+    return used, wins, False
+
+
+def refill_lives(p, day, d):
+    S, rnd = p.S, p.rnd
+    if p.ads_life < CFG['ads_life_daily_cap'] and wants_ad(p, 0.85) and watch_ad(p, 'life', day, d):
+        p.ads_life += 1
+        p.lives += 1
+        return True
+    if p.coins >= CFG['lives_refill_cost_coins'] + 300 and rnd.random() < 0.5:
+        p.coins -= CFG['lives_refill_cost_coins']
+        p.coin_sink['lives'] += CFG['lives_refill_cost_coins']
+        p.lives = p.lives_max(day)
+        return True
+    if S['pay'] and not S['lives_wait'] and rnd.random() < 0.6:
+        if p.spend_gems(CFG['gems_lives_refill'], 'lives', day, S['buy_gems']):
+            p.lives = p.lives_max(day)
+            return True
+    if S['pay'] and rnd.random() < S['buy_gems'] * 0.3:
+        p.spend['lives_unlimited_1h'] += PRICES['lives_unlimited_1h']
+        p.unlimited_until = day + 0.04
+        p.lives = p.lives_max(day)
+        return True
+    return False
+
+
+def wealth(p, price, prob):
+    """Players with many coins spend them more freely: + up to 0.5 when coins >= 6 prices."""
+    return min(0.95, prob + 0.5 * min(1.0, max(0.0, p.coins / price - 1.5) / 4.5))
+
+
+def use_or_buy(p, b, day, buy_coin_prob, buy_gem_prob):
+    """Uses booster b from the inventory, else buys it (coins first, then gems). Returns source or None."""
+    if p.level < CFG['booster_unlock'][b]:
+        return None
+    if p.boost[b] > 0:
+        p.boost[b] -= 1
+        p.boost_use[b] += 1
+        return 'inv'
+    pc = CFG['booster_price_coins'].get(b)
+    if pc and p.coins >= pc and p.rnd.random() < wealth(p, pc, buy_coin_prob):
+        p.coins -= pc
+        p.coin_sink['booster_' + b] += pc
+        p.boost_use[b] += 1
+        return 'coins'
+    if p.S['pay'] and p.rnd.random() < buy_gem_prob:
+        if p.spend_gems(CFG['booster_price_gems'][b], 'booster', day, p.S['buy_gems']):
+            p.boost_use[b] += 1
+            return 'gems'
+    return None
+
+
+def play_attempt(p, row, day, d):
+    """One attempt incl. pre-level boosters, rescue on fail. Returns (won, stars)."""
+    S, rnd = p.S, p.rnd
+    lid = p.level
+    retry = p.attempts_on
+    p.attempts_on += 1
+    boss = row['boss']
+    hard = row['diff'] >= 1
+    # pre-level booster decision: bosses always ask; hard levels after a fail; otherwise rarely
+    ctx = 0.95 if boss else (0.5 if (hard and retry) else (0.35 if retry >= 2 else 0.03))
+    if sum(p.boost.values()) >= 6:
+        ctx = min(1.0, ctx * 1.5 + 0.04)  # big inventory -> used more freely
+    used = None
+    if rnd.random() < ctx:
+        coin_p = 0.75 if boss else (0.3 if retry >= 2 else 0.1)
+        gem_p = S['gem_continue'] * (0.6 if boss else (0.2 if retry >= 2 else 0.0))
+        # inventory first (any kind), then buy the recommended one
+        for b, key in (('anthill', 'ah'), ('xray', 'xr'), ('undo', 'un'), ('magnifier', 'xr')):
+            if p.boost[b] > 0 and p.level >= CFG['booster_unlock'][b]:
+                used = (b, key, use_or_buy(p, b, day, 0, 0))
+                break
+        if not used:
+            b = 'anthill' if p.level >= CFG['booster_unlock']['anthill'] else 'undo'
+            if CFG['booster_price_coins'].get(b, 10 ** 9) > p.coins and rnd.random() < coin_p:
+                d['cant_afford'] += 1
+            src = use_or_buy(p, b, day, coin_p, gem_p)
+            if src:
+                used = (b, 'ah' if b == 'anthill' else 'un', src)
+    if used:
+        d['pre_boost'] += 1
+        if boss:
+            d['boss_boosted'] += 1
+        pb = row[used[1]]
+        if used[0] == 'magnifier':
+            pb = row['p1'] + 0.5 * (row['xr'] - row['p1'])
+    else:
+        pb = row['p1']
+    x = logit(pb) + p.skill + min(0.75, 0.25 * retry)
+    pw = sigmoid(x)
+    if boss:
+        d['boss_attempts'] += 1
+        p.boss_stats['att_boost' if used else 'att_plain'] += 1
+    if rnd.random() < pw:
+        if boss:
+            p.boss_stats['win_boost' if used else 'win_plain'] += 1
+        stars = 3 if rnd.random() < row['s3'] else (2 if rnd.random() < row['s2'] / max(0.01, 1 - row['s3']) else 1)
+        if stars == 2 and p.boost['net'] > 0 and lid >= CFG['booster_unlock']['net']:
+            p.boost['net'] -= 1
+            p.boost_use['net'] += 1
+            stars = 3
+        return True, stars
+    # ---- fail: "Save the attempt"
+    d['fails'] += 1
+    near = rnd.random() < row['near']
+    if near:
+        d['near_miss'] += 1
+    k = 0
+    gem_prices = CFG['gems_continue_prices']
+    cont_p = [row['c1'], row['c2'], row.get('c3', 1.0)]
+    # in-level boosters from the inventory first (vacuum, rainbow, ladybugs)
+    for b, key in (('vacuum', 'vac'), ('rainbow', 'rb'), ('ladybug', 'lb1')):
+        if p.boost[b] > 0 and p.level >= CFG['booster_unlock'][b] and rnd.random() < 0.7:
+            p.boost[b] -= 1
+            p.boost_use[b] += 1
+            d['rescue_booster'] += 1
+            if rnd.random() < row[key]:
+                d['rescued'] += 1
+                return True, 1
+            break
+    ad_used = 0
+    coins_used = 0
+    while k < 3:
+        prev = cont_p[k - 1] if k else 0.0
+        cond = (cont_p[k] - prev) / max(1e-6, 1 - prev)   # P(win now | not won with k continues)
+        took = None
+        will = 0.9 if near else 0.55
+        if k == 0 and ad_used < CFG['ads_continue_per_attempt'] and wants_ad(p, 0.75 * will / 0.9):
+            if watch_ad(p, 'continue', day, d):
+                ad_used += 1
+                took = 'ad'
+        want_coins = rnd.random() < wealth(p, CFG['continue_cost_coins'], S['coin_continue'] * will * (1.3 if boss else 1.0))
+        if not took and want_coins and coins_used < CFG['continue_coins_max_per_attempt'] \
+                and p.coins < CFG['continue_cost_coins']:
+            d['cant_afford'] += 1
+        if not took and coins_used < CFG['continue_coins_max_per_attempt'] and p.coins >= CFG['continue_cost_coins'] \
+                and want_coins:
+            p.coins -= CFG['continue_cost_coins']
+            p.coin_sink['continue'] += CFG['continue_cost_coins']
+            coins_used += 1
+            took = 'coins'
+        gc = S['gem_continue'] if S['pay'] else (0.3 if p.gems >= gem_prices[min(k, len(gem_prices) - 1)] else 0)
+        if not took and rnd.random() < gc * will * (1.2 if boss else 1.0) * (0.8 ** k):
+            price = gem_prices[min(k, len(gem_prices) - 1)]
+            if p.spend_gems(price, 'continue', day, S['buy_gems']):
+                took = 'gems'
+        if not took:
+            break
+        d['continue_' + took] += 1
+        k += 1
+        if rnd.random() < cond:
+            d['rescued'] += 1
+            return True, 1
+    return False, 0
+
+
+def level_win(p, row, stars, day, d):
+    lid = p.level
+    coins = CFG['reward_level_coins_base'] + CFG['reward_level_coins_per_star'] * stars
+    if row['boss']:
+        coins *= CFG['boss_coins_mult']
+    elif row['diff'] >= 2:
+        coins *= CFG['very_hard_coins_mult']
+    coins += min(CFG['combo_bonus_cap'], int(p.rnd.expovariate(1 / max(1, CFG['combo_bonus_avg']))))
+    if lid >= 81:
+        coins += CFG['crumb_coins'] * p.rnd.randint(0, 3)
+    p.earn({'coins': coins}, 'level')
+    # x2 for video (only on 3-star wins and boss wins, cap per day)
+    if (stars == 3 or row['boss']) and p.ads_double < CFG['ads_double_daily_cap'] and wants_ad(p, 0.5):
+        if watch_ad(p, 'double', day, d):
+            p.ads_double += 1
+            p.earn({'coins': coins}, 'ad_double')
+    if lid % CFG['chest_every'] == 0:
+        p.earn(CFG['chest'], 'chest')
+    if row['boss']:
+        p.earn(CFG['boss_first_win'], 'boss')
+        p.earn_blestki(CFG['blestki_sources']['boss_first_win'], 'boss_first_win')
+    p.best[lid] = stars
+    if lid % 4 == 0:
+        share = CFG.get('gold_frame_share')
+        gold = (sum(p.best.get(lid - k, 0) for k in range(4)) >= 11) if share is None else p.rnd.random() < share
+        if gold:
+            p.earn_blestki(CFG['blestki_sources']['gold_frame'], 'gold_frame')
+    p.wins_week += 1
+    p.tokens += CFG['tokens_boss_win'] if row['boss'] else (CFG['tokens_hard_win'] if row['diff'] else CFG['tokens_per_win'])
+    p.stars += stars
+    p.level += 1
+    p.attempts_on = 0
+
+
+# ---------------------------------------------------------------------------
+# report
+# ---------------------------------------------------------------------------
+CHECK_DAYS = (1, 3, 7, 14, 30)
+
+
+def _med(xs):
+    xs = sorted(xs)
+    return xs[len(xs) // 2] if xs else 0
+
+
+def _pct(x):
+    return '%d%%' % round(100 * x)
+
+
+def analyse(res, days):
+    """Per segment metrics. Returns dict seg -> metrics."""
+    M = {}
+    for seg, rows in res.items():
+        P = [p for p, _ in rows]
+        logs = [lg for _, lg in rows]
+        n = len(rows)
+        m = {'n': n}
+        m['level'] = {dd: _med([lg[dd - 1]['level'] for lg in logs]) for dd in CHECK_DAYS if dd <= days}
+        m['levels_day'] = {dd: sum(lg[dd - 1]['levels'] for lg in logs) / n for dd in CHECK_DAYS if dd <= days}
+        for key in ('coins', 'gems', 'boosters', 'lives'):
+            m[key] = {dd: _med([lg[dd - 1][key] for lg in logs]) for dd in CHECK_DAYS if dd <= days}
+        m['stuck'] = {dd: sum(1 for lg in logs if lg[dd - 1]['stuck_sessions']) / n for dd in range(1, days + 1)}
+        m['stuck_hard'] = {dd: sum(1 for lg in logs if lg[dd - 1]['stuck_hard']) / n for dd in range(1, days + 1)}
+        m['coin_pressure'] = {dd: sum(1 for lg in logs if lg[dd - 1]['coins'] < CFG['continue_cost_coins']) / n
+                              for dd in CHECK_DAYS if dd <= days}
+        # felt pressure: wanted a coin continue / booster and could not afford it, at least once by day dd
+        m['cant_afford_by'] = {dd: sum(1 for lg in logs if any(lg[k]['cant_afford'] for k in range(dd))) / n
+                               for dd in CHECK_DAYS if dd <= days}
+        m['cant_afford_play_by'] = {dd: sum(1 for lg in logs if any(lg[k]['cant_afford'] - lg[k]['cant_afford_decor'] > 0
+                                                                for k in range(dd))) / n for dd in CHECK_DAYS if dd <= days}
+        m['cant_afford_day'] = {dd: sum(1 for lg in logs if lg[dd - 1]['cant_afford']) / n for dd in CHECK_DAYS if dd <= days}
+        tot = Counter()
+        for lg in logs:
+            for d in lg:
+                tot.update(d)
+        pdays = n * days
+        m['rewarded_dau'] = tot['rewarded'] / pdays
+        m['inter_dau'] = tot['interstitial'] / pdays
+        m['rw_by'] = {k[3:]: v / pdays for k, v in tot.items() if k.startswith('rw_')}
+        m['wins_dau'] = tot['wins'] / pdays
+        m['fails_dau'] = tot['fails'] / pdays
+        m['near_share'] = tot['near_miss'] / max(1, tot['fails'])
+        m['continues'] = {k: tot['continue_' + k] / pdays for k in ('ad', 'coins', 'gems')}
+        m['rescue_rate'] = tot['rescued'] / max(1, tot['fails'])
+        m['pre_boost_per_win'] = tot['pre_boost'] / max(1, tot['wins'])
+        # booster need after level 60: boosters + continues per win for wins at levels > 60 (approx: days with level > 60)
+        late = Counter()
+        for lg in logs:
+            for d in lg:
+                if d['level'] > 60:
+                    late.update(d)
+        help_ = late['pre_boost'] + late['rescue_booster'] + late['continue_ad'] + late['continue_coins'] + late['continue_gems']
+        m['help_per_win_60'] = help_ / max(1, late['wins'])
+        m['boost_only_per_win_60'] = (late['pre_boost'] + late['rescue_booster']) / max(1, late['wins'])
+        bs = Counter()
+        for p in P:
+            bs.update(p.boss_stats)
+        m['boss'] = {'plain': bs['win_plain'] / max(1, bs['att_plain']), 'boost': bs['win_boost'] / max(1, bs['att_boost']),
+                     'att': bs['att_plain'] + bs['att_boost'], 'boost_share': bs['att_boost'] / max(1, bs['att_plain'] + bs['att_boost'])}
+        spend = Counter()
+        for p in P:
+            spend.update(p.spend)
+        m['iap_total'] = sum(v for k, v in spend.items() if not k.startswith('_'))
+        m['spend'] = spend
+        m['payers'] = sum(1 for p in P if p.payer) / n
+        gs, gsrc, cs, csrc, bsrc, buse = Counter(), Counter(), Counter(), Counter(), Counter(), Counter()
+        for p in P:
+            gs.update(p.gem_sink)
+            gsrc.update(p.gem_src)
+            cs.update(p.coin_sink)
+            csrc.update(p.coin_src)
+            bsrc.update(p.boost_src)
+            buse.update(p.boost_use)
+        m['gem_sink'], m['gem_src'], m['coin_sink'], m['coin_src'] = gs, gsrc, cs, csrc
+        m['boost_src'], m['boost_use'] = bsrc, buse
+        m['arpdau_iap'] = m['iap_total'] / pdays
+        m['arpdau_ads'] = (tot['rewarded'] * CFG['ecpm_rewarded'] + tot['interstitial'] * CFG['ecpm_inter']) \
+            * CFG['fill'] / 1000 / pdays
+        # imba: free boosters accumulate (> 7 days of use) or coins never a constraint
+        use_per_day = sum(buse.values()) / pdays
+        m['boost_days_stock'] = (_med([lg[-1]['boosters'] for lg in logs]) / use_per_day) if use_per_day else 99
+        last = [lg[-1]['coins'] for lg in logs]
+        m['coins_never_constraint'] = sum(1 for lg in logs if min(d['coins'] for d in lg[2:]) >= 2 * CFG['continue_cost_coins']) / n
+        m['imba'] = m['boost_days_stock'] > 7 or m['coins_never_constraint'] > 0.5
+        M[seg] = m
+    return M
+
+
+def drivers(M):
+    """IAP $ by driver: direct products + gem packs attributed to the gem sinks of the same segment."""
+    out = Counter()
+    for seg, m in M.items():
+        w = SEGMENTS[seg]['share'] / m['n']
+        sp = m['spend']
+        gem_dollars = sum(v for k, v in sp.items() if k.startswith('gems') and not k.startswith('_'))
+        tot_sink = sum(m['gem_sink'].values()) or 1
+        for sink, g in m['gem_sink'].items():
+            out[sink] += w * gem_dollars * g / tot_sink
+        for k in ('starter_pack', 'no_ads', 'pass_gold', 'vip_monthly', 'vip_yearly', 'lives_unlimited_1h'):
+            out[k] += w * sp.get(k, 0)
+    return out
+
+
+def write_report(M, days, players, notes, compare=None, T=None):
+    segs = list(M)
+    L = []
+    L.append('# Bug Restorers: economy simulation (30 days)\n')
+    L.append('Generated by `python3 -I tools/sim_economy.py --players %d --days %d` from `tools/level_winrates.json` '
+             '(human-like bot of `tools/sim_players.py` on the real `levels_bugs.json`). Numbers = RC values of '
+             '`docs/09-monetization-economy-2.md`, section 9. Medians unless stated. All money is a placeholder model '
+             '(eCPM rewarded $%.1f, interstitial $%.1f, fill %d%%), useful for comparing variants, not as a forecast.\n'
+             % (players, days, CFG['ecpm_rewarded'], CFG['ecpm_inter'], CFG['fill'] * 100))
+    L.append('Segments (share of DAU used for the weighted totals): ' + ', '.join(
+        '%s %.1f%%' % (s, SEGMENTS[s]['share'] * 100) for s in segs) + '.\n')
+    L.append('## Targets of docs/09 section 5 and the result\n')
+    L.append('| Target | Value | Status |\n|---|---|---|')
+    for row in notes:
+        L.append('| %s | %s | %s |' % row)
+    L.append('')
+    if compare:
+        L.append('## Before / after: RC 1.2 (docs/01) against this doc\n')
+        L.append('Same players, same seeds. "Before" = the shipped numbers (level coins 20 + 10/star, continue 600, '
+                 '3 boosters x2 at start, ad cap 30 with the 1/3/5/10/25 ladder, pass 3 tokens per step) and no boss '
+                 'levels.\n')
+        L.append('| Segment | Metric | RC 1.2 | docs/09 |')
+        L.append('|---|---|---|---|')
+        for r in compare:
+            L.append('| %s | %s | %s | %s |' % r)
+        L.append('')
+    if T is not None:
+        L.append('## Boss levels (bot, %s)\n' % 'human-like')
+        L.append('Variant (tools/boss_levels.json, chosen by `gen_levels.py --tune --boss`): `as_is` = the band\'s '
+                 'parameters, `slack1` = slack 1, `hard1` / `hard2` = slack 1 and +2 / +4 pieces; every boss keeps '
+                 'charges >= par + 1. Win rates: first try, no booster / with Anthill (+%d charges) / with the '
+                 'X-ray magnifier / with +1 undo; c1 = P(win | fail) after one "Save the attempt".\n' % ANTHILL)
+        L.append('| Level | variant | no booster | Anthill | X-ray | +1 undo | Save x1 | Vacuum at fail | Rainbow at fail |')
+        L.append('|---|---|---|---|---|---|---|---|---|')
+        for k in sorted(T.boss):
+            r = T.L[k]
+            L.append('| %d | %s | %s | %s | %s | %s | %s | %s | %s |' % (
+                k, r.get('boss_variant', '-'), _pct(r['p1']), _pct(r['ah']), _pct(r['xr']), _pct(r['un']),
+                _pct(r['c1']), _pct(r['vac']), _pct(r['rb'])))
+        bs = [T.L[k] for k in sorted(T.boss)]
+        L.append('| **mean** | | **%s** | **%s** | **%s** | **%s** | **%s** | **%s** | **%s** |' % tuple(
+            _pct(sum(r[x] for r in bs) / len(bs)) for x in ('p1', 'ah', 'xr', 'un', 'c1', 'vac', 'rb')))
+        L.append('')
+        L.append('Normal levels by band (bot): first-try win, P(win | fail) after Save x1 / x2, share of near misses '
+                 'among fails, mean layers left at a fail.\n')
+        L.append('| Levels | first try | Save x1 | Save x2 | near miss | layers left | Anthill | X-ray | +1 undo |')
+        L.append('|---|---|---|---|---|---|---|---|---|')
+        for a, b in ((1, 30), (31, 60), (61, 100), (101, 140), (141, 200), (201, 300), (301, 400), (401, 500)):
+            rs = [T.L[i] for i in range(a, b + 1) if not T.L[i]['boss']]
+            L.append('| %d-%d | %s | %s | %s | %s | %.1f | %s | %s | %s |' % (
+                a, b, *(_pct(sum(r[x] for r in rs) / len(rs)) for x in ('p1', 'c1', 'c2', 'near')),
+                sum(r['left'] for r in rs) / len(rs),
+                *(_pct(sum(r[x] for r in rs) / len(rs)) for x in ('ah', 'xr', 'un'))))
+        L.append('')
+    L.append('## Progress (median level reached; levels per active day)\n')
+    L.append('| Segment | ' + ' | '.join('day %d' % d for d in CHECK_DAYS) + ' | levels/day d1 | d7 | d30 |')
+    L.append('|---|' + '---|' * (len(CHECK_DAYS) + 3))
+    for s in segs:
+        m = M[s]
+        L.append('| %s | %s | %.1f | %.1f | %.1f |' % (s, ' | '.join(str(m['level'][d]) for d in CHECK_DAYS),
+                                                      m['levels_day'][1], m['levels_day'][7], m['levels_day'][30]))
+    L.append('')
+    for key, title in (('coins', 'Coins'), ('gems', 'Gems'), ('boosters', 'Boosters in stock (all kinds)'),
+                       ('lives', 'Lives at the end of the day')):
+        L.append('## %s (median at the end of the day)\n' % title)
+        L.append('| Segment | ' + ' | '.join('day %d' % d for d in CHECK_DAYS) + ' |')
+        L.append('|---|' + '---|' * len(CHECK_DAYS))
+        for s in segs:
+            L.append('| %s | %s |' % (s, ' | '.join(str(M[s][key][d]) for d in CHECK_DAYS)))
+        L.append('')
+    L.append('## Pressure: coins below one continue (%d), stuck without lives\n' % CFG['continue_cost_coins'])
+    L.append('"Stuck" = a session ended because lives were 0 and the player did not refill (ad, coins, gems). '
+             '"Hard stuck" = the same and coins below a refill.\n')
+    L.append('"Could not afford" = wanted a coin continue, a coin booster or a luxury decor and had too few coins (cumulative by the day); the next three columns count only continues and boosters.\n')
+    L.append('| Segment | could not afford by d1 | d3 | d7 | d14 | d30 | of it a continue / booster: by d3 | d7 | d30 | coins < continue d3 | d30 | stuck d1 | d3 | d7 | d14 | d30 | hard stuck d7 | d30 |')
+    L.append('|---|' + '---|' * 17)
+    for s in segs:
+        m = M[s]
+        L.append('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
+            s, ' | '.join(_pct(m['cant_afford_by'][d]) for d in CHECK_DAYS),
+            _pct(m['cant_afford_play_by'][3]), _pct(m['cant_afford_play_by'][7]), _pct(m['cant_afford_play_by'][30]),
+            _pct(m['coin_pressure'][3]), _pct(m['coin_pressure'][30]),
+            ' | '.join(_pct(m['stuck'][d]) for d in CHECK_DAYS), _pct(m['stuck_hard'][7]), _pct(m['stuck_hard'][30])))
+    L.append('')
+    L.append('Stuck share by day (all days):\n')
+    L.append('| Segment | ' + ' | '.join(str(d) for d in range(1, days + 1)) + ' |')
+    L.append('|---|' + '---|' * days)
+    for s in segs:
+        L.append('| %s | %s |' % (s, ' | '.join(str(round(100 * M[s]['stuck'][d])) for d in range(1, days + 1))))
+    L.append('')
+    L.append('## Help per win after level 60 (boosters + continues), boss levels\n')
+    L.append('| Segment | wins/day | fails/day | near-miss share of fails | help per win (60+) | boosters per win (60+) '
+             '| continues ad / coins / gems per day | rescued fails | boss win, no booster | boss win, booster | '
+             'boss attempts with booster |')
+    L.append('|---|' + '---|' * 10)
+    for s in segs:
+        m = M[s]
+        L.append('| %s | %.1f | %.1f | %s | 1 in %.1f | 1 in %.1f | %.2f / %.2f / %.2f | %s | %s | %s | %s |' % (
+            s, m['wins_dau'], m['fails_dau'], _pct(m['near_share']), 1 / max(1e-6, m['help_per_win_60']),
+            1 / max(1e-6, m['boost_only_per_win_60']), m['continues']['ad'], m['continues']['coins'],
+            m['continues']['gems'], _pct(m['rescue_rate']), _pct(m['boss']['plain']), _pct(m['boss']['boost']),
+            _pct(m['boss']['boost_share'])))
+    L.append('')
+    L.append('## Ads per DAU\n')
+    L.append('| Segment | rewarded | of it: ladder | continue | life | x2 | interstitial |')
+    L.append('|---|---|---|---|---|---|---|')
+    for s in segs:
+        m = M[s]
+        rb = m['rw_by']
+        L.append('| %s | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f |' % (
+            s, m['rewarded_dau'], rb.get('ladder', 0), rb.get('continue', 0), rb.get('life', 0),
+            rb.get('double', 0), m['inter_dau']))
+    wr = sum(SEGMENTS[s]['share'] * M[s]['rewarded_dau'] for s in segs)
+    wi = sum(SEGMENTS[s]['share'] * M[s]['inter_dau'] for s in segs)
+    L.append('| **weighted** | **%.2f** | | | | | **%.2f** |' % (wr, wi))
+    L.append('')
+    L.append('## Revenue model (placeholder)\n')
+    L.append('| Segment | payers | IAP $/DAU | ads $/DAU | ARPDAU |')
+    L.append('|---|---|---|---|---|')
+    ti = ta = 0
+    for s in segs:
+        m = M[s]
+        ti += SEGMENTS[s]['share'] * m['arpdau_iap']
+        ta += SEGMENTS[s]['share'] * m['arpdau_ads']
+        L.append('| %s | %s | $%.3f | $%.4f | $%.3f |' % (s, _pct(m['payers']), m['arpdau_iap'], m['arpdau_ads'],
+                                                         m['arpdau_iap'] + m['arpdau_ads']))
+    L.append('| **weighted** | | **$%.3f** | **$%.4f** | **$%.3f** |' % (ti, ta, ti + ta))
+    L.append('')
+    dr = drivers(M)
+    tot = sum(dr.values()) or 1
+    L.append('IAP by driver (gem packs attributed to what the gems were spent on):\n')
+    L.append('| Driver | share of IAP |')
+    L.append('|---|---|')
+    for k, v in dr.most_common():
+        L.append('| %s | %s |' % (k, _pct(v / tot)))
+    L.append('')
+    L.append('## Sources and sinks (per player over %d days, mean)\n' % days)
+    for s in segs:
+        m = M[s]
+        n = m['n']
+        L.append('**%s.** Coins in: %s. Coins out: %s. Gems in: %s. Gems out: %s. Boosters in: %s. Boosters used: %s.\n' % (
+            s, _fmt(m['coin_src'], n), _fmt(m['coin_sink'], n), _fmt(m['gem_src'], n), _fmt(m['gem_sink'], n),
+            _fmt(m['boost_src'], n), _fmt(m['boost_use'], n)))
+    L.append('## Imba check\n')
+    L.append('Flag if the median booster stock covers more than 7 days of use, or if more than half of the segment '
+             'never drops below 2 continues of coins after day 3.\n')
+    L.append('| Segment | stock in days of use (day 30) | coins never a constraint | flag |')
+    L.append('|---|---|---|---|')
+    for s in segs:
+        m = M[s]
+        L.append('| %s | %.1f | %s | %s |' % (s, m['boost_days_stock'], _pct(m['coins_never_constraint']),
+                                              'IMBA' if m['imba'] else 'ok'))
+    L.append('')
+    with open(REPORT, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(L) + '\n')
+
+
+def _fmt(c, n):
+    items = [(k, v / n) for k, v in c.most_common() if v / n >= 0.05]
+    return ', '.join('%s %.1f' % (k, v) if v < 10 else '%s %d' % (k, round(v)) for k, v in items) or '-'
+
+
+def targets(M, T):
+    """docs/09 section 5 targets -> rows (target, value, status)."""
+    rows = []
+    f = M['f2p_noads']
+    a = M['f2p_ads']
+
+    def ok(c):
+        return 'ok' if c else '**miss**'
+    v = f['cant_afford_by'][3]
+    rows.append(('F2P (no ads): by day 3 wanted something for coins (continue, booster, luxury decor) and could not afford it: 40-80%', _pct(v),
+                 ok(0.4 <= v <= 0.8)))
+    v = a['cant_afford_by'][3]
+    rows.append(('F2P (ads): the same by day 3: 25-60%', _pct(v), ok(0.25 <= v <= 0.6)))
+    v = f['cant_afford_play_by'][7]
+    rows.append(('F2P (no ads): could not afford a continue / booster (not decor) by day 7: >= 25%', _pct(v), ok(v >= 0.25)))
+    v = f['cant_afford_day'][30]
+    rows.append(('F2P (no ads): coin pressure persists (could not afford on day 30): >= 15%', _pct(v), ok(v >= 0.15)))
+    ids = range(61, T.n + 1)
+    need = sum((1 - T.L[i]['p1']) ** 2 for i in ids) / len(ids)
+    rows.append(('Levels 61+: a level is not won in 2 plain attempts (= needs a booster / continue) 1 in 6-10',
+                 '1 in %.1f' % (1 / need), ok(1 / 10 <= need <= 1 / 6)))
+    v = f['help_per_win_60']
+    rows.append(('F2P no ads after 60: help actually used (boosters + continues) 1 in 3-8 wins',
+                 '1 in %.1f' % (1 / max(1e-6, v)), ok(1 / 8 <= v <= 1 / 3)))
+    # tuning bands (tools/levels_v2.py boss_band): 30-38% first try (level 30: 45-55%, level 45: 35-45%), Anthill 70-80%
+    bosses = [T.L[k] for k in sorted(T.boss) if k <= T.n and k not in (30, 45)]
+    p0 = sum(r['p1'] for r in bosses) / len(bosses)
+    p1 = sum(r['ah'] for r in bosses) / len(bosses)
+    rows.append(('Boss levels 75-500 (mean), bot first-try win without boosters 30-38%', _pct(p0), ok(0.30 <= p0 <= 0.38)))
+    rows.append(('Boss levels 75-500 (mean), bot win with Anthill 70-80%', _pct(p1), ok(0.70 <= p1 <= 0.80)))
+    for s in ('f2p_noads', 'f2p_ads'):
+        v = max(M[s]['stuck'][d] for d in range(1, len(M[s]['stuck']) + 1))
+        rows.append(('%s: share of players stuck on any day <= 35%%' % s, _pct(v), ok(v <= 0.35)))
+        v = M[s]['stuck_hard'][30]
+        rows.append(('%s: hard stuck on day 30 <= 15%%' % s, _pct(v), ok(v <= 0.15)))
+    v = a['rewarded_dau']
+    rows.append(('Ad watchers: rewarded per DAU 5-9 (soft cap 12, hard cap %d)' % CFG['ads_daily_cap'], '%.1f' % v,
+                 ok(5 <= v <= 9)))
+    for s in ('f2p_noads', 'f2p_ads'):
+        rows.append(('%s: no imba (stock <= 7 days, coins a constraint)' % s,
+                     '%.1f days, %s never constrained' % (M[s]['boost_days_stock'], _pct(M[s]['coins_never_constraint'])),
+                     ok(not M[s]['imba'])))
+    dr = drivers(M)
+    tot = sum(dr.values()) or 1
+    v = dr['continue'] / tot
+    top = dr.most_common(1)[0][0] if dr else ''
+    rows.append(('"Save the attempt" is the #1 IAP driver, 30-55% of IAP', '%s (#1: %s)' % (_pct(v), top),
+                 ok(0.30 <= v <= 0.55 and top == 'continue')))
+    return rows
+
+
+# RC 1.2 as shipped (docs/01 sections 3, 4, 13): the "before" of this doc. No boss levels, no new boosters.
+BASELINE = {
+    'economy_start': {'coins': 300, 'lives': 5, 'gems': 0, 'boosters': {'ladybug': 2, 'magnifier': 2, 'undo': 2}},
+    'reward_level_coins_base': 20, 'reward_level_coins_per_star': 10, 'boss_coins_mult': 1,
+    'combo_bonus_cap': 40, 'combo_bonus_avg': 10,
+    'chest': {'coins': 100, 'boosters': 1, 'packs': {'common': 1}},
+    'continue_cost_coins': 600, 'continue_coins_max_per_attempt': 3, 'gems_continue_prices': [15, 25, 39],
+    'lives_refill_cost_coins': 600,
+    'booster_price_coins': {'ladybug': 400, 'magnifier': 300, 'undo': 300},
+    'booster_price_gems': {'ladybug': 25, 'magnifier': 19, 'undo': 19},
+    'booster_unlock': {'ladybug': 6, 'undo': 1, 'magnifier': 1, 'net': 10 ** 6, 'anthill': 10 ** 6,
+                       'xray': 10 ** 6, 'vacuum': 10 ** 6, 'rainbow': 10 ** 6},
+    'ads_daily_cap': 30, 'ads_soft_cap': 30, 'ads_double_daily_cap': 30, 'ads_life_daily_cap': 30,
+    'ad_ladder': [(1, {'coins': 50}), (3, {'packs': {'single': 1}}), (5, {'boosters': {'ladybug': 2}}),
+                  (10, {'packs': {'rare': 1}}), (25, {'gems': 5})],
+    'daily_ad_goal_chest': {}, 'ad_chest_seals': 10 ** 6,
+    'ads_inter_cooldown_min': 4.0, 'ads_inter_daily_cap': 99, 'ads_inter_after_rewarded_min': 0,
+    'ads_inter_min_wins_in_session': 1,
+    'daily_reward': [{'coins': 100}, {'boosters': {'ladybug': 1}}, {'coins': 200}, {'packs': {'common': 1}},
+                     {'boosters': {'magnifier': 1, 'undo': 1}}, {'coins': 300}, {'packs': {'rare': 1}}],
+    'daily_tasks_tokens': 15, 'daily_tasks_coins': 0,
+    'pass_tokens_per_step': 3, 'pass_unlock_level': 1,
+    'pass_free': {'coins_per_step': 80, 'boosters_every': 3, 'gems_total': 15, 'packs_every': 10},
+    'museum_cash_per_day': 0, 'decor_luxury_want': 0, 'decor_premium_prob': {},
+}
+
+
+def run_variant(players, days, seed, over, bosses):
+    saved = json.loads(json.dumps(CFG))
+    CFG.update(over)
+    try:
+        T = LevelTable(bosses=bosses)
+        res = simulate(players, days, seed, T)
+        M = analyse(res, days)
+        return M, T
+    finally:
+        CFG.clear()
+        CFG.update(saved)
+
+
+def compare_rows(Mb, M):
+    rows = []
+    for seg in ('f2p_noads', 'f2p_ads', 'minnow'):
+        b, m = Mb[seg], M[seg]
+        rows.append((seg, 'coins day 7 / 30 (median)', '%d / %d' % (b['coins'][7], b['coins'][30]),
+                     '%d / %d' % (m['coins'][7], m['coins'][30])))
+        rows.append((seg, 'boosters in stock day 30 (median)', str(b['boosters'][30]), str(m['boosters'][30])))
+        rows.append((seg, 'could not afford by day 3 / 30', '%s / %s' % (_pct(b['cant_afford_by'][3]), _pct(b['cant_afford_by'][30])),
+                     '%s / %s' % (_pct(m['cant_afford_by'][3]), _pct(m['cant_afford_by'][30]))))
+        rows.append((seg, 'coins never a constraint after day 3', _pct(b['coins_never_constraint']),
+                     _pct(m['coins_never_constraint'])))
+        rows.append((seg, 'rewarded / interstitial per DAU', '%.1f / %.1f' % (b['rewarded_dau'], b['inter_dau']),
+                     '%.1f / %.1f' % (m['rewarded_dau'], m['inter_dau'])))
+        rows.append((seg, 'median level day 30', str(b['level'][30]), str(m['level'][30])))
+    wb = sum(SEGMENTS[s]['share'] * (Mb[s]['arpdau_iap'] + Mb[s]['arpdau_ads']) for s in Mb)
+    wm = sum(SEGMENTS[s]['share'] * (M[s]['arpdau_iap'] + M[s]['arpdau_ads']) for s in M)
+    rows.append(('all', 'ARPDAU (weighted, placeholder model)', '$%.3f' % wb, '$%.3f' % wm))
+    return rows
+
+
+# ---------------------------------------------------------------------------
+# part 3: blestki (docs/10 4.2 / 4.11)
+# ---------------------------------------------------------------------------
+BLESTKI_SEGMENTS = ('f2p_noads', 'f2p_ads', 'minnow')
+BLESTKI_HEADER = '## Blestki (docs/10 4.2, 4.11)'
+
+
+def blestki_run(players=200, days=240, seed=7, over=None):
+    saved = json.loads(json.dumps(CFG))
+    CFG.update(over or {})
+    try:
+        T = LevelTable()
+        out = {}
+        for seg in BLESTKI_SEGMENTS:
+            rnd = random.Random(seed * 131 + BLESTKI_SEGMENTS.index(seg))
+            out[seg] = [run_player(seg, random.Random(rnd.random()), T, days)[0] for _ in range(players)]
+        return out
+    finally:
+        CFG.clear()
+        CFG.update(saved)
+
+
+def blestki_analyse(res, days):
+    M = {}
+    for seg, ps in res.items():
+        n = len(ps)
+        reach = sorted(p.blestki_1500_day if p.blestki_1500_day is not None else 10 ** 6 for p in ps)
+        med = reach[n // 2]
+        src = Counter()
+        for p in ps:
+            src.update(p.blestki_src)
+        per_day = {k: v / n / days for k, v in src.items()}
+        openers = [p for p in ps if p.dreamer is False]
+        gaps = []
+        for p in openers:
+            ds = [d for d, k in p.chests if k == 'small']
+            gaps += [b - a for a, b in zip(ds, ds[1:])]
+        first = sorted(min([d for d, k in p.chests if k == 'small'] or [10 ** 6]) for p in openers)
+        smalls = [sum(1 for _, k in p.chests if k == 'small') for p in openers]
+        dreamers = [p for p in ps if p.dreamer]
+        M[seg] = {
+            'median_1500': med, 'reached': sum(1 for x in reach if x < 10 ** 6) / n,
+            'p25_1500': reach[n // 4], 'p75_1500': reach[3 * n // 4],
+            'per_day': per_day, 'per_day_total': sum(per_day.values()),
+            'small_gap_median': _med(gaps) if gaps else None,
+            'small_gap_min_share': (sum(1 for g in gaps if g < 14) / len(gaps)) if gaps else 0.0,
+            'small_per_opener': (sum(smalls) / len(smalls)) if smalls else 0.0,
+            'small_days_per_chest': (days / (sum(smalls) / len(smalls))) if smalls and sum(smalls) else None,
+            'first_small_median': first[len(first) // 2] if first else None,
+            'dreams_per_dreamer': (sum(len(p.dreams) for p in dreamers) / len(dreamers)) if dreamers else 0.0,
+            'level_end': _med([p.level for p in ps]),
+        }
+    return M
+
+
+def blestki_targets(M):
+    rows = []
+    v = M['f2p_noads']['median_1500']
+    rows.append(('F2P (no ads): median days to 1 500 earned blestki 140-200', str(v), 'ok' if 140 <= v <= 200 else '**miss**'))
+    v = M['f2p_ads']['median_1500']
+    rows.append(('F2P (ads): median days to 1 500 earned blestki 80-120', str(v), 'ok' if 80 <= v <= 120 else '**miss**'))
+    for seg in ('f2p_noads', 'f2p_ads'):
+        g = M[seg]['small_days_per_chest']
+        rows.append(('%s: a chest opener gets the small star chest at most every 14 days' % seg,
+                     '%s days per chest' % ('%.0f' % g if g else 'never'),
+                     'ok' if g is None or g >= 14 else '**IMBA**'))
+    return rows
+
+
+def blestki_section(M, players, days, sens=None):
+    L = [BLESTKI_HEADER, '',
+         'Generated by `python3 -I tools/sim_economy.py` (part 3): %d players per segment, %d days. Duplicates use '
+         'the real card rarities of `cards_bugs.json` and the pack odds of the game (55/27/12/5/1, the last card of a '
+         'pack at least `min_rarity`), the album restarts every 56 days. Mastery sources: `blestki_sources` '
+         '(gold frame 2, first boss win 5, museum room 10 + a common pack, weekly masterpiece 10 from level 60). '
+         'From level 10 half of the players set a 1 500 Dream and save; the other half decide weekly: big chest '
+         '(800, 30%%) or small chest (300) when affordable.' % (players, days), '',
+         '| Target | Value | Status |', '|---|---|---|']
+    for t, v, st in blestki_targets(M):
+        L.append('| %s | %s | %s |' % (t, v, st))
+    L += ['', '| Segment | median days to 1 500 (p25-p75) | reached in %d days | blestki / day | duplicates | gold frame '
+          '| boss | rooms | masterpiece | small chests per opener | days per small chest | first small chest (median day) '
+          '| Dreams bought per dreamer | median level day %d |' % (days, days),
+          '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+    for seg, m in M.items():
+        pd = m['per_day']
+
+        def f(k):
+            return '%.2f' % pd.get(k, 0.0)
+
+        def d(x):
+            return '-' if x is None or x >= 10 ** 6 else str(x)
+        L.append('| %s | %s (%s-%s) | %s | %.1f | %s | %s | %s | %s | %s | %.1f | %s | %s | %.2f | %d |' % (
+            seg, d(m['median_1500']), d(m['p25_1500']), d(m['p75_1500']), _pct(m['reached']), m['per_day_total'],
+            f('duplicates'), f('gold_frame'), f('boss_first_win'), f('room_done'), f('masterpiece_done'),
+            m['small_per_opener'], '%.0f' % m['small_days_per_chest'] if m['small_days_per_chest'] else '-',
+            d(m['first_small_median']), m['dreams_per_dreamer'], m['level_end']))
+    L += ['', 'Gold frames: the model gives the gold frame to 50%% of finished paintings (`gold_frame_share`, the '
+          'assumption of docs/10 4.2: players replay levels for 3 stars). Rooms: 15 rooms exist, so `room_done` dries '
+          'up after the last room (~day 80-120); the per-day figure is the %d-day average.' % days]
+    if sens:
+        L += ['', 'Sensitivity (lower bound): gold frames only from the bot\'s first-try stars (s3 0.2-0.36, no replays):']
+        for seg, m in sens.items():
+            md = m['median_1500']
+            L.append('- %s: median days to 1 500 %s, %.1f blestki / day (gold frame %.2f / day)' % (
+                seg, 'over %d' % days if md >= 10 ** 6 else str(md), m['per_day_total'], m['per_day'].get('gold_frame', 0.0)))
+        L.append('  If live data shows few gold frames (the bot case), apply the rule of docs/10 4.11 below.')
+    L += ['', 'Rule of docs/10 4.11: if the no-ads median is > 220 days raise `blestki_sources.gold_frame` to 3; '
+          'if < 120 lower `room_done` to 5.', '']
+    return '\n'.join(L)
+
+
+def write_blestki(M, players, days, sens=None):
+    try:
+        with open(REPORT, encoding='utf-8') as f:
+            text = f.read()
+    except OSError:
+        text = ''
+    k = text.find(BLESTKI_HEADER)
+    if k >= 0:
+        text = text[:k].rstrip() + '\n'
+    text = text.rstrip() + '\n\n' + blestki_section(M, players, days, sens)
+    with open(REPORT, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+def run_blestki(argv):
+    bp = int(_arg(argv, '--blestki-players', 200))
+    bd = int(_arg(argv, '--blestki-days', 240))
+    seed = int(_arg(argv, '--seed', 1)) + 6
+    M = blestki_analyse(blestki_run(bp, bd, seed), bd)
+    sens = blestki_analyse(blestki_run(bp, bd, seed, {'gold_frame_share': None}), bd)
+    write_blestki(M, bp, bd, sens)
+    for r in blestki_targets(M):
+        print(' | '.join(r))
+    return M
+
+
+def main(argv):
+    players = int(_arg(argv, '--players', 1000))
+    days = int(_arg(argv, '--days', 30))
+    seed = int(_arg(argv, '--seed', 1))
+    if '--blestki-only' not in argv:
+        M, T = run_variant(players, days, seed, {}, True)
+        Mb, _ = run_variant(players, days, seed, BASELINE, False)
+        notes = targets(M, T)
+        write_report(M, days, players, notes, compare_rows(Mb, M), T)
+        for r in notes:
+            print(' | '.join(r))
+    if '--no-blestki' not in argv:
+        run_blestki(argv)
+    print('wrote', REPORT)
+
+
+if __name__ == '__main__':
+    if '--measure' in sys.argv:
+        measure(sys.argv)
+    else:
+        main(sys.argv)

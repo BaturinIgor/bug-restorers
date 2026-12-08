@@ -1,0 +1,840 @@
+//
+//  ShopView.swift
+//  UI
+//
+//  shop, organised in tabs: Gems (gem packs with bonus %, first purchase x2, gem sinks:
+//  skins of the week, lives), Coins (coin packs, gold for gems, starter offer), Packs (rare
+//  packs, unlimited lives, no_ads, boosters for coins or gems), VIP (Restorers Club paywall)
+//  and Passes (season pass, monthly pass, yearly album). "Restore purchases" on every tab.
+//  The initial tab follows `source` ("topbar_gems" / "gems_short" -> Gems, "vip..." -> VIP,
+//  "pass..." -> Passes).
+//  The offer popup is in OfferPopup.swift.
+//  Round 3 (progressive shop, RC `shop_reveal_levels`): levels 1-9 only Coins (+ starter offer), 10+ Packs,
+//  25+ Gems, 40+ VIP and Passes (tabs with something the player owns stay); at most `shop_tab_max_items` (8)
+//  products per tab, the rest behind "More"; weekly VIP, platinum, monthly pass and yearly album behind RC flags.
+//
+
+import SwiftUI
+
+enum ShopTab: String, CaseIterable, Identifiable {
+    case gems, coins, packs, vip, passes
+    var id: String { rawValue }
+    var title: String { L("shop.tab.\(rawValue)") }
+
+    var symbol: String {
+        switch self {
+        case .gems: return "diamond.fill"
+        case .coins: return "dollarsign.circle.fill"
+        case .packs: return "rectangle.stack.fill"
+        case .vip: return "crown.fill"
+        case .passes: return "ticket.fill"
+        }
+    }
+
+    /// Round 3: tabs revealed by the max level reached (see `ShopReveal`).
+    static func visible(maxLevel: Int, reveal: ShopReveal, vipEnabled: Bool, isVIP: Bool,
+                        ownsPassItems: Bool) -> [ShopTab] {
+        allCases.filter { t in
+            switch t {
+            case .coins: return true
+            case .packs: return reveal.packsOpen(maxLevel: maxLevel)
+            case .gems: return reveal.gemsOpen(maxLevel: maxLevel)
+            case .vip: return isVIP || (vipEnabled && reveal.vipPassesOpen(maxLevel: maxLevel))
+            case .passes: return ownsPassItems || reveal.vipPassesOpen(maxLevel: maxLevel)
+            }
+        }
+    }
+
+    static func initial(for source: String) -> ShopTab {
+        if source.contains("gems") { return .gems }
+        if source.contains("vip") { return .vip }
+        if source.contains("pass") { return .passes }
+        if source.contains("coins") || source == "lives_empty" || source == "fail" { return .coins }
+        return .gems
+    }
+}
+
+struct ShopView: View {
+    let source: String
+    let onClose: (() -> Void)?
+
+    @ObservedObject private var storeService = StoreService.shared
+    @ObservedObject private var economy = Economy.shared
+    @ObservedObject private var save = SaveStore.shared
+    @ObservedObject private var events = LiveEvents.shared
+    @ObservedObject private var passes = Passes.shared
+    @State private var tab: ShopTab
+    @State private var restoring = false
+    @State private var openPass: LiveEventDef? = nil
+    @State private var showMonthly = false
+    @State private var showYear = false
+    /// Tabs whose "More" was tapped (round 3: max `shop_tab_max_items` products per tab).
+    @State private var expanded: Set<ShopTab> = []
+
+    init(source: String, onClose: (() -> Void)?) {
+        self.source = source
+        self.onClose = onClose
+        _tab = State(initialValue: ShopTab.initial(for: source))
+    }
+
+    private var rc: RemoteConfigService { RemoteConfigService.shared }
+
+    private var reveal: ShopReveal { rc.json(.shopRevealLevels, as: ShopReveal.self) ?? ShopReveal() }
+
+    /// Bought / claimable pass content keeps the Passes tab visible below the reveal level.
+    private var ownsPassItems: Bool {
+        let gold = events.activePass.map { events.hasGoldTrack($0) } ?? false
+        return gold || passes.hasMonthlyPremium || passes.monthlyClaimableCount + passes.yearClaimableCount > 0
+    }
+
+    private var visibleTabs: [ShopTab] {
+        ShopTab.visible(maxLevel: economy.maxLevel, reveal: reveal, vipEnabled: rc.bool(.vipEnabled),
+                        isVIP: economy.isVIP, ownsPassItems: ownsPassItems)
+    }
+
+    /// The selected tab, or Coins when the source asked for a tab that is not revealed yet.
+    private var shownTab: ShopTab { visibleTabs.contains(tab) ? tab : .coins }
+
+    private var gemsRevealed: Bool { visibleTabs.contains(.gems) || economy.gems > 0 }
+
+    /// Products a tab shows before "More".
+    private func budget(_ t: ShopTab) -> Int {
+        expanded.contains(t) ? Int.max / 2 : ProductID.shopTabLimit(rc.int(.shopTabMaxItems))
+    }
+
+    @ViewBuilder private func moreButton(_ t: ShopTab, hidden: Int) -> some View {
+        if hidden > 0 {
+            Button {
+                Analytics.log(.shopMoreTap(tab: t.rawValue))
+                Haptics.shared.selection()
+                withAnimation(.easeOut(duration: 0.25)) { _ = expanded.insert(t) }
+            } label: {
+                Label(LF("shop.more", hidden), systemImage: "chevron.down")
+            }
+            .buttonStyle(BulgeButtonStyle(kind: .secondary, fullWidth: true, fontSize: 15))
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            header
+            tabBar
+            ScrollView {
+                VStack(spacing: 14) {
+                    switch shownTab {
+                    case .gems: gemsTab
+                    case .coins: coinsTab
+                    case .packs: packsTab
+                    case .vip: VIPView(placement: "shop_\(source)", onClose: nil)
+                    case .passes: passesTab
+                    }
+                    footer
+                }
+                .padding(16)
+            }
+        }
+        .onAppear {
+            if onClose != nil { Analytics.screen("shop") }
+            Task { await storeService.loadProductsIfNeeded() }
+        }
+        .fullScreenCover(item: $openPass) { e in
+            PassView(event: e, onClose: { openPass = nil })
+        }
+        .fullScreenCover(isPresented: $showMonthly) {
+            MonthlyPassView(onClose: { showMonthly = false })
+        }
+        .fullScreenCover(isPresented: $showYear) {
+            YearAlbumView(onClose: { showYear = false })
+        }
+    }
+
+    // MARK: Header & tabs
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            if let onClose {
+                ScreenHeader(title: L("shop.title"), onBack: onClose)
+            } else {
+                Text(L("shop.title"))
+                    .font(Theme.font(26, .heavy))
+                    .foregroundColor(Theme.textOnDark)
+                    .padding(.leading, 16)
+                Spacer()
+            }
+            if gemsRevealed { GemLabel(amount: economy.gems, size: 15) }
+            CoinLabel(amount: economy.coins, size: 15)
+                .padding(.trailing, 12)
+        }
+    }
+
+    private var tabBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(visibleTabs) { t in
+                    Button {
+                        withAnimation(.easeOut(duration: 0.2)) { tab = t }
+                        Haptics.shared.selection()
+                    } label: {
+                        Label(t.title, systemImage: t.symbol)
+                            .font(Theme.font(14, .heavy))
+                            .foregroundColor(shownTab == t ? Theme.ink : Theme.textOnDark)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Capsule().fill(shownTab == t ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.black.opacity(0.3))))
+                            .overlay(Capsule().strokeBorder(Theme.gold.opacity(0.7), lineWidth: 1.2))
+                            .overlay(alignment: .topTrailing) {
+                                if t == .passes, passes.monthlyClaimableCount + passes.yearClaimableCount > 0 {
+                                    Circle().fill(Theme.red).frame(width: 10, height: 10).directionalOffset(x: 2, y: -2)
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(shownTab == t ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private var footer: some View {
+        VStack(spacing: 10) {
+            Button {
+                guard !restoring else { return }
+                restoring = true
+                Task { @MainActor in
+                    let n = await storeService.restore()
+                    restoring = false
+                    AppRouter.shared.showToast(n > 0 ? LF("shop.restored", n) : L("shop.restored_none"))
+                }
+            } label: {
+                Label(restoring ? L("common.wait") : L("shop.restore"), systemImage: "arrow.clockwise")
+            }
+            .buttonStyle(BulgeButtonStyle(kind: .secondary, fullWidth: true, fontSize: 16))
+            .disabled(restoring)
+
+            Text(L("shop.note_odds"))
+                .font(Theme.captionFont)
+                .foregroundColor(Theme.textOnDarkSoft)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.top, 6)
+    }
+
+    // MARK: Gems tab
+
+    private var gemsTab: some View {
+        var b = ItemBudget(left: budget(.gems))
+        let packs = b.take(ProductID.gemPacks)
+        let lives = b.take(true)
+        let skins = b.take(SkinCatalog.shopSkinIds().filter { SkinCatalog.skin($0) != nil })
+        return VStack(spacing: 14) {
+            // doc 10 5.4: "Legend of the week" is the first row of the gems tab.
+            if FeatureGate.shared.isRevealed(.skins), let hero = Showcase.shared.hero, !hero.isOwned {
+                LegendOfWeekRow(item: hero)
+            }
+            if economy.isVIP && economy.canClaimVIPDaily {
+                vipDailyCard
+            }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                ForEach(packs) { pid in
+                    GemPackTile(product: pid, placement: "shop_\(source)")
+                }
+            }
+            if lives || !skins.isEmpty {
+                sectionTitle(L("shop.gems.spend"))
+            }
+            if lives {
+                spendRow(symbol: "heart.fill", color: Theme.heart, title: L("shop.gems.lives"),
+                         subtitle: LF("shop.gems.lives_desc", economy.maxLives),
+                         price: economy.livesRefillCostGems) {
+                    economy.refillLivesWithGems()
+                }
+            }
+            if !skins.isEmpty {
+                sectionTitle(L("shop.skins.title"))
+                ForEach(skins, id: \.self) { id in
+                    if let skin = SkinCatalog.skin(id) { skinRow(skin) }
+                }
+            }
+            moreButton(.gems, hidden: b.hidden)
+        }
+    }
+
+    private var vipDailyCard: some View {
+        HStack(spacing: 12) {
+            VIPBadge(size: 16)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L("vip.daily.title"))
+                    .font(Theme.font(16, .heavy))
+                    .foregroundColor(Theme.ink)
+                HStack(spacing: 4) {
+                    GemIcon(size: 16)
+                    Text("+\(economy.vipDailyGems)")
+                        .font(Theme.font(14, .heavy))
+                        .foregroundColor(Theme.inkSoft)
+                }
+            }
+            Spacer()
+            Button(L("vip.daily.claim")) {
+                if economy.claimVIPDaily() != nil {
+                    SoundEngine.shared.play(.coin)
+                    Haptics.shared.success()
+                }
+            }
+            .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 15))
+        }
+        .creamPanel()
+    }
+
+    private func skinRow(_ skin: SkinDef) -> some View {
+        let owned = economy.ownsSkin(skin.id)
+        return HStack(spacing: 12) {
+            Image(systemName: "paintbrush.pointed.fill")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundColor(Color(hex: skin.art.shell))
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Color(hex: skin.art.shell2).opacity(0.25)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(skin.name)
+                    .font(Theme.font(16, .heavy))
+                    .foregroundColor(Theme.ink)
+                Text(LF("shop.skins.for", L("species.\(skin.species).name")))
+                    .font(Theme.font(12, .semibold))
+                    .foregroundColor(Theme.inkSoft)
+            }
+            Spacer()
+            if owned {
+                Button(L("shop.skins.equip")) {
+                    if Album.shared.equipSkin(skin.id) { AppRouter.shared.showToast(L("shop.skins.equipped")) }
+                }
+                .buttonStyle(BulgeButtonStyle(kind: .secondary, fontSize: 14))
+            } else {
+                GemPriceButton(price: economy.skinPriceGems) { economy.buySkinWithGems(skin.id) }
+            }
+        }
+        .modifier(ShopRowStyle())
+    }
+
+    // MARK: Coins tab
+
+    private var coinsTab: some View {
+        var b = ItemBudget(left: budget(.coins))
+        let starter = b.take(showStarter)
+        let coins = b.take([ProductID.coinsS, .coinsM, .coinsL, .coinsXL])
+        // Gold for gems only once gems are part of the game for this player (round 3).
+        let gold = b.take(gemsRevealed ? economy.goldPacks : [])
+        return VStack(spacing: 14) {
+            if starter { starterCard }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                ForEach(coins) { pid in
+                    ProductTile(product: pid, placement: "shop_\(source)")
+                }
+            }
+            if !gold.isEmpty {
+                sectionTitle(L("shop.gold_for_gems"))
+                ForEach(gold) { p in
+                    spendRow(symbol: "dollarsign.circle.fill", color: Theme.coinDark,
+                             title: LF("shop.gold_pack", CoinLabel.format(p.coins)), subtitle: nil, price: p.gems) {
+                        economy.buyGoldPack(p.id)
+                    }
+                }
+            }
+            moreButton(.coins, hidden: b.hidden)
+        }
+    }
+
+    // MARK: Packs tab
+
+    private var packsTab: some View {
+        var b = ItemBudget(left: budget(.packs))
+        let products = b.take([ProductID.packRare, .livesUnlimited1h, .noAds].filter { !($0 == .noAds && storeService.hasNoAds) })
+        // v2: only unlocked boosters (doc 10 change 7); vacuum / rainbow are gems-only.
+        let boosters = b.take(BoosterID.allCases.filter { economy.isBoosterUnlocked($0) })
+        return VStack(spacing: 14) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                ForEach(products) { pid in
+                    ProductTile(product: pid, placement: "shop_\(source)")
+                }
+            }
+            if !boosters.isEmpty {
+                sectionTitle(L("shop.boosters"))
+                ForEach(boosters) { booster in
+                    boosterRow(booster)
+                }
+            }
+            moreButton(.packs, hidden: b.hidden)
+        }
+    }
+
+    private var showStarter: Bool {
+        guard !save.state.purchases.starterPackBought else { return false }
+        if let exp = storeService.starterOfferExpiresAt { return exp > Date() }
+        return false
+    }
+
+    private var starterCard: some View {
+        VStack(spacing: 10) {
+            HStack {
+                Image(systemName: ProductID.starterPack.symbolName)
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundColor(Theme.accentDark)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("product.starter_pack"))
+                        .font(Theme.font(20, .heavy))
+                        .foregroundColor(Theme.ink)
+                    if let exp = storeService.starterOfferExpiresAt {
+                        TimerLabel(until: exp, font: Theme.font(13, .bold), color: Theme.red)
+                    }
+                }
+                Spacer()
+            }
+            RewardRow(reward: ProductID.starterPack.contents, iconSize: 20)
+            PackOddsButton(reward: ProductID.starterPack.contents)
+            BuyButton(product: .starterPack, placement: "shop_starter")
+        }
+        .creamPanel()
+    }
+
+    private func boosterRow(_ b: BoosterID) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: b.symbolName)
+                .font(.system(size: 24, weight: .bold))
+                .foregroundColor(b == .ladybug ? Theme.red : Theme.ink)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Theme.creamDark))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(b.displayName)
+                    .font(Theme.font(16, .heavy))
+                    .foregroundColor(Theme.ink)
+                Text(b.descriptionText)
+                    .font(Theme.font(12, .semibold))
+                    .foregroundColor(Theme.inkSoft)
+                    .lineLimit(2)
+                Text(LF("shop.owned", economy.boosterCount(b)))
+                    .font(Theme.font(12, .bold))
+                    .foregroundColor(Theme.accentDark)
+            }
+            Spacer(minLength: 4)
+            VStack(spacing: 6) {
+                if economy.canBuyWithCoins(b) {
+                    Button {
+                        if economy.buyBoosterWithCoins(b) {
+                            SoundEngine.shared.play(.coin)
+                            Haptics.shared.success()
+                        } else {
+                            Haptics.shared.warning()
+                            AppRouter.shared.showToast(L("shop.no_coins"))
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            CoinIcon(size: 16)
+                            Text("\(b.priceCoins)")
+                        }
+                    }
+                    .buttonStyle(BulgeButtonStyle(kind: .primary, fontSize: 14))
+                }
+                if gemsRevealed || !economy.canBuyWithCoins(b) {
+                    GemPriceButton(price: economy.boosterPriceGems(b), fontSize: 14) {
+                        economy.buyBoosterWithGems(b)
+                    } onShort: {
+                        tab = .gems
+                    }
+                }
+            }
+        }
+        .modifier(ShopRowStyle())
+    }
+
+    // MARK: Passes tab
+
+    private var passesTab: some View {
+        VStack(spacing: 12) {
+            if let pass = events.activePass {
+                passCard(symbol: "ticket.fill", title: L("pass.season.title"),
+                         subtitle: LF("pass.step", events.progressValue(for: pass), events.goal(for: pass)),
+                         badge: events.hasPlatinumTrack(pass) ? L("pass.platinum") : (events.hasGoldTrack(pass) ? L("pass.gold") : nil),
+                         timer: pass.end) {
+                    openPass = pass
+                }
+            } else {
+                passCard(symbol: "ticket.fill", title: L("pass.season.title"), subtitle: L("pass.season.none"),
+                         badge: nil, timer: nil, action: nil)
+            }
+            // Round 3: monthly pass and yearly album come later through RC (owners / claimable rewards keep them).
+            if rc.bool(.monthlyPassEnabled) || passes.hasMonthlyPremium || passes.monthlyClaimableCount > 0 {
+                passCard(symbol: "calendar", title: L("pass.monthly.title"),
+                         subtitle: LF("pass.monthly.day", passes.monthly.loginDays, passes.monthlyDays),
+                         badge: passes.hasMonthlyPremium ? L("pass.premium") : nil, timer: nil,
+                         claimable: passes.monthlyClaimableCount) {
+                    showMonthly = true
+                }
+            }
+            if rc.bool(.yearAlbumEnabled) || passes.yearClaimableCount > 0 {
+                passCard(symbol: "books.vertical.fill", title: L("pass.year.title"),
+                         subtitle: LF("pass.year.sets", passes.yearSetsDone, passes.yearConfig.totalSets),
+                         badge: nil, timer: nil, claimable: passes.yearClaimableCount) {
+                    showYear = true
+                }
+            }
+        }
+    }
+
+    private func passCard(symbol: String, title: String, subtitle: String, badge: String?, timer: Date?,
+                          claimable: Int = 0, action: (() -> Void)?) -> some View {
+        Button {
+            action?()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: symbol)
+                    .font(.system(size: 26, weight: .bold))
+                    .foregroundColor(Theme.accentDark)
+                    .frame(width: 48, height: 48)
+                    .background(Circle().fill(Theme.creamDark))
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(title)
+                            .font(Theme.font(17, .heavy))
+                            .foregroundColor(Theme.ink)
+                        if let badge {
+                            Text(badge)
+                                .font(Theme.font(11, .heavy))
+                                .foregroundColor(Theme.ink)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Theme.goldGradient))
+                        }
+                    }
+                    Text(subtitle)
+                        .font(Theme.font(13, .semibold))
+                        .foregroundColor(Theme.inkSoft)
+                    if let timer {
+                        TimerLabel(until: timer, font: Theme.font(12, .bold), color: Theme.accentDark)
+                    }
+                }
+                Spacer()
+                if claimable > 0 { Badge(count: claimable) }
+                if action != nil {
+                    Image(systemName: "chevron.forward")
+                        .font(.system(size: 16, weight: .heavy))
+                        .foregroundColor(Theme.inkSoft)
+                }
+            }
+            .modifier(ShopRowStyle())
+        }
+        .buttonStyle(.plain)
+        .disabled(action == nil)
+    }
+
+    // MARK: Helpers
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(Theme.font(18, .heavy))
+            .foregroundColor(Theme.textOnDark)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func spendRow(symbol: String, color: Color, title: String, subtitle: String?, price: Int,
+                          action: @escaping () -> Bool) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 24, weight: .bold))
+                .foregroundColor(color)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Theme.creamDark))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(Theme.font(16, .heavy))
+                    .foregroundColor(Theme.ink)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(Theme.font(12, .semibold))
+                        .foregroundColor(Theme.inkSoft)
+                }
+            }
+            Spacer()
+            GemPriceButton(price: price, action: action, onShort: { tab = .gems })
+        }
+        .modifier(ShopRowStyle())
+    }
+}
+
+/// Round 3: hands out at most `left` products of a shop tab and counts the rest (shown behind "More").
+struct ItemBudget {
+    var left: Int
+    private(set) var hidden = 0
+
+    init(left: Int) { self.left = left }
+
+    mutating func take<T>(_ items: [T]) -> [T] {
+        let n = min(max(0, left), items.count)
+        left -= n
+        hidden += items.count - n
+        return Array(items.prefix(n))
+    }
+
+    mutating func take(_ one: Bool) -> Bool {
+        take(one ? [true] : []).count == 1
+    }
+}
+
+/// Cream row with a gold outline (shop lists).
+struct ShopRowStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.creamGradient))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.gold, lineWidth: 1.5))
+    }
+}
+
+/// Gem pack tile: amount, bonus %, first purchase x2 ribbon, price.
+struct GemPackTile: View {
+    let product: ProductID
+    let placement: String
+    @ObservedObject private var storeService = StoreService.shared
+
+    var body: some View {
+        let first = storeService.firstPurchaseBonusAvailable(product)
+        let k = storeService.gemsFirstPurchaseMultiplier
+        VStack(spacing: 6) {
+            GemIcon(size: 30 + CGFloat(min(5, ProductID.gemPacks.firstIndex(of: product) ?? 0)) * 3)
+                .frame(height: 46)
+            if first && k > 1 {
+                Text(CoinLabel.format(product.gemsAmount))
+                    .font(Theme.font(13, .bold))
+                    .foregroundColor(Theme.inkSoft)
+                    .strikethrough()
+                Text(CoinLabel.format(product.gemsAmount * k))
+                    .font(Theme.font(20, .heavy))
+                    .foregroundColor(Theme.ink)
+            } else {
+                Text(CoinLabel.format(product.gemsAmount))
+                    .font(Theme.font(20, .heavy))
+                    .foregroundColor(Theme.ink)
+            }
+            BuyButton(product: product, placement: placement)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.creamGradient))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
+        .overlay(alignment: .topLeading) {
+            if product.gemsBonusPercent > 0 {
+                Text("+\(product.gemsBonusPercent)%")
+                    .font(Theme.font(12, .heavy))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Theme.green))
+                    .directionalOffset(x: -4, y: -6)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if first && k > 1 {
+                Text(LF("shop.gems.first_bonus", k))
+                    .font(Theme.font(11, .heavy))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Theme.red))
+                    .directionalOffset(x: 4, y: -6)
+            }
+        }
+    }
+}
+
+struct ProductTile: View {
+    let product: ProductID
+    let placement: String
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: product.symbolName)
+                .font(.system(size: 34, weight: .bold))
+                .foregroundColor(product == .noAds ? Theme.red : (product == .packRare ? Theme.blue : Theme.coinDark))
+                .frame(height: 40)
+            Text(L("product.\(product.rawValue)"))
+                .font(Theme.font(15, .heavy))
+                .foregroundColor(Theme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            if product.contents.isEmpty {
+                Text(L("product.\(product.rawValue).desc"))
+                    .font(Theme.font(11, .semibold))
+                    .foregroundColor(Theme.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+            } else {
+                RewardRow(reward: product.contents, iconSize: 16)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            // Loot box rule: odds of the random packs before the purchase.
+            PackOddsButton(reward: product.contents)
+            BuyButton(product: product, placement: placement)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.creamGradient))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
+    }
+}
+
+/// Buy button with the localized App Store price; handles the purchase outcome.
+struct BuyButton: View {
+    let product: ProductID
+    let placement: String
+    var title: String? = nil
+    var onSuccess: (() -> Void)? = nil
+    @ObservedObject private var storeService = StoreService.shared
+
+    var body: some View {
+        let busy = storeService.purchaseInProgress == product
+        Button {
+            guard storeService.purchaseInProgress == nil else { return }
+            Task { @MainActor in
+                let outcome = await storeService.purchase(product, placement: placement)
+                switch outcome {
+                case .success(let reward):
+                    SoundEngine.shared.play(.win)
+                    Haptics.shared.success()
+                    AppRouter.shared.showToast(L("shop.thanks"))
+                    onSuccess?()
+                    if reward.packs.values.reduce(0, +) > 0 { AppRouter.shared.push(.packOpen) }
+                case .cancelled:
+                    break
+                case .pending:
+                    AppRouter.shared.showToast(L("shop.pending"))
+                case .failed(let reason):
+                    AppRouter.shared.showToast(reason == "already_owned" ? L("shop.already_owned") : L("shop.failed"))
+                }
+            }
+        } label: {
+            if busy {
+                ProgressView().tint(.white)
+            } else if let title {
+                HStack(spacing: 6) {
+                    Text(title)
+                    Spacer(minLength: 4)
+                    Text(storeService.displayPrice(product))
+                }
+            } else {
+                Text(storeService.displayPrice(product))
+            }
+        }
+        .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 17))
+        .disabled(busy)
+    }
+}
+
+// MARK: - Pack odds before purchase
+
+/// "Odds" link next to every paid product that contains card packs (random cards). App Store
+/// Review Guideline 3.1.1: the odds of randomized items must be disclosed before purchase.
+/// Shows nothing when the reward has no packs.
+struct PackOddsButton: View {
+    let types: [PackType]
+    var color: Color = Theme.accentDark
+    @State private var shown = false
+
+    init(reward: RewardBundle, color: Color = Theme.accentDark) {
+        self.types = PackType.allCases.filter { reward.packCount($0) > 0 }
+        self.color = color
+    }
+
+    init(types: [PackType], color: Color = Theme.accentDark) {
+        self.types = types
+        self.color = color
+    }
+
+    var body: some View {
+        if !types.isEmpty {
+            Button {
+                for t in types { Album.shared.logOddsView(t) }
+                shown = true
+            } label: {
+                Label(L("pack.odds"), systemImage: "percent")
+                    .font(Theme.font(13, .heavy))
+                    .foregroundColor(color)
+            }
+            .buttonStyle(.plain)
+            .sheet(isPresented: $shown) {
+                PackOddsSheet(types: types)
+            }
+        }
+    }
+}
+
+/// Odds table per pack type (same numbers as the pack_open "Odds" popup).
+struct PackOddsSheet: View {
+    let types: [PackType]
+    @ObservedObject private var album = Album.shared
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(types) { type in
+                    Section(type.displayName) {
+                        ForEach(Array(album.oddsTable(for: type).enumerated()), id: \.offset) { _, row in
+                            HStack {
+                                RarityStars(rarity: row.rarity, size: 14)
+                                Spacer()
+                                Text(String(format: "%.1f%%", row.percent))
+                                    .monospacedDigit()
+                            }
+                        }
+                        Text(LF("pack.odds_cards", album.cardsPerPack(type)))
+                        if album.guaranteedRarity(type) > 1 {
+                            Text(LF("pack.guaranteed", album.guaranteedRarity(type)))
+                        }
+                    }
+                }
+                Section {
+                    if album.isGoldBlocked() {
+                        Text(L("pack.gold_blocked"))
+                            .font(.footnote)
+                    }
+                    Text(L("pack.dupes_note"))
+                        .font(.footnote)
+                }
+            }
+            .navigationTitle(L("pack.odds"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L("common.close")) { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+/// "Legend of the week" in the shop (doc 10 4.8.1): opens the showcase item.
+struct LegendOfWeekRow: View {
+    let item: ShowcaseItem
+
+    var body: some View {
+        Button {
+            AppRouter.shared.push(.showcaseItem(item.id))
+        } label: {
+            HStack(spacing: 12) {
+                ShowcaseItemIcon(item: item)
+                    .frame(width: 56, height: 56)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("showcase.hero"))
+                        .font(Theme.font(12, .heavy))
+                        .foregroundColor(Theme.accentDark)
+                    Text(SkinText.name(item))
+                        .font(Theme.font(16, .heavy))
+                        .foregroundColor(Theme.ink)
+                }
+                Spacer()
+                Image(systemName: "chevron.forward").foregroundColor(Theme.inkSoft)
+            }
+            .modifier(ShopRowStyle())
+        }
+        .buttonStyle(.plain)
+    }
+}

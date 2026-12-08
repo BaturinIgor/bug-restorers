@@ -1,0 +1,196 @@
+//
+//  GameCenterService.swift
+//  GameCore
+//
+//  Game Center sign-in, 3 leaderboards and 20 achievements. Achievements are
+//  evaluated from PlayerState after relevant signals and reported once.
+//  Create the same ids in App Store Connect (prefix = ProductID.prefix).
+//
+
+import Foundation
+import GameKit
+import Combine
+import UIKit
+
+enum Leaderboard: String, CaseIterable {
+    case totalStars = "lb.total_stars"
+    case levelsCompleted = "lb.levels_completed"
+    case dailyPuzzleBest = "lb.daily_puzzle"
+
+    var gcId: String { ProductID.prefix + rawValue }
+}
+
+enum Achievement: String, CaseIterable {
+    case firstWin = "first_win"
+    case levels10 = "levels_10"
+    case levels50 = "levels_50"
+    case levels100 = "levels_100"
+    case levels200 = "levels_200"
+    case firstSet = "first_set"
+    case albumComplete = "album_complete"
+    case login7Days = "login_7_days"
+    case ads25Day = "ads_25_day"
+    case firstPainting = "first_painting"
+    case paintings10 = "paintings_10"
+    case paintings25 = "paintings_25"
+    case paintings50 = "paintings_50"
+    case stars3x10 = "stars3_10"
+    case stars3x50 = "stars3_50"
+    case raceWinFirst = "race_win_first"
+    case raceWin10 = "race_win_10"
+    case starChestFirst = "star_chest_first"
+    case uniqueCards50 = "unique_cards_50"
+    case dailyPuzzle7 = "daily_puzzle_7"
+
+    var gcId: String { ProductID.prefix + "ach." + rawValue }
+}
+
+@MainActor
+final class GameCenterService: ObservableObject {
+    static let shared = GameCenterService()
+
+    @Published private(set) var isAuthenticated: Bool = false
+
+    private let store: SaveStore
+    private var cancellables = Set<AnyCancellable>()
+    private var maxAdsToday: Int = 0
+
+    init(store: SaveStore? = nil) {
+        self.store = store ?? SaveStore.shared
+        CoreBus.signals
+            .sink { [weak self] signal in self?.handle(signal) }
+            .store(in: &cancellables)
+    }
+
+    /// Signs in to Game Center (presents the system sheet if needed). Call once after the splash.
+    func authenticate() {
+        GKLocalPlayer.local.authenticateHandler = { [weak self] viewController, error in
+            Task { @MainActor in
+                guard let self else { return }
+                if let viewController, let top = CoreUI.topViewController() {
+                    top.present(viewController, animated: true)
+                    return
+                }
+                if let error {
+                    print("[GameCenter] auth error: \(error.localizedDescription)")
+                }
+                self.isAuthenticated = GKLocalPlayer.local.isAuthenticated
+                if self.isAuthenticated {
+                    self.submitAllScores()
+                    self.evaluateAchievements()
+                    self.reportUnlocked()
+                }
+            }
+        }
+    }
+
+    /// Opens the Game Center leaderboards UI. Logs gc_leaderboard_open.
+    func showLeaderboards() {
+        Analytics.log(.gcLeaderboardOpen)
+        guard isAuthenticated else { authenticate(); return }
+        GKAccessPoint.shared.trigger(state: .leaderboards) {}
+    }
+
+    func showAchievements() {
+        guard isAuthenticated else { authenticate(); return }
+        GKAccessPoint.shared.trigger(state: .achievements) {}
+    }
+
+    /// Submits a score to a leaderboard.
+    func submit(_ score: Int, to board: Leaderboard) {
+        guard isAuthenticated else { return }
+        GKLeaderboard.submitScore(score, context: 0, player: GKLocalPlayer.local,
+                                  leaderboardIDs: [board.gcId]) { error in
+            if let error { print("[GameCenter] submit error: \(error.localizedDescription)") }
+        }
+    }
+
+    /// Daily puzzle result: fewer moves is better, so the leaderboard should be "low to high".
+    func submitDailyPuzzle(moves: Int) { submit(moves, to: .dailyPuzzleBest) }
+
+    func submitAllScores() {
+        submit(store.state.totalStars, to: .totalStars)
+        submit(store.state.levelsCompletedTotal, to: .levelsCompleted)
+    }
+
+    /// Unlocks an achievement once (logs achievement_unlocked).
+    func unlock(_ a: Achievement) {
+        guard !store.state.achievementsUnlocked.contains(a.rawValue) else { return }
+        store.update { $0.achievementsUnlocked.append(a.rawValue) }
+        Analytics.log(.achievementUnlocked(achievementId: a.rawValue))
+        // Gems per achievement (RC `gems_achievement`).
+        let gems = max(0, RemoteConfigService.shared.int(.gemsAchievement))
+        if gems > 0, store === Economy.shared.store { Economy.shared.earn(.gems, gems, source: .achievement) }
+        report(a)
+    }
+
+    /// Checks every achievement condition against the save.
+    func evaluateAchievements() {
+        let s = store.state
+        let wins = s.levelsCompletedTotal
+        if wins >= 1 { unlock(.firstWin) }
+        let passed = s.maxLevel - 1
+        if passed >= 10 { unlock(.levels10) }
+        if passed >= 50 { unlock(.levels50) }
+        if passed >= 100 { unlock(.levels100) }
+        if passed >= 200 { unlock(.levels200) }
+        if !s.album.completedSets.isEmpty { unlock(.firstSet) }
+        if s.album.albumCompleted { unlock(.albumComplete) }
+        if s.daily.bestLoginStreak >= 7 { unlock(.login7Days) }
+        if maxAdsToday >= 25 || s.daily.adsWatchedToday >= 25 { unlock(.ads25Day) }
+        let paintings = s.completedPaintings.count
+        if paintings >= 1 { unlock(.firstPainting) }
+        if paintings >= 10 { unlock(.paintings10) }
+        if paintings >= 25 { unlock(.paintings25) }
+        if paintings >= 50 { unlock(.paintings50) }
+        let threeStars = s.levelStars.values.filter { $0 >= 3 }.count
+        if threeStars >= 10 { unlock(.stars3x10) }
+        if threeStars >= 50 { unlock(.stars3x50) }
+        if s.racesWon >= 1 { unlock(.raceWinFirst) }
+        if s.racesWon >= 10 { unlock(.raceWin10) }
+        if s.album.starChestsOpened >= 1 { unlock(.starChestFirst) }
+        if s.album.cards.values.filter({ $0 > 0 }).count >= 50 { unlock(.uniqueCards50) }
+        if DailySystems.shared.dailyPuzzleStreak >= 7 { unlock(.dailyPuzzle7) }
+    }
+
+    // MARK: Private
+
+    /// Re-reports everything unlocked while signed out (Game Center ignores duplicates).
+    private func reportUnlocked() {
+        let list = store.state.achievementsUnlocked.compactMap { Achievement(rawValue: $0) }.map { a -> GKAchievement in
+            let ach = GKAchievement(identifier: a.gcId)
+            ach.percentComplete = 100
+            ach.showsCompletionBanner = false
+            return ach
+        }
+        guard !list.isEmpty else { return }
+        GKAchievement.report(list) { error in
+            if let error { print("[GameCenter] achievement error: \(error.localizedDescription)") }
+        }
+    }
+
+    private func report(_ a: Achievement) {
+        guard isAuthenticated else { return }   // re-reported by evaluate on next sign-in
+        let ach = GKAchievement(identifier: a.gcId)
+        ach.percentComplete = 100
+        ach.showsCompletionBanner = true
+        GKAchievement.report([ach]) { error in
+            if let error { print("[GameCenter] achievement error: \(error.localizedDescription)") }
+        }
+    }
+
+    private func handle(_ signal: CoreSignal) {
+        switch signal {
+        case .levelWon:
+            submitAllScores()
+            evaluateAchievements()
+        case .rewardedWatched(let count):
+            maxAdsToday = max(maxAdsToday, count)
+            evaluateAchievements()
+        case .cardsChanged, .purchaseCompleted, .dailyPuzzleDone:
+            evaluateAchievements()
+        default:
+            break
+        }
+    }
+}

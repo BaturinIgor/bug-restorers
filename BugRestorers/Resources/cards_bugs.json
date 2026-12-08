@@ -1,0 +1,2272 @@
+{
+ "season": "spring",
+ "seasonNameEn": "Spring",
+ "seasonNameRu": "Весна",
+ "sets": [
+  {
+   "id": "garden",
+   "nameEn": "Garden",
+   "nameRu": "Сад",
+   "color": "#7DB356",
+   "symbol": "leaf.fill",
+   "reward": {
+    "coins": 300,
+    "boosters": {
+     "ladybug": 1
+    }
+   }
+  },
+  {
+   "id": "meadow",
+   "nameEn": "Meadow",
+   "nameRu": "Луг",
+   "color": "#B9C94A",
+   "symbol": "camera.macro",
+   "reward": {
+    "coins": 350,
+    "boosters": {
+     "magnifier": 1
+    }
+   }
+  },
+  {
+   "id": "forest",
+   "nameEn": "Forest",
+   "nameRu": "Лес",
+   "color": "#3E7228",
+   "symbol": "tree.fill",
+   "reward": {
+    "coins": 400,
+    "boosters": {
+     "undo": 1
+    }
+   }
+  },
+  {
+   "id": "pond",
+   "nameEn": "Pond",
+   "nameRu": "Пруд",
+   "color": "#4E8FC7",
+   "symbol": "drop.fill",
+   "reward": {
+    "coins": 450,
+    "boosters": {
+     "ladybug": 1
+    }
+   }
+  },
+  {
+   "id": "desert",
+   "nameEn": "Desert",
+   "nameRu": "Пустыня",
+   "color": "#E0B160",
+   "symbol": "sun.max.fill",
+   "reward": {
+    "coins": 500,
+    "boosters": {
+     "magnifier": 2
+    }
+   }
+  },
+  {
+   "id": "tropics",
+   "nameEn": "Tropics",
+   "nameRu": "Тропики",
+   "color": "#2FA67A",
+   "symbol": "leaf.circle.fill",
+   "reward": {
+    "coins": 550,
+    "boosters": {
+     "undo": 2
+    }
+   }
+  },
+  {
+   "id": "mountains",
+   "nameEn": "Mountains",
+   "nameRu": "Горы",
+   "color": "#8C9BB0",
+   "symbol": "mountain.2.fill",
+   "reward": {
+    "coins": 600,
+    "boosters": {
+     "ladybug": 2
+    }
+   }
+  },
+  {
+   "id": "night",
+   "nameEn": "Night",
+   "nameRu": "Ночь",
+   "color": "#3B3F7A",
+   "symbol": "moon.stars.fill",
+   "reward": {
+    "coins": 650,
+    "boosters": {
+     "magnifier": 2
+    }
+   }
+  },
+  {
+   "id": "cave",
+   "nameEn": "Cave",
+   "nameRu": "Пещера",
+   "color": "#6B5B7A",
+   "symbol": "sparkles",
+   "reward": {
+    "coins": 700,
+    "boosters": {
+     "undo": 3
+    }
+   }
+  },
+  {
+   "id": "city",
+   "nameEn": "City",
+   "nameRu": "Город",
+   "color": "#A0553C",
+   "symbol": "building.2.fill",
+   "reward": {
+    "coins": 750,
+    "boosters": {
+     "ladybug": 3
+    }
+   }
+  },
+  {
+   "id": "island",
+   "nameEn": "Island",
+   "nameRu": "Остров",
+   "color": "#2BB0C4",
+   "symbol": "water.waves",
+   "reward": {
+    "coins": 800,
+    "boosters": {
+     "magnifier": 3
+    }
+   }
+  },
+  {
+   "id": "royal_garden",
+   "nameEn": "Royal Garden",
+   "nameRu": "Королевский сад",
+   "color": "#D9A441",
+   "symbol": "crown.fill",
+   "reward": {
+    "coins": 850,
+    "boosters": {
+     "undo": 3
+    },
+    "packs": {
+     "gold": 1
+    }
+   }
+  }
+ ],
+ "cards": [
+  {
+   "id": "sp_garden_1",
+   "setId": "garden",
+   "species": "ant",
+   "rarity": 1,
+   "nameEn": "Rose Ant",
+   "nameRu": "Розовый муравей",
+   "factEn": "Ants can carry 10 to 50 times their own body weight.",
+   "factRu": "Муравьи переносят грузы в 10–50 раз тяжелее себя.",
+   "art": {
+    "shell": "#E0475B",
+    "shell2": "#915260",
+    "pattern": "none",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_garden_2",
+   "setId": "garden",
+   "species": "longhorn",
+   "rarity": 1,
+   "nameEn": "Mint Longhorn",
+   "nameRu": "Мятный усач",
+   "factEn": "Longhorn beetles are named for antennae that can be longer than their bodies.",
+   "factRu": "Усачи названы так за усики, которые бывают длиннее тела.",
+   "art": {
+    "shell": "#F28AA0",
+    "shell2": "#4B6B33",
+    "pattern": "dots",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_garden_3",
+   "setId": "garden",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Pea Bee",
+   "nameRu": "Гороховая пчела",
+   "factEn": "A honeybee can visit up to 100 flowers on one trip.",
+   "factRu": "Пчела за один вылет может посетить до 100 цветков.",
+   "art": {
+    "shell": "#7DB356",
+    "shell2": "#927627",
+    "pattern": "stripes",
+    "eyes": "sleepy",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_garden_4",
+   "setId": "garden",
+   "species": "caterpillar",
+   "rarity": 1,
+   "nameEn": "Daisy Caterpillar",
+   "nameRu": "Ромашковая гусеница",
+   "factEn": "A caterpillar can grow about 1,000 times heavier before it pupates.",
+   "factRu": "Гусеница до окукливания может потяжелеть примерно в 1000 раз.",
+   "art": {
+    "shell": "#F4C542",
+    "shell2": "#862A36",
+    "pattern": "spots",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_garden_5",
+   "setId": "garden",
+   "species": "scarab",
+   "rarity": 2,
+   "nameEn": "Tulip Scarab",
+   "nameRu": "Тюльпановый скарабей",
+   "factEn": "Dung beetles can roll balls up to 50 times their own weight.",
+   "factRu": "Навозники катят шарики в 50 раз тяжелее себя.",
+   "art": {
+    "shell": "#E0475B",
+    "shell2": "#915260",
+    "pattern": "zigzag",
+    "eyes": "big",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_garden_6",
+   "setId": "garden",
+   "species": "ant",
+   "rarity": 2,
+   "nameEn": "Lilac Ant",
+   "nameRu": "Сиреневый муравей",
+   "factEn": "Some ant colonies have millions of workers.",
+   "factRu": "В некоторых колониях муравьёв живут миллионы рабочих.",
+   "art": {
+    "shell": "#F28AA0",
+    "shell2": "#4B6B33",
+    "pattern": "stars",
+    "eyes": "sleepy",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_garden_7",
+   "setId": "garden",
+   "species": "longhorn",
+   "rarity": 3,
+   "nameEn": "Cherry Longhorn",
+   "nameRu": "Вишнёвый усач",
+   "factEn": "The titan beetle, a longhorn, can grow about 16 cm long.",
+   "factRu": "Жук-титан из семейства усачей вырастает примерно до 16 см.",
+   "art": {
+    "shell": "#7DB356",
+    "shell2": "#927627",
+    "pattern": "none",
+    "eyes": "round",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_garden_8",
+   "setId": "garden",
+   "species": "bee",
+   "rarity": 4,
+   "nameEn": "Peony Bee",
+   "nameRu": "Пионовая пчела",
+   "factEn": "Honeybees dance to show each other where flowers are.",
+   "factRu": "Пчёлы танцуют, чтобы показать сородичам, где цветы.",
+   "art": {
+    "shell": "#F4C542",
+    "shell2": "#862A36",
+    "pattern": "dots",
+    "eyes": "big",
+    "accessory": "horn",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_garden_9",
+   "setId": "garden",
+   "species": "caterpillar",
+   "rarity": 5,
+   "nameEn": "Grand Garden Caterpillar",
+   "nameRu": "Великая садовая гусеница",
+   "factEn": "A caterpillar has about 4,000 muscles; a human has about 650.",
+   "factRu": "У гусеницы около 4000 мышц, а у человека около 650.",
+   "art": {
+    "shell": "#E0475B",
+    "shell2": "#915260",
+    "pattern": "stripes",
+    "eyes": "sleepy",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_meadow_1",
+   "setId": "meadow",
+   "species": "longhorn",
+   "rarity": 1,
+   "nameEn": "Clover Longhorn",
+   "nameRu": "Клеверный усач",
+   "factEn": "Longhorn larvae can live inside wood for several years.",
+   "factRu": "Личинки усачей живут в древесине по нескольку лет.",
+   "art": {
+    "shell": "#B9C94A",
+    "shell2": "#917D2D",
+    "pattern": "dots",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_meadow_2",
+   "setId": "meadow",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Grassy Bee",
+   "nameRu": "Травяная пчела",
+   "factEn": "Bees see ultraviolet patterns on flowers that we cannot see.",
+   "factRu": "Пчёлы видят ультрафиолетовые узоры цветов, невидимые нам.",
+   "art": {
+    "shell": "#F2D14B",
+    "shell2": "#366182",
+    "pattern": "stripes",
+    "eyes": "round",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_meadow_3",
+   "setId": "meadow",
+   "species": "caterpillar",
+   "rarity": 1,
+   "nameEn": "Buttercup Caterpillar",
+   "nameRu": "Лютиковая гусеница",
+   "factEn": "Caterpillars have 12 tiny simple eyes called stemmata.",
+   "factRu": "У гусеницы 12 крошечных простых глазков.",
+   "art": {
+    "shell": "#5BA3D9",
+    "shell2": "#8B4F1A",
+    "pattern": "spots",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_meadow_4",
+   "setId": "meadow",
+   "species": "scarab",
+   "rarity": 1,
+   "nameEn": "Poppy Scarab",
+   "nameRu": "Маковый скарабей",
+   "factEn": "Dung beetles steer at night using the Milky Way.",
+   "factRu": "Навозники ночью ориентируются по Млечному Пути.",
+   "art": {
+    "shell": "#E8842C",
+    "shell2": "#6F782C",
+    "pattern": "zigzag",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_meadow_5",
+   "setId": "meadow",
+   "species": "ant",
+   "rarity": 2,
+   "nameEn": "Dandelion Ant",
+   "nameRu": "Одуванчиковый муравей",
+   "factEn": "Ants talk with smells called pheromones.",
+   "factRu": "Муравьи общаются запахами — феромонами.",
+   "art": {
+    "shell": "#B9C94A",
+    "shell2": "#917D2D",
+    "pattern": "stars",
+    "eyes": "round",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_meadow_6",
+   "setId": "meadow",
+   "species": "longhorn",
+   "rarity": 2,
+   "nameEn": "Breezy Longhorn",
+   "nameRu": "Ветреный усач",
+   "factEn": "Many longhorns squeak by rubbing body parts together.",
+   "factRu": "Многие усачи скрипят, потирая части тела друг о друга.",
+   "art": {
+    "shell": "#F2D14B",
+    "shell2": "#366182",
+    "pattern": "none",
+    "eyes": "big",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_meadow_7",
+   "setId": "meadow",
+   "species": "bee",
+   "rarity": 3,
+   "nameEn": "Cornflower Bee",
+   "nameRu": "Васильковая пчела",
+   "factEn": "A honeybee beats its wings about 200 times per second.",
+   "factRu": "Пчела делает около 200 взмахов крыльями в секунду.",
+   "art": {
+    "shell": "#5BA3D9",
+    "shell2": "#8B4F1A",
+    "pattern": "dots",
+    "eyes": "sleepy",
+    "accessory": "hat",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_meadow_8",
+   "setId": "meadow",
+   "species": "scarab",
+   "rarity": 4,
+   "nameEn": "Rainbow Scarab",
+   "nameRu": "Радужный скарабей",
+   "factEn": "Ancient Egyptians linked the scarab with the rising sun.",
+   "factRu": "Древние египтяне связывали скарабея с восходом солнца.",
+   "art": {
+    "shell": "#E8842C",
+    "shell2": "#6F782C",
+    "pattern": "stripes",
+    "eyes": "round",
+    "accessory": "hat",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_meadow_9",
+   "setId": "meadow",
+   "species": "ant",
+   "rarity": 5,
+   "nameEn": "Sunlit Ant",
+   "nameRu": "Солнечный муравей",
+   "factEn": "Leafcutter ants grow fungus gardens for food.",
+   "factRu": "Муравьи-листорезы выращивают грибы на своих «фермах».",
+   "art": {
+    "shell": "#B9C94A",
+    "shell2": "#917D2D",
+    "pattern": "spots",
+    "eyes": "big",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_forest_1",
+   "setId": "forest",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Moss Bee",
+   "nameRu": "Моховая пчела",
+   "factEn": "Bumblebees warm up by shivering, so they can fly in the cold.",
+   "factRu": "Шмели разогреваются дрожью мышц и летают даже в холод.",
+   "art": {
+    "shell": "#3E7228",
+    "shell2": "#523F29",
+    "pattern": "stripes",
+    "eyes": "big",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_forest_2",
+   "setId": "forest",
+   "species": "caterpillar",
+   "rarity": 1,
+   "nameEn": "Pine Caterpillar",
+   "nameRu": "Сосновая гусеница",
+   "factEn": "Caterpillars breathe through holes along their sides.",
+   "factRu": "Гусеницы дышат через отверстия по бокам тела.",
+   "art": {
+    "shell": "#8A6A45",
+    "shell2": "#603324",
+    "pattern": "spots",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_forest_3",
+   "setId": "forest",
+   "species": "scarab",
+   "rarity": 1,
+   "nameEn": "Fern Scarab",
+   "nameRu": "Папоротниковый скарабей",
+   "factEn": "A Goliath beetle larva can weigh about 100 grams.",
+   "factRu": "Личинка жука-голиафа может весить около 100 граммов.",
+   "art": {
+    "shell": "#A0553C",
+    "shell2": "#384B22",
+    "pattern": "zigzag",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_forest_4",
+   "setId": "forest",
+   "species": "ant",
+   "rarity": 1,
+   "nameEn": "Acorn Ant",
+   "nameRu": "Жёлудевый муравей",
+   "factEn": "A queen ant can live for more than 20 years.",
+   "factRu": "Муравьиная матка может прожить больше 20 лет.",
+   "art": {
+    "shell": "#5E7D3A",
+    "shell2": "#254418",
+    "pattern": "stars",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_forest_5",
+   "setId": "forest",
+   "species": "longhorn",
+   "rarity": 2,
+   "nameEn": "Birch Longhorn",
+   "nameRu": "Берёзовый усач",
+   "factEn": "There are more than 35,000 species of longhorn beetles.",
+   "factRu": "Известно более 35 000 видов усачей.",
+   "art": {
+    "shell": "#3E7228",
+    "shell2": "#523F29",
+    "pattern": "none",
+    "eyes": "sleepy",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_forest_6",
+   "setId": "forest",
+   "species": "bee",
+   "rarity": 2,
+   "nameEn": "Mushroom Bee",
+   "nameRu": "Грибная пчела",
+   "factEn": "Honey found in ancient Egyptian tombs was still edible.",
+   "factRu": "Мёд из древнеегипетских гробниц оказался всё ещё съедобным.",
+   "art": {
+    "shell": "#8A6A45",
+    "shell2": "#603324",
+    "pattern": "dots",
+    "eyes": "round",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_forest_7",
+   "setId": "forest",
+   "species": "ladybug",
+   "rarity": 3,
+   "nameEn": "Oak Ladybug",
+   "nameRu": "Дубовая божья коровка",
+   "factEn": "A ladybug can eat about 5,000 aphids in its life.",
+   "factRu": "Божья коровка за жизнь съедает около 5000 тлей.",
+   "art": {
+    "shell": "#A0553C",
+    "shell2": "#384B22",
+    "pattern": "stripes",
+    "eyes": "big",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_forest_8",
+   "setId": "forest",
+   "species": "ant",
+   "rarity": 4,
+   "nameEn": "Misty Ant",
+   "nameRu": "Туманный муравей",
+   "factEn": "Ants have no lungs: air enters through tiny holes called spiracles.",
+   "factRu": "У муравьёв нет лёгких: воздух входит через крошечные дыхальца.",
+   "art": {
+    "shell": "#5E7D3A",
+    "shell2": "#254418",
+    "pattern": "spots",
+    "eyes": "sleepy",
+    "accessory": "horn",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_forest_9",
+   "setId": "forest",
+   "species": "longhorn",
+   "rarity": 5,
+   "nameEn": "Ancient Longhorn",
+   "nameRu": "Древний усач",
+   "factEn": "Some longhorns look like wasps to scare off birds.",
+   "factRu": "Некоторые усачи похожи на ос и так отпугивают птиц.",
+   "art": {
+    "shell": "#3E7228",
+    "shell2": "#523F29",
+    "pattern": "zigzag",
+    "eyes": "round",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_pond_1",
+   "setId": "pond",
+   "species": "caterpillar",
+   "rarity": 1,
+   "nameEn": "Reed Caterpillar",
+   "nameRu": "Камышовая гусеница",
+   "factEn": "Some caterpillars look like bird droppings to avoid being eaten.",
+   "factRu": "Некоторые гусеницы притворяются птичьим помётом, чтобы их не съели.",
+   "art": {
+    "shell": "#4E8FC7",
+    "shell2": "#42746C",
+    "pattern": "spots",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_pond_2",
+   "setId": "pond",
+   "species": "scarab",
+   "rarity": 1,
+   "nameEn": "Dewy Scarab",
+   "nameRu": "Росистый скарабей",
+   "factEn": "The Hercules beetle can reach about 17 cm, horn included.",
+   "factRu": "Жук-геркулес вместе с рогом достигает около 17 см.",
+   "art": {
+    "shell": "#6FC2B4",
+    "shell2": "#193854",
+    "pattern": "zigzag",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_pond_3",
+   "setId": "pond",
+   "species": "ant",
+   "rarity": 1,
+   "nameEn": "Pebble Ant",
+   "nameRu": "Галечный муравей",
+   "factEn": "Weaver ants stitch leaves together with silk made by their larvae.",
+   "factRu": "Муравьи-ткачи сшивают листья шёлком своих личинок.",
+   "art": {
+    "shell": "#2B5E8C",
+    "shell2": "#788891",
+    "pattern": "stars",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_pond_4",
+   "setId": "pond",
+   "species": "longhorn",
+   "rarity": 1,
+   "nameEn": "Willow Longhorn",
+   "nameRu": "Ивовый усач",
+   "factEn": "The Rosalia longhorn is blue-grey with velvet black spots.",
+   "factRu": "Альпийский усач голубовато-серый с бархатными чёрными пятнами.",
+   "art": {
+    "shell": "#C9E4F2",
+    "shell2": "#2E5577",
+    "pattern": "none",
+    "eyes": "round",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_pond_5",
+   "setId": "pond",
+   "species": "bee",
+   "rarity": 2,
+   "nameEn": "Lily Bee",
+   "nameRu": "Кувшинковая пчела",
+   "factEn": "A worker bee makes about 1/12 of a teaspoon of honey in her life.",
+   "factRu": "Рабочая пчела за жизнь делает около 1/12 чайной ложки мёда.",
+   "art": {
+    "shell": "#4E8FC7",
+    "shell2": "#42746C",
+    "pattern": "dots",
+    "eyes": "big",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_pond_6",
+   "setId": "pond",
+   "species": "caterpillar",
+   "rarity": 2,
+   "nameEn": "Rainy Caterpillar",
+   "nameRu": "Дождевая гусеница",
+   "factEn": "A silkworm spins one thread that can be about 1 km long.",
+   "factRu": "Тутовый шелкопряд прядёт одну нить длиной около километра.",
+   "art": {
+    "shell": "#6FC2B4",
+    "shell2": "#193854",
+    "pattern": "stripes",
+    "eyes": "sleepy",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_pond_7",
+   "setId": "pond",
+   "species": "ant",
+   "rarity": 3,
+   "nameEn": "Lotus Ant",
+   "nameRu": "Лотосовый муравей",
+   "factEn": "Fire ants link together into living rafts to survive floods.",
+   "factRu": "Огненные муравьи сцепляются в живой плот и переживают наводнения.",
+   "art": {
+    "shell": "#2B5E8C",
+    "shell2": "#788891",
+    "pattern": "spots",
+    "eyes": "round",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_pond_8",
+   "setId": "pond",
+   "species": "longhorn",
+   "rarity": 4,
+   "nameEn": "Mirror Longhorn",
+   "nameRu": "Зеркальный усач",
+   "factEn": "Longhorn beetles help forests recycle dead wood.",
+   "factRu": "Усачи помогают лесу перерабатывать мёртвую древесину.",
+   "art": {
+    "shell": "#C9E4F2",
+    "shell2": "#2E5577",
+    "pattern": "zigzag",
+    "eyes": "big",
+    "accessory": "hat",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_pond_9",
+   "setId": "pond",
+   "species": "bee",
+   "rarity": 5,
+   "nameEn": "Pearl Bee",
+   "nameRu": "Жемчужная пчела",
+   "factEn": "Bees have five eyes: two large and three small ones.",
+   "factRu": "У пчелы пять глаз: два больших и три маленьких.",
+   "art": {
+    "shell": "#4E8FC7",
+    "shell2": "#42746C",
+    "pattern": "stars",
+    "eyes": "sleepy",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_desert_1",
+   "setId": "desert",
+   "species": "scarab",
+   "rarity": 1,
+   "nameEn": "Sandy Scarab",
+   "nameRu": "Песчаный скарабей",
+   "factEn": "Horned scarabs wrestle rivals with their horns.",
+   "factRu": "Рогатые скарабеи борются с соперниками рогами.",
+   "art": {
+    "shell": "#E0B160",
+    "shell2": "#784622",
+    "pattern": "zigzag",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_desert_2",
+   "setId": "desert",
+   "species": "ant",
+   "rarity": 1,
+   "nameEn": "Dune Ant",
+   "nameRu": "Барханный муравей",
+   "factEn": "Honeypot ants store nectar in the bellies of special workers.",
+   "factRu": "Медовые муравьи хранят нектар в брюшках особых рабочих.",
+   "art": {
+    "shell": "#C8763A",
+    "shell2": "#603324",
+    "pattern": "stars",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_desert_3",
+   "setId": "desert",
+   "species": "longhorn",
+   "rarity": 1,
+   "nameEn": "Cactus Longhorn",
+   "nameRu": "Кактусовый усач",
+   "factEn": "Many adult longhorns feed on pollen and visit flowers.",
+   "factRu": "Многие взрослые усачи едят пыльцу и посещают цветы.",
+   "art": {
+    "shell": "#A0553C",
+    "shell2": "#918260",
+    "pattern": "none",
+    "eyes": "big",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_desert_4",
+   "setId": "desert",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Dusty Bee",
+   "nameRu": "Пыльная пчела",
+   "factEn": "A bee colony keeps its brood at about 35 degrees Celsius.",
+   "factRu": "Пчёлы держат температуру у расплода около 35 °C.",
+   "art": {
+    "shell": "#F2D9A0",
+    "shell2": "#866A39",
+    "pattern": "dots",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_desert_5",
+   "setId": "desert",
+   "species": "scarab",
+   "rarity": 2,
+   "nameEn": "Amber Scarab",
+   "nameRu": "Янтарный скарабей",
+   "factEn": "Rhinoceros beetles can lift many times their own weight.",
+   "factRu": "Жуки-носороги поднимают груз во много раз тяжелее себя.",
+   "art": {
+    "shell": "#E0B160",
+    "shell2": "#784622",
+    "pattern": "stripes",
+    "eyes": "round",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_desert_6",
+   "setId": "desert",
+   "species": "ant",
+   "rarity": 2,
+   "nameEn": "Mirage Ant",
+   "nameRu": "Миражный муравей",
+   "factEn": "Army ants build bridges and nests out of their own bodies.",
+   "factRu": "Кочевые муравьи строят мосты и гнёзда из собственных тел.",
+   "art": {
+    "shell": "#C8763A",
+    "shell2": "#603324",
+    "pattern": "spots",
+    "eyes": "big",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_desert_7",
+   "setId": "desert",
+   "species": "longhorn",
+   "rarity": 3,
+   "nameEn": "Copper Longhorn",
+   "nameRu": "Медный усач",
+   "factEn": "Long antennae help a longhorn smell food and mates.",
+   "factRu": "Длинные усики помогают усачу находить еду и пару по запаху.",
+   "art": {
+    "shell": "#A0553C",
+    "shell2": "#918260",
+    "pattern": "zigzag",
+    "eyes": "sleepy",
+    "accessory": "hat",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_desert_8",
+   "setId": "desert",
+   "species": "bee",
+   "rarity": 4,
+   "nameEn": "Pharaoh Bee",
+   "nameRu": "Фараонова пчела",
+   "factEn": "Most bee species live alone, not in hives.",
+   "factRu": "Большинство видов пчёл живут поодиночке, а не в ульях.",
+   "art": {
+    "shell": "#F2D9A0",
+    "shell2": "#866A39",
+    "pattern": "stars",
+    "eyes": "round",
+    "accessory": "horn",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_desert_9",
+   "setId": "desert",
+   "species": "caterpillar",
+   "rarity": 5,
+   "nameEn": "Golden Caterpillar",
+   "nameRu": "Золотая гусеница",
+   "factEn": "Monarch caterpillars eat milkweed and become poisonous to birds.",
+   "factRu": "Гусеницы монарха едят ваточник и становятся ядовитыми для птиц.",
+   "art": {
+    "shell": "#E0B160",
+    "shell2": "#784622",
+    "pattern": "none",
+    "eyes": "big",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_tropics_1",
+   "setId": "tropics",
+   "species": "ant",
+   "rarity": 1,
+   "nameEn": "Mango Ant",
+   "nameRu": "Манговый муравей",
+   "factEn": "Ants lived alongside dinosaurs over 100 million years ago.",
+   "factRu": "Муравьи жили рядом с динозаврами более 100 миллионов лет назад.",
+   "art": {
+    "shell": "#2FA67A",
+    "shell2": "#915418",
+    "pattern": "stars",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_tropics_2",
+   "setId": "tropics",
+   "species": "longhorn",
+   "rarity": 1,
+   "nameEn": "Palm Longhorn",
+   "nameRu": "Пальмовый усач",
+   "factEn": "Longhorn larvae can chew so loudly you can hear them in logs.",
+   "factRu": "Личинки усачей иногда грызут так громко, что их слышно в брёвнах.",
+   "art": {
+    "shell": "#F28C28",
+    "shell2": "#8B2B49",
+    "pattern": "none",
+    "eyes": "sleepy",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_tropics_3",
+   "setId": "tropics",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Banana Bee",
+   "nameRu": "Банановая пчела",
+   "factEn": "In experiments, bees learned to recognize human faces.",
+   "factRu": "В опытах пчёлы научились узнавать человеческие лица.",
+   "art": {
+    "shell": "#E8487A",
+    "shell2": "#927C25",
+    "pattern": "dots",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_tropics_4",
+   "setId": "tropics",
+   "species": "ladybug",
+   "rarity": 1,
+   "nameEn": "Lime Ladybug",
+   "nameRu": "Лаймовая божья коровка",
+   "factEn": "Scared ladybugs ooze a bitter yellow fluid from their knees.",
+   "factRu": "Испуганная божья коровка выделяет из коленей горькую жёлтую жидкость.",
+   "art": {
+    "shell": "#F4D03F",
+    "shell2": "#1C6349",
+    "pattern": "stripes",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_tropics_5",
+   "setId": "tropics",
+   "species": "ant",
+   "rarity": 2,
+   "nameEn": "Orchid Ant",
+   "nameRu": "Орхидейный муравей",
+   "factEn": "Some ants herd aphids and collect their sweet honeydew.",
+   "factRu": "Некоторые муравьи «пасут» тлей и собирают их сладкую падь.",
+   "art": {
+    "shell": "#2FA67A",
+    "shell2": "#915418",
+    "pattern": "spots",
+    "eyes": "sleepy",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_tropics_6",
+   "setId": "tropics",
+   "species": "longhorn",
+   "rarity": 2,
+   "nameEn": "Coconut Longhorn",
+   "nameRu": "Кокосовый усач",
+   "factEn": "The tanner beetle is one of the largest longhorns in Europe.",
+   "factRu": "Усач-кожевник — один из крупнейших усачей Европы.",
+   "art": {
+    "shell": "#F28C28",
+    "shell2": "#8B2B49",
+    "pattern": "zigzag",
+    "eyes": "round",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_tropics_7",
+   "setId": "tropics",
+   "species": "bee",
+   "rarity": 3,
+   "nameEn": "Emerald Bee",
+   "nameRu": "Изумрудная пчела",
+   "factEn": "Bees help pollinate about a third of the crops we eat.",
+   "factRu": "Пчёлы помогают опылять около трети культур, которые мы едим.",
+   "art": {
+    "shell": "#E8487A",
+    "shell2": "#927C25",
+    "pattern": "stars",
+    "eyes": "big",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_tropics_8",
+   "setId": "tropics",
+   "species": "caterpillar",
+   "rarity": 4,
+   "nameEn": "Tiger Caterpillar",
+   "nameRu": "Тигровая гусеница",
+   "factEn": "Caterpillars have six true legs plus extra soft prolegs.",
+   "factRu": "У гусеницы шесть настоящих ног и ещё мягкие ложные ножки.",
+   "art": {
+    "shell": "#F4D03F",
+    "shell2": "#1C6349",
+    "pattern": "none",
+    "eyes": "sleepy",
+    "accessory": "hat",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_tropics_9",
+   "setId": "tropics",
+   "species": "scarab",
+   "rarity": 5,
+   "nameEn": "Sunset Scarab",
+   "nameRu": "Закатный скарабей",
+   "factEn": "Some scarabs shine like polished gold.",
+   "factRu": "Некоторые скарабеи блестят, как полированное золото.",
+   "art": {
+    "shell": "#2FA67A",
+    "shell2": "#915418",
+    "pattern": "dots",
+    "eyes": "round",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_mountains_1",
+   "setId": "mountains",
+   "species": "longhorn",
+   "rarity": 1,
+   "nameEn": "Rocky Longhorn",
+   "nameRu": "Скалистый усач",
+   "factEn": "Wasp-like longhorns even move in quick jerks, like wasps.",
+   "factRu": "Усачи, похожие на ос, даже двигаются рывками, как осы.",
+   "art": {
+    "shell": "#8C9BB0",
+    "shell2": "#8B8E92",
+    "pattern": "none",
+    "eyes": "round",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_mountains_2",
+   "setId": "mountains",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Snowy Bee",
+   "nameRu": "Снежная пчела",
+   "factEn": "Mason bees build their nests out of mud.",
+   "factRu": "Пчёлы-осмии строят гнёзда из глины.",
+   "art": {
+    "shell": "#E8EEF4",
+    "shell2": "#36393D",
+    "pattern": "dots",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_mountains_3",
+   "setId": "mountains",
+   "species": "caterpillar",
+   "rarity": 1,
+   "nameEn": "Alpine Caterpillar",
+   "nameRu": "Альпийская гусеница",
+   "factEn": "Inchworms walk by looping their bodies.",
+   "factRu": "Гусеницы-пяденицы шагают, изгибая тело петлёй.",
+   "art": {
+    "shell": "#5B5F66",
+    "shell2": "#4B6E8D",
+    "pattern": "stripes",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_mountains_4",
+   "setId": "mountains",
+   "species": "ant",
+   "rarity": 1,
+   "nameEn": "Granite Ant",
+   "nameRu": "Гранитный муравей",
+   "factEn": "Trap-jaw ants snap their jaws faster than almost any animal moves.",
+   "factRu": "Муравьи-капканы смыкают челюсти быстрее почти любого движения в природе.",
+   "art": {
+    "shell": "#7DB8EC",
+    "shell2": "#545D69",
+    "pattern": "spots",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_mountains_5",
+   "setId": "mountains",
+   "species": "longhorn",
+   "rarity": 2,
+   "nameEn": "Edelweiss Longhorn",
+   "nameRu": "Эдельвейсовый усач",
+   "factEn": "Many longhorns live only a few weeks as adults.",
+   "factRu": "Многие усачи живут взрослыми лишь несколько недель.",
+   "art": {
+    "shell": "#8C9BB0",
+    "shell2": "#8B8E92",
+    "pattern": "zigzag",
+    "eyes": "big",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_mountains_6",
+   "setId": "mountains",
+   "species": "bee",
+   "rarity": 2,
+   "nameEn": "Glacier Bee",
+   "nameRu": "Ледниковая пчела",
+   "factEn": "Bees build hexagon cells, the most efficient shape for wax.",
+   "factRu": "Пчёлы строят шестиугольные соты — самую экономную форму.",
+   "art": {
+    "shell": "#E8EEF4",
+    "shell2": "#36393D",
+    "pattern": "stars",
+    "eyes": "sleepy",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_mountains_7",
+   "setId": "mountains",
+   "species": "caterpillar",
+   "rarity": 3,
+   "nameEn": "Cloud Caterpillar",
+   "nameRu": "Облачная гусеница",
+   "factEn": "Some caterpillars show fake eyes to scare enemies.",
+   "factRu": "Некоторые гусеницы показывают «ложные глаза», чтобы пугать врагов.",
+   "art": {
+    "shell": "#5B5F66",
+    "shell2": "#4B6E8D",
+    "pattern": "none",
+    "eyes": "round",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_mountains_8",
+   "setId": "mountains",
+   "species": "scarab",
+   "rarity": 4,
+   "nameEn": "Crystal Scarab",
+   "nameRu": "Хрустальный скарабей",
+   "factEn": "Dung beetles bury dung and make the soil richer.",
+   "factRu": "Навозники закапывают навоз и делают почву плодороднее.",
+   "art": {
+    "shell": "#7DB8EC",
+    "shell2": "#545D69",
+    "pattern": "dots",
+    "eyes": "big",
+    "accessory": "horn",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_mountains_9",
+   "setId": "mountains",
+   "species": "ant",
+   "rarity": 5,
+   "nameEn": "Sky Ant",
+   "nameRu": "Небесный муравей",
+   "factEn": "Desert ants find home by counting steps and reading the sun.",
+   "factRu": "Пустынные муравьи находят дом, считая шаги и глядя на солнце.",
+   "art": {
+    "shell": "#8C9BB0",
+    "shell2": "#8B8E92",
+    "pattern": "stripes",
+    "eyes": "sleepy",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_night_1",
+   "setId": "night",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Moon Bee",
+   "nameRu": "Лунная пчела",
+   "factEn": "A honeybee queen can lay up to 2,000 eggs a day.",
+   "factRu": "Пчелиная матка откладывает до 2000 яиц в день.",
+   "art": {
+    "shell": "#3B3F7A",
+    "shell2": "#403664",
+    "pattern": "dots",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_night_2",
+   "setId": "night",
+   "species": "scarab",
+   "rarity": 1,
+   "nameEn": "Dusk Scarab",
+   "nameRu": "Сумеречный скарабей",
+   "factEn": "A dung beetle climbs its ball and turns around to check direction.",
+   "factRu": "Навозник забирается на шарик и кружится, сверяя направление.",
+   "art": {
+    "shell": "#6C5BA8",
+    "shell2": "#121426",
+    "pattern": "stripes",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_night_3",
+   "setId": "night",
+   "species": "ant",
+   "rarity": 1,
+   "nameEn": "Sleepy Ant",
+   "nameRu": "Сонный муравей",
+   "factEn": "The bullet ant has one of the most painful stings of any insect.",
+   "factRu": "У муравья-пули один из самых болезненных укусов среди насекомых.",
+   "art": {
+    "shell": "#1F2240",
+    "shell2": "#788140",
+    "pattern": "spots",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_night_4",
+   "setId": "night",
+   "species": "longhorn",
+   "rarity": 1,
+   "nameEn": "Velvet Longhorn",
+   "nameRu": "Бархатный усач",
+   "factEn": "Longhorn beetles are named for antennae that can be longer than their bodies.",
+   "factRu": "Усачи названы так за усики, которые бывают длиннее тела.",
+   "art": {
+    "shell": "#C9D86B",
+    "shell2": "#232549",
+    "pattern": "zigzag",
+    "eyes": "sleepy",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_night_5",
+   "setId": "night",
+   "species": "bee",
+   "rarity": 2,
+   "nameEn": "Glowing Bee",
+   "nameRu": "Светящаяся пчела",
+   "factEn": "Bees can taste with their feet.",
+   "factRu": "Пчёлы чувствуют вкус лапками.",
+   "art": {
+    "shell": "#3B3F7A",
+    "shell2": "#403664",
+    "pattern": "stars",
+    "eyes": "round",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_night_6",
+   "setId": "night",
+   "species": "caterpillar",
+   "rarity": 2,
+   "nameEn": "Starry Caterpillar",
+   "nameRu": "Звёздная гусеница",
+   "factEn": "A caterpillar's first meal is often its own eggshell.",
+   "factRu": "Первая еда гусеницы — часто её собственная яйцевая оболочка.",
+   "art": {
+    "shell": "#6C5BA8",
+    "shell2": "#121426",
+    "pattern": "none",
+    "eyes": "big",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_night_7",
+   "setId": "night",
+   "species": "scarab",
+   "rarity": 3,
+   "nameEn": "Midnight Scarab",
+   "nameRu": "Полуночный скарабей",
+   "factEn": "A cockchafer larva lives underground for 3 to 4 years.",
+   "factRu": "Личинка майского жука живёт под землёй 3–4 года.",
+   "art": {
+    "shell": "#1F2240",
+    "shell2": "#788140",
+    "pattern": "dots",
+    "eyes": "sleepy",
+    "accessory": "hat",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_night_8",
+   "setId": "night",
+   "species": "ant",
+   "rarity": 4,
+   "nameEn": "Aurora Ant",
+   "nameRu": "Сияющий муравей",
+   "factEn": "An ant has a social stomach to carry food for its nestmates.",
+   "factRu": "У муравья есть «общий желудок», чтобы приносить еду сородичам.",
+   "art": {
+    "shell": "#C9D86B",
+    "shell2": "#232549",
+    "pattern": "stripes",
+    "eyes": "round",
+    "accessory": "hat",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_night_9",
+   "setId": "night",
+   "species": "longhorn",
+   "rarity": 5,
+   "nameEn": "Comet Longhorn",
+   "nameRu": "Кометный усач",
+   "factEn": "The titan beetle, a longhorn, can grow about 16 cm long.",
+   "factRu": "Жук-титан из семейства усачей вырастает примерно до 16 см.",
+   "art": {
+    "shell": "#3B3F7A",
+    "shell2": "#403664",
+    "pattern": "spots",
+    "eyes": "big",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_cave_1",
+   "setId": "cave",
+   "species": "ladybug",
+   "rarity": 1,
+   "nameEn": "Stone Ladybug",
+   "nameRu": "Каменная божья коровка",
+   "factEn": "A ladybug's spots do not tell its age.",
+   "factRu": "Число пятнышек божьей коровки не говорит о её возрасте.",
+   "art": {
+    "shell": "#6B5B7A",
+    "shell2": "#36393D",
+    "pattern": "stripes",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_cave_2",
+   "setId": "cave",
+   "species": "ant",
+   "rarity": 1,
+   "nameEn": "Echo Ant",
+   "nameRu": "Гулкий муравей",
+   "factEn": "Wood ants spray formic acid to defend their nest.",
+   "factRu": "Рыжие лесные муравьи защищают гнездо муравьиной кислотой.",
+   "art": {
+    "shell": "#5B5F66",
+    "shell2": "#5C4074",
+    "pattern": "spots",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_cave_3",
+   "setId": "cave",
+   "species": "longhorn",
+   "rarity": 1,
+   "nameEn": "Dripping Longhorn",
+   "nameRu": "Капельный усач",
+   "factEn": "Longhorn larvae can live inside wood for several years.",
+   "factRu": "Личинки усачей живут в древесине по нескольку лет.",
+   "art": {
+    "shell": "#9A6CC2",
+    "shell2": "#221914",
+    "pattern": "zigzag",
+    "eyes": "round",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_cave_4",
+   "setId": "cave",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Shadow Bee",
+   "nameRu": "Теневая пчела",
+   "factEn": "Male bees, called drones, have no sting.",
+   "factRu": "Трутни — самцы пчёл — не имеют жала.",
+   "art": {
+    "shell": "#3A2A22",
+    "shell2": "#403649",
+    "pattern": "stars",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_cave_5",
+   "setId": "cave",
+   "species": "caterpillar",
+   "rarity": 2,
+   "nameEn": "Quartz Caterpillar",
+   "nameRu": "Кварцевая гусеница",
+   "factEn": "Caterpillars shed their skin four or five times as they grow.",
+   "factRu": "Пока гусеница растёт, она линяет 4–5 раз.",
+   "art": {
+    "shell": "#6B5B7A",
+    "shell2": "#36393D",
+    "pattern": "none",
+    "eyes": "sleepy",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_cave_6",
+   "setId": "cave",
+   "species": "scarab",
+   "rarity": 2,
+   "nameEn": "Lantern Scarab",
+   "nameRu": "Фонарный скарабей",
+   "factEn": "Scarabs fold their wings under hard wing cases called elytra.",
+   "factRu": "Скарабеи прячут крылья под жёсткими надкрыльями.",
+   "art": {
+    "shell": "#5B5F66",
+    "shell2": "#5C4074",
+    "pattern": "dots",
+    "eyes": "round",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_cave_7",
+   "setId": "cave",
+   "species": "ant",
+   "rarity": 3,
+   "nameEn": "Amethyst Ant",
+   "nameRu": "Аметистовый муравей",
+   "factEn": "More than 12,000 species of ants are known.",
+   "factRu": "Известно более 12 000 видов муравьёв.",
+   "art": {
+    "shell": "#9A6CC2",
+    "shell2": "#221914",
+    "pattern": "stripes",
+    "eyes": "big",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_cave_8",
+   "setId": "cave",
+   "species": "longhorn",
+   "rarity": 4,
+   "nameEn": "Gem Longhorn",
+   "nameRu": "Самоцветный усач",
+   "factEn": "Many longhorns squeak by rubbing body parts together.",
+   "factRu": "Многие усачи скрипят, потирая части тела друг о друга.",
+   "art": {
+    "shell": "#3A2A22",
+    "shell2": "#403649",
+    "pattern": "spots",
+    "eyes": "sleepy",
+    "accessory": "horn",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_cave_9",
+   "setId": "cave",
+   "species": "bee",
+   "rarity": 5,
+   "nameEn": "Diamond Bee",
+   "nameRu": "Алмазная пчела",
+   "factEn": "Carpenter bees drill tunnels into wood.",
+   "factRu": "Пчёлы-плотники сверлят ходы в древесине.",
+   "art": {
+    "shell": "#6B5B7A",
+    "shell2": "#36393D",
+    "pattern": "zigzag",
+    "eyes": "round",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_city_1",
+   "setId": "city",
+   "species": "ant",
+   "rarity": 1,
+   "nameEn": "Brick Ant",
+   "nameRu": "Кирпичный муравей",
+   "factEn": "Ants clean their antennae with a tiny comb on their front legs.",
+   "factRu": "Муравьи чистят усики крошечным «гребешком» на передних ногах.",
+   "art": {
+    "shell": "#A0553C",
+    "shell2": "#36393D",
+    "pattern": "spots",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_city_2",
+   "setId": "city",
+   "species": "longhorn",
+   "rarity": 1,
+   "nameEn": "Street Longhorn",
+   "nameRu": "Уличный усач",
+   "factEn": "There are more than 35,000 species of longhorn beetles.",
+   "factRu": "Известно более 35 000 видов усачей.",
+   "art": {
+    "shell": "#5B5F66",
+    "shell2": "#916122",
+    "pattern": "zigzag",
+    "eyes": "big",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_city_3",
+   "setId": "city",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Window Bee",
+   "nameRu": "Оконная пчела",
+   "factEn": "A honeybee can visit up to 100 flowers on one trip.",
+   "factRu": "Пчела за один вылет может посетить до 100 цветков.",
+   "art": {
+    "shell": "#F2A33A",
+    "shell2": "#2E5577",
+    "pattern": "stars",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_city_4",
+   "setId": "city",
+   "species": "caterpillar",
+   "rarity": 1,
+   "nameEn": "Park Caterpillar",
+   "nameRu": "Парковая гусеница",
+   "factEn": "The Arctic woolly bear caterpillar survives being frozen.",
+   "factRu": "Арктическая гусеница-медведица переживает замерзание.",
+   "art": {
+    "shell": "#4E8FC7",
+    "shell2": "#603324",
+    "pattern": "none",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_city_5",
+   "setId": "city",
+   "species": "scarab",
+   "rarity": 2,
+   "nameEn": "Bridge Scarab",
+   "nameRu": "Мостовой скарабей",
+   "factEn": "Some jewel scarabs reflect circularly polarized light.",
+   "factRu": "Некоторые скарабеи отражают особый поляризованный свет.",
+   "art": {
+    "shell": "#A0553C",
+    "shell2": "#36393D",
+    "pattern": "dots",
+    "eyes": "big",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_city_6",
+   "setId": "city",
+   "species": "ant",
+   "rarity": 2,
+   "nameEn": "Cafe Ant",
+   "nameRu": "Кофейный муравей",
+   "factEn": "Some ant colonies move house all together in a single night.",
+   "factRu": "Некоторые колонии муравьёв переезжают целиком за одну ночь.",
+   "art": {
+    "shell": "#5B5F66",
+    "shell2": "#916122",
+    "pattern": "stripes",
+    "eyes": "sleepy",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_city_7",
+   "setId": "city",
+   "species": "longhorn",
+   "rarity": 3,
+   "nameEn": "Neon Longhorn",
+   "nameRu": "Неоновый усач",
+   "factEn": "Some longhorns look like wasps to scare off birds.",
+   "factRu": "Некоторые усачи похожи на ос и так отпугивают птиц.",
+   "art": {
+    "shell": "#F2A33A",
+    "shell2": "#2E5577",
+    "pattern": "spots",
+    "eyes": "round",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_city_8",
+   "setId": "city",
+   "species": "bee",
+   "rarity": 4,
+   "nameEn": "Museum Bee",
+   "nameRu": "Музейная пчела",
+   "factEn": "Honeybees dance to show each other where flowers are.",
+   "factRu": "Пчёлы танцуют, чтобы показать сородичам, где цветы.",
+   "art": {
+    "shell": "#4E8FC7",
+    "shell2": "#603324",
+    "pattern": "zigzag",
+    "eyes": "big",
+    "accessory": "hat",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_city_9",
+   "setId": "city",
+   "species": "caterpillar",
+   "rarity": 5,
+   "nameEn": "Metro Caterpillar",
+   "nameRu": "Столичная гусеница",
+   "factEn": "Swallowtail caterpillars hide a smelly orange horn called an osmeterium.",
+   "factRu": "Гусеницы махаона прячут пахучие оранжевые «рожки» — осметрий.",
+   "art": {
+    "shell": "#A0553C",
+    "shell2": "#36393D",
+    "pattern": "stars",
+    "eyes": "sleepy",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_island_1",
+   "setId": "island",
+   "species": "longhorn",
+   "rarity": 1,
+   "nameEn": "Shell Longhorn",
+   "nameRu": "Ракушечный усач",
+   "factEn": "The Rosalia longhorn is blue-grey with velvet black spots.",
+   "factRu": "Альпийский усач голубовато-серый с бархатными чёрными пятнами.",
+   "art": {
+    "shell": "#2BB0C4",
+    "shell2": "#915245",
+    "pattern": "zigzag",
+    "eyes": "sleepy",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_island_2",
+   "setId": "island",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Coral Bee",
+   "nameRu": "Коралловая пчела",
+   "factEn": "Bees see ultraviolet patterns on flowers that we cannot see.",
+   "factRu": "Пчёлы видят ультрафиолетовые узоры цветов, невидимые нам.",
+   "art": {
+    "shell": "#F28A73",
+    "shell2": "#91876D",
+    "pattern": "stars",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_island_3",
+   "setId": "island",
+   "species": "caterpillar",
+   "rarity": 1,
+   "nameEn": "Lagoon Caterpillar",
+   "nameRu": "Лагунная гусеница",
+   "factEn": "Some caterpillars live together in silk tents.",
+   "factRu": "Некоторые гусеницы живут вместе в шёлковых «палатках».",
+   "art": {
+    "shell": "#F2E2B6",
+    "shell2": "#124954",
+    "pattern": "none",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_island_4",
+   "setId": "island",
+   "species": "scarab",
+   "rarity": 1,
+   "nameEn": "Seafoam Scarab",
+   "nameRu": "Пенный скарабей",
+   "factEn": "Rose chafers are shiny green scarabs that love flowers.",
+   "factRu": "Бронзовки — блестящие зелёные скарабеи, которые любят цветы.",
+   "art": {
+    "shell": "#1F7A8C",
+    "shell2": "#196975",
+    "pattern": "dots",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_island_5",
+   "setId": "island",
+   "species": "ant",
+   "rarity": 2,
+   "nameEn": "Breeze Ant",
+   "nameRu": "Бризовый муравей",
+   "factEn": "Ants can carry 10 to 50 times their own body weight.",
+   "factRu": "Муравьи переносят грузы в 10–50 раз тяжелее себя.",
+   "art": {
+    "shell": "#2BB0C4",
+    "shell2": "#915245",
+    "pattern": "stripes",
+    "eyes": "round",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_island_6",
+   "setId": "island",
+   "species": "longhorn",
+   "rarity": 2,
+   "nameEn": "Turquoise Longhorn",
+   "nameRu": "Бирюзовый усач",
+   "factEn": "Longhorn beetles help forests recycle dead wood.",
+   "factRu": "Усачи помогают лесу перерабатывать мёртвую древесину.",
+   "art": {
+    "shell": "#F28A73",
+    "shell2": "#91876D",
+    "pattern": "spots",
+    "eyes": "big",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_island_7",
+   "setId": "island",
+   "species": "bee",
+   "rarity": 3,
+   "nameEn": "Pirate Bee",
+   "nameRu": "Пиратская пчела",
+   "factEn": "A honeybee beats its wings about 200 times per second.",
+   "factRu": "Пчела делает около 200 взмахов крыльями в секунду.",
+   "art": {
+    "shell": "#F2E2B6",
+    "shell2": "#124954",
+    "pattern": "zigzag",
+    "eyes": "sleepy",
+    "accessory": "hat",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_island_8",
+   "setId": "island",
+   "species": "scarab",
+   "rarity": 4,
+   "nameEn": "Lighthouse Scarab",
+   "nameRu": "Маячный скарабей",
+   "factEn": "There are about 30,000 species of scarab beetles.",
+   "factRu": "Известно около 30 000 видов пластинчатоусых жуков.",
+   "art": {
+    "shell": "#1F7A8C",
+    "shell2": "#196975",
+    "pattern": "stars",
+    "eyes": "round",
+    "accessory": "horn",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_island_9",
+   "setId": "island",
+   "species": "ant",
+   "rarity": 5,
+   "nameEn": "Ocean Ant",
+   "nameRu": "Океанский муравей",
+   "factEn": "Some ant colonies have millions of workers.",
+   "factRu": "В некоторых колониях муравьёв живут миллионы рабочих.",
+   "art": {
+    "shell": "#2BB0C4",
+    "shell2": "#915245",
+    "pattern": "none",
+    "eyes": "big",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_royal_garden_1",
+   "setId": "royal_garden",
+   "species": "bee",
+   "rarity": 1,
+   "nameEn": "Courtly Bee",
+   "nameRu": "Придворная пчела",
+   "factEn": "Bumblebees warm up by shivering, so they can fly in the cold.",
+   "factRu": "Шмели разогреваются дрожью мышц и летают даже в холод.",
+   "art": {
+    "shell": "#D9A441",
+    "shell2": "#55192E",
+    "pattern": "stars",
+    "eyes": "big",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_royal_garden_2",
+   "setId": "royal_garden",
+   "species": "caterpillar",
+   "rarity": 1,
+   "nameEn": "Marble Caterpillar",
+   "nameRu": "Мраморная гусеница",
+   "factEn": "Hawk moth caterpillars have a little horn on their tail.",
+   "factRu": "У гусениц бражников на хвосте есть маленький рожок.",
+   "art": {
+    "shell": "#8E2A4E",
+    "shell2": "#193854",
+    "pattern": "none",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_royal_garden_3",
+   "setId": "royal_garden",
+   "species": "scarab",
+   "rarity": 1,
+   "nameEn": "Fountain Scarab",
+   "nameRu": "Фонтанный скарабей",
+   "factEn": "Scarab antennae end in little fans that open and close.",
+   "factRu": "Усики скарабеев заканчиваются веерами, которые раскрываются и закрываются.",
+   "art": {
+    "shell": "#2B5E8C",
+    "shell2": "#938C81",
+    "pattern": "dots",
+    "eyes": "round",
+    "accessory": "none",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_royal_garden_4",
+   "setId": "royal_garden",
+   "species": "ant",
+   "rarity": 1,
+   "nameEn": "Topiary Ant",
+   "nameRu": "Фигурный муравей",
+   "factEn": "Ants talk with smells called pheromones.",
+   "factRu": "Муравьи общаются запахами — феромонами.",
+   "art": {
+    "shell": "#F5EAD8",
+    "shell2": "#826227",
+    "pattern": "stripes",
+    "eyes": "big",
+    "accessory": "flower",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_royal_garden_5",
+   "setId": "royal_garden",
+   "species": "longhorn",
+   "rarity": 2,
+   "nameEn": "Silk Longhorn",
+   "nameRu": "Шёлковый усач",
+   "factEn": "Many adult longhorns feed on pollen and visit flowers.",
+   "factRu": "Многие взрослые усачи едят пыльцу и посещают цветы.",
+   "art": {
+    "shell": "#D9A441",
+    "shell2": "#55192E",
+    "pattern": "spots",
+    "eyes": "sleepy",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_royal_garden_6",
+   "setId": "royal_garden",
+   "species": "bee",
+   "rarity": 2,
+   "nameEn": "Ruby Bee",
+   "nameRu": "Рубиновая пчела",
+   "factEn": "Honey found in ancient Egyptian tombs was still edible.",
+   "factRu": "Мёд из древнеегипетских гробниц оказался всё ещё съедобным.",
+   "art": {
+    "shell": "#8E2A4E",
+    "shell2": "#193854",
+    "pattern": "zigzag",
+    "eyes": "round",
+    "accessory": "glasses",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_royal_garden_7",
+   "setId": "royal_garden",
+   "species": "ladybug",
+   "rarity": 3,
+   "nameEn": "Sapphire Ladybug",
+   "nameRu": "Сапфировая божья коровка",
+   "factEn": "Many ladybugs spend the winter huddled in big groups.",
+   "factRu": "Многие божьи коровки зимуют большими группами.",
+   "art": {
+    "shell": "#2B5E8C",
+    "shell2": "#938C81",
+    "pattern": "stars",
+    "eyes": "big",
+    "accessory": "bow",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_royal_garden_8",
+   "setId": "royal_garden",
+   "species": "ant",
+   "rarity": 4,
+   "nameEn": "Imperial Ant",
+   "nameRu": "Имперский муравей",
+   "factEn": "Leafcutter ants grow fungus gardens for food.",
+   "factRu": "Муравьи-листорезы выращивают грибы на своих «фермах».",
+   "art": {
+    "shell": "#F5EAD8",
+    "shell2": "#826227",
+    "pattern": "none",
+    "eyes": "sleepy",
+    "accessory": "hat",
+    "glow": false
+   }
+  },
+  {
+   "id": "sp_royal_garden_9",
+   "setId": "royal_garden",
+   "species": "longhorn",
+   "rarity": 5,
+   "nameEn": "Royal Longhorn",
+   "nameRu": "Королевский усач",
+   "factEn": "Long antennae help a longhorn smell food and mates.",
+   "factRu": "Длинные усики помогают усачу находить еду и пару по запаху.",
+   "art": {
+    "shell": "#D9A441",
+    "shell2": "#55192E",
+    "pattern": "dots",
+    "eyes": "round",
+    "accessory": "crown",
+    "glow": true
+   }
+  },
+  {
+   "id": "sp_weekly_1",
+   "setId": "weekly",
+   "species": "bee",
+   "rarity": 4,
+   "nameEn": "Neon Bee",
+   "nameRu": "Неоновая пчела",
+   "factEn": "Bees have five eyes: two large and three small ones.",
+   "factRu": "У пчелы пять глаз: два больших и три маленьких.",
+   "art": {
+    "shell": "#39FF88",
+    "shell2": "#0B6E4F",
+    "pattern": "stripes",
+    "eyes": "big",
+    "accessory": "glasses",
+    "glow": true
+   },
+   "exclusive": true,
+   "week": 1
+  },
+  {
+   "id": "sp_weekly_2",
+   "setId": "weekly",
+   "species": "ant",
+   "rarity": 5,
+   "nameEn": "Night Ant",
+   "nameRu": "Ночной муравей",
+   "factEn": "Weaver ants stitch leaves together with silk made by their larvae.",
+   "factRu": "Муравьи-ткачи сшивают листья шёлком своих личинок.",
+   "art": {
+    "shell": "#2A2F6B",
+    "shell2": "#0E1030",
+    "pattern": "stars",
+    "eyes": "sleepy",
+    "accessory": "none",
+    "glow": true
+   },
+   "exclusive": true,
+   "week": 2
+  },
+  {
+   "id": "sp_weekly_3",
+   "setId": "weekly",
+   "species": "longhorn",
+   "rarity": 4,
+   "nameEn": "Comet Longhorn",
+   "nameRu": "Кометный усач",
+   "factEn": "Many longhorns live only a few weeks as adults.",
+   "factRu": "Многие усачи живут взрослыми лишь несколько недель.",
+   "art": {
+    "shell": "#7DB8EC",
+    "shell2": "#2B5E8C",
+    "pattern": "zigzag",
+    "eyes": "round",
+    "accessory": "horn",
+    "glow": true
+   },
+   "exclusive": true,
+   "week": 3
+  },
+  {
+   "id": "sp_weekly_4",
+   "setId": "weekly",
+   "species": "caterpillar",
+   "rarity": 5,
+   "nameEn": "Aurora Caterpillar",
+   "nameRu": "Сияющая гусеница",
+   "factEn": "Some caterpillars look like bird droppings to avoid being eaten.",
+   "factRu": "Некоторые гусеницы притворяются птичьим помётом, чтобы их не съели.",
+   "art": {
+    "shell": "#9AF0D2",
+    "shell2": "#6C5BA8",
+    "pattern": "stripes",
+    "eyes": "big",
+    "accessory": "flower",
+    "glow": true
+   },
+   "exclusive": true,
+   "week": 4
+  },
+  {
+   "id": "sp_weekly_5",
+   "setId": "weekly",
+   "species": "scarab",
+   "rarity": 4,
+   "nameEn": "Gilded Scarab",
+   "nameRu": "Позолоченный скарабей",
+   "factEn": "Horned scarabs wrestle rivals with their horns.",
+   "factRu": "Рогатые скарабеи борются с соперниками рогами.",
+   "art": {
+    "shell": "#F4C542",
+    "shell2": "#8C5A1E",
+    "pattern": "dots",
+    "eyes": "round",
+    "accessory": "crown",
+    "glow": true
+   },
+   "exclusive": true,
+   "week": 5
+  },
+  {
+   "id": "sp_weekly_6",
+   "setId": "weekly",
+   "species": "ladybug",
+   "rarity": 5,
+   "nameEn": "Rainbow Ladybug",
+   "nameRu": "Радужная божья коровка",
+   "factEn": "A ladybug's spots do not tell its age.",
+   "factRu": "Число пятнышек божьей коровки не говорит о её возрасте.",
+   "art": {
+    "shell": "#FF6B6B",
+    "shell2": "#5B9BD5",
+    "pattern": "spots",
+    "eyes": "big",
+    "accessory": "bow",
+    "glow": true
+   },
+   "exclusive": true,
+   "week": 6
+  },
+  {
+   "id": "sp_weekly_7",
+   "setId": "weekly",
+   "species": "bee",
+   "rarity": 4,
+   "nameEn": "Crystal Bee",
+   "nameRu": "Хрустальная пчела",
+   "factEn": "Bees build hexagon cells, the most efficient shape for wax.",
+   "factRu": "Пчёлы строят шестиугольные соты — самую экономную форму.",
+   "art": {
+    "shell": "#DDF3FF",
+    "shell2": "#7DB8EC",
+    "pattern": "stars",
+    "eyes": "round",
+    "accessory": "hat",
+    "glow": true
+   },
+   "exclusive": true,
+   "week": 7
+  },
+  {
+   "id": "sp_weekly_8",
+   "setId": "weekly",
+   "species": "ant",
+   "rarity": 5,
+   "nameEn": "Lava Ant",
+   "nameRu": "Лавовый муравей",
+   "factEn": "Trap-jaw ants snap their jaws faster than almost any animal moves.",
+   "factRu": "Муравьи-капканы смыкают челюсти быстрее почти любого движения в природе.",
+   "art": {
+    "shell": "#FF5A1F",
+    "shell2": "#5A1408",
+    "pattern": "zigzag",
+    "eyes": "sleepy",
+    "accessory": "horn",
+    "glow": true
+   },
+   "exclusive": true,
+   "week": 8
+  }
+ ]
+}

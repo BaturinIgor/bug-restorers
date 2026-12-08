@@ -1,0 +1,4187 @@
+{
+ "ads.left_today": {
+  "en": "%ld left today",
+  "ru": "Осталось сегодня: %ld",
+  "comment": ""
+ },
+ "album.complete": {
+  "en": "Album complete!",
+  "ru": "Альбом собран!",
+  "comment": ""
+ },
+ "album.open_packs": {
+  "en": "Packs: %ld",
+  "ru": "Паки: %ld",
+  "comment": ""
+ },
+ "album.season": {
+  "en": "Season: %@",
+  "ru": "Сезон: %@",
+  "comment": ""
+ },
+ "album.set_done": {
+  "en": "Set complete",
+  "ru": "Сет собран",
+  "comment": ""
+ },
+ "album.set_progress": {
+  "en": "Collected %ld of %ld",
+  "ru": "Собрано %ld из %ld",
+  "comment": ""
+ },
+ "album.set_reward": {
+  "en": "Set reward:",
+  "ru": "Награда за сет:",
+  "comment": ""
+ },
+ "app.slogan": {
+  "en": "Hungry bugs. Hidden masterpieces.",
+  "ru": "Голодные жуки. Спрятанные шедевры.",
+  "comment": ""
+ },
+ "app.title": {
+  "en": "Bug Restorers",
+  "ru": "Жуки-реставраторы",
+  "comment": ""
+ },
+ "blestki.a11y": {
+  "en": "Sparkles: %ld",
+  "ru": "Блёстки: %ld",
+  "comment": ""
+ },
+ "blestki.explain": {
+  "en": "Sparkles come from duplicate cards, gold frames and finished halls. Spend them in the star chest or on outfits in the Showcase.",
+  "ru": "Блёстки дают повторные карточки, золотые рамы и готовые залы. Их тратят в звёздном сундуке или на наряды в Витрине.",
+  "comment": ""
+ },
+ "booster.anthill.desc": {
+  "en": "+1 charge for two bugs",
+  "ru": "+1 заряд двум жукам",
+  "comment": ""
+ },
+ "booster.anthill.granted": {
+  "en": "Anthill: %@",
+  "ru": "Муравейник: %@",
+  "comment": ""
+ },
+ "booster.anthill.name": {
+  "en": "Anthill",
+  "ru": "Муравейник",
+  "comment": ""
+ },
+ "booster.anthill.rule": {
+  "en": "Two bugs of the squad get +1 charge",
+  "ru": "Двое жуков отряда получат +1 заряд",
+  "comment": ""
+ },
+ "booster.apply_cells": {
+  "en": "Apply (%ld)",
+  "ru": "Применить (%ld)",
+  "comment": ""
+ },
+ "booster.buy_use": {
+  "en": "Buy and use",
+  "ru": "Купить и применить",
+  "comment": ""
+ },
+ "booster.ladybug.desc": {
+  "en": "Eats any one cell of any colour",
+  "ru": "Съедает одну любую клетку любого цвета",
+  "comment": ""
+ },
+ "booster.ladybug.name": {
+  "en": "Ladybug",
+  "ru": "Божья коровка",
+  "comment": ""
+ },
+ "booster.ladybug.rule": {
+  "en": "+1 ladybug charge: eats any single cell",
+  "ru": "+1 заряд коровки: съест любую клетку",
+  "comment": ""
+ },
+ "booster.magnifier.desc": {
+  "en": "Shows the best next move",
+  "ru": "Подсвечивает лучший следующий ход",
+  "comment": ""
+ },
+ "booster.magnifier.name": {
+  "en": "Magnifier",
+  "ru": "Лупа",
+  "comment": ""
+ },
+ "booster.magnifier.rule": {
+  "en": "Shows the best next move",
+  "ru": "Покажет лучший ход",
+  "comment": ""
+ },
+ "booster.more": {
+  "en": "More boosters",
+  "ru": "Ещё бустеры",
+  "comment": ""
+ },
+ "booster.net.desc": {
+  "en": "+1 move to par: still 3 stars",
+  "ru": "+1 ход к норме: всё равно 3 звезды",
+  "comment": ""
+ },
+ "booster.net.name": {
+  "en": "Net",
+  "ru": "Сеть",
+  "comment": ""
+ },
+ "booster.net.rule": {
+  "en": "One extra move still gives 3 stars. Spent only if it saves the star",
+  "ru": "Лишний ход всё равно даёт 3 звезды. Тратится, только если спасла звезду",
+  "comment": ""
+ },
+ "booster.overflow_toast": {
+  "en": "Storage full: +%ld coins",
+  "ru": "Склад полон: +%ld монет",
+  "comment": ""
+ },
+ "booster.rainbow.desc": {
+  "en": "Takes one colour off the board",
+  "ru": "Снимает один цвет со всего поля",
+  "comment": ""
+ },
+ "booster.rainbow.name": {
+  "en": "Rainbow bug",
+  "ru": "Радужный жук",
+  "comment": ""
+ },
+ "booster.rainbow.pick": {
+  "en": "Tap a colour on the board",
+  "ru": "Нажми на цвет на поле",
+  "comment": ""
+ },
+ "booster.rainbow.picked": {
+  "en": "This colour comes off everywhere",
+  "ru": "Этот цвет сойдёт по всему полю",
+  "comment": ""
+ },
+ "booster.rainbow.rule": {
+  "en": "One layer off every cell of one colour",
+  "ru": "Слой со всех клеток одного цвета",
+  "comment": ""
+ },
+ "booster.undo.desc": {
+  "en": "Undoes the last move and returns the charge",
+  "ru": "Отменяет последний ход и возвращает заряд",
+  "comment": ""
+ },
+ "booster.undo.name": {
+  "en": "Back in time",
+  "ru": "Назад во времени",
+  "comment": ""
+ },
+ "booster.undo.rule": {
+  "en": "Takes back the last move",
+  "ru": "Отменит последний ход",
+  "comment": ""
+ },
+ "booster.unlock_at": {
+  "en": "Opens at level %ld",
+  "ru": "Откроется на %ld-м уровне",
+  "comment": ""
+ },
+ "booster.vacuum.desc": {
+  "en": "Takes one layer off a 3x3 area",
+  "ru": "Снимает слой грязи 3x3",
+  "comment": ""
+ },
+ "booster.vacuum.name": {
+  "en": "Vacuum",
+  "ru": "Пылесос",
+  "comment": ""
+ },
+ "booster.vacuum.place": {
+  "en": "Move the frame over the grime",
+  "ru": "Передвинь рамку на грязь",
+  "comment": ""
+ },
+ "booster.vacuum.rule": {
+  "en": "One layer off every cell in a 3x3 frame",
+  "ru": "Слой грязи с каждой клетки в рамке 3x3",
+  "comment": ""
+ },
+ "booster.xray.desc": {
+  "en": "Shows the next 2 best moves",
+  "ru": "Показывает 2 лучших хода",
+  "comment": ""
+ },
+ "booster.xray.name": {
+  "en": "X-ray",
+  "ru": "Рентген",
+  "comment": ""
+ },
+ "booster.xray.rule": {
+  "en": "Hold the magnifier: the next two best moves",
+  "ru": "Удержи лупу: два следующих лучших хода",
+  "comment": ""
+ },
+ "booster.xray.star_gone": {
+  "en": "The 3rd star is already gone. This is the best way to win now",
+  "ru": "Звезда уже ушла. Лучший путь к победе такой",
+  "comment": ""
+ },
+ "boss.fail_streak": {
+  "en": "Tries in a row: %ld",
+  "ru": "Попыток подряд: %ld",
+  "comment": ""
+ },
+ "boss.intro_text": {
+  "en": "This painting is badly damaged. A boost helps a lot here.",
+  "ru": "Эта картина сильно повреждена. Здесь очень поможет буст.",
+  "comment": ""
+ },
+ "boss.intro_title": {
+  "en": "Boss! Take a boost",
+  "ru": "Босс! Возьми буст",
+  "comment": ""
+ },
+ "boss.mercy": {
+  "en": "The restorer helps: +1 charge on this boss",
+  "ru": "Реставратор поможет: +1 заряд на этом боссе",
+  "comment": ""
+ },
+ "boss.mercy_granted": {
+  "en": "Restorer's help: +1 %@",
+  "ru": "Помощь реставратора: +1 %@",
+  "comment": ""
+ },
+ "card.bonus_charge": {
+  "en": "Bonus: +1 charge of this bug on levels",
+  "ru": "Бонус: +1 заряд этого жука на уровнях",
+  "comment": ""
+ },
+ "card.bonus_gold": {
+  "en": "Bonus: +1 charge and the golden look",
+  "ru": "Бонус: +1 заряд и золотой облик",
+  "comment": ""
+ },
+ "card.bonus_next": {
+  "en": "Collect more cards of this bug: level 3 gives +1 charge",
+  "ru": "Собери больше карт этого жука: уровень 3 даёт +1 заряд",
+  "comment": ""
+ },
+ "card.copies": {
+  "en": "Copies: %ld",
+  "ru": "Копий: %ld",
+  "comment": ""
+ },
+ "card.duplicate": {
+  "en": "Duplicate",
+  "ru": "Дубль",
+  "comment": ""
+ },
+ "card.equip": {
+  "en": "Take into squad",
+  "ru": "Взять в отряд",
+  "comment": ""
+ },
+ "card.equipped_toast": {
+  "en": "The squad has a new look!",
+  "ru": "У отряда новый облик!",
+  "comment": ""
+ },
+ "card.in_squad": {
+  "en": "In the squad",
+  "ru": "В отряде",
+  "comment": ""
+ },
+ "card.new": {
+  "en": "NEW",
+  "ru": "НОВАЯ",
+  "comment": ""
+ },
+ "card.new_long": {
+  "en": "New card!",
+  "ru": "Новая карточка!",
+  "comment": ""
+ },
+ "card.species_level": {
+  "en": "Species level %ld",
+  "ru": "Уровень вида %ld",
+  "comment": ""
+ },
+ "card.unique": {
+  "en": "Unique cards: %ld",
+  "ru": "Уникальных карт: %ld",
+  "comment": ""
+ },
+ "chest.big": {
+  "en": "Big chest",
+  "ru": "Большой сундук",
+  "comment": ""
+ },
+ "chest.blestki": {
+  "en": "Sparkles: %ld",
+  "ru": "Блёстки: %ld",
+  "comment": ""
+ },
+ "chest.dream_warning": {
+  "en": "Sparkles also buy your Dream (%ld). The chest will put it off.",
+  "ru": "Блёстки копятся и на Мечту (%ld). Сундук её отложит.",
+  "comment": ""
+ },
+ "chest.hint": {
+  "en": "Duplicates turn into stars. Open a chest once a day.",
+  "ru": "Дубли превращаются в звёзды. Сундук можно открыть раз в сутки.",
+  "comment": ""
+ },
+ "chest.next": {
+  "en": "Next chest in",
+  "ru": "Следующий через",
+  "comment": ""
+ },
+ "chest.opened": {
+  "en": "Chest opened!",
+  "ru": "Сундук открыт!",
+  "comment": ""
+ },
+ "chest.skip": {
+  "en": "Open now",
+  "ru": "Открыть сейчас",
+  "comment": ""
+ },
+ "chest.small": {
+  "en": "Chest",
+  "ru": "Сундук",
+  "comment": ""
+ },
+ "chest.stars": {
+  "en": "Stars: %ld",
+  "ru": "Звёзд: %ld",
+  "comment": ""
+ },
+ "chest.title": {
+  "en": "Star chest",
+  "ru": "Звёздный сундук",
+  "comment": ""
+ },
+ "coll.seg.album": {
+  "en": "Album",
+  "ru": "Альбом",
+  "comment": ""
+ },
+ "coll.seg.outfits": {
+  "en": "Outfits",
+  "ru": "Наряды",
+  "comment": ""
+ },
+ "coll.seg.paintings": {
+  "en": "Paintings",
+  "ru": "Картины",
+  "comment": ""
+ },
+ "coll.seg.photo": {
+  "en": "Photo",
+  "ru": "Фото",
+  "comment": ""
+ },
+ "common.cancel": {
+  "en": "Cancel",
+  "ru": "Отмена",
+  "comment": ""
+ },
+ "common.claim": {
+  "en": "Claim",
+  "ru": "Забрать",
+  "comment": ""
+ },
+ "common.close": {
+  "en": "Close",
+  "ru": "Закрыть",
+  "comment": ""
+ },
+ "common.free": {
+  "en": "Free",
+  "ru": "Бесплатно",
+  "comment": ""
+ },
+ "common.great": {
+  "en": "Great!",
+  "ru": "Отлично!",
+  "comment": ""
+ },
+ "common.later": {
+  "en": "Later",
+  "ru": "Позже",
+  "comment": ""
+ },
+ "common.next": {
+  "en": "Next",
+  "ru": "Дальше",
+  "comment": ""
+ },
+ "common.no_thanks": {
+  "en": "No, thanks",
+  "ru": "Нет, спасибо",
+  "comment": ""
+ },
+ "common.not_enough_coins": {
+  "en": "Not enough coins",
+  "ru": "Не хватает монет",
+  "comment": ""
+ },
+ "common.ok": {
+  "en": "OK",
+  "ru": "Хорошо",
+  "comment": ""
+ },
+ "common.play": {
+  "en": "Play",
+  "ru": "Играть",
+  "comment": ""
+ },
+ "common.reward_received": {
+  "en": "Reward received!",
+  "ru": "Награда получена!",
+  "comment": ""
+ },
+ "common.share": {
+  "en": "Share",
+  "ru": "Поделиться",
+  "comment": ""
+ },
+ "common.skip": {
+  "en": "Skip",
+  "ru": "Пропустить",
+  "comment": ""
+ },
+ "common.wait": {
+  "en": "Please wait...",
+  "ru": "Подождите...",
+  "comment": ""
+ },
+ "complete.stamp": {
+  "en": "Restored",
+  "ru": "Отреставрировано",
+  "comment": ""
+ },
+ "complete.title": {
+  "en": "Restoration complete",
+  "ru": "Реставрация завершена",
+  "comment": ""
+ },
+ "complete.to_gallery": {
+  "en": "To the gallery",
+  "ru": "В галерею",
+  "comment": ""
+ },
+ "complete.to_museum": {
+  "en": "To the museum",
+  "ru": "В музей",
+  "comment": ""
+ },
+ "consent.body": {
+  "en": "Famous paintings are covered in grime. Your bugs will clean them up. We use anonymous analytics and ads to keep the game free; you can change your choice in Settings.",
+  "ru": "Знаменитые картины покрылись грязью, и твои жуки их очистят. Мы используем анонимную аналитику и рекламу, чтобы игра оставалась бесплатной. Выбор можно изменить в настройках.",
+  "comment": ""
+ },
+ "consent.continue": {
+  "en": "Continue",
+  "ru": "Продолжить",
+  "comment": ""
+ },
+ "consent.title": {
+  "en": "Welcome to the museum!",
+  "ru": "Добро пожаловать в музей!",
+  "comment": ""
+ },
+ "cosmetic.frame_aurora.name": {
+  "en": "Northern Lights",
+  "ru": "Северное сияние",
+  "comment": ""
+ },
+ "cosmetic.frame_cherubs.name": {
+  "en": "Baroque Cherubs",
+  "ru": "Барочные херувимы",
+  "comment": ""
+ },
+ "cosmetic.frame_faberge.name": {
+  "en": "Fabergé Frame",
+  "ru": "Рама Фаберже",
+  "comment": ""
+ },
+ "cosmetic.frame_golden_family.name": {
+  "en": "Golden Family Frame",
+  "ru": "Золотая семейная рама",
+  "comment": ""
+ },
+ "cosmetic.frame_stained.name": {
+  "en": "Stained Glass",
+  "ru": "Витраж",
+  "comment": ""
+ },
+ "cosmetic.frame_vine.name": {
+  "en": "Golden Vine",
+  "ru": "Золотая лоза",
+  "comment": ""
+ },
+ "cosmetic.pedestal_cloud.name": {
+  "en": "Cloud",
+  "ru": "Облако",
+  "comment": ""
+ },
+ "cosmetic.pedestal_crystal.name": {
+  "en": "Crystal Cube",
+  "ru": "Хрустальный куб",
+  "comment": ""
+ },
+ "cosmetic.pedestal_malachite.name": {
+  "en": "Malachite Column",
+  "ru": "Малахитовая колонна",
+  "comment": ""
+ },
+ "cosmetic.pedestal_musicbox.name": {
+  "en": "Music Box",
+  "ru": "Музыкальная шкатулка",
+  "comment": ""
+ },
+ "cosmetic.pedestal_throne.name": {
+  "en": "Restorer's Throne",
+  "ru": "Трон реставратора",
+  "comment": ""
+ },
+ "cosmetic.statue_autumn_pomona.name": {
+  "en": "Pomona Statue",
+  "ru": "Статуя Помоны",
+  "comment": ""
+ },
+ "cosmetic.statue_spring_flora.name": {
+  "en": "Flora Statue",
+  "ru": "Статуя Флоры",
+  "comment": ""
+ },
+ "cosmetic.statue_summer_helios.name": {
+  "en": "Helios Statue",
+  "ru": "Статуя Гелиоса",
+  "comment": ""
+ },
+ "cosmetic.statue_winter_boreas.name": {
+  "en": "Boreas Statue",
+  "ru": "Статуя Борея",
+  "comment": ""
+ },
+ "daily.day": {
+  "en": "Day %ld",
+  "ru": "День %ld",
+  "comment": ""
+ },
+ "daily.description": {
+  "en": "One puzzle a day, the same for everyone. Can you clean it within par?",
+  "ru": "Одна головоломка в день, одинаковая для всех. Сможешь уложиться в норму?",
+  "comment": ""
+ },
+ "daily.retry": {
+  "en": "Try for a better score",
+  "ru": "Попробовать лучше",
+  "comment": ""
+ },
+ "daily.share": {
+  "en": "Share the result",
+  "ru": "Поделиться результатом",
+  "comment": ""
+ },
+ "daily.streak": {
+  "en": "Days in a row: %ld",
+  "ru": "Дней подряд: %ld",
+  "comment": ""
+ },
+ "daily.title": {
+  "en": "Daily puzzle",
+  "ru": "Ежедневная головоломка",
+  "comment": ""
+ },
+ "daily_reward.day": {
+  "en": "Day %ld",
+  "ru": "День %ld",
+  "comment": ""
+ },
+ "daily_reward.next": {
+  "en": "Next reward in",
+  "ru": "Следующая через",
+  "comment": ""
+ },
+ "daily_reward.streak": {
+  "en": "Login streak: %ld",
+  "ru": "Дней подряд: %ld",
+  "comment": ""
+ },
+ "daily_reward.title": {
+  "en": "Daily reward",
+  "ru": "Ежедневная награда",
+  "comment": ""
+ },
+ "decor.choose": {
+  "en": "Choose",
+  "ru": "Выбрать",
+  "comment": ""
+ },
+ "decor.free1": {
+  "en": "Classic",
+  "ru": "Классика",
+  "comment": ""
+ },
+ "decor.free2": {
+  "en": "Cosy",
+  "ru": "Уют",
+  "comment": ""
+ },
+ "decor.luxury": {
+  "en": "Luxury",
+  "ru": "Люкс",
+  "comment": ""
+ },
+ "decor.premium": {
+  "en": "Premium",
+  "ru": "Премиум",
+  "comment": ""
+ },
+ "decor.premium_note": {
+  "en": "Premium: animated, for crystals",
+  "ru": "Премиум: с анимацией, за кристаллы",
+  "comment": ""
+ },
+ "events.claim": {
+  "en": "Claim rewards",
+  "ru": "Забрать награды",
+  "comment": ""
+ },
+ "events.clock_warning": {
+  "en": "Your device time looks wrong. Event rewards are on hold.",
+  "ru": "Время на устройстве неверное. Награды ивентов придержаны.",
+  "comment": ""
+ },
+ "events.double_info": {
+  "en": "All packs give double cards!",
+  "ru": "Все паки дают вдвое больше карточек!",
+  "comment": ""
+ },
+ "events.ended": {
+  "en": "This event has ended.",
+  "ru": "Этот ивент закончился.",
+  "comment": ""
+ },
+ "events.ends_in": {
+  "en": "Ends in",
+  "ru": "До конца",
+  "comment": ""
+ },
+ "events.finished": {
+  "en": "Finished",
+  "ru": "Завершён",
+  "comment": ""
+ },
+ "events.none": {
+  "en": "No events right now. Check back soon!",
+  "ru": "Сейчас ивентов нет. Загляни позже!",
+  "comment": ""
+ },
+ "events.starts_in": {
+  "en": "in",
+  "ru": "через",
+  "comment": ""
+ },
+ "events.title": {
+  "en": "Events",
+  "ru": "Ивенты",
+  "comment": ""
+ },
+ "events.upcoming": {
+  "en": "Coming soon",
+  "ru": "Скоро",
+  "comment": ""
+ },
+ "fail.cells_left": {
+  "en": "Grime cells left: %ld",
+  "ru": "Осталось грязных клеток: %ld",
+  "comment": ""
+ },
+ "fail.gems_next": {
+  "en": "The next continue costs %ld",
+  "ru": "Следующее продолжение: %ld",
+  "comment": ""
+ },
+ "fail.give_up": {
+  "en": "Give up",
+  "ru": "Сдаться",
+  "comment": ""
+ },
+ "fail.life_note": {
+  "en": "Giving up costs 1 life",
+  "ru": "Сдаться: минус 1 жизнь",
+  "comment": ""
+ },
+ "fail.near_miss.few": {
+  "en": "Only %ld cells left!",
+  "ru": "Осталось %ld клетки!",
+  "comment": ""
+ },
+ "fail.near_miss.many": {
+  "en": "Only %ld cells left!",
+  "ru": "Осталось %ld клеток!",
+  "comment": ""
+ },
+ "fail.near_miss.one": {
+  "en": "Only %ld cell left!",
+  "ru": "Осталась %ld клетка!",
+  "comment": ""
+ },
+ "fail.near_title": {
+  "en": "Almost!",
+  "ru": "Почти!",
+  "comment": ""
+ },
+ "fail.offer": {
+  "en": "Call 3 ladybugs: each eats any single cell.",
+  "ru": "Позови 3 божьих коровок: каждая съест любую клетку.",
+  "comment": ""
+ },
+ "fail.retry": {
+  "en": "Try again",
+  "ru": "Ещё раз",
+  "comment": ""
+ },
+ "fail.title": {
+  "en": "One more try?",
+  "ru": "Ещё попытка?",
+  "comment": ""
+ },
+ "fail.use_owned": {
+  "en": "Use a ladybug (you have %ld)",
+  "ru": "Взять коровку (есть %ld)",
+  "comment": ""
+ },
+ "gallery.empty": {
+  "en": "No paintings here yet",
+  "ru": "Здесь пока нет картин",
+  "comment": ""
+ },
+ "gallery.hall_complete": {
+  "en": "Hall \"%@\" complete! Gold pack received.",
+  "ru": "Зал «%@» собран! Получен золотой пак.",
+  "comment": ""
+ },
+ "gallery.placeholder_note": {
+  "en": "Preview image: the real artwork will be added in an update.",
+  "ru": "Временное изображение: настоящая картина появится в обновлении.",
+  "comment": ""
+ },
+ "gallery.title": {
+  "en": "Gallery",
+  "ru": "Галерея",
+  "comment": ""
+ },
+ "gallery.unknown": {
+  "en": "Unknown painting",
+  "ru": "Неизвестная картина",
+  "comment": ""
+ },
+ "game.cells_left": {
+  "en": "Cells left",
+  "ru": "Осталось клеток",
+  "comment": ""
+ },
+ "game.colors_left": {
+  "en": "Colours left: %ld",
+  "ru": "Осталось цветов: %ld",
+  "comment": ""
+ },
+ "game.combo": {
+  "en": "Combo ×%ld",
+  "ru": "Комбо ×%ld",
+  "comment": ""
+ },
+ "game.dead_end": {
+  "en": "Dead end: these bugs can no longer clean the board.",
+  "ru": "Тупик: этими жуками поле уже не очистить.",
+  "comment": ""
+ },
+ "game.dead_end.ladybug": {
+  "en": "Ladybug",
+  "ru": "Коровка",
+  "comment": ""
+ },
+ "game.dead_end.undo": {
+  "en": "Undo move",
+  "ru": "Отменить ход",
+  "comment": ""
+ },
+ "game.feast": {
+  "en": "Feast!",
+  "ru": "Пир!",
+  "comment": ""
+ },
+ "game.fragment": {
+  "en": "Fragment %ld/%ld",
+  "ru": "Фрагмент %ld/%ld",
+  "comment": ""
+ },
+ "game.free": {
+  "en": "FREE",
+  "ru": "ДАРОМ",
+  "comment": ""
+ },
+ "game.glutton": {
+  "en": "Glutton!",
+  "ru": "Обжора!",
+  "comment": ""
+ },
+ "game.moves": {
+  "en": "Moves %ld / %ld",
+  "ru": "Ходы %ld / %ld",
+  "comment": ""
+ },
+ "game.star_slip": {
+  "en": "The star is slipping away. Undo the move?",
+  "ru": "Звезда ускользает — отменить ход?",
+  "comment": ""
+ },
+ "game.yum": {
+  "en": "Yum!",
+  "ru": "Ням!",
+  "comment": ""
+ },
+ "gems.not_enough": {
+  "en": "Not enough gems",
+  "ru": "Не хватает кристаллов",
+  "comment": ""
+ },
+ "gems.price_a11y": {
+  "en": "%ld gems",
+  "ru": "Кристаллы: %ld",
+  "comment": ""
+ },
+ "golden.complete": {
+  "en": "The Golden Hall is complete",
+  "ru": "Золотой зал готов",
+  "comment": ""
+ },
+ "golden.how": {
+  "en": "A painting gets a gold frame at 11-12 stars of 12. Replay levels for 3 stars to get more.",
+  "ru": "Картина получает золотую раму за 11-12 звёзд из 12. Переигрывай уровни на 3 звезды.",
+  "comment": ""
+ },
+ "golden.next_room": {
+  "en": "%@: repairs start at level %ld",
+  "ru": "%@: ремонт начнётся на %ld-м уровне",
+  "comment": ""
+ },
+ "golden.no_gold": {
+  "en": "No gold-framed paintings yet",
+  "ru": "Пока нет картин в золотой раме",
+  "comment": ""
+ },
+ "golden.pedestal": {
+  "en": "Pedestal",
+  "ru": "Постамент",
+  "comment": ""
+ },
+ "golden.pedestal_choose": {
+  "en": "Choose a legend",
+  "ru": "Выбрать легенду",
+  "comment": ""
+ },
+ "golden.pedestal_empty": {
+  "en": "No legendary outfits yet",
+  "ru": "Пока нет легендарных нарядов",
+  "comment": ""
+ },
+ "golden.pick_painting": {
+  "en": "Which painting goes here?",
+  "ru": "Какую картину повесить?",
+  "comment": ""
+ },
+ "golden.progress": {
+  "en": "Gold frames: %ld/%ld",
+  "ru": "Золотых рам: %ld/%ld",
+  "comment": ""
+ },
+ "golden.slots": {
+  "en": "Your best restorations",
+  "ru": "Твои лучшие реставрации",
+  "comment": ""
+ },
+ "golden.task.golden_benches": {
+  "en": "Velvet ropes and benches",
+  "ru": "Бархатные канаты и банкетки",
+  "comment": ""
+ },
+ "golden.task.golden_ceiling": {
+  "en": "Ceiling fresco",
+  "ru": "Потолочная фреска",
+  "comment": ""
+ },
+ "golden.task.golden_floor": {
+  "en": "Marble floor",
+  "ru": "Мраморный пол",
+  "comment": ""
+ },
+ "golden.task.golden_light": {
+  "en": "Crystal chandelier",
+  "ru": "Хрустальная люстра",
+  "comment": ""
+ },
+ "golden.task.golden_pedestal": {
+  "en": "Grand staircase and string quartet",
+  "ru": "Парадная лестница и струнный квартет",
+  "comment": ""
+ },
+ "golden.task.golden_walls": {
+  "en": "Gild the walls",
+  "ru": "Позолотить стены",
+  "comment": ""
+ },
+ "golden.tasks": {
+  "en": "Decoration",
+  "ru": "Отделка",
+  "comment": ""
+ },
+ "golden.teaser": {
+  "en": "Your best restorations will hang here. Opens at 12 gold frames. Now: %ld/%ld",
+  "ru": "Здесь будут висеть твои лучшие реставрации. Откроется, когда соберёшь 12 золотых рам. Сейчас: %ld/%ld",
+  "comment": ""
+ },
+ "golden.title": {
+  "en": "Golden Hall",
+  "ru": "Золотой зал",
+  "comment": ""
+ },
+ "golden.title_short": {
+  "en": "Golden Hall",
+  "ru": "Зол. зал",
+  "comment": ""
+ },
+ "golden.variant": {
+  "en": "Option %ld",
+  "ru": "Вариант %ld",
+  "comment": ""
+ },
+ "golden.wait": {
+  "en": "Can't wait!",
+  "ru": "Жду!",
+  "comment": ""
+ },
+ "hall.art_nouveau": {
+  "en": "Art Nouveau",
+  "ru": "Ар-нуво",
+  "comment": ""
+ },
+ "hall.baroque": {
+  "en": "Baroque",
+  "ru": "Барокко",
+  "comment": ""
+ },
+ "hall.chinese_painting": {
+  "en": "Chinese Painting",
+  "ru": "Китайская живопись",
+  "comment": ""
+ },
+ "hall.dutch_golden_age": {
+  "en": "Dutch Golden Age",
+  "ru": "Золотой век Нидерландов",
+  "comment": ""
+ },
+ "hall.impressionism": {
+  "en": "Impressionism",
+  "ru": "Импрессионизм",
+  "comment": ""
+ },
+ "hall.islamic_art": {
+  "en": "Islamic Art",
+  "ru": "Искусство исламского мира",
+  "comment": ""
+ },
+ "hall.masterpieces": {
+  "en": "Masterpieces",
+  "ru": "Шедевры",
+  "comment": ""
+ },
+ "hall.modern": {
+  "en": "Modern",
+  "ru": "Модерн",
+  "comment": ""
+ },
+ "hall.post_impressionism": {
+  "en": "Post-Impressionism",
+  "ru": "Постимпрессионизм",
+  "comment": ""
+ },
+ "hall.renaissance": {
+  "en": "Renaissance",
+  "ru": "Возрождение",
+  "comment": ""
+ },
+ "hall.romanticism": {
+  "en": "Romanticism",
+  "ru": "Романтизм",
+  "comment": ""
+ },
+ "hall.russian_classics": {
+  "en": "Russian Classics",
+  "ru": "Русская классика",
+  "comment": ""
+ },
+ "hall.ukiyo_e": {
+  "en": "Japan (ukiyo-e)",
+  "ru": "Япония (укиё-э)",
+  "comment": ""
+ },
+ "home.ad_ladder": {
+  "en": "Videos",
+  "ru": "Видео",
+  "comment": ""
+ },
+ "home.daily_puzzle": {
+  "en": "Daily",
+  "ru": "Головоломка",
+  "comment": ""
+ },
+ "home.daily_reward": {
+  "en": "Reward",
+  "ru": "Награда",
+  "comment": ""
+ },
+ "home.offer": {
+  "en": "Offer",
+  "ru": "Предложение",
+  "comment": ""
+ },
+ "home.tasks": {
+  "en": "Tasks",
+  "ru": "Задания",
+  "comment": ""
+ },
+ "joker.expiring": {
+  "en": "Expires soon",
+  "ru": "Скоро сгорят",
+  "comment": ""
+ },
+ "joker.message": {
+  "en": "A joker becomes the missing card. Left this season: %ld",
+  "ru": "Джокер станет недостающей карточкой. Осталось в сезоне: %ld",
+  "comment": ""
+ },
+ "joker.need_seven": {
+  "en": "Jokers work in a set with 7 of 9 cards",
+  "ru": "Джокер работает в сете, где есть 7 из 9 карточек",
+  "comment": ""
+ },
+ "joker.stock": {
+  "en": "Jokers: silver %ld, gold %ld",
+  "ru": "Джокеры: серебряных %ld, золотых %ld",
+  "comment": ""
+ },
+ "joker.tap_missing": {
+  "en": "Tap a missing card to use a joker",
+  "ru": "Нажми на недостающую карточку, чтобы применить джокер",
+  "comment": ""
+ },
+ "joker.title": {
+  "en": "Use a joker?",
+  "ru": "Применить джокер?",
+  "comment": ""
+ },
+ "joker.use_gold": {
+  "en": "Gold joker (%ld)",
+  "ru": "Золотой джокер (%ld)",
+  "comment": ""
+ },
+ "joker.use_silver": {
+  "en": "Silver joker (%ld)",
+  "ru": "Серебряный джокер (%ld)",
+  "comment": ""
+ },
+ "ladder.cap": {
+  "en": "That's all for today. Come back tomorrow!",
+  "ru": "На сегодня всё. Возвращайся завтра!",
+  "comment": ""
+ },
+ "ladder.more": {
+  "en": "%ld more to the next reward",
+  "ru": "До следующей награды: %ld",
+  "comment": ""
+ },
+ "ladder.title": {
+  "en": "Watch and earn",
+  "ru": "Смотри и получай",
+  "comment": ""
+ },
+ "ladder.watch": {
+  "en": "Watch a video",
+  "ru": "Смотреть видео",
+  "comment": ""
+ },
+ "ladder.watched": {
+  "en": "Watched today: %ld",
+  "ru": "Просмотрено сегодня: %ld",
+  "comment": ""
+ },
+ "level.booster_none": {
+  "en": "You have none. Get more in the shop.",
+  "ru": "Их нет. Загляни в магазин.",
+  "comment": ""
+ },
+ "level.boosters": {
+  "en": "Boosters for the start",
+  "ru": "Бустеры на старт",
+  "comment": ""
+ },
+ "level.boss": {
+  "en": "Boss",
+  "ru": "Босс",
+  "comment": ""
+ },
+ "level.goal": {
+  "en": "Clean all the grime off the painting",
+  "ru": "Очисти картину от всей грязи",
+  "comment": ""
+ },
+ "level.hard": {
+  "en": "Hard",
+  "ru": "Сложный",
+  "comment": ""
+ },
+ "level.hard_long": {
+  "en": "Hard level",
+  "ru": "Сложный уровень",
+  "comment": ""
+ },
+ "level.hard_restoration": {
+  "en": "Hard restoration",
+  "ru": "Трудная реставрация",
+  "comment": ""
+ },
+ "level.new_mechanic": {
+  "en": "New: %@",
+  "ru": "Новое: %@",
+  "comment": ""
+ },
+ "level.par": {
+  "en": "3 stars in %ld moves",
+  "ru": "3 звезды за %ld ходов",
+  "comment": ""
+ },
+ "level.recommended": {
+  "en": "Recommended",
+  "ru": "Рекомендуем",
+  "comment": ""
+ },
+ "level.streak_bonus": {
+  "en": "Win streak: a free ladybug!",
+  "ru": "Серия побед: божья коровка в подарок!",
+  "comment": ""
+ },
+ "level.streak_net": {
+  "en": "Streak bonus: a free Net",
+  "ru": "Бонус серии: Сеть бесплатно",
+  "comment": ""
+ },
+ "level.title": {
+  "en": "Level %ld",
+  "ru": "Уровень %ld",
+  "comment": ""
+ },
+ "level.very_hard": {
+  "en": "Very hard",
+  "ru": "Очень сложный",
+  "comment": ""
+ },
+ "level.very_hard_long": {
+  "en": "Very hard level: reward x2",
+  "ru": "Очень сложный: награда x2",
+  "comment": ""
+ },
+ "lives.full": {
+  "en": "Your lives are full",
+  "ru": "Жизни полны",
+  "comment": ""
+ },
+ "lives.next": {
+  "en": "Next life in",
+  "ru": "Следующая через",
+  "comment": ""
+ },
+ "lives.refill": {
+  "en": "Refill",
+  "ru": "Пополнить",
+  "comment": ""
+ },
+ "lives.title": {
+  "en": "Lives",
+  "ru": "Жизни",
+  "comment": ""
+ },
+ "lives.unlimited": {
+  "en": "Unlimited 1 h",
+  "ru": "Бесконечно 1 ч",
+  "comment": ""
+ },
+ "lives.video": {
+  "en": "+1 life for a video",
+  "ru": "+1 жизнь за видео",
+  "comment": ""
+ },
+ "map.all_done": {
+  "en": "All restored!",
+  "ru": "Всё отреставрировано!",
+  "comment": ""
+ },
+ "map.coming_soon": {
+  "en": "New paintings are coming soon",
+  "ru": "Новые картины скоро",
+  "comment": ""
+ },
+ "map.locked": {
+  "en": "Finish the previous levels first",
+  "ru": "Сначала пройди предыдущие уровни",
+  "comment": ""
+ },
+ "map.painting_hidden": {
+  "en": "Restore a fragment to see this painting",
+  "ru": "Отреставрируй фрагмент, чтобы увидеть картину",
+  "comment": ""
+ },
+ "map.painting_progress": {
+  "en": "Restored %ld/%ld",
+  "ru": "Очищено %ld/%ld",
+  "comment": ""
+ },
+ "map.play": {
+  "en": "Play %ld",
+  "ru": "Играть %ld",
+  "comment": ""
+ },
+ "map.streak": {
+  "en": "Streak %ld",
+  "ru": "Серия: %ld",
+  "comment": ""
+ },
+ "map.title": {
+  "en": "Path",
+  "ru": "Путь",
+  "comment": ""
+ },
+ "masterpiece.description": {
+  "en": "A new fragment opens every day, plus 2 bonus ones. Restore all 9 for an exclusive card.",
+  "ru": "Каждый день открывается новый фрагмент, плюс 2 бонусных. Очисти все 9 и получи эксклюзивную карточку.",
+  "comment": ""
+ },
+ "masterpiece.fragment_title": {
+  "en": "Fragment %ld",
+  "ru": "Фрагмент %ld",
+  "comment": ""
+ },
+ "masterpiece.next": {
+  "en": "Next fragment in",
+  "ru": "Следующий фрагмент через",
+  "comment": ""
+ },
+ "masterpiece.play": {
+  "en": "Play fragment %ld",
+  "ru": "Играть фрагмент %ld",
+  "comment": ""
+ },
+ "masterpiece.progress": {
+  "en": "Restored %ld of %ld",
+  "ru": "Очищено %ld из %ld",
+  "comment": ""
+ },
+ "masterpiece.title": {
+  "en": "Masterpiece of the week",
+  "ru": "Шедевр недели",
+  "comment": ""
+ },
+ "mech.arrow.name": {
+  "en": "Arrow",
+  "ru": "Стрелка",
+  "comment": ""
+ },
+ "mech.bridge.name": {
+  "en": "Two-tone grime",
+  "ru": "Двухцветная грязь",
+  "comment": ""
+ },
+ "mech.lock.name": {
+  "en": "Lock and key",
+  "ru": "Замок и ключ",
+  "comment": ""
+ },
+ "mech.mold.name": {
+  "en": "Mould",
+  "ru": "Плесень",
+  "comment": ""
+ },
+ "mech.resin.name": {
+  "en": "Resin",
+  "ru": "Смола",
+  "comment": ""
+ },
+ "mech.tunnel.name": {
+  "en": "Tunnel",
+  "ru": "Туннель",
+  "comment": ""
+ },
+ "museum.cash": {
+  "en": "Cash desk",
+  "ru": "Касса",
+  "comment": ""
+ },
+ "museum.cash_collected": {
+  "en": "+%ld coins from the cash desk",
+  "ru": "+%ld монет из кассы",
+  "comment": ""
+ },
+ "museum.cash_empty": {
+  "en": "The cash desk fills while you are away",
+  "ru": "Касса копится, пока тебя нет",
+  "comment": ""
+ },
+ "museum.dream_hint": {
+  "en": "The Starry Ant is back in the Showcase. You can save up for it.",
+  "ru": "Звёздный муравей вернулся в Витрину легенд. Его можно накопить.",
+  "comment": ""
+ },
+ "museum.dream_plaque": {
+  "en": "Dream?",
+  "ru": "Мечта?",
+  "comment": ""
+ },
+ "museum.frame_levels": {
+  "en": "Levels %ld-%ld",
+  "ru": "Уровни %ld-%ld",
+  "comment": ""
+ },
+ "museum.intro_a11y": {
+  "en": "Hang your first painting",
+  "ru": "Повесить первую картину",
+  "comment": ""
+ },
+ "museum.need_stars": {
+  "en": "Not enough stars: play levels",
+  "ru": "Не хватает звёзд: играй уровни",
+  "comment": ""
+ },
+ "museum.new_restoration": {
+  "en": "New restoration",
+  "ru": "Новая реставрация",
+  "comment": ""
+ },
+ "museum.next_bug": {
+  "en": "In 1 level: a new bug",
+  "ru": "Через 1 уровень: новый жук",
+  "comment": ""
+ },
+ "museum.play": {
+  "en": "Play %ld",
+  "ru": "Играть %ld",
+  "comment": ""
+ },
+ "museum.room.art_nouveau": {
+  "en": "Art Nouveau",
+  "ru": "Ар-нуво",
+  "comment": ""
+ },
+ "museum.room.baroque": {
+  "en": "Baroque",
+  "ru": "Барокко",
+  "comment": ""
+ },
+ "museum.room.chinese_painting": {
+  "en": "Chinese Painting",
+  "ru": "Китайская живопись",
+  "comment": ""
+ },
+ "museum.room.dutch_golden_age": {
+  "en": "Dutch Golden Age",
+  "ru": "Золотой век Нидерландов",
+  "comment": ""
+ },
+ "museum.room.impressionism": {
+  "en": "Impressionism",
+  "ru": "Импрессионизм",
+  "comment": ""
+ },
+ "museum.room.islamic_art": {
+  "en": "Islamic Art",
+  "ru": "Искусство исламского мира",
+  "comment": ""
+ },
+ "museum.room.lobby": {
+  "en": "Lobby",
+  "ru": "Вестибюль",
+  "comment": ""
+ },
+ "museum.room.masterpieces": {
+  "en": "Masterpieces",
+  "ru": "Шедевры",
+  "comment": ""
+ },
+ "museum.room.modern": {
+  "en": "Modern",
+  "ru": "Модерн",
+  "comment": ""
+ },
+ "museum.room.post_impressionism": {
+  "en": "Post-Impressionism",
+  "ru": "Постимпрессионизм",
+  "comment": ""
+ },
+ "museum.room.renaissance": {
+  "en": "Renaissance",
+  "ru": "Возрождение",
+  "comment": ""
+ },
+ "museum.room.romanticism": {
+  "en": "Romanticism",
+  "ru": "Романтизм",
+  "comment": ""
+ },
+ "museum.room.russian_classics": {
+  "en": "Russian Classics",
+  "ru": "Русская классика",
+  "comment": ""
+ },
+ "museum.room.sculpture_garden": {
+  "en": "Sculpture Garden",
+  "ru": "Сад скульптур",
+  "comment": ""
+ },
+ "museum.room.ukiyo_e": {
+  "en": "Japan (ukiyo-e)",
+  "ru": "Япония (укиё-э)",
+  "comment": ""
+ },
+ "museum.room.wing": {
+  "en": "New wing",
+  "ru": "Новое крыло",
+  "comment": ""
+ },
+ "museum.room_hooray": {
+  "en": "Hooray!",
+  "ru": "Ура!",
+  "comment": ""
+ },
+ "museum.room_open": {
+  "en": "%@ is open!",
+  "ru": "%@: зал открыт!",
+  "comment": ""
+ },
+ "museum.room_reward": {
+  "en": "Reward: 10 sparkles and a pack",
+  "ru": "Награда: 10 блёсток и пак",
+  "comment": ""
+ },
+ "museum.room_starts": {
+  "en": "Repairs start at level %ld",
+  "ru": "Ремонт начнётся на %ld-м уровне",
+  "comment": ""
+ },
+ "museum.stars_balance": {
+  "en": "Stars: %ld",
+  "ru": "Звёзд: %ld",
+  "comment": ""
+ },
+ "museum.switch_hint": {
+  "en": "Owned options can be switched for free",
+  "ru": "Купленные варианты можно менять бесплатно",
+  "comment": ""
+ },
+ "museum.task": {
+  "en": "Task",
+  "ru": "Задание",
+  "comment": ""
+ },
+ "museum.task.benches": {
+  "en": "Place the benches",
+  "ru": "Поставить скамейки",
+  "comment": ""
+ },
+ "museum.task.cafe": {
+  "en": "Open the café",
+  "ru": "Открыть кафе",
+  "comment": ""
+ },
+ "museum.task.cash_desk": {
+  "en": "Fix the ticket desk",
+  "ru": "Починить кассу",
+  "comment": ""
+ },
+ "museum.task.centerpiece": {
+  "en": "Install the centerpiece",
+  "ru": "Установить центральный экспонат",
+  "comment": ""
+ },
+ "museum.task.chandelier": {
+  "en": "Hang the chandelier",
+  "ru": "Повесить люстру",
+  "comment": ""
+ },
+ "museum.task.cloakroom": {
+  "en": "Open the cloakroom",
+  "ru": "Открыть гардероб",
+  "comment": ""
+ },
+ "museum.task.floor": {
+  "en": "Lay the floor",
+  "ru": "Постелить пол",
+  "comment": ""
+ },
+ "museum.task.fountain": {
+  "en": "Restore the fountain",
+  "ru": "Восстановить фонтан",
+  "comment": ""
+ },
+ "museum.task.frames_wall": {
+  "en": "Hang the frames",
+  "ru": "Развесить рамы",
+  "comment": ""
+ },
+ "museum.task.intro": {
+  "en": "Hang your first painting",
+  "ru": "Повесить первую картину",
+  "comment": ""
+ },
+ "museum.task.lanterns": {
+  "en": "Light the lanterns",
+  "ru": "Зажечь фонари",
+  "comment": ""
+ },
+ "museum.task.lawn": {
+  "en": "Plant the lawn",
+  "ru": "Посадить газон",
+  "comment": ""
+ },
+ "museum.task.lighting": {
+  "en": "Set up the lighting",
+  "ru": "Настроить свет",
+  "comment": ""
+ },
+ "museum.task.paths": {
+  "en": "Lay the paths",
+  "ru": "Проложить дорожки",
+  "comment": ""
+ },
+ "museum.task.pavilion": {
+  "en": "Build the pavilion",
+  "ru": "Построить павильон",
+  "comment": ""
+ },
+ "museum.task.signs": {
+  "en": "Put up the signs",
+  "ru": "Повесить таблички",
+  "comment": ""
+ },
+ "museum.task.statues": {
+  "en": "Place the statues",
+  "ru": "Расставить статуи",
+  "comment": ""
+ },
+ "museum.task.walls": {
+  "en": "Paint the walls",
+  "ru": "Покрасить стены",
+  "comment": ""
+ },
+ "museum.task.window": {
+  "en": "Restore the window",
+  "ru": "Восстановить окно",
+  "comment": ""
+ },
+ "museum.task_a11y": {
+  "en": "Task: %@, %ld stars",
+  "ru": "Задание: %@, звёзд: %ld",
+  "comment": ""
+ },
+ "museum.task_cost": {
+  "en": "Costs %ld stars (you have %ld)",
+  "ru": "Стоит %ld звёзд (у тебя %ld)",
+  "comment": ""
+ },
+ "museum.title": {
+  "en": "My museum",
+  "ru": "Мой музей",
+  "comment": ""
+ },
+ "notif.allow": {
+  "en": "Allow",
+  "ru": "Разрешить",
+  "comment": ""
+ },
+ "notif.body": {
+  "en": "Can we tell you when your lives are full, the daily reward is ready or a race starts? No more than 2 a day.",
+  "ru": "Сообщать, когда жизни восстановились, ежедневная награда готова или начинается гонка? Не больше 2 раз в день.",
+  "comment": ""
+ },
+ "notif.title": {
+  "en": "Reminders",
+  "ru": "Напоминания",
+  "comment": ""
+ },
+ "offer.boss_fail": {
+  "en": "Beat the boss",
+  "ru": "Победи босса",
+  "comment": ""
+ },
+ "offer.collector_monthly": {
+  "en": "Collector's box",
+  "ru": "Коробка коллекционера",
+  "comment": ""
+ },
+ "offer.fail_streak": {
+  "en": "A little help",
+  "ru": "Небольшая помощь",
+  "comment": ""
+ },
+ "offer.lapsed_return": {
+  "en": "Welcome back",
+  "ru": "С возвращением",
+  "comment": ""
+ },
+ "offer.lives_out": {
+  "en": "Keep playing",
+  "ru": "Играй дальше",
+  "comment": ""
+ },
+ "offer.low_coins": {
+  "en": "Need coins?",
+  "ru": "Нужны монеты?",
+  "comment": ""
+ },
+ "offer.low_gems": {
+  "en": "More gems?",
+  "ru": "Ещё кристаллов?",
+  "comment": ""
+ },
+ "offer.pass_mid": {
+  "en": "Season pass",
+  "ru": "Сезонная дорожка",
+  "comment": ""
+ },
+ "offer.rescue_no_gems": {
+  "en": "Not enough gems",
+  "ru": "Не хватает кристаллов",
+  "comment": ""
+ },
+ "offer.season_end": {
+  "en": "Season ends soon",
+  "ru": "Сезон скоро закончится",
+  "comment": ""
+ },
+ "offer.set_last_card": {
+  "en": "One card to go",
+  "ru": "Осталась одна карточка",
+  "comment": ""
+ },
+ "offer.starter": {
+  "en": "Starter offer",
+  "ru": "Стартовое предложение",
+  "comment": ""
+ },
+ "offer.your_gems": {
+  "en": "You have:",
+  "ru": "У тебя:",
+  "comment": ""
+ },
+ "onb.chest.title": {
+  "en": "A chest!",
+  "ru": "Сундук!",
+  "comment": ""
+ },
+ "onb.guest.accept": {
+  "en": "Let it help!",
+  "ru": "Пусть поможет!",
+  "comment": ""
+ },
+ "onb.guest.later": {
+  "en": "Not now",
+  "ru": "Не сейчас",
+  "comment": ""
+ },
+ "onb.guest.text": {
+  "en": "The Starry Ant wants to help restore The Starry Night. Just for one level!",
+  "ru": "Звёздный муравей хочет помочь дореставрировать «Звёздную ночь». Только на один уровень!",
+  "comment": ""
+ },
+ "onb.guest.title": {
+  "en": "A special guest",
+  "ru": "Особый гость",
+  "comment": ""
+ },
+ "onb.hard.text": {
+  "en": "This fragment is harder. Here is a restorer's gift.",
+  "ru": "Этот фрагмент сложнее. Вот подарок реставратора.",
+  "comment": ""
+ },
+ "onb.museum.curator": {
+  "en": "This is your museum. Hang your first painting!",
+  "ru": "Это твой музей. Повесь свою первую картину!",
+  "comment": ""
+ },
+ "onb.museum.go": {
+  "en": "To the museum",
+  "ru": "В музей",
+  "comment": ""
+ },
+ "onb.museum.title": {
+  "en": "Your museum",
+  "ru": "Твой музей",
+  "comment": ""
+ },
+ "onb.new_bug.title": {
+  "en": "New bug!",
+  "ru": "Новый жук!",
+  "comment": ""
+ },
+ "onb.packs.open": {
+  "en": "Open",
+  "ru": "Открыть",
+  "comment": ""
+ },
+ "onb.packs.text": {
+  "en": "Cards inside! Collect sets for the album and new looks for your bugs.",
+  "ru": "Внутри карточки! Собирай сеты альбома и новые облики жуков.",
+  "comment": ""
+ },
+ "onb.packs.title": {
+  "en": "First cards",
+  "ru": "Первые карточки",
+  "comment": ""
+ },
+ "onb.photo.text": {
+  "en": "Turn your own photo into a painting and restore it. Then challenge a friend.",
+  "ru": "Преврати своё фото в картину и отреставрируй её. А потом брось вызов другу.",
+  "comment": ""
+ },
+ "onb.photo.title": {
+  "en": "Photo studio",
+  "ru": "Фотостудия",
+  "comment": ""
+ },
+ "onb.photo.try": {
+  "en": "Try it",
+  "ru": "Попробовать",
+  "comment": ""
+ },
+ "onb.race.no": {
+  "en": "No, thanks",
+  "ru": "Не надо",
+  "comment": ""
+ },
+ "onb.race.notify": {
+  "en": "Remind you when the race starts and the gift arrives?",
+  "ru": "Напомнить, когда гонка начнётся и придёт подарок?",
+  "comment": ""
+ },
+ "onb.race.remind": {
+  "en": "Remind me",
+  "ru": "Напомнить",
+  "comment": ""
+ },
+ "onb.race.text": {
+  "en": "The first to finish 4 levels gets a gold pack. Starts in 10 minutes.",
+  "ru": "Кто первым пройдёт 4 уровня, получит золотой пак. Старт через 10 минут.",
+  "comment": ""
+ },
+ "onb.race.title": {
+  "en": "Training race",
+  "ru": "Учебная гонка",
+  "comment": ""
+ },
+ "onb.toast.ad_ladder": {
+  "en": "New in Today: the video ladder",
+  "ru": "Новое в «Сегодня»: видео-лестница",
+  "comment": ""
+ },
+ "onb.toast.next_bug": {
+  "en": "In 1 level: %@ (level %ld)",
+  "ru": "Через 1 уровень: %@ (уровень %ld)",
+  "comment": ""
+ },
+ "onb.toast.parcel": {
+  "en": "A parcel for the museum arrives in the morning",
+  "ru": "Посылка для музея прибудет утром",
+  "comment": ""
+ },
+ "onb.toast.topbar": {
+  "en": "Your first coins!",
+  "ru": "Первые монеты!",
+  "comment": ""
+ },
+ "onb.today.claim": {
+  "en": "Claim day 1",
+  "ru": "Забрать день 1",
+  "comment": ""
+ },
+ "onb.today.text": {
+  "en": "Come back every day. Tomorrow: a ladybug.",
+  "ru": "Заходи каждый день. Завтра: божья коровка.",
+  "comment": ""
+ },
+ "onb.today.title": {
+  "en": "Today",
+  "ru": "Сегодня",
+  "comment": ""
+ },
+ "outfits.equip": {
+  "en": "Take into squad",
+  "ru": "Взять в отряд",
+  "comment": ""
+ },
+ "outfits.equipped": {
+  "en": "In the squad",
+  "ru": "В отряде",
+  "comment": ""
+ },
+ "outfits.listen": {
+  "en": "Listen",
+  "ru": "Послушать",
+  "comment": ""
+ },
+ "outfits.mine": {
+  "en": "My outfits",
+  "ru": "Мои наряды",
+  "comment": ""
+ },
+ "outfits.none": {
+  "en": "No outfits yet: they come from the Showcase, the pass and events",
+  "ru": "Нарядов пока нет: они бывают в Витрине, пропуске и ивентах",
+  "comment": ""
+ },
+ "pack.card_of": {
+  "en": "Card %ld of %ld",
+  "ru": "Карта %ld из %ld",
+  "comment": ""
+ },
+ "pack.cards_count": {
+  "en": "%ld cards",
+  "ru": "Карт: %ld",
+  "comment": ""
+ },
+ "pack.common.name": {
+  "en": "Pack",
+  "ru": "Пак",
+  "comment": ""
+ },
+ "pack.dupes_note": {
+  "en": "Duplicates turn into collection stars.",
+  "ru": "Дубли превращаются в звёзды коллекции.",
+  "comment": ""
+ },
+ "pack.flip": {
+  "en": "Flip",
+  "ru": "Перевернуть",
+  "comment": ""
+ },
+ "pack.gold.name": {
+  "en": "Gold pack",
+  "ru": "Золотой пак",
+  "comment": ""
+ },
+ "pack.gold_blocked": {
+  "en": "4-5 star cards do not drop from regular packs in the last days of the season.",
+  "ru": "В последние дни сезона карты 4-5 звёзд не выпадают из обычных паков.",
+  "comment": ""
+ },
+ "pack.guaranteed": {
+  "en": "One card is guaranteed %ld stars or more",
+  "ru": "Одна карта гарантированно от %ld звёзд",
+  "comment": ""
+ },
+ "pack.none": {
+  "en": "No packs to open",
+  "ru": "Нет паков для открытия",
+  "comment": ""
+ },
+ "pack.odds": {
+  "en": "Odds",
+  "ru": "Шансы",
+  "comment": ""
+ },
+ "pack.odds_cards": {
+  "en": "Cards in the pack: %ld",
+  "ru": "Карт в паке: %ld",
+  "comment": ""
+ },
+ "pack.open": {
+  "en": "Open",
+  "ru": "Открыть",
+  "comment": ""
+ },
+ "pack.open_next": {
+  "en": "Open next (%ld)",
+  "ru": "Открыть ещё (%ld)",
+  "comment": ""
+ },
+ "pack.rare.name": {
+  "en": "Rare pack",
+  "ru": "Редкий пак",
+  "comment": ""
+ },
+ "pack.second_video": {
+  "en": "One more pack for a video",
+  "ru": "Ещё пак за видео",
+  "comment": ""
+ },
+ "pack.set_complete": {
+  "en": "Set \"%@\" complete!",
+  "ru": "Сет «%@» собран!",
+  "comment": ""
+ },
+ "pack.single.name": {
+  "en": "Single card",
+  "ru": "Одна карточка",
+  "comment": ""
+ },
+ "pack.skip": {
+  "en": "Show all",
+  "ru": "Показать все",
+  "comment": ""
+ },
+ "pack.summary": {
+  "en": "Your cards",
+  "ru": "Твои карточки",
+  "comment": ""
+ },
+ "pack.tap": {
+  "en": "Tap the pack to open it",
+  "ru": "Нажми на пак, чтобы открыть",
+  "comment": ""
+ },
+ "pack.tap_card": {
+  "en": "Tap the card",
+  "ru": "Нажми на карту",
+  "comment": ""
+ },
+ "pack.to_album": {
+  "en": "To the album",
+  "ru": "В альбом",
+  "comment": ""
+ },
+ "parcel.arrives": {
+  "en": "Arrives in",
+  "ru": "Прибудет через",
+  "comment": ""
+ },
+ "parcel.claimed": {
+  "en": "Parcel opened: +%ld coins",
+  "ru": "Посылка открыта: +%ld монет",
+  "comment": ""
+ },
+ "parcel.opened": {
+  "en": "Opened",
+  "ru": "Открыта",
+  "comment": ""
+ },
+ "parcel.ready": {
+  "en": "Ready to open",
+  "ru": "Можно открыть",
+  "comment": ""
+ },
+ "parcel.title": {
+  "en": "Museum parcel",
+  "ru": "Посылка для музея",
+  "comment": ""
+ },
+ "pass.buy_gold": {
+  "en": "Gold track",
+  "ru": "Золотая дорожка",
+  "comment": ""
+ },
+ "pass.buy_platinum": {
+  "en": "Platinum",
+  "ru": "Платина",
+  "comment": ""
+ },
+ "pass.done": {
+  "en": "Done!",
+  "ru": "Пройдено!",
+  "comment": ""
+ },
+ "pass.free": {
+  "en": "Free",
+  "ru": "Бесплатно",
+  "comment": ""
+ },
+ "pass.gold": {
+  "en": "Gold",
+  "ru": "Золото",
+  "comment": ""
+ },
+ "pass.keys": {
+  "en": "Keys: %ld",
+  "ru": "Ключей: %ld",
+  "comment": ""
+ },
+ "pass.monthly.buy": {
+  "en": "Premium track",
+  "ru": "Премиум-дорожка",
+  "comment": ""
+ },
+ "pass.monthly.day": {
+  "en": "Day %ld of %ld",
+  "ru": "День %ld из %ld",
+  "comment": ""
+ },
+ "pass.monthly.premium_active": {
+  "en": "Premium track is active",
+  "ru": "Премиум-дорожка активна",
+  "comment": ""
+ },
+ "pass.monthly.rule": {
+  "en": "Every day you play opens the next day. Rewards wait for you; after day 30 a new month starts and unclaimed rewards are sent to you.",
+  "ru": "Каждый день игры открывает следующий день. Награды ждут тебя; после 30-го дня начинается новый месяц, а незабранные награды приходят сами.",
+  "comment": ""
+ },
+ "pass.monthly.title": {
+  "en": "Monthly Pass",
+  "ru": "Месячный пропуск",
+  "comment": ""
+ },
+ "pass.platinum": {
+  "en": "Platinum",
+  "ru": "Платина",
+  "comment": ""
+ },
+ "pass.platinum_note": {
+  "en": "Platinum includes Gold and skips %ld tiers right away.",
+  "ru": "Платина включает золото и сразу открывает %ld ступеней.",
+  "comment": ""
+ },
+ "pass.premium": {
+  "en": "Premium",
+  "ru": "Премиум",
+  "comment": ""
+ },
+ "pass.season.none": {
+  "en": "The next season starts soon",
+  "ru": "Следующий сезон скоро",
+  "comment": ""
+ },
+ "pass.season.title": {
+  "en": "Season Pass",
+  "ru": "Сезонный пропуск",
+  "comment": ""
+ },
+ "pass.skip_tier": {
+  "en": "Next tier",
+  "ru": "Следующая ступень",
+  "comment": ""
+ },
+ "pass.step": {
+  "en": "Step %ld/%ld",
+  "ru": "Ступень %ld/%ld",
+  "comment": ""
+ },
+ "pass.upgrade_platinum": {
+  "en": "Upgrade to Platinum",
+  "ru": "Улучшить до платины",
+  "comment": ""
+ },
+ "pass.year.legendary": {
+  "en": "Legendary reward",
+  "ru": "Легендарная награда",
+  "comment": ""
+ },
+ "pass.year.rule": {
+  "en": "Complete album sets in the %ld album seasons of the year (%ld sets each) for big rewards and a legendary bug.",
+  "ru": "Собирай сеты в %ld сезонах альбома за год (по %ld сетов) и получи большие награды и легендарного жука.",
+  "comment": ""
+ },
+ "pass.year.sets": {
+  "en": "Sets: %ld / %ld",
+  "ru": "Сеты: %ld / %ld",
+  "comment": ""
+ },
+ "pass.year.title": {
+  "en": "Album of the Year",
+  "ru": "Годовой альбом",
+  "comment": ""
+ },
+ "pause.exit": {
+  "en": "Exit",
+  "ru": "Выйти",
+  "comment": ""
+ },
+ "pause.exit_confirm": {
+  "en": "Exit",
+  "ru": "Выйти",
+  "comment": ""
+ },
+ "pause.exit_message": {
+  "en": "You will lose 1 life.",
+  "ru": "Ты потеряешь 1 жизнь.",
+  "comment": ""
+ },
+ "pause.exit_title": {
+  "en": "Leave the level?",
+  "ru": "Выйти из уровня?",
+  "comment": ""
+ },
+ "pause.restart": {
+  "en": "Restart",
+  "ru": "Заново",
+  "comment": ""
+ },
+ "pause.resume": {
+  "en": "Continue",
+  "ru": "Продолжить",
+  "comment": ""
+ },
+ "pause.title": {
+  "en": "Pause",
+  "ru": "Пауза",
+  "comment": ""
+ },
+ "photo.beat_sender": {
+  "en": "You beat %@!",
+  "ru": "Ты обогнал(а) %@!",
+  "comment": ""
+ },
+ "photo.challenge_accept": {
+  "en": "Accept the challenge",
+  "ru": "Принять вызов",
+  "comment": ""
+ },
+ "photo.challenge_bad": {
+  "en": "This link is broken",
+  "ru": "Ссылка повреждена",
+  "comment": ""
+ },
+ "photo.challenge_from": {
+  "en": "%@ challenges you",
+  "ru": "%@ бросает тебе вызов",
+  "comment": ""
+ },
+ "photo.challenge_info": {
+  "en": "Difficulty: %@. Their moves: %ld",
+  "ru": "Сложность: %@. Ходов у соперника: %ld",
+  "comment": ""
+ },
+ "photo.challenge_off": {
+  "en": "Challenges are off in Settings",
+  "ru": "Вызовы выключены в настройках",
+  "comment": ""
+ },
+ "photo.challenge_title": {
+  "en": "Photo challenge",
+  "ru": "Вызов",
+  "comment": ""
+ },
+ "photo.complete_title": {
+  "en": "Photo restored!",
+  "ru": "Фото восстановлено!",
+  "comment": ""
+ },
+ "photo.consent": {
+  "en": "Use only photos you may share. Photos of other people need their consent. The photo stays on your device.",
+  "ru": "Бери только фото, которыми можно делиться. Для фото других людей нужно их согласие. Фото остаётся на устройстве.",
+  "comment": ""
+ },
+ "photo.create": {
+  "en": "Create",
+  "ru": "Создать",
+  "comment": ""
+ },
+ "photo.create_failed": {
+  "en": "Could not create the painting",
+  "ru": "Не получилось создать картину",
+  "comment": ""
+ },
+ "photo.create_free": {
+  "en": "Create for free",
+  "ru": "Создать бесплатно",
+  "comment": ""
+ },
+ "photo.diff.easy": {
+  "en": "Easy",
+  "ru": "Лёгкая",
+  "comment": ""
+ },
+ "photo.diff.hard": {
+  "en": "Hard",
+  "ru": "Сложная",
+  "comment": ""
+ },
+ "photo.diff.medium": {
+  "en": "Medium",
+  "ru": "Средняя",
+  "comment": ""
+ },
+ "photo.extra_price": {
+  "en": "Free photo this week used. Next: %ld crystals",
+  "ru": "Бесплатное фото недели использовано. Следующее: %ld кристаллов",
+  "comment": ""
+ },
+ "photo.fragment_title": {
+  "en": "Photo, fragment %ld",
+  "ru": "Фото, фрагмент %ld",
+  "comment": ""
+ },
+ "photo.free_left": {
+  "en": "Free this week: %ld",
+  "ru": "Бесплатно на этой неделе: %ld",
+  "comment": ""
+ },
+ "photo.hide": {
+  "en": "Hide photo",
+  "ru": "Скрыть фото",
+  "comment": ""
+ },
+ "photo.load_failed": {
+  "en": "Could not open the photo",
+  "ru": "Не получилось открыть фото",
+  "comment": ""
+ },
+ "photo.lost_sender": {
+  "en": "%@ was faster this time",
+  "ru": "В этот раз %@ быстрее",
+  "comment": ""
+ },
+ "photo.missing": {
+  "en": "Photo not found",
+  "ru": "Фото не найдено",
+  "comment": ""
+ },
+ "photo.moves": {
+  "en": "Moves: %ld",
+  "ru": "Ходов: %ld",
+  "comment": ""
+ },
+ "photo.my_photo": {
+  "en": "My photo",
+  "ru": "Моё фото",
+  "comment": ""
+ },
+ "photo.new": {
+  "en": "New photo",
+  "ru": "Новое фото",
+  "comment": ""
+ },
+ "photo.none": {
+  "en": "No photos yet",
+  "ru": "Фото пока нет",
+  "comment": ""
+ },
+ "photo.pick": {
+  "en": "Choose a photo",
+  "ru": "Выбрать фото",
+  "comment": ""
+ },
+ "photo.pick_other": {
+  "en": "Choose another",
+  "ru": "Выбрать другое",
+  "comment": ""
+ },
+ "photo.preview": {
+  "en": "This is how it will look",
+  "ru": "Так будет выглядеть",
+  "comment": ""
+ },
+ "photo.sender_moves": {
+  "en": "Rival: %ld",
+  "ru": "Соперник: %ld",
+  "comment": ""
+ },
+ "photo.share_challenge": {
+  "en": "Challenge a friend",
+  "ru": "Бросить вызов",
+  "comment": ""
+ },
+ "photo.share_message": {
+  "en": "Restore my photo faster than me in Bug Restorers!",
+  "ru": "Отреставрируй моё фото быстрее меня в «Жуках-реставраторах»!",
+  "comment": ""
+ },
+ "photo.studio_text": {
+  "en": "Turn a photo into a 4-fragment painting and restore it.",
+  "ru": "Преврати фото в картину из 4 фрагментов и отреставрируй её.",
+  "comment": ""
+ },
+ "photo.title": {
+  "en": "Photo",
+  "ru": "Фото",
+  "comment": ""
+ },
+ "photo.title_from": {
+  "en": "Photo from %@",
+  "ru": "Фото от %@",
+  "comment": ""
+ },
+ "product.coins_l": {
+  "en": "Chest of coins",
+  "ru": "Сундук монет",
+  "comment": ""
+ },
+ "product.coins_l.desc": {
+  "en": "14,000 coins",
+  "ru": "14 000 монет",
+  "comment": ""
+ },
+ "product.coins_m": {
+  "en": "Bag of coins",
+  "ru": "Мешок монет",
+  "comment": ""
+ },
+ "product.coins_m.desc": {
+  "en": "6,000 coins",
+  "ru": "6 000 монет",
+  "comment": ""
+ },
+ "product.coins_s": {
+  "en": "Handful of coins",
+  "ru": "Горсть монет",
+  "comment": ""
+ },
+ "product.coins_s.desc": {
+  "en": "1,000 coins",
+  "ru": "1 000 монет",
+  "comment": ""
+ },
+ "product.coins_xl": {
+  "en": "Treasury",
+  "ru": "Сокровищница",
+  "comment": ""
+ },
+ "product.coins_xl.desc": {
+  "en": "32,000 coins",
+  "ru": "32 000 монет",
+  "comment": ""
+ },
+ "product.collector_monthly": {
+  "en": "Collector's box",
+  "ru": "Коробка коллекционера",
+  "comment": ""
+ },
+ "product.collector_monthly.desc": {
+  "en": "Legend of the week, 2,000 gems and a gold joker",
+  "ru": "Легенда недели, 2 000 кристаллов и золотой джокер",
+  "comment": ""
+ },
+ "product.event_pass": {
+  "en": "Gold track",
+  "ru": "Золотая дорожка",
+  "comment": ""
+ },
+ "product.event_pass.desc": {
+  "en": "Unlocks the gold track of the season pass",
+  "ru": "Открывает золотую линию сезонной дорожки",
+  "comment": ""
+ },
+ "product.event_pass_platinum": {
+  "en": "Platinum Pass",
+  "ru": "Платиновый пропуск",
+  "comment": ""
+ },
+ "product.event_pass_platinum.desc": {
+  "en": "Gold + platinum tracks of this season, 5 tiers at once",
+  "ru": "Золотая и платиновая дорожки сезона, сразу 5 ступеней",
+  "comment": ""
+ },
+ "product.event_pass_upgrade": {
+  "en": "Platinum Upgrade",
+  "ru": "Улучшение до платины",
+  "comment": ""
+ },
+ "product.event_pass_upgrade.desc": {
+  "en": "Adds the platinum track to your Gold Pass",
+  "ru": "Добавляет платиновую дорожку к золотому пропуску",
+  "comment": ""
+ },
+ "product.gems_l": {
+  "en": "Gem Chest",
+  "ru": "Сундук кристаллов",
+  "comment": ""
+ },
+ "product.gems_l.desc": {
+  "en": "1,950 gems",
+  "ru": "1950 кристаллов",
+  "comment": ""
+ },
+ "product.gems_m": {
+  "en": "Gem Box",
+  "ru": "Шкатулка кристаллов",
+  "comment": ""
+ },
+ "product.gems_m.desc": {
+  "en": "930 gems",
+  "ru": "930 кристаллов",
+  "comment": ""
+ },
+ "product.gems_s": {
+  "en": "Gem Pouch",
+  "ru": "Мешочек кристаллов",
+  "comment": ""
+ },
+ "product.gems_s.desc": {
+  "en": "440 gems",
+  "ru": "440 кристаллов",
+  "comment": ""
+ },
+ "product.gems_xl": {
+  "en": "Gem Vault",
+  "ru": "Хранилище кристаллов",
+  "comment": ""
+ },
+ "product.gems_xl.desc": {
+  "en": "5,000 gems",
+  "ru": "5000 кристаллов",
+  "comment": ""
+ },
+ "product.gems_xs": {
+  "en": "Gem Pinch",
+  "ru": "Щепотка кристаллов",
+  "comment": ""
+ },
+ "product.gems_xs.desc": {
+  "en": "80 gems",
+  "ru": "80 кристаллов",
+  "comment": ""
+ },
+ "product.gems_xxl": {
+  "en": "Gem Treasury",
+  "ru": "Сокровищница кристаллов",
+  "comment": ""
+ },
+ "product.gems_xxl.desc": {
+  "en": "10,100 gems",
+  "ru": "10 100 кристаллов",
+  "comment": ""
+ },
+ "product.joker_bundle": {
+  "en": "Joker bundle",
+  "ru": "Набор с джокером",
+  "comment": ""
+ },
+ "product.joker_bundle.desc": {
+  "en": "A gold joker and a gold pack",
+  "ru": "Золотой джокер и золотой пак",
+  "comment": ""
+ },
+ "product.lives_unlimited_1h": {
+  "en": "Unlimited lives",
+  "ru": "Бесконечные жизни",
+  "comment": ""
+ },
+ "product.lives_unlimited_1h.desc": {
+  "en": "Unlimited lives for 1 hour",
+  "ru": "Бесконечные жизни на 1 час",
+  "comment": ""
+ },
+ "product.monthly_pass": {
+  "en": "Monthly Pass Premium",
+  "ru": "Премиум месячного пропуска",
+  "comment": ""
+ },
+ "product.monthly_pass.desc": {
+  "en": "Premium rewards for 30 login days",
+  "ru": "Премиум-награды на 30 дней входа",
+  "comment": ""
+ },
+ "product.no_ads": {
+  "en": "No ads",
+  "ru": "Без рекламы",
+  "comment": ""
+ },
+ "product.no_ads.desc": {
+  "en": "Removes ads between levels forever. Videos for rewards stay optional.",
+  "ru": "Навсегда убирает рекламу между уровнями. Видео за награды остаются по желанию.",
+  "comment": ""
+ },
+ "product.offer_boss_l": {
+  "en": "Boss master kit",
+  "ru": "Набор повелителя боссов",
+  "comment": ""
+ },
+ "product.offer_boss_l.desc": {
+  "en": "12 Anthills, 4 Vacuums, 3 Rainbow Bugs and 2 h of unlimited lives",
+  "ru": "12 «Муравейников», 4 «Пылесоса», 3 «Радужных жука» и 2 ч бесконечных жизней",
+  "comment": ""
+ },
+ "product.offer_boss_m": {
+  "en": "Boss hunter kit",
+  "ru": "Набор охотника на боссов",
+  "comment": ""
+ },
+ "product.offer_boss_m.desc": {
+  "en": "5 Anthills, 2 Vacuums, 1 Rainbow Bug and 1 h of unlimited lives",
+  "ru": "5 «Муравейников», 2 «Пылесоса», 1 «Радужный жук» и 1 ч бесконечных жизней",
+  "comment": ""
+ },
+ "product.offer_boss_s": {
+  "en": "Boss rescue kit",
+  "ru": "Набор против босса",
+  "comment": ""
+ },
+ "product.offer_boss_s.desc": {
+  "en": "2 Anthills, 1 Vacuum and 30 min of unlimited lives",
+  "ru": "2 «Муравейника», 1 «Пылесос» и 30 мин бесконечных жизней",
+  "comment": ""
+ },
+ "product.pack_rare": {
+  "en": "3 rare packs",
+  "ru": "3 редких пака",
+  "comment": ""
+ },
+ "product.pack_rare.desc": {
+  "en": "3 rare packs of cards",
+  "ru": "3 редких пака карточек",
+  "comment": ""
+ },
+ "product.photo_pack": {
+  "en": "Photo pack",
+  "ru": "Фотонабор",
+  "comment": ""
+ },
+ "product.photo_pack.desc": {
+  "en": "3 extra photo puzzles and the Golden Family frame",
+  "ru": "3 дополнительных фото-уровня и рама «Золотая семья»",
+  "comment": ""
+ },
+ "product.starter_pack": {
+  "en": "Starter pack",
+  "ru": "Стартовый набор",
+  "comment": ""
+ },
+ "product.starter_pack.desc": {
+  "en": "Coins, boosters, a rare pack and 2 h of unlimited lives",
+  "ru": "Монеты, бустеры, редкий пак и 2 ч бесконечных жизней",
+  "comment": ""
+ },
+ "product.vip_monthly": {
+  "en": "Restorers Club, month",
+  "ru": "Клуб реставраторов, месяц",
+  "comment": ""
+ },
+ "product.vip_monthly.desc": {
+  "en": "VIP for 1 month, renews automatically",
+  "ru": "VIP на 1 месяц, автопродление",
+  "comment": ""
+ },
+ "product.vip_weekly": {
+  "en": "Restorers Club, week",
+  "ru": "Клуб реставраторов, неделя",
+  "comment": ""
+ },
+ "product.vip_weekly.desc": {
+  "en": "VIP for 1 week, renews automatically",
+  "ru": "VIP на 1 неделю, автопродление",
+  "comment": ""
+ },
+ "product.vip_yearly": {
+  "en": "Restorers Club, year",
+  "ru": "Клуб реставраторов, год",
+  "comment": ""
+ },
+ "product.vip_yearly.desc": {
+  "en": "VIP for 1 year, renews automatically",
+  "ru": "VIP на 1 год, автопродление",
+  "comment": ""
+ },
+ "profile.achievements": {
+  "en": "Achievements",
+  "ru": "Достижения",
+  "comment": ""
+ },
+ "profile.cards": {
+  "en": "Cards",
+  "ru": "Карточки",
+  "comment": ""
+ },
+ "profile.gc_sign_in": {
+  "en": "Sign in to Game Center",
+  "ru": "Войти в Game Center",
+  "comment": ""
+ },
+ "profile.leaderboards": {
+  "en": "Leaderboards",
+  "ru": "Рейтинги",
+  "comment": ""
+ },
+ "profile.levels": {
+  "en": "Levels",
+  "ru": "Уровни",
+  "comment": ""
+ },
+ "profile.name_placeholder": {
+  "en": "Your name",
+  "ru": "Твоё имя",
+  "comment": ""
+ },
+ "profile.paintings": {
+  "en": "Paintings",
+  "ru": "Картины",
+  "comment": ""
+ },
+ "profile.races": {
+  "en": "Races won",
+  "ru": "Победы в гонках",
+  "comment": ""
+ },
+ "profile.stars": {
+  "en": "Stars",
+  "ru": "Звёзды",
+  "comment": ""
+ },
+ "profile.streak": {
+  "en": "Days in a row",
+  "ru": "Дней подряд",
+  "comment": ""
+ },
+ "profile.title": {
+  "en": "Profile",
+  "ru": "Профиль",
+  "comment": ""
+ },
+ "puzzle.description": {
+  "en": "Every win adds 1-3 mosaic pieces. Collect them all for an exclusive card.",
+  "ru": "Каждая победа даёт 1-3 кусочка мозаики. Собери все и получи эксклюзивную карточку.",
+  "comment": ""
+ },
+ "race.description": {
+  "en": "5 players, the first to win %ld levels takes the gold pack.",
+  "ru": "5 участников: кто первым пройдёт %ld уровней, получит золотой пак.",
+  "comment": ""
+ },
+ "race.join": {
+  "en": "Join the race",
+  "ru": "Участвовать",
+  "comment": ""
+ },
+ "race.overtake": {
+  "en": "Overtake!",
+  "ru": "Обгон!",
+  "comment": ""
+ },
+ "race.place": {
+  "en": "Place: %ld",
+  "ru": "Место: %ld",
+  "comment": ""
+ },
+ "race.play": {
+  "en": "Play levels",
+  "ru": "Играть уровни",
+  "comment": ""
+ },
+ "race.ready_short": {
+  "en": "Ready!",
+  "ru": "Готово!",
+  "comment": ""
+ },
+ "rarity.common": {
+  "en": "Common",
+  "ru": "Обычный",
+  "comment": ""
+ },
+ "rarity.epic": {
+  "en": "Epic",
+  "ru": "Эпический",
+  "comment": ""
+ },
+ "rarity.legendary": {
+  "en": "Legendary",
+  "ru": "Легендарный",
+  "comment": ""
+ },
+ "rarity.mythic": {
+  "en": "Mythic",
+  "ru": "Мифический",
+  "comment": ""
+ },
+ "rarity.rare": {
+  "en": "Rare",
+  "ru": "Редкий",
+  "comment": ""
+ },
+ "rescue.ad": {
+  "en": "Save for a video",
+  "ru": "Спасти за видео",
+  "comment": ""
+ },
+ "rescue.cleared": {
+  "en": "Cleared %ld%%",
+  "ru": "Очищено %ld%%",
+  "comment": ""
+ },
+ "rescue.gems_shop": {
+  "en": "Get crystals",
+  "ru": "Получить кристаллы",
+  "comment": ""
+ },
+ "rescue.gems_text": {
+  "en": "Not enough crystals to save this attempt. Your level is waiting.",
+  "ru": "Не хватает кристаллов для спасения. Уровень подождёт.",
+  "comment": ""
+ },
+ "rescue.gems_title": {
+  "en": "Crystals",
+  "ru": "Кристаллы",
+  "comment": ""
+ },
+ "rescue.ghost_hint": {
+  "en": "Then the best move eats %ld cells",
+  "ru": "Тогда лучший ход съест %ld клеток",
+  "comment": ""
+ },
+ "rescue.gift": {
+  "en": "Free: a restorer's gift",
+  "ru": "Бесплатно: подарок реставратора",
+  "comment": ""
+ },
+ "rescue.give_up": {
+  "en": "Give up",
+  "ru": "Сдаться",
+  "comment": ""
+ },
+ "rescue.k_of": {
+  "en": "Rescue %ld of %ld",
+  "ru": "Спасение %ld из %ld",
+  "comment": ""
+ },
+ "rescue.near_title": {
+  "en": "Almost!",
+  "ru": "Почти!",
+  "comment": ""
+ },
+ "rescue.next_escalation": {
+  "en": "Next rescue: %ld charges",
+  "ru": "Следующее спасение: %ld зарядов",
+  "comment": ""
+ },
+ "rescue.no_more": {
+  "en": "No more rescues in this attempt",
+  "ru": "Спасений в этой попытке больше нет",
+  "comment": ""
+ },
+ "rescue.save": {
+  "en": "Save the attempt",
+  "ru": "Спасти попытку",
+  "comment": ""
+ },
+ "rescue.title": {
+  "en": "Save the attempt",
+  "ru": "Спасти попытку",
+  "comment": ""
+ },
+ "review.better": {
+  "en": "Better",
+  "ru": "Лучше так",
+  "comment": ""
+ },
+ "review.better_move": {
+  "en": "Better: %@ here, cells: %ld",
+  "ru": "Лучше: %@ сюда, клеток: %ld",
+  "comment": ""
+ },
+ "review.lost_at": {
+  "en": "The third star slipped away on move %ld.",
+  "ru": "Третья звезда ушла на ходу %ld.",
+  "comment": ""
+ },
+ "review.not_found": {
+  "en": "Could not pin down the move this time. Replay the level: the \"star is slipping\" hint shows the moment it happens.",
+  "ru": "Не удалось точно найти ход. Переиграй уровень: подсказка «Звезда ускользает» покажет этот момент сразу.",
+  "comment": ""
+ },
+ "review.optimal_left": {
+  "en": "Moves to finish from here with the best play: %ld",
+  "ru": "Ходов до конца при лучшей игре: %ld",
+  "comment": ""
+ },
+ "review.replay": {
+  "en": "Replay for 3★",
+  "ru": "Переиграть на 3★",
+  "comment": ""
+ },
+ "review.title": {
+  "en": "Move review",
+  "ru": "Разбор хода",
+  "comment": ""
+ },
+ "review.your_move": {
+  "en": "You: %@, cells: %ld",
+  "ru": "Ты: %@, клеток: %ld",
+  "comment": ""
+ },
+ "review.yours": {
+  "en": "Your move",
+  "ru": "Твой ход",
+  "comment": ""
+ },
+ "settings.accept_challenges": {
+  "en": "Accept photo challenges",
+  "ru": "Принимать вызовы",
+  "comment": ""
+ },
+ "settings.color_blind": {
+  "en": "Colour-blind mode",
+  "ru": "Режим для дальтоников",
+  "comment": ""
+ },
+ "settings.color_blind_note": {
+  "en": "Makes the grime patterns brighter so colours are easy to tell apart.",
+  "ru": "Делает узоры на грязи ярче, чтобы цвета легко различались.",
+  "comment": ""
+ },
+ "settings.copied": {
+  "en": "Copied",
+  "ru": "Скопировано",
+  "comment": ""
+ },
+ "settings.delete": {
+  "en": "Delete my data",
+  "ru": "Удалить мои данные",
+  "comment": ""
+ },
+ "settings.delete_confirm": {
+  "en": "Delete",
+  "ru": "Удалить",
+  "comment": ""
+ },
+ "settings.delete_message": {
+  "en": "Levels, coins, cards and settings will be erased. Purchases can be restored.",
+  "ru": "Уровни, монеты, карточки и настройки будут стёрты. Покупки можно восстановить.",
+  "comment": ""
+ },
+ "settings.delete_title": {
+  "en": "Delete all progress?",
+  "ru": "Удалить весь прогресс?",
+  "comment": ""
+ },
+ "settings.game_center": {
+  "en": "Game Center",
+  "ru": "Game Center",
+  "comment": ""
+ },
+ "settings.lang_system": {
+  "en": "System",
+  "ru": "Системный",
+  "comment": ""
+ },
+ "settings.language": {
+  "en": "Language",
+  "ru": "Язык",
+  "comment": ""
+ },
+ "settings.language_note": {
+  "en": "Game texts switch at once. System dialogs (purchases, permissions) follow the device language.",
+  "ru": "Тексты игры меняются сразу. Системные окна (покупки, разрешения) следуют языку устройства.",
+  "comment": ""
+ },
+ "settings.manage_subscription": {
+  "en": "Manage subscription",
+  "ru": "Управление подпиской",
+  "comment": ""
+ },
+ "settings.music": {
+  "en": "Music",
+  "ru": "Музыка",
+  "comment": ""
+ },
+ "settings.notifications": {
+  "en": "Notifications",
+  "ru": "Уведомления",
+  "comment": ""
+ },
+ "settings.player_id": {
+  "en": "Player ID (for support)",
+  "ru": "ID игрока (для поддержки)",
+  "comment": ""
+ },
+ "settings.privacy": {
+  "en": "Privacy policy",
+  "ru": "Политика конфиденциальности",
+  "comment": ""
+ },
+ "settings.privacy_options": {
+  "en": "Privacy choices (ads)",
+  "ru": "Настройки конфиденциальности (реклама)",
+  "comment": ""
+ },
+ "settings.sound": {
+  "en": "Sound",
+  "ru": "Звук",
+  "comment": ""
+ },
+ "settings.support": {
+  "en": "Contact support",
+  "ru": "Написать в поддержку",
+  "comment": ""
+ },
+ "settings.terms": {
+  "en": "Terms of Use (EULA)",
+  "ru": "Условия использования (EULA)",
+  "comment": ""
+ },
+ "settings.title": {
+  "en": "Settings",
+  "ru": "Настройки",
+  "comment": ""
+ },
+ "settings.version": {
+  "en": "Version %@ (%@)",
+  "ru": "Версия %@ (%@)",
+  "comment": ""
+ },
+ "settings.vibration": {
+  "en": "Vibration",
+  "ru": "Вибрация",
+  "comment": ""
+ },
+ "share.daily_text": {
+  "en": "Bug Restorers daily %@: %ld moves (par %ld)",
+  "ru": "Жуки-реставраторы, головоломка %@: %ld ходов (норма %ld)",
+  "comment": ""
+ },
+ "share.painting_text": {
+  "en": "I restored \"%@\" by %@ in Bug Restorers!",
+  "ru": "Я отреставрировал(а) «%@» (%@) в «Жуках-реставраторах»!",
+  "comment": ""
+ },
+ "share.restored": {
+  "en": "I restored \"%@\"!",
+  "ru": "Я отреставрировал(а) «%@»!",
+  "comment": ""
+ },
+ "shop.already_owned": {
+  "en": "You already have it",
+  "ru": "Уже куплено",
+  "comment": ""
+ },
+ "shop.boosters": {
+  "en": "Boosters for coins",
+  "ru": "Бустеры за монеты",
+  "comment": ""
+ },
+ "shop.failed": {
+  "en": "Purchase failed. Try again later.",
+  "ru": "Покупка не удалась. Попробуй позже.",
+  "comment": ""
+ },
+ "shop.gems.first_bonus": {
+  "en": "x%ld first purchase",
+  "ru": "x%ld за первую покупку",
+  "comment": ""
+ },
+ "shop.gems.lives": {
+  "en": "Refill lives",
+  "ru": "Пополнить жизни",
+  "comment": ""
+ },
+ "shop.gems.lives_desc": {
+  "en": "Up to %ld lives now",
+  "ru": "Сразу до %ld жизней",
+  "comment": ""
+ },
+ "shop.gems.spend": {
+  "en": "Spend gems",
+  "ru": "Потратить кристаллы",
+  "comment": ""
+ },
+ "shop.gold_for_gems": {
+  "en": "Coins for gems",
+  "ru": "Монеты за кристаллы",
+  "comment": ""
+ },
+ "shop.gold_pack": {
+  "en": "%@ coins",
+  "ru": "%@ монет",
+  "comment": ""
+ },
+ "shop.more": {
+  "en": "More (%ld)",
+  "ru": "Ещё (%ld)",
+  "comment": ""
+ },
+ "shop.no_coins": {
+  "en": "Not enough coins",
+  "ru": "Не хватает монет",
+  "comment": ""
+ },
+ "shop.note": {
+  "en": "Prices include taxes. Packs show their odds before opening.",
+  "ru": "Цены с учётом налогов. Шансы пака видны до открытия.",
+  "comment": ""
+ },
+ "shop.note_odds": {
+  "en": "Card packs give random cards. Tap “Odds” to see the chances before you buy.",
+  "ru": "В паках случайные карточки. Нажми «Шансы», чтобы увидеть вероятности до покупки.",
+  "comment": ""
+ },
+ "shop.owned": {
+  "en": "You have: %ld",
+  "ru": "Есть: %ld",
+  "comment": ""
+ },
+ "shop.pending": {
+  "en": "Purchase is pending approval",
+  "ru": "Покупка ждёт подтверждения",
+  "comment": ""
+ },
+ "shop.restore": {
+  "en": "Restore purchases",
+  "ru": "Восстановить покупки",
+  "comment": ""
+ },
+ "shop.restored": {
+  "en": "Restored: %ld",
+  "ru": "Восстановлено: %ld",
+  "comment": ""
+ },
+ "shop.restored_none": {
+  "en": "Nothing to restore",
+  "ru": "Нечего восстанавливать",
+  "comment": ""
+ },
+ "shop.skins.equip": {
+  "en": "Wear",
+  "ru": "Надеть",
+  "comment": ""
+ },
+ "shop.skins.equipped": {
+  "en": "New look on!",
+  "ru": "Новый образ надет!",
+  "comment": ""
+ },
+ "shop.skins.for": {
+  "en": "For: %@",
+  "ru": "Для: %@",
+  "comment": ""
+ },
+ "shop.skins.title": {
+  "en": "Outfits of the week",
+  "ru": "Наряды недели",
+  "comment": ""
+ },
+ "shop.tab.coins": {
+  "en": "Coins",
+  "ru": "Монеты",
+  "comment": ""
+ },
+ "shop.tab.gems": {
+  "en": "Gems",
+  "ru": "Кристаллы",
+  "comment": ""
+ },
+ "shop.tab.packs": {
+  "en": "Packs",
+  "ru": "Паки",
+  "comment": ""
+ },
+ "shop.tab.passes": {
+  "en": "Passes",
+  "ru": "Пропуски",
+  "comment": ""
+ },
+ "shop.tab.vip": {
+  "en": "VIP",
+  "ru": "VIP",
+  "comment": ""
+ },
+ "shop.thanks": {
+  "en": "Thank you!",
+  "ru": "Спасибо!",
+  "comment": ""
+ },
+ "shop.title": {
+  "en": "Shop",
+  "ru": "Магазин",
+  "comment": ""
+ },
+ "showcase.archived": {
+  "en": "Seasonal item: leaves the Showcase soon",
+  "ru": "Сезонный предмет: скоро уйдёт из Витрины",
+  "comment": ""
+ },
+ "showcase.collect_later": {
+  "en": "Collect sparkles to get it",
+  "ru": "Копи блёстки, чтобы получить",
+  "comment": ""
+ },
+ "showcase.details": {
+  "en": "Details",
+  "ru": "Подробнее",
+  "comment": ""
+ },
+ "showcase.dream_on": {
+  "en": "My Dream",
+  "ru": "Моя мечта",
+  "comment": ""
+ },
+ "showcase.dream_ready": {
+  "en": "Enough sparkles!",
+  "ru": "Блёсток хватает!",
+  "comment": ""
+ },
+ "showcase.dream_set": {
+  "en": "Make it my Dream",
+  "ru": "Сделать мечтой",
+  "comment": ""
+ },
+ "showcase.dream_title": {
+  "en": "Dream: %@",
+  "ru": "Мечта: %@",
+  "comment": ""
+ },
+ "showcase.eta_days": {
+  "en": "About %ld days at your pace",
+  "ru": "Примерно %ld дн. в твоём темпе",
+  "comment": ""
+ },
+ "showcase.frames": {
+  "en": "Frames and pedestals",
+  "ru": "Рамы и постаменты",
+  "comment": ""
+ },
+ "showcase.hero": {
+  "en": "Legend of the week",
+  "ru": "Легенда недели",
+  "comment": ""
+ },
+ "showcase.honesty": {
+  "en": "Everything here is shown in full. No random boxes.",
+  "ru": "Всё показано целиком. Без случайных ящиков.",
+  "comment": ""
+ },
+ "showcase.legends": {
+  "en": "Showcase of legends",
+  "ru": "Витрина легенд",
+  "comment": ""
+ },
+ "showcase.not_enough_blestki": {
+  "en": "Not enough sparkles",
+  "ru": "Не хватает блёсток",
+  "comment": ""
+ },
+ "showcase.owned": {
+  "en": "Yours",
+  "ru": "Твой",
+  "comment": ""
+ },
+ "showcase.set_rest": {
+  "en": "Rest of the set: %@",
+  "ru": "Остаток сета: %@",
+  "comment": ""
+ },
+ "showcase.sets": {
+  "en": "Sets",
+  "ru": "Сеты",
+  "comment": ""
+ },
+ "showcase.try_on": {
+  "en": "Try on",
+  "ru": "Примерить",
+  "comment": ""
+ },
+ "showcase.tryon_limit": {
+  "en": "Try-ons for today are used up",
+  "ru": "Примерки на сегодня закончились",
+  "comment": ""
+ },
+ "showcase.unavailable": {
+  "en": "This item is not in the Showcase now",
+  "ru": "Этого предмета сейчас нет в Витрине",
+  "comment": ""
+ },
+ "skin.leg_astronomer_scarab.name": {
+  "en": "Astronomer Beetle",
+  "ru": "Жук-астроном",
+  "comment": ""
+ },
+ "skin.leg_clockwork_longhorn.name": {
+  "en": "Clockwork Longhorn",
+  "ru": "Механический жук-часовщик",
+  "comment": ""
+ },
+ "skin.leg_conductor_ant.name": {
+  "en": "Conductor Ant",
+  "ru": "Муравей-дирижёр",
+  "comment": ""
+ },
+ "skin.leg_crystal_dragonfly.name": {
+  "en": "Crystal Dragonfly",
+  "ru": "Хрустальная стрекоза",
+  "comment": ""
+ },
+ "skin.leg_faberge_scarab.name": {
+  "en": "Fabergé Golden Scarab",
+  "ru": "Золотой скарабей Фаберже",
+  "comment": ""
+ },
+ "skin.leg_ice_longhorn.name": {
+  "en": "Ice Longhorn",
+  "ru": "Ледяной усач",
+  "comment": ""
+ },
+ "skin.leg_jade_dragon.name": {
+  "en": "Jade Dragon",
+  "ru": "Нефритовый дракон",
+  "comment": ""
+ },
+ "skin.leg_monet_bee.name": {
+  "en": "Monet's Water-Lily Bee",
+  "ru": "Кувшинковая пчела Моне",
+  "comment": ""
+ },
+ "skin.leg_pharaoh_scarab.name": {
+  "en": "Pharaoh's Scarab",
+  "ru": "Скарабей фараона",
+  "comment": ""
+ },
+ "skin.leg_phoenix_caterpillar.name": {
+  "en": "Fire Phoenix",
+  "ru": "Огненный феникс",
+  "comment": ""
+ },
+ "skin.leg_porcelain_caterpillar.name": {
+  "en": "Porcelain Caterpillar",
+  "ru": "Фарфоровая гусеница",
+  "comment": ""
+ },
+ "skin.leg_stained_bee.name": {
+  "en": "Stained-Glass Bee",
+  "ru": "Витражная пчела",
+  "comment": ""
+ },
+ "skin.leg_starry_ant.name": {
+  "en": "Starry Ant",
+  "ru": "Звёздный муравей",
+  "comment": ""
+ },
+ "skin.myth_leonardo_2027.name": {
+  "en": "Leonardo the Restorer Beetle",
+  "ru": "Жук-реставратор Леонардо",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_01_epic.name": {
+  "en": "Mosaic Ant",
+  "ru": "Мозаичный муравей",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_02_epic.name": {
+  "en": "Watercolor Longhorn",
+  "ru": "Акварельный усач",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_03_epic.name": {
+  "en": "Fresco Bee",
+  "ru": "Пчела-фреска",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_04_epic.name": {
+  "en": "Tapestry Caterpillar",
+  "ru": "Гусеница-гобелен",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_05_epic.name": {
+  "en": "Gardener Ant",
+  "ru": "Муравей-садовник",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_06_epic.name": {
+  "en": "May Beetle",
+  "ru": "Майский жук",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_07_epic.name": {
+  "en": "Marble Scarab",
+  "ru": "Мраморный скарабей",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_08_epic.name": {
+  "en": "Origami Ant",
+  "ru": "Муравей-оригами",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_09_epic.name": {
+  "en": "Surfer Ant",
+  "ru": "Муравей-сёрфер",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_10_epic.name": {
+  "en": "Beach Scarab",
+  "ru": "Пляжный скарабей",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_11_epic.name": {
+  "en": "Terracotta Longhorn",
+  "ru": "Терракотовый усач",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_12_epic.name": {
+  "en": "Pop Art Bee",
+  "ru": "Пчела поп-арт",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_13_epic.name": {
+  "en": "Batik Caterpillar",
+  "ru": "Гусеница-батик",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_14_epic.name": {
+  "en": "Graffiti Scarab",
+  "ru": "Скарабей-граффити",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_15_epic.name": {
+  "en": "Pointillist Ant",
+  "ru": "Муравей-пуантилист",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_16_epic.name": {
+  "en": "Cubist Longhorn",
+  "ru": "Усач-кубист",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_17_epic.name": {
+  "en": "Acorn Ant",
+  "ru": "Муравей-жёлудь",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_18_epic.name": {
+  "en": "Night Owl Scarab",
+  "ru": "Скарабей-сова",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_19_epic.name": {
+  "en": "Engraving Bee",
+  "ru": "Пчела-гравюра",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_20_epic.name": {
+  "en": "Lacquer Caterpillar",
+  "ru": "Лаковая гусеница",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_21_epic.name": {
+  "en": "Skater Ant",
+  "ru": "Муравей-конькобежец",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_22_epic.name": {
+  "en": "New Year Scarab",
+  "ru": "Новогодний скарабей",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_23_epic.name": {
+  "en": "Malachite Scarab",
+  "ru": "Малахитовый скарабей",
+  "comment": ""
+ },
+ "skin.pass_pass_2027_24_epic.name": {
+  "en": "Nutcracker Ant",
+  "ru": "Муравей-щелкунчик",
+  "comment": ""
+ },
+ "skin.rare_berry_caterpillar.name": {
+  "en": "Berry Caterpillar",
+  "ru": "Ягодная гусеница",
+  "comment": ""
+ },
+ "skin.rare_bubble_caterpillar.name": {
+  "en": "Bubble Caterpillar",
+  "ru": "Пузырьковая гусеница",
+  "comment": ""
+ },
+ "skin.rare_dust_scarab.name": {
+  "en": "Desert Scarab",
+  "ru": "Пустынный скарабей",
+  "comment": ""
+ },
+ "skin.rare_honey_bee.name": {
+  "en": "Honey Bee",
+  "ru": "Медовая пчела",
+  "comment": ""
+ },
+ "skin.rare_ink_longhorn.name": {
+  "en": "Ink Longhorn",
+  "ru": "Чернильный усач",
+  "comment": ""
+ },
+ "skin.rare_moon_scarab.name": {
+  "en": "Moon Scarab",
+  "ru": "Лунный скарабей",
+  "comment": ""
+ },
+ "skin.rare_moss_ant.name": {
+  "en": "Moss Ant",
+  "ru": "Моховой муравей",
+  "comment": ""
+ },
+ "skin.rare_neon_bee.name": {
+  "en": "Neon Bee",
+  "ru": "Неоновая пчела",
+  "comment": ""
+ },
+ "skin.rare_note_longhorn.name": {
+  "en": "Music-Note Longhorn",
+  "ru": "Нотный усач",
+  "comment": ""
+ },
+ "skin.rare_snow_ant.name": {
+  "en": "Snow Ant",
+  "ru": "Снежный муравей",
+  "comment": ""
+ },
+ "skin.season_autumn_harvest.name": {
+  "en": "Harvest Longhorn",
+  "ru": "Усач-урожай",
+  "comment": ""
+ },
+ "skin.season_autumn_honey.name": {
+  "en": "Honey Bee of Autumn",
+  "ru": "Осенняя медовая пчела",
+  "comment": ""
+ },
+ "skin.season_autumn_mushroom.name": {
+  "en": "Mushroom Caterpillar",
+  "ru": "Гусеница-грибница",
+  "comment": ""
+ },
+ "skin.season_spring_cherry.name": {
+  "en": "Cherry Blossom Bee",
+  "ru": "Пчела-сакура",
+  "comment": ""
+ },
+ "skin.season_spring_lilac.name": {
+  "en": "Lilac Longhorn",
+  "ru": "Сиреневый усач",
+  "comment": ""
+ },
+ "skin.season_spring_tulip.name": {
+  "en": "Tulip Caterpillar",
+  "ru": "Тюльпанная гусеница",
+  "comment": ""
+ },
+ "skin.season_summer_campfire.name": {
+  "en": "Campfire Caterpillar",
+  "ru": "Гусеница у костра",
+  "comment": ""
+ },
+ "skin.season_summer_firefly.name": {
+  "en": "Firefly Bee",
+  "ru": "Пчела-светлячок",
+  "comment": ""
+ },
+ "skin.season_summer_kite.name": {
+  "en": "Kite Longhorn",
+  "ru": "Усач-воздушный змей",
+  "comment": ""
+ },
+ "skin.season_winter_aurora.name": {
+  "en": "Aurora Bee",
+  "ru": "Пчела северного сияния",
+  "comment": ""
+ },
+ "skin.season_winter_sled.name": {
+  "en": "Sled Caterpillar",
+  "ru": "Гусеница на санках",
+  "comment": ""
+ },
+ "skin.season_winter_waltz.name": {
+  "en": "Waltzing Longhorn",
+  "ru": "Усач-вальсирующий",
+  "comment": ""
+ },
+ "skin.set_royal_chancellor.name": {
+  "en": "Chancellor",
+  "ru": "Канцлер",
+  "comment": ""
+ },
+ "skin.set_royal_empress.name": {
+  "en": "Empress Bee",
+  "ru": "Пчела-императрица",
+  "comment": ""
+ },
+ "skin.set_royal_guard.name": {
+  "en": "Royal Guard",
+  "ru": "Королевский гвардеец",
+  "comment": ""
+ },
+ "skin.set_royal_king.name": {
+  "en": "Scarab King",
+  "ru": "Король-скарабей",
+  "comment": ""
+ },
+ "skin.set_royal_lady.name": {
+  "en": "Lady-in-Waiting",
+  "ru": "Фрейлина",
+  "comment": ""
+ },
+ "skin.slot.bite": {
+  "en": "Own bite",
+  "ru": "Свой укус",
+  "comment": ""
+ },
+ "skin.slot.feast": {
+  "en": "Own feast",
+  "ru": "Свой пир",
+  "comment": ""
+ },
+ "skin.slot.idle": {
+  "en": "Idle animation",
+  "ru": "Анимация покоя",
+  "comment": ""
+ },
+ "skin.slot.look": {
+  "en": "New look",
+  "ru": "Новый облик",
+  "comment": ""
+ },
+ "skin.slot.run": {
+  "en": "Own run",
+  "ru": "Свой выход",
+  "comment": ""
+ },
+ "skin.slot.sfx": {
+  "en": "Own sound",
+  "ru": "Свой звук",
+  "comment": ""
+ },
+ "skin.slot.trail": {
+  "en": "Trail",
+  "ru": "След",
+  "comment": ""
+ },
+ "skin.vip_2027_03.name": {
+  "en": "Curator Longhorn",
+  "ru": "Усач-куратор",
+  "comment": ""
+ },
+ "skin.vip_2027_04.name": {
+  "en": "Impressionist Bee",
+  "ru": "Пчела-импрессионистка",
+  "comment": ""
+ },
+ "skin.vip_2027_05.name": {
+  "en": "Silk Caterpillar",
+  "ru": "Шёлковая гусеница",
+  "comment": ""
+ },
+ "skin.vip_2027_06.name": {
+  "en": "Bronze Scarab",
+  "ru": "Бронзовый скарабей",
+  "comment": ""
+ },
+ "skin.vip_2027_07.name": {
+  "en": "Gondolier Ant",
+  "ru": "Муравей-гондольер",
+  "comment": ""
+ },
+ "skin.vip_2027_08.name": {
+  "en": "Surrealist Longhorn",
+  "ru": "Усач-сюрреалист",
+  "comment": ""
+ },
+ "skin.vip_2027_09.name": {
+  "en": "Art Nouveau Bee",
+  "ru": "Пчела ар-нуво",
+  "comment": ""
+ },
+ "skin.vip_2027_10.name": {
+  "en": "Masquerade Caterpillar",
+  "ru": "Гусеница-маскарад",
+  "comment": ""
+ },
+ "skin.vip_2027_11.name": {
+  "en": "Art Deco Scarab",
+  "ru": "Скарабей ар-деко",
+  "comment": ""
+ },
+ "skin.vip_2027_12.name": {
+  "en": "Caroler Ant",
+  "ru": "Муравей-колядовщик",
+  "comment": ""
+ },
+ "skin.vip_2028_01.name": {
+  "en": "Firework Longhorn",
+  "ru": "Усач-фейерверк",
+  "comment": ""
+ },
+ "skin.vip_2028_02.name": {
+  "en": "Cameo Bee",
+  "ru": "Пчела-камея",
+  "comment": ""
+ },
+ "skinset.autumn_2027.name": {
+  "en": "Golden Autumn",
+  "ru": "Золотая осень",
+  "comment": ""
+ },
+ "skinset.royal.name": {
+  "en": "Royal Collection",
+  "ru": "Королевская коллекция",
+  "comment": ""
+ },
+ "skinset.spring_2027.name": {
+  "en": "Spring Blossom",
+  "ru": "Цветущая весна",
+  "comment": ""
+ },
+ "skinset.summer_2027.name": {
+  "en": "Sunny Summer",
+  "ru": "Солнечное лето",
+  "comment": ""
+ },
+ "skinset.winter_2027.name": {
+  "en": "Winter Ball",
+  "ru": "Зимний бал",
+  "comment": ""
+ },
+ "species.ant.name": {
+  "en": "Ant",
+  "ru": "Муравей",
+  "comment": ""
+ },
+ "species.ant.rule": {
+  "en": "Ant: the cell and the whole row of that colour to the left and right",
+  "ru": "Муравей: клетка и ряд того же цвета влево и вправо",
+  "comment": ""
+ },
+ "species.bee.name": {
+  "en": "Bee",
+  "ru": "Пчела",
+  "comment": ""
+ },
+ "species.bee.rule": {
+  "en": "Bee: the cell and 4 diagonal rays of that colour",
+  "ru": "Пчела: клетка и 4 диагональных луча того же цвета",
+  "comment": ""
+ },
+ "species.caterpillar.name": {
+  "en": "Caterpillar",
+  "ru": "Гусеница",
+  "comment": ""
+ },
+ "species.caterpillar.rule": {
+  "en": "Caterpillar: the whole connected patch of that colour",
+  "ru": "Гусеница: всё связное пятно того же цвета",
+  "comment": ""
+ },
+ "species.ladybug.name": {
+  "en": "Ladybug",
+  "ru": "Коровка",
+  "comment": ""
+ },
+ "species.ladybug.rule": {
+  "en": "Ladybug: any one cell of any colour",
+  "ru": "Божья коровка: одна любая клетка любого цвета",
+  "comment": ""
+ },
+ "species.longhorn.name": {
+  "en": "Longhorn",
+  "ru": "Усач",
+  "comment": ""
+ },
+ "species.longhorn.rule": {
+  "en": "Longhorn: the cell and the column of that colour up and down",
+  "ru": "Усач: клетка и столбец того же цвета вверх и вниз",
+  "comment": ""
+ },
+ "species.scarab.name": {
+  "en": "Scarab",
+  "ru": "Скарабей",
+  "comment": ""
+ },
+ "species.scarab.rule": {
+  "en": "Scarab: the cell and a cross of that colour in 4 directions",
+  "ru": "Скарабей: клетка и крест того же цвета в 4 стороны",
+  "comment": ""
+ },
+ "splash.loading": {
+  "en": "Preparing the museum...",
+  "ru": "Готовим музей...",
+  "comment": ""
+ },
+ "stamp.description": {
+  "en": "Get a stamp for any purchase or for wins.",
+  "ru": "Штамп даётся за любую покупку или за победы.",
+  "comment": ""
+ },
+ "stamp.shop": {
+  "en": "To the shop",
+  "ru": "В магазин",
+  "comment": ""
+ },
+ "stamp.wins": {
+  "en": "Wins toward the next stamp: %ld/%ld",
+  "ru": "Побед до следующего штампа: %ld/%ld",
+  "comment": ""
+ },
+ "tab.album": {
+  "en": "Album",
+  "ru": "Альбом",
+  "comment": ""
+ },
+ "tab.collection": {
+  "en": "Gallery",
+  "ru": "Галерея",
+  "comment": ""
+ },
+ "tab.collections": {
+  "en": "Collections",
+  "ru": "Коллекции",
+  "comment": ""
+ },
+ "tab.events": {
+  "en": "Events",
+  "ru": "Ивенты",
+  "comment": ""
+ },
+ "tab.map": {
+  "en": "Map",
+  "ru": "Карта",
+  "comment": ""
+ },
+ "tab.museum": {
+  "en": "Museum",
+  "ru": "Музей",
+  "comment": ""
+ },
+ "tab.shop": {
+  "en": "Shop",
+  "ru": "Магазин",
+  "comment": ""
+ },
+ "tasks.boosters": {
+  "en": "Use %ld boosters",
+  "ru": "Используй бустеров: %ld",
+  "comment": ""
+ },
+ "tasks.reset": {
+  "en": "New tasks in",
+  "ru": "Новые задания через",
+  "comment": ""
+ },
+ "tasks.title": {
+  "en": "Daily tasks",
+  "ru": "Задания дня",
+  "comment": ""
+ },
+ "tasks.video": {
+  "en": "Watch %ld video",
+  "ru": "Посмотри видео: %ld",
+  "comment": ""
+ },
+ "tasks.win": {
+  "en": "Win %ld levels",
+  "ru": "Пройди уровней: %ld",
+  "comment": ""
+ },
+ "today.ad_chest": {
+  "en": "Video chest",
+  "ru": "Видео-копилка",
+  "comment": ""
+ },
+ "today.ad_goal": {
+  "en": "Daily goal: 3 videos",
+  "ru": "Цель дня: 3 видео",
+  "comment": ""
+ },
+ "today.ads_caps": {
+  "en": "Ladder %ld\nToday %ld",
+  "ru": "Лестница %ld\nСегодня %ld",
+  "comment": ""
+ },
+ "today.daily_reward": {
+  "en": "Daily reward",
+  "ru": "Ежедневная награда",
+  "comment": ""
+ },
+ "today.open": {
+  "en": "Open",
+  "ru": "Открыть",
+  "comment": ""
+ },
+ "today.puzzle_done": {
+  "en": "Solved today",
+  "ru": "Решена сегодня",
+  "comment": ""
+ },
+ "today.puzzle_new": {
+  "en": "A new puzzle",
+  "ru": "Новая головоломка",
+  "comment": ""
+ },
+ "today.tasks": {
+  "en": "Daily tasks",
+  "ru": "Задания дня",
+  "comment": ""
+ },
+ "today.tasks_progress": {
+  "en": "Done %ld of %ld",
+  "ru": "Выполнено %ld из %ld",
+  "comment": ""
+ },
+ "today.title": {
+  "en": "Today",
+  "ru": "Сегодня",
+  "comment": ""
+ },
+ "today.videos": {
+  "en": "Videos",
+  "ru": "Видео",
+  "comment": ""
+ },
+ "today.week_seals": {
+  "en": "Week seals",
+  "ru": "Печати недели",
+  "comment": ""
+ },
+ "tut.arrow": {
+  "en": "An arrow turns a ray that runs into it. Tapping the arrow cell itself turns nothing, and the caterpillar ignores arrows.",
+  "ru": "Стрелка поворачивает луч, который в неё вошёл. Если нажать на саму стрелку, она не сработает; гусеница стрелок не замечает.",
+  "comment": ""
+ },
+ "tut.bridge": {
+  "en": "A two-tone cell matches both its colours: rays of either colour eat it. You can't tap it.",
+  "ru": "Двухцветная клетка подходит к обоим цветам: её съедят лучи любого из них. Нажать на неё нельзя.",
+  "comment": ""
+ },
+ "tut.crumb": {
+  "en": "Golden crumbs: clean these cells for +5 coins each.",
+  "ru": "Золотые крошки: очисти эти клетки и получи по 5 монет.",
+  "comment": ""
+ },
+ "tut.double": {
+  "en": "Ingrained grime: it has to be eaten twice.",
+  "ru": "Въевшаяся грязь: её нужно съесть дважды.",
+  "comment": ""
+ },
+ "tut.frame": {
+  "en": "The frame cuts rows: rays stop at it, so the part behind the frame is a separate bite.",
+  "ru": "Рама режет ряды: лучи через неё не проходят, и кусок за рамой придётся есть отдельно.",
+  "comment": ""
+ },
+ "tut.guest_caterpillar": {
+  "en": "A guest! The caterpillar eats a whole patch of one colour, but only once. Save it for the biggest patch.",
+  "ru": "Гость! Гусеница съедает всё пятно одного цвета, но только один раз. Прибереги её для самого большого пятна.",
+  "comment": ""
+ },
+ "tut.ladybug": {
+  "en": "The ladybug eats any single cell. Save it for an emergency.",
+  "ru": "Божья коровка съест одну любую клетку. Береги её на крайний случай.",
+  "comment": ""
+ },
+ "tut.level1": {
+  "en": "A painting is hidden under the grime! Tap the grime and the ant eats the whole row of one colour.",
+  "ru": "Под грязью спрятана картина! Нажми на грязь — муравей съест весь ряд одного цвета.",
+  "comment": ""
+ },
+ "tut.level2": {
+  "en": "The ant eats only sideways. Hold your finger on a cell to see what it will eat; let go to bite.",
+  "ru": "Муравей ест только по горизонтали. Держи палец на клетке, чтобы увидеть, что он съест; отпусти, чтобы укусить.",
+  "comment": ""
+ },
+ "tut.lock": {
+  "en": "A lock! Nobody can eat the padlocked cell until its key of the same colour is eaten.",
+  "ru": "Замок! Клетку с замком никто не ест, пока не съеден ключ того же цвета.",
+  "comment": ""
+ },
+ "tut.mold": {
+  "en": "Mould: bite a patch without finishing it and the rest hardens into a double layer. Eat mould in one go!",
+  "ru": "Плесень: не доел пятно — остаток затвердеет и станет двойным. Ешь плесень целиком!",
+  "comment": ""
+ },
+ "tut.new_bee": {
+  "en": "A new bug! The bee eats along the diagonals.",
+  "ru": "Новый жук! Пчела ест по диагоналям.",
+  "comment": ""
+ },
+ "tut.new_caterpillar": {
+  "en": "A new bug! The caterpillar eats a whole patch of one colour.",
+  "ru": "Новый жук! Гусеница съедает всё пятно одного цвета.",
+  "comment": ""
+ },
+ "tut.new_longhorn": {
+  "en": "New bug! The longhorn eats up and down. When a row and a column of one colour touch, think who goes first.",
+  "ru": "Новый жук! Усач ест по вертикали. Если ряд и столбец одного цвета касаются, подумай, кого пустить первым.",
+  "comment": ""
+ },
+ "tut.new_scarab": {
+  "en": "A new bug! The scarab eats in a cross: left, right, up and down.",
+  "ru": "Новый жук! Скарабей ест крестом: влево, вправо, вверх и вниз.",
+  "comment": ""
+ },
+ "tut.resin": {
+  "en": "Resin: a bug eats it and stops there. Tap the resin itself and the rays go both ways.",
+  "ru": "Смола: жук съедает её и дальше не идёт. Нажми прямо на смолу — лучи пойдут в обе стороны.",
+  "comment": ""
+ },
+ "tut.sleeper": {
+  "en": "A bug is sleeping under the grime. Clean the cell to wake it: +1 charge!",
+  "ru": "Под грязью спит жук. Очисти клетку и разбуди его: +1 заряд!",
+  "comment": ""
+ },
+ "tut.tunnel": {
+  "en": "Tunnel: a ray dives into one hole and comes out of the other one, going the same way.",
+  "ru": "Туннель: луч ныряет в одну нору и выходит из второй в ту же сторону.",
+  "comment": ""
+ },
+ "tut.undo": {
+  "en": "Made a mistake? Undo the move: up to 3 undos per level are free.",
+  "ru": "Ошибся? Отмени ход: до 3 отмен на уровень бесплатно.",
+  "comment": ""
+ },
+ "tut.varnish": {
+  "en": "Varnish: the ant and the longhorn cannot eat it and stop in front of it. The caterpillar and the scarab go right through.",
+  "ru": "Лак: муравей и усач его не едят и останавливаются перед ним. Гусеница и скарабей проходят насквозь.",
+  "comment": ""
+ },
+ "vip.benefit.daily_gems": {
+  "en": "%ld gems every day",
+  "ru": "%ld кристаллов каждый день",
+  "comment": ""
+ },
+ "vip.benefit.frame": {
+  "en": "Golden VIP frame",
+  "ru": "Золотая VIP-рамка",
+  "comment": ""
+ },
+ "vip.benefit.ladder": {
+  "en": "x%ld rewards on the video ladder",
+  "ru": "Награды видео-лестницы x%ld",
+  "comment": ""
+ },
+ "vip.benefit.lives": {
+  "en": "+%ld max lives, a new life every %ld min",
+  "ru": "+%ld к запасу жизней, новая жизнь каждые %ld мин",
+  "comment": ""
+ },
+ "vip.benefit.no_ads": {
+  "en": "No ads between levels",
+  "ru": "Без рекламы между уровнями",
+  "comment": ""
+ },
+ "vip.benefit.skin": {
+  "en": "An exclusive bug outfit every month",
+  "ru": "Эксклюзивный наряд жука каждый месяц",
+  "comment": ""
+ },
+ "vip.benefit.undo": {
+  "en": "+%ld free undo in every level",
+  "ru": "+%ld бесплатная отмена в каждом уровне",
+  "comment": ""
+ },
+ "vip.best_value": {
+  "en": "Best value",
+  "ru": "Выгоднее всего",
+  "comment": ""
+ },
+ "vip.billing_issue": {
+  "en": "Payment problem: update your payment method in Settings to keep the club.",
+  "ru": "Проблема с оплатой: обнови способ оплаты в Настройках, чтобы остаться в клубе.",
+  "comment": ""
+ },
+ "vip.cta": {
+  "en": "Subscribe",
+  "ru": "Подписаться",
+  "comment": ""
+ },
+ "vip.cta_note": {
+  "en": "%@, renews automatically. Cancel anytime.",
+  "ru": "%@, продлевается автоматически. Отмена в любой момент.",
+  "comment": ""
+ },
+ "vip.cta_note_trial": {
+  "en": "Free for %ld days, then %@. Cancel anytime.",
+  "ru": "Бесплатно %ld дн., затем %@. Отмена в любой момент.",
+  "comment": ""
+ },
+ "vip.cta_trial": {
+  "en": "Try %ld days free",
+  "ru": "Попробовать бесплатно: %ld дн.",
+  "comment": ""
+ },
+ "vip.current": {
+  "en": "Your plan",
+  "ru": "Твой план",
+  "comment": ""
+ },
+ "vip.daily.claim": {
+  "en": "Claim",
+  "ru": "Забрать",
+  "comment": ""
+ },
+ "vip.daily.title": {
+  "en": "Club gift of the day",
+  "ru": "Подарок клуба на сегодня",
+  "comment": ""
+ },
+ "vip.ends_on": {
+  "en": "Ends on %@ (auto-renew is off)",
+  "ru": "Закончится %@ (автопродление выключено)",
+  "comment": ""
+ },
+ "vip.group_name": {
+  "en": "Restorers Club",
+  "ru": "Клуб реставраторов",
+  "comment": ""
+ },
+ "vip.manage": {
+  "en": "Manage subscription",
+  "ru": "Управлять подпиской",
+  "comment": ""
+ },
+ "vip.member": {
+  "en": "You are a club member",
+  "ru": "Ты в клубе",
+  "comment": ""
+ },
+ "vip.per_week": {
+  "en": "%@ per week",
+  "ru": "%@ в неделю",
+  "comment": ""
+ },
+ "vip.plan.vip_monthly": {
+  "en": "Monthly",
+  "ru": "Месяц",
+  "comment": ""
+ },
+ "vip.plan.vip_weekly": {
+  "en": "Weekly",
+  "ru": "Неделя",
+  "comment": ""
+ },
+ "vip.plan.vip_yearly": {
+  "en": "Yearly",
+  "ru": "Год",
+  "comment": ""
+ },
+ "vip.price_per.month": {
+  "en": "%@ / month",
+  "ru": "%@ / месяц",
+  "comment": ""
+ },
+ "vip.price_per.week": {
+  "en": "%@ / week",
+  "ru": "%@ / неделя",
+  "comment": ""
+ },
+ "vip.price_per.year": {
+  "en": "%@ / year",
+  "ru": "%@ / год",
+  "comment": ""
+ },
+ "vip.renews_on": {
+  "en": "Renews on %@",
+  "ru": "Продлится %@",
+  "comment": ""
+ },
+ "vip.subtitle": {
+  "en": "VIP membership for true art lovers",
+  "ru": "VIP-членство для настоящих ценителей",
+  "comment": ""
+ },
+ "vip.terms": {
+  "en": "%@ is an auto-renewable subscription. Payment is charged to your Apple Account when you confirm the purchase (after the free trial, if one is shown). The subscription renews automatically at the same price and period unless auto-renew is turned off at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours before the end of the current period. Manage or cancel the subscription in your App Store account settings. Any unused part of a free trial is forfeited when you buy a subscription.",
+  "ru": "%@ — автоматически продлеваемая подписка. Оплата списывается с Apple Account при подтверждении покупки (после пробного периода, если он показан). Подписка продлевается автоматически по той же цене и на тот же срок, если автопродление не выключено минимум за 24 часа до конца текущего периода. Продление оплачивается в течение 24 часов до конца текущего периода. Управлять подпиской и отменить её можно в настройках учётной записи App Store. Неиспользованная часть пробного периода сгорает при покупке подписки.",
+  "comment": ""
+ },
+ "vip.title": {
+  "en": "Restorers Club",
+  "ru": "Клуб реставраторов",
+  "comment": ""
+ },
+ "vip.trial_then": {
+  "en": "%ld days free, then %@",
+  "ru": "%ld дн. бесплатно, затем %@",
+  "comment": ""
+ },
+ "vip.welcome": {
+  "en": "Welcome to the Restorers Club!",
+  "ru": "Добро пожаловать в Клуб реставраторов!",
+  "comment": ""
+ },
+ "win.blestki": {
+  "en": "+%ld sparkles",
+  "ru": "+%ld блёсток",
+  "comment": ""
+ },
+ "win.booster_gift": {
+  "en": "Gift: %@ x2",
+  "ru": "Подарок: %@ x2",
+  "comment": ""
+ },
+ "win.boss_title": {
+  "en": "Boss defeated!",
+  "ru": "Босс побеждён!",
+  "comment": ""
+ },
+ "win.chest": {
+  "en": "Chest:",
+  "ru": "Сундук:",
+  "comment": ""
+ },
+ "win.combo_bonus": {
+  "en": "Combo bonus +%ld",
+  "ru": "Комбо-бонус +%ld",
+  "comment": ""
+ },
+ "win.crumbs": {
+  "en": "+%ld from crumbs",
+  "ru": "+%ld из крошек",
+  "comment": ""
+ },
+ "win.daily_moves": {
+  "en": "%ld moves (par %ld)",
+  "ru": "%ld ходов (норма %ld)",
+  "comment": ""
+ },
+ "win.daily_title": {
+  "en": "Puzzle solved!",
+  "ru": "Головоломка решена!",
+  "comment": ""
+ },
+ "win.double": {
+  "en": "x2 for a video",
+  "ru": "x2 за видео",
+  "comment": ""
+ },
+ "win.hard_title": {
+  "en": "Hard restoration done!",
+  "ru": "Трудная реставрация пройдена!",
+  "comment": ""
+ },
+ "win.masterpiece_title": {
+  "en": "Fragment restored!",
+  "ru": "Фрагмент очищен!",
+  "comment": ""
+ },
+ "win.museum_stars": {
+  "en": "+%ld museum stars",
+  "ru": "+%ld звёзд музея",
+  "comment": ""
+ },
+ "win.photo_title": {
+  "en": "Fragment restored!",
+  "ru": "Фрагмент восстановлен!",
+  "comment": ""
+ },
+ "win.replay_3": {
+  "en": "Replay for 3★",
+  "ru": "Переиграть на 3★",
+  "comment": ""
+ },
+ "win.streak": {
+  "en": "First-try streak: %ld",
+  "ru": "Серия с первой попытки: %ld",
+  "comment": ""
+ },
+ "win.title": {
+  "en": "Restored!",
+  "ru": "Отреставрировано!",
+  "comment": ""
+ },
+ "win.tryon_line": {
+  "en": "%@ is back in the Showcase of legends. You can save up for it.",
+  "ru": "%@ вернулся в Витрину легенд. Его можно накопить.",
+  "comment": ""
+ },
+ "win.where_lost": {
+  "en": "Where did I lose a move?",
+  "ru": "Где я потерял ход?",
+  "comment": ""
+ }
+}

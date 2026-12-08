@@ -1,0 +1,429 @@
+//
+//  WinView.swift
+//  UI
+//
+//  level_win: stars pop in one by one, coins, chest, event progress bars animate in turn,
+//  "x2 for video", "Next" (interstitial by the rules, then pack_open / painting_complete / home).
+//  Game feel (docs/08-game-feel.md 4): the title drops in; stars land one by one at 0.35 / 0.65 / 0.95 s
+//  (scale 2.2 -> 1, turn -30 -> 0, ring + sparks, rising chime, heavy tap; a missed star thuds);
+//  at 1.25 s the coins fly from the painting into the coin counter, which rolls up; then the combo
+//  bonus row; then the bars fill with a glint; then "Next" breathes. Reduce Motion: no flights.
+//  Round 3: with < 3 stars, "Where did I lose a move?" (StarReviewView) and "Replay for 3 stars".
+//  v2: quick win on levels 1-3 (stars + coins + Next, auto-continue), boss / hard titles, museum stars,
+//  blestki (only once collections are revealed), booster unlock gifts, x2 only when `canDoubleForAd`,
+//  the try-on line ("The Starry Ant is back in the showcase").
+//
+
+import SwiftUI
+
+struct WinView: View {
+    @ObservedObject var controller: GameController
+    @ObservedObject var session: GameSession
+    @ObservedObject var bridge: GameSessionBridge
+    @ObservedObject private var ads = AdsService.shared
+    @ObservedObject private var economy = Economy.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var step = 0
+    @State private var titleIn = false
+    @State private var landed = [0, 0, 0]
+    @State private var shownCoins: Double = 0
+    @State private var counterBump = false
+    @State private var flightStart: Date?
+    @State private var flightCount = 0
+    @State private var settled = false
+
+    private var stars: Int {
+        if case .won(let s) = session.phase { return s }
+        return bridge.winResult?.stars ?? 1
+    }
+
+    @State private var leaving = false
+
+    private var title: String {
+        switch controller.launch.context {
+        case .daily: return L("win.daily_title")
+        case .masterpiece: return L("win.masterpiece_title")
+        case .photo: return L("win.photo_title")
+        case .tutorial, .campaign:
+            if controller.launch.isBoss { return L("win.boss_title") }
+            if controller.launch.isHardRestoration { return L("win.hard_title") }
+            return L("win.title")
+        }
+    }
+
+    /// Levels 1-3 (doc 10 2.1): short screen, no extra buttons, continues by itself.
+    private var quickWin: Bool {
+        controller.launch.context.isCampaign && OnboardingDirector.shared.isQuickWin(level: controller.launch.level.id)
+    }
+
+    private func goNext() {
+        guard !leaving else { return }
+        leaving = true
+        controller.next()
+    }
+
+    /// Coins credited on this screen (level coins + combo bonus) that fly into the counter.
+    private var flyingCoinTotal: Int {
+        (bridge.winResult?.levelCoins ?? bridge.dailyCoins) + controller.comboBonus
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+        ZStack {
+            Theme.dim.ignoresSafeArea()
+            VStack(spacing: 14) {
+                Text(title)
+                    .font(Theme.font(34, .heavy))
+                    .foregroundColor(Theme.goldLight)
+                    .shadow(color: Theme.accentDark, radius: 0, x: 0, y: 3)
+                    .offset(y: titleIn || reduceMotion ? 0 : -120)
+                    .opacity(titleIn ? 1 : 0)
+
+                HStack(spacing: 10) {
+                    ForEach(0..<3, id: \.self) { i in
+                        let on = step > i
+                        Image(systemName: "star.fill")
+                            .font(.system(size: i == 1 ? 64 : 50, weight: .heavy))
+                            .foregroundColor(i < stars ? Theme.coin : Theme.inkSoft.opacity(0.6))
+                            .shadow(color: i < stars ? Theme.coinDark : .clear, radius: 0, x: 0, y: 3)
+                            .scaleEffect(on ? 1 : (reduceMotion ? 1 : 2.2))
+                            .rotationEffect(.degrees(on || reduceMotion ? 0 : -30))
+                            .offset(y: on || reduceMotion ? 0 : 90)
+                            .opacity(on ? 1 : 0)
+                            .background(RingFlash(trigger: landed[i], color: Theme.goldLight).frame(width: 90, height: 90))
+                            .overlay(SparkBurst(trigger: landed[i], count: 10, color: Theme.goldLight, speed: 150))
+                            .offset(y: i == 1 ? -10 : 0)
+                    }
+                }
+                .frame(height: 80)
+
+                VStack(spacing: 12) {
+                    paintingPreview
+                    rewards
+                    if !quickWin {
+                        WinMetaRows(controller: controller, bridge: bridge, visible: step >= 5)
+                        eventProgress
+                    }
+                }
+                .creamPanel()
+                .padding(.horizontal, 22)
+
+                buttons
+                    .padding(.horizontal, 30)
+            }
+
+            // Coin counter the coins fly into
+            VStack {
+                HStack {
+                    Spacer()
+                    HStack(spacing: 6) {
+                        CoinIcon(size: 24)
+                        CountingText(value: shownCoins, font: Theme.font(18, .heavy), color: Theme.textOnDark)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Color.black.opacity(0.45)))
+                    .overlay(Capsule().strokeBorder(Theme.gold, lineWidth: 1.5))
+                    .scaleEffect(counterBump ? 1.2 : 1)
+                    .padding(.trailing, 16)
+                }
+                Spacer()
+            }
+            .padding(.top, 8)
+
+            if let start = flightStart, !reduceMotion {
+                FlyingSprites(count: flightCount,
+                              from: CGPoint(x: geo.size.width / 2, y: geo.size.height * 0.42),
+                              to: CGPoint(x: geo.size.width - 80, y: 26),
+                              start: start)
+            }
+        }
+        }
+        .onChange(of: economy.coins) { c in
+            // x2 for video after the flight: roll up to the new balance
+            if settled { withAnimation(.easeOut(duration: 0.6)) { shownCoins = Double(c) } }
+        }
+        .onAppear {
+            Analytics.screen("level_win")
+            runTimeline()
+            if canDouble { ads.rewardedOfferShown(.doubleReward) }
+            if quickWin {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { goNext() }
+            }
+        }
+    }
+
+    /// The win screen timeline (game feel 4).
+    private func runTimeline() {
+        let total = flyingCoinTotal
+        shownCoins = Double(max(0, economy.coins - total))
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) { titleIn = true }
+        func at(_ t: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + t, execute: f) }
+        // Stars
+        for i in 0..<3 {
+            at(0.35 + 0.3 * Double(i)) {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.55)) { step = i + 1 }
+                at(0.18) {
+                    if i < stars {
+                        SoundEngine.shared.playStar(i)
+                        Haptics.shared.play(.starLand)
+                        landed[i] += 1
+                    } else {
+                        SoundEngine.shared.play(.thud)
+                        Haptics.shared.soft()
+                    }
+                }
+            }
+        }
+        // Coins
+        let n = total > 0 ? max(3, min(12, total / 5)) : 0
+        var t = 1.25
+        at(t) {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { step = 4 }
+            guard n > 0 else { return }
+            flightCount = n
+            flightStart = Date()
+            let base = Double(max(0, economy.coins - total))
+            for j in 0..<n {
+                let arrive = reduceMotion ? 0.05 * Double(j) : 0.06 * Double(j) + 0.55
+                at(arrive) {
+                    SoundEngine.shared.playCoinTick(j)
+                    if j % 2 == 0 { Haptics.shared.light() }
+                    withAnimation(.easeOut(duration: 0.12)) {
+                        shownCoins = base + Double(total) * Double(j + 1) / Double(n)
+                    }
+                }
+            }
+            at((reduceMotion ? 0.05 * Double(n) : FlyingSprites.duration(count: n)) + 0.05) {
+                flightStart = nil
+                shownCoins = Double(economy.coins)
+                withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) { counterBump = true }
+                at(0.15) { withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { counterBump = false } }
+            }
+        }
+        t += n > 0 ? (reduceMotion ? 0.05 * Double(n) : FlyingSprites.duration(count: n)) + 0.1 : 0.3
+        // Combo bonus row
+        at(t) {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.65)) { step = 5 }
+            if controller.comboBonus > 0 {
+                SoundEngine.shared.playComboUp(controller.combo.mult)
+                Haptics.shared.light()
+            }
+        }
+        // Bars
+        at(t + 0.35) {
+            withAnimation(.easeOut(duration: 0.7)) { step = 6 }
+            if !bridge.eventUpdates.isEmpty || bridge.winResult?.chest != nil {
+                SoundEngine.shared.play(.sparkle, volume: 0.6)
+            }
+            if bridge.eventUpdates.contains(where: { $0.after >= $0.goal && $0.before < $0.goal }) {
+                at(0.7) { Haptics.shared.medium() }
+            }
+        }
+        at(t + 1.1) {
+            step = 7
+            settled = true
+        }
+    }
+
+    private var paintingPreview: some View {
+        let lv = controller.launch.level
+        let pixels = controller.launch.pixels
+        return Canvas { ctx, size in
+            let cell = min(size.width / CGFloat(max(1, lv.width)), size.height / CGFloat(max(1, lv.height)))
+            for i in 0..<min(pixels.count, lv.width * lv.height) {
+                let r = i / lv.width, c = i % lv.width
+                let rect = CGRect(x: CGFloat(c) * cell, y: CGFloat(r) * cell, width: cell + 0.4, height: cell + 0.4)
+                ctx.fill(Path(rect), with: .color(pixels[i].color))
+            }
+        }
+        .frame(width: 110, height: 110 * CGFloat(lv.height) / CGFloat(max(1, lv.width)))
+        .padding(5)
+        .background(Theme.goldFrameGradient)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+
+    @ViewBuilder private var rewards: some View {
+        if let r = bridge.winResult {
+            HStack(spacing: 8) {
+                CoinIcon(size: 28)
+                Text("+\(bridge.doubled ? r.levelCoins * 2 : r.levelCoins)")
+                    .font(Theme.font(26, .heavy))
+                    .foregroundColor(Theme.ink)
+                    .contentTransition(.numericText())
+                if session.coinsCollected > 0 {
+                    Text(LF("win.crumbs", session.coinsCollected))
+                        .font(Theme.font(13, .bold))
+                        .foregroundColor(Theme.inkSoft)
+                }
+            }
+            .scaleEffect(step >= 4 ? 1 : 0.6)
+            .opacity(step >= 4 ? 1 : 0)
+            if controller.comboBonus > 0 {
+                HStack(spacing: 6) {
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: 15, weight: .heavy))
+                        .foregroundColor(Theme.accent)
+                    Text(LF("win.combo_bonus", controller.comboBonus))
+                        .font(Theme.font(16, .heavy))
+                        .foregroundColor(Theme.accentDark)
+                    CoinIcon(size: 18)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Theme.goldLight.opacity(0.6)))
+                .offset(x: step >= 5 || reduceMotion ? 0 : 260)
+                .opacity(step >= 5 ? 1 : 0)
+            }
+            if let chest = r.chest {
+                HStack(spacing: 8) {
+                    Image(systemName: "shippingbox.fill")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundColor(Theme.goldDark)
+                    Text(L("win.chest"))
+                        .font(Theme.font(15, .heavy))
+                        .foregroundColor(Theme.ink)
+                    RewardRow(reward: chest, iconSize: 18)
+                }
+                .opacity(step >= 5 ? 1 : 0)
+            }
+            if r.firstTryStreak >= 3 {
+                HStack(spacing: 6) {
+                    Image(systemName: "flame.fill").foregroundColor(Theme.accent)
+                    Text(LF("win.streak", r.firstTryStreak))
+                        .font(Theme.font(14, .bold))
+                        .foregroundColor(Theme.accentDark)
+                }
+                .opacity(step >= 5 ? 1 : 0)
+            }
+        } else if bridge.dailyCoins > 0 {
+            HStack(spacing: 8) {
+                CoinIcon(size: 28)
+                Text("+\(bridge.dailyCoins)")
+                    .font(Theme.font(26, .heavy))
+                    .foregroundColor(Theme.ink)
+            }
+            .opacity(step >= 4 ? 1 : 0)
+        }
+        if case .daily = controller.launch.context {
+            Text(LF("win.daily_moves", session.moves, session.par))
+                .font(Theme.font(15, .bold))
+                .foregroundColor(Theme.inkSoft)
+        }
+    }
+
+    @ViewBuilder private var eventProgress: some View {
+        let updates = bridge.eventUpdates
+        if !updates.isEmpty {
+            VStack(spacing: 8) {
+                ForEach(updates) { u in
+                    HStack(spacing: 8) {
+                        Image(systemName: u.type.symbolName)
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundColor(u.type.accent)
+                            .frame(width: 26)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(u.type.title)
+                                .font(Theme.font(13, .heavy))
+                                .foregroundColor(Theme.ink)
+                            let value = step >= 6 ? u.after : u.before
+                            ProgressBar(value: Double(value) / Double(max(1, u.goal)), height: 16, tint: u.type.accent,
+                                        label: "\(value)/\(u.goal)")
+                                .juiceGlint(step >= 6, period: 2.2, opacity: 0.6)
+                                .overlay(SparkBurst(trigger: step >= 6 && u.after >= u.goal ? 1 : 0, count: 12,
+                                                    color: Theme.goldLight, speed: 120))
+                        }
+                        if !u.rewards.isEmpty {
+                            RewardRow(reward: u.rewards, iconSize: 14)
+                        }
+                    }
+                }
+            }
+            .opacity(step >= 5 ? 1 : 0)
+        }
+    }
+
+    private var canDouble: Bool {
+        guard !quickWin, let r = bridge.winResult else { return false }
+        return r.canDoubleForAd && !bridge.doubled && ads.rewardedLeftToday > 0
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 10) {
+            if canDouble {
+                PrimaryButton(L("win.double"), systemImage: "play.rectangle.fill", kind: .blue, fullWidth: true) {
+                    bridge.doubleReward()
+                }
+                .disabled(!ads.rewardedReady)
+                .opacity(step >= 3 ? 1 : 0)
+            }
+            if case .daily = controller.launch.context {
+                PrimaryButton(L("common.share"), systemImage: "square.and.arrow.up", kind: .gold, fullWidth: true) {
+                    ShareRenderer.shareDaily(moves: session.moves, par: session.par, sequence: session.shareSpeciesSequence)
+                }
+            }
+            // Round 3: less than 3 stars -> free "Where did I lose a move?" and "Replay for 3 stars" (campaign).
+            if stars < 3 && !session.history.isEmpty && controller.launch.context != .tutorial && !quickWin
+                && controller.launch.tryOn == nil {
+                HStack(spacing: 10) {
+                    PrimaryButton(L("win.where_lost"), systemImage: "magnifyingglass", kind: .secondary,
+                                  fullWidth: true, fontSize: 15) {
+                        controller.showWhereLost()
+                    }
+                    if controller.launch.context == .campaign {
+                        PrimaryButton(L("win.replay_3"), systemImage: "arrow.counterclockwise", kind: .secondary,
+                                      fullWidth: true, fontSize: 15) {
+                            controller.replayForStars()
+                        }
+                    }
+                }
+                .opacity(step >= 3 ? 1 : 0)
+            }
+            PrimaryButton(L("common.next"), systemImage: "arrow.forward", kind: .green, fullWidth: true, fontSize: 24) {
+                goNext()
+            }
+            .juicePulse(step >= 7, amount: 0.04, period: 1.2)
+        }
+    }
+}
+
+/// v2 rows under the coins: museum stars, blestki (only once collections are revealed), unlock gifts, try-on.
+struct WinMetaRows: View {
+    @ObservedObject var controller: GameController
+    @ObservedObject var bridge: GameSessionBridge
+    let visible: Bool
+
+    var body: some View {
+        if let r = bridge.winResult {
+            VStack(spacing: 6) {
+                if r.museumStarsGained > 0 && Museum.shared.isUnlocked {
+                    row(icon: "star.circle.fill", tint: Theme.coin, text: LF("win.museum_stars", r.museumStarsGained))
+                }
+                if r.blestkiGained > 0 && FeatureGate.shared.isRevealed(.collections) {
+                    row(icon: "sparkles", tint: Theme.purple, text: LF("win.blestki", r.blestkiGained))
+                }
+                ForEach(Array(r.boosterGifts.enumerated()), id: \.offset) { _, b in
+                    row(icon: b.symbolName, tint: Theme.blueDark, text: LF("win.booster_gift", b.displayName))
+                }
+                if r.isTryOn, let id = controller.launch.tryOn?.skinId {
+                    row(icon: "tshirt.fill", tint: Theme.accentDark,
+                        text: LF("win.tryon_line", SkinCatalog.skin(id)?.name ?? ""))
+                }
+            }
+            .opacity(visible ? 1 : 0)
+        }
+    }
+
+    private func row(icon: String, tint: Color, text: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .heavy))
+                .foregroundColor(tint)
+            Text(text)
+                .font(Theme.font(14, .heavy))
+                .foregroundColor(Theme.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}

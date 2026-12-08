@@ -1,0 +1,343 @@
+//
+//  AlbumView.swift
+//  UI
+//
+//  album: season name + timer, progress, pending packs, star chest, grid of 12 sets.
+//  album_set: the 9 cards of a set with the set reward. star_chest: 300 / 800 stars.
+//  v2: the album's stars are "blestki" (sparkles icon); jokers close a missing card of a set with 7+ of 9
+//  (silver: rarity <= 3, gold: any), max 3 per season; the star chest warns when it delays the Dream.
+//
+
+import SwiftUI
+
+struct AlbumView: View {
+    @ObservedObject private var album = Album.shared
+    @ObservedObject private var economy = Economy.shared
+    private var router: AppRouter { AppRouter.shared }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                header
+                actions
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
+                    ForEach(album.sets) { set in
+                        setTile(set)
+                    }
+                }
+            }
+            .padding(16)
+        }
+    }
+
+    private var header: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Text(LF("album.season", album.seasonName))
+                    .font(Theme.font(24, .heavy))
+                    .foregroundColor(Theme.textOnDark)
+                Spacer()
+                if let end = album.seasonEnd, end > Date() {
+                    TimerLabel(until: end, font: Theme.font(14, .bold), color: Theme.goldLight)
+                }
+            }
+            ProgressBar(value: album.progress, height: 20, tint: Theme.green,
+                        label: "\(album.uniqueOwnedCount)/\(album.totalCards)")
+            if album.isAlbumComplete {
+                Label(L("album.complete"), systemImage: "crown.fill")
+                    .font(Theme.font(15, .heavy))
+                    .foregroundColor(Theme.goldLight)
+            }
+        }
+    }
+
+    private var actions: some View {
+        HStack(spacing: 10) {
+            Button {
+                router.push(.packOpen)
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "rectangle.stack.fill")
+                    Text(LF("album.open_packs", economy.totalPendingPacks))
+                }
+            }
+            .buttonStyle(BulgeButtonStyle(kind: .primary, fullWidth: true, fontSize: 16))
+            .disabled(economy.totalPendingPacks == 0)
+            .opacity(economy.totalPendingPacks == 0 ? 0.6 : 1)
+
+            Button {
+                router.push(.starChest)
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "sparkles")
+                    Text("\(economy.blestki)")
+                }
+            }
+            .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 16))
+            .accessibilityLabel(Text(LF("blestki.a11y", economy.blestki)))
+        }
+    }
+
+    private func setTile(_ set: CardSetDef) -> some View {
+        let owned = album.ownedCount(inSet: set.id)
+        let total = max(1, album.cards(inSet: set.id).count)
+        let complete = album.isSetComplete(set.id)
+        let unseen = album.cards(inSet: set.id).filter { album.isUnseen($0.id) }.count
+        return Button {
+            SoundEngine.shared.play(.click)
+            router.push(.albumSet(set.id))
+        } label: {
+            VStack(spacing: 6) {
+                ZStack {
+                    Circle()
+                        .fill(LinearGradient(colors: [Color(hex: set.color).opacity(0.7), Color(hex: set.color)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .frame(width: 58, height: 58)
+                    Image(systemName: set.symbol)
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundColor(.white)
+                    if complete {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundColor(Theme.coin)
+                            .offset(x: 24, y: -22)
+                    }
+                }
+                Text(set.name)
+                    .font(Theme.font(13, .heavy))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                ProgressBar(value: Double(owned) / Double(total), height: 12, tint: Color(hex: set.color))
+                Text("\(owned)/\(total)")
+                    .font(Theme.font(11, .bold))
+                    .foregroundColor(Theme.inkSoft)
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.creamGradient))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(complete ? Theme.gold : Theme.goldDark.opacity(0.5), lineWidth: complete ? 3 : 1.5))
+            .overlay(alignment: .topTrailing) { Badge(count: unseen).offset(x: 4, y: -4) }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct AlbumSetView: View {
+    let setId: String
+    let onClose: () -> Void
+    @ObservedObject private var album = Album.shared
+    @ObservedObject private var economy = Economy.shared
+    @State private var jokerCard: CardDef?
+
+    var body: some View {
+        let set = album.sets.first(where: { $0.id == setId })
+        let cards = album.cards(inSet: setId)
+        VStack(spacing: 12) {
+            ScreenHeader(title: set?.name ?? "", onBack: onClose)
+            ScrollView {
+                VStack(spacing: 14) {
+                    if economy.jokerCount(.silver) + economy.jokerCount(.gold) > 0 && !album.isSetComplete(setId) {
+                        JokerPanel(setId: setId)
+                    }
+                    if let set {
+                        VStack(spacing: 6) {
+                            Text(LF("album.set_progress", album.ownedCount(inSet: setId), cards.count))
+                                .font(Theme.font(16, .heavy))
+                                .foregroundColor(Theme.ink)
+                            HStack(spacing: 6) {
+                                Text(L("album.set_reward"))
+                                    .font(Theme.font(13, .bold))
+                                    .foregroundColor(Theme.inkSoft)
+                                RewardRow(reward: set.reward, iconSize: 18)
+                            }
+                            if album.isSetComplete(setId) {
+                                Label(L("album.set_done"), systemImage: "checkmark.seal.fill")
+                                    .font(Theme.font(14, .heavy))
+                                    .foregroundColor(Theme.greenDark)
+                            }
+                        }
+                        .creamPanel()
+                    }
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 14) {
+                        ForEach(cards) { card in
+                            let owned = album.isOwned(card.id)
+                            Button {
+                                guard owned else {
+                                    if economy.canUseJoker(.silver, cardId: card.id) || economy.canUseJoker(.gold, cardId: card.id) {
+                                        jokerCard = card
+                                    } else {
+                                        Haptics.shared.warning()
+                                    }
+                                    return
+                                }
+                                SoundEngine.shared.play(.cardFlip)
+                                AppRouter.shared.push(.cardDetail(card.id))
+                            } label: {
+                                CardView(card: card, owned: owned, isNew: album.isUnseen(card.id), width: 100)
+                                    .overlay(alignment: .bottomTrailing) {
+                                        if !owned && (economy.canUseJoker(.silver, cardId: card.id) || economy.canUseJoker(.gold, cardId: card.id)) {
+                                            JokerMark()
+                                                .offset(x: 4, y: 4)
+                                        }
+                                    }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(16)
+            }
+        }
+        .museumBackground()
+        .confirmationDialog(L("joker.title"), isPresented: Binding(get: { jokerCard != nil }, set: { if !$0 { jokerCard = nil } }),
+                            titleVisibility: .visible, presenting: jokerCard) { card in
+            if economy.canUseJoker(.silver, cardId: card.id) {
+                Button(LF("joker.use_silver", economy.jokerCount(.silver))) { useJoker(.silver, card) }
+            }
+            if economy.canUseJoker(.gold, cardId: card.id) {
+                Button(LF("joker.use_gold", economy.jokerCount(.gold))) { useJoker(.gold, card) }
+            }
+            Button(L("common.cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(LF("joker.message", max(0, 3 - economy.jokersUsedThisSeason)))
+        }
+        .onAppear {
+            Analytics.screen("album_set")
+            album.logAlbumOpen(setId: setId)
+        }
+    }
+
+    private func useJoker(_ kind: JokerKind, _ card: CardDef) {
+        jokerCard = nil
+        guard economy.useJoker(kind, cardId: card.id) != nil else {
+            Haptics.shared.warning()
+            return
+        }
+        SoundEngine.shared.play(.stamp)
+        Haptics.shared.success()
+        AppRouter.shared.push(.cardDetail(card.id))
+    }
+}
+
+/// Jokers in stock and the season limit (doc 09 1.4).
+struct JokerPanel: View {
+    let setId: String
+    @ObservedObject private var album = Album.shared
+    @ObservedObject private var economy = Economy.shared
+
+    var body: some View {
+        HStack(spacing: 10) {
+            JokerMark()
+            VStack(alignment: .leading, spacing: 2) {
+                Text(LF("joker.stock", economy.jokerCount(.silver), economy.jokerCount(.gold)))
+                    .font(Theme.font(14, .heavy))
+                    .foregroundColor(Theme.ink)
+                Text(album.ownedCount(inSet: setId) >= 7 ? L("joker.tap_missing") : L("joker.need_seven"))
+                    .font(Theme.font(12, .semibold))
+                    .foregroundColor(Theme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            if economy.jokerExpiryReminderDue {
+                Text(L("joker.expiring"))
+                    .font(Theme.font(11, .heavy))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Theme.red))
+            }
+        }
+        .creamPanel()
+    }
+}
+
+struct JokerMark: View {
+    var body: some View {
+        Image(systemName: "theatermasks.fill")
+            .font(.system(size: 16, weight: .heavy))
+            .foregroundColor(Theme.ink)
+            .padding(6)
+            .background(Circle().fill(Theme.goldGradient))
+            .overlay(Circle().strokeBorder(Theme.goldDark, lineWidth: 1.5))
+    }
+}
+
+struct StarChestView: View {
+    let onClose: () -> Void
+    @ObservedObject private var album = Album.shared
+    @ObservedObject private var economy = Economy.shared
+
+    var body: some View {
+        Popup(title: L("chest.title"), onClose: onClose) {
+            VStack(spacing: 14) {
+                HStack(spacing: 6) {
+                    Image(systemName: "sparkles").foregroundColor(Theme.purple)
+                    Text(LF("chest.blestki", economy.blestki))
+                        .font(Theme.font(18, .heavy))
+                        .foregroundColor(Theme.ink)
+                }
+                Text(L("chest.hint"))
+                    .font(Theme.captionFont)
+                    .foregroundColor(Theme.inkSoft)
+                    .multilineTextAlignment(.center)
+                ForEach(StarChestKind.allCases, id: \.self) { kind in
+                    chestRow(kind)
+                }
+                // v2: blestki also buy the Dream in the showcase; say so before they are spent here.
+                if let dream = Showcase.shared.dream, let price = dream.priceBlestki, economy.blestki < price + StarChestKind.small.cost {
+                    HStack(spacing: 6) {
+                        Image(systemName: "sparkles").foregroundColor(Theme.purple)
+                        Text(LF("chest.dream_warning", price))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(Theme.font(12, .bold))
+                    .foregroundColor(Theme.inkSoft)
+                }
+                if let next = album.starChestAvailableAt, next > Date() {
+                    TimerLabel(until: next, prefix: L("chest.next"), color: Theme.ink)
+                    // Skip the 24 h timer for gems (price per hour left, RC gems_star_chest_skip_per_hour).
+                    if let cost = album.starChestSkipCostGems() {
+                        GemPriceButton(price: cost, kind: .blue, fontSize: 15, fullWidth: true, title: L("chest.skip")) {
+                            album.skipStarChestTimerWithGems()
+                        }
+                    }
+                }
+            }
+        }
+        .onAppear { Analytics.screen("star_chest") }
+    }
+
+    private func chestRow(_ kind: StarChestKind) -> some View {
+        let can = album.canOpenStarChest(kind)
+        return HStack(spacing: 10) {
+            Image(systemName: kind == .big ? "shippingbox.circle.fill" : "shippingbox.fill")
+                .font(.system(size: kind == .big ? 40 : 32, weight: .bold))
+                .foregroundColor(kind == .big ? Theme.gold : Theme.accentDark)
+                .frame(width: 48)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(kind == .big ? L("chest.big") : L("chest.small"))
+                    .font(Theme.font(16, .heavy))
+                    .foregroundColor(Theme.ink)
+                RewardRow(reward: kind.reward, iconSize: 15)
+                ProgressBar(value: Double(economy.collectionStars) / Double(kind.cost), height: 12, tint: Theme.coin)
+            }
+            Button {
+                guard let reward = album.openStarChest(kind) else { return }
+                SoundEngine.shared.play(.packOpen)
+                Haptics.shared.success()
+                AppRouter.shared.showToast(L("chest.opened"))
+                if reward.packs.values.reduce(0, +) > 0 {
+                    AppRouter.shared.replace(.starChest, with: .packOpen)
+                }
+            } label: {
+                HStack(spacing: 3) {
+                    Image(systemName: "sparkles")
+                    Text("\(kind.cost)")
+                }
+            }
+            .buttonStyle(BulgeButtonStyle(kind: can ? .green : .secondary, fontSize: 15))
+            .disabled(!can)
+        }
+    }
+}

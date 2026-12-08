@@ -1,0 +1,3916 @@
+{
+ "cosmetics": [
+  {
+   "fx": {
+    "flash_period_ms": 6000,
+    "gems": 8
+   },
+   "id": "frame_faberge",
+   "kind": "frame",
+   "name_key": "cosmetic.frame_faberge.name",
+   "price_blestki": 500,
+   "price_gems": 300,
+   "rarity": "legendary",
+   "release_month": 0,
+   "sellable": true
+  },
+  {
+   "fx": {
+    "wing_deg": 8,
+    "wing_hz": 1
+   },
+   "id": "frame_cherubs",
+   "kind": "frame",
+   "name_key": "cosmetic.frame_cherubs.name",
+   "price_blestki": 500,
+   "price_gems": 300,
+   "rarity": "legendary",
+   "release_month": 3,
+   "sellable": true
+  },
+  {
+   "fx": {
+    "flow_ms": 20000
+   },
+   "id": "frame_aurora",
+   "kind": "frame",
+   "name_key": "cosmetic.frame_aurora.name",
+   "price_blestki": 500,
+   "price_gems": 300,
+   "rarity": "legendary",
+   "release_month": 6,
+   "sellable": true
+  },
+  {
+   "fx": {
+    "light_spots": 6
+   },
+   "id": "frame_stained",
+   "kind": "frame",
+   "name_key": "cosmetic.frame_stained.name",
+   "price_blestki": 500,
+   "price_gems": 300,
+   "rarity": "legendary",
+   "release_month": 9,
+   "sellable": true
+  },
+  {
+   "fx": {
+    "grow_ms": 1500
+   },
+   "id": "frame_vine",
+   "kind": "frame",
+   "name_key": "cosmetic.frame_vine.name",
+   "price_blestki": 500,
+   "price_gems": 300,
+   "rarity": "legendary",
+   "release_month": 12,
+   "sellable": true
+  },
+  {
+   "fx": {},
+   "id": "pedestal_malachite",
+   "kind": "pedestal",
+   "name_key": "cosmetic.pedestal_malachite.name",
+   "price_blestki": 400,
+   "price_gems": 250,
+   "rarity": "legendary",
+   "release_month": 0,
+   "sellable": true
+  },
+  {
+   "fx": {},
+   "id": "pedestal_musicbox",
+   "kind": "pedestal",
+   "name_key": "cosmetic.pedestal_musicbox.name",
+   "price_blestki": 400,
+   "price_gems": 250,
+   "rarity": "legendary",
+   "release_month": 2,
+   "sellable": true
+  },
+  {
+   "fx": {},
+   "id": "pedestal_crystal",
+   "kind": "pedestal",
+   "name_key": "cosmetic.pedestal_crystal.name",
+   "price_blestki": 400,
+   "price_gems": 250,
+   "rarity": "legendary",
+   "release_month": 5,
+   "sellable": true
+  },
+  {
+   "fx": {},
+   "id": "pedestal_cloud",
+   "kind": "pedestal",
+   "name_key": "cosmetic.pedestal_cloud.name",
+   "price_blestki": 400,
+   "price_gems": 250,
+   "rarity": "legendary",
+   "release_month": 8,
+   "sellable": true
+  },
+  {
+   "fx": {},
+   "id": "pedestal_throne",
+   "kind": "pedestal",
+   "name_key": "cosmetic.pedestal_throne.name",
+   "price_blestki": null,
+   "price_gems": null,
+   "rarity": "legendary",
+   "release_month": 0,
+   "sellable": false
+  },
+  {
+   "fx": {},
+   "id": "frame_golden_family",
+   "kind": "frame",
+   "name_key": "cosmetic.frame_golden_family.name",
+   "price_blestki": null,
+   "price_gems": null,
+   "rarity": "rare",
+   "release_month": 0,
+   "sellable": false
+  },
+  {
+   "fx": {},
+   "id": "statue_spring_flora",
+   "kind": "golden_decor",
+   "name_key": "cosmetic.statue_spring_flora.name",
+   "price_blestki": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_month": 1,
+   "sellable": false
+  },
+  {
+   "fx": {},
+   "id": "statue_summer_helios",
+   "kind": "golden_decor",
+   "name_key": "cosmetic.statue_summer_helios.name",
+   "price_blestki": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_month": 3,
+   "sellable": false
+  },
+  {
+   "fx": {},
+   "id": "statue_autumn_pomona",
+   "kind": "golden_decor",
+   "name_key": "cosmetic.statue_autumn_pomona.name",
+   "price_blestki": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_month": 7,
+   "sellable": false
+  },
+  {
+   "fx": {},
+   "id": "statue_winter_boreas",
+   "kind": "golden_decor",
+   "name_key": "cosmetic.statue_winter_boreas.name",
+   "price_blestki": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_month": 9,
+   "sellable": false
+  }
+ ],
+ "sets": [
+  {
+   "bonus3": "visitors_crowns",
+   "bonus5_decor": "pedestal_throne",
+   "bonus5_feast": "coronation",
+   "bonus5_frame": "profile_royal",
+   "id": "royal",
+   "name_key": "skinset.royal.name",
+   "skin_ids": [
+    "set_royal_guard",
+    "set_royal_chancellor",
+    "set_royal_empress",
+    "set_royal_lady",
+    "set_royal_king"
+   ]
+  },
+  {
+   "archive_date": "2027-05-28T00:00:00Z",
+   "bonus3": "visitors_flower_wreaths",
+   "bonus5_decor": "statue_spring_flora",
+   "bonus5_feast": "rose_bloom",
+   "bonus5_frame": "profile_spring_2027",
+   "exhibition_end": "2027-04-12T00:00:00Z",
+   "id": "spring_2027",
+   "name_key": "skinset.spring_2027.name",
+   "release_date": "2027-03-29T00:00:00Z",
+   "release_month": 1,
+   "season": "spring",
+   "season_end": "2027-05-24T00:00:00Z",
+   "skin_ids": [
+    "pass_pass_2027_05_epic",
+    "season_spring_lilac",
+    "season_spring_cherry",
+    "season_spring_tulip",
+    "pass_pass_2027_06_epic"
+   ]
+  },
+  {
+   "archive_date": "2027-07-23T00:00:00Z",
+   "bonus3": "visitors_sun_hats",
+   "bonus5_decor": "statue_summer_helios",
+   "bonus5_feast": "sunbeam_refraction",
+   "bonus5_frame": "profile_summer_2027",
+   "exhibition_end": "2027-06-07T00:00:00Z",
+   "id": "summer_2027",
+   "name_key": "skinset.summer_2027.name",
+   "release_date": "2027-05-24T00:00:00Z",
+   "release_month": 3,
+   "season": "summer",
+   "season_end": "2027-07-19T00:00:00Z",
+   "skin_ids": [
+    "pass_pass_2027_09_epic",
+    "season_summer_kite",
+    "season_summer_firefly",
+    "season_summer_campfire",
+    "pass_pass_2027_10_epic"
+   ]
+  },
+  {
+   "archive_date": "2027-11-12T00:00:00Z",
+   "bonus3": "visitors_scarves",
+   "bonus5_decor": "statue_autumn_pomona",
+   "bonus5_feast": "gold_rain",
+   "bonus5_frame": "profile_autumn_2027",
+   "exhibition_end": "2027-09-27T00:00:00Z",
+   "id": "autumn_2027",
+   "name_key": "skinset.autumn_2027.name",
+   "release_date": "2027-09-13T00:00:00Z",
+   "release_month": 7,
+   "season": "autumn",
+   "season_end": "2027-11-08T00:00:00Z",
+   "skin_ids": [
+    "pass_pass_2027_17_epic",
+    "season_autumn_harvest",
+    "season_autumn_honey",
+    "season_autumn_mushroom",
+    "pass_pass_2027_18_epic"
+   ]
+  },
+  {
+   "archive_date": "2028-01-07T00:00:00Z",
+   "bonus3": "visitors_ball_masks",
+   "bonus5_decor": "statue_winter_boreas",
+   "bonus5_feast": "snow_vortex",
+   "bonus5_frame": "profile_winter_2027",
+   "exhibition_end": "2027-11-22T00:00:00Z",
+   "id": "winter_2027",
+   "name_key": "skinset.winter_2027.name",
+   "release_date": "2027-11-08T00:00:00Z",
+   "release_month": 9,
+   "season": "winter",
+   "season_end": "2028-01-03T00:00:00Z",
+   "skin_ids": [
+    "pass_pass_2027_21_epic",
+    "season_winter_waltz",
+    "season_winter_aurora",
+    "season_winter_sled",
+    "pass_pass_2027_22_epic"
+   ]
+  }
+ ],
+ "skins": [
+  {
+   "all_species": [
+    "ant"
+   ],
+   "fx": {
+    "bite": {
+     "appear_ms": 50,
+     "dab_h": 0.45,
+     "dab_w": 0.9,
+     "rotation_deg": 20
+    },
+    "feast": {
+     "duration_ms": 1400,
+     "points_per_spiral": 40,
+     "scale_from": 0.6,
+     "scale_to": 1.1,
+     "spirals": 3,
+     "stars_out": 12
+    },
+    "idle": {
+     "period_ms": 6000,
+     "star_len": 0.6,
+     "star_ms": 400
+    },
+    "look": {
+     "rotation_period_ms": 8000,
+     "spiral_count": 6,
+     "spiral_stroke": 0.06,
+     "stars": 3,
+     "twinkle_ms": 1200
+    },
+    "run": {
+     "duration_ms": 320,
+     "tail_points": 10
+    },
+    "sfx": {
+     "decay_ms": 600
+    },
+    "trail": {
+     "arc_deg": 120,
+     "life": 0.9,
+     "life_ms": 900,
+     "max_alive": 40,
+     "particles_per_cell": 3,
+     "radius": 0.3
+    }
+   },
+   "id": "leg_starry_ant",
+   "name_key": "skin.leg_starry_ant.name",
+   "palette": [
+    "#1B2A6B",
+    "#2E4FA3",
+    "#F4D35E",
+    "#9EC3E6",
+    "#FFF3B0",
+    "#14204F"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 0,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "brush_dab",
+    "feast": "starry_vortex",
+    "idle": "stargaze",
+    "look": "starry",
+    "run": "arc_comet",
+    "sfx": "harp",
+    "trail": "swirl"
+   },
+   "sources": [
+    "showcase",
+    "tryon_onboarding"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "bite": {
+     "gear_size": 0.25,
+     "gravity": 6.4
+    },
+    "feast": {
+     "chimes": 3,
+     "confetti": 60,
+     "dial_radius": 0.45,
+     "duration_ms": 1200,
+     "ticks": 12,
+     "turns": 2
+    },
+    "idle": {
+     "hour_chime_volume": 0.3
+    },
+    "look": {
+     "gear_big": 0.35,
+     "gear_rps_a": 0.5,
+     "gear_rps_b": 0.7,
+     "gear_small": 0.25,
+     "rivets": 6,
+     "teeth": 12
+    },
+    "run": {
+     "key_ms": 300,
+     "key_turns": 2,
+     "steps": 6
+    },
+    "sfx": {
+     "bell_every": 3,
+     "tick_hz": 1200,
+     "tock_hz": 900
+    },
+    "trail": {
+     "gear_size": 0.3,
+     "life": 0.6,
+     "life_ms": 600,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_clockwork_longhorn",
+   "name_key": "skin.leg_clockwork_longhorn.name",
+   "palette": [
+    "#E2B85A",
+    "#B8892E",
+    "#7A5A1C",
+    "#6B4E16",
+    "#E8C877",
+    "#3B2A10"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 1,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "ratchet",
+    "feast": "clock_tower",
+    "idle": "tick",
+    "look": "clockwork",
+    "run": "windup",
+    "sfx": "clock",
+    "trail": "gears"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "fx": {
+    "bite": {
+     "glass_ms": 80,
+     "shards": 6
+    },
+    "feast": {
+     "bands": 7,
+     "duration_ms": 1200,
+     "sparks": 80
+    },
+    "idle": {
+     "period_ms": 3000
+    },
+    "look": {
+     "facets": 6,
+     "prism_period_ms": 2400,
+     "stretch": 1.3,
+     "wing_h": 0.25,
+     "wing_w": 0.9,
+     "wings": 4
+    },
+    "run": {
+     "darts": 3
+    },
+    "sfx": {
+     "attack_ms": 30,
+     "detune_cents": 6
+    },
+    "trail": {
+     "hues": 6,
+     "life": 0.5,
+     "life_ms": 500,
+     "max_alive": 36,
+     "width_pt": 2
+    }
+   },
+   "id": "leg_crystal_dragonfly",
+   "name_key": "skin.leg_crystal_dragonfly.name",
+   "palette": [
+    "#E8F7FF",
+    "#B9E3F7",
+    "#8CC8E8",
+    "#CFEFFF"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 2,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "crystal_shard",
+    "feast": "refraction",
+    "idle": "wing_shimmer",
+    "look": "crystal",
+    "run": "hover_dart",
+    "sfx": "glass_harmonica",
+    "trail": "prism"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "bite": {
+     "glow_ms": 60,
+     "gravity": -3.0
+    },
+    "feast": {
+     "feathers_per_wing": 12,
+     "frame_fire_ms": 600,
+     "sparks": 100
+    },
+    "idle": {
+     "smoke_period_ms": 4000
+    },
+    "look": {
+     "flames": 3,
+     "flicker_hz": 12,
+     "scale_max": 1.1,
+     "scale_min": 0.9
+    },
+    "run": {
+     "duration_ms": 300,
+     "flames": 8
+    },
+    "sfx": {
+     "clicks": 4
+    },
+    "trail": {
+     "life": 1.0,
+     "life_ms": 1000,
+     "max_alive": 40,
+     "to_feather_ms": 300
+    }
+   },
+   "id": "leg_phoenix_caterpillar",
+   "name_key": "skin.leg_phoenix_caterpillar.name",
+   "palette": [
+    "#FFD166",
+    "#F25C05",
+    "#8C1C13",
+    "#F2C14E"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 3,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "ember",
+    "feast": "rebirth",
+    "idle": "smolder",
+    "look": "phoenix",
+    "run": "blaze",
+    "sfx": "crackle",
+    "trail": "ember_to_feather"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "fx": {
+    "bite": {
+     "spark_rays": 4,
+     "spark_size": 0.3
+    },
+    "feast": {
+     "egg_scale": 0.6,
+     "jewels": 100
+    },
+    "idle": {
+     "period_ms": 5000
+    },
+    "look": {
+     "gem_size": 0.05,
+     "gems": 8,
+     "guilloche_lines": 24,
+     "panels": 4
+    },
+    "run": {
+     "open_deg": 35,
+     "open_ms": 250
+    },
+    "sfx": {
+     "decay_ms": 350
+    },
+    "trail": {
+     "life": 1.2,
+     "life_ms": 1200,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_faberge_scarab",
+   "name_key": "skin.leg_faberge_scarab.name",
+   "palette": [
+    "#1F5FA8",
+    "#3D7FD0",
+    "#E3B341",
+    "#E0115F",
+    "#50C878",
+    "#FFFFFF",
+    "#F7DC8A"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 4,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "jeweler",
+    "feast": "surprise",
+    "idle": "polish",
+    "look": "faberge",
+    "run": "egg_open",
+    "sfx": "music_box",
+    "trail": "gold_leaf"
+   },
+   "sources": [
+    "showcase",
+    "exhibition_treasures"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life": 0.8,
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_stained_bee",
+   "name_key": "skin.leg_stained_bee.name",
+   "palette": [
+    "#2B2B2B",
+    "#C0392B",
+    "#2E86C1",
+    "#F1C40F",
+    "#27AE60"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 5,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "colored_glass",
+    "feast": "rose_window",
+    "idle": "shimmer",
+    "look": "stained_bee",
+    "run": "light_beam_flash",
+    "sfx": "organ",
+    "trail": "light_spots"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life": 0.8,
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_porcelain_caterpillar",
+   "name_key": "skin.leg_porcelain_caterpillar.name",
+   "palette": [
+    "#F7F7F2",
+    "#1F3C88"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 6,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "chip_shard",
+    "feast": "tea_vortex",
+    "idle": "shimmer",
+    "look": "porcelain_caterpillar",
+    "run": "glide",
+    "sfx": "porcelain_bell",
+    "trail": "blue_petals"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life": 0.8,
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_conductor_ant",
+   "name_key": "skin.leg_conductor_ant.name",
+   "palette": [
+    "#111111",
+    "#FFFFFF",
+    "#C9A227"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 7,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "baton",
+    "feast": "note_fountain",
+    "idle": "shimmer",
+    "look": "conductor_ant",
+    "run": "bow_reverence",
+    "sfx": "pizzicato",
+    "trail": "notes"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life": 0.8,
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_astronomer_scarab",
+   "name_key": "skin.leg_astronomer_scarab.name",
+   "palette": [
+    "#0D1B2A",
+    "#C9A227",
+    "#E0E1DD"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 8,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "nova_spark",
+    "feast": "armillary",
+    "idle": "shimmer",
+    "look": "astronomer_scarab",
+    "run": "planetarium_arc",
+    "sfx": "space_pad",
+    "trail": "constellation_stars"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life": 0.8,
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_ice_longhorn",
+   "name_key": "skin.leg_ice_longhorn.name",
+   "palette": [
+    "#E8F6FF",
+    "#9AD0F5",
+    "#FFFFFF"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 9,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "freeze_glass",
+    "feast": "aurora_blizzard",
+    "idle": "shimmer",
+    "look": "ice_longhorn",
+    "run": "ice_slide",
+    "sfx": "sleigh",
+    "trail": "snowflakes"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life": 0.8,
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_jade_dragon",
+   "name_key": "skin.leg_jade_dragon.name",
+   "palette": [
+    "#00A86B",
+    "#D4AF37",
+    "#C1121F"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 10,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "claw_hammer",
+    "feast": "dragon_dance",
+    "idle": "shimmer",
+    "look": "jade_dragon",
+    "run": "dragon_snake_glide",
+    "sfx": "gong",
+    "trail": "cloud_swirls"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life": 0.8,
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_pharaoh_scarab",
+   "name_key": "skin.leg_pharaoh_scarab.name",
+   "palette": [
+    "#26619C",
+    "#D4AF37",
+    "#E9C46A"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 11,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "hieroglyph_beam",
+    "feast": "solar_barque",
+    "idle": "shimmer",
+    "look": "pharaoh_scarab",
+    "run": "sunrise",
+    "sfx": "sistrum",
+    "trail": "sand_gold"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life": 0.8,
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_monet_bee",
+   "name_key": "skin.leg_monet_bee.name",
+   "palette": [
+    "#7FB3D5",
+    "#A9DFBF",
+    "#F5B7B1"
+   ],
+   "price_blestki": 1500,
+   "price_coins": null,
+   "price_gems": 900,
+   "rarity": "legendary",
+   "release_month": 12,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": "lily_brush_dab",
+    "feast": "lily_pond",
+    "idle": "shimmer",
+    "look": "monet_bee",
+    "run": "water_flight",
+    "sfx": "flute",
+    "trail": "ripple_bubbles"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "set_royal_guard",
+   "name_key": "skin.set_royal_guard.name",
+   "palette": [
+    "#B22234",
+    "#D4AF37",
+    "#111111"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_month": 0,
+   "sellable": true,
+   "set_id": "royal",
+   "slots": {
+    "bite": "drumstick",
+    "feast": null,
+    "idle": "nod",
+    "look": "royal_guard",
+    "run": "march",
+    "sfx": "snare",
+    "trail": "fleur_de_lis"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "set_royal_chancellor",
+   "name_key": "skin.set_royal_chancellor.name",
+   "palette": [
+    "#5B2A86",
+    "#FFFFFF",
+    "#111111",
+    "#D4AF37"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_month": 0,
+   "sellable": true,
+   "set_id": "royal",
+   "slots": {
+    "bite": "wax_seal",
+    "feast": null,
+    "idle": "nod",
+    "look": "royal_chancellor",
+    "run": "stately_glide",
+    "sfx": "harpsichord",
+    "trail": "parchment"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "set_royal_empress",
+   "name_key": "skin.set_royal_empress.name",
+   "palette": [
+    "#0F4D3A",
+    "#D4AF37"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_month": 0,
+   "sellable": true,
+   "set_id": "royal",
+   "slots": {
+    "bite": "bee_emblem_spark",
+    "feast": null,
+    "idle": "nod",
+    "look": "royal_empress",
+    "run": "parade_flight",
+    "sfx": "harpsichord_high",
+    "trail": "golden_bees"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "set_royal_lady",
+   "name_key": "skin.set_royal_lady.name",
+   "palette": [
+    "#F4B6C2",
+    "#FFFFFF"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_month": 0,
+   "sellable": true,
+   "set_id": "royal",
+   "slots": {
+    "bite": "fan_open",
+    "feast": null,
+    "idle": "nod",
+    "look": "royal_lady",
+    "run": "curtsy_reverence",
+    "sfx": "celesta",
+    "trail": "rose_petals"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "set_royal_king",
+   "name_key": "skin.set_royal_king.name",
+   "palette": [
+    "#1D2B64",
+    "#D4AF37"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_month": 0,
+   "sellable": true,
+   "set_id": "royal",
+   "slots": {
+    "bite": "scepter",
+    "feast": null,
+    "idle": "nod",
+    "look": "royal_king",
+    "run": "train_comet",
+    "sfx": "trumpet",
+    "trail": "gold_dust"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.4,
+     "life_ms": 400,
+     "max_alive": 24
+    }
+   },
+   "id": "rare_moss_ant",
+   "name_key": "skin.rare_moss_ant.name",
+   "palette": [
+    "#4F7F35",
+    "#A3C585"
+   ],
+   "price_blestki": null,
+   "price_coins": 2500,
+   "price_gems": 150,
+   "rarity": "rare",
+   "release_month": null,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": null,
+    "feast": null,
+    "idle": "blink",
+    "look": "moss_ant",
+    "run": null,
+    "sfx": null,
+    "trail": "petals"
+   },
+   "sources": [
+    "shop_rotation",
+    "masterpiece",
+    "ad_seals"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.4,
+     "life_ms": 400,
+     "max_alive": 24
+    }
+   },
+   "id": "rare_ink_longhorn",
+   "name_key": "skin.rare_ink_longhorn.name",
+   "palette": [
+    "#1F2A44",
+    "#5B9BD5"
+   ],
+   "price_blestki": null,
+   "price_coins": 2500,
+   "price_gems": 150,
+   "rarity": "rare",
+   "release_month": null,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": null,
+    "feast": null,
+    "idle": "blink",
+    "look": "ink_longhorn",
+    "run": null,
+    "sfx": null,
+    "trail": "ink"
+   },
+   "sources": [
+    "shop_rotation",
+    "masterpiece",
+    "ad_seals"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.4,
+     "life_ms": 400,
+     "max_alive": 24
+    }
+   },
+   "id": "rare_honey_bee",
+   "name_key": "skin.rare_honey_bee.name",
+   "palette": [
+    "#F2A33A",
+    "#6B4E16"
+   ],
+   "price_blestki": null,
+   "price_coins": 2500,
+   "price_gems": 150,
+   "rarity": "rare",
+   "release_month": null,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": null,
+    "feast": null,
+    "idle": "blink",
+    "look": "honey_bee",
+    "run": null,
+    "sfx": null,
+    "trail": "gold"
+   },
+   "sources": [
+    "shop_rotation",
+    "masterpiece",
+    "ad_seals"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.4,
+     "life_ms": 400,
+     "max_alive": 24
+    }
+   },
+   "id": "rare_berry_caterpillar",
+   "name_key": "skin.rare_berry_caterpillar.name",
+   "palette": [
+    "#C8402E",
+    "#F5B7B1"
+   ],
+   "price_blestki": null,
+   "price_coins": 2500,
+   "price_gems": 150,
+   "rarity": "rare",
+   "release_month": null,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": null,
+    "feast": null,
+    "idle": "blink",
+    "look": "berry_caterpillar",
+    "run": null,
+    "sfx": null,
+    "trail": "confetti"
+   },
+   "sources": [
+    "shop_rotation",
+    "masterpiece",
+    "ad_seals"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.4,
+     "life_ms": 400,
+     "max_alive": 24
+    }
+   },
+   "id": "rare_moon_scarab",
+   "name_key": "skin.rare_moon_scarab.name",
+   "palette": [
+    "#3F6FA8",
+    "#E0E1DD"
+   ],
+   "price_blestki": null,
+   "price_coins": 2500,
+   "price_gems": 150,
+   "rarity": "rare",
+   "release_month": null,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": null,
+    "feast": null,
+    "idle": "blink",
+    "look": "moon_scarab",
+    "run": null,
+    "sfx": null,
+    "trail": "stars"
+   },
+   "sources": [
+    "shop_rotation",
+    "masterpiece",
+    "ad_seals"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.4,
+     "life_ms": 400,
+     "max_alive": 24
+    }
+   },
+   "id": "rare_snow_ant",
+   "name_key": "skin.rare_snow_ant.name",
+   "palette": [
+    "#E8F6FF",
+    "#9AD0F5"
+   ],
+   "price_blestki": null,
+   "price_coins": 2500,
+   "price_gems": 150,
+   "rarity": "rare",
+   "release_month": null,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": null,
+    "feast": null,
+    "idle": "blink",
+    "look": "snow_ant",
+    "run": null,
+    "sfx": null,
+    "trail": "snow"
+   },
+   "sources": [
+    "shop_rotation",
+    "masterpiece",
+    "ad_seals"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.4,
+     "life_ms": 400,
+     "max_alive": 24
+    }
+   },
+   "id": "rare_neon_bee",
+   "name_key": "skin.rare_neon_bee.name",
+   "palette": [
+    "#7B5CFF",
+    "#3DDC97"
+   ],
+   "price_blestki": null,
+   "price_coins": 2500,
+   "price_gems": 150,
+   "rarity": "rare",
+   "release_month": null,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": null,
+    "feast": null,
+    "idle": "blink",
+    "look": "neon_bee",
+    "run": null,
+    "sfx": null,
+    "trail": "neon"
+   },
+   "sources": [
+    "shop_rotation",
+    "masterpiece",
+    "ad_seals"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.4,
+     "life_ms": 400,
+     "max_alive": 24
+    }
+   },
+   "id": "rare_bubble_caterpillar",
+   "name_key": "skin.rare_bubble_caterpillar.name",
+   "palette": [
+    "#9AD0F5",
+    "#FFFFFF"
+   ],
+   "price_blestki": null,
+   "price_coins": 2500,
+   "price_gems": 150,
+   "rarity": "rare",
+   "release_month": null,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": null,
+    "feast": null,
+    "idle": "blink",
+    "look": "bubble_caterpillar",
+    "run": null,
+    "sfx": null,
+    "trail": "bubbles"
+   },
+   "sources": [
+    "shop_rotation",
+    "masterpiece",
+    "ad_seals"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.4,
+     "life_ms": 400,
+     "max_alive": 24
+    }
+   },
+   "id": "rare_note_longhorn",
+   "name_key": "skin.rare_note_longhorn.name",
+   "palette": [
+    "#111111",
+    "#F6D88A"
+   ],
+   "price_blestki": null,
+   "price_coins": 2500,
+   "price_gems": 150,
+   "rarity": "rare",
+   "release_month": null,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": null,
+    "feast": null,
+    "idle": "blink",
+    "look": "note_longhorn",
+    "run": null,
+    "sfx": null,
+    "trail": "notes"
+   },
+   "sources": [
+    "shop_rotation",
+    "masterpiece",
+    "ad_seals"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "fx": {
+    "trail": {
+     "life": 0.4,
+     "life_ms": 400,
+     "max_alive": 24
+    }
+   },
+   "id": "rare_dust_scarab",
+   "name_key": "skin.rare_dust_scarab.name",
+   "palette": [
+    "#B07A3A",
+    "#E4D0AE"
+   ],
+   "price_blestki": null,
+   "price_coins": 2500,
+   "price_gems": 150,
+   "rarity": "rare",
+   "release_month": null,
+   "sellable": true,
+   "set_id": null,
+   "slots": {
+    "bite": null,
+    "feast": null,
+    "idle": "blink",
+    "look": "dust_scarab",
+    "run": null,
+    "sfx": null,
+    "trail": "dust"
+   },
+   "sources": [
+    "shop_rotation",
+    "masterpiece",
+    "ad_seals"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ant",
+    "longhorn",
+    "bee",
+    "caterpillar",
+    "scarab"
+   ],
+   "fx": {
+    "feast": {
+     "draw_ms": 800,
+     "sheets": 12
+    },
+    "idle": {
+     "period_ms": 7000
+    },
+    "look": {
+     "aura_alpha": 0.3,
+     "hatch_pt": 1
+    },
+    "run": {
+     "draw_ms": 300
+    },
+    "trail": {
+     "life": 0.9,
+     "life_ms": 900,
+     "max_alive": 40
+    }
+   },
+   "id": "myth_leonardo_2027",
+   "name_key": "skin.myth_leonardo_2027.name",
+   "palette": [
+    "#E8D9B5",
+    "#6B4A2B",
+    "#7A1F1F",
+    "#C0C0C0",
+    "#F2C14E"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "mythic",
+   "release_month": 11,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "silverpoint_brush",
+    "feast": "vitruvian",
+    "idle": "ponder",
+    "look": "codex_sketch",
+    "run": "sketch_in_flash",
+    "sfx": "lute",
+    "trail": "codex_gears"
+   },
+   "sources": [
+    "year_album"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "event_id": "pass_2027_05",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_05_epic",
+   "name_key": "skin.pass_pass_2027_05_epic.name",
+   "palette": [
+    "#6BAA4C",
+    "#F4C7D4",
+    "#8B5A2B"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-03-29T00:00:00Z",
+   "release_month": 1,
+   "season": "spring",
+   "sellable": false,
+   "set_id": "spring_2027",
+   "slots": {
+    "bite": "trowel_hammer",
+    "feast": null,
+    "idle": "nod",
+    "look": "spring_gardener",
+    "run": "sprout_hop",
+    "sfx": "wood",
+    "trail": "dew_bubbles"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_spring_lilac",
+   "name_key": "skin.season_spring_lilac.name",
+   "palette": [
+    "#B79AD9",
+    "#E9DDF6",
+    "#4E7A3A"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_date": "2027-03-29T00:00:00Z",
+   "release_month": 1,
+   "season": "spring",
+   "sellable": true,
+   "set_id": "spring_2027",
+   "slots": {
+    "bite": "blossom_fan",
+    "feast": null,
+    "idle": "blink",
+    "look": "spring_lilac",
+    "run": "lilac_glide",
+    "sfx": "celesta",
+    "trail": "lilac_petals"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "event_end": "2027-04-12T00:00:00Z",
+   "event_id": "puzzle_2027w13",
+   "event_start": "2027-03-29T00:00:00Z",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_spring_cherry",
+   "name_key": "skin.season_spring_cherry.name",
+   "palette": [
+    "#F7B7C8",
+    "#FFF1F4",
+    "#F2C14E"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-03-29T00:00:00Z",
+   "release_month": 1,
+   "season": "spring",
+   "sellable": false,
+   "set_id": "spring_2027",
+   "slots": {
+    "bite": "pollen_spark",
+    "feast": null,
+    "idle": "dance",
+    "look": "spring_cherry",
+    "run": "blossom_flight",
+    "sfx": "glass_harmonica",
+    "trail": "pollen_swirl"
+   },
+   "sources": [
+    "exhibition_spring_2027"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_spring_tulip",
+   "name_key": "skin.season_spring_tulip.name",
+   "palette": [
+    "#E4572E",
+    "#FFC857",
+    "#5B8E3E"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_date": "2027-03-29T00:00:00Z",
+   "release_month": 1,
+   "season": "spring",
+   "sellable": true,
+   "set_id": "spring_2027",
+   "slots": {
+    "bite": "tulip_brush",
+    "feast": null,
+    "idle": "nod",
+    "look": "spring_tulip",
+    "run": "tulip_roll",
+    "sfx": "bell",
+    "trail": "birdsong_notes"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "event_id": "pass_2027_06",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_06_epic",
+   "name_key": "skin.pass_pass_2027_06_epic.name",
+   "palette": [
+    "#7A4E2D",
+    "#A7D3E8",
+    "#9BC53D"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-04-12T00:00:00Z",
+   "release_month": 2,
+   "season": "spring",
+   "sellable": false,
+   "set_id": "spring_2027",
+   "slots": {
+    "bite": "raindrop_bubble",
+    "feast": null,
+    "idle": "blink",
+    "look": "spring_maybug",
+    "run": "thunder_flash",
+    "sfx": "clock",
+    "trail": "rainbow_prism"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "event_id": "pass_2027_09",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_09_epic",
+   "name_key": "skin.pass_pass_2027_09_epic.name",
+   "palette": [
+    "#1E9BD7",
+    "#F6E7B4",
+    "#FF7F50"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-05-24T00:00:00Z",
+   "release_month": 3,
+   "season": "summer",
+   "sellable": false,
+   "set_id": "summer_2027",
+   "slots": {
+    "bite": "shell_shard",
+    "feast": null,
+    "idle": "dance",
+    "look": "summer_surfer",
+    "run": "surf_glide",
+    "sfx": "drum",
+    "trail": "sea_foam_bubbles"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_summer_kite",
+   "name_key": "skin.season_summer_kite.name",
+   "palette": [
+    "#FFB703",
+    "#219EBC",
+    "#FB8500"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_date": "2027-05-24T00:00:00Z",
+   "release_month": 3,
+   "season": "summer",
+   "sellable": true,
+   "set_id": "summer_2027",
+   "slots": {
+    "bite": "sunbeam",
+    "feast": null,
+    "idle": "nod",
+    "look": "summer_kite",
+    "run": "kite_flight",
+    "sfx": "trumpet",
+    "trail": "sun_stars"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "event_end": "2027-06-07T00:00:00Z",
+   "event_id": "puzzle_2027w21",
+   "event_start": "2027-05-24T00:00:00Z",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_summer_firefly",
+   "name_key": "skin.season_summer_firefly.name",
+   "palette": [
+    "#2B2D42",
+    "#D9F99D",
+    "#FDE047"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-05-24T00:00:00Z",
+   "release_month": 3,
+   "season": "summer",
+   "sellable": false,
+   "set_id": "summer_2027",
+   "slots": {
+    "bite": "glow_spark",
+    "feast": null,
+    "idle": "blink",
+    "look": "summer_firefly",
+    "run": "firefly_glow",
+    "sfx": "music_box",
+    "trail": "glow_swirl"
+   },
+   "sources": [
+    "exhibition_summer_2027"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_summer_campfire",
+   "name_key": "skin.season_summer_campfire.name",
+   "palette": [
+    "#D62828",
+    "#F77F00",
+    "#FCBF49"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_date": "2027-05-24T00:00:00Z",
+   "release_month": 3,
+   "season": "summer",
+   "sellable": true,
+   "set_id": "summer_2027",
+   "slots": {
+    "bite": "campfire_ember",
+    "feast": null,
+    "idle": "nod",
+    "look": "summer_campfire",
+    "run": "campfire_blaze",
+    "sfx": "crackle",
+    "trail": "marshmallow_dust"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "event_id": "pass_2027_10",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_10_epic",
+   "name_key": "skin.pass_pass_2027_10_epic.name",
+   "palette": [
+    "#E9C46A",
+    "#2A9D8F",
+    "#F4A261"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-06-07T00:00:00Z",
+   "release_month": 4,
+   "season": "summer",
+   "sellable": false,
+   "set_id": "summer_2027",
+   "slots": {
+    "bite": "sandcastle_hammer",
+    "feast": null,
+    "idle": "dance",
+    "look": "summer_beach",
+    "run": "beachball_roll",
+    "sfx": "chip",
+    "trail": "seagull_feather"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "event_id": "pass_2027_17",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_17_epic",
+   "name_key": "skin.pass_pass_2027_17_epic.name",
+   "palette": [
+    "#B5651D",
+    "#E3A857",
+    "#6F4E37"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-09-13T00:00:00Z",
+   "release_month": 7,
+   "season": "autumn",
+   "sellable": false,
+   "set_id": "autumn_2027",
+   "slots": {
+    "bite": "nutcrack_hammer",
+    "feast": null,
+    "idle": "nod",
+    "look": "autumn_acorn",
+    "run": "acorn_hop",
+    "sfx": "wood",
+    "trail": "maple_leaf"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_autumn_harvest",
+   "name_key": "skin.season_autumn_harvest.name",
+   "palette": [
+    "#6A2C70",
+    "#E7C873",
+    "#8C5E3C"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_date": "2027-09-13T00:00:00Z",
+   "release_month": 7,
+   "season": "autumn",
+   "sellable": true,
+   "set_id": "autumn_2027",
+   "slots": {
+    "bite": "grape_bubble",
+    "feast": null,
+    "idle": "blink",
+    "look": "autumn_harvest",
+    "run": "harvest_march",
+    "sfx": "harpsichord",
+    "trail": "wheat_dust"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "event_end": "2027-09-27T00:00:00Z",
+   "event_id": "puzzle_2027w37",
+   "event_start": "2027-09-13T00:00:00Z",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_autumn_honey",
+   "name_key": "skin.season_autumn_honey.name",
+   "palette": [
+    "#D98E04",
+    "#F2D388",
+    "#7F4F24"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-09-13T00:00:00Z",
+   "release_month": 7,
+   "season": "autumn",
+   "sellable": false,
+   "set_id": "autumn_2027",
+   "slots": {
+    "bite": "honey_brush",
+    "feast": null,
+    "idle": "dance",
+    "look": "autumn_honey",
+    "run": "autumn_wind_glide",
+    "sfx": "pizzicato",
+    "trail": "leaf_swirl"
+   },
+   "sources": [
+    "exhibition_autumn_2027"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_autumn_mushroom",
+   "name_key": "skin.season_autumn_mushroom.name",
+   "palette": [
+    "#9C2C2C",
+    "#F5E6CC",
+    "#5E503F"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_date": "2027-09-13T00:00:00Z",
+   "release_month": 7,
+   "season": "autumn",
+   "sellable": true,
+   "set_id": "autumn_2027",
+   "slots": {
+    "bite": "chestnut_shard",
+    "feast": null,
+    "idle": "nod",
+    "look": "autumn_mushroom",
+    "run": "fog_flash",
+    "sfx": "space_pad",
+    "trail": "harvest_moon_stars"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "event_id": "pass_2027_18",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_18_epic",
+   "name_key": "skin.pass_pass_2027_18_epic.name",
+   "palette": [
+    "#3D405B",
+    "#E07A5F",
+    "#F2CC8F"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-09-27T00:00:00Z",
+   "release_month": 7,
+   "season": "autumn",
+   "sellable": false,
+   "set_id": "autumn_2027",
+   "slots": {
+    "bite": "lantern_spark",
+    "feast": null,
+    "idle": "blink",
+    "look": "autumn_owl",
+    "run": "owl_night_flight",
+    "sfx": "paper",
+    "trail": "paper_lantern_light"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "event_id": "pass_2027_21",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_21_epic",
+   "name_key": "skin.pass_pass_2027_21_epic.name",
+   "palette": [
+    "#DDEEFF",
+    "#5B8DEF",
+    "#1D3557"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-11-08T00:00:00Z",
+   "release_month": 9,
+   "season": "winter",
+   "sellable": false,
+   "set_id": "winter_2027",
+   "slots": {
+    "bite": "snowball_hammer",
+    "feast": null,
+    "idle": "dance",
+    "look": "winter_skater",
+    "run": "skate_glide",
+    "sfx": "sleigh",
+    "trail": "skate_snow"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_winter_waltz",
+   "name_key": "skin.season_winter_waltz.name",
+   "palette": [
+    "#14213D",
+    "#E5E5E5",
+    "#C9A227"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_date": "2027-11-08T00:00:00Z",
+   "release_month": 9,
+   "season": "winter",
+   "sellable": true,
+   "set_id": "winter_2027",
+   "slots": {
+    "bite": "ball_fan",
+    "feast": null,
+    "idle": "nod",
+    "look": "winter_waltz",
+    "run": "waltz_roll",
+    "sfx": "harpsichord_high",
+    "trail": "tinsel_stars"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "event_end": "2027-11-22T00:00:00Z",
+   "event_id": "puzzle_2027w45",
+   "event_start": "2027-11-08T00:00:00Z",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_winter_aurora",
+   "name_key": "skin.season_winter_aurora.name",
+   "palette": [
+    "#3DDC97",
+    "#7B5CFF",
+    "#0B1F3A"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-11-08T00:00:00Z",
+   "release_month": 9,
+   "season": "winter",
+   "sellable": false,
+   "set_id": "winter_2027",
+   "slots": {
+    "bite": "icicle_glass",
+    "feast": null,
+    "idle": "blink",
+    "look": "winter_aurora",
+    "run": "aurora_flight",
+    "sfx": "celesta",
+    "trail": "aurora_light"
+   },
+   "sources": [
+    "exhibition_winter_2027"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "season_winter_sled",
+   "name_key": "skin.season_winter_sled.name",
+   "palette": [
+    "#B91C1C",
+    "#FDF6EC",
+    "#166534"
+   ],
+   "price_blestki": 600,
+   "price_coins": null,
+   "price_gems": 400,
+   "rarity": "epic",
+   "release_date": "2027-11-08T00:00:00Z",
+   "release_month": 9,
+   "season": "winter",
+   "sellable": true,
+   "set_id": "winter_2027",
+   "slots": {
+    "bite": "cocoa_bubble",
+    "feast": null,
+    "idle": "dance",
+    "look": "winter_sled",
+    "run": "sled_jump",
+    "sfx": "bell",
+    "trail": "garland_gold"
+   },
+   "sources": [
+    "showcase"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "event_id": "pass_2027_22",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_22_epic",
+   "name_key": "skin.pass_pass_2027_22_epic.name",
+   "palette": [
+    "#0F172A",
+    "#F43F5E",
+    "#FACC15"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-11-22T00:00:00Z",
+   "release_month": 9,
+   "season": "winter",
+   "sellable": false,
+   "set_id": "winter_2027",
+   "slots": {
+    "bite": "firecracker_spark",
+    "feast": null,
+    "idle": "nod",
+    "look": "winter_firework",
+    "run": "firework_comet",
+    "sfx": "gong",
+    "trail": "new_year_confetti"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "event_id": "pass_2027_01",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_01_epic",
+   "name_key": "skin.pass_pass_2027_01_epic.name",
+   "palette": [
+    "#2A9D8F",
+    "#E9C46A",
+    "#E76F51"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-02-01T00:00:00Z",
+   "release_month": 0,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "tile_shard",
+    "feast": null,
+    "idle": "nod",
+    "look": "pass_mosaic",
+    "run": "tile_hop",
+    "sfx": "chip",
+    "trail": "mosaic_confetti"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "event_id": "pass_2027_02",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_02_epic",
+   "name_key": "skin.pass_pass_2027_02_epic.name",
+   "palette": [
+    "#8ECAE6",
+    "#FFB4A2",
+    "#B5E48C"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-02-15T00:00:00Z",
+   "release_month": 0,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "watercolor_brush",
+    "feast": null,
+    "idle": "blink",
+    "look": "pass_watercolor",
+    "run": "wash_glide",
+    "sfx": "bell",
+    "trail": "paint_bubbles"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "event_id": "pass_2027_03",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_03_epic",
+   "name_key": "skin.pass_pass_2027_03_epic.name",
+   "palette": [
+    "#D4A373",
+    "#FAEDCD",
+    "#6D9DC5"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-03-01T00:00:00Z",
+   "release_month": 0,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "plaster_hammer",
+    "feast": null,
+    "idle": "dance",
+    "look": "pass_fresco",
+    "run": "fresco_flight",
+    "sfx": "celesta",
+    "trail": "fresco_dust"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "event_id": "pass_2027_04",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_04_epic",
+   "name_key": "skin.pass_pass_2027_04_epic.name",
+   "palette": [
+    "#7F1D1D",
+    "#D4AF37",
+    "#1E3A5F"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-03-15T00:00:00Z",
+   "release_month": 1,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "needle_beam",
+    "feast": null,
+    "idle": "nod",
+    "look": "pass_tapestry",
+    "run": "weave_roll",
+    "sfx": "harpsichord",
+    "trail": "thread_swirl"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "event_id": "pass_2027_07",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_07_epic",
+   "name_key": "skin.pass_pass_2027_07_epic.name",
+   "palette": [
+    "#F1F1EE",
+    "#9AA0A6",
+    "#5C6370"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-04-26T00:00:00Z",
+   "release_month": 2,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "chisel_hammer",
+    "feast": null,
+    "idle": "blink",
+    "look": "pass_marble",
+    "run": "statue_flash",
+    "sfx": "wood",
+    "trail": "marble_dust"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "event_id": "pass_2027_08",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_08_epic",
+   "name_key": "skin.pass_pass_2027_08_epic.name",
+   "palette": [
+    "#FF6B6B",
+    "#FFFFFF",
+    "#4ECDC4"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-05-10T00:00:00Z",
+   "release_month": 3,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "fold_fan",
+    "feast": null,
+    "idle": "dance",
+    "look": "pass_origami",
+    "run": "paper_plane_flight",
+    "sfx": "paper",
+    "trail": "origami_petals"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "event_id": "pass_2027_11",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_11_epic",
+   "name_key": "skin.pass_pass_2027_11_epic.name",
+   "palette": [
+    "#C1666B",
+    "#E4B363",
+    "#7D4F50"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-06-21T00:00:00Z",
+   "release_month": 4,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "pottery_shard",
+    "feast": null,
+    "idle": "nod",
+    "look": "pass_terracotta",
+    "run": "clay_march",
+    "sfx": "drum",
+    "trail": "clay_dust"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "event_id": "pass_2027_12",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_12_epic",
+   "name_key": "skin.pass_pass_2027_12_epic.name",
+   "palette": [
+    "#FF006E",
+    "#FFBE0B",
+    "#3A86FF"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-07-05T00:00:00Z",
+   "release_month": 5,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "halftone_bubble",
+    "feast": null,
+    "idle": "dance",
+    "look": "pass_popart",
+    "run": "pop_hop",
+    "sfx": "chip",
+    "trail": "comic_stars"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "event_id": "pass_2027_13",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_13_epic",
+   "name_key": "skin.pass_pass_2027_13_epic.name",
+   "palette": [
+    "#3D348B",
+    "#F18701",
+    "#F7B801"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-07-19T00:00:00Z",
+   "release_month": 5,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "wax_drop_brush",
+    "feast": null,
+    "idle": "blink",
+    "look": "pass_batik",
+    "run": "dye_glide",
+    "sfx": "celesta",
+    "trail": "batik_petals"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "event_id": "pass_2027_14",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_14_epic",
+   "name_key": "skin.pass_pass_2027_14_epic.name",
+   "palette": [
+    "#9B5DE5",
+    "#00F5D4",
+    "#FEE440"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-08-02T00:00:00Z",
+   "release_month": 6,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "spray_beam",
+    "feast": null,
+    "idle": "dance",
+    "look": "pass_graffiti",
+    "run": "spray_comet",
+    "sfx": "drum",
+    "trail": "neon_confetti"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "event_id": "pass_2027_15",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_15_epic",
+   "name_key": "skin.pass_pass_2027_15_epic.name",
+   "palette": [
+    "#4361EE",
+    "#F72585",
+    "#FFD60A"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-08-16T00:00:00Z",
+   "release_month": 6,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "dot_brush",
+    "feast": null,
+    "idle": "nod",
+    "look": "pass_pointillist",
+    "run": "dot_jump",
+    "sfx": "bell",
+    "trail": "pointillist_dots"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "event_id": "pass_2027_16",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_16_epic",
+   "name_key": "skin.pass_pass_2027_16_epic.name",
+   "palette": [
+    "#386641",
+    "#BC4749",
+    "#F2E8CF"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-08-30T00:00:00Z",
+   "release_month": 7,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "cubist_shard",
+    "feast": null,
+    "idle": "blink",
+    "look": "pass_cubist",
+    "run": "cube_roll",
+    "sfx": "trumpet",
+    "trail": "facet_prism"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "longhorn"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "event_id": "pass_2027_19",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_19_epic",
+   "name_key": "skin.pass_pass_2027_19_epic.name",
+   "palette": [
+    "#22223B",
+    "#C9ADA7",
+    "#F2E9E4"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-10-11T00:00:00Z",
+   "release_month": 8,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "etch_beam",
+    "feast": null,
+    "idle": "nod",
+    "look": "pass_engraving",
+    "run": "burin_flight",
+    "sfx": "harpsichord",
+    "trail": "ink_dust"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "event_id": "pass_2027_20",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_20_epic",
+   "name_key": "skin.pass_pass_2027_20_epic.name",
+   "palette": [
+    "#7B0D1E",
+    "#1B1B1B",
+    "#D4AF37"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-10-25T00:00:00Z",
+   "release_month": 8,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "gloss_spark",
+    "feast": null,
+    "idle": "dance",
+    "look": "pass_lacquer",
+    "run": "lacquer_glide",
+    "sfx": "bell",
+    "trail": "lacquer_gold"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "caterpillar"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "event_id": "pass_2027_23",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_23_epic",
+   "name_key": "skin.pass_pass_2027_23_epic.name",
+   "palette": [
+    "#0B6E4F",
+    "#11A37A",
+    "#D4AF37"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-12-06T00:00:00Z",
+   "release_month": 10,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "malachite_shard",
+    "feast": null,
+    "idle": "blink",
+    "look": "pass_malachite",
+    "run": "stone_flash",
+    "sfx": "celesta",
+    "trail": "green_swirl"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "event_id": "pass_2027_24",
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "pass_pass_2027_24_epic",
+   "name_key": "skin.pass_pass_2027_24_epic.name",
+   "palette": [
+    "#B22234",
+    "#1B4332",
+    "#F2C14E"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-12-20T00:00:00Z",
+   "release_month": 10,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "nut_hammer",
+    "feast": null,
+    "idle": "nod",
+    "look": "pass_nutcracker",
+    "run": "toy_march",
+    "sfx": "drum",
+    "trail": "sugar_snow"
+   },
+   "sources": [
+    "pass_gold"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2027_03",
+   "name_key": "skin.vip_2027_03.name",
+   "palette": [
+    "#2F3E46",
+    "#CAD2C5",
+    "#B08D57"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-03-01T00:00:00Z",
+   "release_month": 0,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "magnifier_beam",
+    "feast": null,
+    "idle": "blink",
+    "look": "vip_curator",
+    "run": "curator_march",
+    "sfx": "harpsichord",
+    "trail": "catalog_notes"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "longhorn",
+   "vip_month": "2027-03"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2027_04",
+   "name_key": "skin.vip_2027_04.name",
+   "palette": [
+    "#A2D2FF",
+    "#FFAFCC",
+    "#CDB4DB"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-04-01T00:00:00Z",
+   "release_month": 2,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "dab_brush",
+    "feast": null,
+    "idle": "dance",
+    "look": "vip_impressionist",
+    "run": "breeze_flight",
+    "sfx": "celesta",
+    "trail": "sunlit_prism"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "bee",
+   "vip_month": "2027-04"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2027_05",
+   "name_key": "skin.vip_2027_05.name",
+   "palette": [
+    "#E63946",
+    "#F1FAEE",
+    "#A8DADC"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-05-01T00:00:00Z",
+   "release_month": 3,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "silk_fan",
+    "feast": null,
+    "idle": "nod",
+    "look": "vip_silk",
+    "run": "silk_glide",
+    "sfx": "bell",
+    "trail": "silk_swirl"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "caterpillar",
+   "vip_month": "2027-05"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2027_06",
+   "name_key": "skin.vip_2027_06.name",
+   "palette": [
+    "#8C6A3F",
+    "#CD7F32",
+    "#4F7C6B"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-06-01T00:00:00Z",
+   "release_month": 4,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "bronze_hammer",
+    "feast": null,
+    "idle": "blink",
+    "look": "vip_bronze",
+    "run": "bronze_roll",
+    "sfx": "bell",
+    "trail": "patina_dust"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "scarab",
+   "vip_month": "2027-06"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2027_07",
+   "name_key": "skin.vip_2027_07.name",
+   "palette": [
+    "#1D3557",
+    "#F1FAEE",
+    "#E63946"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-07-01T00:00:00Z",
+   "release_month": 5,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "oar_bubble",
+    "feast": null,
+    "idle": "dance",
+    "look": "vip_gondolier",
+    "run": "gondola_glide",
+    "sfx": "harpsichord_high",
+    "trail": "serenade_notes"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "ant",
+   "vip_month": "2027-07"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2027_08",
+   "name_key": "skin.vip_2027_08.name",
+   "palette": [
+    "#FFB627",
+    "#5E60CE",
+    "#48BFE3"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-08-01T00:00:00Z",
+   "release_month": 6,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "dream_bubble",
+    "feast": null,
+    "idle": "nod",
+    "look": "vip_surrealist",
+    "run": "melting_flash",
+    "sfx": "chip",
+    "trail": "dream_stars"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "longhorn",
+   "vip_month": "2027-08"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2027_09",
+   "name_key": "skin.vip_2027_09.name",
+   "palette": [
+    "#6A994E",
+    "#A7C957",
+    "#BC4749"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-09-01T00:00:00Z",
+   "release_month": 7,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "iris_fan",
+    "feast": null,
+    "idle": "blink",
+    "look": "vip_nouveau",
+    "run": "nouveau_flight",
+    "sfx": "celesta",
+    "trail": "vine_petals"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "bee",
+   "vip_month": "2027-09"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2027_10",
+   "name_key": "skin.vip_2027_10.name",
+   "palette": [
+    "#3C096C",
+    "#FF9E00",
+    "#240046"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-10-01T00:00:00Z",
+   "release_month": 8,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "mask_spark",
+    "feast": null,
+    "idle": "dance",
+    "look": "vip_masquerade",
+    "run": "mask_roll",
+    "sfx": "harpsichord",
+    "trail": "masquerade_confetti"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "caterpillar",
+   "vip_month": "2027-10"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2027_11",
+   "name_key": "skin.vip_2027_11.name",
+   "palette": [
+    "#0B132B",
+    "#D4AF37",
+    "#3A506B"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-11-01T00:00:00Z",
+   "release_month": 9,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "deco_jewel",
+    "feast": null,
+    "idle": "nod",
+    "look": "vip_deco",
+    "run": "deco_comet",
+    "sfx": "trumpet",
+    "trail": "deco_gold"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "scarab",
+   "vip_month": "2027-11"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2027_12",
+   "name_key": "skin.vip_2027_12.name",
+   "palette": [
+    "#9D0208",
+    "#FFFFFF",
+    "#2D6A4F"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2027-12-01T00:00:00Z",
+   "release_month": 10,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "bell_hammer",
+    "feast": null,
+    "idle": "blink",
+    "look": "vip_caroler",
+    "run": "caroler_hop",
+    "sfx": "bell",
+    "trail": "carol_notes"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "ant",
+   "vip_month": "2027-12"
+  },
+  {
+   "all_species": [
+    "longhorn"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2028_01",
+   "name_key": "skin.vip_2028_01.name",
+   "palette": [
+    "#03045E",
+    "#FF5400",
+    "#FFBD00"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2028-01-01T00:00:00Z",
+   "release_month": 11,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "firework_spark",
+    "feast": null,
+    "idle": "dance",
+    "look": "vip_rocket",
+    "run": "rocket_fire_arc",
+    "sfx": "drum",
+    "trail": "firework_stars"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "longhorn",
+   "vip_month": "2028-01"
+  },
+  {
+   "all_species": [
+    "bee"
+   ],
+   "fx": {
+    "bite": {
+     "duration_ms": 350
+    },
+    "run": {
+     "duration_ms": 320
+    },
+    "trail": {
+     "life": 0.7,
+     "life_ms": 700,
+     "max_alive": 30
+    }
+   },
+   "id": "vip_2028_02",
+   "name_key": "skin.vip_2028_02.name",
+   "palette": [
+    "#F8EDEB",
+    "#B5838D",
+    "#6D6875"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "epic",
+   "release_date": "2028-02-01T00:00:00Z",
+   "release_month": 12,
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "cameo_jewel",
+    "feast": null,
+    "idle": "nod",
+    "look": "vip_cameo",
+    "run": "cameo_flash",
+    "sfx": "celesta",
+    "trail": "pearl_bubbles"
+   },
+   "sources": [
+    "vip_monthly"
+   ],
+   "species": "bee",
+   "vip_month": "2028-02"
+  }
+ ],
+ "version": 1
+}

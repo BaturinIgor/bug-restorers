@@ -1,0 +1,177 @@
+//
+//  CardView.swift
+//  UI
+//
+//  Collectible bug card (procedural look from CardArt), the card back used in pack opening,
+//  and card_detail: big card, rarity, species level and its in-game bonus, "Take into squad".
+//
+
+import SwiftUI
+
+struct CardView: View {
+    let card: CardDef
+    var owned: Bool = true
+    var isNew: Bool = false
+    var width: CGFloat = 100
+
+    private var species: Species { Species(rawValue: card.species) ?? .ant }
+
+    var body: some View {
+        let rc = Theme.rarityColor(card.rarity)
+        let setColor = Album.shared.sets.first(where: { $0.id == card.setId }).map { Color(hex: $0.color) } ?? Theme.gold
+        VStack(spacing: width * 0.03) {
+            ZStack {
+                RoundedRectangle(cornerRadius: width * 0.1, style: .continuous)
+                    .fill(LinearGradient(colors: [setColor.opacity(0.35), setColor.opacity(0.75)], startPoint: .top, endPoint: .bottom))
+                if owned {
+                    BugShape(species: species, art: card.art)
+                        .padding(width * 0.06)
+                } else {
+                    BugShape(species: species, art: card.art)
+                        .padding(width * 0.06)
+                        .colorMultiply(Theme.ink)
+                        .opacity(0.3)
+                    Image(systemName: "questionmark")
+                        .font(.system(size: width * 0.3, weight: .heavy))
+                        .foregroundColor(Theme.cream.opacity(0.85))
+                }
+            }
+            .frame(width: width * 0.86, height: width * 0.86)
+            Text(owned ? card.name : "? ? ?")
+                .font(Theme.font(max(9, width * 0.11), .heavy))
+                .foregroundColor(Theme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 4)
+            RarityStars(rarity: card.rarity, size: max(7, width * 0.08))
+        }
+        .padding(.vertical, width * 0.06)
+        .frame(width: width, height: width * 1.36)
+        .background(RoundedRectangle(cornerRadius: width * 0.12, style: .continuous).fill(Theme.creamGradient))
+        .overlay(RoundedRectangle(cornerRadius: width * 0.12, style: .continuous).strokeBorder(rc, lineWidth: max(2, width * 0.04)))
+        .overlay(alignment: .topLeading) {
+            if card.exclusive {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: max(10, width * 0.14), weight: .bold))
+                    .foregroundColor(Theme.gold)
+                    .padding(width * 0.06)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if isNew {
+                Text(L("card.new"))
+                    .font(Theme.font(max(8, width * 0.1), .heavy))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Theme.red))
+                    .offset(x: 4, y: -4)
+            }
+        }
+        .shadow(color: card.rarity >= 4 && owned ? rc.opacity(0.7) : .black.opacity(0.3), radius: card.rarity >= 4 ? 8 : 4, x: 0, y: 3)
+    }
+}
+
+/// Back of a card (pack opening).
+struct CardBack: View {
+    var width: CGFloat = 200
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: width * 0.12, style: .continuous)
+                .fill(LinearGradient(colors: [Theme.accentDark, Theme.background], startPoint: .top, endPoint: .bottom))
+            RoundedRectangle(cornerRadius: width * 0.09, style: .continuous)
+                .strokeBorder(Theme.goldFrameGradient, lineWidth: width * 0.03)
+                .padding(width * 0.06)
+            BugShape(species: .ladybug, art: CardArt(shell: "#D9A441", shell2: "#8C5A1E", pattern: "stars",
+                                                     eyes: "round", accessory: "crown", glow: true))
+                .frame(width: width * 0.55)
+        }
+        .frame(width: width, height: width * 1.36)
+        .shadow(color: .black.opacity(0.4), radius: 8, x: 0, y: 4)
+    }
+}
+
+struct CardDetailView: View {
+    let cardId: String
+    let onClose: () -> Void
+    @ObservedObject private var album = Album.shared
+
+    var body: some View {
+        let card = album.card(id: cardId)
+        VStack(spacing: 12) {
+            ScreenHeader(title: card?.name ?? "", onBack: onClose)
+            if let card {
+                let species = Species(rawValue: card.species) ?? .ant
+                let level = album.speciesLevel(card.species)
+                let equipped = album.equippedCard(for: card.species)?.id == card.id
+                ScrollView {
+                    VStack(spacing: 16) {
+                        CardView(card: card, owned: album.isOwned(card.id), width: 210)
+                        VStack(spacing: 8) {
+                            HStack {
+                                Text(species.displayName)
+                                    .font(Theme.font(20, .heavy))
+                                    .foregroundColor(Theme.ink)
+                                Spacer()
+                                RarityStars(rarity: card.rarity, size: 16)
+                            }
+                            Text(species.ruleText)
+                                .font(Theme.font(14, .semibold))
+                                .foregroundColor(Theme.inkSoft)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Divider()
+                            Text(card.fact)
+                                .font(Theme.bodyFont)
+                                .foregroundColor(Theme.ink)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Divider()
+                            HStack {
+                                Text(LF("card.species_level", level))
+                                    .font(Theme.font(16, .heavy))
+                                    .foregroundColor(Theme.ink)
+                                Spacer()
+                                Text(LF("card.unique", album.uniqueCards(ofSpecies: card.species)))
+                                    .font(Theme.font(13, .bold))
+                                    .foregroundColor(Theme.inkSoft)
+                            }
+                            ProgressBar(value: Double(level) / 5, height: 14, tint: Theme.accent)
+                            Text(level >= 5 ? L("card.bonus_gold") : (level >= 3 ? L("card.bonus_charge") : L("card.bonus_next")))
+                                .font(Theme.font(14, .bold))
+                                .foregroundColor(Theme.accentDark)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Text(LF("card.copies", album.copies(of: card.id)))
+                                .font(Theme.captionFont)
+                                .foregroundColor(Theme.inkSoft)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .creamPanel()
+
+                        if album.isOwned(card.id) {
+                            if equipped {
+                                PrimaryButton(L("card.in_squad"), systemImage: "checkmark.circle.fill", kind: .secondary, fullWidth: true) {}
+                                    .disabled(true)
+                            } else {
+                                PrimaryButton(L("card.equip"), systemImage: "person.crop.circle.badge.plus", kind: .green, fullWidth: true) {
+                                    if album.equip(card.id) {
+                                        Haptics.shared.success()
+                                        AppRouter.shared.showToast(L("card.equipped_toast"))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 30)
+                }
+            }
+        }
+        .museumBackground()
+        .onAppear {
+            Analytics.screen("card_detail")
+            album.logCardView(cardId)
+            album.markSeen(cardId)
+        }
+    }
+}

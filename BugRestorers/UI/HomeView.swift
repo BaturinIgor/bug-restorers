@@ -1,0 +1,697 @@
+//
+//  HomeView.swift
+//  UI
+//
+//  Home shell (v2, doc 09 7.1): top bar (from level 3), the tab content and the bottom tab bar with
+//  4 tabs (Museum = home, Collections, Events, Shop) that appear by FeatureGate and "fly in" the first
+//  time. The level map ("Path") is no longer home: `LevelMapScreen` opens it from the museum's Play button.
+//  The map itself (MapView below) is the round-3 winding path of level nodes; boss nodes get a dark red ring.
+//
+
+import SwiftUI
+
+struct HomeView: View {
+    @ObservedObject private var router = AppRouter.shared
+    @ObservedObject private var economy = Economy.shared
+    @ObservedObject private var gate = FeatureGate.shared
+    @ObservedObject private var badges = Badges.shared
+    @ObservedObject private var album = Album.shared
+    @State private var flying: Set<HomeTab> = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var visibleTabs: [HomeTab] {
+        HomeTab.allCases.filter { t in t.feature.map { gate.isRevealed($0) } ?? true }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if gate.isRevealed(.topBar) {
+                TopBar(onCoinsTap: { router.openShop(source: "topbar") },
+                       onLivesTap: { router.push(.livesEmpty(nil)) },
+                       onSettingsTap: { router.push(.settings) },
+                       onGemsTap: { router.openShop(source: "topbar_gems") },
+                       onVIPTap: { router.openShop(source: "vip") })
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+
+            ZStack {
+                switch router.homeTab {
+                case .museum: MuseumView()
+                case .collections: CollectionsView()
+                case .events: EventsView()
+                case .shop: ShopView(source: "tab", onClose: nil)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            if visibleTabs.count > 1 {
+                tabBar
+            }
+        }
+        .onAppear {
+            Analytics.screen("home")
+            announceTabs()
+            router.homeAutoPopups()
+        }
+        .onChange(of: economy.maxLevel) { _ in announceTabs() }
+        .onChange(of: router.homeTab) { tab in
+            switch tab {
+            case .museum: Analytics.screen("home")
+            case .collections:
+                Analytics.screen("collection")
+                Analytics.log(.collectionOpen(tab: router.collectionsSegment.rawValue))
+                badges.markVisited(.collections)
+            case .events:
+                Analytics.screen("events")
+                badges.markVisited(.events)
+            case .shop:
+                Analytics.screen("shop")
+                Analytics.log(.shopOpen(source: "tab"))
+                badges.markVisited(.shop)
+            }
+        }
+    }
+
+    /// Newly revealed tabs fly into the bar from below (doc 10: "вкладка влетает в нижнюю панель").
+    private func announceTabs() {
+        let fresh = gate.newlyRevealed()
+        for t in HomeTab.allCases {
+            guard let f = t.feature, fresh.contains(f) else { continue }
+            gate.markAnnounced(f)
+            if reduceMotion { continue }
+            flying.insert(t)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                withAnimation(.spring(response: 0.55, dampingFraction: 0.6)) { _ = flying.remove(t) }
+                SoundEngine.shared.play(.whoosh, volume: 0.5)
+                Haptics.shared.light()
+            }
+        }
+    }
+
+    private func badge(for tab: HomeTab) -> BadgeValue {
+        switch tab {
+        case .museum: return .none
+        case .collections: return badges.badge(.collections)
+        case .events: return badges.badge(.events)
+        case .shop: return badges.badge(.shop)
+        }
+    }
+
+    private var tabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(visibleTabs) { tab in
+                tabButton(tab)
+                    .offset(y: flying.contains(tab) ? 120 : 0)
+                    .opacity(flying.contains(tab) ? 0 : 1)
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, 6)
+        .padding(.bottom, 4)
+        .background(
+            Theme.backgroundDeep
+                .overlay(Rectangle().fill(Theme.goldFrameGradient).frame(height: 2), alignment: .top)
+                .ignoresSafeArea(edges: .bottom)
+        )
+    }
+
+    private func tabButton(_ tab: HomeTab) -> some View {
+        let selected = router.homeTab == tab
+        return Button {
+            SoundEngine.shared.play(.click)
+            Haptics.shared.selection()
+            withAnimation(.easeInOut(duration: 0.2)) { router.homeTab = tab }
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: tab.symbol)
+                    .font(.system(size: selected ? 24 : 20, weight: .bold))
+                Text(tab.title)
+                    .font(Theme.font(11, .heavy))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .foregroundColor(selected ? Theme.ink : Theme.textOnDarkSoft)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(selected ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.clear))
+                    .padding(.horizontal, 3)
+            )
+            .overlay(alignment: .topTrailing) {
+                BadgeMark(value: badge(for: tab))
+                    .directionalOffset(x: -6, y: -4)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(tab.title))
+    }
+}
+
+/// Badge for a `BadgeValue`: a number for claimable things, a dot otherwise (doc 09 7.3).
+struct BadgeMark: View {
+    let value: BadgeValue
+
+    var body: some View {
+        switch value {
+        case .none:
+            EmptyView()
+        case .dot:
+            Circle()
+                .fill(Theme.red)
+                .frame(width: 12, height: 12)
+                .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.5))
+        case .count(let n):
+            Badge(count: n)
+        }
+    }
+}
+
+/// "Path" (level map) opened from the museum's Play button: the round-3 map with a back header.
+struct LevelMapScreen: View {
+    let onClose: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScreenHeader(title: L("map.title"), onBack: onClose)
+            MapView()
+        }
+        .museumBackground()
+        .onAppear { Analytics.screen("level_map") }
+    }
+}
+
+// MARK: - Map
+
+struct MapRow: Identifiable, Equatable {
+    enum Kind: Equatable {
+        case level(Int)
+        case painting(Int)   // painting index (levels 4p+1...4p+4)
+    }
+    let kind: Kind
+    let index: Int           // ascending position from the bottom
+
+    var id: String {
+        switch kind {
+        case .level(let n): return "L\(n)"
+        case .painting(let p): return "P\(p)"
+        }
+    }
+
+    var height: CGFloat {
+        switch kind {
+        case .level: return 96
+        case .painting: return 170
+        }
+    }
+
+    static func x(_ index: Int) -> CGFloat { 0.5 + 0.28 * CGFloat(sin(Double(index) * 0.85)) }
+
+    /// All rows, bottom (level 1) first.
+    static func build(levelCount: Int) -> [MapRow] {
+        var rows: [MapRow] = []
+        var i = 0
+        var n = 1
+        while n <= levelCount {
+            rows.append(MapRow(kind: .level(n), index: i))
+            i += 1
+            if n % 4 == 0 {
+                rows.append(MapRow(kind: .painting(n / 4 - 1), index: i))
+                i += 1
+            }
+            n += 1
+        }
+        return rows
+    }
+}
+
+struct MapView: View {
+    @ObservedObject private var economy = Economy.shared
+    @ObservedObject private var daily = DailySystems.shared
+    @ObservedObject private var events = LiveEvents.shared
+    @ObservedObject private var store = SaveStore.shared
+    private var router: AppRouter { AppRouter.shared }
+
+    private let rows: [MapRow]
+    private let levelCount: Int
+
+    init() {
+        let count = max(1, LevelStore.shared.count)
+        levelCount = count
+        rows = MapRow.build(levelCount: count).reversed()
+    }
+
+    private var currentLevel: Int { min(economy.maxLevel, levelCount) }
+
+    // Game feel (docs/08-game-feel.md 6): after a win the path draws itself from the previous node to the new
+    // one (2 x 400 ms), then the node pops open with sparks.
+    @State private var unlockLevel = 0
+    @State private var pathOut: CGFloat = 1
+    @State private var pathIn: CGFloat = 1
+    @State private var unlockPop = 0
+    @State private var drawingPath = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private static let seenKey = "juice.map.seenMaxLevel"
+
+    private func drawProgress(_ row: MapRow) -> (out: CGFloat?, into: CGFloat?) {
+        guard unlockLevel > 0, case .level(let n) = row.kind else { return (nil, nil) }
+        if n == unlockLevel - 1 && drawingPath { return (pathOut, nil) }
+        if n == unlockLevel { return (nil, pathIn) }
+        return (nil, nil)
+    }
+
+    private func animateUnlock() {
+        let seen = UserDefaults.standard.integer(forKey: MapView.seenKey)
+        let now = economy.maxLevel
+        UserDefaults.standard.set(now, forKey: MapView.seenKey)
+        guard seen > 0, now > seen, now <= levelCount else { return }
+        unlockLevel = now
+        if reduceMotion {
+            unlockPop += 1
+            return
+        }
+        pathOut = 0
+        pathIn = 0
+        drawingPath = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            withAnimation(.easeIn(duration: 0.4)) { pathOut = 1 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                withAnimation(.easeOut(duration: 0.4)) { pathIn = 1 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    drawingPath = false
+                    unlockPop += 1
+                    SoundEngine.shared.play(.sparkle)
+                    Haptics.shared.light()
+                }
+            }
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            ScrollViewReader { proxy in
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(spacing: 0) {
+                        comingSoon
+                        ForEach(rows) { row in
+                            let draw = drawProgress(row)
+                            MapRowView(row: row, rowCount: rows.count, maxLevel: economy.maxLevel,
+                                       stars: economy.stars(forLevel: levelNumber(row)),
+                                       drawOut: draw.out, drawIn: draw.into,
+                                       unlockPop: levelNumber(row) == unlockLevel ? unlockPop : 0)
+                                .frame(height: row.height)
+                                .id(row.id)
+                        }
+                        Color.clear.frame(height: 110)
+                    }
+                }
+                .onAppear {
+                    DispatchQueue.main.async {
+                        proxy.scrollTo("L\(currentLevel)", anchor: .center)
+                    }
+                    animateUnlock()
+                }
+            }
+
+            VStack {
+                Spacer()
+                playButton
+                    .padding(.bottom, 10)
+            }
+        }
+    }
+
+    private func levelNumber(_ row: MapRow) -> Int {
+        if case .level(let n) = row.kind { return n }
+        return 0
+    }
+
+    private var comingSoon: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "hammer.fill")
+                .font(.system(size: 26, weight: .bold))
+                .foregroundColor(Theme.gold)
+            Text(L("map.coming_soon"))
+                .font(Theme.font(15, .bold))
+                .foregroundColor(Theme.textOnDarkSoft)
+        }
+        .padding(.vertical, 30)
+    }
+
+    /// First-try streak >= 3: flames lick around the play button and a "Streak N" tag sits on it.
+    private var playButton: some View {
+        let streak = store.state.firstTryStreak
+        return Group {
+            if economy.maxLevel <= levelCount {
+                PrimaryButton(LF("map.play", currentLevel), systemImage: "play.fill", kind: .green, fontSize: 24) {
+                    router.playCampaign(currentLevel)
+                }
+                .background(
+                    Group {
+                        if streak >= 3 {
+                            StreakFlames()
+                                .frame(width: 300, height: 90)
+                                .offset(y: -22)
+                        }
+                    }
+                )
+                .overlay(alignment: .top) {
+                    if streak >= 3 {
+                        HStack(spacing: 4) {
+                            Image(systemName: "flame.fill")
+                            Text(LF("map.streak", streak))
+                        }
+                        .font(Theme.font(12, .heavy))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(Theme.accentDark))
+                        .overlay(Capsule().strokeBorder(Theme.goldLight, lineWidth: 1.2))
+                        .offset(y: -14)
+                        .fixedSize()
+                    }
+                }
+            } else {
+                PrimaryButton(L("map.all_done"), systemImage: "checkmark.seal.fill", kind: .gold) {}
+                    .disabled(true)
+            }
+        }
+        .shadow(color: .black.opacity(0.35), radius: 8, x: 0, y: 4)
+    }
+
+    private var leftButtons: some View {
+        VStack(spacing: 12) {
+            SideButton(symbol: "gift.fill", title: L("home.daily_reward"),
+                       badge: daily.canClaimDailyReward ? 1 : 0, wobble: daily.canClaimDailyReward) { router.push(.dailyReward) }
+            SideButton(symbol: "checklist", title: L("home.tasks"), badge: daily.unclaimedDoneTasks) {
+                router.push(.dailyTasks)
+            }
+            SideButton(symbol: "play.tv.fill", title: L("home.ad_ladder"), badge: daily.claimableLadderSteps.count) {
+                router.push(.adLadder)
+            }
+            SideButton(symbol: "calendar", title: L("home.daily_puzzle"),
+                       badge: daily.todayPuzzleResult == nil && economy.maxLevel > 10 ? 1 : 0) {
+                router.push(.dailyPuzzle)
+            }
+        }
+    }
+
+    private var rightButtons: some View {
+        VStack(spacing: 12) {
+            Button {
+                SoundEngine.shared.play(.click)
+                router.push(.profile)
+            } label: {
+                ProceduralAvatar(params: RaceBots.playerAvatar(playerId: store.state.playerId,
+                                                               name: store.state.settings.playerName),
+                                 size: 50)
+            }
+            .buttonStyle(.plain)
+            ForEach(events.activeEvents.filter { $0.kind != nil && $0.kind != .double }.prefix(3)) { e in
+                let kind = e.kind ?? .race
+                SideButton(symbol: kind.symbolName, title: TimeFormat.short(Int(events.timeLeft(e))),
+                           badge: events.progress(for: e).seen ? 0 : 1, tint: kind.accent) {
+                    events.markSeen(e)
+                    router.push(.event(e.id))
+                }
+            }
+        }
+    }
+}
+
+/// Round icon button with a caption and a badge (map sides).
+struct SideButton: View {
+    let symbol: String
+    let title: String
+    var badge: Int = 0
+    var tint: Color = Theme.gold
+    /// Wobble +-8 deg every 2.4 s (something to collect).
+    var wobble: Bool = false
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            SoundEngine.shared.play(.click)
+            Haptics.shared.tap()
+            action()
+        } label: {
+            VStack(spacing: 2) {
+                Image(systemName: symbol)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundColor(Theme.ink)
+                    .frame(width: 50, height: 50)
+                    .background(Circle().fill(LinearGradient(colors: [Theme.goldLight, tint], startPoint: .top, endPoint: .bottom)))
+                    .background(Circle().fill(Theme.goldDark).offset(y: 3))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.4), lineWidth: 1.5))
+                    .overlay(alignment: .topTrailing) { Badge(count: badge).directionalOffset(x: 4, y: -4) }
+                    .juiceWobble(wobble)
+                Text(title)
+                    .font(Theme.font(10, .heavy))
+                    .foregroundColor(Theme.textOnDark)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(width: 64)
+                    .shadow(color: .black, radius: 1)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Path segment through a row: from the top edge, through the node, to the bottom edge.
+struct MapPathSegment: Shape {
+    let xTop: CGFloat?
+    let xMid: CGFloat
+    let xBottom: CGFloat?
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let mid = CGPoint(x: rect.width * xMid, y: rect.midY)
+        if let xTop {
+            p.move(to: CGPoint(x: rect.width * (xTop + xMid) / 2, y: 0))
+            p.addQuadCurve(to: mid, control: CGPoint(x: mid.x, y: 0))
+        } else {
+            p.move(to: mid)
+        }
+        if let xBottom {
+            p.addQuadCurve(to: CGPoint(x: rect.width * (xBottom + xMid) / 2, y: rect.height),
+                           control: CGPoint(x: mid.x, y: rect.height))
+        }
+        return p
+    }
+}
+
+struct MapRowView: View {
+    let row: MapRow
+    let rowCount: Int
+    let maxLevel: Int
+    let stars: Int
+    /// Path drawing after a win: share of the segment from the node up (`drawOut`) and from below into
+    /// the node (`drawIn`) drawn in gold; nil = as usual.
+    var drawOut: CGFloat? = nil
+    var drawIn: CGFloat? = nil
+    var unlockPop = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            let x = MapRow.x(row.index)
+            let xAbove: CGFloat? = row.index + 1 < rowCount ? MapRow.x(row.index + 1) : nil
+            let xBelow: CGFloat? = row.index > 0 ? MapRow.x(row.index - 1) : nil
+            ZStack {
+                MapPathSegment(xTop: xAbove, xMid: x, xBottom: xBelow)
+                    .stroke(Color.black.opacity(0.35), style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                MapPathSegment(xTop: xAbove, xMid: x, xBottom: xBelow)
+                    .stroke(reached && drawOut == nil ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.cream.opacity(0.18)),
+                            style: StrokeStyle(lineWidth: 10, lineCap: .round, dash: [2, 14]))
+                if let drawOut {
+                    // gold growing from the node up to the top edge (path runs top -> mid -> bottom)
+                    MapPathSegment(xTop: xAbove, xMid: x, xBottom: xBelow)
+                        .trim(from: 0.5 - 0.5 * drawOut, to: 0.5)
+                        .stroke(Theme.goldGradient, style: StrokeStyle(lineWidth: 10, lineCap: .round, dash: [2, 14]))
+                }
+                if let drawIn {
+                    MapPathSegment(xTop: xAbove, xMid: x, xBottom: xBelow)
+                        .trim(from: 1 - 0.5 * drawIn, to: 1)
+                        .stroke(Theme.goldGradient, style: StrokeStyle(lineWidth: 10, lineCap: .round, dash: [2, 14]))
+                }
+
+                content
+                    .position(x: geo.size.width * x, y: geo.size.height / 2)
+            }
+        }
+    }
+
+    private var reached: Bool {
+        switch row.kind {
+        case .level(let n): return n < maxLevel
+        case .painting(let p): return (p + 1) * 4 < maxLevel
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch row.kind {
+        case .level(let n):
+            LevelNode(level: n, maxLevel: maxLevel, stars: stars, unlockPop: unlockPop)
+        case .painting(let p):
+            MapPaintingNode(index: p)
+        }
+    }
+}
+
+struct LevelNode: View {
+    let level: Int
+    let maxLevel: Int
+    let stars: Int
+    var unlockPop = 0
+    @State private var pulse = false
+    @State private var pop: CGFloat = 1
+
+    private var def: LevelDef { LevelStore.shared.level(level) }
+    private var isCurrent: Bool { level == maxLevel }
+    private var isLocked: Bool { level > maxLevel }
+
+    var body: some View {
+        let difficulty = def.isBoss ? 2 : def.difficulty
+        let ring = def.isBoss ? Theme.redDark : (def.hardnessColor ?? Theme.goldDark)
+        let size: CGFloat = isCurrent ? 74 : 62
+        Button {
+            guard !isLocked else {
+                Haptics.shared.warning()
+                AppRouter.shared.showToast(L("map.locked"))
+                return
+            }
+            SoundEngine.shared.play(.click)
+            Haptics.shared.tap()
+            AppRouter.shared.playCampaign(level)
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(isLocked
+                          ? AnyShapeStyle(LinearGradient(colors: [Theme.inkSoft, Theme.ink], startPoint: .top, endPoint: .bottom))
+                          : (isCurrent ? AnyShapeStyle(LinearGradient(colors: [ButtonKind.primary.top, Theme.accent], startPoint: .top, endPoint: .bottom))
+                                       : AnyShapeStyle(Theme.goldGradient)))
+                    .background(Circle().fill(Theme.backgroundDeep).offset(y: 4))
+                    .overlay(Circle().strokeBorder(ring, lineWidth: difficulty > 0 ? 5 : 3))
+                    .overlay(Circle().inset(by: 6).strokeBorder(Color.white.opacity(0.3), lineWidth: 1.5))
+                if isLocked {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundColor(Theme.textOnDarkSoft)
+                } else {
+                    Text("\(level)")
+                        .font(Theme.font(isCurrent ? 28 : 22, .heavy))
+                        .foregroundColor(isCurrent ? .white : Theme.ink)
+                        .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 1.5)
+                }
+            }
+            .frame(width: size, height: size)
+            .background(Group { if isCurrent { HaloRing().frame(width: size, height: size) } })
+            .scaleEffect(isCurrent && pulse ? 1.07 : 1)
+            .scaleEffect(pop)
+            .overlay(SparkBurst(trigger: unlockPop, count: 14, color: Theme.goldLight, speed: 150))
+            .overlay(alignment: .bottom) {
+                if stars > 0 {
+                    HStack(spacing: 0) {
+                        ForEach(0..<3, id: \.self) { i in
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundColor(i < stars ? Theme.coin : Theme.inkSoft)
+                                .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 1)
+                        }
+                    }
+                    .offset(y: 14)
+                }
+            }
+            .overlay(alignment: .top) {
+                if difficulty > 0 {
+                    HStack(spacing: 2) {
+                        Image(systemName: def.isBoss ? "crown.fill" : (difficulty == 2 ? "flame.fill" : "bolt.fill"))
+                        Text(def.isBoss ? L("level.boss") : (difficulty == 2 ? L("level.very_hard") : L("level.hard")))
+                    }
+                    .font(Theme.font(10, .heavy))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(ring))
+                    .offset(y: -12)
+                    .fixedSize()
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if isCurrent {
+                    SquadBugView(species: .ant)
+                        .frame(width: 34, height: 34)
+                        .directionalRotation(degrees: 20)
+                        .directionalOffset(x: 18, y: -16)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .onAppear {
+            guard isCurrent else { return }
+            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
+        }
+        .onChange(of: unlockPop) { _ in
+            // unlock: 0.5 -> 1.15 -> 1
+            pop = 0.5
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.45)) { pop = 1 }
+            }
+        }
+    }
+}
+
+struct MapPaintingNode: View {
+    let index: Int
+    @ObservedObject private var economy = Economy.shared
+
+    var body: some View {
+        let levelDef = LevelStore.shared.level(index * 4 + 1)
+        let painting = PaintingStore.shared.painting(id: levelDef.paintingId)
+        let done = Set(economy.fragmentsDone(paintingId: painting.id))
+        Button {
+            guard !done.isEmpty else {
+                AppRouter.shared.showToast(L("map.painting_hidden"))
+                return
+            }
+            SoundEngine.shared.play(.click)
+            AppRouter.shared.push(.paintingDetail(painting.id))
+        } label: {
+            VStack(spacing: 4) {
+                PaintingThumb(painting: painting, revealed: done)
+                    .frame(width: 104, height: 104)
+                    .padding(6)
+                    .background(Theme.goldFrameGradient)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .shadow(color: .black.opacity(0.45), radius: 6, x: 0, y: 4)
+                Text(done.count == 4 ? painting.localizedTitle : LF("map.painting_progress", done.count, 4))
+                    .font(Theme.font(12, .heavy))
+                    .foregroundColor(Theme.textOnDark)
+                    .lineLimit(1)
+                    .frame(maxWidth: 150)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Color.black.opacity(0.45)))
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Ring expanding from the current node every 1.6 s (1 -> 1.8, fading). Hidden with Reduce Motion.
+struct HaloRing: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if !reduceMotion {
+            TimelineView(.animation(minimumInterval: 1.0 / 30)) { tl in
+                let k = (tl.date.timeIntervalSinceReferenceDate / 1.6).truncatingRemainder(dividingBy: 1)
+                Circle()
+                    .strokeBorder(Theme.goldLight, lineWidth: 3)
+                    .scaleEffect(1 + 0.8 * k)
+                    .opacity(0.7 * (1 - k))
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}

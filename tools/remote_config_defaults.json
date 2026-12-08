@@ -1,0 +1,930 @@
+{
+  "parameters": {
+    "economy_start": {
+      "defaultValue": {
+        "value": "{\"coins\":200,\"lives\":5,\"boosters\":{\"ladybug\":1,\"magnifier\":1,\"undo\":1},\"packs\":{\"common\":1}}"
+      },
+      "valueType": "JSON"
+    },
+    "reward_level_coins_base": {
+      "defaultValue": {
+        "value": "10"
+      },
+      "valueType": "NUMBER"
+    },
+    "reward_level_coins_per_star": {
+      "defaultValue": {
+        "value": "5"
+      },
+      "valueType": "NUMBER"
+    },
+    "lives_max": {
+      "defaultValue": {
+        "value": "5"
+      },
+      "valueType": "NUMBER"
+    },
+    "lives_regen_min": {
+      "defaultValue": {
+        "value": "30"
+      },
+      "valueType": "NUMBER"
+    },
+    "lives_refill_cost_coins": {
+      "defaultValue": {
+        "value": "900"
+      },
+      "valueType": "NUMBER"
+    },
+    "continue_cost_coins": {
+      "defaultValue": {
+        "value": "900"
+      },
+      "valueType": "NUMBER"
+    },
+    "booster_price_ladybug": {
+      "defaultValue": {
+        "value": "450"
+      },
+      "valueType": "NUMBER",
+      "description": "Coin price of one booster bought during a level when none is in stock"
+    },
+    "booster_price_magnifier": {
+      "defaultValue": {
+        "value": "300"
+      },
+      "valueType": "NUMBER",
+      "description": "Coin price of one booster bought during a level when none is in stock"
+    },
+    "booster_price_undo": {
+      "defaultValue": {
+        "value": "300"
+      },
+      "valueType": "NUMBER",
+      "description": "Coin price of one booster bought during a level when none is in stock"
+    },
+    "ads_inter_min_level": {
+      "defaultValue": {
+        "value": "25"
+      },
+      "valueType": "NUMBER"
+    },
+    "ads_inter_cooldown_sec": {
+      "defaultValue": {
+        "value": "300"
+      },
+      "valueType": "NUMBER"
+    },
+    "ads_inter_session_grace_sec": {
+      "defaultValue": {
+        "value": "60"
+      },
+      "valueType": "NUMBER"
+    },
+    "ads_inter_purchase_grace_days": {
+      "defaultValue": {
+        "value": "7"
+      },
+      "valueType": "NUMBER"
+    },
+    "ads_daily_cap": {
+      "defaultValue": {
+        "value": "15"
+      },
+      "valueType": "NUMBER"
+    },
+    "ad_ladder": {
+      "defaultValue": {
+        "value": "[{\"step\":1,\"reward\":{\"coins\":30}},{\"step\":3,\"reward\":{\"chest\":\"ad_goal\"}},{\"step\":5,\"reward\":{\"boosters\":{\"ladybug\":1}}},{\"step\":8,\"reward\":{\"boosters\":{\"random\":1},\"packs\":{\"single\":1}}},{\"step\":12,\"reward\":{\"gems\":3,\"packs\":{\"common\":1},\"week_seal\":1}}]"
+      },
+      "valueType": "JSON"
+    },
+    "pack_odds": {
+      "defaultValue": {
+        "value": "{\"rarity_weights\":[55,27,12,5,1],\"packs\":{\"single\":{\"cards\":1,\"min_rarity\":1},\"common\":{\"cards\":2,\"min_rarity\":1},\"rare\":{\"cards\":4,\"min_rarity\":3},\"gold\":{\"cards\":6,\"min_rarity\":4}}}"
+      },
+      "valueType": "JSON"
+    },
+    "gold_block_last_days": {
+      "defaultValue": {
+        "value": "7"
+      },
+      "valueType": "NUMBER"
+    },
+    "album_season_id": {
+      "defaultValue": {
+        "value": "spring"
+      },
+      "valueType": "STRING"
+    },
+    "album_season_end": {
+      "defaultValue": {
+        "value": "2027-03-29T00:00:00Z"
+      },
+      "valueType": "STRING"
+    },
+    "album_season_weeks": {
+      "defaultValue": {
+        "value": "8"
+      },
+      "valueType": "NUMBER"
+    },
+    "events_schedule": {
+      "defaultValue": {
+        "value": "[{\"id\":\"pass_2027_01\",\"type\":\"pass\",\"start\":\"2027-02-01T00:00:00Z\",\"end\":\"2027-02-15T00:00:00Z\",\"params\":{\"steps\":30,\"tokens_per_step\":10}},{\"id\":\"puzzle_2027w05\",\"type\":\"puzzle_event\",\"start\":\"2027-02-01T00:00:00Z\",\"end\":\"2027-02-06T00:00:00Z\",\"params\":{\"pieces\":25,\"image\":\"mosaic_spring_1\"}},{\"id\":\"race_2027w05_tue18\",\"type\":\"race\",\"start\":\"2027-02-02T18:00:00Z\",\"end\":\"2027-02-02T22:00:00Z\",\"params\":{\"goal\":10,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"race_2027w05_thu18\",\"type\":\"race\",\"start\":\"2027-02-04T18:00:00Z\",\"end\":\"2027-02-05T00:00:00Z\",\"params\":{\"goal\":15,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"race_2027w05_sat12\",\"type\":\"race\",\"start\":\"2027-02-06T12:00:00Z\",\"end\":\"2027-02-06T16:00:00Z\",\"params\":{\"goal\":10,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"stamp_2027w06\",\"type\":\"stamp\",\"start\":\"2027-02-08T00:00:00Z\",\"end\":\"2027-02-15T00:00:00Z\",\"params\":{\"stamps\":10,\"wins_per_stamp\":10}},{\"id\":\"special_2027w06\",\"type\":\"special\",\"start\":\"2027-02-08T00:00:00Z\",\"end\":\"2027-02-15T00:00:00Z\",\"params\":{\"goal\":9,\"painting_id\":\"masterpiece_1\"}},{\"id\":\"race_2027w06_tue18\",\"type\":\"race\",\"start\":\"2027-02-09T18:00:00Z\",\"end\":\"2027-02-09T22:00:00Z\",\"params\":{\"goal\":10,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"race_2027w06_wed12\",\"type\":\"race\",\"start\":\"2027-02-10T12:00:00Z\",\"end\":\"2027-02-10T18:00:00Z\",\"params\":{\"goal\":15,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"race_2027w06_fri18\",\"type\":\"race\",\"start\":\"2027-02-12T18:00:00Z\",\"end\":\"2027-02-12T22:00:00Z\",\"params\":{\"goal\":10,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"race_2027w06_sun10\",\"type\":\"race\",\"start\":\"2027-02-14T10:00:00Z\",\"end\":\"2027-02-14T16:00:00Z\",\"params\":{\"goal\":15,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"pass_2027_02\",\"type\":\"pass\",\"start\":\"2027-02-15T00:00:00Z\",\"end\":\"2027-03-01T00:00:00Z\",\"params\":{\"steps\":30,\"tokens_per_step\":10}},{\"id\":\"puzzle_2027w07\",\"type\":\"puzzle_event\",\"start\":\"2027-02-15T00:00:00Z\",\"end\":\"2027-02-20T00:00:00Z\",\"params\":{\"pieces\":25,\"image\":\"mosaic_spring_2\"}},{\"id\":\"race_2027w07_tue18\",\"type\":\"race\",\"start\":\"2027-02-16T18:00:00Z\",\"end\":\"2027-02-16T22:00:00Z\",\"params\":{\"goal\":10,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"race_2027w07_thu18\",\"type\":\"race\",\"start\":\"2027-02-18T18:00:00Z\",\"end\":\"2027-02-19T00:00:00Z\",\"params\":{\"goal\":15,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"double_2027w07\",\"type\":\"double\",\"start\":\"2027-02-20T00:00:00Z\",\"end\":\"2027-02-22T00:00:00Z\",\"params\":{}},{\"id\":\"race_2027w07_sun12\",\"type\":\"race\",\"start\":\"2027-02-21T12:00:00Z\",\"end\":\"2027-02-21T16:00:00Z\",\"params\":{\"goal\":10,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"stamp_2027w08\",\"type\":\"stamp\",\"start\":\"2027-02-22T00:00:00Z\",\"end\":\"2027-03-01T00:00:00Z\",\"params\":{\"stamps\":10,\"wins_per_stamp\":10}},{\"id\":\"special_2027w08\",\"type\":\"special\",\"start\":\"2027-02-22T00:00:00Z\",\"end\":\"2027-03-01T00:00:00Z\",\"params\":{\"goal\":9,\"painting_id\":\"masterpiece_2\"}},{\"id\":\"race_2027w08_tue18\",\"type\":\"race\",\"start\":\"2027-02-23T18:00:00Z\",\"end\":\"2027-02-23T22:00:00Z\",\"params\":{\"goal\":10,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"race_2027w08_thu18\",\"type\":\"race\",\"start\":\"2027-02-25T18:00:00Z\",\"end\":\"2027-02-26T00:00:00Z\",\"params\":{\"goal\":15,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"race_2027w08_sat12\",\"type\":\"race\",\"start\":\"2027-02-27T12:00:00Z\",\"end\":\"2027-02-27T16:00:00Z\",\"params\":{\"goal\":10,\"players\":5,\"bot_skill\":[0.6,0.8,1.0,1.2]}},{\"id\":\"pass_2027_03\",\"type\":\"pass\",\"start\":\"2027-03-01T00:00:00Z\",\"end\":\"2027-03-15T00:00:00Z\",\"params\":{\"steps\":30,\"tokens_per_step\":10}}]"
+      },
+      "valueType": "JSON"
+    },
+    "offers": {
+      "defaultValue": {
+        "value": "[{\"id\":\"starter\",\"trigger\":\"starter\",\"product\":\"starter_pack\",\"min_level\":5,\"duration_h\":48,\"min_session\":2},{\"id\":\"boss_gems\",\"trigger\":\"boss_fail\",\"product\":\"gems\",\"gems\":99,\"reward\":{\"boosters\":{\"anthill\":2,\"vacuum\":1},\"unlimited_lives_min\":30},\"threshold\":2},{\"id\":\"boss_s\",\"trigger\":\"boss_fail\",\"product\":\"offer_boss_s\",\"threshold\":2,\"segments\":[\"nonpayer\",\"minnow\",\"lapsed\"]},{\"id\":\"boss_m\",\"trigger\":\"boss_fail\",\"product\":\"offer_boss_m\",\"threshold\":2,\"segments\":[\"dolphin\"]},{\"id\":\"boss_l\",\"trigger\":\"boss_fail\",\"product\":\"offer_boss_l\",\"threshold\":2,\"segments\":[\"whale\"]},{\"id\":\"set_last_silver\",\"trigger\":\"set_last_card\",\"product\":\"gems\",\"gems\":150,\"reward\":{\"jokers\":{\"silver\":1}}},{\"id\":\"set_last_gold\",\"trigger\":\"set_last_card\",\"product\":\"joker_bundle\",\"max_rarity_missing\":5},{\"id\":\"lives_out\",\"trigger\":\"lives_out\",\"product\":\"lives_unlimited_1h\",\"threshold\":2,\"segments\":[\"nonpayer\",\"minnow\",\"lapsed\"]},{\"id\":\"pass_mid\",\"trigger\":\"pass_mid\",\"product\":\"event_pass\",\"day\":7,\"min_steps\":12},{\"id\":\"lapsed\",\"trigger\":\"lapsed_return\",\"product\":\"gems_s\",\"segments\":[\"lapsed\"]},{\"id\":\"collector\",\"trigger\":\"collector_monthly\",\"product\":\"collector_monthly\",\"segments\":[\"whale\"]}]"
+      },
+      "valueType": "JSON"
+    },
+    "species_bonus_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN"
+    },
+    "level_overrides": {
+      "defaultValue": {
+        "value": "{}"
+      },
+      "valueType": "JSON"
+    },
+    "analytics_move_sampling": {
+      "defaultValue": {
+        "value": "0.1"
+      },
+      "valueType": "NUMBER"
+    },
+    "analytics_manual_ad_impression": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Also log AdMob paid events as standard ad_impression. Keep false while AdMob is linked to Firebase (it already logs ad_impression with revenue)."
+    },
+    "ab_group_label": {
+      "defaultValue": {
+        "value": "control"
+      },
+      "valueType": "STRING"
+    },
+    "min_supported_version": {
+      "defaultValue": {
+        "value": "1.0.0"
+      },
+      "valueType": "STRING"
+    },
+    "force_update_message": {
+      "defaultValue": {
+        "value": ""
+      },
+      "valueType": "STRING"
+    },
+    "gems_first_purchase_multiplier": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "First purchase of each gem pack grants x this many gems"
+    },
+    "gems_continue_prices": {
+      "defaultValue": {
+        "value": "[29,59,99]"
+      },
+      "valueType": "JSON",
+      "description": "Gem price of the 1st/2nd/3rd+ continue in one level attempt"
+    },
+    "gems_lives_refill": {
+      "defaultValue": {
+        "value": "30"
+      },
+      "valueType": "NUMBER",
+      "description": "Gems to refill lives to max"
+    },
+    "gems_booster_prices": {
+      "defaultValue": {
+        "value": "{\"ladybug\":29,\"magnifier\":19,\"undo\":19,\"net\":19,\"anthill\":45,\"xray\":35,\"vacuum\":49,\"rainbow\":79}"
+      },
+      "valueType": "JSON",
+      "description": "Gem price of one booster"
+    },
+    "gems_gold_packs": {
+      "defaultValue": {
+        "value": "[{\"id\":\"gold_s\",\"gems\":60,\"coins\":800},{\"id\":\"gold_m\",\"gems\":300,\"coins\":4500},{\"id\":\"gold_l\",\"gems\":1200,\"coins\":20000}]"
+      },
+      "valueType": "JSON",
+      "description": "Coins for gems exchange packs"
+    },
+    "gems_star_chest_skip_per_hour": {
+      "defaultValue": {
+        "value": "4"
+      },
+      "valueType": "NUMBER",
+      "description": "Gems per started hour to skip the star chest timer (min 5)"
+    },
+    "gems_skin_price": {
+      "defaultValue": {
+        "value": "400"
+      },
+      "valueType": "NUMBER",
+      "description": "Gem price of a weekly shop bug skin"
+    },
+    "gems_pass_skip_tier": {
+      "defaultValue": {
+        "value": "30"
+      },
+      "valueType": "NUMBER",
+      "description": "Gems to skip one season pass tier"
+    },
+    "gems_album_set": {
+      "defaultValue": {
+        "value": "10"
+      },
+      "valueType": "NUMBER",
+      "description": "Gems for completing an album set"
+    },
+    "gems_album_complete": {
+      "defaultValue": {
+        "value": "100"
+      },
+      "valueType": "NUMBER",
+      "description": "Gems for completing the whole album"
+    },
+    "gems_achievement": {
+      "defaultValue": {
+        "value": "5"
+      },
+      "valueType": "NUMBER",
+      "description": "Gems per Game Center achievement unlocked"
+    },
+    "gems_race_places": {
+      "defaultValue": {
+        "value": "[10,5,0]"
+      },
+      "valueType": "JSON",
+      "description": "Gems for race places 1/2/3"
+    },
+    "vip_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Show the VIP paywall and VIP shop tab (entitlements are always honored)"
+    },
+    "vip_daily_gems": {
+      "defaultValue": {
+        "value": "15"
+      },
+      "valueType": "NUMBER",
+      "description": "VIP daily gems claim"
+    },
+    "vip_extra_lives": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "Extra max lives for VIP"
+    },
+    "vip_regen_min": {
+      "defaultValue": {
+        "value": "20"
+      },
+      "valueType": "NUMBER",
+      "description": "Minutes per life for VIP"
+    },
+    "vip_extra_free_undos": {
+      "defaultValue": {
+        "value": "0"
+      },
+      "valueType": "NUMBER",
+      "description": "Extra free undos per level for VIP"
+    },
+    "vip_ad_ladder_multiplier": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "Ad ladder reward multiplier for VIP"
+    },
+    "vip_default_plan": {
+      "defaultValue": {
+        "value": "vip_yearly"
+      },
+      "valueType": "STRING",
+      "description": "Preselected plan on the paywall"
+    },
+    "vip_paywall_min_level": {
+      "defaultValue": {
+        "value": "40"
+      },
+      "valueType": "NUMBER",
+      "description": "No automatic VIP paywall before this level"
+    },
+    "season_pass_platinum_skip": {
+      "defaultValue": {
+        "value": "5"
+      },
+      "valueType": "NUMBER",
+      "description": "Tiers skipped instantly by the platinum track purchase"
+    },
+    "monthly_pass_rewards": {
+      "defaultValue": {
+        "value": "{\"days\":30,\"free\":[{\"coins\":100},{\"coins\":100},{\"boosters\":{\"magnifier\":1}},{\"coins\":100},{\"packs\":{\"common\":1}},{\"boosters\":{\"undo\":1}},{\"gems\":5},{\"coins\":100},{\"boosters\":{\"ladybug\":1}},{\"packs\":{\"common\":1}},{\"coins\":100},{\"boosters\":{\"magnifier\":1}},{\"coins\":100},{\"gems\":5},{\"packs\":{\"common\":1}},{\"coins\":100},{\"coins\":100},{\"boosters\":{\"ladybug\":1}},{\"coins\":100},{\"packs\":{\"common\":1}},{\"gems\":5},{\"coins\":100},{\"coins\":100},{\"boosters\":{\"undo\":1}},{\"packs\":{\"common\":1}},{\"coins\":100},{\"boosters\":{\"ladybug\":1}},{\"gems\":5},{\"coins\":100},{\"packs\":{\"rare\":1}}],\"premium\":[{\"coins\":300},{\"gems\":10},{\"coins\":300},{\"gems\":10},{\"gems\":30},{\"gems\":10},{\"coins\":300},{\"gems\":10},{\"coins\":300},{\"packs\":{\"gold\":1}},{\"coins\":300},{\"gems\":10},{\"coins\":300},{\"gems\":10},{\"gems\":30},{\"gems\":10},{\"coins\":300},{\"gems\":10},{\"coins\":300},{\"packs\":{\"gold\":1}},{\"coins\":300},{\"gems\":10},{\"coins\":300},{\"gems\":10},{\"gems\":30},{\"gems\":10},{\"coins\":300},{\"gems\":10},{\"coins\":300},{\"gems\":100,\"packs\":{\"gold\":1}}]}"
+      },
+      "valueType": "JSON",
+      "description": "Monthly pass: free and premium reward per login day"
+    },
+    "year_album": {
+      "defaultValue": {
+        "value": "{\"year_id\":\"2027\",\"seasons\":[\"spring\",\"summer\",\"autumn\",\"winter\",\"bloom\",\"harvest\"],\"sets_per_season\":12,\"milestones\":[{\"sets\":12,\"reward\":{\"gems\":50,\"packs\":{\"rare\":2}}},{\"sets\":24,\"reward\":{\"gems\":75,\"packs\":{\"gold\":1}}},{\"sets\":36,\"reward\":{\"gems\":100,\"packs\":{\"gold\":1},\"coins\":5000}},{\"sets\":48,\"reward\":{\"gems\":125,\"packs\":{\"gold\":2}}},{\"sets\":60,\"reward\":{\"gems\":150,\"packs\":{\"gold\":2},\"coins\":10000}}],\"final\":{\"sets\":72,\"reward\":{\"gems\":500,\"packs\":{\"gold\":5},\"skins\":[\"legend_2027\"]}},\"mythic\":{\"skin\":\"myth_leonardo_2027\",\"unique_per_season\":70,\"min_seasons\":3}}"
+      },
+      "valueType": "JSON",
+      "description": "Yearly album: seasons, milestones and the legendary final reward"
+    },
+    "star_slip_hint_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 3: toast \"The star is slipping - undo?\" after the move that puts 3 stars out of reach"
+    },
+    "dusty_glass_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 3: cleared pixels under dusty glass (30% saturation, 20% veil) until the fragment is complete"
+    },
+    "vip_weekly_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 3: show the weekly VIP plan on the paywall (owners always keep it)"
+    },
+    "vip_paywall_cooldown_days": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER",
+      "description": "Round 3: days between two automatic VIP paywalls"
+    },
+    "shop_reveal_levels": {
+      "defaultValue": {
+        "value": "{\"packs\":10,\"gems\":25,\"vip_passes\":40}"
+      },
+      "valueType": "JSON",
+      "description": "Round 3: progressive shop, first level of each tab (coins + starter offer always)"
+    },
+    "shop_tab_max_items": {
+      "defaultValue": {
+        "value": "8"
+      },
+      "valueType": "NUMBER",
+      "description": "Round 3: products per shop tab before the \"More\" button"
+    },
+    "pass_platinum_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 3: season pass platinum track and the gold -> platinum upgrade on sale"
+    },
+    "monthly_pass_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 3: monthly pass card in the shop"
+    },
+    "year_album_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 3: yearly album card in the shop"
+    },
+    "combo_bonus_cap": {
+      "defaultValue": {
+        "value": "20"
+      },
+      "valueType": "NUMBER",
+      "description": "Cap of the combo bonus coins"
+    },
+    "level_chest": {
+      "defaultValue": {
+        "value": "{\"every\":10,\"coins\":50,\"boosters\":1,\"packs\":{\"common\":1}}"
+      },
+      "valueType": "JSON",
+      "description": "Chest of every 10th level"
+    },
+    "daily_reward_cycle": {
+      "defaultValue": {
+        "value": "[{\"coins\":50},{\"boosters\":{\"ladybug\":1}},{\"coins\":100},{\"packs\":{\"common\":1}},{\"boosters\":{\"undo\":1}},{\"coins\":150},{\"packs\":{\"rare\":1},\"gems\":5}]"
+      },
+      "valueType": "JSON",
+      "description": "7-day daily reward cycle"
+    },
+    "daily_tasks_reward": {
+      "defaultValue": {
+        "value": "{\"tokens_per_task\":4,\"coins_per_task\":20}"
+      },
+      "valueType": "JSON",
+      "description": "Reward of one daily task"
+    },
+    "pass_unlock_level": {
+      "defaultValue": {
+        "value": "30"
+      },
+      "valueType": "NUMBER",
+      "description": "Season pass from this level"
+    },
+    "pass_tracks": {
+      "defaultValue": {
+        "value": "{\"free\":{\"coins_per_step\":40,\"booster_every\":5,\"rare_pack_every\":10,\"gems_at\":{\"10\":5,\"20\":5,\"30\":5}},\"gold\":{\"coins_per_step\":120,\"booster_every\":2,\"gold_pack_every\":10,\"gems_at\":{\"10\":20,\"20\":20,\"30\":20},\"skin_at\":30,\"skin_rarity\":\"epic\"}}"
+      },
+      "valueType": "JSON",
+      "description": "Season pass tracks at 10 tokens per step"
+    },
+    "continue_packages": {
+      "defaultValue": {
+        "value": "[[2,0],[2,1],[3,2]]"
+      },
+      "valueType": "JSON",
+      "description": "[charges, ladybugs] of the 1st / 2nd / 3rd continue"
+    },
+    "continue_coins_max_per_attempt": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "valueType": "NUMBER",
+      "description": "Continues payable with coins per attempt"
+    },
+    "ads_continue_per_attempt": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "valueType": "NUMBER",
+      "description": "Continues payable with a video per attempt"
+    },
+    "rescue_near_cells": {
+      "defaultValue": {
+        "value": "5"
+      },
+      "valueType": "NUMBER",
+      "description": "\"Almost!\" header: cells left"
+    },
+    "rescue_near_pct": {
+      "defaultValue": {
+        "value": "10"
+      },
+      "valueType": "NUMBER",
+      "description": "\"Almost!\" header: percent of the level cells left"
+    },
+    "booster_price_net": {
+      "defaultValue": {
+        "value": "300"
+      },
+      "valueType": "NUMBER",
+      "description": "Coin price of the Net"
+    },
+    "booster_price_anthill": {
+      "defaultValue": {
+        "value": "700"
+      },
+      "valueType": "NUMBER",
+      "description": "Coin price of the Anthill"
+    },
+    "booster_price_xray": {
+      "defaultValue": {
+        "value": "500"
+      },
+      "valueType": "NUMBER",
+      "description": "Coin price of the X-ray magnifier"
+    },
+    "booster_unlock_levels": {
+      "defaultValue": {
+        "value": "{\"ladybug\":6,\"undo\":13,\"magnifier\":13,\"net\":35,\"anthill\":45,\"xray\":70,\"vacuum\":90,\"rainbow\":130}"
+      },
+      "valueType": "JSON",
+      "description": "Booster unlock levels (10 change 7)"
+    },
+    "booster_unlock_gift": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "Boosters gifted on unlock (anthill on level 44)"
+    },
+    "booster_inventory_cap": {
+      "defaultValue": {
+        "value": "9"
+      },
+      "valueType": "NUMBER",
+      "description": "Stock cap per booster"
+    },
+    "booster_overflow_coins": {
+      "defaultValue": {
+        "value": "50"
+      },
+      "valueType": "NUMBER",
+      "description": "Coins per booster over the cap"
+    },
+    "level_start_max_boosters": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "Pre-level boosters per launch"
+    },
+    "xray_moves": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "X-ray: optimal moves shown"
+    },
+    "xray_node_limit": {
+      "defaultValue": {
+        "value": "400000"
+      },
+      "valueType": "NUMBER",
+      "description": "X-ray: solver node limit"
+    },
+    "anthill_charges": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "Anthill: extra charges"
+    },
+    "boss_levels": {
+      "defaultValue": {
+        "value": "{\"fixed\":[30,45],\"every\":25,\"from\":75,\"extra_every\":40,\"extra_from\":220}"
+      },
+      "valueType": "JSON",
+      "description": "Boss levels (09 3)"
+    },
+    "boss_coins_mult": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER",
+      "description": "Boss: coin multiplier of the first win"
+    },
+    "boss_bonus_stars": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "valueType": "NUMBER",
+      "description": "Boss: museum stars of the first win"
+    },
+    "boss_tokens": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER",
+      "description": "Boss: event tokens of the first win"
+    },
+    "boss_mercy_after_fails": {
+      "defaultValue": {
+        "value": "4"
+      },
+      "valueType": "NUMBER",
+      "description": "Boss mercy: +1 charge after this many fails in a row (once)"
+    },
+    "ads_soft_cap": {
+      "defaultValue": {
+        "value": "12"
+      },
+      "valueType": "NUMBER",
+      "description": "Voluntary rewarded videos per day"
+    },
+    "ads_life_daily_cap": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER",
+      "description": "Lives for video per day"
+    },
+    "ads_double_daily_cap": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "x2 coins for video per day"
+    },
+    "ads_double_rule": {
+      "defaultValue": {
+        "value": "3stars_or_boss"
+      },
+      "valueType": "STRING",
+      "description": "x2 coins only on 3 stars or a boss (or \"any\")"
+    },
+    "ads_inter_daily_cap": {
+      "defaultValue": {
+        "value": "5"
+      },
+      "valueType": "NUMBER",
+      "description": "Interstitials per day"
+    },
+    "ads_inter_after_rewarded_sec": {
+      "defaultValue": {
+        "value": "300"
+      },
+      "valueType": "NUMBER",
+      "description": "No interstitial this long after a rewarded"
+    },
+    "ads_inter_min_wins_in_session": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "Interstitial not before this win of the session"
+    },
+    "ads_inter_after_boss": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Interstitial after a boss win"
+    },
+    "ad_goal_chest": {
+      "defaultValue": {
+        "value": "{\"coins\":60,\"packs\":{\"single\":1},\"booster_chance\":0.5}"
+      },
+      "valueType": "JSON",
+      "description": "Daily goal chest (ladder step 3)"
+    },
+    "ad_chest": {
+      "defaultValue": {
+        "value": "{\"seals\":20,\"reward\":{\"gems\":10,\"packs\":{\"rare\":1},\"boosters\":{\"vacuum\":1}}}"
+      },
+      "valueType": "JSON",
+      "description": "Patron piggy bank"
+    },
+    "ad_week_seals_for_exclusive": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER",
+      "description": "Week seals for the exclusive card"
+    },
+    "museum_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Museum is the home screen"
+    },
+    "museum_unlock_level": {
+      "defaultValue": {
+        "value": "4"
+      },
+      "valueType": "NUMBER",
+      "description": "Museum from this level"
+    },
+    "museum_rooms": {
+      "defaultValue": {
+        "value": "[{\"id\":\"lobby\",\"stars\":50,\"tasks\":6,\"task_costs\":[5,6,8,9,10,12],\"intro_free\":true},{\"id\":\"renaissance\",\"stars\":60},{\"id\":\"post_impressionism\",\"stars\":50},{\"id\":\"dutch_golden_age\",\"stars\":50},{\"id\":\"ukiyo_e\",\"stars\":60},{\"id\":\"modern\",\"stars\":55},{\"id\":\"impressionism\",\"stars\":60},{\"id\":\"romanticism\",\"stars\":55},{\"id\":\"baroque\",\"stars\":55},{\"id\":\"russian_classics\",\"stars\":55},{\"id\":\"islamic_art\",\"stars\":55},{\"id\":\"chinese_painting\",\"stars\":55},{\"id\":\"art_nouveau\",\"stars\":55},{\"id\":\"sculpture_garden\",\"stars\":55},{\"id\":\"masterpieces\",\"stars\":45}]"
+      },
+      "valueType": "JSON",
+      "description": "Museum rooms (09 1.2, 10 change 10); tasks default 8"
+    },
+    "museum_task_weights": {
+      "defaultValue": {
+        "value": "[0.08,0.10,0.11,0.12,0.13,0.14,0.15,0.17]"
+      },
+      "valueType": "JSON",
+      "description": "Share of the room budget per task"
+    },
+    "decor_luxury_coins": {
+      "defaultValue": {
+        "value": "{\"base\":250,\"per_level\":3}"
+      },
+      "valueType": "JSON",
+      "description": "Luxury decor price"
+    },
+    "decor_premium_gems": {
+      "defaultValue": {
+        "value": "59"
+      },
+      "valueType": "NUMBER",
+      "description": "Premium decor price (3 per room)"
+    },
+    "museum_cash": {
+      "defaultValue": {
+        "value": "{\"per_visitor_hour\":1,\"cap\":30,\"from_level\":20,\"vip_mult\":2}"
+      },
+      "valueType": "JSON",
+      "description": "Museum cash desk"
+    },
+    "photo_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Restore your photo"
+    },
+    "photo_unlock_level": {
+      "defaultValue": {
+        "value": "20"
+      },
+      "valueType": "NUMBER",
+      "description": "Photo unlock (UI reveal is ui_reveal_levels.photo)"
+    },
+    "photo_free_per_week": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "valueType": "NUMBER",
+      "description": "Free photos per ISO week"
+    },
+    "vip_photo_per_week": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER",
+      "description": "Free photos per ISO week for VIP"
+    },
+    "photo_extra_gems": {
+      "defaultValue": {
+        "value": "90"
+      },
+      "valueType": "NUMBER",
+      "description": "Gem price of an extra photo"
+    },
+    "photo_link_base": {
+      "defaultValue": {
+        "value": "https://bugrestorers.app/r/"
+      },
+      "valueType": "STRING",
+      "description": "Challenge link base"
+    },
+    "joker_silver_gems": {
+      "defaultValue": {
+        "value": "150"
+      },
+      "valueType": "NUMBER",
+      "description": "Silver joker price"
+    },
+    "joker_min_set_cards": {
+      "defaultValue": {
+        "value": "7"
+      },
+      "valueType": "NUMBER",
+      "description": "Joker only for sets with at least this many cards"
+    },
+    "joker_max_per_season": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "valueType": "NUMBER",
+      "description": "Jokers per season"
+    },
+    "skin_prices": {
+      "defaultValue": {
+        "value": "{\"rare\":150,\"rare_coins\":2500,\"epic\":400,\"legendary\":900}"
+      },
+      "valueType": "JSON",
+      "description": "Skin prices (epic/legendary read from showcase.prices)"
+    },
+    "skin_shop_rotation": {
+      "defaultValue": {
+        "value": "{\"rare\":2,\"epic\":1}"
+      },
+      "valueType": "JSON",
+      "description": "Weekly skin shop rotation (legendaries live in the showcase)"
+    },
+    "masterpiece_archive_after_days": {
+      "defaultValue": {
+        "value": "60"
+      },
+      "valueType": "NUMBER",
+      "description": "Masterpiece archive delay"
+    },
+    "masterpiece_archive_gems": {
+      "defaultValue": {
+        "value": "99"
+      },
+      "valueType": "NUMBER",
+      "description": "Masterpiece from the archive"
+    },
+    "vip_archive_per_month": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "valueType": "NUMBER",
+      "description": "Free archive masterpieces per month for VIP"
+    },
+    "offers_global": {
+      "defaultValue": {
+        "value": "{\"per_session\":1,\"per_day\":2,\"same_trigger_hours\":72,\"ignore_pause_after\":3,\"ignore_pause_days\":7,\"quiet_after_purchase_hours\":24,\"min_day\":3,\"min_day_exempt\":[\"starter\",\"boss_fail\"],\"first_session_quiet\":true}"
+      },
+      "valueType": "JSON",
+      "description": "Offer coolers"
+    },
+    "segments": {
+      "defaultValue": {
+        "value": "{\"lapsed_days\":14,\"minnow_max\":10,\"dolphin_max\":50}"
+      },
+      "valueType": "JSON",
+      "description": "Payer segments (USD in 30 days)"
+    },
+    "ui_reveal_levels": {
+      "defaultValue": {
+        "value": "{\"top_bar\":3,\"museum\":4,\"today\":9,\"collections\":10,\"skins\":10,\"shop\":10,\"golden_hall_teaser\":18,\"museum_cash\":20,\"ad_ladder\":21,\"photo\":22,\"events\":17,\"gems\":25,\"pass\":30,\"level_start_popup\":30,\"vip\":40,\"daily_puzzle\":60,\"masterpiece\":60}"
+      },
+      "valueType": "JSON",
+      "description": "Feature reveal levels (10 2.3)"
+    },
+    "popup_session_start_max": {
+      "defaultValue": {
+        "value": "1"
+      },
+      "valueType": "NUMBER",
+      "description": "Automatic popups at session start"
+    },
+    "home_badges_max": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "Badges on the home screen at once"
+    },
+    "onboarding": {
+      "defaultValue": {
+        "value": "{\"enabled\":true,\"quick_win_levels\":3,\"museum_intro_skippable\":false,\"att_after_level\":6,\"tryon_level\":8,\"tryon_skin\":\"leg_starry_ant\",\"tryon_retry_after_level\":12,\"first_pack_guarantee\":{\"species\":\"ant\",\"rarity\":2},\"first_hard_level\":13,\"first_hard_gift\":{\"boosters\":{\"magnifier\":2,\"undo\":2,\"ladybug\":1}},\"first_rescue_free\":true,\"race_teaser_level\":17,\"race_teaser_fallback_min\":22,\"golden_teaser_fallback_min\":26,\"parcel_level\":19,\"parcel_fallback_min\":26,\"next_bug_hint\":true,\"session_gap_min\":5,\"session_max_min\":45}"
+      },
+      "valueType": "JSON",
+      "description": "First session (10 section 2); enabled=false restores 09"
+    },
+    "day2_gift": {
+      "defaultValue": {
+        "value": "{\"reward\":{\"packs\":{\"rare\":1},\"coins\":150,\"decor\":\"poster_starry_night\"},\"min_hours\":8,\"ready_hour\":6}"
+      },
+      "valueType": "JSON",
+      "description": "Day-2 parcel"
+    },
+    "race_tutorial": {
+      "defaultValue": {
+        "value": "{\"delay_min\":10,\"wait_hours\":24,\"goal\":4,\"duration_min\":60,\"bot_skill\":[0.45,0.55,0.65,0.75],\"rewards\":[{\"packs\":{\"gold\":1},\"coins\":100},{\"packs\":{\"rare\":1}},{\"coins\":50},{\"coins\":50},{\"coins\":50}]}"
+      },
+      "valueType": "JSON",
+      "description": "Tutorial race"
+    },
+    "notifications_ask": {
+      "defaultValue": {
+        "value": "{\"placement\":\"race_teaser\",\"fallback_level\":20,\"fallback_min\":22,\"retry\":\"parcel_claim\",\"window\":[9,21],\"max_per_day\":2}"
+      },
+      "valueType": "JSON",
+      "description": "Notification permission ask and window (10 change 13)"
+    },
+    "ads_inter_min_session": {
+      "defaultValue": {
+        "value": "2"
+      },
+      "valueType": "NUMBER",
+      "description": "No interstitial in session 1"
+    },
+    "blestki_sources": {
+      "defaultValue": {
+        "value": "{\"gold_frame\":2,\"boss_first_win\":5,\"room_done\":10,\"masterpiece_done\":10}"
+      },
+      "valueType": "JSON",
+      "description": "Blestki for mastery"
+    },
+    "museum_room_done_reward": {
+      "defaultValue": {
+        "value": "{\"blestki\":10,\"packs\":{\"common\":1}}"
+      },
+      "valueType": "JSON",
+      "description": "Room done reward (10 change 22)"
+    },
+    "showcase": {
+      "defaultValue": {
+        "value": "{\"hero_rotation_days\":14,\"prices\":{\"legendary\":{\"gems\":900,\"blestki\":1500},\"epic\":{\"gems\":400,\"blestki\":600},\"frame\":{\"gems\":300,\"blestki\":500},\"pedestal\":{\"gems\":250,\"blestki\":400}},\"set_rest_discount\":0.2,\"archive_after_days\":60,\"tryon_daily_max\":3,\"tryon_per_item_hours\":24,\"blestki_from_level\":10,\"gems_from_level\":25,\"launch_date\":\"2027-03-01\"}"
+      },
+      "valueType": "JSON",
+      "description": "Legends showcase"
+    },
+    "golden_hall": {
+      "defaultValue": {
+        "value": "{\"enabled\":true,\"gold_frames_required\":12,\"tasks_blestki\":[100,150,200,200,250,300],\"tasks_gems\":[60,90,120,120,150,180],\"slots\":12,\"expansion_prices\":{\"blestki\":[250,400],\"gems\":[150,240]},\"complete_reward\":{\"packs\":{\"gold\":1},\"title\":\"golden_keeper\"}}"
+      },
+      "valueType": "JSON",
+      "description": "Golden Hall"
+    },
+    "products_v2_enabled": {
+      "defaultValue": {
+        "value": "[\"offer_boss_s\",\"joker_bundle\"]"
+      },
+      "valueType": "JSON",
+      "description": "New SKUs on sale (others after 4 weeks)"
+    }
+  }
+}

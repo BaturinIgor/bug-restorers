@@ -1,0 +1,747 @@
+//
+//  SoundEngine.swift
+//  GameCore
+//
+//  Procedural sound effects: every effect is synthesized once into a PCM buffer at start-up and
+//  played through a pool of 12 AVAudioPlayerNodes. The session category is .ambient (respects the
+//  silent switch, mixes with other audio). Respects Settings > Sound / Music. Optional CC0 music is
+//  played from the bundle if a file named music_main.(m4a|mp3) is present; fanfares duck it.
+//
+//  Game feel (docs/08-game-feel.md section 8): the crunch of the k-th eaten cell plays the k-th note
+//  of a major pentatonic over three octaves from G4 (3 noise variants rotate so long moves do not
+//  sound like a machine gun); star chimes ascend E6 / G6 / C7; coin ticks rise a semitone per coin.
+//  The same effect is never started twice within 30 ms.
+//
+
+import Foundation
+import AVFoundation
+
+@MainActor
+final class SoundEngine {
+    static let shared = SoundEngine()
+
+    enum Sfx: String, CaseIterable {
+        case click
+        case crunch        // use playCrunch(step:) for the pentatonic pitch
+        case win
+        case fail
+        case packOpen
+        case coin
+        case yum
+        case cardFlip
+        // game feel
+        case chomp         // jaws snapping
+        case sparkle       // three bell pings
+        case whoosh        // short noise sweep
+        case stamp         // low thump + slap ("Restoration complete")
+        case fanfare       // brass arpeggio + chord + sparkle
+        case glutton       // yum + C-E-G-C arpeggio (10+ cells)
+        case feast         // yum + 5-note run + sparkle (15+ cells)
+        case tick          // very soft click (press preview)
+        case thud          // missed star
+        case wake          // sleeper jumps out
+        case charge        // pack charging (rising swell, 900 ms)
+        case drumroll      // v2: skin reveal curtain (noise roll, 900 ms, rising)
+    }
+
+    private let sampleRate: Double = 44_100
+    private let engine = AVAudioEngine()
+    private let format: AVAudioFormat?
+    private var players: [AVAudioPlayerNode] = []
+    private var nextPlayer = 0
+    private var buffers: [Sfx: AVAudioPCMBuffer] = [:]
+    /// [variant][step]
+    private var crunchBuffers: [[AVAudioPCMBuffer]] = []
+    private var starBuffers: [AVAudioPCMBuffer] = []
+    private var coinTickBuffers: [AVAudioPCMBuffer] = []
+    private var comboBuffers: [AVAudioPCMBuffer] = []
+    private var lastPlayed: [String: TimeInterval] = [:]
+    private var started = false
+    private var suspended = false
+    private var musicPlayer: AVAudioPlayer?
+    private var observers: [NSObjectProtocol] = []
+    private var duckToken = 0
+    /// v2: rendered skin timbres (16 pentatonic notes each), built on first use.
+    private var timbreBuffers: [SkinTimbre: [AVAudioPCMBuffer]] = [:]
+    /// v2: current music theme (normal / hard / golden hall).
+    private(set) var musicTheme: MusicTheme = .normal
+
+    /// Major pentatonic, semitones above G4, one note per eaten cell (capped at the top note).
+    static let pentatonic: [Int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36]
+    static let crunchBaseHz: Double = 392
+    /// Number of crunch pitch steps (cell 0 ... cell 15+ of a move).
+    var crunchSteps: Int { SoundEngine.pentatonic.count }
+    private let crunchVariants = 3
+    private let musicVolume: Float = 0.35
+
+    private init() {
+        format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)
+    }
+
+    var soundOn: Bool { SaveStore.shared.state.settings.soundOn }
+    var musicOn: Bool { SaveStore.shared.state.settings.musicOn }
+
+    // MARK: Lifecycle
+
+    /// Configures the audio session, renders all buffers and starts the engine. Safe to call again.
+    func start() {
+        guard !started else { return }
+        started = true
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+        try? session.setActive(true)
+        renderAll()
+        if let format {
+            for _ in 0..<12 {
+                let p = AVAudioPlayerNode()
+                engine.attach(p)
+                engine.connect(p, to: engine.mainMixerNode, format: format)
+                players.append(p)
+            }
+        }
+        engine.mainMixerNode.outputVolume = 0.9
+        engine.prepare()
+        startEngine()
+        observe()
+        updateMusic()
+    }
+
+    /// Pauses all audio while a full-screen ad plays.
+    func setSuspended(_ value: Bool) {
+        suspended = value
+        if value {
+            players.forEach { $0.stop() }
+            musicPlayer?.pause()
+        } else {
+            startEngine()
+            updateMusic()
+        }
+    }
+
+    // MARK: Playback
+
+    /// Plays an effect if sound is on.
+    func play(_ sfx: Sfx, volume: Float = 1) {
+        if sfx == .crunch { playCrunch(step: 0); return }
+        guard let b = buffers[sfx], notTooSoon(sfx.rawValue) else { return }
+        schedule(b, volume: volume)
+        switch sfx {
+        case .fanfare, .feast, .win: duckMusic(seconds: 1.4)
+        default: break
+        }
+    }
+
+    /// Crunch for the `step`-th eaten cell of a move: the k-th note of the pentatonic, noise variant k % 3.
+    func playCrunch(step: Int, volume: Float = 0.8) {
+        guard !crunchBuffers.isEmpty else { return }
+        let variant = crunchBuffers[max(0, step) % crunchBuffers.count]
+        guard !variant.isEmpty else { return }
+        schedule(variant[max(0, min(variant.count - 1, step))], volume: volume)
+    }
+
+    /// Star chime of the win screen: index 0, 1, 2 = E6, G6, C7.
+    func playStar(_ index: Int) {
+        guard !starBuffers.isEmpty else { return }
+        schedule(starBuffers[max(0, min(starBuffers.count - 1, index))], volume: 0.9)
+    }
+
+    /// Coin landing in the counter: rises a semitone per coin (0...12).
+    func playCoinTick(_ index: Int) {
+        guard !coinTickBuffers.isEmpty, notTooSoon("coinTick") else { return }
+        schedule(coinTickBuffers[max(0, min(coinTickBuffers.count - 1, index))], volume: 0.6)
+    }
+
+    /// Combo multiplier went up (2...5): two rising notes, higher for a bigger multiplier.
+    func playComboUp(_ multiplier: Int) {
+        guard !comboBuffers.isEmpty else { return }
+        schedule(comboBuffers[max(0, min(comboBuffers.count - 1, multiplier - 1))], volume: 0.8)
+    }
+
+    /// Lowers the music to 25% for `seconds` (+0.3 s), then brings it back over 0.4 s.
+    func duckMusic(seconds: Double) {
+        guard let p = musicPlayer, p.isPlaying else { return }
+        duckToken += 1
+        let token = duckToken
+        p.setVolume(musicVolume * 0.25, fadeDuration: 0.15)
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64((seconds + 0.3) * 1_000_000_000))
+            guard let self, self.duckToken == token else { return }
+            self.musicPlayer?.setVolume(self.musicVolume, fadeDuration: 0.4)
+        }
+    }
+
+    /// Starts/stops music according to Settings > Music.
+    func updateMusic() {
+        guard musicOn, !suspended else {
+            musicPlayer?.pause()
+            return
+        }
+        if musicPlayer == nil {
+            let name = musicTheme.resourceName
+            let url = Bundle.main.url(forResource: name, withExtension: "m4a")
+                ?? Bundle.main.url(forResource: name, withExtension: "mp3")
+                ?? Bundle.main.url(forResource: "music_main", withExtension: "m4a")
+                ?? Bundle.main.url(forResource: "music_main", withExtension: "mp3")
+            if let url, let p = try? AVAudioPlayer(contentsOf: url) {
+                p.numberOfLoops = -1
+                p.volume = musicVolume
+                p.enableRate = true
+                // Without a dedicated track the hard theme is the main one 10% slower (docs/10 2.5 D).
+                p.rate = musicTheme == .hard && url.lastPathComponent.hasPrefix("music_main") ? 0.9 : 1
+                p.prepareToPlay()
+                musicPlayer = p
+            }
+        }
+        if let p = musicPlayer, !p.isPlaying { p.play() }
+    }
+
+    // MARK: v2: skin timbres and music themes (docs/10 4.4)
+
+    /// Plays the `step`-th pentatonic note in a skin's timbre (the skin `sfx` slot).
+    func playTimbre(_ t: SkinTimbre, step: Int, volume: Float = 0.8) {
+        if timbreBuffers[t] == nil {
+            timbreBuffers[t] = SoundEngine.pentatonic.compactMap { semis -> AVAudioPCMBuffer? in
+                renderTimbre(t, hz: SoundEngine.crunchBaseHz * pow(2.0, Double(semis) / 12.0))
+            }
+        }
+        guard let list = timbreBuffers[t], !list.isEmpty else { return }
+        schedule(list[max(0, min(list.count - 1, step))], volume: volume)
+    }
+
+    /// The crunch of a skin: its timbre (skins.json `slots.sfx`), else the normal crunch.
+    func playSkinCrunch(sfx: String?, step: Int) {
+        guard let sfx, let t = SkinTimbre(sfxPreset: sfx) else { playCrunch(step: step); return }
+        playTimbre(t, step: step)
+    }
+
+    /// Boss / hard levels: -10% tempo; Golden Hall: celesta track (falls back to the main track).
+    func setMusicTheme(_ t: MusicTheme) {
+        guard t != musicTheme else { return }
+        musicTheme = t
+        musicPlayer?.stop()
+        musicPlayer = nil
+        updateMusic()
+    }
+
+    private func renderTimbre(_ t: SkinTimbre, hz f: Double) -> AVAudioPCMBuffer? {
+        var rng = CoreRNG(seed: 0x71B4E &+ RaceBots.fnv1a(t.rawValue))
+        switch t {
+        case .harp, .lute, .pizzicato:
+            // Karplus-Strong pluck.
+            let n = max(2, Int(sampleRate / f))
+            var line = (0..<n).map { _ in rng.nextDouble() * 2 - 1 }
+            var idx = 0
+            let damp = t == .lute ? 0.985 : (t == .pizzicato ? 0.97 : 0.996)
+            let length = t == .pizzicato ? 0.25 : 0.6
+            return render(length) { _, _ in
+                let next = (line[idx] + line[(idx + 1) % n]) * 0.5 * damp
+                let out = line[idx]
+                line[idx] = next
+                idx = (idx + 1) % n
+                return out
+            }
+        case .clock:
+            return render(0.12) { tt, i in
+                let click = (i % 2 == 0 ? 1.0 : -1.0) * exp(-tt * 120) * 0.3
+                return sin(2 * Double.pi * (f * 3) * tt) * exp(-tt * 60) * 0.6 + click
+            }
+        case .glassHarmonica:
+            return render(0.7) { tt, _ in
+                let a = min(1, tt / 0.03)
+                let d = 0.0035
+                return (sin(2 * Double.pi * f * tt) + sin(2 * Double.pi * f * (1 + d) * tt) + sin(2 * Double.pi * f * (1 - d) * tt))
+                    * a * exp(-tt * 3) / 3
+            }
+        case .crackle:
+            return render(0.3) { tt, _ in
+                let crack = rng.nextDouble() < 0.02 ? (rng.nextDouble() * 2 - 1) : 0
+                return crack * exp(-tt * 8) + sin(2 * Double.pi * f * 0.5 * tt) * exp(-tt * 10) * 0.5
+            }
+        case .musicBox, .celesta:
+            let decay = t == .musicBox ? 9.0 : 5.0
+            return render(0.5) { tt, _ in
+                (sin(2 * Double.pi * f * 2 * tt) + 0.3 * sin(2 * Double.pi * f * 6 * tt)) * exp(-tt * decay)
+            }
+        case .snare:
+            return render(0.2) { tt, _ in
+                (rng.nextDouble() * 2 - 1) * exp(-tt * 25) * 0.8 + sin(2 * Double.pi * 180 * tt) * exp(-tt * 30) * 0.4
+            }
+        case .harpsichord, .harpsichordHigh:
+            let fh = t == .harpsichordHigh ? f * 2 : f
+            return render(0.45) { tt, _ in
+                let x = fh * tt - floor(fh * tt)
+                return (2 * x - 1) * exp(-tt * 7) * 0.6
+            }
+        case .organ:
+            return render(0.5) { tt, _ in
+                let a = min(1, tt / 0.02) * (tt > 0.4 ? max(0, 1 - (tt - 0.4) / 0.1) : 1)
+                return (sin(2 * Double.pi * f * tt) + 0.5 * sin(4 * Double.pi * f * tt) + 0.25 * sin(6 * Double.pi * f * tt)) * a / 1.75
+            }
+        case .gong:
+            return render(1.0) { tt, _ in
+                let g = f * 0.5
+                return (sin(2 * Double.pi * g * tt) + 0.6 * sin(2 * Double.pi * g * 2.76 * tt) + 0.4 * sin(2 * Double.pi * g * 5.4 * tt))
+                    * exp(-tt * 3) / 2
+            }
+        case .sistrum, .sleigh:
+            return render(0.3) { tt, _ in
+                let jingle = (rng.nextDouble() * 2 - 1) * exp(-tt * 14) * 0.4
+                return jingle + sin(2 * Double.pi * f * 4 * tt) * exp(-tt * 12) * 0.5
+            }
+        case .trumpet:
+            return render(0.35) { tt, _ in
+                let a = min(1, tt / 0.03) * exp(-tt * 4)
+                var v = 0.0
+                for h in 1...6 { v += sin(2 * Double.pi * f * Double(h) * tt) / Double(h) }
+                return v * a * 0.5
+            }
+        case .flute:
+            return render(0.4) { tt, _ in
+                let a = min(1, tt / 0.05) * exp(-tt * 4)
+                return (sin(2 * Double.pi * f * 2 * tt) + (rng.nextDouble() * 2 - 1) * 0.05) * a
+            }
+        case .porcelainBell:
+            // thin china "ting": two inharmonic partials, fast decay
+            return render(0.45) { tt, _ in
+                (sin(2 * Double.pi * f * 2 * tt) + 0.45 * sin(2 * Double.pi * f * 2 * 2.4 * tt)) * exp(-tt * 7) / 1.45
+            }
+        case .spacePad:
+            // soft 80 ms attack, detuned pair plus a sub octave
+            return render(0.8) { tt, _ in
+                let a = min(1, tt / 0.08) * exp(-tt * 2.2)
+                return (sin(2 * Double.pi * f * tt) + sin(2 * Double.pi * f * 1.006 * tt) + 0.5 * sin(Double.pi * f * tt)) * a / 2.5
+            }
+        case .wood:
+            // pitched wood block knock
+            return render(0.15) { tt, _ in
+                (sin(2 * Double.pi * f * 2 * tt) * 0.7 + sin(2 * Double.pi * f * 5.4 * tt) * 0.3) * exp(-tt * 40)
+            }
+        case .bell:
+            return render(0.8) { tt, _ in
+                let a = min(1, tt / 0.004)
+                return (sin(2 * Double.pi * f * tt) + 0.5 * sin(2 * Double.pi * f * 2.76 * tt) + 0.25 * sin(2 * Double.pi * f * 5.4 * tt))
+                    * a * exp(-tt * 4) / 1.75
+            }
+        case .chip:
+            // 8-bit square, 120 ms gate
+            return render(0.18) { tt, _ in
+                let x = f * tt - floor(f * tt)
+                let gate = tt < 0.12 ? 1.0 : max(0, 1 - (tt - 0.12) / 0.06)
+                return (x < 0.5 ? 0.5 : -0.5) * gate
+            }
+        case .paper:
+            // rustle: low-passed noise burst with a faint pitched body
+            var lp = 0.0
+            return render(0.15) { tt, _ in
+                lp += ((rng.nextDouble() * 2 - 1) - lp) * 0.3
+                return lp * exp(-tt * 30) * 0.9 + sin(2 * Double.pi * f * tt) * exp(-tt * 25) * 0.25
+            }
+        }
+    }
+
+    private func renderDrumroll() -> AVAudioPCMBuffer? {
+        var rng = CoreRNG(seed: 0xD2E1)
+        return render(0.9) { t, _ in
+            let hit = t * 28 - floor(t * 28)
+            let env = exp(-hit * 9) * (0.3 + 0.7 * t / 0.9)
+            return (rng.nextDouble() * 2 - 1) * env * 0.8
+        }
+    }
+
+    // MARK: Private: playback
+
+    /// False when the same effect started less than 30 ms ago.
+    private func notTooSoon(_ key: String) -> Bool {
+        let now = Date().timeIntervalSinceReferenceDate
+        if let last = lastPlayed[key], now - last < 0.03 { return false }
+        lastPlayed[key] = now
+        return true
+    }
+
+    private func schedule(_ buffer: AVAudioPCMBuffer, volume: Float) {
+        guard soundOn, !suspended, started, !players.isEmpty else { return }
+        if !engine.isRunning { startEngine() }
+        guard engine.isRunning else { return }
+        let p = players[nextPlayer]
+        nextPlayer = (nextPlayer + 1) % players.count
+        p.volume = volume
+        p.scheduleBuffer(buffer, at: nil, options: [.interrupts], completionHandler: nil)
+        if !p.isPlaying { p.play() }
+    }
+
+    private func startEngine() {
+        guard started, !engine.isRunning, !players.isEmpty else { return }
+        do {
+            try engine.start()
+        } catch {
+            print("[SoundEngine] start failed: \(error)")
+        }
+    }
+
+    private func observe() {
+        let nc = NotificationCenter.default
+        observers.append(nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.startEngine() }
+        })
+        observers.append(nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            let ended = raw.flatMap { AVAudioSession.InterruptionType(rawValue: $0) } == .ended
+            Task { @MainActor in
+                if ended {
+                    try? AVAudioSession.sharedInstance().setActive(true)
+                    self?.startEngine()
+                    self?.updateMusic()
+                }
+            }
+        })
+    }
+
+    // MARK: Private: synthesis
+
+    private func renderAll() {
+        buffers[.click] = render(0.035) { t, _ in
+            sin(2 * Double.pi * 1_400 * t) * exp(-t * 120) * 0.6
+        }
+        buffers[.tick] = render(0.025) { t, _ in
+            sin(2 * Double.pi * 1_800 * t) * exp(-t * 160) * 0.25
+        }
+        buffers[.coin] = renderCoin()
+        buffers[.win] = renderWin()
+        buffers[.fail] = renderFail()
+        buffers[.packOpen] = renderWhoosh(duration: 0.8, sparkle: true)
+        buffers[.whoosh] = renderWhoosh(duration: 0.3, sparkle: false)
+        buffers[.yum] = renderYum()
+        buffers[.cardFlip] = renderFlip()
+        buffers[.chomp] = renderChomp()
+        buffers[.sparkle] = renderSparkle()
+        buffers[.stamp] = renderStamp()
+        buffers[.fanfare] = renderFanfare()
+        buffers[.glutton] = renderArpeggioYum(notes: [523.25, 659.25, 783.99, 1_046.5], step: 0.06, length: 0.55)
+        buffers[.feast] = renderArpeggioYum(notes: [523.25, 659.25, 783.99, 1_046.5, 1_318.5], step: 0.06, length: 1.0, sparkle: true)
+        buffers[.thud] = render(0.18) { t, _ in
+            let f: Double = 110 - 40 * t / 0.18
+            return sin(2 * Double.pi * f * t) * exp(-t * 18) * 0.7
+        }
+        buffers[.wake] = render(0.3) { t, _ in
+            let a: Double = self.bell(880, t, decay: 14)
+            let b: Double = self.bell(1_318.5, t - 0.07, decay: 10)
+            return (a + b) * 0.5
+        }
+        buffers[.charge] = renderCharge()
+        buffers[.drumroll] = renderDrumroll()
+        crunchBuffers = (0..<crunchVariants).map { variant -> [AVAudioPCMBuffer] in
+            SoundEngine.pentatonic.compactMap { semis -> AVAudioPCMBuffer? in
+                renderCrunch(noteHz: SoundEngine.crunchBaseHz * pow(2.0, Double(semis) / 12.0), variant: variant)
+            }
+        }
+        starBuffers = [1_318.5, 1_567.98, 2_093.0].compactMap { (f: Double) -> AVAudioPCMBuffer? in
+            render(0.75) { t, _ in
+                let a: Double = self.bell(f, t, decay: 5) * 0.6
+                let b: Double = self.bell(f * 1.5, t - 0.02, decay: 7) * 0.2
+                let c: Double = self.bell(f * 2, t - 0.04, decay: 9) * 0.12
+                return a + b + c
+            }
+        }
+        coinTickBuffers = (0...12).compactMap { (k: Int) -> AVAudioPCMBuffer? in
+            let f: Double = 1_567.98 * pow(2.0, Double(k) / 12.0)
+            return render(0.16) { t, _ in
+                let a: Double = self.bell(f, t, decay: 30) * 0.5
+                let b: Double = self.bell(f * 1.5, t - 0.03, decay: 22) * 0.35
+                return a + b
+            }
+        }
+        comboBuffers = [523.25, 659.25, 783.99, 1_046.5, 1_318.5].compactMap { (f: Double) -> AVAudioPCMBuffer? in
+            render(0.22) { t, _ in
+                let a: Double = t < 0.09 ? self.tri(f, t) * exp(-t * 18) : 0
+                let t2: Double = t - 0.07
+                let b: Double = t2 >= 0 ? self.tri(f * 1.25, t2) * exp(-t2 * 14) * min(1, t2 * 300) : 0
+                return (a + b) * 0.5
+            }
+        }
+    }
+
+    /// Generic renderer: `f(timeSeconds, sampleIndex)` -> sample. Normalized to 0.85 peak.
+    private func render(_ duration: Double, _ f: (Double, Int) -> Double) -> AVAudioPCMBuffer? {
+        guard let format else { return nil }
+        let frames = AVAudioFrameCount(max(1, Int(duration * sampleRate)))
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
+              let channel = buffer.floatChannelData?[0] else { return nil }
+        buffer.frameLength = frames
+        var peak: Double = 0.0001
+        var samples = [Double](repeating: 0, count: Int(frames))
+        for i in 0..<Int(frames) {
+            let v = f(Double(i) / sampleRate, i)
+            samples[i] = v
+            peak = max(peak, abs(v))
+        }
+        let gain = min(1.0, 0.85 / peak)
+        // Short fade-in/out avoids clicks.
+        let fade = min(64, Int(frames) / 4)
+        for i in 0..<Int(frames) {
+            var env = 1.0
+            if fade > 0 {
+                if i < fade { env = Double(i) / Double(fade) }
+                if i > Int(frames) - fade { env = Double(Int(frames) - i) / Double(fade) }
+            }
+            channel[i] = Float(samples[i] * gain * env)
+        }
+        return buffer
+    }
+
+    /// Triangle wave, -1...1.
+    private func tri(_ freq: Double, _ t: Double) -> Double {
+        let x: Double = freq * t - floor(freq * t)
+        return 4 * abs(x - 0.5) - 1
+    }
+
+    /// Crunchy bite + a plucked pentatonic note: filtered noise burst, two crackles, low body, triangle pluck.
+    private func renderCrunch(noteHz: Double, variant: Int) -> AVAudioPCMBuffer? {
+        var rng = CoreRNG(seed: 0xC0FFEE &+ UInt64(variant) &* 7_919)
+        var lp = 0.0
+        let brightness = noteHz / SoundEngine.crunchBaseHz
+        let cutoff: Double = 1_600.0 * min(3, sqrt(brightness)) * (1 + 0.15 * Double(variant))
+        let a: Double = 1 - exp(-2 * Double.pi * cutoff / sampleRate)
+        let c1: Double = 0.016 + 0.004 * Double(variant)
+        let bodyHz: Double = 150 + 12 * Double(variant)
+        return render(0.12) { t, _ in
+            let noise: Double = rng.nextDouble() * 2 - 1
+            lp += a * (noise - lp)
+            let crackle1: Double = t > c1 && t < c1 + 0.006 ? noise * 0.8 : 0
+            let crackle2: Double = t > 0.042 && t < 0.047 ? noise * 0.6 : 0
+            let body: Double = sin(2 * Double.pi * bodyHz * t) * exp(-t * 55) * 0.4
+            let burst: Double = lp * exp(-t * 38)
+            let tone: Double = self.tri(noteHz, t) * 0.7 + sin(2 * Double.pi * noteHz * 2 * t) * 0.25
+            let pluck: Double = tone * exp(-t * 26) * min(1, t * 600) * 0.55
+            let crackles: Double = (crackle1 + crackle2) * exp(-t * 20)
+            return burst + body + pluck + crackles
+        }
+    }
+
+    private func bell(_ freq: Double, _ t: Double, decay: Double) -> Double {
+        guard t >= 0 else { return 0 }
+        let w: Double = 2 * Double.pi * freq * t
+        let h1: Double = sin(w)
+        let h2: Double = 0.35 * sin(w * 2)
+        let h3: Double = 0.12 * sin(w * 3.01)
+        let attack: Double = min(1, t * 400)
+        return (h1 + h2 + h3) * exp(-t * decay) * attack
+    }
+
+    /// Rising C-E-G-C arpeggio with a final chord.
+    private func renderWin() -> AVAudioPCMBuffer? {
+        let notes: [(Double, Double)] = [(523.25, 0.0), (659.25, 0.11), (783.99, 0.22), (1_046.5, 0.33)]
+        return render(1.1) { t, _ in
+            var v = 0.0
+            for (f, start) in notes { v += bell(f, t - start, decay: 4.5) * 0.5 }
+            let c1: Double = bell(523.25, t - 0.5, decay: 3)
+            let c2: Double = bell(659.25, t - 0.5, decay: 3)
+            let c3: Double = bell(783.99, t - 0.5, decay: 3)
+            v += (c1 + c2 + c3) * 0.22
+            return v
+        }
+    }
+
+    /// Two descending soft tones with a slight wobble.
+    private func renderFail() -> AVAudioPCMBuffer? {
+        render(0.75) { t, _ in
+            let wobble = 1 + 0.01 * sin(2 * Double.pi * 6 * t)
+            let first = t < 0.32 ? sin(2 * Double.pi * 392 * wobble * t) * exp(-t * 4) : 0
+            let t2 = t - 0.3
+            let second = t2 >= 0 ? sin(2 * Double.pi * 311 * wobble * t2) * exp(-t2 * 3.5) * min(1, t2 * 200) : 0
+            return (first + second) * 0.6
+        }
+    }
+
+    /// Noise whoosh with a rising filter, optionally followed by a sparkle (pack opening).
+    private func renderWhoosh(duration d: Double, sparkle: Bool) -> AVAudioPCMBuffer? {
+        var rng = CoreRNG(seed: 0xBEEF)
+        var lp = 0.0
+        return render(d) { t, _ in
+            let cutoff: Double = 250 + 3_800 * (t / d)
+            let a: Double = 1 - exp(-2 * Double.pi * cutoff / sampleRate)
+            let noise: Double = rng.nextDouble() * 2 - 1
+            lp += a * (noise - lp)
+            let swell: Double = pow(sin(Double.pi * min(1, t / (d * 0.75))), 2)
+            var s = 0.0
+            if sparkle {
+                let sparkleT: Double = t - d * 0.69
+                if sparkleT >= 0 { s = (bell(1_568, sparkleT, decay: 9) + bell(2_093, sparkleT - 0.05, decay: 9)) * 0.25 }
+            }
+            return lp * swell * 1.4 + s
+        }
+    }
+
+    /// Pack charge: filtered noise and a low tone swelling over 0.9 s.
+    private func renderCharge() -> AVAudioPCMBuffer? {
+        var rng = CoreRNG(seed: 0xCAFE)
+        var lp = 0.0
+        let d = 0.9
+        var phase = 0.0
+        return render(d) { t, _ in
+            let k: Double = t / d
+            let cutoff: Double = 200 + 2_400 * k * k
+            let a: Double = 1 - exp(-2 * Double.pi * cutoff / sampleRate)
+            let noise: Double = rng.nextDouble() * 2 - 1
+            lp += a * (noise - lp)
+            phase += 2 * Double.pi * (90 + 260 * k * k) / sampleRate
+            return (lp * 1.2 + sin(phase) * 0.35) * k * k
+        }
+    }
+
+    private func renderCoin() -> AVAudioPCMBuffer? {
+        render(0.35) { t, _ in
+            t < 0.07 ? bell(988, t, decay: 20) * 0.6 : bell(1_319, t - 0.07, decay: 9) * 0.7
+        }
+    }
+
+    /// "Nom": pitch sweeps down with two amplitude bumps.
+    private func renderYum() -> AVAudioPCMBuffer? {
+        var phase = 0.0
+        return render(0.26) { t, _ in
+            let f = 320 - 160 * (t / 0.26)
+            phase += 2 * Double.pi * f / sampleRate
+            let bumps = abs(sin(Double.pi * t / 0.13))
+            return (sin(phase) + 0.3 * sin(phase * 2)) * bumps * 0.7
+        }
+    }
+
+    /// "Nom" followed by a quick rising arpeggio (Glutton / Feast).
+    private func renderArpeggioYum(notes: [Double], step: Double, length: Double, sparkle: Bool = false) -> AVAudioPCMBuffer? {
+        var phase = 0.0
+        return render(length) { t, _ in
+            var v = 0.0
+            if t < 0.26 {
+                let f: Double = 320 - 160 * (t / 0.26)
+                phase += 2 * Double.pi * f / sampleRate
+                let bumps: Double = abs(sin(Double.pi * t / 0.13))
+                v += (sin(phase) + 0.3 * sin(phase * 2)) * bumps * 0.5
+            }
+            for (i, f) in notes.enumerated() {
+                let tn: Double = t - 0.12 - Double(i) * step
+                if tn >= 0 { v += self.tri(f, tn) * exp(-tn * 9) * min(1, tn * 400) * 0.3 }
+            }
+            if sparkle {
+                for (i, f) in [2_093.0, 2_637.0, 3_136.0].enumerated() {
+                    v += self.bell(f, t - 0.45 - Double(i) * 0.035, decay: 10) * 0.12
+                }
+            }
+            return v
+        }
+    }
+
+    private func renderFlip() -> AVAudioPCMBuffer? {
+        var rng = CoreRNG(seed: 0xF11F)
+        var lp = 0.0
+        let a = 1 - exp(-2 * Double.pi * 2_500 / sampleRate)
+        return render(0.12) { t, _ in
+            let noise = rng.nextDouble() * 2 - 1
+            lp += a * (noise - lp)
+            return lp * sin(Double.pi * t / 0.12) * 0.9
+        }
+    }
+
+    /// Two jaw clicks (bright noise, 12 ms) and a low knock.
+    private func renderChomp() -> AVAudioPCMBuffer? {
+        var rng = CoreRNG(seed: 0xC40)
+        var hp = 0.0
+        var prev = 0.0
+        return render(0.09) { t, _ in
+            let noise: Double = rng.nextDouble() * 2 - 1
+            hp = 0.85 * (hp + noise - prev)
+            prev = noise
+            let click1: Double = t < 0.012 ? hp * (1 - t / 0.012) : 0
+            let t2: Double = t - 0.035
+            let click2: Double = t2 >= 0 && t2 < 0.012 ? hp * (1 - t2 / 0.012) * 0.8 : 0
+            let knock: Double = sin(2 * Double.pi * 120 * t) * exp(-t * 45) * 0.6
+            return click1 + click2 + knock
+        }
+    }
+
+    private func renderSparkle() -> AVAudioPCMBuffer? {
+        render(0.42) { t, _ in
+            let a: Double = bell(2_093, t, decay: 11) * 0.4
+            let b: Double = bell(2_637, t - 0.035, decay: 11) * 0.35
+            let c: Double = bell(3_136, t - 0.07, decay: 11) * 0.3
+            return a + b + c
+        }
+    }
+
+    /// Low thump, paper slap, short rattle.
+    private func renderStamp() -> AVAudioPCMBuffer? {
+        var rng = CoreRNG(seed: 0x57A)
+        var lp = 0.0
+        let a = 1 - exp(-2 * Double.pi * 1_100 / sampleRate)
+        return render(0.45) { t, _ in
+            let noise: Double = rng.nextDouble() * 2 - 1
+            lp += a * (noise - lp)
+            let f: Double = 70 - 25 * t
+            let thump: Double = sin(2 * Double.pi * f * t) * exp(-t * 9) * 0.9
+            let slap: Double = lp * exp(-t * 60) * 1.4
+            let rattle: Double = t > 0.05 && t < 0.12 ? noise * 0.15 * exp(-(t - 0.05) * 40) : 0
+            return thump + slap + rattle
+        }
+    }
+
+    /// Brass-like C-E-G-C (band-limited saw), a chord and a sparkle.
+    private func renderFanfare() -> AVAudioPCMBuffer? {
+        let notes: [Double] = [523.25, 659.25, 783.99, 1_046.5]
+        func brass(_ f: Double, _ t: Double) -> Double {
+            guard t >= 0 else { return 0 }
+            var v = 0.0
+            for h in 1...6 { v += sin(2 * Double.pi * f * Double(h) * t) / Double(h) }
+            return v * min(1, t * 60)
+        }
+        return render(1.4) { t, _ in
+            var v = 0.0
+            for (i, f) in notes.enumerated() {
+                let tn: Double = t - Double(i) * 0.1
+                if tn >= 0 && tn < 0.28 { v += brass(f, tn) * exp(-tn * 6) * 0.22 }
+            }
+            let tc: Double = t - 0.45
+            if tc >= 0 { for f in notes { v += brass(f, tc) * exp(-tc * 2.6) * 0.1 } }
+            for (i, f) in [2_093.0, 2_637.0, 3_136.0].enumerated() {
+                v += bell(f, t - 0.5 - Double(i) * 0.04, decay: 8) * 0.12
+            }
+            return v
+        }
+    }
+}
+
+// MARK: - v2 types (docs/10 4.4)
+
+/// Timbre of a skin's `sfx` slot (same pentatonic notes, another instrument).
+enum SkinTimbre: String, CaseIterable {
+    case harp, clock, glassHarmonica = "glass_harmonica", crackle, musicBox = "music_box", lute,
+         snare, harpsichord, celesta, organ, gong, sistrum, pizzicato, sleigh, trumpet, flute
+    /// Own timbres of the porcelain caterpillar, the astronomer and the royal empress (were aliases).
+    case porcelainBell = "porcelain_bell", spacePad = "space_pad", harpsichordHigh = "harpsichord_high"
+    /// docs/09 1.5 launch sound packs: wood, bell, 8-bit, paper (glass and drum are aliases below).
+    case wood, bell, chip, paper
+
+    /// skins.json `slots.sfx` preset -> timbre.
+    init?(sfxPreset: String) {
+        if let t = SkinTimbre(rawValue: sfxPreset) { self = t; return }
+        switch sfxPreset {
+        case "glass": self = .glassHarmonica
+        case "drum": self = .snare
+        case "8bit": self = .chip
+        default: return nil
+        }
+    }
+}
+
+enum MusicTheme: Equatable {
+    case normal
+    /// Boss and hard levels: -10% tempo (a "music_hard" track is used when bundled).
+    case hard
+    /// Golden Hall: celesta ("music_golden" when bundled).
+    case goldenHall
+
+    var resourceName: String {
+        switch self {
+        case .normal: return "music_main"
+        case .hard: return "music_hard"
+        case .goldenHall: return "music_golden"
+        }
+    }
+}

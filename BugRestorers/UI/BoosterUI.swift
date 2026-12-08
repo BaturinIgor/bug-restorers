@@ -1,0 +1,611 @@
+//
+//  BoosterUI.swift
+//  UI
+//
+//  v2 boosters (doc 09 2.1, doc 10 change 7):
+//  - in-level bar: at most 4 buttons - Undo, Magnifier (long press = X-ray), Ladybug, "+" (Vacuum, Rainbow);
+//    each one appears only once unlocked (`Economy.isBoosterUnlocked`); free undos show even before;
+//  - Vacuum / Rainbow placement mode (frame follows the finger, colour picked by a tap) with Apply / Cancel;
+//  - pre-level picker on level_start: only Net and Anthill, max 2, buy with coins or gems, Anthill
+//    "Recommended" on a boss;
+//  - boss intro card "Boss! Take a boost", the mercy plaque, the red / orange frame of hard levels;
+//  - in-game toasts: anthill / mercy plaque, rescue grant, X-ray "the star is already gone".
+//
+
+import SwiftUI
+
+// MARK: - In-level bar
+
+struct BoosterBarV2: View {
+    @ObservedObject var controller: GameController
+    @ObservedObject var session: GameSession
+    @ObservedObject private var economy = Economy.shared
+
+    /// Daily / event / photo levels (id 0) keep the old 3 boosters.
+    private var campaign: Bool { controller.launch.context.isCampaign }
+    private func unlocked(_ b: BoosterID) -> Bool { !campaign || economy.isBoosterUnlocked(b) }
+    private var playing: Bool { session.phase == .playing && controller.anim == nil }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            if unlocked(.undo) || session.freeUndosLeft > 0 {
+                BoosterCircle(booster: .undo, count: economy.boosterCount(.undo),
+                              free: session.freeUndosLeft > 0 && session.canUndo, enabled: session.canUndo,
+                              pulse: controller.undoPulse) { controller.useUndo() }
+            }
+            if unlocked(.magnifier) {
+                BoosterCircle(booster: .magnifier, count: economy.boosterCount(.magnifier), enabled: playing,
+                              longPressBadge: unlocked(.xray) && campaign,
+                              onLongPress: unlocked(.xray) && campaign ? { controller.useXRay() } : nil) {
+                    controller.useHint()
+                }
+            }
+            if unlocked(.ladybug) {
+                BoosterCircle(booster: .ladybug, count: economy.boosterCount(.ladybug), enabled: playing) {
+                    controller.useLadybug()
+                }
+            }
+            if campaign && (economy.isBoosterUnlocked(.vacuum) || economy.isBoosterUnlocked(.rainbow)) {
+                MoreBoostersButton(count: economy.boosterCount(.vacuum) + economy.boosterCount(.rainbow), enabled: playing) {
+                    withAnimation(.easeOut(duration: 0.2)) { controller.showMoreBoosters = true }
+                }
+            }
+        }
+        .frame(minHeight: 58)
+    }
+}
+
+/// Round booster button with its stock / price / "free" label.
+struct BoosterCircle: View {
+    let booster: BoosterID
+    let count: Int
+    var free = false
+    var enabled = true
+    var pulse = false
+    var longPressBadge = false
+    var onLongPress: (() -> Void)? = nil
+    let action: () -> Void
+
+    var body: some View {
+        circle
+            .contentShape(Circle())
+            .onTapGesture {
+                guard enabled else { return }
+                SoundEngine.shared.play(.click)
+                Haptics.shared.tap()
+                action()
+            }
+            .onLongPressGesture(minimumDuration: 0.45) {
+                guard enabled, let onLongPress else { return }
+                Haptics.shared.heavy()
+                onLongPress()
+            }
+            .juicePulse(pulse && enabled, amount: 0.12, period: 0.9)
+            .overlay {
+                if pulse && enabled {
+                    Circle()
+                        .strokeBorder(Theme.goldLight, lineWidth: 3)
+                        .frame(width: 66, height: 66)
+                        .allowsHitTesting(false)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(booster.displayName))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { if enabled { action() } }
+    }
+
+    private var circle: some View {
+        ZStack {
+            Circle()
+                .fill(LinearGradient(colors: [ButtonKind.secondary.top, ButtonKind.secondary.bottom], startPoint: .top, endPoint: .bottom))
+                .background(Circle().fill(ButtonKind.secondary.shadow).offset(y: 3))
+                .overlay(Circle().strokeBorder(Theme.gold, lineWidth: 2))
+            Image(systemName: booster.symbolName)
+                .font(.system(size: 24, weight: .bold))
+                .foregroundColor(booster == .ladybug ? Theme.red : Theme.ink)
+        }
+        .frame(width: 58, height: 58)
+        .overlay(alignment: .topTrailing) {
+            if longPressBadge {
+                Image(systemName: BoosterID.xray.symbolName)
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundColor(.white)
+                    .padding(3)
+                    .background(Circle().fill(Theme.blueDark))
+                    .offset(x: 4, y: -4)
+            }
+        }
+        .overlay(alignment: .bottom) { label.offset(y: 10) }
+        .opacity(enabled ? 1 : 0.45)
+    }
+
+    @MainActor private var label: some View {
+        Group {
+            if free {
+                Text(L("game.free"))
+            } else if count > 0 {
+                Text("x\(count)")
+            } else if Economy.shared.canBuyWithCoins(booster) {
+                HStack(spacing: 2) {
+                    CoinIcon(size: 12)
+                    Text("\(booster.priceCoins)")
+                }
+            } else {
+                HStack(spacing: 2) {
+                    GemIcon(size: 12)
+                    Text("\(Economy.shared.boosterPriceGems(booster))")
+                }
+            }
+        }
+        .font(Theme.font(12, .heavy))
+        .foregroundColor(.white)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(Capsule().fill(free ? Theme.green : (count > 0 ? Theme.accentDark : Theme.ink)))
+    }
+}
+
+struct MoreBoostersButton: View {
+    let count: Int
+    let enabled: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            SoundEngine.shared.play(.click)
+            Haptics.shared.tap()
+            action()
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(Theme.goldGradient)
+                    .background(Circle().fill(Theme.goldDark).offset(y: 3))
+                    .overlay(Circle().strokeBorder(Theme.goldDark, lineWidth: 2))
+                Image(systemName: "plus")
+                    .font(.system(size: 24, weight: .heavy))
+                    .foregroundColor(Theme.ink)
+            }
+            .frame(width: 58, height: 58)
+            .overlay(alignment: .topTrailing) {
+                if count > 0 {
+                    Badge(count: count).offset(x: 4, y: -4)
+                }
+            }
+            .opacity(enabled ? 1 : 0.45)
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(Text(L("booster.more")))
+    }
+}
+
+/// "+" sheet: Vacuum and Rainbow bug with their rule, stock and price.
+struct MoreBoostersSheet: View {
+    @ObservedObject var controller: GameController
+    @ObservedObject private var economy = Economy.shared
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Theme.dim
+                .ignoresSafeArea()
+                .onTapGesture { close() }
+            VStack(spacing: 10) {
+                Text(L("booster.more"))
+                    .font(Theme.font(18, .heavy))
+                    .foregroundColor(Theme.ink)
+                ForEach([BoosterID.vacuum, .rainbow]) { b in
+                    row(b)
+                }
+                Button(L("common.close")) { close() }
+                    .buttonStyle(BulgeButtonStyle(kind: .secondary, fullWidth: true, fontSize: 16))
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: Theme.panelCornerRadius, style: .continuous).fill(Theme.creamGradient))
+            .overlay(RoundedRectangle(cornerRadius: Theme.panelCornerRadius, style: .continuous).strokeBorder(Theme.gold, lineWidth: 3))
+            .padding(.horizontal, 12)
+            .padding(.bottom, 20)
+        }
+    }
+
+    private func close() {
+        withAnimation(.easeOut(duration: 0.2)) { controller.showMoreBoosters = false }
+    }
+
+    @ViewBuilder private func row(_ b: BoosterID) -> some View {
+        let unlocked = economy.isBoosterUnlocked(b)
+        let count = economy.boosterCount(b)
+        HStack(spacing: 12) {
+            Image(systemName: b.symbolName)
+                .font(.system(size: 26, weight: .bold))
+                .foregroundColor(b == .rainbow ? Theme.purple : Theme.blueDark)
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(Theme.creamDark))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(b.displayName)
+                    .font(Theme.font(16, .heavy))
+                    .foregroundColor(Theme.ink)
+                Text(unlocked ? L(b.ruleKey) : LF("booster.unlock_at", economy.boosterUnlockLevel(b)))
+                    .font(Theme.font(12, .semibold))
+                    .foregroundColor(Theme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 4)
+            if unlocked {
+                Button {
+                    controller.beginMode(b)
+                } label: {
+                    if count > 0 {
+                        Text("x\(count)")
+                    } else {
+                        HStack(spacing: 3) {
+                            GemIcon(size: 15)
+                            Text("\(economy.boosterPriceGems(b))").monospacedDigit()
+                        }
+                    }
+                }
+                .buttonStyle(BulgeButtonStyle(kind: count > 0 ? .green : .blue, fontSize: 15))
+            } else {
+                Image(systemName: "lock.fill").foregroundColor(Theme.inkSoft)
+            }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.5)))
+        .opacity(unlocked ? 1 : 0.6)
+    }
+}
+
+// MARK: - Placement mode
+
+struct BoosterModeBar: View {
+    @ObservedObject var controller: GameController
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: (controller.boosterMode?.booster ?? .vacuum).symbolName)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(Theme.goldLight)
+                Text(instruction)
+                    .font(Theme.font(15, .heavy))
+                    .foregroundColor(Theme.textOnDark)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 10) {
+                Button(L("common.cancel")) { controller.cancelMode() }
+                    .buttonStyle(BulgeButtonStyle(kind: .secondary, fullWidth: true, fontSize: 17))
+                Button(LF("booster.apply_cells", controller.modeCells.count)) {
+                    SoundEngine.shared.play(.click)
+                    controller.applyMode()
+                }
+                .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 17))
+                .disabled(!controller.canApplyMode)
+                .opacity(controller.canApplyMode ? 1 : 0.5)
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black.opacity(0.55)))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.gold.opacity(0.8), lineWidth: 1.5))
+    }
+
+    private var instruction: String {
+        switch controller.boosterMode {
+        case .vacuum: return L("booster.vacuum.place")
+        case .rainbow(let c): return c == nil ? L("booster.rainbow.pick") : L("booster.rainbow.picked")
+        case nil: return ""
+        }
+    }
+}
+
+/// Cells the pending Vacuum / Rainbow would clear; the vacuum's 3x3 frame.
+struct BoosterModeHighlight: View {
+    let mode: GameController.BoosterMode
+    let cells: [Pos]
+    let cell: CGFloat
+    let board: Board
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { tl in
+            Canvas { ctx, _ in
+                let t = tl.date.timeIntervalSinceReferenceDate
+                let glow = reduceMotion ? 0.3 : 0.22 + 0.12 * sin(t * 2 * .pi / 0.8)
+                for p in cells {
+                    let r = BoardRenderer.cellRect(p, cell: cell).insetBy(dx: 2, dy: 2)
+                    ctx.fill(Path(roundedRect: r, cornerRadius: cell * 0.2), with: .color(Color.white.opacity(glow)))
+                    ctx.stroke(Path(roundedRect: r, cornerRadius: cell * 0.2), with: .color(Theme.goldLight),
+                               lineWidth: max(1.5, cell * 0.06))
+                }
+                if case .vacuum(let tl) = mode {
+                    let r0 = max(0, min(tl.r, board.height - 3)), c0 = max(0, min(tl.c, board.width - 3))
+                    let frame = CGRect(x: CGFloat(c0) * cell, y: CGFloat(r0) * cell,
+                                       width: cell * CGFloat(min(3, board.width)), height: cell * CGFloat(min(3, board.height)))
+                    ctx.stroke(Path(roundedRect: frame.insetBy(dx: 1, dy: 1), cornerRadius: cell * 0.25),
+                               with: .color(Theme.accent),
+                               style: StrokeStyle(lineWidth: max(3, cell * 0.1), dash: [cell * 0.3, cell * 0.15],
+                                                  dashPhase: reduceMotion ? 0 : CGFloat(t * 20)))
+                }
+            }
+        }
+    }
+}
+
+/// X-ray: the second optimal move (the first one is the normal hint frame).
+struct XRaySecondMark: View {
+    let cell: CGFloat
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: cell * 0.2, style: .continuous)
+                .strokeBorder(Theme.blue, style: StrokeStyle(lineWidth: 3, dash: [cell * 0.15, cell * 0.1]))
+            Text("2")
+                .font(Theme.font(max(11, cell * 0.4), .heavy))
+                .foregroundColor(.white)
+                .padding(4)
+                .background(Circle().fill(Theme.blueDark))
+                .offset(x: cell * 0.35, y: -cell * 0.35)
+        }
+        .frame(width: cell, height: cell)
+    }
+}
+
+// MARK: - Hard / boss frame and toasts
+
+/// Red frame of a boss, orange of a "hard restoration" (doc 09 3, doc 10 change 13). Soft breathing glow.
+struct HardLevelFrame: View {
+    let boss: Bool
+    @State private var on = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 28, style: .continuous)
+            .strokeBorder(boss ? Theme.red : Theme.hardLabel, lineWidth: boss ? 6 : 4)
+            .opacity(reduceMotion ? 0.8 : (on ? 0.95 : 0.5))
+            .shadow(color: (boss ? Theme.red : Theme.hardLabel).opacity(0.6), radius: 10)
+            .ignoresSafeArea()
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { on = true }
+            }
+    }
+}
+
+struct GameToasts: View {
+    @ObservedObject var controller: GameController
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if let text = controller.startPlaque {
+                toast(text, icon: "sparkles", fill: Theme.greenDark)
+            }
+            if let text = controller.rescueToast {
+                toast(text, icon: "heart.circle.fill", fill: Theme.accentDark)
+            }
+            if let x = controller.xray, x.threeStarsLost {
+                toast(L("booster.xray.star_gone"), icon: "star.slash.fill", fill: Theme.blueDark)
+            }
+            Spacer()
+        }
+        .padding(.top, 70)
+        .padding(.horizontal, 24)
+        .allowsHitTesting(false)
+        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: controller.startPlaque)
+        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: controller.rescueToast)
+    }
+
+    private func toast(_ text: String, icon: String, fill: Color) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon)
+            Text(text)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(Theme.font(14, .heavy))
+        .foregroundColor(Theme.cream)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(Capsule().fill(fill.opacity(0.95)))
+        .overlay(Capsule().strokeBorder(Theme.goldLight.opacity(0.7), lineWidth: 1))
+        .transition(.move(edge: .top).combined(with: .opacity))
+    }
+}
+
+// MARK: - Pre-level (level_start)
+
+/// Net / Anthill on level_start: max 2, from stock or bought right here (coins where sold, else gems).
+struct PreLevelBoosterPicker: View {
+    @Binding var selected: Set<BoosterID>
+    let level: Int
+    let isBoss: Bool
+    @ObservedObject private var economy = Economy.shared
+
+    static let maxSelected = 2
+
+    private var available: [BoosterID] { BoosterID.preLevel.filter { economy.isBoosterUnlocked($0) } }
+
+    var body: some View {
+        if !available.isEmpty {
+            VStack(spacing: 6) {
+                Text(L("level.boosters"))
+                    .font(Theme.font(14, .heavy))
+                    .foregroundColor(Theme.inkSoft)
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(available) { b in
+                        tile(b)
+                    }
+                }
+            }
+        }
+    }
+
+    private func toggle(_ b: BoosterID) {
+        if selected.contains(b) {
+            selected.remove(b)
+        } else if selected.count < PreLevelBoosterPicker.maxSelected {
+            selected.insert(b)
+        }
+        Haptics.shared.selection()
+    }
+
+    private func buy(_ b: BoosterID, gems: Bool) {
+        let ok = gems ? economy.buyBoosterWithGems(b) : economy.buyBoosterWithCoins(b)
+        if ok {
+            SoundEngine.shared.play(.coin)
+            Haptics.shared.success()
+            selected.insert(b)
+        } else if gems {
+            GemsFeedback.notEnoughGems()
+        } else {
+            Haptics.shared.warning()
+            AppRouter.shared.showToast(L("common.not_enough_coins"))
+        }
+    }
+
+    @ViewBuilder private func tile(_ b: BoosterID) -> some View {
+        let count = economy.boosterCount(b)
+        let on = selected.contains(b)
+        let recommended = isBoss && b == .anthill
+        VStack(spacing: 4) {
+            Button {
+                if count > 0 { toggle(b) } else { Haptics.shared.warning() }
+            } label: {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(on ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.creamDark))
+                        .frame(width: 66, height: 66)
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(recommended ? Theme.red : (on ? Theme.accentDark : Theme.inkSoft.opacity(0.4)),
+                                          lineWidth: on || recommended ? 3 : 1.5))
+                    Image(systemName: b.symbolName)
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundColor(Theme.ink)
+                    if on {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundColor(Theme.green)
+                            .offset(x: 26, y: -26)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            if recommended {
+                Text(L("level.recommended"))
+                    .font(Theme.font(10, .heavy))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(Theme.red))
+            }
+            Text(b.displayName)
+                .font(Theme.font(11, .heavy))
+                .foregroundColor(Theme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(L(b.ruleKey))
+                .font(Theme.font(10, .semibold))
+                .foregroundColor(Theme.inkSoft)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .frame(width: 120)
+            if count > 0 {
+                Text("x\(count)")
+                    .font(Theme.font(13, .heavy))
+                    .foregroundColor(Theme.ink)
+            } else {
+                buyButtons(b)
+            }
+        }
+    }
+
+    @ViewBuilder private func buyButtons(_ b: BoosterID) -> some View {
+        HStack(spacing: 4) {
+            if economy.canBuyWithCoins(b) {
+                Button {
+                    buy(b, gems: false)
+                } label: {
+                    HStack(spacing: 2) {
+                        CoinIcon(size: 13)
+                        Text("\(economy.boosterPrice(b))").monospacedDigit()
+                    }
+                }
+                .buttonStyle(BulgeButtonStyle(kind: .primary, fontSize: 12))
+            }
+            if FeatureGate.shared.isRevealed(.gems) || !economy.canBuyWithCoins(b) {
+                Button {
+                    buy(b, gems: true)
+                } label: {
+                    HStack(spacing: 2) {
+                        GemIcon(size: 13)
+                        Text("\(economy.boosterPriceGems(b))").monospacedDigit()
+                    }
+                }
+                .buttonStyle(BulgeButtonStyle(kind: .blue, fontSize: 12))
+            }
+        }
+    }
+}
+
+/// Boss intro on level_start: "Boss! Take a boost" (doc 09 3).
+struct BossIntroCard: View {
+    let level: Int
+    @ObservedObject private var economy = Economy.shared
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: "crown.fill")
+                    .foregroundColor(Theme.coin)
+                Text(L("boss.intro_title"))
+                    .font(Theme.font(20, .heavy))
+                    .foregroundColor(Theme.cream)
+                Image(systemName: "crown.fill")
+                    .foregroundColor(Theme.coin)
+            }
+            Text(L("boss.intro_text"))
+                .font(Theme.font(13, .semibold))
+                .foregroundColor(Theme.cream.opacity(0.9))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            if economy.bossMercyAvailable(level: level) {
+                MercyPlaque()
+            }
+            if economy.bossFailStreak(level: level) > 0 {
+                Text(LF("boss.fail_streak", economy.bossFailStreak(level: level)))
+                    .font(Theme.font(11, .bold))
+                    .foregroundColor(Theme.cream.opacity(0.7))
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .fill(LinearGradient(colors: [Theme.red, Theme.redDark], startPoint: .top, endPoint: .bottom)))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.coin, lineWidth: 2))
+        .scaleEffect(shown || reduceMotion ? 1 : 0.85)
+        .opacity(shown || reduceMotion ? 1 : 0)
+        .onAppear {
+            SoundEngine.shared.play(.thud)
+            Haptics.shared.heavy()
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) { shown = true }
+        }
+    }
+}
+
+/// "The restorer helps: +1 charge on this boss" (after 4 fails in a row, once per boss).
+struct MercyPlaque: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "hand.raised.fill")
+            Text(L("boss.mercy"))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(Theme.font(12, .heavy))
+        .foregroundColor(Theme.ink)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(Capsule().fill(Theme.goldGradient))
+    }
+}

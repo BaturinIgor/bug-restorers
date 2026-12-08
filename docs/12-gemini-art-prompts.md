@@ -1,0 +1,1314 @@
+# «Жуки-реставраторы»: готовые промпты для Gemini (Nano Banana)
+
+Каждый блок копируй целиком. **Мастер-кадр** делай в новом чате. **Позу** делай в новом чате: сначала прикрепи картинку мастер-кадра, потом вставь промпт. Скачай результат и назови файл, как написано. Потом прогони папку через `cut.py` (`/mnt/project-files/conveyor-game/sprites-test/`). Gemini из России открывается через VPN.
+
+**Пропускай промпты с пометкой «НЕ НУЖНО»** (у каждого жука это idle_0, run_2, run_3, у посетителей walk_2 и walk_3): нейтральный кадр бега я беру с мастера, лишние кадры Gemini всё равно рисует одинаковыми. Номера остальных промптов не менялись.
+
+**Проверяй каждый кадр:** все мелкие детали на месте (шарики на антеннах, кисточка, пятна, число лапок). Если что-то пропало, переделай в новом чате.
+
+**Готово:** муравей целиком (1–13) и мастер-кадры всех жуков (14, 27, 40, 53, 66). Дальше усач: 16, 17, 18, 21–26. Сами картины (Мона Лиза и др.) не рисуем ИИ, берём настоящие из Wikimedia.
+
+
+## Часть 1. Жуки: мастер-кадры и позы
+
+
+## Муравей (`ant`)
+
+### 1. Муравей: мастер-кадр (новый чат)
+Сохрани как: `ant_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Master character sheet: one single character centered, 3/4 top-down view as if crawling on a table, facing right, filling about 60% of the image, 1024x1024.
+CHARACTER: a cheerful red-orange ant with three round body segments, two bent antennae with little balls at the tips, six thin legs, a tiny tool belt with a paintbrush.
+Big head (40% of height), short legs, must be readable when shown at 64 pixels.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 2. ~~Муравей: поза idle_0 (новый чат + прикрепи ant_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: совпадает с мастер-кадром, вместо него берём мастер.
+
+### 3. Муравей: поза idle_1 (новый чат + прикрепи ant_master.png)
+Сохрани как: `ant_idle_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: standing still, eyes closed in a blink (only the eyelids change). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 4. Муравей: поза run_0 (новый чат + прикрепи ant_master.png)
+Сохрани как: `ant_run_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step A: the FRONT and BACK legs on the near side are lifted high off the ground and stretched far forward, the middle near leg pushes back; body leans forward and is raised a little; antennae swing back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 5. Муравей: поза run_1 (новый чат + прикрепи ant_master.png)
+Сохрани как: `ant_run_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step B (the opposite step): the MIDDLE near leg is lifted high and stretched far forward, the front and back near legs push back; body leans forward and is raised a little; antennae swing forward. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 6. ~~Муравей: поза run_2 (новый чат + прикрепи ant_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_0, нейтральный кадр бега берём с мастера.
+
+### 7. ~~Муравей: поза run_3 (новый чат + прикрепи ant_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_1.
+
+### 8. Муравей: поза bite_0 (новый чат + прикрепи ant_master.png)
+Сохрани как: `ant_bite_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: about to eat: leaning forward, mouth closed, eyes focused. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 9. Муравей: поза bite_1 (новый чат + прикрепи ant_master.png)
+Сохрани как: `ant_bite_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: eating: mouth wide open, leaning forward. No food and no objects in the image, all legs stay on the ground. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 10. Муравей: поза bite_2 (новый чат + прикрепи ant_master.png)
+Сохрани как: `ant_bite_2.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: chomping: mouth closed, cheeks puffed, all legs stay on the ground, three small green crumbs flying to the side away from the mouth. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 11. Муравей: поза happy (новый чат + прикрепи ant_master.png)
+Сохрани как: `ant_happy.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: jumping with joy, legs spread, eyes as happy upside-down arcs, big smile. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 12. Муравей: поза sleep (новый чат + прикрепи ant_master.png)
+Сохрани как: `ant_sleep.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: sleeping curled up, eyes closed, a small round bubble near the head (no letters). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 13. Муравей: поза icon (новый чат + прикрепи ant_master.png)
+Сохрани как: `ant_icon.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: head-and-shoulders portrait, front view, looking at the viewer, centered, filling 80% of the image. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Усач (`longhorn`)
+
+### 14. Усач: мастер-кадр (новый чат)
+Сохрани как: `longhorn_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Master character sheet: one single character centered, 3/4 top-down view as if crawling on a table, facing right, filling about 60% of the image, 1024x1024.
+CHARACTER: a slim teal-green longhorn beetle with very long striped antennae curving back, an elongated shiny shell, six legs, small round glasses on the nose.
+Big head (40% of height), short legs, must be readable when shown at 64 pixels.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 15. ~~Усач: поза idle_0 (новый чат + прикрепи longhorn_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: совпадает с мастер-кадром, вместо него берём мастер.
+
+### 16. Усач: поза idle_1 (новый чат + прикрепи longhorn_master.png)
+Сохрани как: `longhorn_idle_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: standing still, eyes closed in a blink (only the eyelids change). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 17. Усач: поза run_0 (новый чат + прикрепи longhorn_master.png)
+Сохрани как: `longhorn_run_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step A: the FRONT and BACK legs on the near side are lifted high off the ground and stretched far forward, the middle near leg pushes back; body leans forward and is raised a little; antennae swing back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 18. Усач: поза run_1 (новый чат + прикрепи longhorn_master.png)
+Сохрани как: `longhorn_run_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step B (the opposite step): the MIDDLE near leg is lifted high and stretched far forward, the front and back near legs push back; body leans forward and is raised a little; antennae swing forward. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 19. ~~Усач: поза run_2 (новый чат + прикрепи longhorn_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_0, нейтральный кадр бега берём с мастера.
+
+### 20. ~~Усач: поза run_3 (новый чат + прикрепи longhorn_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_1.
+
+### 21. Усач: поза bite_0 (новый чат + прикрепи longhorn_master.png)
+Сохрани как: `longhorn_bite_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: about to eat: leaning forward, mouth closed, eyes focused. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 22. Усач: поза bite_1 (новый чат + прикрепи longhorn_master.png)
+Сохрани как: `longhorn_bite_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: eating: mouth wide open, leaning forward. No food and no objects in the image, all legs stay on the ground. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 23. Усач: поза bite_2 (новый чат + прикрепи longhorn_master.png)
+Сохрани как: `longhorn_bite_2.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: chomping: mouth closed, cheeks puffed, all legs stay on the ground, three small green crumbs flying to the side away from the mouth. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 24. Усач: поза happy (новый чат + прикрепи longhorn_master.png)
+Сохрани как: `longhorn_happy.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: jumping with joy, legs spread, eyes as happy upside-down arcs, big smile. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 25. Усач: поза sleep (новый чат + прикрепи longhorn_master.png)
+Сохрани как: `longhorn_sleep.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: sleeping curled up, eyes closed, a small round bubble near the head (no letters). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 26. Усач: поза icon (новый чат + прикрепи longhorn_master.png)
+Сохрани как: `longhorn_icon.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: head-and-shoulders portrait, front view, looking at the viewer, centered, filling 80% of the image. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Пчела (`bee`)
+
+### 27. Пчела: мастер-кадр (новый чат)
+Сохрани как: `bee_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Master character sheet: one single character centered, 3/4 top-down view as if crawling on a table, facing right, filling about 60% of the image, 1024x1024.
+CHARACTER: a plump yellow-and-black striped bee with translucent light-blue wings, a fuzzy collar, a short stinger, holding a tiny sponge.
+Big head (40% of height), short legs, must be readable when shown at 64 pixels.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 28. ~~Пчела: поза idle_0 (новый чат + прикрепи bee_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: совпадает с мастер-кадром, вместо него берём мастер.
+
+### 29. Пчела: поза idle_1 (новый чат + прикрепи bee_master.png)
+Сохрани как: `bee_idle_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: standing still, eyes closed in a blink (only the eyelids change). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 30. Пчела: поза run_0 (новый чат + прикрепи bee_master.png)
+Сохрани как: `bee_run_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step A: the FRONT and BACK legs on the near side are lifted high off the ground and stretched far forward, the middle near leg pushes back; body leans forward and is raised a little; antennae swing back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 31. Пчела: поза run_1 (новый чат + прикрепи bee_master.png)
+Сохрани как: `bee_run_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step B (the opposite step): the MIDDLE near leg is lifted high and stretched far forward, the front and back near legs push back; body leans forward and is raised a little; antennae swing forward. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 32. ~~Пчела: поза run_2 (новый чат + прикрепи bee_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_0, нейтральный кадр бега берём с мастера.
+
+### 33. ~~Пчела: поза run_3 (новый чат + прикрепи bee_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_1.
+
+### 34. Пчела: поза bite_0 (новый чат + прикрепи bee_master.png)
+Сохрани как: `bee_bite_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: about to eat: leaning forward, mouth closed, eyes focused. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 35. Пчела: поза bite_1 (новый чат + прикрепи bee_master.png)
+Сохрани как: `bee_bite_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: eating: mouth wide open, leaning forward. No food and no objects in the image, all legs stay on the ground. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 36. Пчела: поза bite_2 (новый чат + прикрепи bee_master.png)
+Сохрани как: `bee_bite_2.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: chomping: mouth closed, cheeks puffed, all legs stay on the ground, three small green crumbs flying to the side away from the mouth. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 37. Пчела: поза happy (новый чат + прикрепи bee_master.png)
+Сохрани как: `bee_happy.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: jumping with joy, legs spread, eyes as happy upside-down arcs, big smile. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 38. Пчела: поза sleep (новый чат + прикрепи bee_master.png)
+Сохрани как: `bee_sleep.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: sleeping curled up, eyes closed, a small round bubble near the head (no letters). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 39. Пчела: поза icon (новый чат + прикрепи bee_master.png)
+Сохрани как: `bee_icon.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: head-and-shoulders portrait, front view, looking at the viewer, centered, filling 80% of the image. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Гусеница (`caterpillar`)
+
+### 40. Гусеница: мастер-кадр (новый чат)
+Сохрани как: `caterpillar_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Master character sheet: one single character centered, 3/4 top-down view as if crawling on a table, facing right, filling about 60% of the image, 1024x1024.
+CHARACTER: a long green caterpillar made of 6 round segments with small feet, a little red beret on the head, rosy cheeks.
+Big head (40% of height), short legs, must be readable when shown at 64 pixels.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 41. ~~Гусеница: поза idle_0 (новый чат + прикрепи caterpillar_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: совпадает с мастер-кадром, вместо него берём мастер.
+
+### 42. Гусеница: поза idle_1 (новый чат + прикрепи caterpillar_master.png)
+Сохрани как: `caterpillar_idle_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: standing still, eyes closed in a blink (only the eyelids change). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 43. Гусеница: поза run_0 (новый чат + прикрепи caterpillar_master.png)
+Сохрани как: `caterpillar_run_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step A: the FRONT and BACK legs on the near side are lifted high off the ground and stretched far forward, the middle near leg pushes back; body leans forward and is raised a little; antennae swing back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 44. Гусеница: поза run_1 (новый чат + прикрепи caterpillar_master.png)
+Сохрани как: `caterpillar_run_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step B (the opposite step): the MIDDLE near leg is lifted high and stretched far forward, the front and back near legs push back; body leans forward and is raised a little; antennae swing forward. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 45. ~~Гусеница: поза run_2 (новый чат + прикрепи caterpillar_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_0, нейтральный кадр бега берём с мастера.
+
+### 46. ~~Гусеница: поза run_3 (новый чат + прикрепи caterpillar_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_1.
+
+### 47. Гусеница: поза bite_0 (новый чат + прикрепи caterpillar_master.png)
+Сохрани как: `caterpillar_bite_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: about to eat: leaning forward, mouth closed, eyes focused. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 48. Гусеница: поза bite_1 (новый чат + прикрепи caterpillar_master.png)
+Сохрани как: `caterpillar_bite_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: eating: mouth wide open, leaning forward. No food and no objects in the image, all legs stay on the ground. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 49. Гусеница: поза bite_2 (новый чат + прикрепи caterpillar_master.png)
+Сохрани как: `caterpillar_bite_2.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: chomping: mouth closed, cheeks puffed, all legs stay on the ground, three small green crumbs flying to the side away from the mouth. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 50. Гусеница: поза happy (новый чат + прикрепи caterpillar_master.png)
+Сохрани как: `caterpillar_happy.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: jumping with joy, legs spread, eyes as happy upside-down arcs, big smile. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 51. Гусеница: поза sleep (новый чат + прикрепи caterpillar_master.png)
+Сохрани как: `caterpillar_sleep.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: sleeping curled up, eyes closed, a small round bubble near the head (no letters). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 52. Гусеница: поза icon (новый чат + прикрепи caterpillar_master.png)
+Сохрани как: `caterpillar_icon.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: head-and-shoulders portrait, front view, looking at the viewer, centered, filling 80% of the image. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Скарабей (`scarab`)
+
+### 53. Скарабей: мастер-кадр (новый чат)
+Сохрани как: `scarab_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Master character sheet: one single character centered, 3/4 top-down view as if crawling on a table, facing right, filling about 60% of the image, 1024x1024.
+CHARACTER: a wide glossy bronze scarab beetle with one small horn on the head, a metallic shell with a soft rainbow sheen, six sturdy legs.
+Big head (40% of height), short legs, must be readable when shown at 64 pixels.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 54. ~~Скарабей: поза idle_0 (новый чат + прикрепи scarab_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: совпадает с мастер-кадром, вместо него берём мастер.
+
+### 55. Скарабей: поза idle_1 (новый чат + прикрепи scarab_master.png)
+Сохрани как: `scarab_idle_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: standing still, eyes closed in a blink (only the eyelids change). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 56. Скарабей: поза run_0 (новый чат + прикрепи scarab_master.png)
+Сохрани как: `scarab_run_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step A: the FRONT and BACK legs on the near side are lifted high off the ground and stretched far forward, the middle near leg pushes back; body leans forward and is raised a little; antennae swing back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 57. Скарабей: поза run_1 (новый чат + прикрепи scarab_master.png)
+Сохрани как: `scarab_run_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step B (the opposite step): the MIDDLE near leg is lifted high and stretched far forward, the front and back near legs push back; body leans forward and is raised a little; antennae swing forward. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 58. ~~Скарабей: поза run_2 (новый чат + прикрепи scarab_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_0, нейтральный кадр бега берём с мастера.
+
+### 59. ~~Скарабей: поза run_3 (новый чат + прикрепи scarab_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_1.
+
+### 60. Скарабей: поза bite_0 (новый чат + прикрепи scarab_master.png)
+Сохрани как: `scarab_bite_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: about to eat: leaning forward, mouth closed, eyes focused. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 61. Скарабей: поза bite_1 (новый чат + прикрепи scarab_master.png)
+Сохрани как: `scarab_bite_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: eating: mouth wide open, leaning forward. No food and no objects in the image, all legs stay on the ground. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 62. Скарабей: поза bite_2 (новый чат + прикрепи scarab_master.png)
+Сохрани как: `scarab_bite_2.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: chomping: mouth closed, cheeks puffed, all legs stay on the ground, three small green crumbs flying to the side away from the mouth. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 63. Скарабей: поза happy (новый чат + прикрепи scarab_master.png)
+Сохрани как: `scarab_happy.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: jumping with joy, legs spread, eyes as happy upside-down arcs, big smile. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 64. Скарабей: поза sleep (новый чат + прикрепи scarab_master.png)
+Сохрани как: `scarab_sleep.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: sleeping curled up, eyes closed, a small round bubble near the head (no letters). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 65. Скарабей: поза icon (новый чат + прикрепи scarab_master.png)
+Сохрани как: `scarab_icon.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: head-and-shoulders portrait, front view, looking at the viewer, centered, filling 80% of the image. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Божья коровка (`ladybug`)
+
+### 66. Божья коровка: мастер-кадр (новый чат)
+Сохрани как: `ladybug_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Master character sheet: one single character centered, 3/4 top-down view as if crawling on a table, facing right, filling about 60% of the image, 1024x1024.
+CHARACTER: a round red ladybug with seven black spots, a black head with white cheek dots, tiny wings peeking from under the shell.
+Big head (40% of height), short legs, must be readable when shown at 64 pixels.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 67. ~~Божья коровка: поза idle_0 (новый чат + прикрепи ladybug_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: совпадает с мастер-кадром, вместо него берём мастер.
+
+### 68. Божья коровка: поза idle_1 (новый чат + прикрепи ladybug_master.png)
+Сохрани как: `ladybug_idle_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: standing still, eyes closed in a blink (only the eyelids change). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 69. Божья коровка: поза run_0 (новый чат + прикрепи ladybug_master.png)
+Сохрани как: `ladybug_run_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step A: the FRONT and BACK legs on the near side are lifted high off the ground and stretched far forward, the middle near leg pushes back; body leans forward and is raised a little; antennae swing back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 70. Божья коровка: поза run_1 (новый чат + прикрепи ladybug_master.png)
+Сохрани как: `ladybug_run_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step B (the opposite step): the MIDDLE near leg is lifted high and stretched far forward, the front and back near legs push back; body leans forward and is raised a little; antennae swing forward. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 71. ~~Божья коровка: поза run_2 (новый чат + прикрепи ladybug_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_0, нейтральный кадр бега берём с мастера.
+
+### 72. ~~Божья коровка: поза run_3 (новый чат + прикрепи ladybug_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: Gemini повторяет позу run_1.
+
+### 73. Божья коровка: поза bite_0 (новый чат + прикрепи ladybug_master.png)
+Сохрани как: `ladybug_bite_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: about to eat: leaning forward, mouth closed, eyes focused. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 74. Божья коровка: поза bite_1 (новый чат + прикрепи ladybug_master.png)
+Сохрани как: `ladybug_bite_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: eating: mouth wide open, leaning forward. No food and no objects in the image, all legs stay on the ground. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 75. Божья коровка: поза bite_2 (новый чат + прикрепи ladybug_master.png)
+Сохрани как: `ladybug_bite_2.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: chomping: mouth closed, cheeks puffed, all legs stay on the ground, three small green crumbs flying to the side away from the mouth. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 76. Божья коровка: поза happy (новый чат + прикрепи ladybug_master.png)
+Сохрани как: `ladybug_happy.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: jumping with joy, legs spread, eyes as happy upside-down arcs, big smile. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 77. Божья коровка: поза sleep (новый чат + прикрепи ladybug_master.png)
+Сохрани как: `ladybug_sleep.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: sleeping curled up, eyes closed, a small round bubble near the head (no letters). The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 78. Божья коровка: поза icon (новый чат + прикрепи ladybug_master.png)
+Сохрани как: `ladybug_icon.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: head-and-shoulders portrait, front view, looking at the viewer, centered, filling 80% of the image. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Часть 2. Легендарные скины
+Для скина: новый чат, прикрепи мастер-кадр базового вида, вставь промпт. Потом для каждой позы: новый чат, прикрепи **кадр позы базового вида** (например `ant_run_0.png`) и вставь тот же промпт скина, заменив в конце имя файла. Позы скинов делай только те, что есть у базового жука: idle_1, run_0, run_1, bite_0–2, happy, sleep, icon (idle_0, run_2, run_3 не нужны).
+
+### 79. Скин «Звёздный муравей»: мастер (прикрепи ant_master.png)
+Сохрани как: `leg_starry_ant_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a night-sky ant: deep blue body with swirling Van Gogh style star swirls painted on it, tiny glowing yellow stars on the antenna tips.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 80. Скин «Звёздный муравей»: любая поза (прикрепи 2 картинки: кадр позы ant_*.png и leg_starry_ant_master.png)
+Сохрани как: `leg_starry_ant_<поза>.png, например leg_starry_ant_run_0.png`
+
+```
+Two images are attached. Take the pose from the first image and the design from the second image. Keep exactly the pose, silhouette, size and position of the first image. Restyle it as: a night-sky ant: deep blue body with swirling Van Gogh style star swirls painted on it, tiny glowing yellow stars on the antenna tips, matching the second image exactly.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 81. Скин «Механический жук-часовщик»: мастер (прикрепи longhorn_master.png)
+Сохрани как: `leg_clockwork_longhorn_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a clockwork brass longhorn beetle: polished brass and copper plates, tiny visible gears in the shell, a wind-up key on the back, antennae as thin golden springs.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 82. Скин «Механический жук-часовщик»: любая поза (прикрепи 2 картинки: кадр позы longhorn_*.png и leg_clockwork_longhorn_master.png)
+Сохрани как: `leg_clockwork_longhorn_<поза>.png, например leg_clockwork_longhorn_run_0.png`
+
+```
+Two images are attached. Take the pose from the first image and the design from the second image. Keep exactly the pose, silhouette, size and position of the first image. Restyle it as: a clockwork brass longhorn beetle: polished brass and copper plates, tiny visible gears in the shell, a wind-up key on the back, antennae as thin golden springs, matching the second image exactly.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 83. Скин «Хрустальная стрекоза»: мастер (прикрепи bee_master.png)
+Сохрани как: `leg_crystal_dragonfly_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a crystal dragonfly: transparent faceted glass body with prism reflections and four long iridescent wings, same body size as the original bee.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 84. Скин «Хрустальная стрекоза»: любая поза (прикрепи 2 картинки: кадр позы bee_*.png и leg_crystal_dragonfly_master.png)
+Сохрани как: `leg_crystal_dragonfly_<поза>.png, например leg_crystal_dragonfly_run_0.png`
+
+```
+Two images are attached. Take the pose from the first image and the design from the second image. Keep exactly the pose, silhouette, size and position of the first image. Restyle it as: a crystal dragonfly: transparent faceted glass body with prism reflections and four long iridescent wings, same body size as the original bee, matching the second image exactly.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 85. Скин «Огненный феникс»: мастер (прикрепи caterpillar_master.png)
+Сохрани как: `leg_phoenix_caterpillar_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a fire phoenix caterpillar: segments glowing orange-red like embers, a small flame crest on the head, a golden feather tail on the last segment.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 86. Скин «Огненный феникс»: любая поза (прикрепи 2 картинки: кадр позы caterpillar_*.png и leg_phoenix_caterpillar_master.png)
+Сохрани как: `leg_phoenix_caterpillar_<поза>.png, например leg_phoenix_caterpillar_run_0.png`
+
+```
+Two images are attached. Take the pose from the first image and the design from the second image. Keep exactly the pose, silhouette, size and position of the first image. Restyle it as: a fire phoenix caterpillar: segments glowing orange-red like embers, a small flame crest on the head, a golden feather tail on the last segment, matching the second image exactly.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 87. Скин «Золотой скарабей Фаберже»: мастер (прикрепи scarab_master.png)
+Сохрани как: `leg_faberge_scarab_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a Fabergé jewelled scarab: enamelled royal-blue shell with gold filigree lines, small inlaid gemstones, pearl-white highlights.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 88. Скин «Золотой скарабей Фаберже»: любая поза (прикрепи 2 картинки: кадр позы scarab_*.png и leg_faberge_scarab_master.png)
+Сохрани как: `leg_faberge_scarab_<поза>.png, например leg_faberge_scarab_run_0.png`
+
+```
+Two images are attached. Take the pose from the first image and the design from the second image. Keep exactly the pose, silhouette, size and position of the first image. Restyle it as: a Fabergé jewelled scarab: enamelled royal-blue shell with gold filigree lines, small inlaid gemstones, pearl-white highlights, matching the second image exactly.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 89. Скин «Жук-реставратор Леонардо»: мастер (прикрепи ladybug_master.png)
+Сохрани как: `myth_leonardo_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a wise Renaissance master bug: small dark-red beret, long white beard, holding a brush and a palette, sepia sketch lines decorating the shell.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 90. Скин «Жук-реставратор Леонардо»: любая поза (прикрепи 2 картинки: кадр позы ladybug_*.png и myth_leonardo_master.png)
+Сохрани как: `myth_leonardo_<поза>.png, например myth_leonardo_run_0.png`
+
+```
+Two images are attached. Take the pose from the first image and the design from the second image. Keep exactly the pose, silhouette, size and position of the first image. Restyle it as: a wise Renaissance master bug: small dark-red beret, long white beard, holding a brush and a palette, sepia sketch lines decorating the shell, matching the second image exactly.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Часть 3. Плитки грязи (без magenta)
+
+### 91. Плитка «Мох»
+Сохрани как: `grime_moss.png`
+
+```
+Seamless tileable square texture, 1024x1024, top-down view, cute cartoon style with soft chunky shapes, flat even lighting, no outline at the edges, must still read clearly when shown at 40 pixels: soft bumpy green moss with tiny light-green dots. No text.
+```
+
+### 92. Плитка «Мох», въевшаяся (прикрепи grime_moss.png)
+Сохрани как: `grime_moss_double.png`
+
+```
+Edit the attached seamless texture: make it darker and denser and add thin white crack lines across it. Keep it seamless and tileable, same style.
+```
+
+### 93. Плитка «Пыль»
+Сохрани как: `grime_dust.png`
+
+```
+Seamless tileable square texture, 1024x1024, top-down view, cute cartoon style with soft chunky shapes, flat even lighting, no outline at the edges, must still read clearly when shown at 40 pixels: grey-brown dust layer with diagonal smudge strokes. No text.
+```
+
+### 94. Плитка «Пыль», въевшаяся (прикрепи grime_dust.png)
+Сохрани как: `grime_dust_double.png`
+
+```
+Edit the attached seamless texture: make it darker and denser and add thin white crack lines across it. Keep it seamless and tileable, same style.
+```
+
+### 95. Плитка «Сажа»
+Сохрани как: `grime_soot.png`
+
+```
+Seamless tileable square texture, 1024x1024, top-down view, cute cartoon style with soft chunky shapes, flat even lighting, no outline at the edges, must still read clearly when shown at 40 pixels: dark grey soot with a subtle grid of thin cracks. No text.
+```
+
+### 96. Плитка «Сажа», въевшаяся (прикрепи grime_soot.png)
+Сохрани как: `grime_soot_double.png`
+
+```
+Edit the attached seamless texture: make it darker and denser and add thin white crack lines across it. Keep it seamless and tileable, same style.
+```
+
+### 97. Плитка «Плесень»
+Сохрани как: `grime_mold.png`
+
+```
+Seamless tileable square texture, 1024x1024, top-down view, cute cartoon style with soft chunky shapes, flat even lighting, no outline at the edges, must still read clearly when shown at 40 pixels: blue-teal fuzzy mold with small round spores. No text.
+```
+
+### 98. Плитка «Плесень», въевшаяся (прикрепи grime_mold.png)
+Сохрани как: `grime_mold_double.png`
+
+```
+Edit the attached seamless texture: make it darker and denser and add thin white crack lines across it. Keep it seamless and tileable, same style.
+```
+
+### 99. Плитка «Ржавчина»
+Сохрани как: `grime_rust.png`
+
+```
+Seamless tileable square texture, 1024x1024, top-down view, cute cartoon style with soft chunky shapes, flat even lighting, no outline at the edges, must still read clearly when shown at 40 pixels: orange-brown rust with wavy streaks. No text.
+```
+
+### 100. Плитка «Ржавчина», въевшаяся (прикрепи grime_rust.png)
+Сохрани как: `grime_rust_double.png`
+
+```
+Edit the attached seamless texture: make it darker and denser and add thin white crack lines across it. Keep it seamless and tileable, same style.
+```
+
+### 101. Плитка «Лишайник»
+Сохрани как: `grime_lichen.png`
+
+```
+Seamless tileable square texture, 1024x1024, top-down view, cute cartoon style with soft chunky shapes, flat even lighting, no outline at the edges, must still read clearly when shown at 40 pixels: mustard-yellow lichen with small cross-shaped patches. No text.
+```
+
+### 102. Плитка «Лишайник», въевшаяся (прикрепи grime_lichen.png)
+Сохрани как: `grime_lichen_double.png`
+
+```
+Edit the attached seamless texture: make it darker and denser and add thin white crack lines across it. Keep it seamless and tileable, same style.
+```
+
+### 103. Плитка «Лак»
+Сохрани как: `cell_varnish.png`
+
+```
+Seamless tileable square texture, 1024x1024, top-down view, cute cartoon style with soft chunky shapes, flat even lighting, no outline at the edges, must still read clearly when shown at 40 pixels: glossy transparent amber varnish layer with one bright diagonal shine. No text.
+```
+
+### 104. Плитка «Смола»
+Сохрани как: `cell_resin.png`
+
+```
+Seamless tileable square texture, 1024x1024, top-down view, cute cartoon style with soft chunky shapes, flat even lighting, no outline at the edges, must still read clearly when shown at 40 pixels: sticky dark amber resin with small bubbles. No text.
+```
+
+### 105. Особые клетки: замок, ключ, стрелка, туннели
+Сохрани как: `special_cells_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 5 separate game objects in one row with wide magenta gaps, same size and light: 1) small golden padlock on a wooden plate, 2) small golden key, 3) carved wooden arrow plate pointing right, 4) round dark hole with a blue stone rim, 5) round dark hole with a green stone rim.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Часть 4. Интерфейс
+
+### 106. Лист валют и наград
+Сохрани как: `ui_sheet_currency.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 16 separate game UI icons on a 4x4 grid with wide magenta gaps, each icon centered in its cell, same size and same light: gold coin, stack of gold coins, blue crystal gem, pile of blue gems, red heart, red heart with an infinity sign, sparkle star, golden star, silver star, empty star outline, closed wooden treasure chest, open treasure chest with golden glow, purple foil card pack, blue foil card pack, gold foil card pack, piggy bank shaped like a ladybug.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 107. Лист бустеров и иконок
+Сохрани как: `ui_sheet_boosters.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 16 separate game UI icons on a 4x4 grid with wide magenta gaps, each icon centered in its cell, same size and same light: ladybug inside a small glass jar, magnifying glass, hourglass with a curved arrow, butterfly net, small anthill mound with ants, small vacuum cleaner, rainbow-colored beetle, magnifying glass glowing green like an x-ray, golden padlock, golden key, gift box with a bow, calendar page, golden trophy cup, golden crown, film clapperboard, gear.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 108. UI: ui_frame_gold
+Сохрани как: `ui_frame_gold.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+an ornate gold picture frame, empty inside (the inside is magenta), front view, square, centered, large, clean edges for slicing.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 109. UI: ui_button_orange
+Сохрани как: `ui_button_orange.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+a wide rounded glossy orange game button, blank, no text, centered, large, clean edges for slicing.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 110. UI: ui_button_green
+Сохрани как: `ui_button_green.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+a wide rounded glossy green game button, blank, no text, centered, large, clean edges for slicing.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 111. UI: ui_panel
+Сохрани как: `ui_panel.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+a cream parchment panel with small gold corners, blank, centered, large, clean edges for slicing.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 112. UI: ui_card_frames
+Сохрани как: `ui_card_frames.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+five card frames in a row: plain wood, bronze, silver, gold, rainbow holographic, each empty inside (magenta), centered, large, clean edges for slicing.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Часть 5. Музей
+
+### 113. Зал lobby: dusty (новый чат)
+Сохрани как: `hall_lobby_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: the museum entrance lobby with a ticket desk and a grand staircase. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 114. Зал lobby: restored (новый чат + прикрепи hall_lobby_dusty.png)
+Сохрани как: `hall_lobby_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 115. Зал renaissance: dusty (новый чат)
+Сохрани как: `hall_renaissance_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Italian Renaissance: arches, marble columns, frescoed ceiling. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 116. Зал renaissance: restored (новый чат + прикрепи hall_renaissance_dusty.png)
+Сохрани как: `hall_renaissance_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 117. Зал baroque: dusty (новый чат)
+Сохрани как: `hall_baroque_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Baroque: rich red walls, gilded ornaments, heavy drapes. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 118. Зал baroque: restored (новый чат + прикрепи hall_baroque_dusty.png)
+Сохрани как: `hall_baroque_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 119. Зал dutch_golden_age: dusty (новый чат)
+Сохрани как: `hall_dutch_golden_age_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Dutch Golden Age: dark wood panels, checkered floor, tall windows. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 120. Зал dutch_golden_age: restored (новый чат + прикрепи hall_dutch_golden_age_dusty.png)
+Сохрани как: `hall_dutch_golden_age_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 121. Зал ukiyo_e: dusty (новый чат)
+Сохрани как: `hall_ukiyo_e_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Japanese ukiyo-e: paper screens, tatami, cherry blossom branch. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 122. Зал ukiyo_e: restored (новый чат + прикрепи hall_ukiyo_e_dusty.png)
+Сохрани как: `hall_ukiyo_e_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 123. Зал romanticism: dusty (новый чат)
+Сохрани как: `hall_romanticism_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Romanticism: dramatic stormy-sky skylight, dark green walls. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 124. Зал romanticism: restored (новый чат + прикрепи hall_romanticism_dusty.png)
+Сохрани как: `hall_romanticism_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 125. Зал impressionism: dusty (новый чат)
+Сохрани как: `hall_impressionism_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Impressionism: bright airy hall, pastel walls, big windows to a garden. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 126. Зал impressionism: restored (новый чат + прикрепи hall_impressionism_dusty.png)
+Сохрани как: `hall_impressionism_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 127. Зал post_impressionism: dusty (новый чат)
+Сохрани как: `hall_post_impressionism_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Post-Impressionism: sunflower-yellow walls, bold blue doors. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 128. Зал post_impressionism: restored (новый чат + прикрепи hall_post_impressionism_dusty.png)
+Сохрани как: `hall_post_impressionism_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 129. Зал modern: dusty (новый чат)
+Сохрани как: `hall_modern_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Modern art: white minimal hall, geometric benches. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 130. Зал modern: restored (новый чат + прикрепи hall_modern_dusty.png)
+Сохрани как: `hall_modern_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 131. Зал russian_classics: dusty (новый чат)
+Сохрани как: `hall_russian_classics_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Russian classics: wooden carved details, warm ochre walls, tiled stove. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 132. Зал russian_classics: restored (новый чат + прикрепи hall_russian_classics_dusty.png)
+Сохрани как: `hall_russian_classics_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 133. Зал islamic_art: dusty (новый чат)
+Сохрани как: `hall_islamic_art_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Islamic art: geometric tile patterns, arches, mosaic floor. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 134. Зал islamic_art: restored (новый чат + прикрепи hall_islamic_art_dusty.png)
+Сохрани как: `hall_islamic_art_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 135. Зал chinese_painting: dusty (новый чат)
+Сохрани как: `hall_chinese_painting_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Chinese painting: red lacquer columns, lanterns, scroll racks. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 136. Зал chinese_painting: restored (новый чат + прикрепи hall_chinese_painting_dusty.png)
+Сохрани как: `hall_chinese_painting_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 137. Зал art_nouveau: dusty (новый чат)
+Сохрани как: `hall_art_nouveau_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: Art Nouveau: curved floral iron work, stained glass ceiling. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 138. Зал art_nouveau: restored (новый чат + прикрепи hall_art_nouveau_dusty.png)
+Сохрани как: `hall_art_nouveau_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 139. Зал sculpture_garden: dusty (новый чат)
+Сохрани как: `hall_sculpture_garden_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: an indoor sculpture garden with glass roof, plants and empty pedestals. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 140. Зал sculpture_garden: restored (новый чат + прикрепи hall_sculpture_garden_dusty.png)
+Сохрани как: `hall_sculpture_garden_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 141. Зал masterpieces: dusty (новый чат)
+Сохрани как: `hall_masterpieces_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: the hall of masterpieces: deep blue velvet walls, spotlights, red rope barriers. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 142. Зал masterpieces: restored (новый чат + прикрепи hall_masterpieces_dusty.png)
+Сохрани как: `hall_masterpieces_restored.png`
+
+```
+Edit the attached image. Keep EXACTLY the same room: same camera, same architecture, walls, columns, windows, stairs, doors, chandeliers and furniture in the same places, same size 1536x1024. Only restore it: remove cobwebs, cracks, dust and the sheets on furniture, repair the plaster, polish the floor, add a few flowers in vases, warm bright light. Leave the large wall areas empty (no paintings). No people, no text.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+```
+
+### 143. Золотой зал
+Сохрани как: `hall_golden.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024: a gilded golden hall with crystal chandeliers, red velvet rope barriers and large empty gold frames on the walls. No people, no text.
+```
+
+### 144. Посетитель visitor_beetle: мастер
+Сохрани как: `visitor_beetle_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+One single character, full body, side view facing right, standing, centered, 1024x1024: a small cute beetle visitor in a long coat and a hat.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 145. Посетитель visitor_beetle: walk_0 (прикрепи visitor_beetle_master.png)
+Сохрани как: `visitor_beetle_walk_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: walking, step A: near leg far forward, far leg back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 146. Посетитель visitor_beetle: walk_1 (прикрепи visitor_beetle_master.png)
+Сохрани как: `visitor_beetle_walk_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: walking, step B: the opposite step, far leg forward, near leg back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 147. ~~Посетитель visitor_beetle: walk_2 (прикрепи visitor_beetle_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: повторяет walk_0.
+
+### 148. ~~Посетитель visitor_beetle: walk_3 (прикрепи visitor_beetle_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: повторяет walk_1.
+
+### 149. Посетитель visitor_beetle: look (прикрепи visitor_beetle_master.png)
+Сохрани как: `visitor_beetle_look.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: looking up at a painting with admiration. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 150. Посетитель visitor_beetle: clap (прикрепи visitor_beetle_master.png)
+Сохрани как: `visitor_beetle_clap.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: clapping happily. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 151. Посетитель visitor_grandma: мастер
+Сохрани как: `visitor_grandma_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+One single character, full body, side view facing right, standing, centered, 1024x1024: a grandma ladybug with a handbag and glasses.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 152. Посетитель visitor_grandma: walk_0 (прикрепи visitor_grandma_master.png)
+Сохрани как: `visitor_grandma_walk_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: walking, step A: near leg far forward, far leg back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 153. Посетитель visitor_grandma: walk_1 (прикрепи visitor_grandma_master.png)
+Сохрани как: `visitor_grandma_walk_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: walking, step B: the opposite step, far leg forward, near leg back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 154. ~~Посетитель visitor_grandma: walk_2 (прикрепи visitor_grandma_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: повторяет walk_0.
+
+### 155. ~~Посетитель visitor_grandma: walk_3 (прикрепи visitor_grandma_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: повторяет walk_1.
+
+### 156. Посетитель visitor_grandma: look (прикрепи visitor_grandma_master.png)
+Сохрани как: `visitor_grandma_look.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: looking up at a painting with admiration. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 157. Посетитель visitor_grandma: clap (прикрепи visitor_grandma_master.png)
+Сохрани как: `visitor_grandma_clap.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: clapping happily. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 158. Посетитель visitor_kid: мастер
+Сохрани как: `visitor_kid_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+One single character, full body, side view facing right, standing, centered, 1024x1024: a kid ant holding a balloon.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 159. Посетитель visitor_kid: walk_0 (прикрепи visitor_kid_master.png)
+Сохрани как: `visitor_kid_walk_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: walking, step A: near leg far forward, far leg back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 160. Посетитель visitor_kid: walk_1 (прикрепи visitor_kid_master.png)
+Сохрани как: `visitor_kid_walk_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: walking, step B: the opposite step, far leg forward, near leg back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 161. ~~Посетитель visitor_kid: walk_2 (прикрепи visitor_kid_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: повторяет walk_0.
+
+### 162. ~~Посетитель visitor_kid: walk_3 (прикрепи visitor_kid_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: повторяет walk_1.
+
+### 163. Посетитель visitor_kid: look (прикрепи visitor_kid_master.png)
+Сохрани как: `visitor_kid_look.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: looking up at a painting with admiration. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 164. Посетитель visitor_kid: clap (прикрепи visitor_kid_master.png)
+Сохрани как: `visitor_kid_clap.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: clapping happily. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 165. Посетитель visitor_critic: мастер
+Сохрани как: `visitor_critic_master.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+One single character, full body, side view facing right, standing, centered, 1024x1024: a snail art critic with a monocle.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 166. Посетитель visitor_critic: walk_0 (прикрепи visitor_critic_master.png)
+Сохрани как: `visitor_critic_walk_0.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: walking, step A: near leg far forward, far leg back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 167. Посетитель visitor_critic: walk_1 (прикрепи visitor_critic_master.png)
+Сохрани как: `visitor_critic_walk_1.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: walking, step B: the opposite step, far leg forward, near leg back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 168. ~~Посетитель visitor_critic: walk_2 (прикрепи visitor_critic_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: повторяет walk_0.
+
+### 169. ~~Посетитель visitor_critic: walk_3 (прикрепи visitor_critic_master.png)~~ — НЕ НУЖНО, пропусти
+Причина: повторяет walk_1.
+
+### 170. Посетитель visitor_critic: look (прикрепи visitor_critic_master.png)
+Сохрани как: `visitor_critic_look.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: looking up at a painting with admiration. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 171. Посетитель visitor_critic: clap (прикрепи visitor_critic_master.png)
+Сохрани как: `visitor_critic_clap.png`
+
+```
+Edit the attached character. Keep exactly the same design, colors, size and position. Only change the pose to: clapping happily. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Часть 6. Иконка приложения (сделай 4 раза, выбери лучшие)
+
+### 172. Иконка
+Сохрани как: `app_icon_v1..v4.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+App icon, square 1024x1024, no text. A thick ornate gold picture frame fills the icon. Inside: a starry night sky painting, the left half still covered with green moss grime, the right half freshly cleaned and vivid. In front: a big cheerful orange beetle with huge glossy eyes and a happy open smile, a few grime crumbs flying off to the side away from the mouth. Burgundy background around the frame. High contrast, readable at 60 pixels.
+```

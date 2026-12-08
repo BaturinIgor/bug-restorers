@@ -1,0 +1,4046 @@
+{
+ "decor_gifts": [
+  {
+   "id": "poster_starry_night",
+   "params": {
+    "painting": "starry_night"
+   },
+   "template": "poster"
+  }
+ ],
+ "golden_hall": [
+  {
+   "index": 0,
+   "key": "golden_floor",
+   "title_key": "golden.task.golden_floor",
+   "variants": [
+    {
+     "params": {
+      "material": "gold_leaf"
+     },
+     "template": "golden_floor"
+    },
+    {
+     "params": {
+      "material": "rose_gold"
+     },
+     "template": "golden_floor"
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "key": "golden_walls",
+   "title_key": "golden.task.golden_walls",
+   "variants": [
+    {
+     "params": {
+      "material": "gold_leaf"
+     },
+     "template": "golden_walls"
+    },
+    {
+     "params": {
+      "material": "rose_gold"
+     },
+     "template": "golden_walls"
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "key": "golden_light",
+   "title_key": "golden.task.golden_light",
+   "variants": [
+    {
+     "params": {
+      "material": "gold_leaf"
+     },
+     "template": "golden_light"
+    },
+    {
+     "params": {
+      "material": "rose_gold"
+     },
+     "template": "golden_light"
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "key": "golden_benches",
+   "title_key": "golden.task.golden_benches",
+   "variants": [
+    {
+     "params": {
+      "material": "gold_leaf"
+     },
+     "template": "golden_benches"
+    },
+    {
+     "params": {
+      "material": "rose_gold"
+     },
+     "template": "golden_benches"
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "key": "golden_ceiling",
+   "title_key": "golden.task.golden_ceiling",
+   "variants": [
+    {
+     "params": {
+      "material": "gold_leaf"
+     },
+     "template": "golden_ceiling"
+    },
+    {
+     "params": {
+      "material": "rose_gold"
+     },
+     "template": "golden_ceiling"
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "key": "golden_pedestal",
+   "title_key": "golden.task.golden_pedestal",
+   "variants": [
+    {
+     "params": {
+      "material": "gold_leaf"
+     },
+     "template": "golden_pedestal"
+    },
+    {
+     "params": {
+      "material": "rose_gold"
+     },
+     "template": "golden_pedestal"
+    }
+   ]
+  }
+ ],
+ "intro_task": {
+  "key": "new_restoration_wall",
+  "painting_level": 4,
+  "title_key": "museum.task.intro"
+ },
+ "rooms": [
+  {
+   "id": "lobby",
+   "levels": [
+    4,
+    20
+   ],
+   "name_key": "museum.room.lobby",
+   "painting_hall": null,
+   "palette": {
+    "accent": "#8E1B2B",
+    "floor": "#9C6B3E",
+    "wall": "#E8DCC4"
+   },
+   "tasks": [
+    {
+     "key": "cash_desk",
+     "title_key": "museum.task.cash_desk",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E8DCC4",
+        "material": "wood"
+       },
+       "template": "cash_desk"
+      },
+      "free2": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "marble"
+       },
+       "template": "cash_desk"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "gilded",
+        "shine": "1"
+       },
+       "template": "cash_desk"
+      }
+     }
+    },
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E8DCC4",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#8E1B2B",
+        "material": "glowing_floor"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "cloakroom",
+     "title_key": "museum.task.cloakroom",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E8DCC4",
+        "material": "hooks"
+       },
+       "template": "cloakroom"
+      },
+      "free2": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "wardrobe"
+       },
+       "template": "cloakroom"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "velvet_booth",
+        "shine": "1"
+       },
+       "template": "cloakroom"
+      }
+     }
+    },
+    {
+     "key": "signs",
+     "title_key": "museum.task.signs",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E8DCC4",
+        "material": "painted"
+       },
+       "template": "signs"
+      },
+      "free2": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "enamel"
+       },
+       "template": "signs"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "brass",
+        "shine": "1"
+       },
+       "template": "signs"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#8E1B2B",
+        "material": "neon_gold"
+       },
+       "template": "signs"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E8DCC4",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E8DCC4",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8E1B2B",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#8E1B2B",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "renaissance",
+   "levels": [
+    21,
+    50
+   ],
+   "name_key": "museum.room.renaissance",
+   "painting_hall": "renaissance",
+   "palette": {
+    "accent": "#6B3E26",
+    "floor": "#A0784C",
+    "wall": "#D9C7A3"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#D9C7A3",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#D9C7A3",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#6B3E26",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#D9C7A3",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#D9C7A3",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#D9C7A3",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#D9C7A3",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#6B3E26",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#D9C7A3",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#D9C7A3",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#6B3E26",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#6B3E26",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "post_impressionism",
+   "levels": [
+    51,
+    85
+   ],
+   "name_key": "museum.room.post_impressionism",
+   "painting_hall": "post_impressionism",
+   "palette": {
+    "accent": "#2F5DA8",
+    "floor": "#B07A3A",
+    "wall": "#E3D08A"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E3D08A",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E3D08A",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#2F5DA8",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E3D08A",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E3D08A",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E3D08A",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E3D08A",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#2F5DA8",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E3D08A",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#E3D08A",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#2F5DA8",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#2F5DA8",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "dutch_golden_age",
+   "levels": [
+    86,
+    120
+   ],
+   "name_key": "museum.room.dutch_golden_age",
+   "painting_hall": "dutch_golden_age",
+   "palette": {
+    "accent": "#C9A227",
+    "floor": "#5E4630",
+    "wall": "#3E3A36"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#3E3A36",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#C9A227",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#C9A227",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#3E3A36",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#C9A227",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#C9A227",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#C9A227",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#3E3A36",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#C9A227",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#C9A227",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#3E3A36",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#C9A227",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#C9A227",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#3E3A36",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#C9A227",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#C9A227",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#3E3A36",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#C9A227",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#C9A227",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#C9A227",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#3E3A36",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#C9A227",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#C9A227",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#3E3A36",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#C9A227",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#C9A227",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#C9A227",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ukiyo_e",
+   "levels": [
+    121,
+    155
+   ],
+   "name_key": "museum.room.ukiyo_e",
+   "painting_hall": "ukiyo_e",
+   "palette": {
+    "accent": "#B23A2E",
+    "floor": "#C8B48A",
+    "wall": "#EFE6D2"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#EFE6D2",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#EFE6D2",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#B23A2E",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#EFE6D2",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#EFE6D2",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#EFE6D2",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#EFE6D2",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#B23A2E",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#EFE6D2",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#EFE6D2",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#B23A2E",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#B23A2E",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "modern",
+   "levels": [
+    156,
+    190
+   ],
+   "name_key": "museum.room.modern",
+   "painting_hall": "modern",
+   "palette": {
+    "accent": "#E04E39",
+    "floor": "#BDBDBD",
+    "wall": "#F4F4F2"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F4F4F2",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#E04E39",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E04E39",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F4F4F2",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#E04E39",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E04E39",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#E04E39",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F4F4F2",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#E04E39",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E04E39",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F4F4F2",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#E04E39",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E04E39",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F4F4F2",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#E04E39",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E04E39",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F4F4F2",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#E04E39",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E04E39",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#E04E39",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F4F4F2",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#E04E39",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E04E39",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F4F4F2",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#E04E39",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E04E39",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#E04E39",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "impressionism",
+   "levels": [
+    191,
+    225
+   ],
+   "name_key": "museum.room.impressionism",
+   "painting_hall": "impressionism",
+   "palette": {
+    "accent": "#7A9CC6",
+    "floor": "#C9B79C",
+    "wall": "#DDE8E3"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#DDE8E3",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#DDE8E3",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#7A9CC6",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#DDE8E3",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#DDE8E3",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#DDE8E3",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#DDE8E3",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#7A9CC6",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#DDE8E3",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#DDE8E3",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7A9CC6",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#7A9CC6",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "romanticism",
+   "levels": [
+    226,
+    260
+   ],
+   "name_key": "museum.room.romanticism",
+   "painting_hall": "romanticism",
+   "palette": {
+    "accent": "#D8B26E",
+    "floor": "#6E5040",
+    "wall": "#5A4A5E"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#5A4A5E",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#5A4A5E",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#D8B26E",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#5A4A5E",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#5A4A5E",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#5A4A5E",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#5A4A5E",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#D8B26E",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#5A4A5E",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#5A4A5E",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D8B26E",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#D8B26E",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "baroque",
+   "levels": [
+    261,
+    295
+   ],
+   "name_key": "museum.room.baroque",
+   "painting_hall": "baroque",
+   "palette": {
+    "accent": "#E0B84F",
+    "floor": "#4A2E1E",
+    "wall": "#6E1E2B"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#6E1E2B",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#6E1E2B",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#E0B84F",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#6E1E2B",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#6E1E2B",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#6E1E2B",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#6E1E2B",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#E0B84F",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#6E1E2B",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#6E1E2B",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E0B84F",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#E0B84F",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "russian_classics",
+   "levels": [
+    296,
+    330
+   ],
+   "name_key": "museum.room.russian_classics",
+   "painting_hall": "russian_classics",
+   "palette": {
+    "accent": "#D4AF37",
+    "floor": "#7A5230",
+    "wall": "#2F4F3F"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2F4F3F",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2F4F3F",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#D4AF37",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2F4F3F",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2F4F3F",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2F4F3F",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2F4F3F",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#D4AF37",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2F4F3F",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2F4F3F",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#D4AF37",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#D4AF37",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "islamic_art",
+   "levels": [
+    331,
+    365
+   ],
+   "name_key": "museum.room.islamic_art",
+   "painting_hall": "islamic_art",
+   "palette": {
+    "accent": "#E6C36A",
+    "floor": "#D8C8A8",
+    "wall": "#1F5F7A"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#1F5F7A",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#1F5F7A",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#E6C36A",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#1F5F7A",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#1F5F7A",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#1F5F7A",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#1F5F7A",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#E6C36A",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#1F5F7A",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#1F5F7A",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#E6C36A",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#E6C36A",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "chinese_painting",
+   "levels": [
+    366,
+    400
+   ],
+   "name_key": "museum.room.chinese_painting",
+   "painting_hall": "chinese_painting",
+   "palette": {
+    "accent": "#A32020",
+    "floor": "#7C5A3C",
+    "wall": "#F1E9DA"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F1E9DA",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#A32020",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#A32020",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F1E9DA",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#A32020",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#A32020",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#A32020",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F1E9DA",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#A32020",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#A32020",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F1E9DA",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#A32020",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#A32020",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F1E9DA",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#A32020",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#A32020",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F1E9DA",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#A32020",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#A32020",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#A32020",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F1E9DA",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#A32020",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#A32020",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#F1E9DA",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#A32020",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#A32020",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#A32020",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "art_nouveau",
+   "levels": [
+    401,
+    435
+   ],
+   "name_key": "museum.room.art_nouveau",
+   "painting_hall": "art_nouveau",
+   "palette": {
+    "accent": "#8F6B2E",
+    "floor": "#9A7B55",
+    "wall": "#C8D5B9"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#C8D5B9",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#C8D5B9",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#8F6B2E",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#C8D5B9",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#C8D5B9",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#C8D5B9",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#C8D5B9",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#8F6B2E",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#C8D5B9",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#C8D5B9",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#8F6B2E",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#8F6B2E",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sculpture_garden",
+   "levels": [
+    436,
+    470
+   ],
+   "name_key": "museum.room.sculpture_garden",
+   "painting_hall": null,
+   "palette": {
+    "accent": "#7F8C8D",
+    "floor": "#B5A58A",
+    "wall": "#CFE3C8"
+   },
+   "tasks": [
+    {
+     "key": "paths",
+     "title_key": "museum.task.paths",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#CFE3C8",
+        "material": "gravel"
+       },
+       "template": "paths"
+      },
+      "free2": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "brick"
+       },
+       "template": "paths"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "mosaic",
+        "shine": "1"
+       },
+       "template": "paths"
+      }
+     }
+    },
+    {
+     "key": "lawn",
+     "title_key": "museum.task.lawn",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#CFE3C8",
+        "material": "grass"
+       },
+       "template": "lawn"
+      },
+      "free2": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "flowers"
+       },
+       "template": "lawn"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "topiary",
+        "shine": "1"
+       },
+       "template": "lawn"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#7F8C8D",
+        "material": "topiary_glow"
+       },
+       "template": "lawn"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#CFE3C8",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "fountain",
+     "title_key": "museum.task.fountain",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#CFE3C8",
+        "material": "basin"
+       },
+       "template": "fountain"
+      },
+      "free2": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "tiered"
+       },
+       "template": "fountain"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "grand",
+        "shine": "1"
+       },
+       "template": "fountain"
+      }
+     }
+    },
+    {
+     "key": "cafe",
+     "title_key": "museum.task.cafe",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#CFE3C8",
+        "material": "kiosk"
+       },
+       "template": "cafe"
+      },
+      "free2": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "terrace"
+       },
+       "template": "cafe"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "pavilion_cafe",
+        "shine": "1"
+       },
+       "template": "cafe"
+      }
+     }
+    },
+    {
+     "key": "lanterns",
+     "title_key": "museum.task.lanterns",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#CFE3C8",
+        "material": "iron"
+       },
+       "template": "lanterns"
+      },
+      "free2": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "paper"
+       },
+       "template": "lanterns"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "glass",
+        "shine": "1"
+       },
+       "template": "lanterns"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#7F8C8D",
+        "material": "firefly_lanterns"
+       },
+       "template": "lanterns"
+      }
+     }
+    },
+    {
+     "key": "statues",
+     "title_key": "museum.task.statues",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#CFE3C8",
+        "material": "stone"
+       },
+       "template": "statues"
+      },
+      "free2": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "bronze"
+       },
+       "template": "statues"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "marble",
+        "shine": "1"
+       },
+       "template": "statues"
+      }
+     }
+    },
+    {
+     "key": "pavilion",
+     "title_key": "museum.task.pavilion",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#CFE3C8",
+        "material": "wood"
+       },
+       "template": "pavilion"
+      },
+      "free2": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "glass"
+       },
+       "template": "pavilion"
+      },
+      "luxury": {
+       "params": {
+        "color": "#7F8C8D",
+        "material": "rotunda",
+        "shine": "1"
+       },
+       "template": "pavilion"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#7F8C8D",
+        "material": "rotunda_glow"
+       },
+       "template": "pavilion"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "masterpieces",
+   "levels": [
+    471,
+    500
+   ],
+   "name_key": "museum.room.masterpieces",
+   "painting_hall": "masterpieces",
+   "palette": {
+    "accent": "#F2C14E",
+    "floor": "#3A3030",
+    "wall": "#2A2A3A"
+   },
+   "tasks": [
+    {
+     "key": "floor",
+     "title_key": "museum.task.floor",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2A2A3A",
+        "material": "oak_parquet"
+       },
+       "template": "floor"
+      },
+      "free2": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "marble_tiles"
+       },
+       "template": "floor"
+      },
+      "luxury": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "herringbone_walnut",
+        "shine": "1"
+       },
+       "template": "floor"
+      }
+     }
+    },
+    {
+     "key": "walls",
+     "title_key": "museum.task.walls",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2A2A3A",
+        "material": "plaster"
+       },
+       "template": "walls"
+      },
+      "free2": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "fabric"
+       },
+       "template": "walls"
+      },
+      "luxury": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "silk_damask",
+        "shine": "1"
+       },
+       "template": "walls"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#F2C14E",
+        "material": "silk_damask_glow"
+       },
+       "template": "walls"
+      }
+     }
+    },
+    {
+     "key": "lighting",
+     "title_key": "museum.task.lighting",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2A2A3A",
+        "material": "spotlights"
+       },
+       "template": "lighting"
+      },
+      "free2": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "sconces"
+       },
+       "template": "lighting"
+      },
+      "luxury": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "brass_rails",
+        "shine": "1"
+       },
+       "template": "lighting"
+      }
+     }
+    },
+    {
+     "key": "benches",
+     "title_key": "museum.task.benches",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2A2A3A",
+        "material": "wood"
+       },
+       "template": "benches"
+      },
+      "free2": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "leather"
+       },
+       "template": "benches"
+      },
+      "luxury": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "velvet_gold",
+        "shine": "1"
+       },
+       "template": "benches"
+      }
+     }
+    },
+    {
+     "key": "frames_wall",
+     "title_key": "museum.task.frames_wall",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2A2A3A",
+        "material": "plain"
+       },
+       "template": "frames_wall"
+      },
+      "free2": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "molding"
+       },
+       "template": "frames_wall"
+      },
+      "luxury": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "gilded_molding",
+        "shine": "1"
+       },
+       "template": "frames_wall"
+      }
+     }
+    },
+    {
+     "key": "window",
+     "title_key": "museum.task.window",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2A2A3A",
+        "material": "clear"
+       },
+       "template": "window"
+      },
+      "free2": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "arched"
+       },
+       "template": "window"
+      },
+      "luxury": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "rose_window",
+        "shine": "1"
+       },
+       "template": "window"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#F2C14E",
+        "material": "stained_glass"
+       },
+       "template": "window"
+      }
+     }
+    },
+    {
+     "key": "centerpiece",
+     "title_key": "museum.task.centerpiece",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2A2A3A",
+        "material": "plinth"
+       },
+       "template": "centerpiece"
+      },
+      "free2": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "vase"
+       },
+       "template": "centerpiece"
+      },
+      "luxury": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "bronze_statue",
+        "shine": "1"
+       },
+       "template": "centerpiece"
+      }
+     }
+    },
+    {
+     "key": "chandelier",
+     "title_key": "museum.task.chandelier",
+     "variants": {
+      "free1": {
+       "params": {
+        "color": "#2A2A3A",
+        "material": "iron"
+       },
+       "template": "chandelier"
+      },
+      "free2": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "brass"
+       },
+       "template": "chandelier"
+      },
+      "luxury": {
+       "params": {
+        "color": "#F2C14E",
+        "material": "crystal",
+        "shine": "1"
+       },
+       "template": "chandelier"
+      },
+      "premium": {
+       "params": {
+        "anim": "glow",
+        "color": "#F2C14E",
+        "material": "crystal_glow"
+       },
+       "template": "chandelier"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "version": 1,
+ "visitor_accessories": [
+  "bowler",
+  "umbrella",
+  "bag",
+  "scarf",
+  "camera"
+ ]
+}

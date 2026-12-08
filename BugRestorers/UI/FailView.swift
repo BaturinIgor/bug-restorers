@@ -1,0 +1,351 @@
+//
+//  FailView.swift
+//  UI
+//
+//  "Save the attempt" (doc 09 1.1, replaces level_fail): header "Almost!" / "Cleared X%" with a progress bar,
+//  a small copy of the board with the ghost of the best move the rescue would allow, the package
+//  ("+2 ant, +1 ladybug") and the ways to pay, by `Economy.continueOffer` (k = 1...3 per attempt):
+//  a free "restorer's gift" (first rescue ever), a video and coins (k = 1 only), gems with the escalation
+//  shown ("next rescue: 3 charges for N"). Gems short -> the "Crystals" sheet. "Give up" -> -1 life
+//  (not for free attempts / try-on / photo). Offers never show over this screen (`PopupQueue.rescueVisible`).
+//
+
+import SwiftUI
+
+struct FailView: View {
+    @ObservedObject var controller: GameController
+    @ObservedObject var session: GameSession
+    @ObservedObject var bridge: GameSessionBridge
+    @ObservedObject private var economy = Economy.shared
+    @ObservedObject private var ads = AdsService.shared
+    @State private var gemSheet = false
+
+    private var isTutorial: Bool { controller.launch.context == .tutorial }
+    private var info: RescueInfo { session.rescueInfo }
+    private var offer: ContinueOffer? { bridge.continueOffer }
+
+    var body: some View {
+        ZStack {
+            Popup(title: L(info.near ? "rescue.near_title" : "rescue.title"), onClose: nil) {
+                VStack(spacing: 12) {
+                    RescueHeader(info: info)
+                    if isTutorial {
+                        PrimaryButton(L("fail.retry"), systemImage: "arrow.counterclockwise", kind: .green, fullWidth: true) {
+                            controller.restart()
+                        }
+                    } else {
+                        if let offer {
+                            RescuePreviewCard(controller: controller, session: session, package: offer.package, k: offer.k)
+                            RescueButtons(controller: controller, bridge: bridge, offer: offer, near: info.near) {
+                                gemSheet = true
+                                Analytics.log(.rescueGemSheet(packShown: "gems_small", bought: false))
+                            }
+                        } else {
+                            Text(L("rescue.no_more"))
+                                .font(Theme.font(14, .bold))
+                                .foregroundColor(Theme.inkSoft)
+                                .multilineTextAlignment(.center)
+                        }
+                        if economy.boosterCount(.ladybug) > 0 {
+                            Button {
+                                controller.useOwnedLadybug()
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "ladybug.fill")
+                                    Text(LF("fail.use_owned", economy.boosterCount(.ladybug)))
+                                }
+                            }
+                            .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 17))
+                        }
+                        giveUpButton
+                    }
+                }
+            }
+            if gemSheet {
+                RescueGemSheet { gemSheet = false }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .zIndex(2)
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: gemSheet)
+        .onAppear {
+            PopupQueue.shared.rescueVisible = true
+            guard !isTutorial else { return }
+            economy.logRescueShown(level: controller.launch.levelKey, info: info)
+            if info.near { SoundEngine.shared.play(.tick) }
+        }
+        .onDisappear { PopupQueue.shared.rescueVisible = false }
+    }
+
+    private var giveUpButton: some View {
+        VStack(spacing: 2) {
+            Button(L("rescue.give_up")) {
+                SoundEngine.shared.play(.click)
+                controller.giveUp()
+            }
+            .font(Theme.font(16, .heavy))
+            .foregroundColor(Theme.red)
+            .padding(.top, 2)
+            if !economy.hasUnlimitedLives && !controller.launch.freeAttempt {
+                Text(L("fail.life_note"))
+                    .font(Theme.captionFont)
+                    .foregroundColor(Theme.inkSoft)
+            }
+        }
+    }
+}
+
+/// "Almost! 3 cells left" / "Cleared 87%" and the progress bar.
+struct RescueHeader: View {
+    let info: RescueInfo
+
+    var body: some View {
+        VStack(spacing: 6) {
+            if info.near {
+                Text(LP("fail.near_miss", info.cellsLeft))
+                    .font(Theme.font(22, .heavy))
+                    .foregroundColor(Theme.accentDark)
+                    .multilineTextAlignment(.center)
+                    .juicePulse(true, amount: 0.05, period: 1.0)
+            }
+            Text(LF("rescue.cleared", info.pctCleared))
+                .font(Theme.font(16, .heavy))
+                .foregroundColor(Theme.ink)
+            ProgressBar(value: Double(info.pctCleared) / 100, height: 14, tint: info.near ? Theme.accent : Theme.green)
+                .frame(height: 14)
+        }
+    }
+}
+
+/// Mini board with the ghost of the best move of the first rescued bug, and the package chips.
+struct RescuePreviewCard: View {
+    @ObservedObject var controller: GameController
+    @ObservedObject var session: GameSession
+    let package: RescuePackage
+    let k: Int
+
+    var body: some View {
+        let grant = session.rescuePreview(package)
+        let lead = grant.first(where: { $0.species != .ladybug })?.species
+        let ghost = lead.map { session.ghostMove(for: $0) } ?? []
+        return HStack(spacing: 12) {
+            RescueMiniBoard(board: session.board, pixels: controller.launch.pixels, ghost: ghost)
+                .frame(width: 112, height: 112)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(LF("rescue.k_of", k, 3))
+                    .font(Theme.font(12, .heavy))
+                    .foregroundColor(Theme.inkSoft)
+                ForEach(Array(grant.enumerated()), id: \.offset) { _, g in
+                    HStack(spacing: 6) {
+                        SquadBugView(species: g.species)
+                            .frame(width: 30, height: 30)
+                        Text("+\(g.count)")
+                            .font(Theme.font(18, .heavy))
+                            .foregroundColor(Theme.ink)
+                        Text(g.species.displayName)
+                            .font(Theme.font(13, .bold))
+                            .foregroundColor(Theme.inkSoft)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                }
+                if !ghost.isEmpty {
+                    Text(LF("rescue.ghost_hint", ghost.count))
+                        .font(Theme.font(11, .bold))
+                        .foregroundColor(Theme.greenDark)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.45)))
+    }
+}
+
+struct RescueMiniBoard: View {
+    let board: Board
+    let pixels: [RGB]
+    let ghost: [Pos]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { tl in
+            Canvas { ctx, size in
+                let snap = BoardSnapshot(board: board, pixels: pixels,
+                                         colorBlind: SaveStore.shared.state.settings.colorBlindMode,
+                                         preview: Set(ghost.map { board.index($0) }), idleLife: !reduceMotion)
+                BoardRenderer.draw(ctx, size: size, snap: snap, anim: nil, t: 0,
+                                   idle: tl.date.timeIntervalSinceReferenceDate)
+            }
+        }
+        .aspectRatio(CGFloat(max(1, board.width)) / CGFloat(max(1, board.height)), contentMode: .fit)
+        .padding(3)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Theme.goldFrameGradient))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Gift / video / coins / gems, by the offer of this continue.
+struct RescueButtons: View {
+    @ObservedObject var controller: GameController
+    @ObservedObject var bridge: GameSessionBridge
+    let offer: ContinueOffer
+    let near: Bool
+    let onGemsShort: () -> Void
+    @ObservedObject private var ads = AdsService.shared
+    @ObservedObject private var economy = Economy.shared
+
+    var body: some View {
+        VStack(spacing: 9) {
+            if offer.freeGift {
+                PrimaryButton(L("rescue.gift"), systemImage: "gift.fill", kind: .green, fullWidth: true) {
+                    controller.rescueWithGift()
+                }
+                .shadow(color: Theme.goldLight.opacity(0.9), radius: 10)
+            } else {
+                if offer.adAllowed && !bridge.adContinueUsed && ads.canOfferRewarded(.continueAttempt) {
+                    Button {
+                        controller.rescueWithAd()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "play.rectangle.fill")
+                            Text(L("rescue.ad"))
+                            Spacer(minLength: 4)
+                            Text(LF("ads.left_today", ads.rewardedLeftToday))
+                                .font(Theme.font(11, .bold))
+                        }
+                    }
+                    .buttonStyle(BulgeButtonStyle(kind: .blue, fullWidth: true, fontSize: 17))
+                    .disabled(!ads.rewardedReady)
+                    .onAppear { ads.rewardedOfferShown(.continueAttempt) }
+                }
+                if let coins = offer.coinsPrice {
+                    Button {
+                        controller.rescueWithCoins()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(L("rescue.save"))
+                            Spacer(minLength: 6)
+                            CoinIcon(size: 20)
+                            Text("\(coins)").monospacedDigit()
+                        }
+                    }
+                    .buttonStyle(BulgeButtonStyle(kind: .primary, fullWidth: true, fontSize: 17))
+                    .shadow(color: near ? Theme.goldLight.opacity(0.9) : .clear, radius: 12)
+                    .juiceGlint(near, period: 1.8)
+                }
+                Button {
+                    if !controller.rescueWithGems() { onGemsShort() }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(L("rescue.save"))
+                        Spacer(minLength: 6)
+                        GemIcon(size: 20)
+                        Text("\(offer.gemsPrice)").monospacedDigit()
+                    }
+                }
+                .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 17))
+                .accessibilityLabel(Text(LF("gems.price_a11y", offer.gemsPrice)))
+                if offer.k < 3, economy.continuePackages.count > offer.k {
+                    let next = economy.continuePackages[offer.k]
+                    Text(LF("rescue.next_escalation", next.charges + next.ladybugs))
+                        .font(Theme.captionFont)
+                        .foregroundColor(Theme.inkSoft)
+                        .multilineTextAlignment(.center)
+                }
+            }
+        }
+    }
+}
+
+/// Gems short on the rescue screen: the gem shop, the rescue stays open behind.
+struct RescueGemSheet: View {
+    let onClose: () -> Void
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Theme.dim.ignoresSafeArea().onTapGesture { onClose() }
+            VStack(spacing: 12) {
+                HStack(spacing: 8) {
+                    GemIcon(size: 26)
+                    Text(L("rescue.gems_title"))
+                        .font(Theme.font(19, .heavy))
+                        .foregroundColor(Theme.ink)
+                }
+                Text(L("rescue.gems_text"))
+                    .font(Theme.font(14, .semibold))
+                    .foregroundColor(Theme.inkSoft)
+                    .multilineTextAlignment(.center)
+                PrimaryButton(L("rescue.gems_shop"), systemImage: "cart.fill", kind: .blue, fullWidth: true) {
+                    onClose()
+                    AppRouter.shared.openShop(source: "rescue_gems")
+                }
+                Button(L("common.close")) { onClose() }
+                    .buttonStyle(BulgeButtonStyle(kind: .secondary, fullWidth: true, fontSize: 16))
+            }
+            .padding(18)
+            .background(RoundedRectangle(cornerRadius: Theme.panelCornerRadius, style: .continuous).fill(Theme.creamGradient))
+            .overlay(RoundedRectangle(cornerRadius: Theme.panelCornerRadius, style: .continuous).strokeBorder(Theme.gold, lineWidth: 3))
+            .padding(.horizontal, 12)
+            .padding(.bottom, 24)
+        }
+    }
+}
+
+struct PauseView: View {
+    @ObservedObject var controller: GameController
+    @ObservedObject private var store = SaveStore.shared
+    @State private var confirmExit = false
+
+    var body: some View {
+        Popup(title: L("pause.title"), onClose: { withAnimation { controller.showPause = false } }) {
+            VStack(spacing: 12) {
+                HStack(spacing: 14) {
+                    toggle("speaker.wave.2.fill", off: "speaker.slash.fill", on: store.state.settings.soundOn, name: "sound")
+                    toggle("music.note", off: "music.note", on: store.state.settings.musicOn, name: "music")
+                    toggle("iphone.radiowaves.left.and.right", off: "iphone.slash", on: store.state.settings.vibrationOn, name: "vibration")
+                }
+                .padding(.bottom, 4)
+
+                PrimaryButton(L("pause.resume"), systemImage: "play.fill", kind: .green, fullWidth: true) {
+                    withAnimation { controller.showPause = false }
+                }
+                PrimaryButton(L("pause.restart"), systemImage: "arrow.counterclockwise", kind: .primary, fullWidth: true) {
+                    controller.restart()
+                }
+                if controller.launch.context != .tutorial {
+                    PrimaryButton(L("pause.exit"), systemImage: "door.left.hand.open", kind: .red, fullWidth: true) {
+                        confirmExit = true
+                    }
+                }
+            }
+        }
+        .alert(L("pause.exit_title"), isPresented: $confirmExit) {
+            Button(L("pause.exit_confirm"), role: .destructive) { controller.quit() }
+            Button(L("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(L("pause.exit_message"))
+        }
+    }
+
+    private func toggle(_ symbol: String, off: String, on: Bool, name: String) -> some View {
+        Button {
+            AppBootstrap.shared.setSetting(name, !on)
+            Haptics.shared.selection()
+        } label: {
+            Image(systemName: on ? symbol : off)
+                .font(.system(size: 22, weight: .bold))
+                .foregroundColor(on ? Theme.ink : Theme.inkSoft.opacity(0.5))
+                .frame(width: 58, height: 58)
+                .background(Circle().fill(on ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.creamDark)))
+                .overlay(Circle().strokeBorder(Theme.goldDark, lineWidth: 2))
+                .overlay {
+                    if !on && symbol == off {
+                        Rectangle().fill(Theme.red).frame(width: 3, height: 40).rotationEffect(.degrees(45))
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+    }
+}

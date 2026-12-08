@@ -1,0 +1,714 @@
+//
+//  Components.swift
+//  GameCore
+//
+//  Reusable SwiftUI pieces in the museum style: TopBar, PrimaryButton,
+//  IconButton, Popup, CoinLabel, LivesLabel, TimerLabel, Badge, ProgressBar,
+//  RarityStars, ProceduralAvatar, RewardRow. SF Symbols only, no emoji.
+//
+
+import SwiftUI
+
+// MARK: - Time formatting
+
+enum TimeFormat {
+    /// 3d 04h · 5h 07m · 12:34 (m:ss) for short times.
+    static func short(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        let d = s / 86_400
+        let h = (s % 86_400) / 3_600
+        let m = (s % 3_600) / 60
+        let sec = s % 60
+        let ru = CoreLocale.isRussian
+        if d > 0 { return ru ? "\(d)д \(String(format: "%02d", h))ч" : "\(d)d \(String(format: "%02d", h))h" }
+        if h > 0 { return ru ? "\(h)ч \(String(format: "%02d", m))м" : "\(h)h \(String(format: "%02d", m))m" }
+        return String(format: "%d:%02d", m, sec)
+    }
+}
+
+// MARK: - Buttons
+
+/// Main call-to-action button (bulging, SF Rounded). Plays a click and a light haptic.
+struct PrimaryButton: View {
+    let title: String
+    var systemImage: String? = nil
+    var kind: ButtonKind = .primary
+    var fullWidth: Bool = false
+    var fontSize: CGFloat = 20
+    let action: () -> Void
+
+    init(_ title: String, systemImage: String? = nil, kind: ButtonKind = .primary,
+         fullWidth: Bool = false, fontSize: CGFloat = 20, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.kind = kind
+        self.fullWidth = fullWidth
+        self.fontSize = fontSize
+        self.action = action
+    }
+
+    var body: some View {
+        Button {
+            SoundEngine.shared.play(.click)
+            Haptics.shared.tap()
+            action()
+        } label: {
+            HStack(spacing: 8) {
+                if let systemImage {
+                    Image(systemName: systemImage)
+                }
+                Text(title)
+            }
+        }
+        .buttonStyle(BulgeButtonStyle(kind: kind, fullWidth: fullWidth, fontSize: fontSize))
+    }
+}
+
+/// Round gold icon button (pause, settings, close...).
+struct IconButton: View {
+    let systemName: String
+    var size: CGFloat = 44
+    var kind: ButtonKind = .gold
+    let action: () -> Void
+
+    init(_ systemName: String, size: CGFloat = 44, kind: ButtonKind = .gold, action: @escaping () -> Void) {
+        self.systemName = systemName
+        self.size = size
+        self.kind = kind
+        self.action = action
+    }
+
+    var body: some View {
+        Button {
+            SoundEngine.shared.play(.click)
+            Haptics.shared.tap()
+            action()
+        } label: {
+            Image(systemName: systemName)
+                .font(.system(size: size * 0.42, weight: .heavy, design: .rounded))
+                .foregroundColor(kind.text)
+                .frame(width: size, height: size)
+                .background(
+                    Circle().fill(LinearGradient(colors: [kind.top, kind.bottom], startPoint: .top, endPoint: .bottom))
+                )
+                .background(Circle().fill(kind.shadow).offset(y: 3))
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(systemName))
+    }
+}
+
+// MARK: - Currency labels
+
+/// Gold coin drawn with shapes.
+struct CoinIcon: View {
+    var size: CGFloat = 22
+    var body: some View {
+        ZStack {
+            Circle().fill(LinearGradient(colors: [Theme.goldLight, Theme.coin, Theme.coinDark],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+            Circle().inset(by: size * 0.16).stroke(Theme.coinDark.opacity(0.7), lineWidth: max(1, size * 0.07))
+            Circle().inset(by: size * 0.3).fill(Theme.goldLight.opacity(0.6))
+                .offset(x: -size * 0.08, y: -size * 0.08)
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// Coin amount in a dark pill. `onPlus` shows a "+" (opens the shop).
+struct CoinLabel: View {
+    let amount: Int
+    var size: CGFloat = 18
+    var onPlus: (() -> Void)? = nil
+
+    var body: some View {
+        HStack(spacing: 6) {
+            CoinIcon(size: size + 6)
+            Text(CoinLabel.format(amount))
+                .font(Theme.font(size, .heavy))
+                .foregroundColor(Theme.textOnDark)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+            if let onPlus {
+                Button(action: onPlus) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.system(size: size + 2, weight: .bold))
+                        .foregroundColor(Theme.green)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(Capsule().fill(Color.black.opacity(0.35)))
+        .overlay(Capsule().strokeBorder(Theme.gold.opacity(0.7), lineWidth: 1.5))
+        .animation(.easeOut(duration: 0.3), value: amount)
+    }
+
+    /// 1234 -> "1,234"; 123456 -> "123K".
+    static func format(_ n: Int) -> String {
+        if n >= 1_000_000 { return String(format: "%.1fM", Double(n) / 1_000_000) }
+        if n >= 100_000 { return "\(n / 1_000)K" }
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.groupingSeparator = ","
+        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
+}
+
+/// Cut gem outline (crown + pavilion) for the hard currency icon.
+struct GemShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height, x = rect.minX, y = rect.minY
+        var p = Path()
+        p.move(to: CGPoint(x: x + w * 0.22, y: y + h * 0.12))
+        p.addLine(to: CGPoint(x: x + w * 0.78, y: y + h * 0.12))
+        p.addLine(to: CGPoint(x: x + w, y: y + h * 0.38))
+        p.addLine(to: CGPoint(x: x + w * 0.5, y: y + h * 0.95))
+        p.addLine(to: CGPoint(x: x, y: y + h * 0.38))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Hard currency «Кристаллы» drawn with shapes (no emoji).
+struct GemIcon: View {
+    var size: CGFloat = 22
+    var body: some View {
+        ZStack {
+            GemShape()
+                .fill(LinearGradient(colors: [Color(hex: "#B9F3FF"), Color(hex: "#3FB6E8"), Color(hex: "#2A5FB8")],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+            GemShape()
+                .stroke(Color(hex: "#1D3F7A").opacity(0.8), lineWidth: max(1, size * 0.06))
+            Path { p in
+                p.move(to: CGPoint(x: size * 0.0, y: size * 0.38))
+                p.addLine(to: CGPoint(x: size, y: size * 0.38))
+                p.move(to: CGPoint(x: size * 0.36, y: size * 0.12))
+                p.addLine(to: CGPoint(x: size * 0.5, y: size * 0.95))
+                p.addLine(to: CGPoint(x: size * 0.64, y: size * 0.12))
+            }
+            .stroke(Color.white.opacity(0.55), lineWidth: max(0.8, size * 0.04))
+        }
+        .frame(width: size, height: size)
+        .accessibilityLabel(Text(CoreLocale.isRussian ? "Кристаллы" : "Gems"))
+    }
+}
+
+/// Gem amount in a dark pill. `onPlus` shows a "+" (opens the shop on the gems tab).
+struct GemLabel: View {
+    let amount: Int
+    var size: CGFloat = 18
+    var onPlus: (() -> Void)? = nil
+
+    var body: some View {
+        HStack(spacing: 6) {
+            GemIcon(size: size + 6)
+            Text(CoinLabel.format(amount))
+                .font(Theme.font(size, .heavy))
+                .foregroundColor(Theme.textOnDark)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+            if let onPlus {
+                Button(action: onPlus) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.system(size: size + 2, weight: .bold))
+                        .foregroundColor(Theme.green)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(Capsule().fill(Color.black.opacity(0.35)))
+        .overlay(Capsule().strokeBorder(Color(hex: "#3FB6E8").opacity(0.8), lineWidth: 1.5))
+        .animation(.easeOut(duration: 0.3), value: amount)
+    }
+}
+
+/// "VIP" crown badge (Restorers Club member frame), shown in the top bar while VIP is active.
+struct VIPBadge: View {
+    var size: CGFloat = 16
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "crown.fill")
+                .font(.system(size: size, weight: .heavy))
+            Text("VIP")
+                .font(Theme.font(size * 0.85, .heavy))
+        }
+        .foregroundColor(Theme.ink)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Capsule().fill(Theme.goldGradient))
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.8), lineWidth: 1.2))
+        .accessibilityLabel(Text(CoreLocale.isRussian ? "Клуб реставраторов" : "Restorers Club"))
+    }
+}
+
+/// Lives: heart with the count (or infinity) and the timer to the next life.
+struct LivesLabel: View {
+    @ObservedObject private var economy = Economy.shared
+    var size: CGFloat = 18
+    var onTap: (() -> Void)? = nil
+
+    init(size: CGFloat = 18, onTap: (() -> Void)? = nil) {
+        self.size = size
+        self.onTap = onTap
+    }
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            HStack(spacing: 6) {
+                ZStack {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: size + 8, weight: .bold))
+                        .foregroundColor(Theme.heart)
+                    if economy.hasUnlimitedLives {
+                        Image(systemName: "infinity")
+                            .font(.system(size: size * 0.6, weight: .heavy))
+                            .foregroundColor(.white)
+                    } else {
+                        Text("\(economy.lives)")
+                            .font(Theme.font(size * 0.8, .heavy))
+                            .foregroundColor(.white)
+                    }
+                }
+                if let until = economy.unlimitedLivesUntil {
+                    Text(TimeFormat.short(Int(until.timeIntervalSinceNow)))
+                        .font(Theme.font(size * 0.85, .bold))
+                        .foregroundColor(Theme.textOnDark)
+                        .monospacedDigit()
+                } else if let secs = economy.secondsToNextLife() {
+                    Text(TimeFormat.short(secs))
+                        .font(Theme.font(size * 0.85, .bold))
+                        .foregroundColor(Theme.textOnDark)
+                        .monospacedDigit()
+                } else {
+                    Text(CoreLocale.isRussian ? "Полно" : "Full")
+                        .font(Theme.font(size * 0.85, .bold))
+                        .foregroundColor(Theme.textOnDark)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(Color.black.opacity(0.35)))
+            .overlay(Capsule().strokeBorder(Theme.gold.opacity(0.7), lineWidth: 1.5))
+            .contentShape(Capsule())
+            .onTapGesture { onTap?() }
+        }
+    }
+}
+
+/// Countdown to a date, refreshed every second. Calls `onFinish` once when it reaches zero.
+struct TimerLabel: View {
+    let until: Date
+    var prefix: String? = nil
+    var font: Font = Theme.font(16, .bold)
+    var color: Color = Theme.textOnDark
+    var systemImage: String? = "clock.fill"
+    var onFinish: (() -> Void)? = nil
+    @State private var finished = false
+
+    init(until: Date, prefix: String? = nil, font: Font = Theme.font(16, .bold), color: Color = Theme.textOnDark,
+         systemImage: String? = "clock.fill", onFinish: (() -> Void)? = nil) {
+        self.until = until
+        self.prefix = prefix
+        self.font = font
+        self.color = color
+        self.systemImage = systemImage
+        self.onFinish = onFinish
+    }
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let left = Int(until.timeIntervalSince(context.date).rounded(.up))
+            HStack(spacing: 4) {
+                if let systemImage { Image(systemName: systemImage) }
+                if let prefix { Text(prefix) }
+                Text(TimeFormat.short(left)).monospacedDigit()
+            }
+            .font(font)
+            .foregroundColor(color)
+            .onChange(of: left <= 0) { done in
+                if done && !finished {
+                    finished = true
+                    onFinish?()
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Badge
+
+/// Red notification badge with a number or short text. Hidden when count is 0.
+struct Badge: View {
+    var text: String
+
+    init(count: Int) { self.text = count > 99 ? "99+" : (count > 0 ? "\(count)" : "") }
+    init(text: String) { self.text = text }
+
+    var body: some View {
+        if !text.isEmpty {
+            Text(text)
+                .font(Theme.font(12, .heavy))
+                .foregroundColor(.white)
+                .padding(.horizontal, 6)
+                .frame(minWidth: 20, minHeight: 20)
+                .background(Capsule().fill(Theme.red))
+                .overlay(Capsule().strokeBorder(Color.white, lineWidth: 1.5))
+        }
+    }
+}
+
+// MARK: - Top bar
+
+/// Home top bar: lives with timer, gems (+ opens the gems tab), coins (+ opens shop), settings.
+/// VIP members get a gold frame and a crown badge. `onGemsTap` defaults to `onCoinsTap`.
+struct TopBar: View {
+    @ObservedObject private var economy = Economy.shared
+    var onCoinsTap: () -> Void = {}
+    var onLivesTap: () -> Void = {}
+    var onSettingsTap: (() -> Void)? = nil
+    var onGemsTap: (() -> Void)? = nil
+    var onVIPTap: (() -> Void)? = nil
+
+    init(onCoinsTap: @escaping () -> Void = {}, onLivesTap: @escaping () -> Void = {}, onSettingsTap: (() -> Void)? = nil,
+         onGemsTap: (() -> Void)? = nil, onVIPTap: (() -> Void)? = nil) {
+        self.onCoinsTap = onCoinsTap
+        self.onLivesTap = onLivesTap
+        self.onSettingsTap = onSettingsTap
+        self.onGemsTap = onGemsTap
+        self.onVIPTap = onVIPTap
+    }
+
+    var body: some View {
+        let gemsTap = onGemsTap ?? onCoinsTap
+        HStack(spacing: 8) {
+            LivesLabel(size: 16, onTap: onLivesTap)
+            if economy.isVIP {
+                VIPBadge(size: 13)
+                    .onTapGesture { onVIPTap?() }
+            }
+            Spacer(minLength: 2)
+            // Round 3 (progressive shop): the gem counter appears with the Gems tab (or once the player has gems).
+            if economy.gems > 0 || (RemoteConfigService.shared.json(.shopRevealLevels, as: ShopReveal.self) ?? ShopReveal())
+                .gemsOpen(maxLevel: economy.maxLevel) {
+                GemLabel(amount: economy.gems, size: 16, onPlus: gemsTap)
+                    .onTapGesture { gemsTap() }
+            }
+            CoinLabel(amount: economy.coins, size: 16, onPlus: onCoinsTap)
+                .onTapGesture { onCoinsTap() }
+            if let onSettingsTap {
+                IconButton("gearshape.fill", size: 38, action: onSettingsTap)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .overlay(alignment: .bottom) {
+            if economy.isVIP {
+                Rectangle().fill(Theme.goldGradient).frame(height: 2).padding(.horizontal, 12)
+            }
+        }
+    }
+}
+
+// MARK: - Popup
+
+/// Modal popup: dimmed background, cream panel with gold frame, title ribbon, close button.
+struct Popup<Content: View>: View {
+    let title: String
+    var onClose: (() -> Void)? = nil
+    let content: Content
+
+    init(title: String, onClose: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.onClose = onClose
+        self.content = content()
+    }
+
+    var body: some View {
+        ZStack {
+            Theme.dim.ignoresSafeArea()
+                .onTapGesture { onClose?() }
+            VStack(spacing: 0) {
+                content
+                    .padding(.top, 34)
+                    .frame(maxWidth: .infinity)
+                    .creamPanel()
+                    .overlay(alignment: .top) {
+                        Text(title)
+                            .font(Theme.font(22, .heavy))
+                            .foregroundColor(.white)
+                            .shadow(color: Theme.accentDark, radius: 0, x: 0, y: 2)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .padding(.horizontal, 28)
+                            .padding(.vertical, 8)
+                            .background(Capsule().fill(Theme.goldGradient))
+                            .overlay(Capsule().strokeBorder(Theme.goldDark, lineWidth: 2))
+                            .offset(y: -20)
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        if let onClose {
+                            IconButton("xmark", size: 36, kind: .red, action: onClose)
+                                .offset(x: 10, y: -10)
+                        }
+                    }
+            }
+            .padding(.horizontal, 24)
+            .transition(.scale(scale: 0.85).combined(with: .opacity))
+        }
+    }
+}
+
+// MARK: - Progress
+
+/// Rounded progress bar (0...1) with a gold frame and optional label.
+struct ProgressBar: View {
+    let value: Double
+    var height: CGFloat = 18
+    var tint: Color = Theme.green
+    var label: String? = nil
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.black.opacity(0.3))
+                Capsule()
+                    .fill(LinearGradient(colors: [tint.opacity(0.85), tint], startPoint: .top, endPoint: .bottom))
+                    .frame(width: max(height, geo.size.width * CGFloat(min(1, max(0, value)))))
+                    .opacity(value > 0 ? 1 : 0)
+                if let label {
+                    Text(label)
+                        .font(Theme.font(height * 0.65, .heavy))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 1)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .frame(height: height)
+        .overlay(Capsule().strokeBorder(Theme.gold, lineWidth: 2))
+        .animation(.easeOut(duration: 0.4), value: value)
+    }
+}
+
+/// 1...5 stars in the rarity color.
+struct RarityStars: View {
+    let rarity: Int
+    var size: CGFloat = 12
+
+    var body: some View {
+        HStack(spacing: 1) {
+            ForEach(0..<max(1, min(5, rarity)), id: \.self) { _ in
+                Image(systemName: "star.fill")
+                    .font(.system(size: size, weight: .bold))
+                    .foregroundColor(Theme.rarityColor(rarity))
+                    .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 1)
+            }
+        }
+    }
+}
+
+// MARK: - Procedural avatar
+
+/// Avatar from AvatarParams (race bots, profile): shape + color + pattern + initials.
+struct ProceduralAvatar: View {
+    let params: AvatarParams
+    var size: CGFloat = 44
+
+    var body: some View {
+        let main = Theme.hueColor(params.hue)
+        let accent = Theme.hueColor(params.accentHue, saturation: 0.6, brightness: 0.65)
+        ZStack {
+            avatarShape.fill(LinearGradient(colors: [main, main.opacity(0.75)], startPoint: .top, endPoint: .bottom))
+            Canvas { ctx, canvasSize in
+                drawPattern(ctx: ctx, size: canvasSize, color: accent)
+            }
+            .clipShape(avatarShape)
+            Text(params.initials)
+                .font(Theme.font(size * 0.42, .heavy))
+                .foregroundColor(.white)
+                .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 1)
+            avatarShape.stroke(Theme.gold, lineWidth: max(1.5, size * 0.06))
+        }
+        .frame(width: size, height: size)
+    }
+
+    private var avatarShape: AnyShape {
+        switch params.shape % 4 {
+        case 0: return AnyShape(Circle())
+        case 1: return AnyShape(RoundedRectangle(cornerRadius: size * 0.25, style: .continuous))
+        case 2: return AnyShape(PolygonShape(sides: 6))
+        default: return AnyShape(ShieldShape())
+        }
+    }
+
+    private func drawPattern(ctx: GraphicsContext, size: CGSize, color: Color) {
+        let w = size.width
+        let shading = GraphicsContext.Shading.color(color.opacity(0.55))
+        switch params.pattern % 6 {
+        case 1: // dots
+            for i in 0..<3 { for j in 0..<3 {
+                let r = CGRect(x: w * (0.15 + 0.3 * CGFloat(i)), y: w * (0.15 + 0.3 * CGFloat(j)), width: w * 0.1, height: w * 0.1)
+                ctx.fill(Path(ellipseIn: r), with: shading)
+            } }
+        case 2: // stripes
+            for i in 0..<4 {
+                let r = CGRect(x: 0, y: w * (0.1 + 0.25 * CGFloat(i)), width: w, height: w * 0.09)
+                ctx.fill(Path(r), with: shading)
+            }
+        case 3: // spots
+            ctx.fill(Path(ellipseIn: CGRect(x: w * 0.1, y: w * 0.55, width: w * 0.3, height: w * 0.3)), with: shading)
+            ctx.fill(Path(ellipseIn: CGRect(x: w * 0.6, y: w * 0.1, width: w * 0.25, height: w * 0.25)), with: shading)
+        case 4: // zigzag
+            var p = Path()
+            p.move(to: CGPoint(x: 0, y: w * 0.75))
+            for i in 1...6 {
+                p.addLine(to: CGPoint(x: w * CGFloat(i) / 6, y: i % 2 == 0 ? w * 0.75 : w * 0.6))
+            }
+            ctx.stroke(p, with: shading, lineWidth: w * 0.07)
+        case 5: // stars (small diamonds)
+            for (x, y) in [(0.2, 0.2), (0.75, 0.3), (0.3, 0.78), (0.8, 0.8)] {
+                var d = Path()
+                let cx = w * CGFloat(x)
+                let cy = w * CGFloat(y)
+                let r = w * 0.07
+                d.move(to: CGPoint(x: cx, y: cy - r))
+                d.addLine(to: CGPoint(x: cx + r, y: cy))
+                d.addLine(to: CGPoint(x: cx, y: cy + r))
+                d.addLine(to: CGPoint(x: cx - r, y: cy))
+                d.closeSubpath()
+                ctx.fill(d, with: shading)
+            }
+        default:
+            break
+        }
+    }
+}
+
+/// Regular polygon.
+struct PolygonShape: Shape {
+    var sides: Int
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let n = max(3, sides)
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        let r = min(rect.width, rect.height) / 2
+        for i in 0..<n {
+            let a = Double(i) / Double(n) * 2 * Double.pi - Double.pi / 2
+            let pt = CGPoint(x: c.x + r * CGFloat(cos(a)), y: c.y + r * CGFloat(sin(a)))
+            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+        }
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Heraldic shield.
+struct ShieldShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let w = rect.width
+        let h = rect.height
+        p.move(to: CGPoint(x: rect.minX + w * 0.1, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX - w * 0.1, y: rect.minY))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + h * 0.15), control: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + h * 0.5))
+        p.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.minY + h * 0.85))
+        p.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.minY + h * 0.5), control: CGPoint(x: rect.minX, y: rect.minY + h * 0.85))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + h * 0.15))
+        p.addQuadCurve(to: CGPoint(x: rect.minX + w * 0.1, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+// MARK: - Reward row
+
+/// One item of a reward for display (icon + amount).
+struct RewardItem: Identifiable, Equatable {
+    var id: String
+    var systemImage: String
+    var amount: String
+    var color: Color
+}
+
+extension RewardBundle {
+    /// Display items (SF Symbols) for reward rows.
+    var displayItems: [RewardItem] {
+        var out: [RewardItem] = []
+        let ru = CoreLocale.isRussian
+        if coins > 0 { out.append(RewardItem(id: "coins", systemImage: "circle.circle.fill", amount: "\(coins)", color: Theme.coin)) }
+        if lives > 0 { out.append(RewardItem(id: "lives", systemImage: "heart.fill", amount: "+\(lives)", color: Theme.heart)) }
+        if unlimitedLivesMinutes > 0 {
+            let text = unlimitedLivesMinutes >= 60 ? "\(unlimitedLivesMinutes / 60)\(ru ? "ч" : "h")" : "\(unlimitedLivesMinutes)\(ru ? "м" : "m")"
+            out.append(RewardItem(id: "unlimited", systemImage: "infinity.circle.fill", amount: text, color: Theme.heart))
+        }
+        for key in boosters.keys.sorted() where key == "random" && (boosters[key] ?? 0) > 0 {
+            out.append(RewardItem(id: "booster_random", systemImage: "questionmark.circle.fill", amount: "x\(boosters[key] ?? 0)", color: Theme.accent))
+        }
+        for b in BoosterID.allCases where boosterCount(b) > 0 {
+            out.append(RewardItem(id: "booster_\(b.rawValue)", systemImage: b.symbolName, amount: "x\(boosterCount(b))", color: Theme.accent))
+        }
+        for p in PackType.allCases where packCount(p) > 0 {
+            let color: Color
+            switch p {
+            case .gold: color = Theme.gold
+            case .rare: color = Theme.blue
+            default: color = Theme.green
+            }
+            out.append(RewardItem(id: "pack_\(p.rawValue)", systemImage: "rectangle.stack.fill", amount: "x\(packCount(p))", color: color))
+        }
+        if stars + blestki > 0 { out.append(RewardItem(id: "stars", systemImage: "sparkles", amount: "\(stars + blestki)", color: Theme.goldLight)) }
+        if eventTokens > 0 { out.append(RewardItem(id: "tokens", systemImage: "key.fill", amount: "\(eventTokens)", color: Theme.gold)) }
+        if !cards.isEmpty || exclusiveCard {
+            out.append(RewardItem(id: "card", systemImage: "rectangle.portrait.fill", amount: "x\(max(1, cards.count))", color: Theme.purple))
+        }
+        if gems > 0 { out.append(RewardItem(id: "gems", systemImage: "diamond.fill", amount: "\(gems)", color: Theme.blue)) }
+        if !skins.isEmpty {
+            out.append(RewardItem(id: "skin", systemImage: "paintbrush.pointed.fill", amount: "x\(skins.count)", color: Theme.purple))
+        }
+        let jokerCount = jokers.values.reduce(0, +)
+        if jokerCount > 0 {
+            out.append(RewardItem(id: "joker", systemImage: "suit.club.fill", amount: "x\(jokerCount)", color: Theme.purple))
+        }
+        if photos > 0 { out.append(RewardItem(id: "photo", systemImage: "photo.fill", amount: "x\(photos)", color: Theme.blue)) }
+        if !frames.isEmpty {
+            out.append(RewardItem(id: "frame", systemImage: "photo.artframe", amount: "x\(frames.count)", color: Theme.gold))
+        }
+        if decor != nil { out.append(RewardItem(id: "decor", systemImage: "lamp.table.fill", amount: "x1", color: Theme.gold)) }
+        if weekSeal > 0 { out.append(RewardItem(id: "seal", systemImage: "seal.fill", amount: "x\(weekSeal)", color: Theme.accent)) }
+        return out
+    }
+}
+
+/// Horizontal list of reward icons with amounts.
+struct RewardRow: View {
+    let reward: RewardBundle
+    var iconSize: CGFloat = 22
+    var textColor: Color = Theme.ink
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ForEach(reward.displayItems) { item in
+                HStack(spacing: 4) {
+                    if item.id == "coins" {
+                        CoinIcon(size: iconSize)
+                    } else if item.id == "gems" {
+                        GemIcon(size: iconSize)
+                    } else {
+                        Image(systemName: item.systemImage)
+                            .font(.system(size: iconSize, weight: .bold))
+                            .foregroundColor(item.color)
+                    }
+                    Text(item.amount)
+                        .font(Theme.font(iconSize * 0.8, .heavy))
+                        .foregroundColor(textColor)
+                }
+            }
+        }
+    }
+}

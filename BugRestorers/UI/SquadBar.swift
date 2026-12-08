@@ -1,0 +1,249 @@
+//
+//  SquadBar.swift
+//  UI
+//
+//  Squad panel (up to 5 species + ladybug when it has charges): look, name, charges.
+//  Tapping a species selects it and shows its eating rule for 2 s. Below: boosters
+//  (ladybug, magnifier, undo) with stock or coin price.
+//  Game feel (docs/08-game-feel.md 7): squad bugs blink and wiggle their antennae at rest (15 fps),
+//  the selected bug does a happy hop; both off with Reduce Motion.
+//
+
+import SwiftUI
+
+struct SquadBar: View {
+    @ObservedObject var controller: GameController
+    @ObservedObject var session: GameSession
+    @ObservedObject private var album = Album.shared
+
+    var body: some View {
+        VStack(spacing: 6) {
+            if let tip = controller.ruleTip {
+                HStack(spacing: 8) {
+                    Image(systemName: "info.circle.fill")
+                        .foregroundColor(Theme.accentDark)
+                    Text(tip.ruleText)
+                        .font(Theme.font(14, .bold))
+                        .foregroundColor(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(Theme.creamGradient))
+                .overlay(Capsule().strokeBorder(Theme.gold, lineWidth: 1.5))
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            HStack(spacing: 8) {
+                ForEach(session.squad) { s in
+                    SquadSlot(species: s,
+                              charges: session.chargeCount(s),
+                              selected: session.selectedSpecies == s,
+                              bonus: session.bonusSpecies == s,
+                              bouncing: controller.bounce == s,
+                              enabled: session.phase == .playing,
+                              skin: s == .ladybug ? nil : controller.skin(for: s)) {
+                        controller.select(s)
+                    }
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(Color.black.opacity(0.35))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1.5))
+            )
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.ruleTip)
+    }
+}
+
+struct SquadSlot: View {
+    let species: Species
+    let charges: Int
+    let selected: Bool
+    let bonus: Bool
+    let bouncing: Bool
+    let enabled: Bool
+    /// v2: try-on / equipped skin of the species.
+    var skin: SkinDef? = nil
+    let action: () -> Void
+    @State private var hop = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 2) {
+                IdleSquadBug(species: species, skin: skin)
+                    .frame(width: 46, height: 46)
+                    .scaleEffect(x: hop ? 0.88 : 1, y: hop ? 1.12 : 1, anchor: .bottom)
+                    .offset(y: hop ? -12 : 0)
+                    .scaleEffect(bouncing ? 1.3 : (selected ? 1.08 : 1))
+                    .offset(y: bouncing ? -10 : 0)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.45), value: bouncing)
+                    .onChange(of: selected) { isOn in
+                        guard isOn, !reduceMotion else { return }
+                        withAnimation(.easeOut(duration: 0.12)) { hop = true }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                            withAnimation(.spring(response: 0.32, dampingFraction: 0.5)) { hop = false }
+                        }
+                    }
+                Text(species.displayName)
+                    .font(Theme.font(10, .heavy))
+                    .foregroundColor(selected ? Theme.ink : Theme.textOnDark)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .frame(maxWidth: 70)
+            .padding(.vertical, 6)
+            .padding(.horizontal, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(selected ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.backgroundLift))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(selected ? Theme.goldLight : Theme.goldDark.opacity(0.6), lineWidth: selected ? 3 : 1)
+            )
+            .overlay(alignment: .topTrailing) {
+                Text("\(charges)")
+                    .font(Theme.font(14, .heavy))
+                    .foregroundColor(.white)
+                    .frame(minWidth: 24, minHeight: 24)
+                    .background(Circle().fill(charges > 0 ? Theme.green : Theme.red))
+                    .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.5))
+                    .directionalOffset(x: 6, y: -6)
+                    .contentTransition(.numericText())
+            }
+            .overlay(alignment: .topLeading) {
+                if bonus {
+                    Image(systemName: "star.circle.fill")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(Theme.coin)
+                        .background(Circle().fill(Theme.ink))
+                        .directionalOffset(x: -5, y: -5)
+                }
+            }
+            .opacity(charges > 0 ? 1 : 0.5)
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(Text("\(species.displayName) \(charges)"))
+    }
+}
+
+struct BoosterBar: View {
+    @ObservedObject var controller: GameController
+    @ObservedObject var session: GameSession
+    @ObservedObject private var economy = Economy.shared
+
+    var body: some View {
+        HStack(spacing: 14) {
+            boosterButton(.ladybug, enabled: session.phase == .playing && (session.level.id >= 6 || session.level.id == 0)) {
+                controller.useLadybug()
+            }
+            boosterButton(.magnifier, enabled: session.phase == .playing) {
+                controller.useHint()
+            }
+            boosterButton(.undo, enabled: session.canUndo, free: session.freeUndosLeft > 0 && session.canUndo) {
+                controller.useUndo()
+            }
+        }
+    }
+
+    private func boosterButton(_ b: BoosterID, enabled: Bool, free: Bool = false, action: @escaping () -> Void) -> some View {
+        let count = economy.boosterCount(b)
+        return Button {
+            SoundEngine.shared.play(.click)
+            Haptics.shared.tap()
+            action()
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(LinearGradient(colors: [ButtonKind.secondary.top, ButtonKind.secondary.bottom], startPoint: .top, endPoint: .bottom))
+                    .background(Circle().fill(ButtonKind.secondary.shadow).offset(y: 3))
+                    .overlay(Circle().strokeBorder(Theme.gold, lineWidth: 2))
+                Image(systemName: b.symbolName)
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(b == .ladybug ? Theme.red : Theme.ink)
+            }
+            .frame(width: 58, height: 58)
+            .overlay(alignment: .bottom) {
+                Group {
+                    if free {
+                        Text(L("game.free"))
+                    } else if count > 0 {
+                        Text("x\(count)")
+                    } else {
+                        HStack(spacing: 2) {
+                            CoinIcon(size: 12)
+                            Text("\(b.priceCoins)")
+                        }
+                    }
+                }
+                .font(Theme.font(12, .heavy))
+                .foregroundColor(.white)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(free ? Theme.green : (count > 0 ? Theme.accentDark : Theme.ink)))
+                .offset(y: 10)
+            }
+            .opacity(enabled ? 1 : 0.45)
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        // Round 3: after the move that cost the 3rd star the undo button pulses (with the star-slip toast).
+        .juicePulse(b == .undo && enabled && controller.undoPulse, amount: 0.12, period: 0.9)
+        .overlay {
+            if b == .undo && enabled && controller.undoPulse {
+                Circle()
+                    .strokeBorder(Theme.goldLight, lineWidth: 3)
+                    .frame(width: 66, height: 66)
+                    .allowsHitTesting(false)
+            }
+        }
+        .accessibilityLabel(Text(b.displayName))
+    }
+}
+
+/// Squad bug with idle life: a 120 ms blink every 2.5-5.5 s (phase per species) and antennae swinging
+/// +-6 deg at 0.6 Hz. Redraws at 15 fps; static with Reduce Motion.
+struct IdleSquadBug: View {
+    let species: Species
+    /// v2: the worn skin (try-on or equipped); drawn with its look overlay.
+    var skin: SkinDef? = nil
+    @ObservedObject private var album = Album.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(species: Species, skin: SkinDef? = nil) {
+        self.species = species
+        self.skin = skin
+    }
+
+    private var phase: Double {
+        let sum = species.rawValue.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        return Double(sum % 97) / 97
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { tl in
+            let t = tl.date.timeIntervalSinceReferenceDate
+            let period = 2.5 + 3 * phase
+            let bt = (t + phase * 11).truncatingRemainder(dividingBy: period)
+            let blink: CGFloat = !reduceMotion && bt < 0.12 ? CGFloat(sin(bt / 0.12 * .pi)) : 0
+            let swing: CGFloat = reduceMotion ? 0 : CGFloat(sin(t * 2 * .pi * 0.6 + phase * 6.28)) * 0.105
+            if let skin, skin.kind == "catalog" {
+                Canvas { ctx, size in
+                    SkinPainter.draw(ctx, in: CGRect(origin: .zero, size: size), species: species, art: skin.art,
+                                     skin: skin, golden: species.isGolden, blink: blink, antennaSwing: swing,
+                                     t: reduceMotion ? 0 : t)
+                }
+                .aspectRatio(1, contentMode: .fit)
+            } else {
+                BugShape(species: species, art: skin?.art ?? species.currentArt, golden: species.isGolden,
+                         blink: blink, antennaSwing: swing)
+            }
+        }
+    }
+}
