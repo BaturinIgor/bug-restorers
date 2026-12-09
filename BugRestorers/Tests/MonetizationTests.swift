@@ -404,7 +404,10 @@ final class MonetizationTests: XCTestCase {
             s.attempt.level = 30
             s.bossFails[30] = 2
             s.boosters["anthill"] = 0
+            s.onboarding.sessionNumber = 3          // offers are quiet in the first session
+            s.onboarding.firstSessionEnded = true
         }
+        XCTAssertTrue(economy.isBossLevel(30))
         XCTAssertNil(shop.offer(for: .bossFail), "not affordable without gems")
         economy.earn(.gems, 100, source: .other)
         let offer = shop.offer(for: .bossFail)
