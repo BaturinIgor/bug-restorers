@@ -139,8 +139,8 @@ V2 = {
     # ---- docs/09 13 "конфетка" (GameCore/Treats.swift)
     'lucky_wheel': (J, '{"min_level":6,"ad_spins":2,"pity":12,"sectors":[{"reward":{"coins":40},"weight":24},{"reward":{"boosters":{"magnifier":1}},"weight":12},{"reward":{"coins":80},"weight":18},{"reward":{"boosters":{"net":1}},"weight":10},{"reward":{"packs":{"single":1}},"weight":12},{"reward":{"coins":150},"weight":10},{"reward":{"boosters":{"ladybug":1}},"weight":9},{"reward":{"gems":10},"weight":5,"big":true}]}',
                     'Lucky wheel: 1 free spin/day + ad_spins; 8 sectors clockwise from the top; pity = spins until the big sector is forced'),
-    'surprise_chest': (J, '{"every":10,"min_level":10,"rolls":2,"pool":[{"reward":{"coins":120},"weight":40},{"reward":{"packs":{"common":1}},"weight":25},{"reward":{"boosters":{"vacuum":1}},"weight":15},{"reward":{"gems":8},"weight":12,"big":true},{"reward":{"boosters":{"rainbow":1}},"weight":8,"big":true}]}',
-                       'Surprise chest every N first wins from min_level; rolls distinct prizes from the pool'),
+    'surprise_chest': (J, '{"every":10,"offset":5,"min_level":15,"rolls":1,"pool":[{"reward":{"coins":120},"weight":40},{"reward":{"packs":{"common":1}},"weight":25},{"reward":{"boosters":{"vacuum":1}},"weight":15},{"reward":{"gems":8},"weight":12,"big":true},{"reward":{"boosters":{"rainbow":1}},"weight":8,"big":true}]}',
+                       'Surprise chest on levels offset + k*every (15, 25...), between level chests; rolls distinct prizes'),
     'foil_cards': (J, '{"chance":0.04,"min_rarity":2,"blestki_bonus":2}', 'Foil card chance per pack card (cosmetic) and blestki bonus'),
     'near_miss_offer': (J, '{"enabled":true,"min_level":15,"max_cells_left":3,"daily_cap":1,"cooldown_h":20,"moves":5,"reward":{"boosters":{"ladybug":1}}}',
                         'Near-miss $0.99 offer (product near_miss) after a fail with few cells left'),

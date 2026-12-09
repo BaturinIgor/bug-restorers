@@ -4,7 +4,7 @@
 //
 //  "Конфетка" layer (docs/09 §13): small dopamine features that are cheap for the economy.
 //  - Lucky wheel: 1 free spin a day + RC `ad_spins` rewarded spins; 8 RC sectors, pity for the big prize.
-//  - Surprise chest: every RC `every` completed levels (from `min_level`), RC weighted pool, `rolls` draws.
+//  - Surprise chest: levels 15, 25, 35... (RC every/offset, between the every-10th level chests), weighted pool.
 //  - Foil cards: a card drawn from a pack can come out foil (RC chance); a foil copy shines in the album
 //    and gives extra blestki. Purely cosmetic: no gameplay power.
 //  - Near-miss offer: after a fail with <= RC `max_cells_left` cells left, one cheap IAP a day
@@ -89,10 +89,13 @@ struct LuckyWheelConfig: Codable, Equatable {
 
 struct SurpriseChestConfig: Codable, Equatable {
     var every: Int = 10
-    var minLevel: Int = 10
-    var rolls: Int = 2
+    /// Levels where (level - offset) % every == 0: 5 -> 15, 25, 35... so it never lands on the
+    /// every-10th `level_chest` (one chest every 5 levels, alternating).
+    var offset: Int = 5
+    var minLevel: Int = 15
+    var rolls: Int = 1
     var pool: [WeightedReward] = []
-    enum CodingKeys: String, CodingKey { case every, minLevel = "min_level", rolls, pool }
+    enum CodingKeys: String, CodingKey { case every, offset, minLevel = "min_level", rolls, pool }
 }
 
 struct FoilConfig: Codable, Equatable {
@@ -267,7 +270,7 @@ final class SurpriseChest: ObservableObject {
     @discardableResult
     func onLevelWon(_ level: Int) -> Bool {
         let cfg = config
-        guard cfg.every > 0, level >= cfg.minLevel, level % cfg.every == 0,
+        guard cfg.every > 0, level >= cfg.minLevel, (level - cfg.offset) % cfg.every == 0,
               !store.state.fun.surpriseLevels.contains(level) else { return false }
         store.update { s in
             s.fun.surpriseLevels.append(level)
@@ -281,7 +284,13 @@ final class SurpriseChest: ObservableObject {
     func open() -> [WeightedReward]? {
         guard pending > 0 else { return nil }
         let cfg = config
-        var pool = cfg.pool
+        // only boosters the player already has unlocked (no Rainbow at level 15)
+        var pool = cfg.pool.filter { w in
+            w.reward.boosters.keys.allSatisfy { k in
+                BoosterID(rawValue: k).map { economy.isBoosterUnlocked($0) } ?? true
+            }
+        }
+        if pool.isEmpty { pool = [WeightedReward(reward: .coins(120), weight: 1)] }
         var out: [WeightedReward] = []
         for _ in 0..<max(1, cfg.rolls) {
             guard let i = WeightedPick.index(pool, unit: random()) else { break }

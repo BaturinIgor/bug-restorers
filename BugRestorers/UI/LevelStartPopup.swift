@@ -225,15 +225,26 @@ struct LivesEmptyView: View {
 
 // MARK: - Win-streak tiers
 
-/// "Streak N" with the 3 tier gifts (Net / Anthill / Ladybug): reached tiers lit, the next one shows
-/// how many wins are left. Shown on the level-start popup while the streak is > 0.
+/// "Streak N" with the 3 gifts (Net / Anthill / Ladybug): gifts of this launch lit, the others show the
+/// streak they come at, plus how many wins are left to the nearest one. Shown on the level-start popup while the streak is > 0.
 struct StreakTierPanel: View {
     let streak: Int
 
-    private let gifts: [(BoosterID, Int)] = zip([BoosterID.net, .anthill, .ladybug], Economy.streakTierThresholds).map { ($0, $1) }
+    /// What this launch gets (lit) and at which streak each gift comes next (label).
+    /// Net: always on from 3 wins. Anthill / Ladybug: gift moments (6, 10, 14... / 10, 15, 20...).
+    private var gifts: [(id: BoosterID, on: Bool, at: Int)] {
+        let net = Economy.streakTierThresholds[0]
+        return [
+            (.net, streak >= net, net),
+            (.anthill, Economy.streakGiftsAnthill(for: streak), Economy.nextAnthillStreak(from: streak)),
+            (.ladybug, Economy.streakGiftsLadybug(for: streak), Economy.nextLadybugStreak(from: streak))
+        ]
+    }
 
     var body: some View {
-        let toNext = Economy.streakTierThresholds.first { $0 > streak }.map { $0 - streak }
+        let list = gifts
+        let waits = list.filter { !$0.on }.map { $0.at - streak }.filter { $0 > 0 }
+        let toNext = waits.min()
         VStack(spacing: 6) {
             HStack(spacing: 6) {
                 Image(systemName: "flame.fill").foregroundColor(Theme.accent)
@@ -242,21 +253,20 @@ struct StreakTierPanel: View {
             .font(Theme.font(15, .heavy))
             .foregroundColor(Theme.accentDark)
             HStack(spacing: 10) {
-                ForEach(gifts, id: \.1) { b, need in
-                    let on = streak >= need
+                ForEach(list, id: \.id) { g in
                     VStack(spacing: 2) {
                         ZStack {
-                            Circle().fill(on ? Theme.accent : Color.black.opacity(0.15))
-                            Image(systemName: b.symbolName)
+                            Circle().fill(g.on ? Theme.accent : Color.black.opacity(0.15))
+                            Image(systemName: g.id.symbolName)
                                 .font(.system(size: 18, weight: .bold))
-                                .foregroundColor(on ? .white : Theme.inkSoft)
+                                .foregroundColor(g.on ? .white : Theme.inkSoft)
                         }
                         .frame(width: 40, height: 40)
-                        .overlay(Circle().strokeBorder(Theme.gold, lineWidth: on ? 2 : 1))
-                        .juicePulse(on, amount: 0.05, period: 1.2)
-                        Text("\(need)")
+                        .overlay(Circle().strokeBorder(Theme.gold, lineWidth: g.on ? 2 : 1))
+                        .juicePulse(g.on, amount: 0.05, period: 1.2)
+                        Text(g.on && g.id != .net ? "✓" : "\(g.at)")
                             .font(Theme.font(12, .heavy))
-                            .foregroundColor(on ? Theme.accentDark : Theme.inkSoft)
+                            .foregroundColor(g.on ? Theme.accentDark : Theme.inkSoft)
                     }
                 }
             }

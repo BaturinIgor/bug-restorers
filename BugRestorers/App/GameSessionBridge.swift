@@ -170,20 +170,22 @@ enum GameLauncher {
             }
             economy.logPreLevelBooster(b, level: key, source: "inv")
         }
-        // Win-streak tiers (Boosters.swift): 3+ first-try wins -> free Net, 6+ -> free Anthill, 10+ -> +1 Ladybug.
+        // Win-streak gifts (Boosters.swift): 3+ first-try wins -> free Net; Anthill at 6, 10, 14...; Ladybug at 10, 15, 20...
         let streak = ctx.isCampaign && economy.streakNetActive
-        let tier = ctx.isCampaign ? economy.streakTier : 0
+        let streakCount = economy.store.state.firstTryStreak
+        let giftAnthill = ctx.isCampaign && Economy.streakGiftsAnthill(for: streakCount)
+        let giftLadybug = ctx.isCampaign && Economy.streakGiftsLadybug(for: streakCount)
         var streakLadybugs = 0
         if streak && !pre.net {
             pre.net = true
             options.net = true
         }
-        if tier >= 2 && !pre.anthill {
+        if giftAnthill && !pre.anthill {
             pre.anthill = true
             options.anthill = true
             economy.logPreLevelBooster(.anthill, level: key, source: "streak")
         }
-        if tier >= 3 { streakLadybugs = 1 }
+        if giftLadybug { streakLadybugs = 1 }
         if options.bossMercy {
             pre.mercy = true
             economy.consumeBossMercy(level: key)

@@ -150,6 +150,30 @@ extension Economy {
 
     static func streakTier(for streak: Int) -> Int { streakTierThresholds.filter { streak >= $0 }.count }
 
+    /// Anthill / Ladybug are gift MOMENTS, not a permanent buff (economy sim, docs/09 §12): the Anthill comes on
+    /// the launch at streak 6 and then every 4th win (6, 10, 14...), the Ladybug at 10 and every 5th (10, 15, 20...).
+    /// The Net stays on from 3 wins. Without this the bot needed help only 1 in 1.8 wins after level 60 (imba).
+    static let streakAnthillEvery = 4
+    static let streakLadybugEvery = 5
+
+    static func streakGiftsAnthill(for streak: Int) -> Bool {
+        streak >= streakTierThresholds[1] && (streak - streakTierThresholds[1]) % streakAnthillEvery == 0
+    }
+
+    static func streakGiftsLadybug(for streak: Int) -> Bool {
+        streak >= streakTierThresholds[2] && (streak - streakTierThresholds[2]) % streakLadybugEvery == 0
+    }
+
+    /// The nearest streak value >= `streak` at which the Anthill / Ladybug gift comes (panel label).
+    static func nextAnthillStreak(from streak: Int) -> Int { nextMoment(streak, start: streakTierThresholds[1], every: streakAnthillEvery) }
+    static func nextLadybugStreak(from streak: Int) -> Int { nextMoment(streak, start: streakTierThresholds[2], every: streakLadybugEvery) }
+
+    private static func nextMoment(_ streak: Int, start: Int, every: Int) -> Int {
+        guard streak > start, every > 0 else { return start }
+        let k = (streak - start + every - 1) / every
+        return start + k * every
+    }
+
     /// Wins still needed for the next tier (nil at the top tier).
     var winsToNextStreakTier: Int? {
         let s = store.state.firstTryStreak

@@ -467,6 +467,68 @@ CARD_RARITY = _card_rarity() or [1 + (k % 9) // 3 for k in range(CFG['album_card
 CARDS_BY_RARITY = {r: [k for k, x in enumerate(CARD_RARITY) if x == r] for r in range(1, 6)}
 
 # Segment behaviour. share = share of DAU (for weighted ARPDAU); the rest are knobs of the behaviour model.
+# ---- docs/09 sections 12-13, 17 ("конфетка"): read from the RC JSON so the sim follows the game.
+TREATS = {
+    'on': True,
+    'streak_thresholds': [3, 6, 10],          # Boosters.swift streakTierThresholds: net / anthill / ladybug
+    # the Net stays on from 3 wins; the Anthill comes at 6 and then every 4th win of the streak (6, 10, 14...),
+    # the Ladybug at 10 and then every 5th (10, 15, 20...): gifts are moments, not a permanent buff.
+    'anthill_every': 4, 'ladybug_every': 5,
+    'wheel': _rc_value('lucky_wheel', {}),
+    'surprise': _rc_value('surprise_chest', {}),
+    'foil': _rc_value('foil_cards', {'chance': 0.04, 'min_rarity': 2, 'blestki_bonus': 2}),
+    'near_miss': _rc_value('near_miss_offer', {}),
+    'near_miss_buy': {'minnow': 0.06, 'dolphin': 0.12, 'whale': 0.2},   # P(buy | offer shown)
+    'lb_weekly': _rc_value('lb_weekly_reward', {'top_pct': 10, 'reward': {'gems': 30}}),
+    'gc_share': 0.6,                           # players signed in to Game Center
+}
+
+
+def _weighted(rnd, items):
+    tot = sum(max(0, i['weight']) for i in items)
+    x = rnd.random() * tot
+    for i, it in enumerate(items):
+        x -= max(0, it['weight'])
+        if x < 0:
+            return i
+    return len(items) - 1
+
+
+def _reward_ok(p, rew):
+    return all(p.level >= CFG['booster_unlock'].get(b, 0) for b in rew.get('boosters', {}))
+
+
+def wheel_day(p, day, d):
+    w = TREATS['wheel']
+    if not TREATS['on'] or not w or p.level < w.get('min_level', 6):
+        return
+    spins = 1
+    for _ in range(w.get('ad_spins', 0)):
+        if wants_ad(p, 0.6) and watch_ad(p, 'wheel', day, d, voluntary=True):
+            spins += 1
+    for _ in range(spins):
+        secs = w['sectors']
+        i = _weighted(p.rnd, secs)
+        if w.get('pity') and p.wheel_since_big + 1 >= w['pity']:
+            i = next((k for k, s in enumerate(secs) if s.get('big')), i)
+        big = secs[i].get('big', False)
+        p.wheel_since_big = 0 if big else p.wheel_since_big + 1
+        p.earn(secs[i]['reward'], 'wheel')
+        d['wheel_spins'] += 1
+
+
+def surprise_chest(p, lid):
+    c = TREATS['surprise']
+    if not TREATS['on'] or not c or lid < c.get('min_level', 15) or (lid - c.get('offset', 0)) % c.get('every', 10):
+        return
+    pool = [x for x in c['pool'] if _reward_ok(p, x['reward'])]
+    for _ in range(max(1, c.get('rolls', 1))):
+        if not pool:
+            break
+        x = pool.pop(_weighted(p.rnd, pool))
+        p.earn(x['reward'], 'surprise_chest')
+
+
 SEGMENTS = {
     'f2p_noads':  dict(share=0.30, sessions=(2, 4), session_min=(6, 10), skill=0.0, ad_appetite=(0, 0),
                        ad_need=0.05, pay=False, coin_continue=0.35, gem_continue=0.0, buy_gems=0.0,
@@ -595,6 +657,9 @@ class Player:
         self.dreams = []                # days a 1 500 item was bought
         self.chests = []                # (day, kind)
         self.wins_week = 0
+        self.streak = 0                 # first-try win streak (streak tier gifts)
+        self.wheel_since_big = 0
+        self.near_miss_day = -1
         self.daily_day = 0
         self.lives_t = 0.0              # minutes of the current life timer
         self.minute = 0.0
@@ -667,6 +732,9 @@ class Player:
             pool = CARDS_BY_RARITY.get(r) or next(CARDS_BY_RARITY[x] for x in (r - 1, r + 1, r - 2, r + 2, 1)
                                                    if CARDS_BY_RARITY.get(x))
             c = self.rnd.choice(pool)
+            fo = TREATS['foil']
+            if TREATS['on'] and r >= fo.get('min_rarity', 2) and self.rnd.random() < fo.get('chance', 0):
+                self.earn_blestki(fo.get('blestki_bonus', 2), 'foil')
             if self.cards[c] > 0:
                 self.earn_blestki(CARD_RARITY[c], 'duplicates')
             self.cards[c] += 1
@@ -739,6 +807,9 @@ def run_player(seg, rnd, T, days):
             p.earn({'gems': CFG['vip_daily_gems']}, 'vip')
         # scheduled IAP decisions
         scheduled_iap(p, day)
+        wheel_day(p, day, d)
+        if TREATS['on'] and day % 7 == 0 and rnd.random() < TREATS['gc_share'] * TREATS['lb_weekly']['top_pct'] / 100:
+            p.earn(TREATS['lb_weekly']['reward'], 'lb_weekly')
         n_sess = rnd.randint(*S['sessions'])
         gaps = sorted(rnd.uniform(0, 14 * 60) for _ in range(n_sess))
         last = 0.0
@@ -1095,6 +1166,14 @@ def play_attempt(p, row, day, d):
             src = use_or_buy(p, b, day, coin_p, gem_p)
             if src:
                 used = (b, 'ah' if b == 'anthill' else 'un', src)
+    tier = sum(p.streak >= t for t in TREATS['streak_thresholds']) if TREATS['on'] and retry == 0 else 0
+    th = TREATS['streak_thresholds']
+    gift_anthill = tier >= 2 and (p.streak - th[1]) % TREATS['anthill_every'] == 0
+    gift_ladybug = tier >= 3 and (p.streak - th[2]) % TREATS['ladybug_every'] == 0
+    if gift_anthill and not used and p.level >= CFG['booster_unlock']['anthill']:
+        used = ('anthill', 'ah', 'streak')     # free anthill of the streak (not from the inventory)
+        p.boost_src['streak'] += 1
+        p.boost_use['anthill'] += 1
     if used:
         d['pre_boost'] += 1
         if boss:
@@ -1112,7 +1191,12 @@ def play_attempt(p, row, day, d):
     if rnd.random() < pw:
         if boss:
             p.boss_stats['win_boost' if used else 'win_plain'] += 1
+        p.streak = p.streak + 1 if retry == 0 else 0
         stars = 3 if rnd.random() < row['s3'] else (2 if rnd.random() < row['s2'] / max(0.01, 1 - row['s3']) else 1)
+        if stars == 2 and tier >= 1:            # free net of the streak: +1 move to par
+            p.boost_src['streak'] += 1
+            p.boost_use['net'] += 1
+            stars = 3
         if stars == 2 and p.boost['net'] > 0 and lid >= CFG['booster_unlock']['net']:
             p.boost['net'] -= 1
             p.boost_use['net'] += 1
@@ -1120,9 +1204,30 @@ def play_attempt(p, row, day, d):
         return True, stars
     # ---- fail: "Save the attempt"
     d['fails'] += 1
+    p.streak = 0
     near = rnd.random() < row['near']
     if near:
         d['near_miss'] += 1
+    if gift_ladybug:                            # streak ladybug charge, used before the rescue screen
+        p.boost_src['streak'] += 1
+        p.boost_use['ladybug'] += 1
+        d['rescue_booster'] += 1
+        if rnd.random() < row['lb1']:
+            d['rescued'] += 1
+            return True, 1
+    nm = TREATS['near_miss']
+    if TREATS['on'] and near and nm.get('enabled') and lid >= nm.get('min_level', 15) and p.near_miss_day != day \
+            and S['pay'] and k_free(p):
+        p.near_miss_day = day
+        d['near_miss_offer'] += 1
+        if rnd.random() < TREATS['near_miss_buy'].get(p.seg, 0):
+            p.spend['near_miss'] += 0.99
+            p.payer = True
+            p.earn(nm.get('reward', {}), 'near_miss')
+            d['near_miss_bought'] += 1
+            if rnd.random() < row['c1']:
+                d['rescued'] += 1
+                return True, 1
     k = 0
     gem_prices = CFG['gems_continue_prices']
     cont_p = [row['c1'], row['c2'], row.get('c3', 1.0)]
@@ -1172,6 +1277,11 @@ def play_attempt(p, row, day, d):
     return False, 0
 
 
+def k_free(p):
+    """The near-miss offer is not shown while the first rescue of the account is still the free gift."""
+    return True
+
+
 def level_win(p, row, stars, day, d):
     lid = p.level
     coins = CFG['reward_level_coins_base'] + CFG['reward_level_coins_per_star'] * stars
@@ -1190,6 +1300,7 @@ def level_win(p, row, stars, day, d):
             p.earn({'coins': coins}, 'ad_double')
     if lid % CFG['chest_every'] == 0:
         p.earn(CFG['chest'], 'chest')
+    surprise_chest(p, lid)
     if row['boss']:
         p.earn(CFG['boss_first_win'], 'boss')
         p.earn_blestki(CFG['blestki_sources']['boss_first_win'], 'boss_first_win')
@@ -1727,6 +1838,8 @@ def run_blestki(argv):
 
 
 def main(argv):
+    if '--no-treats' in argv:
+        TREATS['on'] = False
     players = int(_arg(argv, '--players', 1000))
     days = int(_arg(argv, '--days', 30))
     seed = int(_arg(argv, '--seed', 1))
