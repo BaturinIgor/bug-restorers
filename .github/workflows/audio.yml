@@ -1,0 +1,23 @@
+# Downloads free audio packs (Kenney CC0, itch/OGA free packs) + OFL fonts to branch `audio-raw` for review.
+name: Audio fetch
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: python3 tools/ci/fetch_audio.py "$RUNNER_TEMP/audio" | tee "$RUNNER_TEMP/log.txt"
+      - name: Convert music to m4a-size check
+        run: du -sh "$RUNNER_TEMP/audio"/* ; find "$RUNNER_TEMP/audio" -type f | wc -l
+      - name: Push to branch audio-raw
+        run: |
+          cd "$RUNNER_TEMP/audio"
+          cp "$RUNNER_TEMP/log.txt" FETCH_LOG.txt
+          git init -q -b audio-raw .
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add -A; git commit -qm "audio raw (run ${{ github.run_number }})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audio-raw
