@@ -100,6 +100,8 @@ enum Overlay: Identifiable, Equatable {
     case preLevel(PreLevelScene, LevelStartRequest)
     /// Story.swift beat before campaign level n.
     case story(StoryBeat, Int)
+    /// MechanicIntroView before the first level of a new mechanic.
+    case mechanicIntro(String, Int)
     case roomOpened(String)
     case goldenDoors
     case goldenHall
@@ -139,6 +141,7 @@ enum Overlay: Identifiable, Equatable {
         case .beat(let b): return "beat_\(b.rawValue)"
         case .preLevel: return "pre_level"
         case .story(let b, _): return "story_\(b.id)"
+        case .mechanicIntro(let m, _): return "mechanic_intro_\(m)"
         case .roomOpened(let id): return "room_opened_\(id)"
         case .goldenDoors: return "golden_doors"
         case .goldenHall: return "golden_hall"
@@ -260,6 +263,10 @@ final class AppRouter: ObservableObject {
             push(.story(beat, n))
             return
         }
+        if let m = MechanicIntro.mechanic(forLevel: n) {
+            push(.mechanicIntro(m, n))
+            return
+        }
         let director = OnboardingDirector.shared
         if let scene = director.preLevelScene(level: n) {
             push(.preLevel(scene, .campaign(n)))
@@ -280,8 +287,10 @@ final class AppRouter: ObservableObject {
     /// A story beat is done (seen): the next beat, the pre-level scene or the level itself.
     func finishStory(_ n: Int) {
         overlays.removeAll {
-            if case .story = $0 { return true }
-            return false
+            switch $0 {
+            case .story, .mechanicIntro: return true
+            default: return false
+            }
         }
         playCampaign(n)
     }
@@ -704,6 +713,8 @@ struct OverlayHostV2: View {
             PreLevelSceneView(scene: scene, request: req, onClose: onClose)
         case .story(let beat, let n):
             StoryDialogView(beat: beat, onDone: { AppRouter.shared.finishStory(n) })
+        case .mechanicIntro(let m, let n):
+            MechanicIntroView(mechanic: m, onDone: { AppRouter.shared.finishStory(n) })
         case .roomOpened(let id):
             RoomOpenedScene(roomId: id, onClose: onClose)
         case .goldenDoors:
