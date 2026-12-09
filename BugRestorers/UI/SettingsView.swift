@@ -94,8 +94,8 @@ struct SettingsView: View {
                         }
                         linkRow("lock.shield.fill", L("settings.privacy"), AppLinks.privacyPolicy)
                         linkRow("doc.text.fill", L("settings.terms"), AppLinks.terms)
-                        if let mail = URL(string: "mailto:\(AppLinks.supportEmail.replacingOccurrences(of: "+", with: "%2B"))?subject=Bug%20Restorers%20\(store.state.playerId)") {
-                            linkRow("envelope.fill", L("settings.support"), mail)
+                        actionRow("envelope.fill", L("settings.support")) {
+                            AppRouter.shared.replace(.settings, with: .support(nil))
                         }
                     }
 

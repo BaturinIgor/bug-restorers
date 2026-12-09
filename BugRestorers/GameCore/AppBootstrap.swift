@@ -106,6 +106,9 @@ final class AppBootstrap: ObservableObject {
         Album.shared.ensureSeason()
         DailySystems.shared.start()
         LiveEvents.shared.start()
+        // Treats / ratings listen to CoreBus from launch (a win must not be missed before their first UI use).
+        _ = SurpriseChest.shared
+        _ = ReviewPrompter.shared
         StoreService.shared.start()
         Passes.shared.start()
         // v2 (docs/09 + 10)

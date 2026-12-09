@@ -960,6 +960,13 @@
       },
       "valueType": "BOOLEAN",
       "description": "Story dialogs: curator / villains before levels (Story.swift, docs/09 14)"
+    },
+    "review_prompt": {
+      "defaultValue": {
+        "value": "{\"enabled\":true,\"min_level\":20,\"min_sessions\":3,\"cooldown_days\":120,\"purchase_grace_h\":24}"
+      },
+      "valueType": "JSON",
+      "description": "System rating sheet at happy moments only (Feedback.swift, docs/09 16)"
     }
   }
 }

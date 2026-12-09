@@ -224,6 +224,8 @@
 	<integer>5</integer>
 	<key>rescue_near_pct</key>
 	<integer>10</integer>
+	<key>review_prompt</key>
+	<string>{"enabled":true,"min_level":20,"min_sessions":3,"cooldown_days":120,"purchase_grace_h":24}</string>
 	<key>reward_level_coins_base</key>
 	<integer>10</integer>
 	<key>reward_level_coins_per_star</key>

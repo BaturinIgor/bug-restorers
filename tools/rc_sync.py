@@ -144,6 +144,8 @@ V2 = {
     'foil_cards': (J, '{"chance":0.04,"min_rarity":2,"blestki_bonus":2}', 'Foil card chance per pack card (cosmetic) and blestki bonus'),
     'near_miss_offer': (J, '{"enabled":true,"min_level":15,"max_cells_left":3,"daily_cap":1,"cooldown_h":20,"moves":5,"reward":{"boosters":{"ladybug":1}}}',
                         'Near-miss $0.99 offer (product near_miss) after a fail with few cells left'),
+    'review_prompt': (J, '{"enabled":true,"min_level":20,"min_sessions":3,"cooldown_days":120,"purchase_grace_h":24}',
+                      'System rating sheet at happy moments only (Feedback.swift, docs/09 16)'),
     'story_enabled': (B, 'true', 'Story dialogs: curator / villains before levels (Story.swift, docs/09 14)'),
 }
 

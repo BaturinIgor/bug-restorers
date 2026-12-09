@@ -123,6 +123,7 @@ enum RCFallbacks {
         "race_tutorial": #"{"delay_min":10,"wait_hours":24,"goal":4,"duration_min":60,"bot_skill":[0.45,0.55,0.65,0.75],"rewards":[{"packs":{"gold":1},"coins":100},{"packs":{"rare":1}},{"coins":50},{"coins":50},{"coins":50}]}"#,
         "rescue_near_cells": #"5"#,
         "rescue_near_pct": #"10"#,
+        "review_prompt": #"{"enabled":true,"min_level":20,"min_sessions":3,"cooldown_days":120,"purchase_grace_h":24}"#,
         "reward_level_coins_base": #"10"#,
         "reward_level_coins_per_star": #"5"#,
         "season_pass_platinum_skip": #"5"#,

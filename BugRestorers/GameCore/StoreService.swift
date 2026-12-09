@@ -25,6 +25,12 @@ import Combine
 import UIKit
 
 /// Result of `StoreService.purchase`.
+struct PurchaseFailure: Equatable {
+    var product: ProductID
+    var reason: String
+    var at: Date
+}
+
 enum PurchaseOutcome: Equatable {
     case success(RewardBundle)
     case cancelled
@@ -238,6 +244,14 @@ final class StoreService: ObservableObject {
     // MARK: Purchase
 
     /// Buys a product. `placement` = where the button was (shop, offer, lives_empty, fail, pass, paywall_...).
+    /// Last real purchase failure (not cancel / pending / busy): RootView shows "Write to us" (Feedback.swift).
+    @Published var lastFailure: PurchaseFailure? = nil
+
+    private func failed(_ id: ProductID, _ reason: String) -> PurchaseOutcome {
+        lastFailure = PurchaseFailure(product: id, reason: reason, at: Date())
+        return .failed(reason)
+    }
+
     func purchase(_ id: ProductID, placement: String) async -> PurchaseOutcome {
         guard purchaseInProgress == nil else { return .failed("busy") }
         guard canPurchase(id) else { return .failed("already_owned") }
@@ -245,7 +259,7 @@ final class StoreService: ObservableObject {
         guard let product = products[id] else {
             Analytics.log(.iapFailed(productId: id.rawValue, reason: "failed"))
             Analytics.log(.errorShown(kind: "purchase", code: "product_unavailable"))
-            return .failed("product_unavailable")
+            return failed(id, "product_unavailable")
         }
         purchaseInProgress = id
         defer { purchaseInProgress = nil }
@@ -271,7 +285,7 @@ final class StoreService: ObservableObject {
                     Analytics.log(.iapFailed(productId: id.rawValue, reason: "unverified"))
                     Analytics.log(.errorShown(kind: "purchase", code: "unverified"))
                     print("[Store] unverified transaction: \(error)")
-                    return .failed("unverified")
+                    return failed(id, "unverified")
                 }
             case .userCancelled:
                 Analytics.log(.iapFailed(productId: id.rawValue, reason: "cancelled"))
@@ -281,12 +295,12 @@ final class StoreService: ObservableObject {
                 return .pending
             @unknown default:
                 Analytics.log(.iapFailed(productId: id.rawValue, reason: "failed"))
-                return .failed("unknown")
+                return failed(id, "unknown")
             }
         } catch {
             Analytics.log(.iapFailed(productId: id.rawValue, reason: "failed"))
             Analytics.log(.errorShown(kind: "purchase", code: String((error as NSError).code)))
-            return .failed(error.localizedDescription)
+            return failed(id, error.localizedDescription)
         }
     }
 

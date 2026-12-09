@@ -318,6 +318,7 @@ final class Museum: ObservableObject {
     }
 
     private func roomCompleted(_ roomId: String) {
+        ReviewPrompter.shared.happyMoment("hall")
         let reward = rc.json(.museumRoomDoneReward, as: RewardBundle.self) ?? RewardBundle.pack(.common)
         if reward.blestki > 0 {
             economy.earnBlestki(reward.blestki, source: "room_done")

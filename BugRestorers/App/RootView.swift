@@ -90,6 +90,8 @@ enum Overlay: Identifiable, Equatable {
     case profile
     case achievements
     case luckyWheel
+    /// SupportView ("Write to us"), optional preset topic.
+    case support(SupportTopic?)
     case surpriseChest
     case notificationsAsk
     // v2
@@ -133,6 +135,7 @@ enum Overlay: Identifiable, Equatable {
         case .profile: return "profile"
         case .achievements: return "achievements"
         case .luckyWheel: return "lucky_wheel"
+        case .support: return "support"
         case .surpriseChest: return "surprise_chest"
         case .notificationsAsk: return "notifications_ask"
         case .levelMap: return "level_map"
@@ -559,6 +562,7 @@ final class AppRouter: ObservableObject {
 // MARK: - Root view
 
 struct RootView: View {
+    @ObservedObject private var shop = StoreService.shared
     @ObservedObject private var router = AppRouter.shared
     @ObservedObject private var boot = AppBootstrap.shared
     @ObservedObject private var store = SaveStore.shared
@@ -601,6 +605,14 @@ struct RootView: View {
                 OverlayHost(overlay: overlay)
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
                     .zIndex(Double(10 + index))
+            }
+            if let f = shop.lastFailure {
+                VStack {
+                    PurchaseFailBanner(failure: f)
+                    Spacer()
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .zIndex(10_000)
             }
 
             if let toast = router.toast {
@@ -684,6 +696,8 @@ struct OverlayHost: View {
             AchievementsView(onClose: close)
         case .luckyWheel:
             LuckyWheelView(onClose: close)
+        case .support(let topic):
+            SupportView(preset: topic, onClose: close)
         case .surpriseChest:
             SurpriseChestView(onClose: close)
         case .notificationsAsk:
