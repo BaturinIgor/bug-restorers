@@ -11,7 +11,7 @@
 | `Resources/` | JSON с данными, `Localizable.xcstrings`, `RemoteConfigDefaults.plist`, `PrivacyInfo.xcprivacy`, `Info-additions.md` |
 | `Tests/` | юнит-тесты |
 
-Файла проекта `.xcodeproj` в репозитории нет: его создают один раз по шагам ниже. Нужен Xcode 16 или новее (с Xcode 15 вызовы `@MainActor`-синглтонов из `init` и вспомогательных свойств View дают ошибки main actor).
+Файла проекта `.xcodeproj` в репозитории нет. Быстрый путь: `brew install xcodegen`, затем `cd BugRestorers && DEVELOPMENT_TEAM=<team> BUNDLE_ID=com.dawnwell.bugrestorers MARKETING_VERSION=1.0.0 ADMOB_APP_ID=ca-app-pub-3940256099942544~1458002511 xcodegen generate` (спека `project.yml`; CI делает так же, см. docs/13). Ручной путь — по шагам ниже. Нужен Xcode 16 или новее (с Xcode 15 вызовы `@MainActor`-синглтонов из `init` и вспомогательных свойств View дают ошибки main actor).
 
 ---
 
