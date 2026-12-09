@@ -9,11 +9,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "compile | test | testflight"
+        description: "compile | test | screens | testflight"
         required: true
         default: compile
         type: choice
-        options: [compile, test, testflight]
+        options: [compile, test, screens, testflight]
       marketing_version:
         description: "Version shown in the store (e.g. 1.0.0)"
         required: false
@@ -22,6 +22,9 @@ on:
 concurrency:
   group: ios-${{ github.ref }}-${{ inputs.mode }}
   cancel-in-progress: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -72,7 +75,7 @@ jobs:
           restore-keys: spm-
 
       - name: Compile (simulator, unsigned)
-        if: inputs.mode == 'compile' || inputs.mode == 'test'
+        if: inputs.mode == 'compile' || inputs.mode == 'test' || inputs.mode == 'screens'
         working-directory: BugRestorers
         run: |
           set -o pipefail
@@ -89,6 +92,26 @@ jobs:
           xcodebuild test -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
             -clonedSourcePackagesDirPath ~/spm -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/test.log" | xcbeautify --renderer github-actions
+
+      - name: Screenshots in 20 languages
+        if: inputs.mode == 'screens'
+        working-directory: BugRestorers
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screens"
+          xcodebuild test -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
+            -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/ScreenshotTests \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions
+          ls "$RUNNER_TEMP/screens" | wc -l
+
+      - name: Push screenshots to branch `screens`
+        if: inputs.mode == 'screens'
+        run: |
+          cd "$RUNNER_TEMP/screens"
+          git init -q -b screens && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }} (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screens
 
       - name: Archive (signed, Release)
         if: inputs.mode == 'testflight'
