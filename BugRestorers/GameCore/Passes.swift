@@ -202,8 +202,9 @@ final class Passes: ObservableObject {
 
     /// Advances the cycle on the first launch of a calendar day. Safe to call often.
     func registerLogin(now: Date = Date()) {
-        let today = DayKey.key(for: now)
         let m = store.state.monthlyPass
+        let today = ClockGuard.effectiveKey(calendarKey: DayKey.key(for: now), lastKey: m.lastLoginDayKey,
+                                            now: now, state: store.state)
         guard m.lastLoginDayKey != today else { return }
         let cfg = monthlyConfig
         if m.cycle == 0 || m.loginDays >= cfg.days {

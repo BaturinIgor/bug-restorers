@@ -251,8 +251,8 @@ final class Showcase: ObservableObject {
 
     func canTryOn(_ skinId: String) -> Bool {
         guard SkinCatalog.skin(skinId) != nil, !economy.ownsSkin(skinId) else { return false }
-        let today = DayKey.key(for: now)
         let sc = store.state.showcase
+        let today = ClockGuard.effectiveKey(calendarKey: DayKey.key(for: now), lastKey: sc.tryOnDayKey, now: now, state: store.state)
         let used = sc.tryOnDayKey == today ? sc.tryOnsToday : 0
         guard used < cfg.int("tryon_daily_max", 3) else { return false }
         if let last = sc.tryOns[skinId], now.timeIntervalSince(last) < Double(cfg.int("tryon_per_item_hours", 24)) * 3_600 {
@@ -271,7 +271,8 @@ final class Showcase: ObservableObject {
     }
 
     func startTryOn(_ plan: TryOnPlan, placement: String) {
-        let today = DayKey.key(for: now)
+        let today = ClockGuard.effectiveKey(calendarKey: DayKey.key(for: now), lastKey: store.state.showcase.tryOnDayKey,
+                                            now: now, state: store.state)
         let t = now
         store.update { s in
             if s.showcase.tryOnDayKey != today { s.showcase.tryOnDayKey = today; s.showcase.tryOnsToday = 0 }

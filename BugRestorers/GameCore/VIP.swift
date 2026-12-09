@@ -229,21 +229,28 @@ extension Economy {
     /// Gems of the VIP daily claim.
     var vipDailyGems: Int { max(0, rc.int(.vipDailyGems)) }
 
+    /// Day key for the VIP daily claim, guarded against clock changes (ClockGuard).
+    private func vipToday(_ now: Date) -> String {
+        let s = store.state
+        return ClockGuard.effectiveKey(calendarKey: DayKey.key(for: now), lastKey: s.vip.lastDailyClaimDayKey, now: now, state: s)
+    }
+
     var canClaimVIPDaily: Bool {
-        isVIP && store.state.vip.lastDailyClaimDayKey != DayKey.key(for: Date())
+        isVIP && store.state.vip.lastDailyClaimDayKey != vipToday(Date())
     }
 
     /// The VIP daily reward: gems, plus this month's exclusive skin once per calendar month.
     /// Nil when not VIP or already claimed today.
     func claimVIPDaily(now: Date = Date()) -> RewardBundle? {
-        guard isVIP, store.state.vip.lastDailyClaimDayKey != DayKey.key(for: now) else { return nil }
+        let today = vipToday(now)
+        guard isVIP, store.state.vip.lastDailyClaimDayKey != today else { return nil }
         var reward = RewardBundle.gems(vipDailyGems)
         let month = SkinCatalog.monthKey(for: now)
         let skinId = SkinCatalog.vipSkinId(for: now)
         let grantSkin = store.state.vip.lastSkinMonthKey != month && !ownsSkin(skinId)
         if grantSkin { reward.skins = [skinId] }
         store.update { s in
-            s.vip.lastDailyClaimDayKey = DayKey.key(for: now)
+            s.vip.lastDailyClaimDayKey = today
             s.vip.lastSkinMonthKey = month
         }
         grant(reward, source: .vip)

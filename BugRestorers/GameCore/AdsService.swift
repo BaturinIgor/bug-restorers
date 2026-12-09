@@ -169,7 +169,12 @@ final class AdsService: ObservableObject {
     var lifeAdAvailable: Bool { rewardedLeftToday > 0 && dailyCount(\.lifeAdsToday) < rc.int(.adsLifeDailyCap) }
 
     private func dailyCount(_ kp: KeyPath<DailyState, Int>) -> Int {
-        store.state.daily.dayKey == DayKey.key(for: Date()) ? store.state.daily[keyPath: kp] : 0
+        {
+            // Clock moved forward/back must not reset the caps: same rule as the daily rollover.
+            let s = store.state
+            let today = ClockGuard.effectiveKey(calendarKey: DayKey.key(for: Date()), lastKey: s.daily.dayKey, now: Date(), state: s)
+            return s.daily.dayKey == today ? s.daily[keyPath: kp] : 0
+        }()
     }
 
     /// Call when a "for video" button becomes visible (logs ad_offer_shown).
