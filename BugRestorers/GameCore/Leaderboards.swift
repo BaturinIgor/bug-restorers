@@ -113,6 +113,8 @@ final class Leaderboards: ObservableObject {
             let cfg = weeklyConfig
             guard let local, count >= cfg.minPlayers,
                   Double(local.rank) <= max(1, Double(count) * cfg.topPct / 100) else { return }
+            // re-check after the awaits: the launch check and the screen's check can overlap
+            guard !store.state.fun.lbRewardedWeeks.contains(key) else { return }
             store.update { $0.fun.lbRewardedWeeks.append(key) }
             Economy.shared.grant(cfg.reward, source: .event)
             grantedWeekly = cfg.reward

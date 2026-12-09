@@ -151,7 +151,7 @@ struct LeaderboardView: View {
 
     @ViewBuilder
     private func rankBadge(_ r: Int) -> some View {
-        if r <= 3 {
+        if r >= 1 && r <= 3 {
             let colors: [Color] = [Color(hex: "#F5C542"), Color(hex: "#C9D1D9"), Color(hex: "#D08A4E")]
             ZStack {
                 Circle().fill(colors[r - 1]).frame(width: 30, height: 30)

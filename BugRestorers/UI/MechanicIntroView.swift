@@ -145,6 +145,7 @@ struct MechanicIntroView: View {
     @State private var appear = false
     private let demo: MechanicDemo?
     @State private var start = Date()
+    @State private var finished = false
 
     init(mechanic: String, onDone: @escaping () -> Void) {
         self.mechanic = mechanic
@@ -197,6 +198,8 @@ struct MechanicIntroView: View {
     }
 
     private func finish() {
+        guard !finished else { return }
+        finished = true
         MechanicIntro.markSeen(mechanic)
         onDone()
     }

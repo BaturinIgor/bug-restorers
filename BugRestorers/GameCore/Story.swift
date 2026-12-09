@@ -57,7 +57,7 @@ enum Story {
     static func bossIndex(_ level: Int, _ cfg: BossLevelsConfig? = nil) -> Int? {
         let cfg = cfg ?? bosses
         guard level > 0, cfg.contains(level) else { return nil }
-        return (1..<max(2, level)).filter { cfg.contains($0) }.count
+        return (1..<level).filter { cfg.contains($0) }.count
     }
 
     private static func lastBossLevel(_ cfg: BossLevelsConfig) -> Int {

@@ -21,6 +21,7 @@ struct StoryDialogView: View {
     @State private var breathe = false
     @State private var canSkip = false
     @State private var typing: Task<Void, Never>?
+    @State private var finished = false
 
     private var line: StoryLine { beat.lines[min(index, beat.lines.count - 1)] }
     private var text: String { L(line.key) }
@@ -143,6 +144,8 @@ struct StoryDialogView: View {
     }
 
     private func finish() {
+        guard !finished else { return }
+        finished = true
         typing?.cancel()
         Story.markSeen(beat)
         withAnimation(.easeIn(duration: 0.2)) { appear = false }
