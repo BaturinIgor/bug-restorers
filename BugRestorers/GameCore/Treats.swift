@@ -1,0 +1,335 @@
+//
+//  Treats.swift
+//  GameCore
+//
+//  "Конфетка" layer (docs/09 §13): small dopamine features that are cheap for the economy.
+//  - Lucky wheel: 1 free spin a day + RC `ad_spins` rewarded spins; 8 RC sectors, pity for the big prize.
+//  - Surprise chest: every RC `every` completed levels (from `min_level`), RC weighted pool, `rolls` draws.
+//  - Foil cards: a card drawn from a pack can come out foil (RC chance); a foil copy shines in the album
+//    and gives extra blestki. Purely cosmetic: no gameplay power.
+//  - Near-miss offer: after a fail with <= RC `max_cells_left` cells left, one cheap IAP a day
+//    (product `near_miss`: +5 moves and a ladybug for this attempt). Never on the first 15 levels.
+//  All state is in `PlayerState.fun` (decodes missing keys, old saves load unchanged).
+//
+
+import Foundation
+import Combine
+
+// MARK: - Save
+
+struct FunState: Codable, Equatable {
+    // Lucky wheel
+    var wheelDayKey: String = ""
+    var wheelFreeUsed: Bool = false
+    var wheelAdSpins: Int = 0
+    var wheelSpinsTotal: Int = 0
+    /// Spins since the last "big" sector (pity counter).
+    var wheelSinceBig: Int = 0
+    // Surprise chest: level milestones already paid out.
+    var surpriseLevels: [Int] = []
+    /// A chest earned but not opened yet (opened from the win screen / home).
+    var surprisePending: Int = 0
+    // Foil cards: card id -> foil copies owned.
+    var foil: [String: Int] = [:]
+    // Near-miss offer
+    var nearMissDayKey: String = ""
+    var nearMissShownToday: Int = 0
+    var nearMissLastShown: Date? = nil
+    var nearMissBought: Int = 0
+}
+
+extension FunState {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        wheelDayKey = c.value(.wheelDayKey, "")
+        wheelFreeUsed = c.value(.wheelFreeUsed, false)
+        wheelAdSpins = c.value(.wheelAdSpins, 0)
+        wheelSpinsTotal = c.value(.wheelSpinsTotal, 0)
+        wheelSinceBig = c.value(.wheelSinceBig, 0)
+        surpriseLevels = c.value(.surpriseLevels, [])
+        surprisePending = c.value(.surprisePending, 0)
+        foil = c.value(.foil, [:])
+        nearMissDayKey = c.value(.nearMissDayKey, "")
+        nearMissShownToday = c.value(.nearMissShownToday, 0)
+        nearMissLastShown = c.value(.nearMissLastShown, nil)
+        nearMissBought = c.value(.nearMissBought, 0)
+    }
+}
+
+// MARK: - Config (Remote Config)
+
+struct WeightedReward: Codable, Equatable {
+    var reward: RewardBundle
+    var weight: Double
+    var big: Bool? = nil
+}
+
+struct LuckyWheelConfig: Codable, Equatable {
+    var minLevel: Int = 6
+    var adSpins: Int = 2
+    var pity: Int = 12
+    var sectors: [WeightedReward] = []
+    enum CodingKeys: String, CodingKey { case minLevel = "min_level", adSpins = "ad_spins", pity, sectors }
+}
+
+struct SurpriseChestConfig: Codable, Equatable {
+    var every: Int = 10
+    var minLevel: Int = 10
+    var rolls: Int = 2
+    var pool: [WeightedReward] = []
+    enum CodingKeys: String, CodingKey { case every, minLevel = "min_level", rolls, pool }
+}
+
+struct FoilConfig: Codable, Equatable {
+    var chance: Double = 0.04
+    var minRarity: Int = 2
+    var blestkiBonus: Int = 2
+    enum CodingKeys: String, CodingKey { case chance, minRarity = "min_rarity", blestkiBonus = "blestki_bonus" }
+}
+
+struct NearMissConfig: Codable, Equatable {
+    var enabled: Bool = true
+    var minLevel: Int = 15
+    var maxCellsLeft: Int = 3
+    var dailyCap: Int = 1
+    var cooldownH: Double = 20
+    var moves: Int = 5
+    var reward: RewardBundle = .booster(.ladybug, 1)
+    enum CodingKeys: String, CodingKey {
+        case enabled, minLevel = "min_level", maxCellsLeft = "max_cells_left", dailyCap = "daily_cap",
+             cooldownH = "cooldown_h", moves, reward
+    }
+}
+
+enum WeightedPick {
+    /// Index by weight; `unit` in 0..<1.
+    static func index(_ items: [WeightedReward], unit: Double) -> Int? {
+        let total = items.reduce(0) { $0 + max(0, $1.weight) }
+        guard total > 0 else { return nil }
+        var x = unit * total
+        for (i, it) in items.enumerated() {
+            x -= max(0, it.weight)
+            if x < 0 { return i }
+        }
+        return items.indices.last
+    }
+}
+
+// MARK: - Lucky wheel
+
+@MainActor
+final class LuckyWheel: ObservableObject {
+    static let shared = LuckyWheel()
+
+    enum SpinKind: String { case free, ad }
+
+    let store: SaveStore
+    let rc: RemoteConfigService
+    private let economyRef: Economy?
+    var economy: Economy { economyRef ?? Economy.shared }
+    var nowOverride: Date? = nil
+    var now: Date { nowOverride ?? Date() }
+    /// Injectable RNG for tests / the economy sim.
+    var random: () -> Double = { Double.random(in: 0..<1) }
+
+    init(store: SaveStore? = nil, rc: RemoteConfigService? = nil, economy: Economy? = nil) {
+        self.store = store ?? SaveStore.shared
+        self.rc = rc ?? RemoteConfigService.shared
+        self.economyRef = economy
+    }
+
+    var config: LuckyWheelConfig {
+        let c = rc.json(.luckyWheel, as: LuckyWheelConfig.self) ?? LuckyWheelConfig()
+        return c.sectors.count >= 2 ? c : LuckyWheelConfig(sectors: LuckyWheel.defaultSectors)
+    }
+
+    static let defaultSectors: [WeightedReward] = [
+        WeightedReward(reward: .coins(40), weight: 24),
+        WeightedReward(reward: .booster(.magnifier, 1), weight: 12),
+        WeightedReward(reward: .coins(80), weight: 18),
+        WeightedReward(reward: .booster(.net, 1), weight: 10),
+        WeightedReward(reward: .pack(.single), weight: 12),
+        WeightedReward(reward: .coins(150), weight: 10),
+        WeightedReward(reward: .booster(.ladybug, 1), weight: 9),
+        WeightedReward(reward: .gems(10), weight: 5, big: true)
+    ]
+
+    var isUnlocked: Bool { store.state.maxLevel >= config.minLevel }
+
+    private func rollover() {
+        let key = DayKey.key(for: now)
+        guard store.state.fun.wheelDayKey != key else { return }
+        store.update { s in
+            s.fun.wheelDayKey = key
+            s.fun.wheelFreeUsed = false
+            s.fun.wheelAdSpins = 0
+        }
+    }
+
+    var freeSpinAvailable: Bool {
+        guard isUnlocked else { return false }
+        let key = DayKey.key(for: now)
+        return store.state.fun.wheelDayKey != key || !store.state.fun.wheelFreeUsed
+    }
+
+    var adSpinsLeft: Int {
+        guard isUnlocked else { return 0 }
+        let used = store.state.fun.wheelDayKey == DayKey.key(for: now) ? store.state.fun.wheelAdSpins : 0
+        return max(0, config.adSpins - used)
+    }
+
+    /// Home badge: something to spin.
+    var hasSpin: Bool { freeSpinAvailable }
+
+    /// Picks the sector, grants it right away (a kill mid-animation keeps the prize) and returns its index.
+    func spin(_ kind: SpinKind) -> Int? {
+        rollover()
+        switch kind {
+        case .free: guard freeSpinAvailable else { return nil }
+        case .ad: guard adSpinsLeft > 0 else { return nil }
+        }
+        let cfg = config
+        var idx = WeightedPick.index(cfg.sectors, unit: random()) ?? 0
+        if cfg.pity > 0, store.state.fun.wheelSinceBig + 1 >= cfg.pity,
+           let big = cfg.sectors.firstIndex(where: { $0.big == true }) {
+            idx = big
+        }
+        let sector = cfg.sectors[idx]
+        let isBig = sector.big == true
+        store.update { s in
+            if kind == .free { s.fun.wheelFreeUsed = true } else { s.fun.wheelAdSpins += 1 }
+            s.fun.wheelSpinsTotal += 1
+            s.fun.wheelSinceBig = isBig ? 0 : s.fun.wheelSinceBig + 1
+        }
+        economy.grant(sector.reward, source: kind == .ad ? .ad : .daily)
+        Analytics.send(name: "wheel_spin", params: ["kind": kind.rawValue, "sector": idx, "big": isBig ? 1 : 0])
+        objectWillChange.send()
+        return idx
+    }
+}
+
+// MARK: - Surprise chest
+
+@MainActor
+final class SurpriseChest: ObservableObject {
+    static let shared = SurpriseChest()
+
+    let store: SaveStore
+    let rc: RemoteConfigService
+    private let economyRef: Economy?
+    var economy: Economy { economyRef ?? Economy.shared }
+    var random: () -> Double = { Double.random(in: 0..<1) }
+
+    init(store: SaveStore? = nil, rc: RemoteConfigService? = nil, economy: Economy? = nil) {
+        self.store = store ?? SaveStore.shared
+        self.rc = rc ?? RemoteConfigService.shared
+        self.economyRef = economy
+        CoreBus.signals
+            .sink { [weak self] signal in
+                if case .levelWon(let level, _, _) = signal { self?.onLevelWon(level) }
+            }
+            .store(in: &cancellables)
+    }
+
+    private var cancellables = Set<AnyCancellable>()
+
+    var config: SurpriseChestConfig {
+        let c = rc.json(.surpriseChest, as: SurpriseChestConfig.self) ?? SurpriseChestConfig()
+        return c.pool.isEmpty ? SurpriseChestConfig(pool: SurpriseChest.defaultPool) : c
+    }
+
+    static let defaultPool: [WeightedReward] = [
+        WeightedReward(reward: .coins(120), weight: 40),
+        WeightedReward(reward: .pack(.common), weight: 25),
+        WeightedReward(reward: .booster(.vacuum, 1), weight: 15),
+        WeightedReward(reward: .gems(8), weight: 12, big: true),
+        WeightedReward(reward: .booster(.rainbow, 1), weight: 8, big: true)
+    ]
+
+    var pending: Int { store.state.fun.surprisePending }
+
+    /// Call after a first win of `level`. Returns true when this win earned a chest.
+    @discardableResult
+    func onLevelWon(_ level: Int) -> Bool {
+        let cfg = config
+        guard cfg.every > 0, level >= cfg.minLevel, level % cfg.every == 0,
+              !store.state.fun.surpriseLevels.contains(level) else { return false }
+        store.update { s in
+            s.fun.surpriseLevels.append(level)
+            s.fun.surprisePending += 1
+        }
+        objectWillChange.send()
+        return true
+    }
+
+    /// Opens one pending chest: `rolls` distinct prizes from the pool, granted now.
+    func open() -> [WeightedReward]? {
+        guard pending > 0 else { return nil }
+        let cfg = config
+        var pool = cfg.pool
+        var out: [WeightedReward] = []
+        for _ in 0..<max(1, cfg.rolls) {
+            guard let i = WeightedPick.index(pool, unit: random()) else { break }
+            out.append(pool.remove(at: i))
+        }
+        let total = out.reduce(RewardBundle()) { $0 + $1.reward }
+        store.update { $0.fun.surprisePending -= 1 }
+        economy.grant(total, source: .chest)
+        Analytics.send(name: "surprise_chest_open", params: ["big": out.contains { $0.big == true } ? 1 : 0])
+        objectWillChange.send()
+        return out
+    }
+}
+
+// MARK: - Foil cards
+
+@MainActor
+enum Foil {
+    static func config(_ rc: RemoteConfigService? = nil) -> FoilConfig {
+        (rc ?? .shared).json(.foilCards, as: FoilConfig.self) ?? FoilConfig()
+    }
+
+    /// Rolls a foil copy for a card just drawn from a pack. Grants the blestki bonus. Returns true if foil.
+    static func roll(card: CardDef, store: SaveStore, economy: Economy, unit: Double = Double.random(in: 0..<1)) -> Bool {
+        let cfg = config()
+        guard card.rarity >= cfg.minRarity, unit < cfg.chance else { return false }
+        store.update { $0.fun.foil[card.id, default: 0] += 1 }
+        if cfg.blestkiBonus > 0 { economy.earn(.blestki, cfg.blestkiBonus, source: .album) }
+        Analytics.send(name: "foil_card", params: ["card_id": card.id, "rarity": card.rarity])
+        return true
+    }
+
+    static func owns(_ cardId: String, store: SaveStore? = nil) -> Bool { ((store ?? .shared).state.fun.foil[cardId] ?? 0) > 0 }
+}
+
+// MARK: - Near-miss offer
+
+@MainActor
+enum NearMiss {
+    static func config(_ rc: RemoteConfigService? = nil) -> NearMissConfig {
+        (rc ?? .shared).json(.nearMissOffer, as: NearMissConfig.self) ?? NearMissConfig()
+    }
+
+    /// Show the $1 offer on this fail? Never for VIP-free players' first levels, never twice within the cooldown.
+    static func shouldOffer(level: Int, cellsLeft: Int, store: SaveStore? = nil, now: Date = Date()) -> Bool {
+        let store = store ?? .shared
+        let cfg = config()
+        guard cfg.enabled, level >= cfg.minLevel, cellsLeft > 0, cellsLeft <= cfg.maxCellsLeft else { return false }
+        let f = store.state.fun
+        let today = DayKey.key(for: now)
+        if f.nearMissDayKey == today && f.nearMissShownToday >= cfg.dailyCap { return false }
+        if let last = f.nearMissLastShown, now.timeIntervalSince(last) < cfg.cooldownH * 3600 { return false }
+        return true
+    }
+
+    static func markShown(store: SaveStore? = nil, now: Date = Date()) {
+        let store = store ?? .shared
+        let today = DayKey.key(for: now)
+        store.update { s in
+            if s.fun.nearMissDayKey != today { s.fun.nearMissDayKey = today; s.fun.nearMissShownToday = 0 }
+            s.fun.nearMissShownToday += 1
+            s.fun.nearMissLastShown = now
+        }
+        Analytics.send(name: "near_miss_offer_shown", params: [:])
+    }
+}

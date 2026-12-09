@@ -286,6 +286,7 @@ Display name ≤ 30, description ≤ 45 символов. Review screenshot: с�
 |---|---|---|---|---|---|
 | Starter Pack | `com.<name>.bugrestorers.starter_pack` | Consumable | 1.99 | Starter Pack / Стартовый набор | 2000 coins, 50 gems, boosters, rare pack / 2000 монет, 50 кристаллов, бустеры, пак |
 | Coins S | `com.<name>.bugrestorers.coins_s` | Consumable | 0.99 | Handful of Coins / Горсть монет | 1,000 coins / 1000 монет |
+| Near Miss | `com.<name>.bugrestorers.near_miss` | Consumable | 0.99 | So Close! / Почти! | Rescue + 1 ladybug / Спасение + 1 божья коровка (оффер после проигрыша, 1 раз в день) |
 | Coins M | `com.<name>.bugrestorers.coins_m` | Consumable | 4.99 | Pouch of Coins / Мешочек монет | 6,000 coins / 6000 монет |
 | Coins L | `com.<name>.bugrestorers.coins_l` | Consumable | 9.99 | Chest of Coins / Сундук монет | 14,000 coins / 14 000 монет |
 | Coins XL | `com.<name>.bugrestorers.coins_xl` | Consumable | 19.99 | Treasury of Coins / Сокровищница | 32,000 coins / 32 000 монет |

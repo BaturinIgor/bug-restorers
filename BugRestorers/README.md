@@ -43,7 +43,7 @@
    - **Create groups**, не folder references
    - Add to targets: **BugRestorers** (только приложение, без тестового таргета)
 3. Проверьте `Resources/`: все `.json`, `Localizable.xcstrings`, `RemoteConfigDefaults.plist` и `PrivacyInfo.xcprivacy` должны быть в таргете BugRestorers. Это видно в File Inspector > Target Membership. JSON-файлы должны попасть в Build Phases > **Copy Bundle Resources**.
-   Папку `Resources/Sprites` (нарисованные жуки, `sprites.json`) добавьте как **folder reference** (синяя папка: «Create folder references»). Если спрайтов нет в бандле, игра рисует векторных жуков, так что ошибки не будет, но и картинок не будет.
+   Папки `Resources/Sprites` (нарисованные жуки, `sprites.json`) и `Resources/UIArt` (колесо, сундуки, паки) добавьте как **folder reference** (синяя папка: «Create folder references»). Если спрайтов нет в бандле, игра рисует векторных жуков, так что ошибки не будет, но и картинок не будет.
 4. Файлы `Resources/Info-additions.md`, `Game/API.md` и `GameCore/API.md` в таргет **не** добавляйте: это только документация (два `API.md` в Copy Bundle Resources дают `Multiple commands produce '.../API.md'`). Если он попал в Copy Bundle Resources, уберите его оттуда.
 
 ## 3. Тестовый таргет

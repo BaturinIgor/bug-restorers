@@ -22,7 +22,9 @@ struct WinView: View {
     @ObservedObject var bridge: GameSessionBridge
     @ObservedObject private var ads = AdsService.shared
     @ObservedObject private var economy = Economy.shared
+    @ObservedObject private var surprise = SurpriseChest.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var showSurprise = false
     @State private var step = 0
     @State private var titleIn = false
     @State private var landed = [0, 0, 0]
@@ -149,6 +151,12 @@ struct WinView: View {
             if canDouble { ads.rewardedOfferShown(.doubleReward) }
             if quickWin {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { goNext() }
+            }
+        }
+        .overlay {
+            if showSurprise {
+                SurpriseChestView(onClose: { showSurprise = false })
+                    .transition(.opacity)
             }
         }
     }
@@ -377,6 +385,13 @@ struct WinView: View {
                         }
                     }
                 }
+                .opacity(step >= 3 ? 1 : 0)
+            }
+            if surprise.pending > 0 && !quickWin {
+                PrimaryButton(L("surprise.button"), systemImage: "gift.fill", kind: .primary, fullWidth: true) {
+                    showSurprise = true
+                }
+                .juiceWobble(step >= 3, angle: 3, period: 1.6)
                 .opacity(step >= 3 ? 1 : 0)
             }
             PrimaryButton(L("common.next"), systemImage: "arrow.forward", kind: .green, fullWidth: true, fontSize: 24) {

@@ -191,8 +191,21 @@ struct PackOpenView: View {
                     .shadow(color: rare ? rarityColor.opacity(0.9) : .clear, radius: 22)
                     .modifier(ShakeEffect(amount: 3, shakes: 5, animatableData: tease))
                     .opacity(flipped ? 0 : 1)
-                CardView(card: item.card, owned: true, isNew: item.isNew, width: 220)
+                CardView(card: item.card, owned: true, isNew: item.isNew, width: 220, foil: item.foil)
                     .overlay(rare ? HoloFoil().clipShape(RoundedRectangle(cornerRadius: 220 * 0.12, style: .continuous)) : nil)
+                    .overlay(alignment: .top) {
+                        if item.foil {
+                            Text(L("card.foil"))
+                                .font(Theme.font(16, .heavy))
+                                .foregroundColor(Theme.ink)
+                                .padding(.horizontal, 12).padding(.vertical, 4)
+                                .background(Capsule().fill(LinearGradient(colors: [Color(hex: "#FFB3CF"), Color(hex: "#FFF0A8"), Color(hex: "#A8F0FF")],
+                                                                          startPoint: .leading, endPoint: .trailing)))
+                                .overlay(Capsule().strokeBorder(Color.white, lineWidth: 2))
+                                .shadow(color: .white.opacity(0.8), radius: 8)
+                                .offset(y: -14)
+                        }
+                    }
                     .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
                     .opacity(flipped ? 1 : 0)
             }
@@ -250,7 +263,7 @@ struct PackOpenView: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {
                     ForEach(r.cards) { item in
                         VStack(spacing: 4) {
-                            CardView(card: item.card, owned: true, isNew: item.isNew, width: 96)
+                            CardView(card: item.card, owned: true, isNew: item.isNew, width: 96, foil: item.foil)
                             if !item.isNew {
                                 HStack(spacing: 2) {
                                     Image(systemName: "star.fill").foregroundColor(Theme.coin)
@@ -423,6 +436,12 @@ struct PackOpenView: View {
     /// After the flip: 5 stars fanfare, NEW burst, or duplicate stars flying into the meter.
     private func celebrate(_ item: PackCardResult) {
         if item.card.rarity >= 5 { SoundEngine.shared.play(.fanfare) }
+        if item.foil {
+            // foil copy: an extra shimmer chime + double haptic
+            SoundEngine.shared.play(.sparkle)
+            Haptics.shared.success()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { Haptics.shared.light() }
+        }
         if item.isNew {
             SoundEngine.shared.play(.sparkle)
             SoundEngine.shared.playStar(2)

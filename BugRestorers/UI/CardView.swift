@@ -13,8 +13,11 @@ struct CardView: View {
     var owned: Bool = true
     var isNew: Bool = false
     var width: CGFloat = 100
+    /// Foil shine (Treats.swift). nil = the player owns a foil copy of this card.
+    var foil: Bool? = nil
 
     private var species: Species { Species(rawValue: card.species) ?? .ant }
+    private var isFoil: Bool { owned && (foil ?? Foil.owns(card.id)) }
 
     var body: some View {
         let rc = Theme.rarityColor(card.rarity)
@@ -48,6 +51,11 @@ struct CardView: View {
         .padding(.vertical, width * 0.06)
         .frame(width: width, height: width * 1.36)
         .background(RoundedRectangle(cornerRadius: width * 0.12, style: .continuous).fill(Theme.creamGradient))
+        .overlay {
+            if isFoil {
+                FoilShine(cornerRadius: width * 0.12)
+            }
+        }
         .overlay(RoundedRectangle(cornerRadius: width * 0.12, style: .continuous).strokeBorder(rc, lineWidth: max(2, width * 0.04)))
         .overlay(alignment: .topLeading) {
             if card.exclusive {
@@ -69,6 +77,40 @@ struct CardView: View {
             }
         }
         .shadow(color: card.rarity >= 4 && owned ? rc.opacity(0.7) : .black.opacity(0.3), radius: card.rarity >= 4 ? 8 : 4, x: 0, y: 3)
+    }
+}
+
+/// Holographic foil: a rainbow tint + a light band sweeping across every 2.6 s.
+/// Core Animation drives the sweep (repeatForever), no per-frame SwiftUI work; static under Reduce Motion.
+struct FoilShine: View {
+    let cornerRadius: CGFloat
+    @State private var phase: CGFloat = -1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            ZStack {
+                LinearGradient(colors: [Color(hex: "#FF8FB1"), Color(hex: "#FFE38A"), Color(hex: "#8FF5C8"),
+                                        Color(hex: "#8FC8FF"), Color(hex: "#D59BFF")],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .opacity(0.22)
+                    .blendMode(.overlay)
+                LinearGradient(colors: [.white.opacity(0), .white.opacity(0.75), .white.opacity(0)],
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(width: w * 0.45, height: h * 1.6)
+                    .rotationEffect(.degrees(25))
+                    .offset(x: phase * w * 1.2)
+                    .blendMode(.plusLighter)
+            }
+            .frame(width: w, height: h)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .allowsHitTesting(false)
+        .onAppear {
+            guard !reduceMotion else { phase = 0.1; return }
+            withAnimation(.easeInOut(duration: 1.3).delay(0.4).repeatForever(autoreverses: false)) { phase = 1 }
+        }
     }
 }
 

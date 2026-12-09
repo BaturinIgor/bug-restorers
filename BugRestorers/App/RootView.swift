@@ -89,6 +89,8 @@ enum Overlay: Identifiable, Equatable {
     case settings
     case profile
     case achievements
+    case luckyWheel
+    case surpriseChest
     case notificationsAsk
     // v2
     case levelMap
@@ -126,6 +128,8 @@ enum Overlay: Identifiable, Equatable {
         case .settings: return "settings"
         case .profile: return "profile"
         case .achievements: return "achievements"
+        case .luckyWheel: return "lucky_wheel"
+        case .surpriseChest: return "surprise_chest"
         case .notificationsAsk: return "notifications_ask"
         case .levelMap: return "level_map"
         case .today: return "today"
@@ -653,6 +657,10 @@ struct OverlayHost: View {
             ProfileView(onClose: close)
         case .achievements:
             AchievementsView(onClose: close)
+        case .luckyWheel:
+            LuckyWheelView(onClose: close)
+        case .surpriseChest:
+            SurpriseChestView(onClose: close)
         case .notificationsAsk:
             NotificationsAskView(onClose: close)
         default:

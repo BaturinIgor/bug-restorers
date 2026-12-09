@@ -19,6 +19,8 @@ struct FailView: View {
     @ObservedObject private var economy = Economy.shared
     @ObservedObject private var ads = AdsService.shared
     @State private var gemSheet = false
+    /// Decided once when the screen opens (Treats.swift near-miss offer).
+    @State private var nearMissOffer = false
 
     private var isTutorial: Bool { controller.launch.context == .tutorial }
     private var info: RescueInfo { session.rescueInfo }
@@ -29,6 +31,12 @@ struct FailView: View {
             Popup(title: L(info.near ? "rescue.near_title" : "rescue.title"), onClose: nil) {
                 VStack(spacing: 12) {
                     RescueHeader(info: info)
+                        .onAppear {
+                            guard !isTutorial, controller.launch.context.isCampaign, offer?.freeGift == false,
+                                  NearMiss.shouldOffer(level: controller.launch.level.id, cellsLeft: info.cellsLeft) else { return }
+                            nearMissOffer = true
+                            NearMiss.markShown()
+                        }
                     if isTutorial {
                         PrimaryButton(L("fail.retry"), systemImage: "arrow.counterclockwise", kind: .green, fullWidth: true) {
                             controller.restart()
@@ -36,6 +44,9 @@ struct FailView: View {
                     } else {
                         if let offer {
                             RescuePreviewCard(controller: controller, session: session, package: offer.package, k: offer.k)
+                            if nearMissOffer && !offer.freeGift {
+                                NearMissButton { controller.rescueWithNearMiss() }
+                            }
                             RescueButtons(controller: controller, bridge: bridge, offer: offer, near: info.near) {
                                 gemSheet = true
                                 Analytics.log(.rescueGemSheet(packShown: "gems_small", bought: false))
@@ -356,5 +367,30 @@ struct PauseView: View {
                 }
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// "So close!" $0.99 rescue: pulsing gold button with the local price (StoreKit display price).
+struct NearMissButton: View {
+    let action: () -> Void
+    @ObservedObject private var store = StoreService.shared
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "bolt.heart.fill")
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(L("near_miss.title")).font(Theme.font(16, .heavy))
+                    Text(L("near_miss.sub")).font(Theme.font(11, .bold)).opacity(0.85)
+                }
+                Spacer(minLength: 6)
+                Text(store.displayPrice(.nearMiss)).font(Theme.font(17, .heavy)).monospacedDigit()
+            }
+        }
+        .buttonStyle(BulgeButtonStyle(kind: .red, fullWidth: true, fontSize: 17))
+        .shadow(color: Theme.goldLight.opacity(0.9), radius: 12)
+        .juiceGlint(true, period: 1.6)
+        .juicePulse(true, amount: 0.03, period: 1.1)
+        .disabled(store.purchaseInProgress != nil)
     }
 }

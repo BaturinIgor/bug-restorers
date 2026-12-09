@@ -136,6 +136,8 @@ struct PackCardResult: Identifiable, Equatable {
     var isNew: Bool
     /// Collection stars gained (duplicates only).
     var starsGained: Int
+    /// Drawn as a foil copy (Treats.swift, cosmetic shine + blestki).
+    var foil: Bool = false
 }
 
 struct PackOpenResult: Equatable {
@@ -364,7 +366,9 @@ final class Album: ObservableObject {
         var bonus = RewardBundle()
         for (i, card) in drawn.enumerated() {
             let r = applyCard(card, source: source, index: i)
-            results.append(r.result)
+            var res = r.result
+            res.foil = Foil.roll(card: card, store: store, economy: economy)
+            results.append(res)
             completed += r.completedSets
             albumDone = albumDone || r.albumCompleted
             bonus = bonus + r.bonus

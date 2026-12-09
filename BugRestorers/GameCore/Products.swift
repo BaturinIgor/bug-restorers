@@ -69,6 +69,8 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
     case jokerBundle = "joker_bundle"
     case photoPack = "photo_pack"
     case collectorMonthly = "collector_monthly"
+    /// Treats.swift: $0.99 near-miss rescue (rescue package + 1 ladybug), max 1/day.
+    case nearMiss = "near_miss"
 
     /// The six SKUs added by docs/09 (gated by RC `products_v2_enabled`).
     static let v2Products: [ProductID] = [.offerBossS, .offerBossM, .offerBossL, .jokerBundle, .photoPack, .collectorMonthly]
@@ -171,6 +173,9 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
             var r = RewardBundle.gems(2_000)
             r.jokers = [JokerKind.gold.rawValue: 1]
             return r
+        case .nearMiss:
+            // The rescue package itself is applied to the attempt by GameSessionBridge.rescueWithNearMiss.
+            return .booster(.ladybug, 1)
         case .coinsS: return .coins(1_000)
         case .coinsM: return .coins(6_000)
         case .coinsL: return .coins(14_000)
@@ -215,6 +220,7 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
         case .vipWeekly: return 2.99
         case .vipMonthly: return 7.99
         case .vipYearly: return 49.99
+        case .nearMiss: return 0.99
         case .offerBossS: return 1.99
         case .offerBossM: return 4.99
         case .offerBossL: return 9.99
@@ -243,6 +249,7 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
         case .jokerBundle: return "suit.club.fill"
         case .photoPack: return "photo.on.rectangle.angled"
         case .collectorMonthly: return "crown.fill"
+        case .nearMiss: return "bolt.heart.fill"
         }
     }
 

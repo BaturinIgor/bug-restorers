@@ -698,6 +698,13 @@ final class GameController: ObservableObject {
         bridge.rescueWithAd(session)
     }
 
+    func rescueWithNearMiss() {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            if await self.bridge.rescueWithNearMiss(self.session) { self.rescued() }
+        }
+    }
+
     /// False = not enough gems (the rescue screen opens its "Crystals" sheet).
     @discardableResult
     func rescueWithGems() -> Bool {

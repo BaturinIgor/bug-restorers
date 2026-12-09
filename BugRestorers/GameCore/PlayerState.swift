@@ -414,6 +414,8 @@ struct PlayerState: Codable, Equatable {
     var lastRewardedAt: Date? = nil
     /// Purchases (date, value) of the last 30+ days for segments.
     var purchaseLog: [PurchaseLogEntry] = []
+    /// "Конфетка" features: lucky wheel, surprise chest, foil cards, near-miss offer (Treats.swift).
+    var fun: FunState = FunState()
 }
 
 /// One purchase for the 30-day payer segment.
@@ -495,6 +497,7 @@ extension PlayerState {
         mythicAwarded = c.value(.mythicAwarded, false)
         lastRewardedAt = c.value(.lastRewardedAt, nil)
         purchaseLog = c.value(.purchaseLog, [])
+        fun = c.value(.fun, FunState())
     }
 
     /// Whole days since first install (for days_since_install params).

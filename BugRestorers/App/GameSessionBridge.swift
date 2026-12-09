@@ -472,6 +472,18 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
         }
     }
 
+    /// Near-miss $0.99 offer (Treats.swift): buys `near_miss` and applies this continue's package for free
+    /// (the continue counter does not advance: the player paid real money). The ladybug goes to the inventory.
+    func rescueWithNearMiss(_ session: GameSession) async -> Bool {
+        guard let offer = continueOffer else { return false }
+        let out = await StoreService.shared.purchase(.nearMiss, placement: "near_miss")
+        guard case .success = out else { return false }
+        SaveStore.shared.update { $0.fun.nearMissBought += 1 }
+        Analytics.send(name: "near_miss_offer_bought", params: ["level": key])
+        applyPackage(offer.package, session)
+        return true
+    }
+
     func clearRescueGrant() { lastRescueGrant = [] }
 
     /// "Give up" on the rescue screen: -1 life (Economy skips it for free attempts / try-on / photo).

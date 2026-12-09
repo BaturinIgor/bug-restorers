@@ -228,6 +228,7 @@ struct MapRow: Identifiable, Equatable {
 struct MapView: View {
     @ObservedObject private var economy = Economy.shared
     @ObservedObject private var daily = DailySystems.shared
+    @ObservedObject private var wheel = LuckyWheel.shared
     @ObservedObject private var events = LiveEvents.shared
     @ObservedObject private var store = SaveStore.shared
     private var router: AppRouter { AppRouter.shared }
@@ -383,6 +384,10 @@ struct MapView: View {
         VStack(spacing: 12) {
             SideButton(symbol: "gift.fill", title: L("home.daily_reward"),
                        badge: daily.canClaimDailyReward ? 1 : 0, wobble: daily.canClaimDailyReward) { router.push(.dailyReward) }
+            if wheel.isUnlocked {
+                SideButton(symbol: "circle.circle", title: L("home.wheel"), badge: wheel.freeSpinAvailable ? 1 : 0,
+                           wobble: wheel.freeSpinAvailable) { router.push(.luckyWheel) }
+            }
             SideButton(symbol: "checklist", title: L("home.tasks"), badge: daily.unclaimedDoneTasks) {
                 router.push(.dailyTasks)
             }

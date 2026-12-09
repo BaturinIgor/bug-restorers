@@ -19,6 +19,11 @@ import FirebaseRemoteConfig
 
 /// Every Remote Config key used by the game.
 enum RCKey: String, CaseIterable {
+    // Treats.swift (docs/09 §13)
+    case luckyWheel = "lucky_wheel"
+    case surpriseChest = "surprise_chest"
+    case foilCards = "foil_cards"
+    case nearMissOffer = "near_miss_offer"
     case economyStart = "economy_start"
     case rewardLevelCoinsBase = "reward_level_coins_base"
     case rewardLevelCoinsPerStar = "reward_level_coins_per_star"
