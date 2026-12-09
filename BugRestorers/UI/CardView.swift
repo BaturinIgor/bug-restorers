@@ -24,8 +24,16 @@ struct CardView: View {
         let setColor = Album.shared.sets.first(where: { $0.id == card.setId }).map { Color(hex: $0.color) } ?? Theme.gold
         VStack(spacing: width * 0.03) {
             ZStack {
-                RoundedRectangle(cornerRadius: width * 0.1, style: .continuous)
-                    .fill(LinearGradient(colors: [setColor.opacity(0.35), setColor.opacity(0.75)], startPoint: .top, endPoint: .bottom))
+                if let bg = UIKitArt.image("card_bg_\(card.setId)") {
+                    // set scene (art 226-237); the portrait sits in the calm centre
+                    Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                        .frame(width: width * 0.86, height: width * 0.86)
+                        .clipShape(RoundedRectangle(cornerRadius: width * 0.1, style: .continuous))
+                        .saturation(owned ? 1 : 0.2)
+                } else {
+                    RoundedRectangle(cornerRadius: width * 0.1, style: .continuous)
+                        .fill(LinearGradient(colors: [setColor.opacity(0.35), setColor.opacity(0.75)], startPoint: .top, endPoint: .bottom))
+                }
                 if owned {
                     BugShape(species: species, art: card.art)
                         .padding(width * 0.06)

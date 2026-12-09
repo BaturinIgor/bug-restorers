@@ -111,11 +111,65 @@ def jobs_for(entry):
     stem = name[:-4]
     if stem.endswith("_run_1"):  # opposite step from run_0 (attaching the master gives a copy of the master)
         r0 = latest(stem[:-1] + "0")
-        if r0:
-            return [(name, SWAP, [r0], r0)]
+        return [(name, SWAP, [r0], r0)] if r0 else [(name, None, [], None)]   # None prompt = wait for run_0
     files = [latest(a[:-4]) for a in attach]
     ref = files[0] if files and "master" in (attach[0] if attach else "") and "_master" not in stem else None
     return [(name, prompt, [f for f in files if f], ref)]
+
+
+def part_for(path):
+    """Attachment as JPEG q92 (magenta background survives, ~5x smaller than PNG: keeps a batch under 20 MB)."""
+    buf = BytesIO(); Image.open(path).convert("RGB").save(buf, "JPEG", quality=92)
+    return {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}}
+
+
+def api(method, path, key, body=None, timeout=120):
+    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/" + path, method=method,
+                                 data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.load(r)
+
+
+def image_of(resp):
+    for c in (resp or {}).get("candidates", []):
+        for part in c.get("content", {}).get("parts", []):
+            d = part.get("inlineData") or part.get("inline_data")
+            if d and d.get("data"):
+                return Image.open(BytesIO(base64.b64decode(d["data"]))).convert("RGB")
+    return None
+
+
+def run_batch(model, jobs, key):
+    """jobs: list of (key, prompt, files). Returns {key: Image or error string}. Batch API = half price."""
+    reqs = [{"request": {"contents": [{"role": "user", "parts": [part_for(f) for f in files] + [{"text": prompt}]}],
+                         "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1"}}},
+             "metadata": {"key": k}} for k, prompt, files in jobs]
+    op = api("POST", f"models/{model}:batchGenerateContent", key,
+             {"batch": {"display_name": f"bugs-{int(time.time())}", "input_config": {"requests": {"requests": reqs}}}}, timeout=300)
+    name = op.get("name") or op.get("metadata", {}).get("name")
+    print("batch", name, "with", len(jobs), "requests")
+    t0 = time.time()
+    while True:
+        time.sleep(30)
+        b = api("GET", name, key)
+        state = b.get("state") or b.get("metadata", {}).get("state", "")
+        print(f"  {int(time.time() - t0)}s {state}")
+        if state.endswith(("SUCCEEDED", "FAILED", "CANCELLED", "EXPIRED")):
+            break
+        if time.time() - t0 > 100 * 60:
+            return {k: "batch still running after 100 min: " + name for k, _, _ in jobs}
+    out = {}
+    holder = b.get("response") or b.get("dest") or b.get("metadata", {}).get("output") or {}
+    inl = holder.get("inlinedResponses") or {}
+    items = inl.get("inlinedResponses", inl) if isinstance(inl, dict) else inl
+    for i, it in enumerate(items or []):
+        k = (it.get("metadata") or {}).get("key") or (jobs[i][0] if i < len(jobs) else str(i))
+        img = image_of(it.get("response"))
+        out[k] = img if img is not None else ("error: " + json.dumps(it.get("error") or it)[:300])
+    for k, _, _ in jobs:
+        out.setdefault(k, f"no result (batch {state})")
+    return out
 
 
 def list_image_models(key):
@@ -145,42 +199,43 @@ def main():
         avail = list_image_models(key)
         if avail and model not in avail:
             print(f"model {model} not available, using {avail[0]}"); model = avail[0]
-    for n in ids(spec):
-        if n not in doc:
-            print(f"#{n}: no prompt (skipped or missing)"); continue
-        for out, prompt, files, ref in jobs_for(doc[n]):
-            if len(files) < len(doc[n]["attach"]) and "<поза>" not in doc[n]["name"]:
-                print(f"#{n} {out}: missing attachment {doc[n]['attach']}"); report.append({"n": n, "file": out, "error": "missing attachment"}); continue
-            print(f"#{n} {out} <- {[os.path.basename(f) for f in files]}")
-            if dry:
-                continue
-            p, img, note = prompt, None, ""
-            for attempt in range(4):
-                try:
-                    img = call(model, p, files, key)
-                except urllib.error.HTTPError as e:
-                    msg = e.read().decode()[:600]
-                    note = f"HTTP {e.code}: {msg}"; print("  ", note)
-                    if e.code == 404 and FALLBACK:
-                        model = FALLBACK.pop(0); print("  trying", model); continue
-                    if e.code in (429, 500, 503):
-                        time.sleep(20 * (attempt + 1)); continue
-                    break
-                except Exception as e:
-                    note = repr(e)[:600]; print("  ", note); time.sleep(5); continue
-                if ref is not None:   # reject copies of the reference pose
-                    diff = int((mask(img) ^ mask(ref)).sum())
-                    if diff < 900:
-                        note = f"copy of reference (diff {diff}), retry"; print("  ", note); p = prompt + STRONGER; img = None; continue
-                    note = f"diff {diff}"
-                break
-            if img is None:
-                report.append({"n": n, "file": out, "error": note or "failed"}); print("  FAILED", note); continue
-            path = free_name(out)
-            img.save(path, optimize=True)
+    wanted = [n for n in ids(spec) if n in doc]
+    done, strong = set(), set()
+    # Rounds: every job whose inputs exist goes into one batch; jobs that need a frame made in this run
+    # (run_1 from run_0, skin poses from skin masters) and rejected copies go into the next round.
+    for rnd in range(5):
+        jobs, meta = [], {}
+        for n in wanted:
+            for out, prompt, files, ref in jobs_for(doc[n]):
+                if out in done or prompt is None:
+                    continue
+                if not files or (len(files) < len(doc[n]["attach"]) and "<поза>" not in doc[n]["name"]):
+                    continue
+                p = prompt + (STRONGER if out in strong else "")
+                jobs.append((out, p, files)); meta[out] = (n, ref)
+        if not jobs:
+            break
+        print(f"round {rnd + 1}: {len(jobs)} jobs: {[j[0] for j in jobs]}")
+        if dry:
+            done.update(j[0] for j in jobs); continue
+        try:
+            res = run_batch(model, jobs, key)
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode()[:800]; print("batch HTTP", e.code, msg)
+            report.append({"error": f"batch HTTP {e.code}: {msg}"}); break
+        for out, r in res.items():
+            n, ref = meta[out]
+            if isinstance(r, str):
+                print("  FAILED", out, r); report.append({"n": n, "file": out, "error": r}); done.add(out); continue
+            note = ""
+            if ref is not None:
+                diff = int((mask(r) ^ mask(ref)).sum())
+                note = f"diff {diff}"
+                if diff < 900 and out not in strong:
+                    print("  copy of reference, retry next round:", out, note); strong.add(out); continue
+            path = free_name(out); r.save(path, optimize=True); done.add(out)
             report.append({"n": n, "file": os.path.basename(path), "model": model, "note": note})
             print("  saved", os.path.basename(path), note)
-            time.sleep(2)
     json.dump(report, open(os.path.join(ROOT, "art", "gen_report.json"), "w"), indent=1, ensure_ascii=False)
     print("done:", sum(1 for r in report if "error" not in r), "saved,", sum(1 for r in report if "error" in r), "failed")
 
