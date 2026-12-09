@@ -70,10 +70,45 @@ def cmd_bundle():
             say(f"- {cap}: FAILED {e}")
     cmd_status()
 
+def app_id():
+    bid = os.environ["BUNDLE_ID"]
+    d = call("GET", "/apps", params={"filter[bundleId]": bid, "limit": 2}).get("data", [])
+    if not d: raise RuntimeError(f"no App Store Connect app for {bid} (Apps -> + -> New App)")
+    return d[0]["id"]
+
+def cmd_testflight():
+    """Internal TestFlight group 'Team' with access to all builds; adds the account holder/admins as testers."""
+    aid = app_id()
+    groups = call("GET", f"/apps/{aid}/betaGroups", params={"limit": 50}).get("data", [])
+    g = next((x for x in groups if x["attributes"].get("isInternalGroup")), None)
+    if not g:
+        g = call("POST", "/betaGroups", {"data": {"type": "betaGroups", "attributes": {
+            "name": "Team", "isInternalGroup": True, "hasAccessToAllBuilds": True},
+            "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
+        say("- Created internal TestFlight group `Team` (all builds)")
+    else:
+        say(f"- Internal group `{g['attributes']['name']}` exists")
+    users = call("GET", "/users", params={"limit": 50}).get("data", [])
+    for u in users:
+        roles = u["attributes"].get("roles", [])
+        if not ({"ACCOUNT_HOLDER", "ADMIN"} & set(roles)): continue
+        email = u["attributes"]["username"]
+        try:
+            call("POST", "/betaTesters", {"data": {"type": "betaTesters", "attributes": {
+                "email": email, "firstName": u["attributes"].get("firstName", ""), "lastName": u["attributes"].get("lastName", "")},
+                "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": g["id"]}]}}}})
+            say(f"- Added tester {u['attributes'].get('firstName','')} ({'/'.join(roles)})")
+        except RuntimeError as e:
+            say(f"- Tester {u['attributes'].get('firstName','')}: {e}")
+    builds = call("GET", "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 3}).get("data", [])
+    for b in builds:
+        a = b["attributes"]
+        say(f"- Build {a.get('version')} uploaded {a.get('uploadedDate','')[:16]}: {a.get('processingState')}")
+
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     try:
-        {"status": cmd_status, "bundle": cmd_bundle}[c]()
+        {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
