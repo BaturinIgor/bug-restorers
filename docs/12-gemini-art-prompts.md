@@ -1555,3 +1555,24 @@ Wide event banner illustration, 1536x512, no text, leave the left third calm and
 STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
 Wide event banner illustration, 1536x512, no text, leave the left third calm and simple for a title: a calendar page and a puzzle board with coloured squares, a beetle thinking with a magnifying glass. Warm burgundy and gold background.
 ```
+
+
+### Колесо удачи
+
+### 200. Колесо удачи: диск
+Сохрани как: `wheel_disc.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A round prize wheel seen straight from the front, perfectly circular, centered, filling 90% of the image, 1024x1024: 8 equal sectors alternating burgundy and cream, thin gold dividers, an ornate gold rim with small round light bulbs, a gold hub in the centre. The sectors are EMPTY: no icons, no numbers, no text.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 201. Колесо удачи: стрелка и подставка
+Сохрани как: `wheel_pointer_stand.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+Two separate objects side by side with a wide magenta gap, front view: 1) a gold pointer shaped like a beetle's mandible pointing straight down, with a red gem; 2) an ornate wooden and gold stand for a big round wheel, seen from the front, with an empty round space on top. No text.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
