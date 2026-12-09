@@ -1,0 +1,41 @@
+{
+ "ant": [
+  "bite_0",
+  "bite_1",
+  "bite_2",
+  "happy",
+  "icon",
+  "idle_1",
+  "master",
+  "run_0",
+  "run_1",
+  "sleep"
+ ],
+ "bee": [
+  "master"
+ ],
+ "caterpillar": [
+  "master"
+ ],
+ "ladybug": [
+  "master"
+ ],
+ "leg_starry_ant": [
+  "bite_0",
+  "bite_1",
+  "bite_2",
+  "happy",
+  "icon",
+  "idle_1",
+  "master",
+  "run_0",
+  "run_1",
+  "sleep"
+ ],
+ "longhorn": [
+  "master"
+ ],
+ "scarab": [
+  "master"
+ ]
+}
