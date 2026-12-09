@@ -27,6 +27,7 @@ struct WinView: View {
     @State private var showSurprise = false
     @State private var step = 0
     @State private var titleIn = false
+    @State private var sunTurn = false
     @State private var landed = [0, 0, 0]
     @State private var shownCoins: Double = 0
     @State private var counterBump = false
@@ -69,11 +70,51 @@ struct WinView: View {
         (bridge.winResult?.levelCoins ?? bridge.dailyCoins) + controller.comboBonus
     }
 
+    /// Kit victory banner (art 214): title on the ribbon, gold stars land in the three sockets, sunburst behind.
+    private func winBanner(width w: CGFloat) -> some View {
+        let h = w * 424 / 768
+        let sockets: [(CGFloat, CGFloat, CGFloat)] = [(0.302, 0.357, 0.19), (0.5, 0.265, 0.25), (0.70, 0.354, 0.19)]
+        return ZStack(alignment: .topLeading) {
+            KitImage(name: "ui_sunburst")
+                .frame(width: w * 1.15, height: w * 1.15)
+                .rotationEffect(.degrees(sunTurn ? 360 : 0))
+                .opacity(stars > 0 ? 0.55 : 0)
+                .position(x: w / 2, y: h * 0.3)
+                .animation(reduceMotion ? nil : .linear(duration: 24).repeatForever(autoreverses: false), value: sunTurn)
+            KitImage(name: "ui_win_banner").frame(width: w, height: h)
+            ForEach(0..<3, id: \.self) { i in
+                let on = step > i && i < stars
+                let (x, y, sz) = sockets[i]
+                KitStar(kind: .gold, size: w * sz)
+                    .scaleEffect(on ? 1 : (reduceMotion ? 1 : 2.2))
+                    .rotationEffect(.degrees(on || reduceMotion ? 0 : -30))
+                    .opacity(on ? 1 : 0)
+                    .background(RingFlash(trigger: landed[i], color: Theme.goldLight).frame(width: w * sz * 1.4, height: w * sz * 1.4))
+                    .overlay(SparkBurst(trigger: landed[i], count: 10, color: Theme.goldLight, speed: 150))
+                    .position(x: w * x, y: h * y)
+            }
+            Text(title)
+                .font(Theme.font(26, .heavy))
+                .foregroundColor(Color(hex: "#5A1420"))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: w * 0.5, height: h * 0.19)
+                .position(x: w * 0.5, y: h * 0.665)
+                .opacity(titleIn ? 1 : 0)
+                .scaleEffect(titleIn || reduceMotion ? 1 : 0.6)
+        }
+        .frame(width: w, height: h)
+        .onAppear { sunTurn = true }
+    }
+
     var body: some View {
         GeometryReader { geo in
         ZStack {
             Theme.dim.ignoresSafeArea()
             VStack(spacing: 14) {
+                if UIKitArt.has("ui_win_banner") {
+                    winBanner(width: min(geo.size.width - 40, 360))
+                } else {
                 Text(title)
                     .font(Theme.font(34, .heavy))
                     .foregroundColor(Theme.goldLight)
@@ -98,6 +139,7 @@ struct WinView: View {
                     }
                 }
                 .frame(height: 80)
+                }
 
                 VStack(spacing: 12) {
                     paintingPreview

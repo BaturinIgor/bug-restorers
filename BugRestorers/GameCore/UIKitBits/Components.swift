@@ -84,15 +84,28 @@ struct IconButton: View {
             Haptics.shared.tap()
             action()
         } label: {
-            Image(systemName: systemName)
-                .font(.system(size: size * 0.42, weight: .heavy, design: .rounded))
-                .foregroundColor(kind.text)
+            if let art = KitRound.art(for: systemName, kind: kind), UIKitArt.has(art.name) {
+                ZStack {
+                    KitImage(name: art.name)
+                    if art.showsSymbol {
+                        Image(systemName: systemName)
+                            .font(.system(size: size * 0.4, weight: .heavy, design: .rounded))
+                            .foregroundColor(Theme.ink)
+                    }
+                }
+                .frame(width: size * 1.08, height: size * 1.08)
                 .frame(width: size, height: size)
-                .background(
-                    Circle().fill(LinearGradient(colors: [kind.top, kind.bottom], startPoint: .top, endPoint: .bottom))
-                )
-                .background(Circle().fill(kind.shadow).offset(y: 3))
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1.5))
+            } else {
+                Image(systemName: systemName)
+                    .font(.system(size: size * 0.42, weight: .heavy, design: .rounded))
+                    .foregroundColor(kind.text)
+                    .frame(width: size, height: size)
+                    .background(
+                        Circle().fill(LinearGradient(colors: [kind.top, kind.bottom], startPoint: .top, endPoint: .bottom))
+                    )
+                    .background(Circle().fill(kind.shadow).offset(y: 3))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1.5))
+            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(systemName))
@@ -441,19 +454,10 @@ struct Popup<Content: View>: View {
                 content
                     .padding(.top, 34)
                     .frame(maxWidth: .infinity)
-                    .creamPanel()
+                    .kitPanel(.popup)
                     .overlay(alignment: .top) {
-                        Text(title)
-                            .font(Theme.font(22, .heavy))
-                            .foregroundColor(.white)
-                            .shadow(color: Theme.accentDark, radius: 0, x: 0, y: 2)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .padding(.horizontal, 28)
-                            .padding(.vertical, 8)
-                            .background(Capsule().fill(Theme.goldGradient))
-                            .overlay(Capsule().strokeBorder(Theme.goldDark, lineWidth: 2))
-                            .offset(y: -20)
+                        KitRibbon(title: title)
+                            .offset(y: -24)
                     }
                     .overlay(alignment: .topTrailing) {
                         if let onClose {
@@ -479,12 +483,29 @@ struct ProgressBar: View {
 
     var body: some View {
         GeometryReader { geo in
+            let art = UIKitArt.has("ui_progress_track") && UIKitArt.has("ui_progress_fill")
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.black.opacity(0.3))
-                Capsule()
-                    .fill(LinearGradient(colors: [tint.opacity(0.85), tint], startPoint: .top, endPoint: .bottom))
-                    .frame(width: max(height, geo.size.width * CGFloat(min(1, max(0, value)))))
-                    .opacity(value > 0 ? 1 : 0)
+                if art {
+                    PillArt(name: "ui_progress_track")
+                    Group {
+                        if tint == Theme.green {
+                            PillArt(name: "ui_progress_fill")
+                        } else {
+                            Capsule().fill(LinearGradient(colors: [tint.opacity(0.85), tint], startPoint: .top, endPoint: .bottom))
+                                .overlay(Capsule().strokeBorder(Color.black.opacity(0.45), lineWidth: 1.5))
+                        }
+                    }
+                        .padding(.horizontal, height * 0.16)
+                        .padding(.vertical, height * 0.2)
+                        .frame(width: max(height, geo.size.width * CGFloat(min(1, max(0, value)))))
+                        .opacity(value > 0 ? 1 : 0)
+                } else {
+                    Capsule().fill(Color.black.opacity(0.3))
+                    Capsule()
+                        .fill(LinearGradient(colors: [tint.opacity(0.85), tint], startPoint: .top, endPoint: .bottom))
+                        .frame(width: max(height, geo.size.width * CGFloat(min(1, max(0, value)))))
+                        .opacity(value > 0 ? 1 : 0)
+                }
                 if let label {
                     Text(label)
                         .font(Theme.font(height * 0.65, .heavy))
@@ -495,7 +516,9 @@ struct ProgressBar: View {
             }
         }
         .frame(height: height)
-        .overlay(Capsule().strokeBorder(Theme.gold, lineWidth: 2))
+        .overlay {
+            if !UIKitArt.has("ui_progress_track") { Capsule().strokeBorder(Theme.gold, lineWidth: 2) }
+        }
         .animation(.easeOut(duration: 0.4), value: value)
     }
 }

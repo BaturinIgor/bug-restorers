@@ -163,15 +163,16 @@ struct SettingsView: View {
     private func toggleRow(_ symbol: String, _ title: String, _ value: Bool, _ name: String) -> some View {
         Toggle(isOn: Binding(get: { value }, set: { AppBootstrap.shared.setSetting(name, $0) })) {
             HStack(spacing: 8) {
-                Image(systemName: symbol)
-                    .foregroundColor(Theme.accentDark)
-                    .frame(width: 28)
+                SettingsIcon(symbol: symbol)
                 Text(title)
                     .font(Theme.font(16, .bold))
                     .foregroundColor(Theme.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .tint(Theme.green)
+        .toggleStyle(KitToggleStyle())
     }
 
     private func languageButton(_ code: String, _ title: String) -> some View {
@@ -243,14 +244,40 @@ struct ChallengesToggle: View {
     var body: some View {
         Toggle(isOn: Binding(get: { studio.acceptChallenges }, set: { studio.acceptChallenges = $0 })) {
             HStack(spacing: 8) {
-                Image(systemName: "flag.checkered")
-                    .foregroundColor(Theme.accentDark)
-                    .frame(width: 28)
+                SettingsIcon(symbol: "flag.checkered")
                 Text(L("settings.accept_challenges"))
                     .font(Theme.font(16, .bold))
                     .foregroundColor(Theme.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .tint(Theme.green)
+        .toggleStyle(KitToggleStyle())
+    }
+}
+
+/// Kit icon for a settings row (music, speaker, vibration, globe...), SF symbol for the rest.
+struct SettingsIcon: View {
+    let symbol: String
+    private var kit: String? {
+        switch symbol {
+        case "speaker.wave.2.fill": return "ic_sound"
+        case "music.note": return "ic_music"
+        case "iphone.radiowaves.left.and.right": return "ic_vibration"
+        case "globe": return "ic_language"
+        case "gearshape.fill": return "ic_settings"
+        default: return nil
+        }
+    }
+    var body: some View {
+        if let kit, UIKitArt.has(kit) {
+            KitImage(name: kit).frame(width: 32, height: 32)
+        } else {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundColor(Theme.accentDark)
+                .frame(width: 32, height: 32)
+        }
     }
 }

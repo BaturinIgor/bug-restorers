@@ -285,10 +285,11 @@ struct MuseumPlayButton: View {
                         }
                         .frame(minWidth: 210)
                     }
-                    .buttonStyle(BulgeButtonStyle(kind: boss ? .red : .green, fontSize: 24))
+                    .buttonStyle(PlayPlaqueStyle(boss: boss))
                     .overlay(
                         RoundedRectangle(cornerRadius: Theme.cornerRadius + 3, style: .continuous)
-                            .strokeBorder(boss ? Theme.redDark : (hard ? Theme.hardLabel : Color.clear), lineWidth: 4)
+                            .strokeBorder(UIKitArt.has("ui_play_plaque") ? Color.clear
+                                          : (boss ? Theme.redDark : (hard ? Theme.hardLabel : Color.clear)), lineWidth: 4)
                             .padding(-3)
                             .allowsHitTesting(false)
                     )
@@ -296,8 +297,14 @@ struct MuseumPlayButton: View {
                         // win streak: a labelled chip instead of the unclear flames (Igor, Dec 9)
                         if store.state.firstTryStreak >= 3 {
                             HStack(spacing: 3) {
-                                Image(systemName: "flame.fill")
-                                Text(LF("win.streak", store.state.firstTryStreak)).lineLimit(1)
+                                let st = store.state.firstTryStreak
+                                let icon = st >= 10 ? "ui_streak_3" : st >= 6 ? "ui_streak_2" : "ui_streak_1"
+                                if UIKitArt.has(icon) {
+                                    KitImage(name: icon).frame(width: 18, height: 22)
+                                } else {
+                                    Image(systemName: "flame.fill")
+                                }
+                                Text(LF("win.streak", st)).lineLimit(1).fixedSize()
                             }
                             .font(Theme.font(11, .heavy))
                             .foregroundColor(.white)
@@ -926,17 +933,22 @@ struct DifficultyBadge: View {
             case .veryHard: return (Theme.red, "flame.fill")
             }
         }()
+        let art = kind == .normal ? "ui_diff_normal" : kind == .hard ? "ui_diff_hard" : "ui_diff_very_hard"
         ZStack {
-            Circle().fill(color)
-            Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 2)
-            HStack(spacing: -4) {
-                Image(systemName: symbol)
-                if kind == .veryHard { Image(systemName: symbol) }
+            if UIKitArt.has(art) {
+                KitImage(name: art)
+            } else {
+                Circle().fill(color)
+                Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 2)
+                HStack(spacing: -4) {
+                    Image(systemName: symbol)
+                    if kind == .veryHard { Image(systemName: symbol) }
+                }
+                .font(.system(size: kind == .veryHard ? 12 : 15, weight: .heavy))
+                .foregroundColor(.white)
             }
-            .font(.system(size: kind == .veryHard ? 12 : 15, weight: .heavy))
-            .foregroundColor(.white)
         }
-        .frame(width: 34, height: 34)
+        .frame(width: 40, height: 40)
         .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
     }
 }

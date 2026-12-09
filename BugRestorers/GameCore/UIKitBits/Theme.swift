@@ -191,6 +191,28 @@ struct BulgeButtonStyle: ButtonStyle {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 50)
+            .modifier(BulgeFace(kind: kind, cornerRadius: cornerRadius, pressed: pressed, depth: depth))
+    }
+}
+
+/// Button face: kit pill art (ui_btn_*) when present, else the code-drawn gradient with a darker base.
+private struct BulgeFace: ViewModifier {
+    let kind: ButtonKind
+    let cornerRadius: CGFloat
+    let pressed: Bool
+    let depth: CGFloat
+
+    func body(content: Content) -> some View {
+        if let art = kind.artName, UIKitArt.has(art) {
+            content
+                .padding(.horizontal, 6)
+                .padding(.bottom, 4)          // the art has a 3D lip at the bottom
+                .background(PillArt(name: art))
+                .scaleEffect(pressed ? 0.95 : 1)
+                .brightness(pressed ? -0.06 : 0)
+                .animation(.easeOut(duration: 0.08), value: pressed)
+        } else {
+            content
             .background(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(LinearGradient(colors: [kind.top, kind.bottom], startPoint: .top, endPoint: .bottom))
@@ -209,6 +231,7 @@ struct BulgeButtonStyle: ButtonStyle {
             )
             .padding(.bottom, depth)
             .animation(.easeOut(duration: 0.08), value: pressed)
+        }
     }
 }
 
@@ -219,6 +242,7 @@ struct MuseumBackground: View {
     var body: some View {
         ZStack {
             Theme.background
+            KitWallpaper().opacity(0.55)
             Theme.vignette
             LinearGradient(colors: [.clear, Color.black.opacity(0.35)], startPoint: .center, endPoint: .bottom)
         }
@@ -238,11 +262,21 @@ extension View {
     }
 
     /// Cream panel with a gold frame.
+    /// Wooden-framed cream panel from the UI kit (ui_panel_small); gold-framed gradient when the art is missing.
+    @ViewBuilder
     func creamPanel(cornerRadius: CGFloat = Theme.panelCornerRadius, padding: CGFloat = Theme.padding) -> some View {
-        self
-            .padding(padding)
-            .background(Theme.creamGradient)
-            .goldFrame(cornerRadius: cornerRadius)
+        if UIKitArt.has(KitPanel.small.name) {
+            self
+                .padding(padding)
+                .padding(6)
+                .background(SlicedArt(name: KitPanel.small.name, caps: KitPanel.small.caps, scale: KitPanel.small.scale))
+                .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 3)
+        } else {
+            self
+                .padding(padding)
+                .background(Theme.creamGradient)
+                .goldFrame(cornerRadius: cornerRadius)
+        }
     }
 
     /// Puts the museum background behind the view.

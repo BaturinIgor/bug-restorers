@@ -1,0 +1,244 @@
+//
+//  UIKitArt.swift
+//  UI kit v2 (Gemini prompts 202-225, tools/build_ui_kit.py -> Resources/UIArt): 9-slice panels, pill buttons,
+//  round buttons, ribbons, stars, toggles, badges, wallpaper. Every view falls back to the old code-drawn look
+//  when its PNG is missing, so a build without the art still works.
+//
+
+import SwiftUI
+import UIKit
+
+enum UIKitArt {
+    /// Cached UIImage at a given scale (px per point) so 9-slice caps have a fixed size in points. Thread-safe.
+    private static var cache: [String: UIImage] = [:]
+    private static var missing: Set<String> = []
+    private static let lock = NSLock()
+
+    static func image(_ name: String, scale: CGFloat = 1) -> UIImage? {
+        let key = "\(name)@\(scale)"
+        lock.lock(); defer { lock.unlock() }
+        if let c = cache[key] { return c }
+        if missing.contains(name) { return nil }
+        guard let base = load(name), let cg = base.cgImage else { missing.insert(name); return nil }
+        let ui = UIImage(cgImage: cg, scale: scale, orientation: .up)
+        cache[key] = ui
+        return ui
+    }
+
+    /// Source size in pixels.
+    static func pixelSize(_ name: String) -> CGSize? { image(name).map { $0.size } }
+
+    private static func load(_ name: String) -> UIImage? {
+        for ext in ["png", "jpg"] {
+            if let p = Bundle.main.path(forResource: name, ofType: ext, inDirectory: "UIArt") ?? Bundle.main.path(forResource: name, ofType: ext),
+               let ui = UIImage(contentsOfFile: p) { return ui }
+        }
+        return nil
+    }
+
+    static func has(_ name: String) -> Bool { image(name) != nil }
+}
+
+/// A 9-slice image: `caps` in source pixels, `scale` source pixels per point.
+struct SlicedArt: View {
+    let name: String
+    var caps: EdgeInsets
+    var scale: CGFloat = 2
+
+    var body: some View {
+        if let ui = UIKitArt.image(name, scale: scale) {
+            Image(uiImage: ui)
+                .resizable(capInsets: EdgeInsets(top: caps.top / scale, leading: caps.leading / scale,
+                                                 bottom: caps.bottom / scale, trailing: caps.trailing / scale),
+                           resizingMode: .stretch)
+                .interpolation(.high)
+        }
+    }
+}
+
+/// Horizontal pill (button, bar, ribbon): the height decides the scale, the round ends keep their shape.
+struct PillArt: View {
+    let name: String
+    /// End cap as a fraction of the image height (0.5 = a perfect half circle).
+    var capOfHeight: CGFloat = 0.5
+
+    var body: some View {
+        GeometryReader { geo in
+            if let px = UIKitArt.pixelSize(name), geo.size.height > 0 {
+                let s = px.height / geo.size.height
+                let cap = px.height * capOfHeight
+                SlicedArt(name: name, caps: EdgeInsets(top: 1, leading: cap, bottom: 1, trailing: cap), scale: max(0.5, s))
+            }
+        }
+    }
+}
+
+// MARK: - Kit pieces
+
+enum KitPanel {
+    case popup, small
+
+    var name: String { self == .popup ? "ui_panel_popup" : "ui_panel_small" }
+    var caps: EdgeInsets { self == .popup ? EdgeInsets(top: 96, leading: 96, bottom: 96, trailing: 96)
+                                          : EdgeInsets(top: 44, leading: 44, bottom: 44, trailing: 44) }
+    var scale: CGFloat { self == .popup ? 2.6 : 2.2 }
+    /// Content inset so text never sits on the wooden border.
+    var contentInset: CGFloat { self == .popup ? 28 : 16 }
+}
+
+extension View {
+    /// Wooden panel from the UI kit (falls back to the cream panel).
+    @ViewBuilder
+    func kitPanel(_ kind: KitPanel = .small, padding: CGFloat = Theme.padding) -> some View {
+        if UIKitArt.has(kind.name) {
+            self
+                .padding(padding + kind.contentInset * 0.5)
+                .background(SlicedArt(name: kind.name, caps: kind.caps, scale: kind.scale))
+                .shadow(color: Color.black.opacity(0.35), radius: 6, x: 0, y: 4)
+        } else {
+            self.creamPanel(padding: padding)
+        }
+    }
+}
+
+/// Button face art per kind (nil = keep the code-drawn gradient).
+extension ButtonKind {
+    var artName: String? {
+        switch self {
+        case .primary, .gold: return "ui_btn_orange"
+        case .green: return "ui_btn_green"
+        case .blue: return "ui_btn_blue"
+        case .secondary: return "ui_btn_gray"
+        case .red: return nil
+        }
+    }
+}
+
+/// Round art buttons for the common icons; others keep the SF symbol on the gold disc.
+enum KitRound {
+    static func art(for systemName: String, kind: ButtonKind) -> (name: String, showsSymbol: Bool)? {
+        switch systemName {
+        case "xmark": return ("ui_round_close", false)
+        case "chevron.left", "arrow.left", "arrow.backward": return ("ui_round_back", false)
+        case "play.fill": return ("ui_round_play", false)
+        default: return kind == .gold ? ("ui_round_gold", true) : nil
+        }
+    }
+}
+
+/// A kit PNG scaled to fit (no MainActor cache needed).
+struct KitImage: View {
+    let name: String
+    var body: some View {
+        if let ui = UIKitArt.image(name) {
+            Image(uiImage: ui).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+        }
+    }
+}
+
+/// Kit star (gold / empty socket / silver), SF star fallback.
+struct KitStar: View {
+    enum Kind { case gold, empty, silver }
+    let kind: Kind
+    var size: CGFloat
+
+    var body: some View {
+        let name = kind == .gold ? "ui_star_gold" : kind == .empty ? "ui_star_empty" : "ui_star_silver"
+        if UIKitArt.has(name) {
+            KitImage(name: name).frame(width: size, height: size)
+        } else {
+            Image(systemName: "star.fill")
+                .font(.system(size: size * 0.85, weight: .heavy))
+                .foregroundColor(kind == .gold ? Theme.gold : kind == .silver ? Color(hex: "#D7DDE3") : Color.black.opacity(0.3))
+                .frame(width: size, height: size)
+        }
+    }
+}
+
+/// Ladybug toggle from the kit.
+struct KitToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+            Spacer(minLength: 8)
+            Button {
+                SoundEngine.shared.play(.click)
+                Haptics.shared.tap()
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { configuration.isOn.toggle() }
+            } label: {
+                ZStack {
+                    if UIKitArt.has("ui_toggle_on") {
+                        KitImage(name: configuration.isOn ? "ui_toggle_on" : "ui_toggle_off")
+                    } else {
+                        Capsule().fill(configuration.isOn ? Theme.green : Color.gray)
+                    }
+                }
+                .frame(width: 62, height: 50)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(configuration.isOn ? "on" : "off"))
+        }
+    }
+}
+
+/// Burgundy ribbon behind a title (popup headers).
+struct KitRibbon: View {
+    let title: String
+    var fontSize: CGFloat = 22
+
+    var body: some View {
+        Text(title)
+            .font(Theme.font(fontSize, .heavy))
+            .foregroundColor(.white)
+            .shadow(color: Color(hex: "#5A1420"), radius: 0, x: 0, y: 2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.55)
+            .padding(.horizontal, 54)
+            .padding(.vertical, 12)
+            .frame(minWidth: 220)
+            .background(
+                Group {
+                    if UIKitArt.has("ui_ribbon_title") {
+                        // ends (folded tails) ~22% of the width each, stretch only the middle
+                        SlicedArt(name: "ui_ribbon_title", caps: EdgeInsets(top: 2, leading: 170, bottom: 2, trailing: 170), scale: 1.9)
+                    } else {
+                        Capsule().fill(Theme.goldGradient)
+                    }
+                }
+            )
+    }
+}
+
+/// Tiled damask wallpaper (ui_wallpaper.jpg), dimmed so content reads on top.
+struct KitWallpaper: View {
+    var body: some View {
+        if let ui = UIKitArt.image("ui_wallpaper", scale: 2) {
+            Image(uiImage: ui).resizable(resizingMode: .tile)
+                .overlay(Color.black.opacity(0.25))
+        }
+    }
+}
+
+/// Big Play button on the museum: the framed green plaque (ui_play_plaque); boss levels keep the red bulge.
+struct PlayPlaqueStyle: ButtonStyle {
+    var boss: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        if !boss, UIKitArt.has("ui_play_plaque") {
+            configuration.label
+                .font(Theme.font(24, .heavy))
+                .foregroundColor(.white)
+                .shadow(color: Color(hex: "#0F4A1E"), radius: 0, x: 0, y: 2)
+                .padding(.horizontal, 34)
+                .padding(.vertical, 18)
+                .frame(minHeight: 76)
+                .background(SlicedArt(name: "ui_play_plaque", caps: EdgeInsets(top: 60, leading: 110, bottom: 60, trailing: 110), scale: 2.6))
+                .scaleEffect(pressed ? 0.96 : 1)
+                .animation(.easeOut(duration: 0.08), value: pressed)
+        } else {
+            BulgeButtonStyle(kind: boss ? .red : .green, fontSize: 24).makeBody(configuration: configuration)
+        }
+    }
+}

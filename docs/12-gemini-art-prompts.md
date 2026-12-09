@@ -1796,3 +1796,103 @@ STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outlin
 A sheet of 8 small UI badges on a 4x2 grid with wide magenta gaps, same light: red notification dot, gold 'new' starburst (empty), green check circle, small clock badge, gift ribbon bow, golden key, padlock (gray), small sparkle.
 BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
 ```
+
+## Часть 10. Фоны карточек коллекции (9 декабря)
+
+Делай каждый в новом чате, без вложений. Фон на всю картинку, без пурпурного. Портреты жуков на карточки (отдельные 116 штук) я делаю сам через API.
+
+### 226. Фон карточек: Сад
+Сохрани как: `card_bg_garden.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a cozy flower garden: rose bushes, tulips, a watering can, soft sunny light.
+```
+
+### 227. Фон карточек: Луг
+Сохрани как: `card_bg_meadow.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a summer meadow: tall grass, daisies, clover and dandelion fluff, blue sky with puffy clouds.
+```
+
+### 228. Фон карточек: Лес
+Сохрани как: `card_bg_forest.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a fairy-tale forest floor: mossy logs, ferns, mushrooms, sun rays between tall trees.
+```
+
+### 229. Фон карточек: Пруд
+Сохрани как: `card_bg_pond.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a calm pond: water lilies, reeds, cattails, a little wooden bridge, gentle ripples.
+```
+
+### 230. Фон карточек: Пустыня
+Сохрани как: `card_bg_desert.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a warm desert: golden sand dunes, cacti, smooth stones, a clear orange-blue sky.
+```
+
+### 231. Фон карточек: Тропики
+Сохрани как: `card_bg_tropics.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a lush tropical jungle: big monstera leaves, orchids, hanging vines, bright parrot-colored flowers.
+```
+
+### 232. Фон карточек: Горы
+Сохрани как: `card_bg_mountains.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: alpine mountains: snowy peaks far away, edelweiss flowers and rocks in front, crisp blue sky.
+```
+
+### 233. Фон карточек: Ночь
+Сохрани как: `card_bg_night.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a magical night garden: deep blue sky, big moon, stars, glowing fireflies and blue flowers.
+```
+
+### 234. Фон карточек: Пещера
+Сохрани как: `card_bg_cave.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a cozy crystal cave: glowing purple-free crystals in teal and amber, stalactites, warm lantern light.
+```
+
+### 235. Фон карточек: Город
+Сохрани как: `card_bg_city.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a tiny bug-sized city corner: cobblestones, a window box with flowers, lamp post, brick wall.
+```
+
+### 236. Фон карточек: Остров
+Сохрани как: `card_bg_island.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a sunny island beach: palm leaves, seashells, turquoise sea, white sand.
+```
+
+### 237. Фон карточек: Королевский сад
+Сохрани как: `card_bg_royal_garden.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a royal palace garden: trimmed hedges, a marble fountain, golden gates, red roses.
+```
