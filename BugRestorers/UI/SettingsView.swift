@@ -42,9 +42,7 @@ struct SettingsView: View {
 
                     section {
                         HStack {
-                            Image(systemName: "globe")
-                                .foregroundColor(Theme.accentDark)
-                                .frame(width: 28)
+                            SettingsIcon(symbol: "globe")
                             Text(L("settings.language"))
                                 .font(Theme.font(16, .bold))
                                 .foregroundColor(Theme.ink)
@@ -206,9 +204,7 @@ struct SettingsView: View {
     private func actionRow(_ symbol: String, _ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: symbol)
-                    .foregroundColor(Theme.accentDark)
-                    .frame(width: 28)
+                SettingsIcon(symbol: symbol)
                 Text(title)
                     .font(Theme.font(16, .bold))
                     .foregroundColor(Theme.ink)
@@ -223,9 +219,7 @@ struct SettingsView: View {
     private func linkRow(_ symbol: String, _ title: String, _ url: URL) -> some View {
         Link(destination: url) {
             HStack(spacing: 8) {
-                Image(systemName: symbol)
-                    .foregroundColor(Theme.accentDark)
-                    .frame(width: 28)
+                SettingsIcon(symbol: symbol)
                 Text(title)
                     .font(Theme.font(16, .bold))
                     .foregroundColor(Theme.ink)
@@ -267,6 +261,16 @@ struct SettingsIcon: View {
         case "iphone.radiowaves.left.and.right": return "ic_vibration"
         case "globe": return "ic_language"
         case "gearshape.fill": return "ic_settings"
+        case "crown.fill": return "it_icon_crown"
+        case "gamecontroller.fill", "trophy.fill": return "it_icon_trophy"
+        case "lock.shield.fill", "lock.fill": return "it_icon_lock"
+        case "key.fill": return "it_icon_key"
+        case "calendar": return "it_icon_calendar"
+        case "gift.fill": return "it_icon_gift"
+        case "heart.fill": return "it_heart"
+        case "diamond.fill": return "it_gem"
+        case "rectangle.stack.fill": return "it_pack_blue"
+        case "music.note.list": return "ic_music"
         default: return nil
         }
     }

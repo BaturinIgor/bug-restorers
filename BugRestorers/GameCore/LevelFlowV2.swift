@@ -148,7 +148,8 @@ extension Economy {
                                    mercy: options.bossMercy || store.state.attempt.bossMercy))
         }
         result.boosterGifts = grantBoosterUnlockGifts()
-        result.canDoubleForAd = doubleAvailable(stars: result.stars, isBoss: isBoss)
+        // Nothing to double on a replay without a star gain (0 level coins).
+        result.canDoubleForAd = !result.isReplayNoGain && doubleAvailable(stars: result.stars, isBoss: isBoss)
         return result
     }
 

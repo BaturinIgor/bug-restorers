@@ -39,6 +39,7 @@ V2 = {
     'gems_booster_prices': (J, '{"ladybug":29,"magnifier":19,"undo":19,"net":19,"anthill":45,"xray":35,"vacuum":49,"rainbow":79}',
                             'Gem price of one booster'),
     'lives_refill_cost_coins': (N, '900', 'Refill lives for coins'),
+    'lives_regen_min': (N, '36', 'Minutes per regenerated life (5 lives = 3 h). VIP uses vip_regen_min'),
     'ads_daily_cap': (N, '15', 'Hard cap of rewarded videos per day (09 4.1)'),
     'ads_inter_cooldown_sec': (N, '300', 'Seconds between interstitials'),
     'ad_ladder': (J, '[{"step":1,"reward":{"coins":30}},{"step":3,"reward":{"chest":"ad_goal"}},{"step":5,"reward":{"boosters":{"ladybug":1}}},{"step":8,"reward":{"boosters":{"random":1},"packs":{"single":1}}},{"step":12,"reward":{"gems":3,"packs":{"common":1},"week_seal":1}}]',

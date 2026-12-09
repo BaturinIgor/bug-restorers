@@ -243,7 +243,12 @@ extension RewardBundle {
 
 /// Cross-service signals so services stay decoupled (DailySystems, LiveEvents, GameCenter listen).
 enum CoreSignal {
+    /// A win that counts: a first win, or a replay that raised the level's best stars.
+    /// Not sent for a replay without a star gain (see `levelReplayed`), so races, daily tasks,
+    /// puzzle / stamp events, weekly counters and cloud progress can't be farmed by replays.
     case levelWon(level: Int, stars: Int, hardness: Int)
+    /// A replay win that did not raise the best stars: pays nothing and progresses nothing.
+    case levelReplayed(level: Int, stars: Int)
     case levelFailed(level: Int)
     case boosterUsed(BoosterID)
     case tokensEarned(Int)
@@ -289,6 +294,9 @@ struct LevelWinResult: Equatable {
     var canDoubleForAd: Bool = false
     /// A try-on launch: no coins, no lives, no progress.
     var isTryOn: Bool = false
+    /// A replay of an already-won level that did not raise its best stars: 0 coins, 0 tokens,
+    /// no event / daily-task progress (`.levelReplayed` is sent instead of `.levelWon`).
+    var isReplayNoGain: Bool = false
 }
 
 // MARK: - Economy
@@ -600,6 +608,24 @@ final class Economy: ObservableObject {
         let st = max(1, min(3, stars))
         let previousStars = store.state.levelStars[level] ?? 0
         let firstCompletion = previousStars == 0
+        // Replay farm guard: a win that doesn't raise the best stars pays and progresses nothing.
+        if !firstCompletion && st <= previousStars {
+            store.update { s in
+                s.pendingAttemptLevel = nil
+                s.failStreak = 0
+                s.firstTryStreak = attempt == 1 ? s.firstTryStreak + 1 : 0
+                s.recentLevelDurations.append(Double(max(1, durationSec)))
+                if s.recentLevelDurations.count > 10 {
+                    s.recentLevelDurations.removeFirst(s.recentLevelDurations.count - 10)
+                }
+            }
+            lastWinStarGain = 0
+            CoreBus.send(.levelReplayed(level: level, stars: st))
+            var r = LevelWinResult(level: level, stars: st, isFirstCompletion: false, isNewBestStars: false,
+                                   levelCoins: 0, reward: .empty, chest: nil, firstTryStreak: store.state.firstTryStreak)
+            r.isReplayNoGain = true
+            return r
+        }
         let coins = levelRewardCoins(stars: st, hardness: hardness) * max(1, coinsMultiplier)
         var reward = RewardBundle.coins(coins)
         let chest = firstCompletion ? chestReward(forLevel: level) : nil

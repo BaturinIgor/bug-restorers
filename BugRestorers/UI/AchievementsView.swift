@@ -23,7 +23,6 @@ struct AchievementsView: View {
             return ratio(a) > ratio(b)
         }
         let doneCount = all.filter { gameCenter.isUnlocked($0) }.count
-        let reward = max(0, RemoteConfigService.shared.int(.gemsAchievement))
 
         VStack(spacing: 10) {
             ScreenHeader(title: L("profile.achievements"), onBack: onClose)
@@ -33,7 +32,7 @@ struct AchievementsView: View {
                                 tint: Theme.gold, label: "\(doneCount)/\(all.count)")
                         .padding(.horizontal, 4)
                     ForEach(sorted, id: \.rawValue) { a in
-                        row(a, reward: reward)
+                        row(a, reward: gameCenter.rewardGems(a))
                     }
                     if gameCenter.isAuthenticated {
                         PrimaryButton("Game Center", systemImage: "gamecontroller.fill", kind: .secondary, fullWidth: true, fontSize: 16) {

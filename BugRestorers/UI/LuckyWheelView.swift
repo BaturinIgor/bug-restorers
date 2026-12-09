@@ -102,16 +102,20 @@ struct LuckyWheelView: View {
                 if item?.id == "coins" { CoinIcon(size: 24) }
                 else if item?.id == "gems" { GemIcon(size: 26) }
                 else {
-                    Image(systemName: item?.systemImage ?? "gift.fill")
-                        .font(.system(size: 21, weight: .heavy))
-                        .foregroundStyle(item?.color ?? Theme.accent)
+                    // Painted item art (boosters, packs, hearts, chest...) with the SF Symbol as fallback.
+                    SymbolArt(item?.systemImage ?? "gift.fill", art: item?.art ?? (item == nil ? "it_icon_gift" : nil),
+                              size: 19, color: item?.color ?? Theme.accent, weight: .heavy)
                 }
             }
             .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
+            // Dark brown on a thin cream outline: readable on the cream and the burgundy sectors alike.
             Text(item?.amount ?? "")
-                .font(Theme.font(12, .heavy))
-                .foregroundColor(.white)
-                .shadow(color: .black.opacity(0.8), radius: 1.2)
+                .font(.system(size: 13, weight: .black, design: .rounded))
+                .foregroundColor(Color(hex: "#3A1F0E"))
+                .shadow(color: Theme.cream, radius: 0, x: 1, y: 0)
+                .shadow(color: Theme.cream, radius: 0, x: -1, y: 0)
+                .shadow(color: Theme.cream, radius: 0, x: 0, y: 1)
+                .shadow(color: Theme.cream, radius: 0, x: 0, y: -1)
         }
         .scaleEffect(s.big == true ? 1.15 : 1)
     }

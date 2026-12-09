@@ -117,7 +117,9 @@ final class V2Tests: XCTestCase {
         XCTAssertTrue(r.canDoubleForAd, "x2 for video: 3 stars or a boss")
 
         let again = economy.completeLevel(level: 30, stars: 3, attempt: 2, durationSec: 100, hardness: 0)
-        XCTAssertEqual(again.levelCoins, 25, "x3 only on the first win")
+        XCTAssertEqual(again.levelCoins, 0, "replay without a star gain pays nothing (x3 only on the first win)")
+        XCTAssertTrue(again.isReplayNoGain)
+        XCTAssertFalse(again.canDoubleForAd)
         XCTAssertEqual(again.museumStarsGained, 0)
         XCTAssertEqual(again.blestkiGained, 0)
     }

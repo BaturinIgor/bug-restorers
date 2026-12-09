@@ -92,7 +92,7 @@ enum RCFallbacks {
         "level_start_max_boosters": #"2"#,
         "lives_max": #"5"#,
         "lives_refill_cost_coins": #"900"#,
-        "lives_regen_min": #"30"#,
+        "lives_regen_min": #"36"#,
         "lucky_wheel": #"{"min_level":6,"ad_spins":2,"pity":12,"sectors":[{"reward":{"coins":40},"weight":24},{"reward":{"boosters":{"magnifier":1}},"weight":12},{"reward":{"coins":80},"weight":18},{"reward":{"boosters":{"net":1}},"weight":10},{"reward":{"packs":{"single":1}},"weight":12},{"reward":{"coins":150},"weight":10},{"reward":{"boosters":{"ladybug":1}},"weight":9},{"reward":{"gems":10},"weight":5,"big":true}]}"#,
         "masterpiece_archive_after_days": #"60"#,
         "masterpiece_archive_gems": #"99"#,

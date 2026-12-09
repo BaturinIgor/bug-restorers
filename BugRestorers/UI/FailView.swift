@@ -62,11 +62,12 @@ struct FailView: View {
                                 controller.useOwnedLadybug()
                             } label: {
                                 HStack(spacing: 6) {
-                                    Image(systemName: "ladybug.fill")
+                                    SymbolArt("ladybug.fill", art: BoosterID.ladybug.artName, size: 18, color: .white)
                                     Text(LF("fail.use_owned", economy.boosterCount(.ladybug)))
                                 }
                             }
-                            .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 17))
+                            // Blue: never the same colour as the green gift / video buttons above it.
+                            .buttonStyle(BulgeButtonStyle(kind: .blue, fullWidth: true, fontSize: 17))
                         }
                         giveUpButton
                     }
@@ -112,6 +113,16 @@ struct RescueHeader: View {
     /// Campaign level (0 = none): picks the villain who teases a near miss (Story.swift).
     var level: Int = 0
 
+    /// Cleared share of the board from the cell counts: at least 1% once anything is cleared
+    /// (big boards rounded down to "0%"), at most 99% while grime is left.
+    private var shownPct: Int {
+        let total = max(1, info.totalCells)
+        let cleared = max(0, min(total, total - info.cellsLeft))
+        guard cleared > 0 else { return 0 }
+        let pct = cleared * 100 / total
+        return cleared < total ? max(1, min(99, pct)) : 100
+    }
+
     var body: some View {
         VStack(spacing: 6) {
             if info.near {
@@ -144,10 +155,10 @@ struct RescueHeader: View {
                 .foregroundColor(Theme.accentDark)
                 .juicePulse(true, amount: 0.04, period: 0.8)
             }
-            Text(LF("rescue.cleared", info.pctCleared))
+            Text(LF("rescue.cleared", shownPct))
                 .font(Theme.font(16, .heavy))
                 .foregroundColor(Theme.ink)
-            ProgressBar(value: Double(info.pctCleared) / 100, height: 14, tint: info.near ? Theme.accent : Theme.green)
+            ProgressBar(value: Double(shownPct) / 100, height: 14, tint: info.near ? Theme.accent : Theme.green)
                 .frame(height: 14)
         }
     }
@@ -235,9 +246,17 @@ struct RescueButtons: View {
     var body: some View {
         VStack(spacing: 9) {
             if offer.freeGift {
-                PrimaryButton(L("rescue.gift"), systemImage: "gift.fill", kind: .green, fullWidth: true) {
+                Button {
+                    SoundEngine.shared.play(.click)
+                    Haptics.shared.tap()
                     controller.rescueWithGift()
+                } label: {
+                    HStack(spacing: 8) {
+                        SymbolArt("gift.fill", art: "it_icon_gift", size: 20, color: .white)
+                        Text(L("rescue.gift"))
+                    }
                 }
+                .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 20))
                 .shadow(color: Theme.goldLight.opacity(0.9), radius: 10)
             } else {
                 if offer.adAllowed && !bridge.adContinueUsed && ads.canOfferRewarded(.continueAttempt) {
@@ -245,14 +264,15 @@ struct RescueButtons: View {
                         controller.rescueWithAd()
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "play.rectangle.fill")
+                            SymbolArt("play.rectangle.fill", art: "it_icon_ad_clapper", size: 18, color: .white)
                             Text(L("rescue.ad"))
                             Spacer(minLength: 4)
                             Text(LF("ads.left_today", ads.rewardedLeftToday))
                                 .font(Theme.font(11, .bold))
                         }
                     }
-                    .buttonStyle(BulgeButtonStyle(kind: .blue, fullWidth: true, fontSize: 17))
+                    // Green: the video button; the owned-ladybug button below is blue, coins / gems orange.
+                    .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 17))
                     .disabled(!ads.rewardedReady)
                     .onAppear { ads.rewardedOfferShown(.continueAttempt) }
                 }

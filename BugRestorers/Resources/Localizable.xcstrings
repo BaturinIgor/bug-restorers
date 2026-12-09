@@ -93638,7 +93638,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Используй бустеров: %ld"
+            "value": "Используй бустеры: %ld"
           }
         },
         "ar": {
@@ -94138,7 +94138,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пройди уровней: %ld"
+            "value": "Пройди уровни: %ld"
           }
         },
         "ar": {
@@ -106757,121 +106757,121 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Watch 25 videos in one day"
+            "value": "Watch 10 videos in one day"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Посмотри 25 видео за день"
+            "value": "Посмотри 10 видео за день"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "شاهد 25 فيديو في يوم واحد"
+            "value": "شاهد 10 فيديو في يوم واحد"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schau 25 Videos an einem Tag"
+            "value": "Schau 10 Videos an einem Tag"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mira 25 vídeos en un día"
+            "value": "Mira 10 vídeos en un día"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regarde 25 vidéos en un jour"
+            "value": "Regarde 10 vidéos en un jour"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tonton 25 video dalam sehari"
+            "value": "Tonton 10 video dalam sehari"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guarda 25 video in un giorno"
+            "value": "Guarda 10 video in un giorno"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1日に動画を25本視聴"
+            "value": "1日に動画を10本視聴"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "하루에 영상 25개 시청"
+            "value": "하루에 영상 10개 시청"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bekijk 25 video's op één dag"
+            "value": "Bekijk 10 video's op één dag"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obejrzyj 25 filmików w jeden dzień"
+            "value": "Obejrzyj 10 filmików w jeden dzień"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Assista a 25 vídeos em um dia"
+            "value": "Assista a 10 vídeos em um dia"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titta på 25 videor på en dag"
+            "value": "Titta på 10 videor på en dag"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ดูวิดีโอ 25 คลิปในหนึ่งวัน"
+            "value": "ดูวิดีโอ 10 คลิปในหนึ่งวัน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir günde 25 video izle"
+            "value": "Bir günde 10 video izle"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Переглянь 25 відео за день"
+            "value": "Переглянь 10 відео за день"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xem 25 video trong một ngày"
+            "value": "Xem 10 video trong một ngày"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一天内观看25个视频"
+            "value": "一天内观看10个视频"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "一天內觀看25部影片"
+            "value": "一天內觀看10部影片"
           }
         }
       }
@@ -205497,6 +205497,381 @@
           "stringUnit": {
             "state": "translated",
             "value": "只有失敗時才會消耗生命。最多可儲存%d條。"
+          }
+        }
+      }
+    },
+    "ladder.no_video": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No video available right now. Try again a bit later."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас нет доступного видео. Попробуй чуть позже."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد فيديو متاح الآن. حاول مرة أخرى بعد قليل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade ist kein Video verfügbar. Versuch es etwas später noch mal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no hay ningún vídeo disponible. Inténtalo un poco más tarde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune vidéo disponible pour le moment. Réessaie un peu plus tard."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada video saat ini. Coba lagi nanti."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento non ci sono video disponibili. Riprova tra poco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は視聴できる動画がありません。少し後でもう一度試してね。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 볼 수 있는 영상이 없어요. 잠시 후 다시 시도해 주세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is nu geen video beschikbaar. Probeer het straks nog eens."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teraz nie ma dostępnego filmiku. Spróbuj trochę później."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum vídeo disponível agora. Tente de novo daqui a pouco."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen video tillgänglig just nu. Försök igen lite senare."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตอนนี้ยังไม่มีวิดีโอ ลองใหม่อีกครั้งในภายหลังนะ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu an izlenecek video yok. Biraz sonra tekrar dene."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зараз немає доступного відео. Спробуй трохи пізніше."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện chưa có video. Thử lại sau một lát nhé."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在没有可观看的视频，请稍后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在沒有可觀看的影片，請稍後再試。"
+          }
+        }
+      }
+    },
+    "shop.gems.first_bonus_banner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld gems on the first purchase of each pack"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld кристаллов за первую покупку каждого набора"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏x%ld جواهر عند أول شراء لكل حزمة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld Edelsteine beim ersten Kauf jedes Pakets"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld gemas en la primera compra de cada paquete"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld gemmes au premier achat de chaque pack"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld permata pada pembelian pertama tiap paket"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld gemme al primo acquisto di ogni pacchetto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各パックの初回購入でジェムx%ld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각 팩 첫 구매 시 보석 x%ld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld edelstenen bij de eerste aankoop van elk pakket"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld klejnotów przy pierwszym zakupie każdego pakietu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld gemas na primeira compra de cada pacote"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld ädelstenar vid första köpet av varje paket"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพชร x%ld เมื่อซื้อแพ็กแต่ละแบบครั้งแรก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her paketin ilk alımında x%ld mücevher"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld кристалів за першу покупку кожного набору"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x%ld đá quý cho lần mua đầu mỗi gói"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每个礼包首次购买宝石x%ld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每個禮包首次購買寶石x%ld"
+          }
+        }
+      }
+    },
+    "shop.gems.popular": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popular"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Популярное"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأكثر شيوعًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beliebt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popular"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Populaire"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Populer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popolare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "人気"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Populair"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popularne"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popular"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Populär"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยอดนิยม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popüler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Популярне"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phổ biến"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "热门"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "熱門"
           }
         }
       }

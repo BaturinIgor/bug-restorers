@@ -20,9 +20,14 @@ struct DailyRewardView: View {
     var body: some View {
         Popup(title: L("daily_reward.title"), onClose: onClose) {
             VStack(spacing: 14) {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                    ForEach(0..<7, id: \.self) { d in
-                        dayTile(d)
+                // 4 + 3: day 7 spans two cells, so the second row is full (no empty 8th slot).
+                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                    GridRow {
+                        ForEach(0..<4, id: \.self) { d in dayTile(d) }
+                    }
+                    GridRow {
+                        ForEach(4..<6, id: \.self) { d in dayTile(d) }
+                        dayTile(6).gridCellColumns(2)
                     }
                 }
                 Text(LF("daily_reward.streak", daily.loginStreak))
@@ -62,30 +67,63 @@ struct DailyRewardView: View {
         .onAppear { Analytics.screen("daily_reward") }
     }
 
+    @ViewBuilder private func prizeArt(_ reward: RewardBundle, size: CGFloat) -> some View {
+        if let item = reward.displayItems.first {
+            if item.id == "coins" {
+                CoinIcon(size: size * 1.18)
+            } else if item.id == "gems" {
+                GemIcon(size: size * 1.18)
+            } else {
+                SymbolArt(item.systemImage, art: item.art, size: size, color: item.color)
+            }
+        } else {
+            SymbolArt("gift.fill", art: "it_icon_gift", size: size, color: Theme.accent)
+        }
+    }
+
     private func dayTile(_ d: Int) -> some View {
         let today = daily.rewardCycleDay
         let reward = daily.rewardCycle[d]
         let isPast = d < today
         let isToday = d == today && daily.canClaimDailyReward
-        return VStack(spacing: 4) {
-            Text(LF("daily_reward.day", d + 1))
-                .font(Theme.font(12, .heavy))
-                .foregroundColor(isToday ? .white : Theme.ink)
-            Group {
-                if let item = reward.displayItems.first {
-                    if item.id == "coins" {
-                        CoinIcon(size: 26)
-                    } else {
-                        SymbolArt(item.systemImage, art: item.art, size: 22, color: item.color)
+        let big = d == 6
+        return Group {
+            if big {
+                // Day 7: the big prize, wide tile, larger art with a warm glow.
+                HStack(spacing: 6) {
+                    VStack(spacing: 4) {
+                        Text(LF("daily_reward.day", d + 1))
+                            .font(Theme.font(14, .heavy))
+                            .foregroundColor(isToday ? .white : Theme.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        Text(reward.displayItems.first?.amount ?? "")
+                            .font(Theme.font(15, .heavy))
+                            .foregroundColor(isToday ? .white : Theme.ink)
                     }
-                } else {
-                    SymbolArt("gift.fill", art: "it_icon_gift", size: 22, color: Theme.accent)
+                    prizeArt(reward, size: 36)
+                        .frame(width: 64, height: 64)
+                        .background(
+                            RadialGradient(colors: [Color(hex: "#FFF3B0").opacity(0.95), Color(hex: "#FFC94A").opacity(0.5), .clear],
+                                           center: .center, startRadius: 2, endRadius: 40)
+                        )
+                        .juicePulse(true, amount: 0.05, period: 1.6)
+                }
+                .padding(.horizontal, 6)
+            } else {
+                VStack(spacing: 4) {
+                    Text(LF("daily_reward.day", d + 1))
+                        .font(Theme.font(12, .heavy))
+                        .foregroundColor(isToday ? .white : Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    prizeArt(reward, size: 22)
+                        .frame(height: 28)
+                    Text(reward.displayItems.first?.amount ?? "")
+                        .font(Theme.font(12, .heavy))
+                        .foregroundColor(isToday ? .white : Theme.ink)
                 }
             }
-            .frame(height: 28)
-            Text(reward.displayItems.first?.amount ?? "")
-                .font(Theme.font(12, .heavy))
-                .foregroundColor(isToday ? .white : Theme.ink)
         }
         .frame(maxWidth: .infinity, minHeight: 82)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)

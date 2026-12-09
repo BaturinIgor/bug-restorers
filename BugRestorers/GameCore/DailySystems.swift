@@ -45,9 +45,12 @@ enum ClockGuard {
         return allowsRollover(from: last, to: calendarKey, now: now, state: state) ? calendarKey : last
     }
 
-    /// Start of a new life regeneration: `now`, or the high-water mark when the clock was moved back.
+    /// Start of a new life regeneration: `now`, or the high-water mark when the clock is behind it by ANY amount.
+    /// Deliberately ignores `tolerance` (kept for daily keys only): a full lives refill (5 x 36 min = 3 h) fits
+    /// inside the 3 h tolerance, so "clock forward -> lives full -> clock back -> spend -> forward again" refilled
+    /// twice. Time before the high-water mark was already counted once and never regenerates lives again.
     static func regenStart(now: Date, state: PlayerState) -> Date {
-        guard !isTrusted(now, state: state), let hw = state.clockHighWater else { return now }
+        guard let hw = state.clockHighWater, hw > now else { return now }
         return hw
     }
 

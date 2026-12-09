@@ -630,10 +630,36 @@ struct LobbyProps: View {
                     }
                 }
                 .juiceGlint(true, period: 6, opacity: 0.7)
+                // Arched top + knobs so the doors never read as a pause button; padlock while locked.
+                .overlay(alignment: .top) {
+                    Capsule()
+                        .fill(Theme.goldGradient)
+                        .overlay(Capsule().strokeBorder(Theme.goldDark, lineWidth: 2))
+                        .frame(width: 56, height: 16)
+                        .offset(y: -8)
+                }
+                .overlay {
+                    HStack(spacing: 8) {
+                        Circle().fill(Theme.goldDark).frame(width: 4, height: 4)
+                        Circle().fill(Theme.goldDark).frame(width: 4, height: 4)
+                    }
+                    .offset(y: 6)
+                }
+                .overlay {
+                    if !golden.isUnlocked {
+                        SymbolArt("lock.fill", art: "it_icon_lock", size: 18, color: Theme.ink, weight: .heavy)
+                            .offset(y: 10)
+                    }
+                }
                 Text(golden.isUnlocked ? L("golden.title_short") : "\(golden.progress.have)/\(golden.progress.need)")
                     .font(Theme.font(11, .heavy))
                     .foregroundColor(Theme.goldLight)
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Color.black.opacity(0.55)))
             }
         }
         .buttonStyle(.plain)
@@ -690,7 +716,19 @@ struct LobbyProps: View {
             router.showToast(LF("museum.cash_collected", n))
         } label: {
             VStack(spacing: 2) {
-                SymbolArt("dollarsign.square.fill", art: "it_coins_stack", size: 28, color: Theme.coin)
+                // Painted coin stack; without the PNG a small pile of drawn coins (never a "$" glyph).
+                if UIKitArt.has("it_coins_stack") {
+                    KitImage(name: "it_coins_stack")
+                        .frame(width: 38, height: 38)
+                        .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1.5)
+                } else {
+                    ZStack {
+                        CoinIcon(size: 20).offset(x: -7, y: 5)
+                        CoinIcon(size: 20).offset(x: 7, y: 5)
+                        CoinIcon(size: 20).offset(y: -5)
+                    }
+                    .frame(width: 38, height: 38)
+                }
                 HStack(spacing: 2) {
                     CoinIcon(size: 12)
                     Text("\(museum.cash)/\(museum.cashCap)").monospacedDigit()

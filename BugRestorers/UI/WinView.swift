@@ -34,6 +34,10 @@ struct WinView: View {
     @State private var flightStart: Date?
     @State private var flightCount = 0
     @State private var settled = false
+    /// Coins in the reward row: count up from 0 (0.8 s) when the coins land.
+    @State private var rewardCoins: Double = 0
+    /// Museum stars in the reward row fly up toward the top.
+    @State private var starsFly = false
 
     private var stars: Int {
         if case .won(let s) = session.phase { return s }
@@ -75,10 +79,20 @@ struct WinView: View {
         let h = w * 424 / 768
         let sockets: [(CGFloat, CGFloat, CGFloat)] = [(0.302, 0.357, 0.19), (0.5, 0.265, 0.25), (0.70, 0.354, 0.19)]
         return ZStack(alignment: .topLeading) {
+            // Warm glow + gold rays, added (not dimmed) over the dark backdrop so they read bright gold, not olive.
+            RadialGradient(colors: [Color(hex: "#FFC94A").opacity(0.55), Color(hex: "#FF9F1C").opacity(0.18), .clear],
+                           center: .center, startRadius: 0, endRadius: w * 0.55)
+                .frame(width: w * 1.15, height: w * 1.15)
+                .blendMode(.plusLighter)
+                .opacity(stars > 0 ? 1 : 0)
+                .position(x: w / 2, y: h * 0.3)
             KitImage(name: "ui_sunburst")
+                .saturation(0)
+                .colorMultiply(Color(hex: "#FFC94A"))
                 .frame(width: w * 1.15, height: w * 1.15)
                 .rotationEffect(.degrees(sunTurn ? 360 : 0))
-                .opacity(stars > 0 ? 0.55 : 0)
+                .blendMode(.plusLighter)
+                .opacity(stars > 0 ? 0.8 : 0)
                 .position(x: w / 2, y: h * 0.3)
                 .animation(reduceMotion ? nil : .linear(duration: 24).repeatForever(autoreverses: false), value: sunTurn)
             KitImage(name: "ui_win_banner").frame(width: w, height: h)
@@ -183,6 +197,10 @@ struct WinView: View {
             }
         }
         }
+        .onChange(of: bridge.doubled) { d in
+            guard let r = bridge.winResult else { return }
+            withAnimation(.easeOut(duration: 0.6)) { rewardCoins = Double(d ? r.levelCoins * 2 : r.levelCoins) }
+        }
         .onChange(of: economy.coins) { c in
             // x2 for video after the flight: roll up to the new balance
             if settled { withAnimation(.easeOut(duration: 0.6)) { shownCoins = Double(c) } }
@@ -230,6 +248,10 @@ struct WinView: View {
         var t = 1.25
         at(t) {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { step = 4 }
+            if let r = bridge.winResult {
+                let target = Double(bridge.doubled ? r.levelCoins * 2 : r.levelCoins)
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.8)) { rewardCoins = target }
+            }
             guard n > 0 else { return }
             flightCount = n
             flightStart = Date()
@@ -255,6 +277,7 @@ struct WinView: View {
         // Combo bonus row
         at(t) {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.65)) { step = 5 }
+            if !reduceMotion { withAnimation(.easeIn(duration: 0.9)) { starsFly = true } }
             if controller.comboBonus > 0 {
                 SoundEngine.shared.playComboUp(controller.combo.mult)
                 Haptics.shared.light()
@@ -316,20 +339,15 @@ struct WinView: View {
 
     @ViewBuilder private var rewards: some View {
         if let r = bridge.winResult {
-            HStack(spacing: 8) {
-                CoinIcon(size: 28)
-                Text("+\(bridge.doubled ? r.levelCoins * 2 : r.levelCoins)")
-                    .font(Theme.font(26, .heavy))
-                    .foregroundColor(Theme.ink)
-                    .contentTransition(.numericText())
-                if session.coinsCollected > 0 {
-                    Text(LF("win.crumbs", session.coinsCollected))
-                        .font(Theme.font(13, .bold))
-                        .foregroundColor(Theme.inkSoft)
-                }
+            rewardChips(r)
+                .scaleEffect(step >= 4 ? 1 : 0.6)
+                .opacity(step >= 4 ? 1 : 0)
+            if session.coinsCollected > 0 {
+                Text(LF("win.crumbs", session.coinsCollected))
+                    .font(Theme.font(13, .bold))
+                    .foregroundColor(Theme.inkSoft)
+                    .opacity(step >= 4 ? 1 : 0)
             }
-            .scaleEffect(step >= 4 ? 1 : 0.6)
-            .opacity(step >= 4 ? 1 : 0)
             if controller.comboBonus > 0 {
                 HStack(spacing: 6) {
                     Image(systemName: "bolt.fill")
@@ -348,9 +366,7 @@ struct WinView: View {
             }
             if let chest = r.chest {
                 HStack(spacing: 8) {
-                    Image(systemName: "shippingbox.fill")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(Theme.goldDark)
+                    SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: 22, color: Theme.goldDark)
                     Text(L("win.chest"))
                         .font(Theme.font(15, .heavy))
                         .foregroundColor(Theme.ink)
@@ -381,6 +397,64 @@ struct WinView: View {
                 .font(Theme.font(15, .bold))
                 .foregroundColor(Theme.inkSoft)
         }
+    }
+
+    /// Levels between level chests (RC `level_chest.every`).
+    private var chestEvery: Int { max(1, RemoteConfigService.shared.object(.levelChest).int("every", 10)) }
+
+    /// One uncluttered row: coins (count up from 0), museum stars (fly up), event tokens, level chest n/10.
+    private func rewardChips(_ r: LevelWinResult) -> some View {
+        let museumStars = Museum.shared.isUnlocked ? r.museumStarsGained : 0
+        let tokens = r.reward.eventTokens
+        let showsChestProgress = controller.launch.context.isCampaign && r.isFirstCompletion && r.chest == nil
+            && !r.isTryOn && !r.isReplayNoGain
+        return HStack(spacing: 16) {
+            HStack(spacing: 6) {
+                CoinIcon(size: 30)
+                HStack(spacing: 0) {
+                    Text("+").font(Theme.font(26, .heavy)).foregroundColor(Theme.ink)
+                    CountingText(value: rewardCoins, font: Theme.font(26, .heavy), color: Theme.ink)
+                }
+            }
+            if museumStars > 0 {
+                HStack(spacing: 4) {
+                    KitStar(kind: .gold, size: 26)
+                        .overlay {
+                            // Earned stars fly up toward the top of the screen.
+                            ForEach(0..<min(3, museumStars), id: \.self) { i in
+                                KitStar(kind: .gold, size: 20)
+                                    .offset(x: CGFloat(i - 1) * 14 * (starsFly ? 1 : 0), y: starsFly ? -300 - CGFloat(i) * 30 : 0)
+                                    .scaleEffect(starsFly ? 0.6 : 1)
+                                    .opacity(starsFly ? 0 : (step >= 4 ? 1 : 0))
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                    Text("+\(museumStars)")
+                        .font(Theme.font(20, .heavy))
+                        .foregroundColor(Theme.ink)
+                }
+                .accessibilityLabel(Text(LF("win.museum_stars", museumStars)))
+            }
+            if tokens > 0 {
+                HStack(spacing: 4) {
+                    SymbolArt("key.fill", art: "it_icon_key", size: 18, color: Theme.gold)
+                    Text("+\(tokens)")
+                        .font(Theme.font(20, .heavy))
+                        .foregroundColor(Theme.ink)
+                }
+            }
+            if showsChestProgress {
+                HStack(spacing: 4) {
+                    SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: 20, color: Theme.goldDark)
+                    Text("\(r.level % chestEvery)/\(chestEvery)")
+                        .font(Theme.font(16, .heavy))
+                        .foregroundColor(Theme.inkSoft)
+                        .monospacedDigit()
+                }
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 
     @ViewBuilder private var eventProgress: some View {
@@ -474,9 +548,6 @@ struct WinMetaRows: View {
     var body: some View {
         if let r = bridge.winResult {
             VStack(spacing: 6) {
-                if r.museumStarsGained > 0 && Museum.shared.isUnlocked {
-                    row(icon: "star.circle.fill", tint: Theme.coin, text: LF("win.museum_stars", r.museumStarsGained))
-                }
                 if r.blestkiGained > 0 && FeatureGate.shared.isRevealed(.collections) {
                     row(icon: "sparkles", art: "it_sparkle", tint: Theme.purple, text: LF("win.blestki", r.blestkiGained))
                 }

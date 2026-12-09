@@ -57,7 +57,7 @@ struct AlbumView: View {
                 router.push(.packOpen)
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "rectangle.stack.fill")
+                    SymbolArt("rectangle.stack.fill", art: "it_pack_blue", size: 17, color: .white)
                     Text(LF("album.open_packs", economy.totalPendingPacks))
                 }
             }
@@ -69,7 +69,7 @@ struct AlbumView: View {
                 router.push(.starChest)
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "sparkles")
+                    SymbolArt("sparkles", art: "it_sparkle", size: 17, color: Theme.ink)
                     Text("\(economy.blestki)")
                 }
             }
@@ -295,7 +295,7 @@ struct StarChestView: View {
         Popup(title: L("chest.title"), onClose: onClose) {
             VStack(spacing: 14) {
                 HStack(spacing: 6) {
-                    Image(systemName: "sparkles").foregroundColor(Theme.purple)
+                    SymbolArt("sparkles", art: "it_sparkle", size: 18, color: Theme.purple)
                     Text(LF("chest.blestki", economy.blestki))
                         .font(Theme.font(18, .heavy))
                         .foregroundColor(Theme.ink)
@@ -334,9 +334,9 @@ struct StarChestView: View {
     private func chestRow(_ kind: StarChestKind) -> some View {
         let can = album.canOpenStarChest(kind)
         return HStack(spacing: 10) {
-            Image(systemName: kind == .big ? "shippingbox.circle.fill" : "shippingbox.fill")
-                .font(.system(size: kind == .big ? 40 : 32, weight: .bold))
-                .foregroundColor(kind == .big ? Theme.gold : Theme.accentDark)
+            SymbolArt(kind == .big ? "shippingbox.circle.fill" : "shippingbox.fill",
+                      art: kind == .big ? "ui_chest_gold" : "ui_chest_wood",
+                      size: kind == .big ? 34 : 28, color: kind == .big ? Theme.gold : Theme.accentDark)
                 .frame(width: 48)
             VStack(alignment: .leading, spacing: 4) {
                 Text(kind == .big ? L("chest.big") : L("chest.small"))

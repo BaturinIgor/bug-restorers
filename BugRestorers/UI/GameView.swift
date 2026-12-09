@@ -374,6 +374,9 @@ final class GameController: ObservableObject {
 
     private func payComboBonus() {
         guard comboBonus == 0, launch.context == .campaign else { return }
+        // Replays that don't raise the stars pay nothing (no coin farm).
+        let prevStars = SaveStore.shared.state.levelStars[launch.level.id] ?? 0
+        guard prevStars == 0 || session.currentStars > prevStars else { return }
         let bonus = combo.bonusCoins
         guard bonus > 0 else { return }
         Economy.shared.earn(.coins, bonus, source: .level)
@@ -808,11 +811,14 @@ struct GameScreen: View {
                         .padding(.horizontal, 12)
                 }
                 // 10x10 uses the full width (no side padding, 3 pt frame): cells >= 36 pt on a 375 pt iPhone (spec 2).
+                // Other boards: 12 pt side margins. The board yields height first (layoutPriority -1), so the
+                // squad and booster bars below always keep their full size above the bottom safe area.
                 BoardView(controller: controller, session: session)
                     // The grid is the real board ("left/right" in tutorials): never mirror it in RTL.
                     .environment(\.layoutDirection, .leftToRight)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.horizontal, session.board.width >= 10 ? 0 : 4)
+                    .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                    .padding(.horizontal, session.board.width >= 10 ? 0 : 12)
+                    .layoutPriority(-1)
                 if session.isDeadEnd && session.phase == .playing && controller.anim == nil {
                     DeadEndBanner(controller: controller, session: session)
                         .padding(.horizontal, 12)
@@ -821,16 +827,21 @@ struct GameScreen: View {
                 if controller.boosterMode != nil {
                     BoosterModeBar(controller: controller)
                         .padding(.horizontal, 12)
-                        .padding(.bottom, 14)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 12)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
                     SquadBar(controller: controller, session: session)
                         .padding(.horizontal, 8)
+                        .fixedSize(horizontal: false, vertical: true)
                     BoosterBarV2(controller: controller, session: session)
-                        .padding(.bottom, 14)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 12)
                 }
             }
             .padding(.top, 4)
+            // The play column stays inside the safe area (the background alone bleeds under it).
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
             if controller.launch.isHardRestoration {
                 HardLevelFrame(boss: controller.launch.isBoss)

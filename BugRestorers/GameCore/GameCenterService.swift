@@ -58,8 +58,25 @@ enum Achievement: String, CaseIterable {
         case .levels100: return 100
         case .levels200: return 200
         case .login7Days, .dailyPuzzle7: return 7
-        case .ads25Day: return 25
+        // ads_daily_cap is 15 videos a day: 25 could never be reached. The id stays "ads_25_day"
+        // (App Store Connect / Game Center id); only the target changed.
+        case .ads25Day: return 10
         case .paintings25: return 25
+        }
+    }
+
+    /// Difficulty tier of the gem reward, as a multiple of RC `gems_achievement` (5):
+    /// easy x1 = 5, medium x3 = 15, hard x8 = 40, very hard x20 = 100 gems.
+    var gemMultiplier: Int {
+        switch self {
+        case .firstWin, .levels10, .firstSet, .firstPainting, .starChestFirst:
+            return 1    // easy
+        case .levels50, .login7Days, .ads25Day, .paintings10, .stars3x10, .raceWinFirst, .dailyPuzzle7:
+            return 3    // medium
+        case .levels100, .paintings25, .stars3x50, .raceWin10, .uniqueCards50:
+            return 8    // hard
+        case .levels200, .albumComplete, .paintings50:
+            return 20   // very hard
         }
     }
 
@@ -174,10 +191,15 @@ final class GameCenterService: ObservableObject {
         guard !store.state.achievementsUnlocked.contains(a.rawValue) else { return }
         store.update { $0.achievementsUnlocked.append(a.rawValue) }
         Analytics.log(.achievementUnlocked(achievementId: a.rawValue))
-        // Gems per achievement (RC `gems_achievement`).
-        let gems = max(0, RemoteConfigService.shared.int(.gemsAchievement))
+        // Gems per achievement: RC `gems_achievement` x the difficulty tier (5 / 15 / 40 / 100).
+        let gems = rewardGems(a)
         if gems > 0, store === Economy.shared.store { Economy.shared.earn(.gems, gems, source: .achievement) }
         report(a)
+    }
+
+    /// Gems granted when `a` unlocks (show this in the achievements list).
+    func rewardGems(_ a: Achievement) -> Int {
+        max(0, RemoteConfigService.shared.int(.gemsAchievement)) * a.gemMultiplier
     }
 
     /// Checks every achievement condition against the save.
@@ -193,7 +215,8 @@ final class GameCenterService: ObservableObject {
         if !s.album.completedSets.isEmpty { unlock(.firstSet) }
         if s.album.albumCompleted { unlock(.albumComplete) }
         if s.daily.bestLoginStreak >= 7 { unlock(.login7Days) }
-        if maxAdsToday >= 25 || s.daily.adsWatchedToday >= 25 { unlock(.ads25Day) }
+        let adsTarget = Achievement.ads25Day.target
+        if maxAdsToday >= adsTarget || s.daily.adsWatchedToday >= adsTarget { unlock(.ads25Day) }
         let paintings = s.completedPaintings.count
         if paintings >= 1 { unlock(.firstPainting) }
         if paintings >= 10 { unlock(.paintings10) }

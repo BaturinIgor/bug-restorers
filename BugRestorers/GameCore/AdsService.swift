@@ -80,6 +80,19 @@ final class AdDelegateProxy: NSObject, FullScreenContentDelegate {
 }
 #endif
 
+/// State of a rewarded-video offer (`AdsService.rewardedOfferState`).
+enum RewardedOfferState: Equatable {
+    /// A video is loaded and the caps allow it: show the "watch" button.
+    case available
+    /// Caps allow it, but no video is loaded yet (no fill / offline / loading): "No video right now, try later"
+    /// (key `ladder.no_video`).
+    case notLoaded
+    /// The daily cap (hard, soft or the placement's own) is used up: "That's all for today" (key `ladder.cap`).
+    case capReached
+    /// Not offered at this placement at all (feature not revealed yet, disabled placement).
+    case unavailable
+}
+
 @MainActor
 final class AdsService: ObservableObject {
     static let shared = AdsService()
@@ -148,15 +161,27 @@ final class AdsService: ObservableObject {
 
     /// Per placement: ladder / goal / chest need the soft cap; continue / life / x2 the hard cap and their own caps.
     func canOfferRewarded(_ p: AdPlacement) -> Bool {
-        guard rewardedReady, rewardedLeftToday > 0 else { return false }
+        rewardedOfferState(p) == .available
+    }
+
+    /// Why a "watch video" button is (not) offered. The UI must tell "daily cap reached, come back tomorrow"
+    /// (`.capReached`) apart from "no video loaded right now, try again later" (`.notLoaded`): showing the
+    /// daily-cap text with "Watched today: 0" when the ad simply hasn't loaded was a bug.
+    func rewardedOfferState(_ p: AdPlacement) -> RewardedOfferState {
+        guard rewardedLeftToday > 0 else { return .capReached }
+        let underPlacementCap: Bool
         switch p {
-        case .adLadder, .adGoal, .adChest: return voluntaryLeftToday > 0 && FeatureGate.shared.isRevealed(.adLadder)
-        case .wheelSpin: return voluntaryLeftToday > 0
-        case .extraLife: return lifeAdAvailable
-        case .doubleReward: return dailyCount(\.doubleToday) < rc.int(.adsDoubleDailyCap)
-        case .secondPack: return false
-        case .continueAttempt, .levelWin, .toMap, .preload: return true
+        case .adLadder, .adGoal, .adChest:
+            guard FeatureGate.shared.isRevealed(.adLadder) else { return .unavailable }
+            underPlacementCap = voluntaryLeftToday > 0
+        case .wheelSpin: underPlacementCap = voluntaryLeftToday > 0
+        case .extraLife: underPlacementCap = lifeAdAvailable
+        case .doubleReward: underPlacementCap = dailyCount(\.doubleToday) < rc.int(.adsDoubleDailyCap)
+        case .secondPack: return .unavailable
+        case .continueAttempt, .levelWin, .toMap, .preload: underPlacementCap = true
         }
+        guard underPlacementCap else { return .capReached }
+        return rewardedReady ? .available : .notLoaded
     }
 
     /// x2 coins for a video: RC `ads_double_rule` ("3stars_or_boss") and `ads_double_daily_cap` (2).

@@ -163,7 +163,7 @@
 	<key>lives_refill_cost_coins</key>
 	<integer>900</integer>
 	<key>lives_regen_min</key>
-	<integer>30</integer>
+	<integer>36</integer>
 	<key>lucky_wheel</key>
 	<string>{"min_level":6,"ad_spins":2,"pity":12,"sectors":[{"reward":{"coins":40},"weight":24},{"reward":{"boosters":{"magnifier":1}},"weight":12},{"reward":{"coins":80},"weight":18},{"reward":{"boosters":{"net":1}},"weight":10},{"reward":{"packs":{"single":1}},"weight":12},{"reward":{"coins":150},"weight":10},{"reward":{"boosters":{"ladybug":1}},"weight":9},{"reward":{"gems":10},"weight":5,"big":true}]}</string>
 	<key>masterpiece_archive_after_days</key>

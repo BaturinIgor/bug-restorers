@@ -48,6 +48,11 @@ struct AdLadderView: View {
                             .font(Theme.captionFont)
                             .foregroundColor(Theme.inkSoft)
                     }
+                } else if ads.rewardedOfferState(.adLadder) == .notLoaded {
+                    Text(L("ladder.no_video"))
+                        .font(Theme.font(14, .bold))
+                        .foregroundColor(Theme.inkSoft)
+                        .multilineTextAlignment(.center)
                 } else {
                     Text(L("ladder.cap"))
                         .font(Theme.font(14, .bold))

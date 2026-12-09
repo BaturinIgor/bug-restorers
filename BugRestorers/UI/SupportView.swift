@@ -32,11 +32,19 @@ struct SupportView: View {
                         HStack(spacing: 10) {
                             Image(systemName: t.symbol).frame(width: 26)
                             Text(L(t.titleKey))
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).opacity(0.6)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.85)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 4)
+                            // chevron.forward follows the reading direction (points left in RTL by itself;
+                            // no extra flip, which would turn it back).
+                            Image(systemName: "chevron.forward")
+                                .font(.system(size: 13, weight: .bold))
+                                .opacity(0.6)
                         }
                     }
-                    .buttonStyle(BulgeButtonStyle(kind: t == preset ? .primary : .secondary, fullWidth: true, fontSize: 16))
+                    .buttonStyle(SupportRowStyle(highlighted: t == preset))
                 }
                 if copied {
                     VStack(spacing: 4) {
@@ -59,6 +67,39 @@ struct SupportView: View {
     private var topics: [SupportTopic] {
         guard let preset else { return SupportTopic.allCases }
         return [preset] + SupportTopic.allCases.filter { $0 != preset }
+    }
+}
+
+/// Warm cream / tan topic button (the grey kit pill read as disabled); the preset topic is orange.
+/// Labels may take two lines instead of shrinking.
+struct SupportRowStyle: ButtonStyle {
+    var highlighted: Bool = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        let top = highlighted ? Color(hex: "#FFC25C") : Color(hex: "#FFF6E3")
+        let bottom = highlighted ? Theme.accent : Color(hex: "#EBCF9C")
+        let base = highlighted ? Theme.accentDark : Color(hex: "#B8864A")
+        return configuration.label
+            .font(Theme.font(16, .heavy))
+            .foregroundColor(highlighted ? .white : Theme.ink)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Theme.goldDark.opacity(0.7), lineWidth: 1.5))
+            )
+            .offset(y: pressed ? 3 : 0)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(base)
+                    .offset(y: 4)
+            )
+            .padding(.bottom, 4)
+            .animation(.easeOut(duration: 0.08), value: pressed)
     }
 }
 

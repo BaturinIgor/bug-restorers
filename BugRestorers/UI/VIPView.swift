@@ -17,6 +17,8 @@ import SwiftUI
 struct VIPView: View {
     let placement: String
     var onClose: (() -> Void)? = nil
+    /// Embedded mode (shop tab): what the close X does. nil = close the shop overlay, or leave the home Shop tab.
+    var onDismiss: (() -> Void)? = nil
 
     @ObservedObject private var storeService = StoreService.shared
     @ObservedObject private var economy = Economy.shared
@@ -29,10 +31,7 @@ struct VIPView: View {
                 VStack(spacing: 0) {
                     HStack {
                         Spacer()
-                        IconButton("xmark", size: 38, kind: .secondary) {
-                            onClose()
-                        }
-                        .accessibilityLabel(Text(L("common.close")))
+                        closeButton(onClose)
                     }
                     .padding(.horizontal, 14)
                     .padding(.top, 6)
@@ -40,7 +39,11 @@ struct VIPView: View {
                 }
                 .museumBackground()
             } else {
+                // Embedded in the shop: the close X stays at the top of the paywall (44 pt hit area).
                 content
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .overlay(alignment: .topTrailing) { closeButton(dismissEmbedded) }
             }
         }
         .onAppear {
@@ -54,6 +57,23 @@ struct VIPView: View {
             }
         }
         .onDisappear { storeService.paywallClosed(placement: placement) }
+    }
+
+    /// Always-visible close X: 44 pt hit area, top-trailing (mirrors in RTL).
+    private func closeButton(_ action: @escaping () -> Void) -> some View {
+        IconButton("xmark", size: 44, kind: .secondary) { action() }
+            .accessibilityLabel(Text(L("common.close")))
+    }
+
+    /// Embedded close: the caller's action, else close the shop overlay, else leave the home Shop tab.
+    @MainActor private func dismissEmbedded() {
+        if let onDismiss { onDismiss(); return }
+        let router = AppRouter.shared
+        if let shop = router.overlays.last(where: { if case .shop = $0 { return true } else { return false } }) {
+            router.dismiss(shop)
+        } else {
+            withAnimation(.easeOut(duration: 0.2)) { router.homeTab = .museum }
+        }
     }
 
     private var content: some View {
@@ -72,13 +92,20 @@ struct VIPView: View {
 
     private var hero: some View {
         VStack(spacing: 6) {
-            Image(systemName: "crown.fill")
-                .font(.system(size: 44, weight: .heavy))
-                .foregroundStyle(Theme.goldGradient)
+            if UIKitArt.has("it_icon_crown") {
+                KitImage(name: "it_icon_crown")
+                    .frame(width: 64, height: 64)
+                    .shadow(color: Theme.goldLight.opacity(0.6), radius: 10)
+            } else {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 44, weight: .heavy))
+                    .foregroundStyle(Theme.goldGradient)
+            }
             Text(L("vip.title"))
                 .font(Theme.font(26, .heavy))
                 .foregroundColor(Theme.textOnDark)
                 .multilineTextAlignment(.center)
+                .padding(.horizontal, 40)
             Text(L("vip.subtitle"))
                 .font(Theme.font(14, .semibold))
                 .foregroundColor(Theme.textOnDarkSoft)
@@ -151,14 +178,24 @@ struct VIPView: View {
 
     private func benefit(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 17, weight: .bold))
-                .foregroundColor(Theme.accentDark)
+            SymbolArt(symbol, art: Self.perkArt(symbol), size: 17, color: Theme.accentDark)
                 .frame(width: 26)
             Text(text)
                 .font(Theme.font(15, .semibold))
                 .foregroundColor(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Painted icon for a perk symbol (nil = keep the SF Symbol).
+    private static func perkArt(_ symbol: String) -> String? {
+        switch symbol {
+        case "diamond.fill": return "it_gem"
+        case "heart.fill": return "it_heart"
+        case "crown.fill": return "it_icon_crown"
+        case "play.rectangle.fill": return "it_icon_ad_clapper"
+        case "arrow.uturn.backward": return BoosterID.undo.artName
+        default: return nil
         }
     }
 
@@ -229,9 +266,12 @@ struct VIPView: View {
                     .font(Theme.font(17, .heavy))
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.trailing)
+                    .lineLimit(2)
                     .minimumScaleFactor(0.7)
+                    .layoutPriority(1)
             }
             .padding(12)
+            .frame(maxWidth: .infinity)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.creamGradient))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(isSelected ? Theme.green : Theme.gold, lineWidth: isSelected ? 3 : 1.5))
@@ -243,9 +283,12 @@ struct VIPView: View {
     private var cta: some View {
         let trial = storeService.trialDaysIfEligible(selected)
         let title = trial != nil ? LF("vip.cta_trial", trial ?? 0) : L("vip.cta")
+        // Trial: "Try 3 days free" + "3 days free, then $49.99 / year" under it; otherwise the price per period.
+        let subtitle: String? = trial.map { LF("vip.trial_then", $0, priceLine(selected)) }
         let canBuy = storeService.canPurchase(selected)
         return VStack(spacing: 6) {
-            BuyButton(product: selected, placement: "paywall_\(placement)", title: title) {
+            BuyButton(product: selected, placement: "paywall_\(placement)", title: title,
+                      subtitle: subtitle, priceText: priceLine(selected)) {
                 AppRouter.shared.showToast(L("vip.welcome"))
             }
             .disabled(!canBuy)
@@ -266,19 +309,22 @@ struct VIPView: View {
     }
 
     private var links: some View {
-        // One row when it fits, else two rows (long languages: no "..." in legal links).
+        // One row when it fits, else two centered rows; each link may wrap to 2 lines (never "...").
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 14) { legalLinks; sep; restoreLinks }
                 .lineLimit(1).fixedSize()
             VStack(spacing: 6) {
-                HStack(spacing: 14) { legalLinks }
-                HStack(spacing: 14) { restoreLinks }
+                HStack(spacing: 10) { legalLinks }
+                HStack(spacing: 10) { restoreLinks }
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .multilineTextAlignment(.center)
         }
         .font(Theme.font(12, .bold))
         .foregroundColor(Theme.goldLight)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 16)
     }
 
     private var sep: some View { Text("|").foregroundColor(Theme.textOnDarkSoft) }

@@ -640,6 +640,9 @@ final class LiveEvents: ObservableObject {
         case .levelWon:
             lastWinUpdates = onLevelWin()
             onTutorialRaceWin()
+        case .levelReplayed:
+            // A replay without a star gain progresses no event (replay farm guard).
+            lastWinUpdates = []
         case .tokensEarned(let n):
             onTokens(n)
         case .purchaseCompleted:

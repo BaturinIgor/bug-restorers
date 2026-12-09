@@ -137,7 +137,10 @@ struct ShopView: View {
                     case .gems: gemsTab
                     case .coins: coinsTab
                     case .packs: packsTab
-                    case .vip: VIPView(placement: "shop_\(source)", onClose: nil)
+                    case .vip:
+                        // VIPView pads itself (16 pt) for the standalone screen; cancel the shop's padding here.
+                        VIPView(placement: "shop_\(source)", onClose: nil, onDismiss: closeVIP)
+                            .padding(.horizontal, -16)
                     case .passes: passesTab
                     }
                     footer
@@ -189,6 +192,13 @@ struct ShopView: View {
                     .padding(.trailing, 12)
             }
         }
+    }
+
+    /// The paywall's close X: closes the shop overlay, or (home Shop tab) goes back to another tab.
+    @MainActor private func closeVIP() {
+        if let onClose { onClose(); return }
+        let fallback = visibleTabs.first(where: { $0 != .vip }) ?? .coins
+        withAnimation(.easeOut(duration: 0.2)) { tab = fallback }
     }
 
     private var tabBar: some View {
@@ -262,7 +272,11 @@ struct ShopView: View {
             if economy.isVIP && economy.canClaimVIPDaily {
                 vipDailyCard
             }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            if storeService.gemsFirstPurchaseMultiplier > 1,
+               packs.contains(where: { storeService.firstPurchaseBonusAvailable($0) }) {
+                firstPurchaseBanner
+            }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 14) {
                 ForEach(packs) { pid in
                     GemPackTile(product: pid, placement: "shop_\(source)")
                 }
@@ -285,6 +299,31 @@ struct ShopView: View {
             }
             moreButton(.gems, hidden: b.hidden)
         }
+    }
+
+    /// One banner instead of a ribbon on every tile: "x2 on the first purchase of each pack".
+    private var firstPurchaseBanner: some View {
+        let k = storeService.gemsFirstPurchaseMultiplier
+        return HStack(spacing: 10) {
+            Text("x\(k)")
+                .font(Theme.font(18, .heavy))
+                .foregroundColor(.white)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Theme.red))
+            Text(LF("shop.gems.first_bonus_banner", k))
+                .font(Theme.font(15, .heavy))
+                .foregroundColor(Theme.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            GemIcon(size: 24)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.goldLight))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.accentDark, lineWidth: 1.5))
     }
 
     private var vipDailyCard: some View {
@@ -610,37 +649,58 @@ struct ShopRowStyle: ViewModifier {
     }
 }
 
-/// Gem pack tile: amount, bonus %, first purchase x2 ribbon, price.
+/// Gem pack tile: art that grows with the tier, exact amount, bonus %, a small "x2" badge (first purchase;
+/// the explanation is one banner above the grid), "Popular" on tier 3 and "Best value" on tier 6, price.
 struct GemPackTile: View {
     let product: ProductID
     let placement: String
     @ObservedObject private var storeService = StoreService.shared
 
+    /// 0...5 in `ProductID.gemPacks`.
+    private var tier: Int { ProductID.gemPacks.firstIndex(of: product) ?? 0 }
+
+    /// "10 000" (ru), "10,000" (en): exact gem amounts, grouped by the app locale.
+    static func grouped(_ n: Int) -> String {
+        let f = NumberFormatter()
+        f.locale = Loc.locale
+        f.numberStyle = .decimal
+        f.usesGroupingSeparator = true
+        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
+
     var body: some View {
         let first = storeService.firstPurchaseBonusAvailable(product)
         let k = storeService.gemsFirstPurchaseMultiplier
         VStack(spacing: 6) {
-            GemIcon(size: 30 + CGFloat(min(5, ProductID.gemPacks.firstIndex(of: product) ?? 0)) * 3)
-                .frame(height: 46)
-            if first && k > 1 {
-                Text(CoinLabel.format(product.gemsAmount))
-                    .font(Theme.font(13, .bold))
-                    .foregroundColor(Theme.inkSoft)
-                    .strikethrough()
-                Text(CoinLabel.format(product.gemsAmount * k))
-                    .font(Theme.font(20, .heavy))
-                    .foregroundColor(Theme.ink)
-            } else {
-                Text(CoinLabel.format(product.gemsAmount))
-                    .font(Theme.font(20, .heavy))
-                    .foregroundColor(Theme.ink)
-            }
+            tierArt
+                .frame(height: 58)
+                .overlay(alignment: .topTrailing) {
+                    if first && k > 1 {
+                        Text("x\(k)")
+                            .font(Theme.font(12, .heavy))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(Theme.red))
+                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.8), lineWidth: 1))
+                            .directionalOffset(x: 14, y: -2)
+                            .accessibilityLabel(Text(LF("shop.gems.first_bonus", k)))
+                    }
+                }
+            Text(Self.grouped(first && k > 1 ? product.gemsAmount * k : product.gemsAmount))
+                .font(Theme.font(20, .heavy))
+                .foregroundColor(Theme.ink)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             BuyButton(product: product, placement: placement)
         }
         .padding(12)
+        .padding(.top, 4)
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.creamGradient))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(tag != nil ? Theme.accent : Theme.gold, lineWidth: tag != nil ? 3 : 2))
         .overlay(alignment: .topLeading) {
             if product.gemsBonusPercent > 0 {
                 Text("+\(product.gemsBonusPercent)%")
@@ -653,17 +713,52 @@ struct GemPackTile: View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            if first && k > 1 {
-                Text(LF("shop.gems.first_bonus", k))
+            if let tag {
+                Text(tag)
                     .font(Theme.font(11, .heavy))
                     .foregroundColor(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .frame(maxWidth: 96)
+                    .frame(maxWidth: 104)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(Theme.red))
+                    .background(Capsule().fill(tier == 5 ? Theme.red : Theme.accentDark))
                     .directionalOffset(x: 4, y: -6)
+            }
+        }
+    }
+
+    /// "Popular" on tier 3, "Best value" on tier 6.
+    private var tag: String? {
+        switch tier {
+        case 2: return L("shop.gems.popular")
+        case 5: return L("vip.best_value")
+        default: return nil
+        }
+    }
+
+    private var chestArt: String { tier == 4 ? "ui_chest_wood_open" : "ui_chest_gold_open" }
+
+    /// Tiers 1-2 one gem (bigger on 2), 3-4 a pile of gems, 5-6 an open chest (wood, then gold) full of gems.
+    @ViewBuilder private var tierArt: some View {
+        switch tier {
+        case 0, 1:
+            GemIcon(size: tier == 0 ? 32 : 40)
+        case 2, 3:
+            SymbolArt("diamond.fill", art: "it_gems_pile", size: tier == 2 ? 36 : 42, color: Theme.blue)
+        default:
+            if UIKitArt.has(chestArt) && UIKitArt.has("it_gems_pile") {
+                ZStack {
+                    KitImage(name: chestArt)
+                        .frame(width: tier == 4 ? 60 : 68, height: tier == 4 ? 60 : 68)
+                    KitImage(name: "it_gems_pile")
+                        .frame(width: tier == 4 ? 34 : 40, height: tier == 4 ? 34 : 40)
+                        .offset(y: tier == 4 ? -4 : -5)
+                }
+                .shadow(color: Color(hex: "#FFC94A").opacity(tier == 5 ? 0.7 : 0.35), radius: 8)
+                .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1.5)
+            } else {
+                SymbolArt("diamond.fill", art: "it_gems_pile", size: 46, color: Theme.blue)
             }
         }
     }
@@ -709,6 +804,10 @@ struct BuyButton: View {
     let product: ProductID
     let placement: String
     var title: String? = nil
+    /// Second line under the title (e.g. "3 days free, then $49.99 / year"); hides the price on the right.
+    var subtitle: String? = nil
+    /// Price text on the right instead of the bare App Store price (e.g. "$49.99 / year").
+    var priceText: String? = nil
     var onSuccess: (() -> Void)? = nil
     @ObservedObject private var storeService = StoreService.shared
 
@@ -736,11 +835,19 @@ struct BuyButton: View {
         } label: {
             if busy {
                 ProgressView().tint(.white)
+            } else if let title, let subtitle {
+                VStack(spacing: 1) {
+                    Text(title)
+                    Text(subtitle)
+                        .font(Theme.font(13, .bold))
+                        .opacity(0.95)
+                }
+                .frame(maxWidth: .infinity)
             } else if let title {
                 HStack(spacing: 6) {
                     Text(title)
                     Spacer(minLength: 4)
-                    Text(storeService.displayPrice(product))
+                    Text(priceText ?? storeService.displayPrice(product))
                 }
             } else {
                 Text(storeService.displayPrice(product))

@@ -96,6 +96,10 @@ struct OfferDef: Codable, Identifiable, Equatable {
 @MainActor
 final class StoreService: ObservableObject {
     static let shared = StoreService()
+    /// Dedupe window for granted transaction ids. Was 300: StoreKit can re-deliver older transactions
+    /// (Transaction.updates / unfinished / restore), and a trimmed id was granted a second time.
+    /// 5000 ids (~100 KB) covers any realistic purchase history.
+    static let maxProcessedTransactionIds = 5_000
 
     /// Loaded StoreKit products by id.
     @Published private(set) var products: [ProductID: Product] = [:]
@@ -581,8 +585,8 @@ final class StoreService: ObservableObject {
         }
         store.update { s in
             s.purchases.processedTransactionIds.append(txId)
-            if s.purchases.processedTransactionIds.count > 300 {
-                s.purchases.processedTransactionIds.removeFirst(s.purchases.processedTransactionIds.count - 300)
+            if s.purchases.processedTransactionIds.count > Self.maxProcessedTransactionIds {
+                s.purchases.processedTransactionIds.removeFirst(s.purchases.processedTransactionIds.count - Self.maxProcessedTransactionIds)
             }
             s.purchases.purchaseCount += 1
             s.purchases.lastPurchaseDate = Date()
@@ -746,8 +750,8 @@ final class StoreService: ObservableObject {
         let value = priceValue(snap.productId)
         store.update { st in
             st.purchases.processedTransactionIds.append(txId)
-            if st.purchases.processedTransactionIds.count > 300 {
-                st.purchases.processedTransactionIds.removeFirst(st.purchases.processedTransactionIds.count - 300)
+            if st.purchases.processedTransactionIds.count > Self.maxProcessedTransactionIds {
+                st.purchases.processedTransactionIds.removeFirst(st.purchases.processedTransactionIds.count - Self.maxProcessedTransactionIds)
             }
             st.purchases.purchaseCount += 1
             st.purchases.lastPurchaseDate = Date()
