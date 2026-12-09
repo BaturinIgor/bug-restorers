@@ -34,6 +34,8 @@ final class GameController: ObservableObject {
     /// Bugs of earlier moves still running out after the player tapped again (Igor, Dec 9: no waiting).
     /// Their cells are already eaten; only the bug sprite finishes its path. Drawn by BoardView.
     @Published private(set) var ghosts: [EatAnimation] = []
+    /// Real picture under the board, resolved once per attempt (ArtImages).
+    lazy var art: (image: CGImage, region: CGRect)? = launch.art
     @Published private(set) var shake: CGFloat = 0
     @Published var hintMove: HintMove?
     @Published private(set) var tutorialMove: HintMove?

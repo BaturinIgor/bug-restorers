@@ -43,13 +43,17 @@ targets:
       - path: UI
         excludes: ["**/*.md"]
       - path: Resources
-        excludes: ["*.md", "Sprites", "UIArt", "Secrets", "Sprites/**", "UIArt/**", "Secrets/**", "Info.plist", "GoogleService-Info.plist"]
+        excludes: ["*.md", "Sprites", "UIArt", "Secrets", "Paintings", "Paintings/**", "Sprites/**", "UIArt/**", "Secrets/**", "Info.plist", "GoogleService-Info.plist"]
       - path: Resources/Sprites
         type: folder
         buildPhase: resources
       - path: Resources/UIArt
         type: folder
         buildPhase: resources
+      - path: Resources/Paintings
+        type: folder
+        buildPhase: resources
+        optional: true
       # GoogleService-Info.plist: CI writes it into Resources/Secrets (gitignored); absent -> Firebase stays off
       - path: Resources/Secrets
         excludes: ["README.txt"]

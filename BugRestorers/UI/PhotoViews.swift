@@ -279,6 +279,9 @@ struct PhotoNewView: View {
             AppRouter.shared.showToast(L("photo.create_failed"))
             return
         }
+        if let image, let square = PhotoCropper.crop(image, zoom: zoom, offset: offset, viewSide: 260) {
+            ArtImages.savePhoto(saved.id, image: square)   // the real photo under the board cells
+        }
         studio.markConsentNoteShown()
         SoundEngine.shared.play(.stamp)
         Haptics.shared.success()

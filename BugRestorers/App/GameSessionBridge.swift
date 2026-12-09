@@ -63,6 +63,18 @@ struct GameLaunch: Identifiable {
     /// Try-on plan (Showcase) when this attempt wears a showcase skin.
     var tryOn: TryOnPlan? = nil
 
+    /// Real picture under the board and the part of it this board shows (ArtImages).
+    var art: (image: CGImage, region: CGRect)? {
+        switch context {
+        case .tutorial, .campaign, .daily:
+            return ArtImages.painting(painting.id).map { ($0, ArtImages.region(fragment: level.fragment, split: 2)) }
+        case .masterpiece(_, let f):
+            return ArtImages.painting(painting.id).map { ($0, ArtImages.region(fragment: f, split: 3)) }
+        case .photo(let photoId, let f):
+            return ArtImages.photo(photoId).map { ($0, ArtImages.region(fragment: f, split: 2)) }
+        }
+    }
+
     /// Level number used for Economy / Analytics (0 for daily, event and photo levels).
     var levelKey: Int { context.isCampaign ? level.id : 0 }
 

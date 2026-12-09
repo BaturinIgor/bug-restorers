@@ -113,6 +113,10 @@ struct BoardSnapshot {
     var dusty: Bool = false
     /// Round 3: long press highlights the whole same-colour piece under the finger (flat indices).
     var group: Set<Int> = []
+    /// Real picture (painting or own photo) shown on clean cells instead of the flat pixel colour.
+    var art: CGImage? = nil
+    /// Normalized part of `art` that this board covers.
+    var artRegion: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)
 }
 
 // MARK: - Renderer
@@ -161,6 +165,32 @@ enum BoardRenderer {
                              with: .color(px))
                 } else {
                     ctx.fill(Path(rect.insetBy(dx: -0.3, dy: -0.3)), with: .color(px))
+                }
+            }
+        }
+
+        // 1b. Real picture on clean cells (the flat pixel stays under it as a fallback)
+        if let art = snap.art, snap.artRegion.width > 0, snap.artRegion.height > 0 {
+            var clip = Path()
+            for i in 0..<(b.width * b.height) {
+                let p = b.pos(i)
+                let shown = displayCell(i, p: p, board: b, anim: anim, t: t)
+                guard shown.special != .frame, shown.grime == nil,
+                      pixelPop(i, board: b, anim: anim, t: t) == nil else { continue }
+                clip.addRect(cellRect(p, cell: cell).insetBy(dx: -0.3, dy: -0.3))
+            }
+            if !clip.isEmpty {
+                let bw = cell * CGFloat(b.width), bh = cell * CGFloat(b.height)
+                let r = snap.artRegion
+                let full = CGRect(x: -r.minX / r.width * bw, y: -r.minY / r.height * bh,
+                                  width: bw / r.width, height: bh / r.height)
+                ctx.drawLayer { l in
+                    l.clip(to: clip)
+                    if snap.dusty {
+                        l.addFilter(.saturation(0.3))
+                        l.opacity = 0.85
+                    }
+                    l.draw(Image(decorative: art, scale: 1), in: full)
                 }
             }
         }
@@ -888,10 +918,12 @@ struct BoardView: View {
             let boardSize = CGSize(width: cell * CGFloat(b.width), height: cell * CGFloat(b.height))
             let anim = controller.anim
             let idleLife = !reduceMotion && session.phase == .playing
+            let artInfo = controller.art
             let snap = BoardSnapshot(board: b, pixels: controller.launch.pixels,
                                      colorBlind: store.state.settings.colorBlindMode, preview: preview,
                                      pressed: pressed.map { b.index($0) }, idleLife: idleLife,
-                                     dusty: controller.showDustyGlass, group: group)
+                                     dusty: controller.showDustyGlass, group: group,
+                                     art: artInfo?.image, artRegion: artInfo?.region ?? CGRect(x: 0, y: 0, width: 1, height: 1))
             let small = BoardRenderer.isolatedSmallCells(b, initial: session.level.grime.filter { $0 >= 0 }.count)
 
             ZStack(alignment: .topLeading) {
