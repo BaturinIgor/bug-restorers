@@ -33,6 +33,18 @@ def kenney(slug):
     if not z:
         z = [urllib.parse.urljoin(url, u) for u in re.findall(r'["\'](\S+?\.zip)["\']', html)]
     if not z:
+        # zip sits next to the preview image: media/pages/assets/<slug>/<hash>/kenney_<slug>.zip
+        dirs = dict.fromkeys(re.findall(r"https://kenney\.nl/media/pages/assets/%s/[^/'\"]+/" % re.escape(slug), html))
+        for d in dirs:
+            for nm in (f"kenney_{slug}.zip", f"kenney_{slug.replace('-', '')}.zip", f"kenney_{slug.replace('-', '_')}.zip"):
+                try:
+                    blob = get(d + nm)
+                    if blob[:2] == b"PK":
+                        z = [d + nm]; break
+                except Exception:
+                    pass
+            if z: break
+    if not z:
         os.makedirs(os.path.join(OUT, "_debug"), exist_ok=True)
         open(os.path.join(OUT, "_debug", slug + ".html"), "w").write(html)
     dest = os.path.join(OUT, "kenney_" + slug)
@@ -60,12 +72,12 @@ def itch(page, tag):
     dhtml = get(dl_page).decode("utf-8", "ignore")
     ids = re.findall(r'data-upload_id="(\d+)"', dhtml)
     csrf2 = re.search(r'csrf_token":"([^"]+)"', dhtml) or re.search(r'name="csrf_token" value="([^"]+)"', dhtml)
-    key = dl_page.rstrip("/").split("/")[-1]
+    key = urllib.parse.unquote(dl_page.rstrip("/").split("/")[-1])
     base = page.split("//")[1].split("/")[0]
     game = page.rstrip("/")
     for uid in ids[:4]:
         try:
-            rawf = get(f"{game}/file/{uid}?key={key}&source=game_download",
+            rawf = get(f"{game}/file/{uid}?" + urllib.parse.urlencode({"key": key, "source": "game_download"}),
                                 urllib.parse.urlencode({"csrf_token": csrf2.group(1) if csrf2 else ""}).encode(),
                                 {"X-Requested-With": "XMLHttpRequest"})
             print("itch file resp", tag, uid, rawf[:300])
