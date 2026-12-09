@@ -196,7 +196,7 @@ enum RCKey: String, CaseIterable {
         case .rewardLevelCoinsBase: return "20"
         case .rewardLevelCoinsPerStar: return "10"
         case .livesMax: return "5"
-        case .livesRegenMin: return "30"
+        case .livesRegenMin: return "40"
         case .livesRefillCostCoins: return "600"
         case .continueCostCoins: return "600"
         case .boosterPriceLadybug: return "400"

@@ -237,7 +237,7 @@ final class MonetizationTests: XCTestCase {
     func testVIPPerks() {
         XCTAssertFalse(economy.isVIP)
         XCTAssertEqual(economy.maxLives, 5)
-        XCTAssertEqual(economy.lifeRegenSeconds, 30 * 60)
+        XCTAssertEqual(economy.lifeRegenSeconds, 40 * 60)
         XCTAssertEqual(economy.vipExtraFreeUndos, 0)
         XCTAssertEqual(economy.adLadderMultiplier, 1)
         makeVIP()

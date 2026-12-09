@@ -122,11 +122,11 @@ enum EventCalendar {
         case .puzzleEvent:
             params = ["pieces": .number(25)]
         case .stamp:
-            params = ["stamps": .number(10), "wins_per_stamp": .number(8)]
+            params = ["stamps": .number(10), "wins_per_stamp": .number(5)]
         case .special:
             params = ["goal": .number(9)]
         case .pass:
-            params = ["steps": .number(20), "tokens_per_step": .number(10)]
+            params = ["steps": .number(20), "tokens_per_step": .number(7)]
         default:
             params = [:]
         }

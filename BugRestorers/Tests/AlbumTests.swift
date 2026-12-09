@@ -62,14 +62,14 @@ final class AlbumTests: XCTestCase {
 
     func testPackSizes() {
         XCTAssertEqual(album.openPack(.single, source: "test").cards.count, 1)
-        XCTAssertEqual(album.openPack(.common, source: "test").cards.count, 2)
+        XCTAssertEqual(album.openPack(.common, source: "test").cards.count, 3)
         XCTAssertEqual(album.openPack(.rare, source: "test").cards.count, 4)
         XCTAssertEqual(album.openPack(.gold, source: "test").cards.count, 6)
     }
 
     func testDoubleCardsEventDoublesPacks() {
         album.doubleCardsActive = { true }
-        XCTAssertEqual(album.drawCards(.common).count, 4)
+        XCTAssertEqual(album.drawCards(.common).count, 6)
         XCTAssertEqual(album.drawCards(.gold).count, 12)
     }
 
@@ -90,8 +90,8 @@ final class AlbumTests: XCTestCase {
         let table = album.oddsTable(for: .common)
         XCTAssertEqual(table.map { $0.rarity }, [1, 2, 3, 4, 5])
         XCTAssertEqual(table.reduce(0) { $0 + $1.percent }, 100, accuracy: 0.001)
-        XCTAssertEqual(table[0].percent, 55, accuracy: 0.001)
-        XCTAssertEqual(table[4].percent, 1, accuracy: 0.001)
+        XCTAssertEqual(table[0].percent, 50, accuracy: 0.001)
+        XCTAssertEqual(table[4].percent, 2, accuracy: 0.001)
     }
 
     func testRarityDistributionRoughlyFollowsOdds() {
@@ -100,8 +100,8 @@ final class AlbumTests: XCTestCase {
         for _ in 0..<n {
             for c in album.drawCards(.single) { counts[c.rarity] += 1 }
         }
-        XCTAssertEqual(Double(counts[1]) / Double(n), 0.55, accuracy: 0.02)
-        XCTAssertEqual(Double(counts[2]) / Double(n), 0.27, accuracy: 0.02)
+        XCTAssertEqual(Double(counts[1]) / Double(n), 0.50, accuracy: 0.02)
+        XCTAssertEqual(Double(counts[2]) / Double(n), 0.28, accuracy: 0.02)
         XCTAssertEqual(Double(counts[5]) / Double(n), 0.01, accuracy: 0.005)
     }
 

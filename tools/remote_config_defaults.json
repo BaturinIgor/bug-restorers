@@ -26,7 +26,7 @@
     },
     "lives_regen_min": {
       "defaultValue": {
-        "value": "30"
+        "value": "40"
       },
       "valueType": "NUMBER"
     },
@@ -101,7 +101,7 @@
     },
     "pack_odds": {
       "defaultValue": {
-        "value": "{\"rarity_weights\":[55,27,12,5,1],\"packs\":{\"single\":{\"cards\":1,\"min_rarity\":1},\"common\":{\"cards\":2,\"min_rarity\":1},\"rare\":{\"cards\":4,\"min_rarity\":3},\"gold\":{\"cards\":6,\"min_rarity\":4}}}"
+        "value": "{\"rarity_weights\":[50,28,14,6,2],\"packs\":{\"single\":{\"cards\":1,\"min_rarity\":1},\"common\":{\"cards\":3,\"min_rarity\":1},\"rare\":{\"cards\":4,\"min_rarity\":3},\"gold\":{\"cards\":6,\"min_rarity\":4}}}"
       },
       "valueType": "JSON"
     },
@@ -655,14 +655,14 @@
     },
     "ad_goal_chest": {
       "defaultValue": {
-        "value": "{\"coins\":60,\"packs\":{\"single\":1},\"booster_chance\":0.5}"
+        "value": "{\"coins\":30,\"packs\":{\"single\":1},\"booster_chance\":0.5}"
       },
       "valueType": "JSON",
       "description": "Daily goal chest (ladder step 3)"
     },
     "ad_chest": {
       "defaultValue": {
-        "value": "{\"seals\":20,\"reward\":{\"gems\":10,\"packs\":{\"rare\":1},\"boosters\":{\"vacuum\":1}}}"
+        "value": "{\"seals\":20,\"reward\":{\"gems\":5,\"packs\":{\"rare\":1},\"boosters\":{\"vacuum\":1}}}"
       },
       "valueType": "JSON",
       "description": "Patron piggy bank"
@@ -704,7 +704,7 @@
     },
     "decor_luxury_coins": {
       "defaultValue": {
-        "value": "{\"base\":250,\"per_level\":3}"
+        "value": "{\"base\":250,\"per_level\":5}"
       },
       "valueType": "JSON",
       "description": "Luxury decor price"
@@ -977,7 +977,7 @@
     },
     "event_tokens_to_coins": {
       "defaultValue": {
-        "value": "5"
+        "value": "2"
       },
       "valueType": "NUMBER",
       "description": "Coins per event token earned while no season pass is running"

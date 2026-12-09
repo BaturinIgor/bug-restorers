@@ -37,7 +37,7 @@ final class MuseumFame: ObservableObject {
     static let shared = MuseumFame()
 
     nonisolated static let maxLevel = 50
-    static let pointsPainting = 20
+    static let pointsPainting = 30
     static let pointsTask = 10
     static let pointsSet = 30
     static let pointsEvent = 50
@@ -115,13 +115,13 @@ final class MuseumFame: ObservableObject {
             return RewardBundle.gems(60) + .pack(.gold)
         }
         if level % 5 == 0 {
-            return RewardBundle.pack(.rare) + .gems(15) + .coins(300 + 10 * level)
+            return RewardBundle.pack(.rare) + .gems(15) + .coins(150 + 5 * level)
         }
         let boosters = BoosterID.legacy
         switch level % 4 {
         case 0: return .booster(boosters[(level / 4) % boosters.count], 1)
         case 1: return .pack(.common)
-        case 2: return .coins(100 + 10 * level)
+        case 2: return .coins(50 + 5 * level)
         default: return RewardBundle.gems(5) + .coins(50)
         }
     }

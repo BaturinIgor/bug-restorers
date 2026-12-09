@@ -23,7 +23,10 @@ Two parts, stdlib only, run with `python3 -I`:
 2. Economy (fast):  python3 -I tools/sim_economy.py [--players 1000] [--days 30] [--seed 1]
    1000 players per segment x 30 days: sessions, lives, attempts with the measured win rates, continues,
    boosters, rewarded ads with caps, purchases, rewards from levels / chests / daily / ad systems / pass /
-   album / events. Writes reports/economy_sim.md. All economy numbers live in CFG (= the RC values of the doc).
+   album / events (rolling calendar of EventCalendar.swift), Museum Fame, login-streak milestones. Writes
+   reports/economy_sim.md. All economy numbers live in CFG, read from tools/remote_config_defaults.json
+   (explicit constants only where RC has no key). Also a long run (--long-days 90 --long-players 300) and
+   --calendar rotation|rc_passes (rc_passes = the 2027-02.. RC schedule: a 30-step pass always running).
 
 3. Blestki (docs/10 4.2, 4.11):  appended to the same report by part 2 (or alone with --blestki-only)
    F2P / minnow players over --blestki-days (240) days: duplicates by the real rarity of cards_bugs.json
@@ -360,111 +363,289 @@ def _arg(argv, name, default):
 # ===========================================================================
 # Part 2: economy simulation
 # ===========================================================================
-# Every number here is an RC value of docs/09 (section 9 "RC keys -> values"). Tuned with this script.
+# Every economy number is read from tools/remote_config_defaults.json (the RC defaults the game ships, same as
+# RCFallbacks.swift). Explicit constants are kept only where RC has no key; each one names the Swift source.
+MUSEUM_JSON = os.path.join(ROOT, 'BugRestorers', 'Resources', 'museum.json')
+
+
+def _load_rc():
+    """RC defaults: {key: parsed value} (JSON / NUMBER / BOOLEAN / STRING)."""
+    try:
+        with open(RC_JSON, encoding='utf-8') as f:
+            params = json.load(f).get('parameters', {})
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for k, v in params.items():
+        raw = v.get('defaultValue', {}).get('value')
+        t = v.get('valueType', 'STRING')
+        try:
+            if t == 'JSON':
+                out[k] = json.loads(raw)
+            elif t == 'NUMBER':
+                x = float(raw)
+                out[k] = int(x) if x.is_integer() else x
+            elif t == 'BOOLEAN':
+                out[k] = str(raw).lower() == 'true'
+            else:
+                out[k] = raw
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+RC = _load_rc()
+RC_USED = set()      # keys actually read (listed in the report)
+RC_MISSING = set()   # keys asked for but absent (the default was used)
+
+
+def _rc_value(key, default):
+    if key in RC:
+        RC_USED.add(key)
+        return RC[key]
+    RC_MISSING.add(key)
+    return default
+
+
+def _ad_ladder():
+    out = []
+    for st in _rc_value('ad_ladder', []):
+        rew = {}
+        for k, v in st.get('reward', {}).items():
+            if k == 'chest':
+                rew['chest_daily'] = 1                       # "ad_goal" chest (DailySystems.claimLadderStep)
+            elif k == 'boosters':
+                n_random = v.get('random', 0)
+                named = {b: n for b, n in v.items() if b != 'random'}
+                if named:
+                    rew['boosters'] = named
+                if n_random:
+                    rew['boosters_n'] = n_random
+            elif k in ('coins', 'gems', 'packs'):
+                rew[k] = v
+            # week_seal: exclusive-card seal, not an economy resource
+        out.append((st['step'], rew))
+    return out
+
+
+def _booster_prices_coins():
+    out = {}
+    for b in ('ladybug', 'magnifier', 'undo', 'net', 'anthill', 'xray'):
+        v = _rc_value('booster_price_' + b, None)
+        if v is not None:
+            out[b] = v
+    return out
+
+
+def _museum_rooms():
+    """[(id, level_from, [task star costs])] of the bundled rooms: stars from RC museum_rooms, tasks = stars x
+    RC museum_task_weights (Museum.swift), the lobby has its own task_costs; level ranges from museum.json."""
+    weights = _rc_value('museum_task_weights', [0.08, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15, 0.17])
+    try:
+        with open(MUSEUM_JSON, encoding='utf-8') as f:
+            lv = {r['id']: r.get('levels', [1, 1]) for r in json.load(f)['rooms']}
+    except (OSError, ValueError, KeyError):
+        lv = {}
+    out = []
+    for i, r in enumerate(_rc_value('museum_rooms', [])):
+        stars = int(r.get('stars', 55))
+        costs = r.get('task_costs') or [max(1, int(round(stars * w))) for w in weights]
+        out.append((r['id'], lv.get(r['id'], [1 + 35 * i])[0], list(costs)))
+    return out
+
+
+_PACKS = _rc_value('pack_odds', {'rarity_weights': [55, 27, 12, 5, 1], 'packs': {}})
+_PASS = _rc_value('pass_tracks', {})
+_START = _rc_value('economy_start', {'coins': 200, 'lives': 5, 'boosters': {}, 'packs': {}})
+_INTER_SEC = 60.0
 CFG = {
     # start + levels
-    'economy_start': {'coins': 200, 'lives': 5, 'gems': 0,
-                      'boosters': {'ladybug': 1, 'magnifier': 1, 'undo': 1, 'anthill': 0}},
-    'reward_level_coins_base': 10, 'reward_level_coins_per_star': 5,
-    'very_hard_coins_mult': 2, 'boss_coins_mult': 3,
-    'combo_bonus_cap': 20, 'combo_bonus_avg': 6, 'crumb_coins': 5,
-    'chest_every': 10, 'chest': {'coins': 50, 'boosters': 1, 'packs': {'common': 1}},
+    'economy_start': {'coins': _START.get('coins', 200), 'lives': _START.get('lives', 5), 'gems': 0,
+                      'boosters': dict(_START.get('boosters', {})), 'packs': dict(_START.get('packs', {}))},
+    'reward_level_coins_base': _rc_value('reward_level_coins_base', 10),
+    'reward_level_coins_per_star': _rc_value('reward_level_coins_per_star', 5),
+    'very_hard_coins_mult': 2,                                   # Economy.swift (no RC key)
+    'boss_coins_mult': _rc_value('boss_coins_mult', 3),
+    'combo_bonus_cap': _rc_value('combo_bonus_cap', 20), 'combo_bonus_avg': 6,   # avg: model of the bot
+    'crumb_coins': 5,                                            # LevelFlowV2 crumbs (no RC key)
+    'chest_every': _rc_value('level_chest', {}).get('every', 10),
+    'chest': {k: v for k, v in _rc_value('level_chest', {'coins': 50, 'boosters': 1}).items() if k != 'every'},
     'boss_first_win': {'gems': 0, 'boosters': 0},
-    'tokens_per_win': 1, 'tokens_hard_win': 2, 'tokens_boss_win': 3,
+    # Economy.swift: 1 token per win, 2 on hard levels, + RC boss_tokens on a boss's first win
+    'tokens_per_win': 1, 'tokens_hard_win': 2, 'tokens_boss_extra': _rc_value('boss_tokens', 3),
+    'event_tokens_to_coins': _rc_value('event_tokens_to_coins', 5),
     # lives
-    'lives_max': 5, 'lives_regen_min': 30, 'lives_refill_cost_coins': 900, 'gems_lives_refill': 30,
-    'vip_extra_lives': 2, 'vip_regen_min': 20,
+    'lives_max': _rc_value('lives_max', 5), 'lives_regen_min': _rc_value('lives_regen_min', 30),
+    'lives_refill_cost_coins': _rc_value('lives_refill_cost_coins', 900),
+    'gems_lives_refill': _rc_value('gems_lives_refill', 30),
+    'vip_extra_lives': _rc_value('vip_extra_lives', 2), 'vip_regen_min': _rc_value('vip_regen_min', 20),
     # save the attempt (continue)
-    'continue_cost_coins': 900, 'continue_coins_max_per_attempt': 1,
-    'gems_continue_prices': [29, 59, 99],
+    'continue_cost_coins': _rc_value('continue_cost_coins', 600),
+    'continue_coins_max_per_attempt': _rc_value('continue_coins_max_per_attempt', 1),
+    'gems_continue_prices': _rc_value('gems_continue_prices', [29, 59, 99]),
     # boosters: coins / gems prices, unlock level
-    'booster_price_coins': {'ladybug': 450, 'magnifier': 300, 'undo': 300, 'anthill': 700, 'net': 300, 'xray': 500},
-    'booster_price_gems': {'ladybug': 29, 'magnifier': 19, 'undo': 19, 'anthill': 45, 'net': 19, 'xray': 35,
-                           'vacuum': 49, 'rainbow': 79},
-    'booster_unlock': {'ladybug': 6, 'undo': 15, 'magnifier': 15, 'net': 35, 'anthill': 45, 'xray': 70,
-                       'vacuum': 90, 'rainbow': 130},
-    'booster_inventory_cap': 9,
+    'booster_price_coins': _booster_prices_coins(),
+    'booster_price_gems': _rc_value('gems_booster_prices', {}),
+    'booster_unlock': _rc_value('booster_unlock_levels', {}),
+    'booster_inventory_cap': _rc_value('booster_inventory_cap', 9),
+    'booster_overflow_coins': _rc_value('booster_overflow_coins', 50),
     # ads
-    'ads_daily_cap': 15, 'ads_soft_cap': 12, 'ads_life_daily_cap': 3, 'ads_double_daily_cap': 2,
-    'ads_continue_per_attempt': 1,
-    'ad_ladder': [(1, {'coins': 30}), (3, {'chest_daily': 1}), (5, {'boosters': {'ladybug': 1}}),
-                  (8, {'boosters': 1, 'packs': {'single': 1}}), (12, {'gems': 3, 'packs': {'common': 1}})],
-    'daily_ad_goal_chest': {'coins': 60, 'packs': {'single': 1}, 'boosters_random': 0.5},
-    'ad_chest_seals': 20, 'ad_chest': {'gems': 10, 'packs': {'rare': 1}, 'boosters': {'vacuum': 1}},
-    'ads_inter_min_level': 25, 'ads_inter_cooldown_min': 5.0, 'ads_inter_daily_cap': 5,
-    'ads_inter_after_rewarded_min': 5.0, 'ads_inter_min_wins_in_session': 2,
-    'ecpm_rewarded': 3.0, 'ecpm_inter': 1.2, 'fill': 0.95,
-    # daily reward (7-day cycle)
-    'daily_reward': [{'coins': 50}, {'boosters': {'ladybug': 1}}, {'coins': 100}, {'packs': {'common': 1}},
-                     {'boosters': {'undo': 1}}, {'coins': 150}, {'packs': {'rare': 1}, 'gems': 5}],
-    'daily_tasks_tokens': 12, 'daily_tasks_coins': 30,
-    # season pass (14 days)
-    'pass_steps': 30, 'pass_tokens_per_step': 10,
-    'pass_free': {'coins_per_step': 25, 'boosters_every': 5, 'gems_total': 15, 'packs_every': 10},
-    'pass_gold': {'coins_per_step': 120, 'boosters_every': 2, 'gems_total': 60, 'skin': True},
-    # races / events (average per active day)
-    'events_coins_per_day': 40, 'events_boosters_per_day': 0.12, 'events_gems_per_day': 1.2,
+    'ads_daily_cap': _rc_value('ads_daily_cap', 15), 'ads_soft_cap': _rc_value('ads_soft_cap', 12),
+    'ads_life_daily_cap': _rc_value('ads_life_daily_cap', 3),
+    'ads_double_daily_cap': _rc_value('ads_double_daily_cap', 2),
+    'ads_continue_per_attempt': _rc_value('ads_continue_per_attempt', 1),
+    'ad_ladder': _ad_ladder(),
+    'vip_ad_ladder_multiplier': _rc_value('vip_ad_ladder_multiplier', 2),
+    'daily_ad_goal_chest': {('boosters_random' if k == 'booster_chance' else k): v
+                            for k, v in _rc_value('ad_goal_chest', {}).items()},
+    'ad_chest_seals': _rc_value('ad_chest', {}).get('seals', 20),
+    'ad_chest': _rc_value('ad_chest', {}).get('reward', {}),
+    'ads_inter_min_level': _rc_value('ads_inter_min_level', 25),
+    'ads_inter_cooldown_min': _rc_value('ads_inter_cooldown_sec', 300) / _INTER_SEC,
+    'ads_inter_daily_cap': _rc_value('ads_inter_daily_cap', 5),
+    'ads_inter_after_rewarded_min': _rc_value('ads_inter_after_rewarded_sec', 300) / _INTER_SEC,
+    'ads_inter_min_wins_in_session': _rc_value('ads_inter_min_wins_in_session', 2),
+    'ecpm_rewarded': 3.0, 'ecpm_inter': 1.2, 'fill': 0.95,        # placeholder revenue model
+    # daily reward (7-day cycle) + claim-streak milestones (DailySystems.swift streakMilestones, no RC key)
+    'daily_reward': _rc_value('daily_reward_cycle', []),
+    'streak_milestones': {14: {'gems': 20, 'packs': {'rare': 1}}, 28: {'gems': 50, 'packs': {'gold': 1}}},
+    # daily tasks (DailySystems.makeTasks): win 5 levels, use 3 boosters, watch 1 video; each pays RC values
+    'daily_tasks_tokens': _rc_value('daily_tasks_reward', {}).get('tokens_per_task', 4),
+    'daily_tasks_coins': _rc_value('daily_tasks_reward', {}).get('coins_per_task', 30),
+    'daily_puzzle_level': _rc_value('ui_reveal_levels', {}).get('daily_puzzle', 60),
+    'daily_puzzle_coins': 50, 'daily_puzzle_prob': 0.7,          # GameSessionBridge (no RC key) / model
+    # season pass: tiers of LiveEvents.tiers(.pass) (code, not RC pass_tracks which only sets skin_at)
+    'pass_model': 'code',
+    'pass_steps': 30, 'pass_tokens_per_step': 10,                # RC events_schedule passes (2027-02..)
+    'pass_free': {'coins_per_step': _PASS.get('free', {}).get('coins_per_step', 25),
+                  'boosters_every': _PASS.get('free', {}).get('booster_every', 5),
+                  'gems_total': sum(_PASS.get('free', {}).get('gems_at', {}).values()) or 15,
+                  'packs_every': _PASS.get('free', {}).get('rare_pack_every', 10)},
+    'pass_gold': {'coins_per_step': _PASS.get('gold', {}).get('coins_per_step', 120),
+                  'boosters_every': _PASS.get('gold', {}).get('booster_every', 2),
+                  'gems_total': sum(_PASS.get('gold', {}).get('gems_at', {}).values()) or 60, 'skin': True},
+    # live events: rolling calendar of EventCalendar.swift (no RC events before 2027-02-01): every ISO week one
+    # main event (puzzle -> stamp -> special -> pass), a weekend race, double cards Fri-Sun every other week.
+    'calendar': 'rotation',
+    'rotation': ['puzzle', 'stamp', 'special', 'pass'],
+    'rot_pass_steps': 20, 'rot_pass_tps': 10, 'rot_stamp_wins': 8, 'rot_stamps': 10, 'rot_puzzle_pieces': 25,
+    'rot_special_goal': 9, 'rot_race_goal': 15,
+    'events_level': _rc_value('ui_reveal_levels', {}).get('events', 17),
+    'masterpiece_level': _rc_value('ui_reveal_levels', {}).get('masterpiece', 60),
+    'special_play_prob': 0.8,                                    # model: P(plays 1-2 fragments on a day)
+    'race_place_if_goal': [0.5, 0.3, 0.2],                       # model of RaceBots: place 1/2/3 when finished
+    'gems_race_places': _rc_value('gems_race_places', [10, 5, 0]),
     # album
-    'album_cards': 108, 'set_size': 9, 'rarity_weights': [55, 27, 12, 5, 1],
-    'set_reward': {'coins': 300, 'gems': 10, 'boosters': 1},
-    'joker_silver_gems': 150, 'gold_block_last_days': 7,
+    'album_cards': 108, 'set_size': 9, 'rarity_weights': _PACKS.get('rarity_weights', [55, 27, 12, 5, 1]),
+    'set_reward': {'coins': 300, 'boosters': {'ladybug': 1}},    # overwritten from cards_bugs.json below
+    'gems_album_set': _rc_value('gems_album_set', 10),
+    'album_complete_reward': {'coins': 10000, 'packs': {'gold': 2}, 'gems': _rc_value('gems_album_complete', 100)},
+    'joker_silver_gems': _rc_value('joker_silver_gems', 150),
+    'gold_block_last_days': _rc_value('gold_block_last_days', 7),
     # museum (stars -> tasks; decor choice: 2 free, 1 luxury for coins, 1 premium for gems)
-    'museum_unlock_level': 4, 'museum_task_stars_avg': 6, 'museum_cash_per_day': 30, 'museum_cash_level': 20,
-    'decor_luxury_coins_base': 250, 'decor_luxury_coins_per_level': 3, 'decor_luxury_want': 0.3,
-    'decor_coin_reserve': 200, 'decor_luxury_from_level': 13, 'decor_premium_gems': 59,
+    'museum_unlock_level': _rc_value('museum_unlock_level', 4),
+    'museum_cash': _rc_value('museum_cash', {'cap': 30, 'from_level': 20, 'vip_mult': 2}),
+    'decor_luxury_coins_base': _rc_value('decor_luxury_coins', {}).get('base', 250),
+    'decor_luxury_coins_per_level': _rc_value('decor_luxury_coins', {}).get('per_level', 3),
+    'decor_luxury_want': 0.3, 'decor_coin_reserve': 200, 'decor_luxury_from_level': 13,   # behaviour model
+    'decor_premium_gems': _rc_value('decor_premium_gems', 59),
     'decor_premium_prob': {'minnow': 0.03, 'dolphin': 0.08, 'whale': 0.12},
-    'pass_unlock_level': 30,
+    'wing_levels': 50, 'wing_room_stars': 81,                    # Museum.swift MuseumContent (no RC key)
+    'pass_unlock_level': _rc_value('pass_unlock_level', 30),
+    # Museum Fame (MuseumFame.swift, no RC key): points per source
+    'fame_on': True,
+    'fame_points': {'painting': 20, 'task': 10, 'set': 30, 'event': 50},
     # VIP
-    'vip_daily_gems': 15,
+    'vip_daily_gems': _rc_value('vip_daily_gems', 8),
     # photo restore
-    'photo_free_per_week': 1, 'photo_extra_gems': 90,
-    'skin_price_gems': {'rare': 150, 'epic': 400, 'legendary': 900},
+    'photo_free_per_week': _rc_value('photo_free_per_week', 1), 'photo_extra_gems': _rc_value('photo_extra_gems', 90),
+    'skin_price_gems': {k: v for k, v in _rc_value('skin_prices', {'rare': 150, 'epic': 400, 'legendary': 900}).items()
+                        if k in ('rare', 'epic', 'legendary')},
     # blestki (= collection stars, docs/10 4.2): pack odds of the game, mastery sources, sinks
-    'pack_rules': {'single': (1, 1), 'common': (2, 1), 'rare': (4, 3), 'gold': (6, 4)},
-    'album_season_days': 56,
-    'blestki_sources': {'gold_frame': 2, 'boss_first_win': 5, 'room_done': 10, 'masterpiece_done': 10},
-    'museum_room_done_pack': 'common',
-    'masterpiece_level': 60, 'masterpiece_min_wins_week': 20, 'masterpiece_week_prob': 0.7,
+    'pack_rules': {k: (v['cards'], v['min_rarity']) for k, v in _PACKS.get('packs', {}).items()}
+    or {'single': (1, 1), 'common': (2, 1), 'rare': (4, 3), 'gold': (6, 4)},
+    'album_season_days': 7 * _rc_value('album_season_weeks', 8),
+    'blestki_sources': _rc_value('blestki_sources', {'gold_frame': 2, 'boss_first_win': 5, 'room_done': 10,
+                                                     'masterpiece_done': 10}),
+    'museum_room_done': _rc_value('museum_room_done_reward', {'blestki': 10, 'packs': {'common': 1}}),
+    'masterpiece_min_wins_week': 20, 'masterpiece_week_prob': 0.7,
     'star_chest': {'small': (300, {'packs': {'rare': 1}, 'boosters': {'ladybug': 1, 'magnifier': 1, 'undo': 1}}),
                    'big': (800, {'packs': {'gold': 1}, 'boosters': {'ladybug': 2, 'magnifier': 2, 'undo': 2}})},
     'dream_price': 1500, 'dream_level': 10, 'dream_share': 0.5, 'big_chest_prob': 0.3,
     # share of finished paintings that get the gold frame (11-12 of 12 stars). docs/10 4.2 assumes ~50% (players
     # replay for 3 stars); None = only the bot's first-try stars (s3 0.2-0.36, no replays: a lower bound).
+    # Replays that do not raise stars pay 0 coins / tokens and count for nothing (Economy.swift), so replays are
+    # not modelled as a source at all.
     'gold_frame_share': 0.5,
 }
-
-
-def _rc_value(key, default):
-    try:
-        with open(RC_JSON, encoding='utf-8') as f:
-            v = json.load(f).get(key, default)
-        return json.loads(v) if isinstance(v, str) else v
-    except (OSError, ValueError):
-        return default
-
-
-def _museum_room_stars():
-    rooms = _rc_value('museum_rooms', [])
-    out = [int(r.get('stars', 55)) for r in rooms if isinstance(r, dict)]
-    return out or [50] + [55] * 14
+MUSEUM_ROOMS = _museum_rooms()
 
 
 def _card_rarity():
-    """Rarity of album card k (set k // 9, the 12 sets of cards_bugs.json, weekly cards excluded)."""
+    """Rarity of album card k (set k // 9, the 12 sets of cards_bugs.json, weekly cards excluded) and the set
+    rewards of the file."""
     try:
         with open(CARDS, encoding='utf-8') as f:
             data = json.load(f)
         sets = [s['id'] for s in data['sets']]
+        rewards = [s.get('reward') for s in data['sets']]
         by = {sid: [c['rarity'] for c in data['cards'] if c.get('setId') == sid] for sid in sets}
         out = [r for sid in sets for r in by[sid][:CFG['set_size']]]
+        if rewards and all(rewards):
+            CFG['set_reward'] = rewards[0]
+            CFG['set_rewards'] = rewards
         return out[:CFG['album_cards']] if len(out) >= CFG['album_cards'] else None
     except (OSError, ValueError, KeyError):
         return None
 
 
-MUSEUM_ROOM_STARS = _museum_room_stars()
 CARD_RARITY = _card_rarity() or [1 + (k % 9) // 3 for k in range(CFG['album_cards'])]
 CARDS_BY_RARITY = {r: [k for k, x in enumerate(CARD_RARITY) if x == r] for r in range(1, 6)}
+
+
+# ---- Museum Fame (MuseumFame.swift): thresholds and level rewards
+FAME_MAX = 50
+
+
+def fame_cost(level):
+    if level < 1 or level >= FAME_MAX:
+        return 0
+    v = 70.0
+    for k in range(1, level):
+        v *= 1.15 if k < 9 else (1.03 if k < 24 else 1.02)
+    return int(round(v / 5)) * 5
+
+
+FAME_THRESH = [0, 0]
+for _l in range(2, FAME_MAX + 1):
+    FAME_THRESH.append(FAME_THRESH[-1] + fame_cost(_l - 1))
+
+
+def fame_level(points):
+    lv = 1
+    while lv < FAME_MAX and points >= FAME_THRESH[lv + 1]:
+        lv += 1
+    return lv
+
+
+def fame_reward(level):
+    """MuseumFame.reward(for:): every 10th a showcase frame + 500 coins (assumed: unowned frames exist),
+    every 5th rare pack + 15 gems + coins, else by level % 4."""
+    if level < 2 or level > FAME_MAX:
+        return {}
+    if level % 10 == 0:
+        return {'coins': 500, 'frames': 1}
+    if level % 5 == 0:
+        return {'packs': {'rare': 1}, 'gems': 15, 'coins': 300 + 10 * level}
+    legacy = ['ladybug', 'magnifier', 'undo']
+    m = level % 4
+    if m == 0:
+        return {'boosters': {legacy[(level // 4) % 3]: 1}}
+    if m == 1:
+        return {'packs': {'common': 1}}
+    if m == 2:
+        return {'coins': 100 + 10 * level}
+    return {'gems': 5, 'coins': 50}
 
 # Segment behaviour. share = share of DAU (for weighted ARPDAU); the rest are knobs of the behaviour model.
 # ---- docs/09 sections 12-13, 17 ("конфетка"): read from the RC JSON so the sim follows the game.
@@ -665,6 +846,31 @@ class Player:
         self.minute = 0.0
         self.unlimited_until = -1.0
         self.log = []
+        # v3: fame, museum, live events, login streak, album
+        self.fame = 0
+        self.fame_lv = 1
+        self.fame_src = Counter()
+        self.fame_frames = 0
+        self.stars_spent = 0
+        self.tasks = 0
+        self.room_i = 0                 # index of the room being repaired (bundled rooms, then wings)
+        self.room_task = 0              # tasks done in it
+        self.museum_intro = False
+        self.tokens_conv = 0            # event tokens converted to coins (no pass running)
+        self.events_done = Counter()    # completed live events by type
+        self.ev = {}                    # progress of the running events {key: value}
+        self.double_cards = False
+        self.login_streak = 0
+        self.sets_total = 0             # sets completed since install (all seasons)
+        self.albums_done = 0
+        self.week_phase = rnd.randrange(7)          # weekday of install (0 = Monday)
+        self.rot_phase = rnd.randrange(4)           # rotation index of the install week
+        self.pass_tokens = 0            # tokens of the running pass
+        self.pass_claimed = 0
+        self.pass_key = None
+        for pk, n in st.get('packs', {}).items():
+            for _ in range(n):
+                self.open_pack(pk)
 
     # ---- helpers
     def vip(self, day):
@@ -706,6 +912,11 @@ class Player:
             elif k == 'boosters_random':
                 if self.rnd.random() < v:
                     self.add_booster(self.rnd.choice(self.unlocked_boosters(free=True)), src)
+            elif k == 'boosters_n':
+                for _ in range(v):
+                    self.add_booster(self.rnd.choice(self.unlocked_boosters(free=True)), src)
+            elif k == 'frames':
+                self.fame_frames += v
 
     def unlocked_boosters(self, free=False):
         out = [b for b in BOOSTERS if self.level >= CFG['booster_unlock'][b]]
@@ -718,13 +929,15 @@ class Player:
             self.boost[b] += 1
             self.boost_src[src] += 1
         else:
-            self.coins += 50
-            self.coin_src['booster_overflow'] += 50
+            self.coins += CFG['booster_overflow_coins']
+            self.coin_src['booster_overflow'] += CFG['booster_overflow_coins']
 
     def open_pack(self, p):
         """Like Album.openPack: rarity by weights, the last card of the pack at least min_rarity, a duplicate
         gives blestki = its rarity."""
         n, min_r = CFG['pack_rules'][p]
+        if self.double_cards:            # "double cards" live event (Album.cardsPerPack)
+            n *= 2
         w = CFG['rarity_weights']
         for i in range(n):
             lo = min_r if i == n - 1 else 1
@@ -738,6 +951,30 @@ class Player:
             if self.cards[c] > 0:
                 self.earn_blestki(CARD_RARITY[c], 'duplicates')
             self.cards[c] += 1
+
+    def add_fame(self, n, src):
+        """MuseumFame.add + claimAll: every reached level's reward is granted at once."""
+        if not CFG.get('fame_on') or n <= 0:
+            return
+        self.fame += n
+        self.fame_src[src] += n
+        new = fame_level(self.fame)
+        while self.fame_lv < new:
+            self.fame_lv += 1
+            self.earn(fame_reward(self.fame_lv), 'fame')
+
+    def add_tokens(self, n, day):
+        """LiveEvents.onTokens: tokens feed the running pass, else convert to coins (RC event_tokens_to_coins)."""
+        if n <= 0:
+            return
+        if self.pass_key is not None:
+            self.pass_tokens += n
+            self.tokens += n
+        else:
+            c = n * CFG['event_tokens_to_coins']
+            self.tokens_conv += n
+            if c:
+                self.earn({'coins': c}, 'tokens_to_coins')
 
     def earn_blestki(self, n, src):
         if n <= 0:
@@ -799,10 +1036,18 @@ def run_player(seg, rnd, T, days):
         p.inter_today = 0
         p.ladder_claimed = 0
         start_level = p.level
+        boost_used_start = sum(p.boost_use.values())
         # overnight: lives full
         p.regen(8 * 60, day)
-        # daily reward (cycle of 7)
-        p.earn(CFG['daily_reward'][(day - 1) % 7], 'daily')
+        # live events of the day (rolling calendar), before any win of the day
+        events_day_start(p, day)
+        # daily reward (RC daily_reward_cycle, 7 days) + claim-streak milestones (day 14 / 28)
+        p.login_streak += 1
+        cyc = CFG['daily_reward']
+        p.earn(cyc[(day - 1) % len(cyc)], 'daily')
+        ms = CFG['streak_milestones'].get(p.login_streak)
+        if ms:
+            p.earn(ms, 'streak_milestone')
         if p.vip(day):
             p.earn({'gems': CFG['vip_daily_gems']}, 'vip')
         # scheduled IAP decisions
@@ -831,17 +1076,18 @@ def run_player(seg, rnd, T, days):
             for _ in range(max(0, want)):
                 if not watch_ad(p, 'ladder', day, d, voluntary=True):
                     break
-        # events (races, puzzle, stamps, masterpiece) averaged per active day, scaled by wins
-        f = min(1.0, wins_today / 8)
-        p.earn({'coins': int(CFG['events_coins_per_day'] * f)}, 'events')
-        if rnd.random() < CFG['events_boosters_per_day'] * f:
-            p.add_booster(rnd.choice(p.unlocked_boosters(free=True)), 'events')
-        if rnd.random() < CFG['events_gems_per_day'] * f / 5:
-            p.earn({'gems': 5}, 'events')
-        # daily tasks: win 5, use 2 boosters (or 1 continue), watch 1 video (or win 8 for no-ads players)
-        if wins_today >= 5:
-            p.tokens += CFG['daily_tasks_tokens']
-            p.earn({'coins': CFG['daily_tasks_coins']}, 'daily_tasks')
+        # daily puzzle (from level 60): 50 coins for the first solve of the day
+        if p.level >= CFG['daily_puzzle_level'] and rnd.random() < CFG['daily_puzzle_prob']:
+            p.earn({'coins': CFG['daily_puzzle_coins']}, 'daily_puzzle')
+        # daily tasks (DailySystems.makeTasks, shown from the "today" reveal level 9): win 5 levels, use 3
+        # boosters, watch 1 rewarded video; each pays tokens_per_task tokens + coins_per_task coins
+        if p.level >= 9:
+            done = (wins_today >= 5) + (sum(p.boost_use.values()) - boost_used_start >= 3) + (p.ads_today >= 1)
+            for _ in range(done):
+                p.add_tokens(CFG['daily_tasks_tokens'], day)
+                p.earn({'coins': CFG['daily_tasks_coins']}, 'daily_tasks')
+            d['tasks_done'] = done
+        events_day_end(p, day)
         pass_progress(p, day)
         album_check(p, day)
         museum(p, day)
@@ -855,6 +1101,11 @@ def run_player(seg, rnd, T, days):
         d['level'] = p.level
         d['ads'] = p.ads_today
         d['inter'] = p.inter_today
+        d['stars'] = p.stars - p.stars_spent
+        d['fame_lv'] = p.fame_lv
+        d['sets'] = len(getattr(p, 'sets_done', ()))
+        d['sets_total'] = p.sets_total
+        d['tokens_conv'] = p.tokens_conv
         daylog.append(d)
     return p, daylog
 
@@ -874,9 +1125,9 @@ def scheduled_iap(p, day):
     if 'no_ads' in iap and not p.no_ads and p.level >= 25 and rnd.random() < iap['no_ads'] / 20:
         p.no_ads = True
         p.spend['no_ads'] += PRICES['no_ads']
-    # season pass at the start of each 14-day season (from level 40)
-    if (day - 1) % 14 == 0 or (p.level >= 40 and not p.pass_gold and (day - 1) % 14 < 3):
-        if p.level >= 40 and not p.pass_gold and rnd.random() < iap.get('pass_gold', 0) / 2:
+    # gold pass: decided in the first 3 days of a running pass (from level 40)
+    if p.pass_key is not None and p.level >= 40 and not p.pass_gold and day - p.pass_start < 3:
+        if rnd.random() < iap.get('pass_gold', 0) / 2:
             p.pass_gold = True
             p.spend['pass_gold'] += PRICES['pass_gold']
             p.pass_bought_tokens = p.tokens
@@ -896,50 +1147,237 @@ def scheduled_iap(p, day):
                 p.spend_gems(price, sink, day, 0.9)
 
 
+LEGACY_BOOSTERS = ['ladybug', 'magnifier', 'undo']
+
+
+def pass_tier(k, steps, gold):
+    """LiveEvents.tiers(.pass): free / gold reward of step k (code, not RC pass_tracks)."""
+    lb = LEGACY_BOOSTERS
+    if not gold:
+        if k % 10 == 0:
+            return {'packs': {'rare': 1}}
+        if k % 5 == 0:
+            return {'packs': {'common': 1}, 'gems': 5}
+        if k % 3 == 0:
+            return {'boosters': {lb[(k // 3) % 3]: 1}}
+        return {'coins': 50 + 5 * k}
+    if k == steps or k % 10 == 0:
+        return {'packs': {'gold': 1}}
+    if k % 5 == 0:
+        return {'packs': {'rare': 1}, 'gems': 15}
+    if k % 2 == 0:
+        return {'boosters': {lb[k % 3]: 2}}
+    return {'coins': 150}
+
+
 def pass_progress(p, day):
-    """Season pass: tokens -> steps, rewards of the free (and gold) track; resets every 14 days."""
-    st = CFG['pass_steps']
-    tps = CFG['pass_tokens_per_step']
-    if p.level < CFG['pass_unlock_level']:
-        p.tokens = 0
+    """Running pass: tokens -> steps; tiers are claimed once the pass is revealed (pass_unlock_level)."""
+    if p.pass_key is None or p.level < CFG['pass_unlock_level']:
         return
-    if not hasattr(p, 'pass_claimed'):
-        p.pass_claimed = 0
-    steps = min(st, p.tokens // tps)
+    st, tps = p.pass_steps, p.pass_tps
+    steps = min(st, p.pass_tokens // tps)
     for k in range(p.pass_claimed + 1, steps + 1):
-        fr = CFG['pass_free']
-        p.earn({'coins': fr['coins_per_step']}, 'pass')
-        if k % fr['boosters_every'] == 0:
-            p.earn({'boosters': 1}, 'pass')
-        if k % fr['packs_every'] == 0:
-            p.earn({'packs': {'rare': 1}}, 'pass')
-        if k in (10, 20, 30):
-            p.earn({'gems': fr['gems_total'] // 3}, 'pass')
-        if p.pass_gold:
-            gd = CFG['pass_gold']
-            p.earn({'coins': gd['coins_per_step']}, 'pass_gold')
-            if k % gd['boosters_every'] == 0:
-                p.earn({'boosters': 1}, 'pass_gold')
+        if CFG['pass_model'] == 'code':
+            p.earn(pass_tier(k, st, False), 'pass')
+            if p.pass_gold:
+                p.earn(pass_tier(k, st, True), 'pass_gold')
+        else:   # RC pass_tracks shape (kept for the RC 1.2 baseline)
+            fr = CFG['pass_free']
+            p.earn({'coins': fr['coins_per_step']}, 'pass')
+            if k % fr['boosters_every'] == 0:
+                p.earn({'boosters': 1}, 'pass')
+            if k % fr['packs_every'] == 0:
+                p.earn({'packs': {'rare': 1}}, 'pass')
             if k in (10, 20, 30):
-                p.earn({'gems': gd['gems_total'] // 3}, 'pass_gold')
+                p.earn({'gems': fr['gems_total'] // 3}, 'pass')
+            if p.pass_gold:
+                gd = CFG['pass_gold']
+                p.earn({'coins': gd['coins_per_step']}, 'pass_gold')
+                if k % gd['boosters_every'] == 0:
+                    p.earn({'boosters': 1}, 'pass_gold')
+                if k in (10, 20, 30):
+                    p.earn({'gems': gd['gems_total'] // 3}, 'pass_gold')
+    if steps >= st and p.pass_claimed < st:
+        event_done(p, 'pass')
     p.pass_claimed = max(p.pass_claimed, steps)
-    if day % 14 == 0:
-        p.tokens = 0
-        p.pass_claimed = 0
-        p.pass_gold = False
+
+
+# ---- live events: rolling calendar (EventCalendar.swift) ----
+def _weekday(p, day):
+    return (p.week_phase + day - 1) % 7
+
+
+def _week(p, day):
+    return (p.week_phase + day - 1) // 7
+
+
+def event_done(p, kind):
+    p.events_done[kind] += 1
+    p.add_fame(CFG['fame_points']['event'], 'event')
+
+
+def _start_pass(p, key, day, steps, tps):
+    p.pass_key, p.pass_start = key, day
+    p.pass_steps, p.pass_tps = steps, tps
+    p.pass_tokens = 0
+    p.pass_claimed = 0
+    p.pass_gold = False
+
+
+def _end_pass(p):
+    p.pass_key = None
+    p.pass_gold = False
+
+
+def events_day_start(p, day):
+    wd, wk = _weekday(p, day), _week(p, day)
+    if CFG['calendar'] == 'rc_passes':
+        # RC events_schedule (2027-02..): back-to-back 14-day passes of 30 steps, main events as the rotation
+        if (day - 1) % 14 == 0:
+            _start_pass(p, ('rc', (day - 1) // 14), day, CFG['pass_steps'], CFG['pass_tokens_per_step'])
+    if day == 1 or wd == 0:
+        kind = CFG['rotation'][(p.rot_phase + wk) % len(CFG['rotation'])]
+        if CFG['calendar'] == 'rc_passes' and kind == 'pass':
+            kind = 'puzzle'
+        p.ev = {'kind': kind, 'week': wk, 'prog': 0, 'aux': 0, 'done': False}
+        if CFG['calendar'] != 'rc_passes':
+            if kind == 'pass':
+                _start_pass(p, wk, day, CFG['rot_pass_steps'], CFG['rot_pass_tps'])
+            else:
+                _end_pass(p)
+    # weekend race Sat 10:00 .. Sun 22:00 (one race over the two days)
+    if wd == 5 or (wd == 6 and 'race' not in p.ev):
+        p.ev['race'] = {'prog': 0, 'done': False}
+    # double cards Fri..Sun every other week
+    p.double_cards = (p.rot_phase + wk) % 2 == 0 and wd >= 4
+
+
+def _tier_puzzle(t):
+    return {1: {'coins': 100}, 2: {'coins': 100, 'boosters': {'ladybug': 1}}, 3: {'packs': {'common': 1}},
+            0: {'coins': 200, 'boosters': {'magnifier': 1}}}[(t // 5) % 4]
+
+
+def events_on_win(p, day):
+    if p.level < CFG['events_level'] or not p.ev:
+        return
+    ev = p.ev
+    kind = ev['kind']
+    if kind == 'puzzle' and not ev['done']:
+        g = CFG['rot_puzzle_pieces']
+        before = ev['prog']
+        ev['prog'] = min(g, before + p.rnd.randint(1, 3))
+        for t in range(5, g, 5):
+            if before < t <= ev['prog']:
+                p.earn(_tier_puzzle(t), 'events')
+        if ev['prog'] >= g:
+            ev['done'] = True
+            p.earn({'coins': 500}, 'events')
+            event_done(p, 'puzzle')
+    elif kind == 'stamp' and not ev['done']:
+        ev['aux'] += 1
+        if ev['aux'] >= CFG['rot_stamp_wins']:
+            ev['aux'] = 0
+            _stamp(p, ev)
+    r = ev.get('race')
+    if r and not r['done'] and _weekday(p, day) in (5, 6):
+        r['prog'] += 1
+        if r['prog'] >= CFG['rot_race_goal']:
+            r['done'] = True
+            place = 1 + _weighted(p.rnd, [{'weight': w} for w in CFG['race_place_if_goal']])
+            _race_reward(p, place)
+            event_done(p, 'race')
+
+
+def _stamp(p, ev):
+    g = CFG['rot_stamps']
+    ev['prog'] += 1
+    k = ev['prog']
+    if k == g:
+        p.earn({'packs': {'gold': 1}, 'coins': 1000}, 'events')
+        ev['done'] = True
+        event_done(p, 'stamp')
+    elif k == 5:
+        p.earn({'packs': {'rare': 1}}, 'events')
+    else:
+        p.earn({'coins': 150}, 'events')
+
+
+def _race_reward(p, place):
+    gems = CFG['gems_race_places']
+    g = gems[place - 1] if place - 1 < len(gems) else 0
+    rew = {1: {'packs': {'gold': 1}}, 2: {'packs': {'rare': 1}}, 3: {'coins': 300}}.get(place, {})
+    rew = dict(rew)
+    if g:
+        rew['gems'] = g
+    p.earn(rew, 'race')
+
+
+def events_day_end(p, day):
+    if p.level < CFG['events_level'] or not p.ev:
+        return
+    ev = p.ev
+    if ev['kind'] == 'special' and not ev['done'] and p.level >= CFG['masterpiece_level'] \
+            and p.rnd.random() < CFG['special_play_prob']:
+        g = CFG['rot_special_goal']
+        before = ev['prog']
+        ev['prog'] = min(g, before + p.rnd.randint(1, 2))
+        for k in range(before + 1, ev['prog'] + 1):
+            if k < g:
+                p.earn({'coins': 50}, 'events')
+        if ev['prog'] >= g:
+            ev['done'] = True
+            p.earn({'coins': 500}, 'events')
+            p.earn_blestki(CFG['blestki_sources']['masterpiece_done'], 'masterpiece_done')
+            event_done(p, 'special')
+    # race ends Sunday 22:00: an unfinished racer may still place 3rd
+    r = ev.get('race')
+    if r and _weekday(p, day) == 6 and not r['done']:
+        r['done'] = True
+        if r['prog'] >= 0.7 * CFG['rot_race_goal'] and p.rnd.random() < 0.4:
+            _race_reward(p, 3)
+
+
+# ---- museum: rooms (RC museum_rooms + museum.json levels), wings past the last room (Museum.swift)
+def museum_room(i):
+    if i < len(MUSEUM_ROOMS):
+        return MUSEUM_ROOMS[i]
+    k = i - len(MUSEUM_ROOMS)
+    last = 500 if not MUSEUM_ROOMS else max(500, MUSEUM_ROOMS[-1][1] + 29)
+    weights = _rc_value('museum_task_weights', [0.08, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15, 0.17])
+    stars = CFG['wing_room_stars']
+    costs = [max(1, int(round(stars * w))) for w in weights]
+    return ('wing%d_%s' % (k // 2 + 1, 'ab'[k % 2]), last + 1 + (k // 2) * CFG['wing_levels'] + (k % 2) *
+            (CFG['wing_levels'] // 2), costs)
 
 
 def museum(p, day):
-    """Stars -> renovation tasks. Each task: decor choice (2 free variants, 1 luxury for coins, 1 premium for
-    gems). The cash desk of the museum gives a small daily coin amount (cap)."""
+    """Stars -> renovation tasks of the current open room. Each task: decor choice (2 free variants, 1 luxury
+    for coins, 1 premium for gems). The cash desk of the museum gives a small daily coin amount (cap)."""
     if p.level < CFG['museum_unlock_level']:
         return
-    if not hasattr(p, 'stars_spent'):
-        p.stars_spent = 0
-        p.tasks = 0
-    while p.stars - p.stars_spent >= CFG['museum_task_stars_avg']:
-        p.stars_spent += CFG['museum_task_stars_avg']
+    if not p.museum_intro:
+        p.museum_intro = True
+        p.add_fame(CFG['fame_points']['task'], 'task')      # free intro task sends museumTaskDone
+    max_level = p.level - 1
+    while True:
+        rid, lv_from, costs = museum_room(p.room_i)
+        if p.room_i > 0 and max_level < lv_from:
+            break
+        if p.room_task >= len(costs):
+            p.room_i += 1
+            p.room_task = 0
+            p.rooms_done += 1
+            rd = CFG['museum_room_done']
+            p.earn_blestki(rd.get('blestki', CFG['blestki_sources']['room_done']), 'room_done')
+            p.earn({k: v for k, v in rd.items() if k != 'blestki'}, 'room_done')
+            continue
+        cost = costs[p.room_task]
+        if p.stars - p.stars_spent < cost:
+            break
+        p.stars_spent += cost
+        p.room_task += 1
         p.tasks += 1
+        p.add_fame(CFG['fame_points']['task'], 'task')
         price = CFG['decor_luxury_coins_base'] + CFG['decor_luxury_coins_per_level'] * p.level
         if p.level >= CFG['decor_luxury_from_level'] and p.rnd.random() < CFG['decor_luxury_want']:
             if p.coins >= price + CFG['decor_coin_reserve']:
@@ -950,13 +1388,9 @@ def museum(p, day):
                 p.day_log['cant_afford_decor'] += 1
         elif p.rnd.random() < CFG['decor_premium_prob'].get(p.seg, 0):
             p.spend_gems(CFG['decor_premium_gems'], 'decor', day, p.S['buy_gems'])
-    # rooms are repaired in order; each finished room: +room_done blestki and a common pack
-    while p.rooms_done < len(MUSEUM_ROOM_STARS) and p.stars_spent >= sum(MUSEUM_ROOM_STARS[:p.rooms_done + 1]):
-        p.rooms_done += 1
-        p.earn_blestki(CFG['blestki_sources']['room_done'], 'room_done')
-        p.open_pack(CFG['museum_room_done_pack'])
-    if p.level >= CFG['museum_cash_level']:
-        p.earn({'coins': CFG['museum_cash_per_day']}, 'museum_cash')
+    mc = CFG['museum_cash']
+    if mc and p.level >= mc.get('from_level', 20):
+        p.earn({'coins': mc.get('cap', 30) * (mc.get('vip_mult', 1) if p.vip(day) else 1)}, 'museum_cash')
 
 
 def blestki_day(p, day):
@@ -966,9 +1400,6 @@ def blestki_day(p, day):
     if p.dreamer is None and p.level >= CFG['dream_level']:
         p.dreamer = p.rnd.random() < CFG['dream_share']
     if day % 7 == 0:
-        if (p.level >= CFG['masterpiece_level'] and p.wins_week >= CFG['masterpiece_min_wins_week']
-                and p.rnd.random() < CFG['masterpiece_week_prob']):
-            p.earn_blestki(CFG['blestki_sources']['masterpiece_done'], 'masterpiece_done')
         p.wins_week = 0
         if p.dreamer:
             if p.blestki >= CFG['dream_price']:
@@ -1000,7 +1431,14 @@ def album_check(p, day):
         have = sum(1 for c in range(s * ss, s * ss + ss) if p.cards[c] > 0)
         if have == ss:
             p.sets_done.add(s)
-            p.earn(CFG['set_reward'], 'album')
+            sr = CFG.get('set_rewards')
+            p.earn(sr[s] if sr and s < len(sr) else CFG['set_reward'], 'album')
+            p.earn({'gems': CFG['gems_album_set']}, 'album')
+            p.sets_total += 1
+            p.add_fame(CFG['fame_points']['set'], 'set')
+            if len(p.sets_done) == CFG['album_cards'] // ss:
+                p.albums_done += 1
+                p.earn(CFG['album_complete_reward'], 'album_complete')
         elif have == ss - 1 and p.rnd.random() < p.S['iap'].get('joker', 0) / 7:
             if p.spend_gems(CFG['joker_silver_gems'], 'joker', day, 0.8):
                 miss = next(c for c in range(s * ss, s * ss + ss) if p.cards[c] == 0)
@@ -1023,7 +1461,7 @@ def watch_ad(p, placement, day, d, voluntary=False):
             if 'chest_daily' in rew:
                 p.earn(CFG['daily_ad_goal_chest'], 'ad_goal')
             else:
-                mult = 2 if p.vip(day) else 1
+                mult = CFG['vip_ad_ladder_multiplier'] if p.vip(day) else 1
                 r = {}
                 for k, v in rew.items():
                     if k == 'coins' or k == 'gems':
@@ -1311,8 +1749,16 @@ def level_win(p, row, stars, day, d):
         if gold:
             p.earn_blestki(CFG['blestki_sources']['gold_frame'], 'gold_frame')
     p.wins_week += 1
-    p.tokens += CFG['tokens_boss_win'] if row['boss'] else (CFG['tokens_hard_win'] if row['diff'] else CFG['tokens_per_win'])
-    p.stars += stars
+    tok = CFG['tokens_hard_win'] if row['diff'] >= 1 else CFG['tokens_per_win']
+    if row['boss']:
+        tok += CFG['tokens_boss_extra']
+    p.add_tokens(tok, day)
+    # museum stars: the win's stars, +1 on a boss's first win (Museum.swift)
+    p.stars += stars + (1 if row['boss'] else 0)
+    p.add_fame(stars, 'level')
+    if lid % 4 == 0:                    # a painting = 4 campaign levels
+        p.add_fame(CFG['fame_points']['painting'], 'painting')
+    events_on_win(p, day)
     p.level += 1
     p.attempts_on = 0
 
@@ -1342,8 +1788,19 @@ def analyse(res, days):
         m = {'n': n}
         m['level'] = {dd: _med([lg[dd - 1]['level'] for lg in logs]) for dd in CHECK_DAYS if dd <= days}
         m['levels_day'] = {dd: sum(lg[dd - 1]['levels'] for lg in logs) / n for dd in CHECK_DAYS if dd <= days}
-        for key in ('coins', 'gems', 'boosters', 'lives'):
+        for key in ('coins', 'gems', 'boosters', 'lives', 'stars', 'fame_lv', 'sets', 'sets_total'):
             m[key] = {dd: _med([lg[dd - 1][key] for lg in logs]) for dd in CHECK_DAYS if dd <= days}
+        m['fame_p25'] = {dd: sorted(lg[dd - 1]['fame_lv'] for lg in logs)[n // 4] for dd in CHECK_DAYS if dd <= days}
+        m['fame_p75'] = {dd: sorted(lg[dd - 1]['fame_lv'] for lg in logs)[3 * n // 4] for dd in CHECK_DAYS if dd <= days}
+        m['album_done'] = sum(1 for p in P if p.albums_done) / n
+        m['events_done'] = {k: sum(p.events_done[k] for p in P) / n for k in ('puzzle', 'stamp', 'special', 'pass', 'race')}
+        m['tokens_conv'] = sum(p.tokens_conv for p in P) / n
+        fs = Counter()
+        for p in P:
+            fs.update(p.fame_src)
+        m['fame_src'] = fs
+        m['fame_frames'] = sum(p.fame_frames for p in P) / n
+        m['rooms'] = _med([p.rooms_done for p in P])
         m['stuck'] = {dd: sum(1 for lg in logs if lg[dd - 1]['stuck_sessions']) / n for dd in range(1, days + 1)}
         m['stuck_hard'] = {dd: sum(1 for lg in logs if lg[dd - 1]['stuck_hard']) / n for dd in range(1, days + 1)}
         m['coin_pressure'] = {dd: sum(1 for lg in logs if lg[dd - 1]['coins'] < CFG['continue_cost_coins']) / n
@@ -1426,13 +1883,16 @@ def drivers(M):
     return out
 
 
-def write_report(M, days, players, notes, compare=None, T=None):
+def write_report(M, days, players, notes, compare=None, T=None, long_run=None, changes=None):
     segs = list(M)
     L = []
     L.append('# Bug Restorers: economy simulation (30 days)\n')
-    L.append('Generated by `python3 -I tools/sim_economy.py --players %d --days %d` from `tools/level_winrates.json` '
-             '(human-like bot of `tools/sim_players.py` on the real `levels_bugs.json`). Numbers = RC values of '
-             '`docs/09-monetization-economy-2.md`, section 9. Medians unless stated. All money is a placeholder model '
+    if changes:
+        L += changes
+    L.append('Generated by `python3 -I tools/sim_economy.py --players %d --days %d --long-days 90 --long-players 300 '
+             '--no-blestki` from `tools/level_winrates.json` '
+             '(human-like bot of `tools/sim_players.py` on the real `levels_bugs.json`). Numbers = RC defaults of '
+             '`tools/remote_config_defaults.json` (+ the GameCore constants that have no RC key). Medians unless stated. All money is a placeholder model '
              '(eCPM rewarded $%.1f, interstitial $%.1f, fill %d%%), useful for comparing variants, not as a forecast.\n'
              % (players, days, CFG['ecpm_rewarded'], CFG['ecpm_inter'], CFG['fill'] * 100))
     L.append('Segments (share of DAU used for the weighted totals): ' + ', '.join(
@@ -1489,12 +1949,53 @@ def write_report(M, days, players, notes, compare=None, T=None):
                                                       m['levels_day'][1], m['levels_day'][7], m['levels_day'][30]))
     L.append('')
     for key, title in (('coins', 'Coins'), ('gems', 'Gems'), ('boosters', 'Boosters in stock (all kinds)'),
-                       ('lives', 'Lives at the end of the day')):
+                       ('lives', 'Lives at the end of the day'),
+                       ('stars', 'Museum stars not yet spent (rooms open with their level range)'),
+                       ('fame_lv', 'Museum Fame level (1-50)'),
+                       ('sets', 'Album sets completed in the running season (of 12)')):
         L.append('## %s (median at the end of the day)\n' % title)
         L.append('| Segment | ' + ' | '.join('day %d' % d for d in CHECK_DAYS) + ' |')
         L.append('|---|' + '---|' * len(CHECK_DAYS))
         for s in segs:
             L.append('| %s | %s |' % (s, ' | '.join(str(M[s][key][d]) for d in CHECK_DAYS)))
+        L.append('')
+    L.append('## Museum Fame, album, live events (per player over %d days)\n' % days)
+    L.append('Fame (MuseumFame.swift): +stars per counted win, +20 per painting (4 levels), +10 per museum task, '
+             '+30 per album set, +50 per completed live event; rewards of every level are claimed at once. Events: '
+             'rolling calendar of EventCalendar.swift (main event of the ISO week: puzzle -> stamps -> masterpiece '
+             '-> pass, a weekend race, double cards Fri-Sun every other week); tokens earned while no pass runs '
+             'become %d coins each.\n' % CFG['event_tokens_to_coins'])
+    L.append('| Segment | fame level d7 (p25-p75) | d30 (p25-p75) | fame by source (level / painting / task / set / event) '
+             '| fame frames | museum rooms done d%d | album sets d7 / d30 (this season) | album completed | events done: '
+             'puzzle / stamps / masterpiece / pass / race | tokens converted to coins |' % days)
+    L.append('|---|' + '---|' * 10)
+    for s in segs:
+        m = M[s]
+        fs = m['fame_src']
+        n = m['n']
+        ed = m['events_done']
+        L.append('| %s | %d (%d-%d) | %d (%d-%d) | %s | %.1f | %d | %d / %d | %s | %s | %d (= %d coins) |' % (
+            s, m['fame_lv'][7], m['fame_p25'][7], m['fame_p75'][7], m['fame_lv'][days], m['fame_p25'][days],
+            m['fame_p75'][days], ' / '.join('%d' % (fs[k] / n) for k in ('level', 'painting', 'task', 'set', 'event')),
+            m['fame_frames'], m['rooms'], m['sets'][7], m['sets'][days], _pct(m['album_done']),
+            ' / '.join('%.1f' % ed[k] for k in ('puzzle', 'stamp', 'special', 'pass', 'race')),
+            m['tokens_conv'], m['tokens_conv'] * CFG['event_tokens_to_coins']))
+    L.append('')
+    if long_run:
+        Ml, ld = long_run
+        L.append('## Long run (%d days, %d players per segment)\n' % (ld, Ml[segs[0]]['n']))
+        L.append('Same model, run for %d days (the album season restarts on day %d). Medians.\n'
+                 % (ld, CFG['album_season_days']))
+        L.append('| Segment | level d30 / d%d | coins d30 / d%d | gems d30 / d%d | museum stars unspent d30 / d%d | '
+                 'fame level d7 / d30 / d%d | fame 50 reached by d%d | album sets since install d%d | rooms done d%d |'
+                 % (ld, ld, ld, ld, ld, ld, ld, ld))
+        L.append('|---|' + '---|' * 8)
+        for s in segs:
+            m = Ml[s]
+            L.append('| %s | %d / %d | %d / %d | %d / %d | %d / %d | %d / %d / %d | %s | %d | %d |' % (
+                s, m['level'][30], m['level'][ld], m['coins'][30], m['coins'][ld], m['gems'][30], m['gems'][ld],
+                m['stars'][30], m['stars'][ld], m['fame_lv'][7], m['fame_lv'][30], m['fame_lv'][ld],
+                _pct(m['fame50']), m['sets_total'][ld], m['rooms']))
         L.append('')
     L.append('## Pressure: coins below one continue (%d), stuck without lives\n' % CFG['continue_cost_coins'])
     L.append('"Stuck" = a session ended because lives were 0 and the player did not refill (ad, coins, gems). '
@@ -1659,10 +2160,11 @@ BASELINE = {
     'ads_inter_min_wins_in_session': 1,
     'daily_reward': [{'coins': 100}, {'boosters': {'ladybug': 1}}, {'coins': 200}, {'packs': {'common': 1}},
                      {'boosters': {'magnifier': 1, 'undo': 1}}, {'coins': 300}, {'packs': {'rare': 1}}],
-    'daily_tasks_tokens': 15, 'daily_tasks_coins': 0,
-    'pass_tokens_per_step': 3, 'pass_unlock_level': 1,
+    'daily_tasks_tokens': 5, 'daily_tasks_coins': 0,
+    'pass_tokens_per_step': 3, 'pass_unlock_level': 1, 'pass_model': 'rc_tracks', 'calendar': 'rc_passes',
+    'fame_on': False, 'streak_milestones': {}, 'event_tokens_to_coins': 0,
     'pass_free': {'coins_per_step': 80, 'boosters_every': 3, 'gems_total': 15, 'packs_every': 10},
-    'museum_cash_per_day': 0, 'decor_luxury_want': 0, 'decor_premium_prob': {},
+    'museum_cash': {}, 'decor_luxury_want': 0, 'decor_premium_prob': {},
 }
 
 
@@ -1837,17 +2339,106 @@ def run_blestki(argv):
     return M
 
 
+def analyse_long(res, ld):
+    out = {}
+    pts = sorted({7, 30, ld})
+    for seg, rows in res.items():
+        logs = [lg for _, lg in rows]
+        P = [p for p, _ in rows]
+        n = len(rows)
+        m = {'n': n}
+        for key in ('level', 'coins', 'gems', 'stars', 'fame_lv', 'sets_total'):
+            m[key] = {dd: _med([lg[dd - 1][key] for lg in logs]) for dd in pts}
+        m['fame50'] = sum(1 for p in P if p.fame_lv >= FAME_MAX) / n
+        m['rooms'] = _med([p.rooms_done for p in P])
+        out[seg] = m
+    return out
+
+
+def _old_tables(text):
+    """{section title: {segment: [cells]}} of the markdown tables of a previous report."""
+    out, cur = {}, None
+    for line in text.split('\n'):
+        if line.startswith('## '):
+            cur = line[3:].strip()
+            out[cur] = {}
+        elif cur and line.startswith('| ') and not line.startswith('|---'):
+            cells = [c.strip() for c in line.strip().strip('|').split('|')]
+            out[cur][cells[0]] = cells[1:]
+    return out
+
+
+CHANGES = [
+    '`continue_cost_coins` 900 -> 600, `vip_daily_gems` 15 -> 8 (both now read from RC); `lives_regen_min` 30.',
+    'Daily login reward = RC `daily_reward_cycle` (coin days 100 / 200 / 300, were 50 / 100 / 150) + claim-streak '
+    'milestones of DailySystems.swift: day 14 = 20 gems + rare pack, day 28 = 50 gems + gold pack.',
+    'Daily tasks as in DailySystems.makeTasks: 3 tasks (win 5, use 3 boosters, watch 1 video), each 4 tokens + 30 '
+    'coins (was: 12 tokens + 30 coins only for 5 wins).',
+    'Museum: rooms from RC `museum_rooms` (stars ~25% higher, wing rooms 81 stars), tasks = stars x '
+    '`museum_task_weights`, rooms open with their level range (museum.json), wings past level 500; museum stars '
+    'include +1 on a boss win.',
+    'New source: Museum Fame levels 1-50 (MuseumFame.swift thresholds and rewards).',
+    'Live events: averaged "events" coins replaced by the rolling calendar of EventCalendar.swift (an event is always '
+    'running): weekly puzzle / stamps / masterpiece / pass (20 steps, LiveEvents.swift tiers) + weekend race (RC '
+    '`gems_race_places`) + double cards; tokens earned with no pass running convert at RC `event_tokens_to_coins` = 5.',
+    'Replays that do not raise stars pay nothing and count for nothing: the model has no replays, so no source.',
+    'Bug fixed in the sim: `_rc_value` read the top level of remote_config_defaults.json (the values sit under '
+    '`parameters`), so every RC lookup silently fell back to its default. The lucky wheel and the surprise chest '
+    'were therefore OFF in the previous run, and museum rooms used a fallback of 55 stars. Both now come from RC.',
+    'All economy constants now come from `tools/remote_config_defaults.json`; the explicit ones left have no RC key '
+    '(Swift source named next to each in `CFG`).',
+]
+
+
+def changes_section(old_text, M):
+    L = ['## Changes since last run\n']
+    L += ['- ' + c for c in CHANGES]
+    L.append('- RC keys read: %d%s.' % (len(RC_USED), (' (missing, default used: %s)' % ', '.join(sorted(RC_MISSING)))
+                                         if RC_MISSING else ''))
+    L.append('')
+    old = _old_tables(old_text) if old_text else {}
+    prog = old.get('Progress (median level reached; levels per active day)', {})
+    coins = old.get('Coins (median at the end of the day)', {})
+    gems = old.get('Gems (median at the end of the day)', {})
+    if prog and coins:
+        L.append('Previous run -> this run (medians; previous columns day 1/3/7/14/30):\n')
+        L.append('| Segment | level d7 | level d30 | coins d7 | coins d30 | gems d7 | gems d30 |')
+        L.append('|---|---|---|---|---|---|---|')
+        for s, m in M.items():
+            def pair(tab, i, now):
+                v = tab.get(s, [])
+                return '%s -> %s' % (v[i] if len(v) > i else '-', now)
+            L.append('| %s | %s | %s | %s | %s | %s | %s |' % (
+                s, pair(prog, 2, m['level'][7]), pair(prog, 4, m['level'][30]), pair(coins, 2, m['coins'][7]),
+                pair(coins, 4, m['coins'][30]), pair(gems, 2, m['gems'][7]), pair(gems, 4, m['gems'][30])))
+        L.append('')
+    return L
+
+
 def main(argv):
     if '--no-treats' in argv:
         TREATS['on'] = False
     players = int(_arg(argv, '--players', 1000))
     days = int(_arg(argv, '--days', 30))
     seed = int(_arg(argv, '--seed', 1))
+    if '--calendar' in argv:
+        CFG['calendar'] = _arg(argv, '--calendar', 'rotation')      # rotation | rc_passes
     if '--blestki-only' not in argv:
+        try:
+            with open(REPORT, encoding='utf-8') as f:
+                old_text = f.read()
+        except OSError:
+            old_text = ''
         M, T = run_variant(players, days, seed, {}, True)
         Mb, _ = run_variant(players, days, seed, BASELINE, False)
+        long_run = None
+        ld = int(_arg(argv, '--long-days', 90))
+        if ld > days:
+            lp = int(_arg(argv, '--long-players', 300))
+            res = simulate(lp, ld, seed + 100, LevelTable())
+            long_run = (analyse_long(res, ld), ld)
         notes = targets(M, T)
-        write_report(M, days, players, notes, compare_rows(Mb, M), T)
+        write_report(M, days, players, notes, compare_rows(Mb, M), T, long_run, changes_section(old_text, M))
         for r in notes:
             print(' | '.join(r))
     if '--no-blestki' not in argv:

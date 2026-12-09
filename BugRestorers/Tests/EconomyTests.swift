@@ -354,7 +354,7 @@ final class EconomyTests: XCTestCase {
         withExtendedLifetime(events) {
             XCTAssertNil(events.activePass)
             economy.earn(.eventTokens, 3, source: .level)
-            XCTAssertEqual(economy.coins, 15, "event_tokens_to_coins 5 per token")
+            XCTAssertEqual(economy.coins, 6, "event_tokens_to_coins 2 per token")
         }
     }
 
