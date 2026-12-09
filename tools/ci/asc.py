@@ -243,7 +243,7 @@ def cmd_gamecenter():
             attrs = {"referenceName": lb["ref"], "vendorIdentifier": lb["vendorId"], "defaultFormatter": "INTEGER",
                      "submissionType": "BEST_SCORE", "scoreSortType": "DESC"}
             if lb["weekly"]:
-                attrs.update({"recurrenceStartDate": "2026-12-14T00:00:00Z", "recurrenceDuration": "P7DT0H", "recurrenceRule": "FREQ=WEEKLY"})
+                attrs.update({"recurrenceStartDate": "2026-12-14T00:00:00Z", "recurrenceDuration": "PT168H", "recurrenceRule": "FREQ=WEEKLY"})
             b = call("POST", "/gameCenterLeaderboards", {"data": {"type": "gameCenterLeaderboards", "attributes": attrs,
                 "relationships": {"gameCenterDetail": {"data": {"type": "gameCenterDetails", "id": gcd["id"]}}}}})["data"]
             for loc, n in lb["names"].items():

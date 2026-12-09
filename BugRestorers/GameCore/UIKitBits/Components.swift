@@ -130,6 +130,8 @@ struct CoinLabel: View {
                 .foregroundColor(Theme.textOnDark)
                 .monospacedDigit()
                 .contentTransition(.numericText())
+                .lineLimit(1)
+                .fixedSize()
             if let onPlus {
                 Button(action: onPlus) {
                     Image(systemName: "plus.circle.fill")
@@ -150,6 +152,7 @@ struct CoinLabel: View {
     static func format(_ n: Int) -> String {
         if n >= 1_000_000 { return String(format: "%.1fM", Double(n) / 1_000_000) }
         if n >= 100_000 { return "\(n / 1_000)K" }
+        if n >= 10_000 { return String(format: "%.1fK", Double(n / 100) / 10) }
         let f = NumberFormatter()
         f.numberStyle = .decimal
         f.groupingSeparator = ","
@@ -210,6 +213,8 @@ struct GemLabel: View {
                 .foregroundColor(Theme.textOnDark)
                 .monospacedDigit()
                 .contentTransition(.numericText())
+                .lineLimit(1)
+                .fixedSize()
             if let onPlus {
                 Button(action: onPlus) {
                     Image(systemName: "plus.circle.fill")
@@ -279,15 +284,15 @@ struct LivesLabel: View {
                         .font(Theme.font(size * 0.85, .bold))
                         .foregroundColor(Theme.textOnDark)
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize()
                 } else if let secs = economy.secondsToNextLife() {
                     Text(TimeFormat.short(secs))
                         .font(Theme.font(size * 0.85, .bold))
                         .foregroundColor(Theme.textOnDark)
                         .monospacedDigit()
-                } else {
-                    Text(CoreLocale.isRussian ? "Полно" : "Full")
-                        .font(Theme.font(size * 0.85, .bold))
-                        .foregroundColor(Theme.textOnDark)
+                        .lineLimit(1)
+                        .fixedSize()
                 }
             }
             .padding(.horizontal, 10)

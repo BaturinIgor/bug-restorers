@@ -40,6 +40,33 @@ final class ScreenshotTests: XCTestCase {
         return list
     }
 
+    /// Hosts the view in a real window so ScrollView/List/UIKit-backed views render (ImageRenderer can't).
+    private func snapshot<V: View>(_ view: V) -> UIImage? {
+        let frame = CGRect(origin: .zero, size: Self.size)
+        let window: UIWindow
+        if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+            window = UIWindow(windowScene: scene)
+            window.frame = frame
+        } else {
+            window = UIWindow(frame: frame)
+        }
+        let host = UIHostingController(rootView: view)
+        host.view.frame = frame
+        window.rootViewController = host
+        window.isHidden = false
+        host.view.setNeedsLayout()
+        host.view.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.35))
+        let fmt = UIGraphicsImageRendererFormat()
+        fmt.scale = 1.5
+        let img = UIGraphicsImageRenderer(size: Self.size, format: fmt).image { _ in
+            host.view.drawHierarchy(in: frame, afterScreenUpdates: true)
+        }
+        window.isHidden = true
+        window.rootViewController = nil
+        return img
+    }
+
     func testRenderAllScreensInAllLanguages() throws {
         guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty else {
             throw XCTSkip("SCREENSHOT_DIR not set")
@@ -60,10 +87,7 @@ final class ScreenshotTests: XCTestCase {
                     .frame(width: Self.size.width, height: Self.size.height)
                     .environment(\.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
                     .environment(\.locale, Locale(identifier: lang.rawValue))
-                let r = ImageRenderer(content: content)
-                r.scale = 1.5
-                r.proposedSize = ProposedViewSize(Self.size)
-                guard let img = r.uiImage, let data = img.jpegData(compressionQuality: 0.72) else { continue }
+                guard let img = snapshot(content), let data = img.jpegData(compressionQuality: 0.72) else { continue }
                 let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang.rawValue).jpg")
                 try data.write(to: url)
                 written += 1
