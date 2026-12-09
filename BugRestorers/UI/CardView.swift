@@ -34,7 +34,11 @@ struct CardView: View {
                     RoundedRectangle(cornerRadius: width * 0.1, style: .continuous)
                         .fill(LinearGradient(colors: [setColor.opacity(0.35), setColor.opacity(0.75)], startPoint: .top, endPoint: .bottom))
                 }
-                if owned {
+                if owned, let portrait = UIKitArt.image("card_\(card.id)") {
+                    // hand-made portrait for rare cards (art 238-269)
+                    Image(uiImage: portrait).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                        .padding(width * 0.04)
+                } else if owned {
                     BugShape(species: species, art: card.art)
                         .padding(width * 0.06)
                 } else {
