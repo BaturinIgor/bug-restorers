@@ -20,7 +20,7 @@ on:
         default: "1.0.0"
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}-${{ inputs.mode }}
   cancel-in-progress: true
 
 jobs:
