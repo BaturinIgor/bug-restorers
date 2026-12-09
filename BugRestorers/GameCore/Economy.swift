@@ -565,6 +565,10 @@ final class Economy: ObservableObject {
                       options: currentLaunchOptions(level: level))
     }
 
+    /// New stars of the last win over the level's previous best (0 on a plain replay). The weekly
+    /// leaderboard counts only these, so replaying easy levels can't farm the weekly gem prize.
+    private(set) var lastWinStarGain = 0
+
     /// v1 body of the win (coins, chest, tokens, progress). `completeLevel(...options:)` wraps it.
     func completeLevelCore(level: Int, stars: Int, attempt: Int, durationSec: Int, hardness: Int,
                            coinsMultiplier: Int, extraTokens: Int) -> LevelWinResult {
@@ -593,6 +597,7 @@ final class Economy: ObservableObject {
         }
         grant(reward, source: .level)
         logMilestones(completedLevel: level)
+        lastWinStarGain = max(0, st - previousStars)
         CoreBus.send(.levelWon(level: level, stars: st, hardness: hardness))
         Analytics.refreshUserProperties()
         return LevelWinResult(level: level, stars: st, isFirstCompletion: firstCompletion,

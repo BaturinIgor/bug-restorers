@@ -262,8 +262,9 @@ final class GameCenterService: ObservableObject {
 
     private func handle(_ signal: CoreSignal) {
         switch signal {
-        case .levelWon(_, let stars, _):
-            addWeeklyStars(stars)
+        case .levelWon:
+            // only stars above the level's previous best (no replay farming of the weekly prize)
+            if store === Economy.shared.store { addWeeklyStars(Economy.shared.lastWinStarGain) }
             submitAllScores()
             evaluateAchievements()
         case .rewardedWatched(let count):

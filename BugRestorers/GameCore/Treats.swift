@@ -156,9 +156,15 @@ final class LuckyWheel: ObservableObject {
         self.economyRef = economy
     }
 
+    /// Decoded RC config, cached for 60 s (the map reads it on every render).
+    private var cachedConfig: (LuckyWheelConfig, Date)?
+
     var config: LuckyWheelConfig {
-        let c = rc.json(.luckyWheel, as: LuckyWheelConfig.self) ?? LuckyWheelConfig()
-        return c.sectors.count >= 2 ? c : LuckyWheelConfig(sectors: LuckyWheel.defaultSectors)
+        if let cached = cachedConfig, Date().timeIntervalSince(cached.1) < 60 { return cached.0 }
+        var c = rc.json(.luckyWheel, as: LuckyWheelConfig.self) ?? LuckyWheelConfig()
+        if c.sectors.count < 2 { c = LuckyWheelConfig(sectors: LuckyWheel.defaultSectors) }
+        cachedConfig = (c, Date())
+        return c
     }
 
     static let defaultSectors: [WeightedReward] = [
