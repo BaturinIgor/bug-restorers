@@ -27,6 +27,7 @@ struct MuseumView: View {
     @State private var page: String = ""
     @State private var exclaimAt: Date?
     @State private var lastTasksDone = -1
+    @State private var hallList = false
 
     private var tasksDoneTotal: Int { museum.rooms.reduce(0) { $0 + $1.tasksDone } }
 
@@ -51,6 +52,12 @@ struct MuseumView: View {
             lastTasksDone = n
         }
         .onChange(of: museum.lastRoomDone) { _ in checkRoomDone() }
+        .sheet(isPresented: $hallList) {
+            HallListSheet(current: page) { id in
+                withAnimation(.easeInOut(duration: 0.35)) { page = id }
+                hallList = false
+            }
+        }
     }
 
     private func checkRoomDone() {
@@ -99,28 +106,31 @@ struct MuseumView: View {
         }
     }
 
+    /// Hall name: tap opens the list of all halls (Igor, Dec 9: swiping through 30+ halls is tiring).
     private var roomTitle: some View {
         let def = museum.roomDefs.first { $0.id == page }
-        let index = museum.roomDefs.firstIndex { $0.id == page } ?? 0
-        return VStack(spacing: 4) {
-            Text(def.map { museum.roomTitle($0.id) } ?? L("museum.title"))
-                .font(Theme.font(18, .heavy))
-                .foregroundColor(Theme.goldLight)
-                .shadow(color: .black.opacity(0.6), radius: 2)
-            if museum.roomDefs.count > 1 {
-                HStack(spacing: 4) {
-                    ForEach(0..<museum.roomDefs.count, id: \.self) { i in
-                        Circle()
-                            .fill(i == index ? Theme.goldLight : Theme.textOnDarkSoft.opacity(0.4))
-                            .frame(width: i == index ? 7 : 5, height: i == index ? 7 : 5)
-                    }
-                }
+        return Button {
+            SoundEngine.shared.play(.click)
+            Haptics.shared.tap()
+            hallList = true
+        } label: {
+            HStack(spacing: 6) {
+                Text(def.map { museum.roomTitle($0.id) } ?? L("museum.title"))
+                    .font(Theme.font(18, .heavy))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 13, weight: .heavy))
             }
+            .foregroundColor(Theme.goldLight)
+            .shadow(color: .black.opacity(0.6), radius: 2)
+            .padding(.horizontal, 16)
+            .frame(height: 36)
+            .frame(maxWidth: 280)
+            .background(Capsule().fill(Color.black.opacity(0.35)))
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 5)
-        .background(Capsule().fill(Color.black.opacity(0.35)))
-        .allowsHitTesting(false)
+        .buttonStyle(.plain)
+        .accessibilityHint(Text(L("museum.halls")))
     }
 
     private func homeBadge(_ p: BadgePlace) -> BadgeValue {
@@ -254,24 +264,26 @@ struct MuseumPlayButton: View {
                 .background(Capsule().fill(Color.black.opacity(0.45)))
             }
             HStack(spacing: 8) {
-                IconButton("map.fill", size: 44, kind: .secondary) { router.push(.levelMap) }
-                    .accessibilityLabel(Text(L("map.title")))
                 if economy.maxLevel <= LevelStore.shared.count {
                     Button {
                         SoundEngine.shared.play(.click)
                         Haptics.shared.tap()
                         router.playCampaign(level)
                     } label: {
-                        VStack(spacing: 0) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "play.fill")
+                        HStack(spacing: 10) {
+                            DifficultyBadge(kind: boss ? .veryHard : (hard ? .hard : .normal))
+                            VStack(spacing: 0) {
                                 Text(LF("museum.play", level))
-                            }
-                            if boss || hard {
-                                Text(L("level.hard_restoration"))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                                Text(L(boss ? "level.difficulty.very_hard" : (hard ? "level.difficulty.hard" : "level.difficulty.normal")))
                                     .font(Theme.font(12, .heavy))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                                    .opacity(0.9)
                             }
                         }
+                        .frame(minWidth: 210)
                     }
                     .buttonStyle(BulgeButtonStyle(kind: boss ? .red : .green, fontSize: 24))
                     .overlay(
@@ -280,13 +292,22 @@ struct MuseumPlayButton: View {
                             .padding(-3)
                             .allowsHitTesting(false)
                     )
-                    .background(
-                        Group {
-                            if store.state.firstTryStreak >= 3 {
-                                StreakFlames().frame(width: 260, height: 80).offset(y: -20)
+                    .overlay(alignment: .topTrailing) {
+                        // win streak: a labelled chip instead of the unclear flames (Igor, Dec 9)
+                        if store.state.firstTryStreak >= 3 {
+                            HStack(spacing: 3) {
+                                Image(systemName: "flame.fill")
+                                Text(LF("win.streak", store.state.firstTryStreak)).lineLimit(1)
                             }
+                            .font(Theme.font(11, .heavy))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 8)
+                            .frame(height: 22)
+                            .background(Capsule().fill(Theme.accent))
+                            .offset(x: 8, y: -11)
+                            .allowsHitTesting(false)
                         }
-                    )
+                    }
                     .accessibilityLabel(Text(LF("museum.play", level)))
                 } else {
                     PrimaryButton(L("map.all_done"), systemImage: "checkmark.seal.fill", kind: .gold) {}
@@ -887,5 +908,110 @@ struct MuseumTaskSheet: View {
             else if v == .luxury { AppRouter.shared.showToast(L("common.not_enough_coins")) }
             else { AppRouter.shared.showToast(L("museum.need_stars")) }
         }
+    }
+}
+
+
+// MARK: - Difficulty badge (green / yellow / red, Homescapes-like)
+
+struct DifficultyBadge: View {
+    enum Kind { case normal, hard, veryHard }
+    let kind: Kind
+
+    var body: some View {
+        let (color, symbol): (Color, String) = {
+            switch kind {
+            case .normal: return (Theme.green, "leaf.fill")
+            case .hard: return (Color(hex: "#F2A516"), "flame.fill")
+            case .veryHard: return (Theme.red, "flame.fill")
+            }
+        }()
+        ZStack {
+            Circle().fill(color)
+            Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 2)
+            HStack(spacing: -4) {
+                Image(systemName: symbol)
+                if kind == .veryHard { Image(systemName: symbol) }
+            }
+            .font(.system(size: kind == .veryHard ? 12 : 15, weight: .heavy))
+            .foregroundColor(.white)
+        }
+        .frame(width: 34, height: 34)
+        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+    }
+}
+
+// MARK: - Hall list (tap on the hall name)
+
+struct HallListSheet: View {
+    let current: String
+    let onPick: (String) -> Void
+    @ObservedObject private var museum = Museum.shared
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(L("museum.halls"))
+                .font(Theme.font(20, .heavy))
+                .foregroundColor(Theme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(height: 52)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(spacing: 10) {
+                        ForEach(museum.roomDefs, id: \.id) { def in
+                            row(def).id(def.id)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 24)
+                }
+                .onAppear { proxy.scrollTo(current, anchor: .center) }
+            }
+        }
+        .background(Theme.cream.ignoresSafeArea())
+        .presentationDetents([.medium, .large])
+    }
+
+    private func row(_ def: MuseumRoomDef) -> some View {
+        let open = museum.isRoomOpen(def.id)
+        let st = museum.state(def.id)
+        let total = max(1, def.taskCosts.count)
+        return Button {
+            guard open else { Haptics.shared.warning(); return }
+            SoundEngine.shared.play(.click)
+            onPick(def.id)
+        } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10).fill(open ? Theme.gold : Color.black.opacity(0.15))
+                    Image(systemName: open ? (st.completed ? "checkmark.seal.fill" : "building.columns.fill") : "lock.fill")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundColor(.white)
+                }
+                .frame(width: 48, height: 48)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(museum.roomTitle(def.id))
+                        .font(Theme.font(16, .heavy))
+                        .foregroundColor(Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(open ? LF("museum.hall_progress", min(st.tasksDone, total), total)
+                              : LF("museum.hall_opens_at", def.levels.lowerBound))
+                        .font(Theme.font(12, .bold))
+                        .foregroundColor(Theme.inkSoft)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+                Spacer(minLength: 4)
+                if def.id == current {
+                    Image(systemName: "eye.fill").foregroundColor(Theme.accent)
+                }
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 68)
+            .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(open ? 0.9 : 0.5)))
+        }
+        .buttonStyle(.plain)
     }
 }
