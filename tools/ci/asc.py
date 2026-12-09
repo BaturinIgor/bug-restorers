@@ -282,13 +282,29 @@ def cmd_builds():
     for b in d.get("data", []):
         a = b["attributes"]
         groups = [g["id"] for g in b.get("relationships", {}).get("betaGroups", {}).get("data", [])]
-        say(f"- build {a.get('version')} uploaded {a.get('uploadedDate')} state {a.get('processingState')} expired {a.get('expired')} groups {len(groups)}")
+        try:
+            bd = call("GET", f"/builds/{b['id']}/buildBetaDetail").get("data", {}).get("attributes", {})
+        except RuntimeError as e:
+            bd = {"err": str(e)}
+        say(f"- build {a.get('version')} uploaded {a.get('uploadedDate')} state {a.get('processingState')} expired {a.get('expired')} "
+            f"encryption {a.get('usesNonExemptEncryption')} internal {bd.get('internalBuildState')} groups {len(groups)}")
+
+def cmd_compliance():
+    """Igor confirmed (Dec 10 2026): the app uses no non-exempt encryption (HTTPS only). Sets it on builds that still ask."""
+    aid = app_id()
+    d = call("GET", "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 10})
+    for b in d.get("data", []):
+        a = b["attributes"]
+        if a.get("usesNonExemptEncryption") is None and a.get("processingState") == "VALID" and not a.get("expired"):
+            call("PATCH", f"/builds/{b['id']}", {"data": {"type": "builds", "id": b["id"], "attributes": {"usesNonExemptEncryption": False}}})
+            say(f"- build {a.get('version')}: set usesNonExemptEncryption=false")
+    cmd_builds()
 
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     try:
         {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
-         "iaps": cmd_iaps, "builds": cmd_builds, "subs": cmd_subs, "gamecenter": cmd_gamecenter}[c]()
+         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
