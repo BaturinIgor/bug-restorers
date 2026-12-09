@@ -917,18 +917,17 @@ struct GameScreen: View {
                     .font(Theme.font(17, .heavy))
                     .foregroundColor(Theme.textOnDark)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.5)
                 Text(controller.launch.subtitle)
                     .font(Theme.font(13, .bold))
                     .foregroundColor(Theme.textOnDarkSoft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
-            .frame(minWidth: 118, alignment: .leading)
-            .layoutPriority(1)
+            .frame(minWidth: 96, alignment: .leading)
             Spacer(minLength: 4)
-            cellsLeftBox
-            movesBox
+            cellsLeftBox.fixedSize()
+            movesBox.fixedSize()
         }
         .padding(.horizontal, 14)
     }
