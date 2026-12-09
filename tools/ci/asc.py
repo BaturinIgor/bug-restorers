@@ -274,11 +274,21 @@ def cmd_gamecenter():
         except RuntimeError as e:
             say(f"- achievement {a['ref']}: FAILED {e}")
 
+def cmd_builds():
+    """Latest builds with processing state and whether they are in the internal group."""
+    aid = app_id()
+    d = call("GET", "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 8,
+                                       "include": "betaGroups"})
+    for b in d.get("data", []):
+        a = b["attributes"]
+        groups = [g["id"] for g in b.get("relationships", {}).get("betaGroups", {}).get("data", [])]
+        say(f"- build {a.get('version')} uploaded {a.get('uploadedDate')} state {a.get('processingState')} expired {a.get('expired')} groups {len(groups)}")
+
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     try:
         {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
-         "iaps": cmd_iaps, "subs": cmd_subs, "gamecenter": cmd_gamecenter}[c]()
+         "iaps": cmd_iaps, "builds": cmd_builds, "subs": cmd_subs, "gamecenter": cmd_gamecenter}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1

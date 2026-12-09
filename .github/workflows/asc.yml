@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "status | bundle | testflight | iaps | subs | gamecenter"
+        description: "status | builds | bundle | testflight | iaps | subs | gamecenter"
         required: true
         default: status
 jobs:
