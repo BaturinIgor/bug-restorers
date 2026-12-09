@@ -389,7 +389,9 @@ final class OnboardingDirector: ObservableObject {
             AppSession.shared.winsThisSession += 1
             store.update { s in
                 s.onboarding.openSummary?.levelsWon += 1
-                s.onboarding.openSummary?.levelTo = max(s.onboarding.openSummary?.levelTo ?? 0, s.maxLevel)
+                let prevTo = s.onboarding.openSummary?.levelTo ?? 0
+                let maxLevel = s.maxLevel
+                s.onboarding.openSummary?.levelTo = max(prevTo, maxLevel)
             }
             if level == 4 { logMoment("first_painting", level: level) }
         case .museumTaskDone(let roomId):
