@@ -17,6 +17,10 @@
  "caterpillar": [
   "master"
  ],
+ "curator": [
+  "happy",
+  "master"
+ ],
  "ladybug": [
   "master"
  ],
@@ -33,9 +37,41 @@
   "sleep"
  ],
  "longhorn": [
-  "master"
+  "bite_0",
+  "bite_1",
+  "bite_2",
+  "happy",
+  "icon",
+  "idle_1",
+  "master",
+  "run_0",
+  "run_1"
  ],
  "scarab": [
+  "master"
+ ],
+ "villain_dust_king": [
+  "master"
+ ],
+ "villain_mold": [
+  "master"
+ ],
+ "villain_rust": [
+  "master"
+ ],
+ "villain_soot": [
+  "master"
+ ],
+ "visitor_beetle": [
+  "master"
+ ],
+ "visitor_critic": [
+  "master"
+ ],
+ "visitor_grandma": [
+  "master"
+ ],
+ "visitor_kid": [
   "master"
  ]
 }

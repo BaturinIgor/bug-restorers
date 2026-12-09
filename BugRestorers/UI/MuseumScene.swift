@@ -299,6 +299,16 @@ struct VisitorsLayer: View {
     private func drawBug(_ ctx: GraphicsContext, i: Int, at p: CGPoint, size s: CGFloat, pose: VisitorModel.Pose, t: Double) {
         var (art, species) = VisitorModel.art(i)
         if royal { art.accessory = "crown" }
+        // painted sprite (side view, faces right): walk cycle while walking, idle blink otherwise;
+        // royal visitors keep the vector crown look.
+        if BugSprites.has(species.rawValue), art.accessory != "crown" {
+            let frame = pose.walking ? BugSprites.walkPose(t + Double(i) * 0.37, fps: 8)
+                                     : (pose: BugSprites.idlePose(t, seed: Double(i)), lift: CGFloat(0))
+            if BugSprites.draw(ctx, id: species.rawValue, pose: frame.pose,
+                               in: CGRect(x: p.x - s / 2, y: p.y - s / 2, width: s, height: s),
+                               flip: pose.facingLeft, lift: Juice.reduceMotion ? 0 : frame.lift,
+                               hue: BugSprites.hueShift(species: species, art: art)) { return }
+        }
         var c = ctx
         c.translateBy(x: p.x, y: p.y)
         // side view feel: the bug faces left / right, bobbing while walking

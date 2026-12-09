@@ -496,7 +496,13 @@ struct BugShape: View {
     var body: some View {
         let look = art ?? species.defaultArt
         Canvas { ctx, size in
-            BugPainter.draw(ctx, in: CGRect(origin: .zero, size: size), species: species, art: look,
+            let rect = CGRect(origin: .zero, size: size)
+            if BugSprites.has(species.rawValue),
+               BugSprites.draw(ctx, id: species.rawValue, pose: blink > 0.5 ? "idle_1" : "master", in: rect,
+                               hue: BugSprites.hueShift(species: species, art: look), golden: golden, glow: look.glow) {
+                return
+            }
+            BugPainter.draw(ctx, in: rect, species: species, art: look,
                             legPhase: legPhase, golden: golden, blink: blink, antennaSwing: antennaSwing)
         }
         .aspectRatio(1, contentMode: .fit)

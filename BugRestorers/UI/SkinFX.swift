@@ -806,8 +806,16 @@ struct SkinBugView: View {
                     c.rotate(by: .radians(sin(t * 4) * 0.12))
                     c.translateBy(x: -size.width / 2, y: -size.height / 2)
                 }
-                SkinPainter.draw(c, in: rect, species: species, art: art, skin: skin, blink: blink,
-                                 antennaSwing: CGFloat(sin(t * 2 * .pi * 0.6)) * 0.1, t: t)
+                if let sid = BugSprites.id(species: species, skin: skin) {
+                    // painted art: blink frame + gentle breathing
+                    let breathe = reduceMotion ? 1 : 1 + 0.015 * CGFloat(sin(t * 2.4))
+                    BugSprites.draw(c, id: sid, pose: blink > 0.5 ? "idle_1" : "master", in: rect,
+                                    stretch: CGSize(width: 1, height: breathe),
+                                    hue: skin == nil ? BugSprites.hueShift(species: species, art: art) : .zero)
+                } else {
+                    SkinPainter.draw(c, in: rect, species: species, art: art, skin: skin, blink: blink,
+                                     antennaSwing: CGFloat(sin(t * 2 * .pi * 0.6)) * 0.1, t: t)
+                }
                 if idle, let preset = skin?.slots.idle {
                     SkinFX.drawIdle(ctx, preset: preset, rect: rect, t: t, colors: SkinFX.colors(skin))
                 }

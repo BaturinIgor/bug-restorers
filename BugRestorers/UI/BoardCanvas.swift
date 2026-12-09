@@ -767,6 +767,38 @@ enum BoardRenderer {
             sy = 1 + 0.12 * u
             jaw = 0.2
         }
+        // Painted sprite (side view): no full rotation, the bug faces left/right by its heading,
+        // leans a little up/down, walks with run frames and bites with bite frames.
+        if let sid = BugSprites.id(species: anim.species, skin: anim.skin),
+           !(run.egg && t < EatAnimation.approach * 0.85) {
+            let flip = dx < -0.5 || (abs(dx) <= 0.5 && pos.x > size.width / 2)
+            let lean = max(-0.32, min(0.32, atan2(Double(dy), Double(max(abs(dx), 1))) * 0.45))
+            var pose: String
+            var lift: CGFloat = 0
+            if t >= approach && t < anim.eatDone {
+                pose = BugSprites.bitePose(jaw: jaw)
+            } else if run.glide {
+                pose = "master"
+            } else {
+                let w = BugSprites.walkPose(t, fps: 12)
+                pose = w.pose
+                lift = Juice.reduceMotion ? 0 : w.lift
+            }
+            if t >= anim.eatDone && (anim.feedback != .none || anim.isFinal) { pose = "happy" }
+            var g = ctx
+            g.translateBy(x: pos.x, y: pos.y)
+            if run.spin && t < EatAnimation.approach && !Juice.reduceMotion {
+                g.rotate(by: .radians(t / EatAnimation.approach * 2 * .pi))
+            }
+            let r = CGRect(x: -s / 2 * dive, y: -s / 2 * dive, width: s * dive, height: s * dive)
+            // vector squash is along the heading (y); the sprite's heading is x
+            if BugSprites.draw(g, id: sid, pose: pose, in: r, flip: flip, tilt: .radians(lean),
+                               stretch: CGSize(width: sy, height: sx), lift: lift,
+                               hue: anim.skin == nil ? BugSprites.hueShift(species: anim.species, art: anim.art) : .zero,
+                               golden: anim.golden, glow: anim.art.glow) {
+                return
+            }
+        }
         if run.spin && t < EatAnimation.approach && !Juice.reduceMotion {
             c.rotate(by: .radians(t / EatAnimation.approach * 2 * .pi))
         }

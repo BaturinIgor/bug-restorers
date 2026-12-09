@@ -11,6 +11,8 @@ from scipy import ndimage
 RAW,OUT=sys.argv[1],sys.argv[2]; SIZE=256
 POSES=["idle_1","run_0","run_1","bite_0","bite_1","bite_2","happy","sleep"]
 GLASS=("longhorn","bee")
+# frames waiting for a Gemini redo (bad artefacts) -> left out until replaced
+SKIP={"longhorn_sleep"}
 def latest(base):
     c=sorted(glob.glob(f"{RAW}/{base}.png")+glob.glob(f"{RAW}/{base}_v*.png")); return c[-1] if c else None
 def key(p,glass):
@@ -48,7 +50,7 @@ for mp in sorted(glob.glob(f"{RAW}/*_master.png")):
     frames={"master":(a0,m0)}
     for pose in POSES:
         p=latest(f"{sid}_{pose}")
-        if not p: continue
+        if not p or f"{sid}_{pose}" in SKIP: continue
         a,m=key(p,glass); dy,dx=shift(m,ref,cy)
         frames[pose]=(np.roll(np.roll(a,dy,0),dx,1),np.roll(np.roll(m,dy,0),dx,1))
     union=np.zeros_like(m0)
