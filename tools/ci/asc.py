@@ -233,7 +233,7 @@ def cmd_gamecenter():
     except RuntimeError:
         gcd = None
     if not gcd:
-        gcd = call("POST", "/gameCenterDetails", {"data": {"type": "gameCenterDetails", "attributes": {"challengeEnabled": True},
+        gcd = call("POST", "/gameCenterDetails", {"data": {"type": "gameCenterDetails", "attributes": {},
             "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
         say("- Game Center enabled for the app")
     have_lb = {x["attributes"]["vendorIdentifier"] for x in paged(f"/v1/gameCenterDetails/{gcd['id']}/gameCenterLeaderboards")}
