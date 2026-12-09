@@ -246,6 +246,8 @@
 	<true/>
 	<key>star_slip_hint_enabled</key>
 	<true/>
+	<key>story_enabled</key>
+	<true/>
 	<key>surprise_chest</key>
 	<string>{"every":10,"min_level":10,"rolls":2,"pool":[{"reward":{"coins":120},"weight":40},{"reward":{"packs":{"common":1}},"weight":25},{"reward":{"boosters":{"vacuum":1}},"weight":15},{"reward":{"gems":8},"weight":12,"big":true},{"reward":{"boosters":{"rainbow":1}},"weight":8,"big":true}]}</string>
 	<key>ui_reveal_levels</key>

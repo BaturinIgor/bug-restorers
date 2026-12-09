@@ -19,7 +19,12 @@
  ],
  "curator": [
   "happy",
-  "master"
+  "master",
+  "point",
+  "sad",
+  "talk",
+  "think",
+  "wow"
  ],
  "ladybug": [
   "master"
@@ -51,27 +56,49 @@
   "master"
  ],
  "villain_dust_king": [
+  "defeat",
+  "hit",
   "master"
  ],
  "villain_mold": [
+  "defeat",
+  "hit",
   "master"
  ],
  "villain_rust": [
+  "defeat",
+  "hit",
   "master"
  ],
  "villain_soot": [
+  "defeat",
+  "hit",
   "master"
  ],
  "visitor_beetle": [
-  "master"
+  "clap",
+  "look",
+  "master",
+  "walk_0",
+  "walk_1"
  ],
  "visitor_critic": [
+  "clap",
+  "look",
   "master"
  ],
  "visitor_grandma": [
-  "master"
+  "clap",
+  "look",
+  "master",
+  "walk_0",
+  "walk_1"
  ],
  "visitor_kid": [
-  "master"
+  "clap",
+  "look",
+  "master",
+  "walk_0",
+  "walk_1"
  ]
 }

@@ -953,6 +953,13 @@
       },
       "valueType": "JSON",
       "description": "Near-miss $0.99 offer (product near_miss) after a fail with few cells left"
+    },
+    "story_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Story dialogs: curator / villains before levels (Story.swift, docs/09 14)"
     }
   }
 }

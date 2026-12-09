@@ -134,6 +134,7 @@ enum RCFallbacks {
         "skin_shop_rotation": #"{"rare":2,"epic":1}"#,
         "species_bonus_enabled": #"true"#,
         "star_slip_hint_enabled": #"true"#,
+        "story_enabled": #"true"#,
         "surprise_chest": #"{"every":10,"min_level":10,"rolls":2,"pool":[{"reward":{"coins":120},"weight":40},{"reward":{"packs":{"common":1}},"weight":25},{"reward":{"boosters":{"vacuum":1}},"weight":15},{"reward":{"gems":8},"weight":12,"big":true},{"reward":{"boosters":{"rainbow":1}},"weight":8,"big":true}]}"#,
         "ui_reveal_levels": #"{"top_bar":3,"museum":4,"today":9,"collections":10,"skins":10,"shop":10,"golden_hall_teaser":18,"museum_cash":20,"ad_ladder":21,"photo":22,"events":17,"gems":25,"pass":30,"level_start_popup":30,"vip":40,"daily_puzzle":60,"masterpiece":60}"#,
         "vip_ad_ladder_multiplier": #"2"#,

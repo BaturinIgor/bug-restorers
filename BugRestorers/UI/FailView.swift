@@ -30,7 +30,7 @@ struct FailView: View {
         ZStack {
             Popup(title: L(info.near ? "rescue.near_title" : "rescue.title"), onClose: nil) {
                 VStack(spacing: 12) {
-                    RescueHeader(info: info)
+                    RescueHeader(info: info, level: controller.launch.context.isCampaign ? controller.launch.level.id : 0)
                         .onAppear {
                             guard !isTutorial, controller.launch.context.isCampaign, offer?.freeGift == false,
                                   NearMiss.shouldOffer(level: controller.launch.level.id, cellsLeft: info.cellsLeft) else { return }
@@ -109,6 +109,8 @@ struct FailView: View {
 /// "Almost! 3 cells left" / "Cleared 87%" and the progress bar.
 struct RescueHeader: View {
     let info: RescueInfo
+    /// Campaign level (0 = none): picks the villain who teases a near miss (Story.swift).
+    var level: Int = 0
 
     var body: some View {
         VStack(spacing: 6) {
@@ -118,6 +120,20 @@ struct RescueHeader: View {
                     .foregroundColor(Theme.accentDark)
                     .multilineTextAlignment(.center)
                     .juicePulse(true, amount: 0.05, period: 1.0)
+                if level > 0, let taunt = Story.nearMissTaunt(level: level),
+                   let img = BugSprites.image(taunt.speaker, pose: taunt.pose) {
+                    HStack(spacing: 8) {
+                        img.resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                            .frame(width: 52, height: 52)
+                            .juiceWobble(true, angle: 6, period: 0.9)
+                        Text(L(taunt.key))
+                            .font(Theme.font(14, .bold))
+                            .foregroundColor(Theme.ink)
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.creamDark))
+                    }
+                    .transition(.scale.combined(with: .opacity))
+                }
             }
             if Economy.shared.streakTier > 0 {
                 HStack(spacing: 6) {

@@ -98,6 +98,8 @@ enum Overlay: Identifiable, Equatable {
     case museumTask(String)
     case beat(BeatID)
     case preLevel(PreLevelScene, LevelStartRequest)
+    /// Story.swift beat before campaign level n.
+    case story(StoryBeat, Int)
     case roomOpened(String)
     case goldenDoors
     case goldenHall
@@ -136,6 +138,7 @@ enum Overlay: Identifiable, Equatable {
         case .museumTask(let id): return "museum_task_\(id)"
         case .beat(let b): return "beat_\(b.rawValue)"
         case .preLevel: return "pre_level"
+        case .story(let b, _): return "story_\(b.id)"
         case .roomOpened(let id): return "room_opened_\(id)"
         case .goldenDoors: return "golden_doors"
         case .goldenHall: return "golden_hall"
@@ -253,6 +256,10 @@ final class AppRouter: ObservableObject {
     /// Museum "Play · N" and the map: pre-level scene first (new species, first hard restoration, try-on),
     /// then level_start (from level 30 or on a boss) or the level at once.
     func playCampaign(_ n: Int) {
+        if let beat = Story.beat(beforeLevel: n) {
+            push(.story(beat, n))
+            return
+        }
         let director = OnboardingDirector.shared
         if let scene = director.preLevelScene(level: n) {
             push(.preLevel(scene, .campaign(n)))
@@ -268,6 +275,15 @@ final class AppRouter: ObservableObject {
         } else {
             startLevel(.campaign(n), boosters: [], tryOn: tryOn)
         }
+    }
+
+    /// A story beat is done (seen): the next beat, the pre-level scene or the level itself.
+    func finishStory(_ n: Int) {
+        overlays.removeAll {
+            if case .story = $0 { return true }
+            return false
+        }
+        playCampaign(n)
     }
 
     /// A pre-level scene is done: it leaves without reopening the first-session chain, then the level goes on.
@@ -686,6 +702,8 @@ struct OverlayHostV2: View {
             BeatSceneView(beat: id, onClose: onClose)
         case .preLevel(let scene, let req):
             PreLevelSceneView(scene: scene, request: req, onClose: onClose)
+        case .story(let beat, let n):
+            StoryDialogView(beat: beat, onDone: { AppRouter.shared.finishStory(n) })
         case .roomOpened(let id):
             RoomOpenedScene(roomId: id, onClose: onClose)
         case .goldenDoors:

@@ -105628,6 +105628,788 @@
           }
         }
       }
+    },
+    "story.name.curator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curator Beetle"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Куратор Жук"
+          }
+        }
+      }
+    },
+    "story.name.villain_mold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sir Mold"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сэр Плесень"
+          }
+        }
+      }
+    },
+    "story.name.villain_rust": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rusty"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ржавчина"
+          }
+        }
+      }
+    },
+    "story.name.villain_soot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soot"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копоть"
+          }
+        }
+      }
+    },
+    "story.name.villain_dust_king": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Dust King"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пыльный Король"
+          }
+        }
+      }
+    },
+    "story.intro.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouble, restorer! Last night the Dust King's gang sneaked into our museum."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Беда, реставратор! Ночью в наш музей пробралась банда Пыльного Короля."
+          }
+        }
+      }
+    },
+    "story.intro.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mold, Rust and Soot smeared every painting. Only your bugs can clean them!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плесень, Ржавчина и Копоть испачкали все картины. Отчистить их могут только твои жуки!"
+          }
+        }
+      }
+    },
+    "story.intro.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha! This museum is mine now. Not one painting will ever shine again!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ха! Теперь этот музей мой. Ни одна картина больше не заблестит!"
+          }
+        }
+      }
+    },
+    "story.villain_mold.taunt.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I covered everything in lovely green mold. Like it?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я покрыл тут всё чудесной зелёной плесенью. Нравится?"
+          }
+        }
+      }
+    },
+    "story.villain_mold.taunt.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damp, warm, cozy... I'm never leaving!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сыро, тепло, уютно... Я никуда не уйду!"
+          }
+        }
+      }
+    },
+    "story.villain_mold.taunt.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your bugs will slip on my slime!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твои жуки поскользнутся на моей слизи!"
+          }
+        }
+      }
+    },
+    "story.villain_rust.taunt.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creak-creak! I'll eat this frame full of holes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрип-скрип! Я проем эту раму до дыр."
+          }
+        }
+      }
+    },
+    "story.villain_rust.taunt.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can't beat rust. Rust is forever!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ржавчину не победить, она вечна!"
+          }
+        }
+      }
+    },
+    "story.villain_rust.taunt.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One more step and I'll rust your bugs!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё шаг, и я заржавлю твоих жуков!"
+          }
+        }
+      }
+    },
+    "story.villain_soot.taunt.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cough-cough! It'll be dark as a chimney in here."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кхе-кхе! Тут будет темно, как в печной трубе."
+          }
+        }
+      }
+    },
+    "story.villain_soot.taunt.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'll smoke out every brushstroke!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я закопчу каждый мазок!"
+          }
+        }
+      }
+    },
+    "story.villain_soot.taunt.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just try to scrub me off!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только попробуй меня оттереть!"
+          }
+        }
+      }
+    },
+    "story.villain_dust_king.taunt.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dust to dust! Kneel before the King!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пыль к пыли! На колени перед Королём!"
+          }
+        }
+      }
+    },
+    "story.villain_dust_king.taunt.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My dust bunnies are stronger than your bugs!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мои пылинки сильнее твоих жуков!"
+          }
+        }
+      }
+    },
+    "story.villain_dust_king.taunt.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I will never give up this hall!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот зал я не отдам никогда!"
+          }
+        }
+      }
+    },
+    "story.curator.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't listen to him. We've cleaned worse!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не слушай его. Мы и не такое отмывали!"
+          }
+        }
+      }
+    },
+    "story.curator.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan your moves: one smart bite beats ten hasty ones."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продумай ходы: один умный укус лучше десяти торопливых."
+          }
+        }
+      }
+    },
+    "story.curator.boss.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boosters are ready if you need them. Go!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бустеры наготове, если понадобятся. Вперёд!"
+          }
+        }
+      }
+    },
+    "story.villain_mold.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine, fine... I'm off to dry out."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ладно, ладно... Пойду подсохну."
+          }
+        }
+      }
+    },
+    "story.villain_mold.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ew, it's so clean. I don't like it here!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фу, как чисто. Мне тут не нравится!"
+          }
+        }
+      }
+    },
+    "story.villain_rust.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creak... I give up. Off to find an old nail."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрип... Сдаюсь. Пойду поищу старый гвоздь."
+          }
+        }
+      }
+    },
+    "story.villain_rust.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You polished me! Not fair!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ты меня отполировал! Нечестно!"
+          }
+        }
+      }
+    },
+    "story.villain_soot.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cough! White flag! Just not the soap!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кхе! Белый флаг! Только не мыло!"
+          }
+        }
+      }
+    },
+    "story.villain_soot.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'm going up the chimney. But I'll be back!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ухожу в трубу. Но я вернусь!"
+          }
+        }
+      }
+    },
+    "story.villain_dust_king.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achoo! This isn't over, restorer!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Апчхи! Это ещё не конец, реставратор!"
+          }
+        }
+      }
+    },
+    "story.villain_dust_king.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My crown... it's gathering dust from shame."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Моя корона... запылилась от стыда."
+          }
+        }
+      }
+    },
+    "story.curator.win.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bravo! The hall is shining again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браво! Зал снова сияет."
+          }
+        }
+      }
+    },
+    "story.curator.win.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Splendid work! Visitors are already coming in."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отличная работа! Посетители уже идут."
+          }
+        }
+      }
+    },
+    "story.curator.milestone.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look how this painting came back to life!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Посмотри, как ожила эта картина!"
+          }
+        }
+      }
+    },
+    "story.curator.milestone.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They say the Dust King hides in the golden hall."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говорят, Пыльный Король прячется в золотом зале."
+          }
+        }
+      }
+    },
+    "story.curator.milestone.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bugs adore you. I can tell by their antennae."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жуки тебя обожают. Я вижу по их усикам."
+          }
+        }
+      }
+    },
+    "story.curator.milestone.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A little more and the museum will open for everyone!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё немного, и музей откроется для всех!"
+          }
+        }
+      }
+    },
+    "story.curator.milestone.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every clean painting makes the gang weaker."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каждая чистая картина делает банду слабее."
+          }
+        }
+      }
+    },
+    "story.curator.milestone.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I found Leonardo's old brush... Just kidding. Or am I?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я нашёл старую кисть Леонардо... Шучу. Или нет?"
+          }
+        }
+      }
+    },
+    "story.curator.milestone.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visitors keep asking who the great restorer is. It's you!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Посетители спрашивают, кто этот великий реставратор. Это ты!"
+          }
+        }
+      }
+    },
+    "story.curator.milestone.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The villains are whispering. They're scared of you!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Злодеи шепчутся. Они тебя боятся!"
+          }
+        }
+      }
+    },
+    "story.final.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You got this far? The golden hall is MINE! All of it!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ты дошёл сюда? Золотой зал МОЙ! Весь!"
+          }
+        }
+      }
+    },
+    "story.final.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is it. Clean the last hall and the museum is free!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вот и всё. Отчисти последний зал, и музей свободен!"
+          }
+        }
+      }
+    },
+    "story.taunt.near.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heh-heh, so close!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хе-хе, почти!"
+          }
+        }
+      }
+    },
+    "story.taunt.near.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oops, just a tiny bit short!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ой, не хватило совсем чуть-чуть!"
+          }
+        }
+      }
+    },
+    "story.taunt.near.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One more drop and it'd be clean. But no!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё капельку, и было бы чисто. Но нет!"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

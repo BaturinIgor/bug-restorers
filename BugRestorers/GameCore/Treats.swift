@@ -36,6 +36,8 @@ struct FunState: Codable, Equatable {
     var nearMissShownToday: Int = 0
     var nearMissLastShown: Date? = nil
     var nearMissBought: Int = 0
+    // Story.swift: seen beat ids.
+    var storySeen: [String] = []
 }
 
 extension FunState {
@@ -53,6 +55,7 @@ extension FunState {
         nearMissShownToday = c.value(.nearMissShownToday, 0)
         nearMissLastShown = c.value(.nearMissLastShown, nil)
         nearMissBought = c.value(.nearMissBought, 0)
+        storySeen = c.value(.storySeen, [])
     }
 }
 

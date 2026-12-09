@@ -9,7 +9,8 @@ import sys,os,glob,json,numpy as np
 from PIL import Image
 from scipy import ndimage
 RAW,OUT=sys.argv[1],sys.argv[2]; SIZE=256
-POSES=["idle_1","run_0","run_1","bite_0","bite_1","bite_2","happy","sleep"]
+POSES=["idle_1","run_0","run_1","bite_0","bite_1","bite_2","happy","sleep",
+       "talk","wow","think","point","sad","hit","defeat","look","clap","walk_0","walk_1"]  # bugs + curator/villains/visitors
 GLASS=("longhorn","bee")
 # frames waiting for a Gemini redo (bad artefacts) -> left out until replaced
 SKIP={"longhorn_sleep"}

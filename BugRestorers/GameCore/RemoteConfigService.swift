@@ -24,6 +24,7 @@ enum RCKey: String, CaseIterable {
     case surpriseChest = "surprise_chest"
     case foilCards = "foil_cards"
     case nearMissOffer = "near_miss_offer"
+    case storyEnabled = "story_enabled"
     case economyStart = "economy_start"
     case rewardLevelCoinsBase = "reward_level_coins_base"
     case rewardLevelCoinsPerStar = "reward_level_coins_per_star"
