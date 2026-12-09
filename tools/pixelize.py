@@ -74,7 +74,7 @@ def merge(entries_new):
     print('updated %d entries in %s' % (len(entries_new), OUT))
 
 
-def download(dest):
+def download(dest, only=None, force_search=False):
     """Fetch 400px thumbnails via Special:FilePath into an EMPTY directory. Returns {id: path}."""
     os.makedirs(dest, exist_ok=True)
     if os.listdir(dest):
@@ -82,12 +82,16 @@ def download(dest):
     got = {}
     for row in PAINTINGS + MASTERPIECES:
         pid, wiki = row[0], row[-1]
+        if only and pid not in only:
+            continue
         url = commons_url(wiki, 1280)
+        if force_search:
+            url = commons_search(META[pid], pid) or url
         path = os.path.join(dest, pid + '.img')
         for attempt in range(5):
             if attempt >= 1 and url.startswith('https://commons.wikimedia.org/wiki/Special:FilePath'):
                 # file name moved or the thumbnail failed: search Commons by title + author
-                found = commons_search(META[pid])
+                found = commons_search(META[pid], pid)
                 if found:
                     url = found
                 else:
@@ -112,10 +116,23 @@ def download(dest):
 UA = {'User-Agent': 'BugRestorersArtFetcher/1.0 (https://baturinigor.github.io/bug-restorers/)'}
 
 
-def commons_search(row):
-    """Best Commons file for a META row (title + author): 1280 px thumbnail URL or None."""
+# Search words for files whose plain title + author finds a museum photo, a label or nothing.
+QUERY_OVERRIDE = {
+    'golden_autumn': 'Levitan Golden Autumn 1895 painting',
+    'siberian_crane': 'Mansur Siberian crane Jahangir painting',
+    'durer_self_portrait': 'Albrecht Durer Selbstbildnis im Pelzrock 1500',
+    'ardabil_carpet': 'Ardabil Carpet Victoria Albert',
+    'mansur_zebra': 'Mansur zebra 1621 painting',
+    'thousand_li': 'Wang Ximeng Thousand Li Rivers Mountains',
+}
+# Photos of galleries, labels or installations instead of the artwork itself.
+BAD_WORDS = ('exhibition', 'installation', 'label', 'visitor', 'wall', 'room', 'interior', 'sign', 'plaque', 'museum view')
+
+
+def commons_search(row, pid=None):
+    """Best Commons file for a META row (title + author): thumbnail URL (>= 900 px tall for long scrolls) or None."""
     title, author = row[1], row[3] if len(row) > 3 else ''
-    q = '%s %s' % (title, author.split(',')[0])
+    q = QUERY_OVERRIDE.get(pid) or '%s %s' % (title, author.split(',')[0])
     params = urllib.parse.urlencode({
         'action': 'query', 'format': 'json', 'generator': 'search', 'gsrnamespace': 6, 'gsrlimit': 8,
         'gsrsearch': q + ' filetype:bitmap', 'prop': 'imageinfo', 'iiprop': 'url|size|mime', 'iiurlwidth': 1280})
@@ -129,9 +146,29 @@ def commons_search(row):
     for p in sorted(pages.values(), key=lambda p: p.get('index', 99)):
         ii = (p.get('imageinfo') or [{}])[0]
         if ii.get('mime') not in ('image/jpeg', 'image/png', 'image/tiff'): continue
-        if min(ii.get('width', 0), ii.get('height', 0)) < 500: continue
-        best = ii.get('thumburl') or ii.get('url'); break
+        w, h = ii.get('width', 0), ii.get('height', 0)
+        if min(w, h) < 500: continue
+        if any(b in p.get('title', '').lower() for b in BAD_WORDS): continue
+        best = ii.get('thumburl') or ii.get('url')
+        if h and w / h > 1.6:   # long scroll: ask for a thumbnail tall enough for a sharp centre square
+            best = thumb_for(p.get('title'), min(12000, int(1000 * w / h))) or best
+        print('search %s -> %s' % (pid or title, p.get('title')))
+        break
     return best
+
+
+def thumb_for(file_title, width):
+    params = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'titles': file_title, 'prop': 'imageinfo',
+                                     'iiprop': 'url', 'iiurlwidth': width})
+    try:
+        req = urllib.request.Request('https://commons.wikimedia.org/w/api.php?' + params, headers=UA)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            pages = json.load(r).get('query', {}).get('pages', {})
+        for p in pages.values():
+            return (p.get('imageinfo') or [{}])[0].get('thumburl')
+    except Exception as ex:
+        print('thumb failed %s: %s' % (file_title, ex))
+    return None
 
 
 LIST_OUT = os.path.join(HERE, 'paintings_to_download.txt')
@@ -180,7 +217,8 @@ def main(argv):
     elif '--list' in argv:
         write_list()
     elif arg('--download'):
-        got = download(arg('--download'))
+        only = set(arg('--only').split(',')) if arg('--only') else None
+        got = download(arg('--download'), only=only, force_search='--search' in argv)
         merge([entry_for(pid, p) for pid, p in got.items()])
     else:
         print(__doc__)
