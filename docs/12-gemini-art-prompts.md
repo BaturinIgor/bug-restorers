@@ -1870,7 +1870,7 @@ Scene: a magical night garden: deep blue sky, big moon, stars, glowing fireflies
 
 ```
 STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
-Scene: a cozy crystal cave: glowing purple-free crystals in teal and amber, stalactites, warm lantern light.
+Scene: a cozy crystal cave: glowing crystals in teal and amber, stalactites, warm lantern light.
 ```
 
 ### 235. Фон карточек: Город
