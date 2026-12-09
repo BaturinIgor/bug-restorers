@@ -1576,3 +1576,223 @@ STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outlin
 Two separate objects side by side with a wide magenta gap, front view: 1) a gold pointer shaped like a beetle's mandible pointing straight down, with a red gem; 2) an ornate wooden and gold stand for a big round wheel, seen from the front, with an empty round space on top. No text.
 BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
 ```
+
+
+## Часть 9. UI-кит v2 (9 декабря): премиальный интерфейс
+
+Делай каждый в новом чате, без вложений. Для 9-слайс панелей важно: рамка одинаковой толщины по всем сторонам, центр ровный. Обои (224) без пурпурного фона.
+
+### 202. UI: ui_panel_popup
+Сохрани как: `ui_panel_popup.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A large square popup window panel: cream parchment center with a carved walnut-wood border and thin gold inner trim, small gold ornaments in the four corners, soft inner shadow. The border has the same thickness on all four sides and the corners are decorated, so it can be 9-slice stretched; the center is a flat even fill with no pattern. Front view, fills 90% of the image, 1024x1024.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 203. UI: ui_panel_small
+Сохрани как: `ui_panel_small.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A small rounded rectangle info panel: light cream center, thin walnut border with a gold line, no corner ornaments. The border has the same thickness on all four sides and the corners are decorated, so it can be 9-slice stretched; the center is a flat even fill with no pattern. Front view, 1024x1024.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 204. UI: ui_ribbon_title
+Сохрани как: `ui_ribbon_title.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A wide burgundy ribbon banner for a window title, with folded ends and a thin gold edge, empty flat middle area for text, front view, 3:1 wide, centered.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 205. UI: ui_btn_green
+Сохрани как: `ui_btn_green.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A wide glossy pill-shaped game button, juicy green with a lighter top half and darker bottom edge (3D pressable look), thin dark outline, empty (no icon, no text), front view, 3:1 wide, centered. Ends are round so the middle can be stretched.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 206. UI: ui_btn_blue
+Сохрани как: `ui_btn_blue.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+Same button shape and lighting as a glossy pill-shaped game button, but bright sky blue, empty, front view, 3:1 wide, centered.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 207. UI: ui_btn_orange
+Сохрани как: `ui_btn_orange.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+Same glossy pill-shaped game button, warm orange-gold, empty, front view, 3:1 wide, centered.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 208. UI: ui_btn_gray
+Сохрани как: `ui_btn_gray.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+Same glossy pill-shaped game button, muted gray-beige (disabled state), empty, front view, 3:1 wide, centered.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 209. UI: ui_btn_round_sheet
+Сохрани как: `ui_btn_round_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A sheet of 4 round game buttons on a 2x2 grid with wide magenta gaps, same size and light: red round close button with a white cross, round gold-rimmed button with an empty cream center, round green button with a white play triangle, round blue button with a white back arrow.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 210. UI: ui_top_bar_slot
+Сохрани как: `ui_top_bar_slot.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A horizontal currency counter capsule for the top bar: dark walnut-wood rounded capsule with a gold rim, empty flat middle for a number, a small round green plus button attached on the right end, front view, 4:1 wide.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 211. UI: ui_tabbar
+Сохрани как: `ui_tabbar.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A bottom navigation bar for a mobile game: long walnut-wood plank with gold trim along the top edge, five equal empty round sockets evenly spaced, front view, 5:1 wide. Ends are plain so it can be stretched.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 212. UI: ui_tab_icons
+Сохрани как: `ui_tab_icons.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A sheet of 16 separate game navigation icons on a 4x4 grid with wide magenta gaps, each centered, same size and light: museum building with columns, folded map, open card album, shopping basket, gear, golden trophy, calendar, cute beetle portrait badge, house, green play triangle, padlock, green check mark, music note, speaker, phone vibrating, globe.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 213. UI: ui_toggles
+Сохрани как: `ui_toggles.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+Two toggle switches side by side with a wide magenta gap: left one ON (green track, round gold knob shaped like a ladybug shell on the right), right one OFF (gray track, the same knob in gray on the left). Front view, same size.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 214. UI: ui_win_banner
+Сохрани как: `ui_win_banner.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A victory banner for the level-complete screen: wide gold-and-burgundy ribbon with three empty star sockets above it (middle one higher and larger), green laurel branches on both sides, a few confetti pieces. Empty middle of the ribbon for text. Front view, centered, wide.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 215. UI: ui_stars
+Сохрани как: `ui_stars.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+Three objects on one row with wide magenta gaps, same size: a big glossy gold star with a sparkle, an empty dark star socket (engraved, same shape), a silver star. Front view.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 216. UI: ui_sunburst
+Сохрани как: `ui_sunburst.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+Radiant warm golden light rays (sunburst) spreading from the center, soft glow, 12 rays, for showing behind a reward; edges fade out to the magenta background. Centered, square.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 217. UI: ui_fail_banner
+Сохрани как: `ui_fail_banner.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A 'level failed' banner: muted blue-gray ribbon slightly torn at one end with a small cute dust cloud on it, empty middle for text, front view, wide.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 218. UI: ui_play_plaque
+Сохрани как: `ui_play_plaque.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A big main 'Play' button for the home screen like in top casual games: large glossy green rounded plaque with a thick gold frame, small leaves and a tiny brush ornament on the frame corners, empty middle for text. Front view, 3:1 wide, centered.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 219. UI: ui_difficulty_badges
+Сохрани как: `ui_difficulty_badges.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+Three small badges in one row with wide magenta gaps, same size: green round badge with a leaf (normal), yellow-orange round badge with one flame (hard), red round badge with two flames and a tiny skull-free warning shine (very hard). Front view.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 220. UI: ui_reward_tile
+Сохрани как: `ui_reward_tile.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A small square reward tile: cream rounded square with a gold rim and a soft inner glow, empty center, front view, centered.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 221. UI: ui_progress_bar
+Сохрани как: `ui_progress_bar.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+Two items stacked with a wide magenta gap: top, an empty horizontal progress bar frame (dark walnut groove with gold rim, rounded ends); bottom, the matching fill strip (juicy green liquid with a white shine line, rounded ends). Both front view, 6:1 wide. Ends are round so the middle can be stretched.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 222. UI: ui_location_card
+Сохрани как: `ui_location_card.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A horizontal card for a list of museum halls: ornate walnut-wood frame with a gold plate area at the bottom (empty), a large empty magenta window inside the frame for a picture, front view, 2:1 wide.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 223. UI: ui_streak_icons
+Сохрани как: `ui_streak_icons.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+Three icons in one row with wide magenta gaps, same size: a small glowing candle (streak 1), a brighter oil lamp (streak 2), a big golden lantern with warm glow (streak 3). Cute, cozy, museum style. Front view.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
+
+### 224. UI: ui_wallpaper
+Сохрани как: `ui_wallpaper.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+Seamless tileable wallpaper pattern for menu backgrounds: muted burgundy damask with tiny gold beetle-shaped ornaments, low contrast, flat, no lighting. Fill the whole square (no magenta in this one), 1024x1024, tiles seamlessly on all edges.
+```
+
+### 225. UI: ui_badges_misc
+Сохрани как: `ui_badges_misc.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark.
+A sheet of 8 small UI badges on a 4x2 grid with wide magenta gaps, same light: red notification dot, gold 'new' starburst (empty), green check circle, small clock badge, gift ribbon bow, golden key, padlock (gray), small sparkle.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors in the object.
+```
