@@ -196,7 +196,7 @@ Welcome to Bug Restorers! 200 levels, 50 masterpieces and a squad of hungry bugs
 | Support URL | `https://<username>.github.io/support.html` (FAQ, email, «как удалить данные») | Да |
 | Marketing URL | `https://<username>.github.io/` (**нужен для app-ads.txt**, см. `05`, A7) | Нет, но нам нужен |
 | Privacy Policy URL | `https://<username>.github.io/privacy.html` (шаблон в разделе 14) | Да |
-| Email поддержки | отдельный ящик, например `bugrestorers.support@<почта>` | — |
+| Email поддержки | `dawnwell.app+bugrestorers@gmail.com` (общий ящик студии, игры различаются тегом после +) | — |
 | Copyright | `2027 <Имя Фамилия или компания>` | Да |
 
 ---
