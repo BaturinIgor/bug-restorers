@@ -211,8 +211,8 @@ extension LevelDef {
 // MARK: - Links
 
 enum AppLinks {
-    /// Replace with the real page before release (GitHub Pages / Notion).
-    static let privacyPolicy = URL(string: "https://example.com/bugrestorers/privacy")!
+    /// GitHub Pages (repo BaturinIgor.github.io); support page: /bug-restorers/
+    static let privacyPolicy = URL(string: "https://baturinigor.github.io/bug-restorers/privacy.html")!
     /// Apple's standard EULA (Terms of Use); required next to auto-renewable subscriptions (Guideline 3.1.2).
     static let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let supportEmail = "dawnwell.app+bugrestorers@gmail.com"
