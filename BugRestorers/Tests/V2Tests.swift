@@ -292,7 +292,12 @@ final class V2Tests: XCTestCase {
     }
 
     func testPhotoChallengeRoundTripAndLimits() {
-        let palette = (0..<12).map { i in RGB(r: Double(i * 20) / 255, g: Double(255 - i * 20) / 255, b: Double(i * 7) / 255) }
+        let palette: [RGB] = (0..<12).map { (i: Int) -> RGB in
+            let r = Double(i * 20) / 255
+            let g = Double(255 - i * 20) / 255
+            let b = Double(i * 7) / 255
+            return RGB(r: r, g: g, b: b)
+        }
         let pixels = (0..<400).map { UInt8($0 % 12) }
         let c = PhotoChallenge(difficulty: .hard, palette: palette, pixels: pixels, senderName: "Мона Лиза",
                                senderMoves: [12, 14, 9, 30])
