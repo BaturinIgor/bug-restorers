@@ -30,7 +30,7 @@ jobs:
     env:
       DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.dawnwell.bugrestorers' }}
-      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-3940256099942544~1458002511' }}
+      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-9867750696429328~5395236714' }}
       MARKETING_VERSION: ${{ inputs.marketing_version || '1.0.0' }}
       BUILD_NUMBER: ${{ github.run_number }}
     steps:

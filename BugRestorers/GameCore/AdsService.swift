@@ -29,8 +29,13 @@ import GoogleMobileAds
 /// Google's public TEST ad unit ids. Put your real AdMob ids here for release builds
 /// (and the real GADApplicationIdentifier in Info.plist). Never click your own live ads.
 struct AdUnitIDs {
-    static let rewarded = "ca-app-pub-3940256099942544/1712485313"      // TEST rewarded
-    static let interstitial = "ca-app-pub-3940256099942544/4411468910"  // TEST interstitial
+    #if DEBUG
+    static let rewarded = "ca-app-pub-3940256099942544/1712485313"      // Google TEST rewarded
+    #else
+    static let rewarded = "ca-app-pub-9867750696429328/3535680933"      // dawnwell / Bug Restorers rewarded
+    #endif
+    /// TODO: real interstitial unit not created yet (Google TEST id shows test ads only).
+    static let interstitial = "ca-app-pub-3940256099942544/4411468910"
 }
 
 /// Where an ad is offered/shown (analytics `placement`).

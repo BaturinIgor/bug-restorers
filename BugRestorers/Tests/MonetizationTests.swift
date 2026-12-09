@@ -108,7 +108,7 @@ final class MonetizationTests: XCTestCase {
 
         XCTAssertTrue(economy.buyBoosterWithGems(.ladybug, count: 2))
         XCTAssertEqual(economy.boosterCount(.ladybug), 2)
-        XCTAssertEqual(economy.gems, 940 - 50)
+        XCTAssertEqual(economy.gems, 940 - 2 * 29, "ladybug = 29 gems (RC gems_booster_prices)")
 
         store.update { s in
             s.lives = 1
@@ -325,7 +325,7 @@ final class MonetizationTests: XCTestCase {
         economy.earn(.gems, 100, source: .other)
         XCTAssertTrue(events.skipPassTierWithGems(pass))
         XCTAssertEqual(events.progressValue(for: pass), 7)
-        XCTAssertEqual(economy.gems, 70)
+        XCTAssertEqual(economy.gems, 80, "tier skip = 20 gems")
         XCTAssertEqual(events.progress(for: pass).tiersSkipped, 1)
     }
 
@@ -399,13 +399,19 @@ final class MonetizationTests: XCTestCase {
 
     func testGemOfferIsChosenOnlyWhenAffordable() {
         let shop = StoreService(store: store, economy: economy)
-        store.update { $0.failStreak = 3 }
+        // v2: the gem offer lives on the boss-fail trigger (docs/09 1.8): 99 gems, 2 fails on boss 30, no anthill
+        store.update { s in
+            s.attempt.level = 30
+            s.bossFails[30] = 2
+            s.boosters["anthill"] = 0
+        }
+        XCTAssertNil(shop.offer(for: .bossFail), "not affordable without gems")
         economy.earn(.gems, 100, source: .other)
-        let offer = shop.offer(for: .failStreak)
-        XCTAssertEqual(offer?.id, "fail_streak_gems")
+        let offer = shop.offer(for: .bossFail)
+        XCTAssertEqual(offer?.id, "boss_gems")
         let reward = offer.flatMap { shop.buyOfferWithGems($0) }
-        XCTAssertEqual(reward?.boosterCount(.ladybug), 3)
-        XCTAssertEqual(economy.gems, 51)
+        XCTAssertEqual(reward?.boosterCount(.anthill), 2)
+        XCTAssertEqual(economy.gems, 1)
         XCTAssertNil(shop.buyOfferWithGems(OfferDef(id: "x", trigger: "low_coins", product: "coins_s")), "IAP offers are not bought with gems")
     }
 
