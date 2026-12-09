@@ -52,6 +52,8 @@ struct DailyTasksView: View {
                 Text(title(t))
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
                 ProgressBar(value: Double(min(t.progress, t.target)) / Double(max(1, t.target)), height: 14,
                             tint: Theme.green, label: "\(min(t.progress, t.target))/\(t.target)")
             }

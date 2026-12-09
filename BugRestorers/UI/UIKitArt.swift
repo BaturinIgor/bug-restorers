@@ -194,6 +194,7 @@ struct KitRibbon: View {
             .shadow(color: Color(hex: "#5A1420"), radius: 0, x: 0, y: 2)
             .lineLimit(1)
             .minimumScaleFactor(0.55)
+            .frame(maxWidth: 210)
             .padding(.horizontal, 54)
             .padding(.vertical, 12)
             .frame(minWidth: 220)

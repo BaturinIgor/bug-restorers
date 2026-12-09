@@ -30,7 +30,7 @@ struct ProfileView: View {
                                         .shadow(color: .black.opacity(0.4), radius: 2)
                                 }
                             }
-                        TextField(L("profile.name_placeholder"), text: $name)
+                        TextField("", text: $name, prompt: Text(L("profile.name_placeholder")).foregroundColor(Theme.inkSoft.opacity(0.8)))
                             .font(Theme.font(20, .heavy))
                             .foregroundColor(Theme.ink)
                             .multilineTextAlignment(.center)

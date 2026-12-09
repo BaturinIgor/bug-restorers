@@ -109,9 +109,18 @@ struct HomeView: View {
         .padding(.top, 6)
         .padding(.bottom, 4)
         .background(
-            Theme.backgroundDeep
-                .overlay(Rectangle().fill(Theme.goldFrameGradient).frame(height: 2), alignment: .top)
-                .ignoresSafeArea(edges: .bottom)
+            Group {
+                if UIKitArt.has("ui_tabbar_bg") {
+                    // Wooden shelf from the UI kit (prompt 21x); caps keep the rounded ends.
+                    SlicedArt(name: "ui_tabbar_bg", caps: EdgeInsets(top: 60, leading: 80, bottom: 60, trailing: 80), scale: 2.2)
+                        .padding(.horizontal, -4)
+                        .background(Color(hex: "#3B2416").ignoresSafeArea(edges: .bottom).padding(.top, 40))
+                } else {
+                    Theme.backgroundDeep
+                        .overlay(Rectangle().fill(Theme.goldFrameGradient).frame(height: 2), alignment: .top)
+                        .ignoresSafeArea(edges: .bottom)
+                }
+            }
         )
     }
 
@@ -122,20 +131,34 @@ struct HomeView: View {
             Haptics.shared.selection()
             withAnimation(.easeInOut(duration: 0.2)) { router.homeTab = tab }
         } label: {
-            VStack(spacing: 3) {
-                Image(systemName: tab.symbol)
-                    .font(.system(size: selected ? 24 : 20, weight: .bold))
+            VStack(spacing: 2) {
+                if UIKitArt.has(tab.kitIcon) {
+                    ZStack {
+                        KitImage(name: "ui_tab_socket")
+                            .frame(width: 50, height: 50)
+                        KitImage(name: tab.kitIcon)
+                            .frame(width: selected ? 40 : 32, height: selected ? 40 : 32)
+                            .saturation(selected ? 1 : 0.55)
+                    }
+                    .scaleEffect(selected ? 1.08 : 1)
+                    .shadow(color: selected ? Theme.goldLight.opacity(0.7) : .clear, radius: 6)
+                } else {
+                    Image(systemName: tab.symbol)
+                        .font(.system(size: selected ? 24 : 20, weight: .bold))
+                }
                 Text(tab.title)
                     .font(Theme.font(11, .heavy))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .foregroundColor(selected ? Theme.goldLight : Theme.cream.opacity(0.85))
+                    .shadow(color: .black.opacity(0.6), radius: 0, x: 0, y: 1)
             }
             .foregroundColor(selected ? Theme.ink : Theme.textOnDarkSoft)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .padding(.vertical, 6)
+            .padding(.vertical, 4)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(selected ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.clear))
+                    .fill(selected && !UIKitArt.has(tab.kitIcon) ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.clear))
                     .padding(.horizontal, 3)
             )
             .overlay(alignment: .topTrailing) {

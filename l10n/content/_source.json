@@ -1,0 +1,2542 @@
+{
+ "cardset.garden.name": {
+  "en": "Garden",
+  "ru": "Сад"
+ },
+ "cardset.meadow.name": {
+  "en": "Meadow",
+  "ru": "Луг"
+ },
+ "cardset.forest.name": {
+  "en": "Forest",
+  "ru": "Лес"
+ },
+ "cardset.pond.name": {
+  "en": "Pond",
+  "ru": "Пруд"
+ },
+ "cardset.desert.name": {
+  "en": "Desert",
+  "ru": "Пустыня"
+ },
+ "cardset.tropics.name": {
+  "en": "Tropics",
+  "ru": "Тропики"
+ },
+ "cardset.mountains.name": {
+  "en": "Mountains",
+  "ru": "Горы"
+ },
+ "cardset.night.name": {
+  "en": "Night",
+  "ru": "Ночь"
+ },
+ "cardset.cave.name": {
+  "en": "Cave",
+  "ru": "Пещера"
+ },
+ "cardset.city.name": {
+  "en": "City",
+  "ru": "Город"
+ },
+ "cardset.island.name": {
+  "en": "Island",
+  "ru": "Остров"
+ },
+ "cardset.royal_garden.name": {
+  "en": "Royal Garden",
+  "ru": "Королевский сад"
+ },
+ "card.sp_garden_1.name": {
+  "en": "Rose Ant",
+  "ru": "Розовый муравей"
+ },
+ "card.sp_garden_1.fact": {
+  "en": "Ants can carry 10 to 50 times their own body weight.",
+  "ru": "Муравьи переносят грузы в 10–50 раз тяжелее себя."
+ },
+ "card.sp_garden_2.name": {
+  "en": "Mint Longhorn",
+  "ru": "Мятный усач"
+ },
+ "card.sp_garden_2.fact": {
+  "en": "Longhorn beetles are named for antennae that can be longer than their bodies.",
+  "ru": "Усачи названы так за усики, которые бывают длиннее тела."
+ },
+ "card.sp_garden_3.name": {
+  "en": "Pea Bee",
+  "ru": "Гороховая пчела"
+ },
+ "card.sp_garden_3.fact": {
+  "en": "A honeybee can visit up to 100 flowers on one trip.",
+  "ru": "Пчела за один вылет может посетить до 100 цветков."
+ },
+ "card.sp_garden_4.name": {
+  "en": "Daisy Caterpillar",
+  "ru": "Ромашковая гусеница"
+ },
+ "card.sp_garden_4.fact": {
+  "en": "A caterpillar can grow about 1,000 times heavier before it pupates.",
+  "ru": "Гусеница до окукливания может потяжелеть примерно в 1000 раз."
+ },
+ "card.sp_garden_5.name": {
+  "en": "Tulip Scarab",
+  "ru": "Тюльпановый скарабей"
+ },
+ "card.sp_garden_5.fact": {
+  "en": "Dung beetles can roll balls up to 50 times their own weight.",
+  "ru": "Навозники катят шарики в 50 раз тяжелее себя."
+ },
+ "card.sp_garden_6.name": {
+  "en": "Lilac Ant",
+  "ru": "Сиреневый муравей"
+ },
+ "card.sp_garden_6.fact": {
+  "en": "Some ant colonies have millions of workers.",
+  "ru": "В некоторых колониях муравьёв живут миллионы рабочих."
+ },
+ "card.sp_garden_7.name": {
+  "en": "Cherry Longhorn",
+  "ru": "Вишнёвый усач"
+ },
+ "card.sp_garden_7.fact": {
+  "en": "The titan beetle, a longhorn, can grow about 16 cm long.",
+  "ru": "Жук-титан из семейства усачей вырастает примерно до 16 см."
+ },
+ "card.sp_garden_8.name": {
+  "en": "Peony Bee",
+  "ru": "Пионовая пчела"
+ },
+ "card.sp_garden_8.fact": {
+  "en": "Honeybees dance to show each other where flowers are.",
+  "ru": "Пчёлы танцуют, чтобы показать сородичам, где цветы."
+ },
+ "card.sp_garden_9.name": {
+  "en": "Grand Garden Caterpillar",
+  "ru": "Великая садовая гусеница"
+ },
+ "card.sp_garden_9.fact": {
+  "en": "A caterpillar has about 4,000 muscles; a human has about 650.",
+  "ru": "У гусеницы около 4000 мышц, а у человека около 650."
+ },
+ "card.sp_meadow_1.name": {
+  "en": "Clover Longhorn",
+  "ru": "Клеверный усач"
+ },
+ "card.sp_meadow_1.fact": {
+  "en": "Longhorn larvae can live inside wood for several years.",
+  "ru": "Личинки усачей живут в древесине по нескольку лет."
+ },
+ "card.sp_meadow_2.name": {
+  "en": "Grassy Bee",
+  "ru": "Травяная пчела"
+ },
+ "card.sp_meadow_2.fact": {
+  "en": "Bees see ultraviolet patterns on flowers that we cannot see.",
+  "ru": "Пчёлы видят ультрафиолетовые узоры цветов, невидимые нам."
+ },
+ "card.sp_meadow_3.name": {
+  "en": "Buttercup Caterpillar",
+  "ru": "Лютиковая гусеница"
+ },
+ "card.sp_meadow_3.fact": {
+  "en": "Caterpillars have 12 tiny simple eyes called stemmata.",
+  "ru": "У гусеницы 12 крошечных простых глазков."
+ },
+ "card.sp_meadow_4.name": {
+  "en": "Poppy Scarab",
+  "ru": "Маковый скарабей"
+ },
+ "card.sp_meadow_4.fact": {
+  "en": "Dung beetles steer at night using the Milky Way.",
+  "ru": "Навозники ночью ориентируются по Млечному Пути."
+ },
+ "card.sp_meadow_5.name": {
+  "en": "Dandelion Ant",
+  "ru": "Одуванчиковый муравей"
+ },
+ "card.sp_meadow_5.fact": {
+  "en": "Ants talk with smells called pheromones.",
+  "ru": "Муравьи общаются запахами — феромонами."
+ },
+ "card.sp_meadow_6.name": {
+  "en": "Breezy Longhorn",
+  "ru": "Ветреный усач"
+ },
+ "card.sp_meadow_6.fact": {
+  "en": "Many longhorns squeak by rubbing body parts together.",
+  "ru": "Многие усачи скрипят, потирая части тела друг о друга."
+ },
+ "card.sp_meadow_7.name": {
+  "en": "Cornflower Bee",
+  "ru": "Васильковая пчела"
+ },
+ "card.sp_meadow_7.fact": {
+  "en": "A honeybee beats its wings about 200 times per second.",
+  "ru": "Пчела делает около 200 взмахов крыльями в секунду."
+ },
+ "card.sp_meadow_8.name": {
+  "en": "Rainbow Scarab",
+  "ru": "Радужный скарабей"
+ },
+ "card.sp_meadow_8.fact": {
+  "en": "Ancient Egyptians linked the scarab with the rising sun.",
+  "ru": "Древние египтяне связывали скарабея с восходом солнца."
+ },
+ "card.sp_meadow_9.name": {
+  "en": "Sunlit Ant",
+  "ru": "Солнечный муравей"
+ },
+ "card.sp_meadow_9.fact": {
+  "en": "Leafcutter ants grow fungus gardens for food.",
+  "ru": "Муравьи-листорезы выращивают грибы на своих «фермах»."
+ },
+ "card.sp_forest_1.name": {
+  "en": "Moss Bee",
+  "ru": "Моховая пчела"
+ },
+ "card.sp_forest_1.fact": {
+  "en": "Bumblebees warm up by shivering, so they can fly in the cold.",
+  "ru": "Шмели разогреваются дрожью мышц и летают даже в холод."
+ },
+ "card.sp_forest_2.name": {
+  "en": "Pine Caterpillar",
+  "ru": "Сосновая гусеница"
+ },
+ "card.sp_forest_2.fact": {
+  "en": "Caterpillars breathe through holes along their sides.",
+  "ru": "Гусеницы дышат через отверстия по бокам тела."
+ },
+ "card.sp_forest_3.name": {
+  "en": "Fern Scarab",
+  "ru": "Папоротниковый скарабей"
+ },
+ "card.sp_forest_3.fact": {
+  "en": "A Goliath beetle larva can weigh about 100 grams.",
+  "ru": "Личинка жука-голиафа может весить около 100 граммов."
+ },
+ "card.sp_forest_4.name": {
+  "en": "Acorn Ant",
+  "ru": "Жёлудевый муравей"
+ },
+ "card.sp_forest_4.fact": {
+  "en": "A queen ant can live for more than 20 years.",
+  "ru": "Муравьиная матка может прожить больше 20 лет."
+ },
+ "card.sp_forest_5.name": {
+  "en": "Birch Longhorn",
+  "ru": "Берёзовый усач"
+ },
+ "card.sp_forest_5.fact": {
+  "en": "There are more than 35,000 species of longhorn beetles.",
+  "ru": "Известно более 35 000 видов усачей."
+ },
+ "card.sp_forest_6.name": {
+  "en": "Mushroom Bee",
+  "ru": "Грибная пчела"
+ },
+ "card.sp_forest_6.fact": {
+  "en": "Honey found in ancient Egyptian tombs was still edible.",
+  "ru": "Мёд из древнеегипетских гробниц оказался всё ещё съедобным."
+ },
+ "card.sp_forest_7.name": {
+  "en": "Oak Ladybug",
+  "ru": "Дубовая божья коровка"
+ },
+ "card.sp_forest_7.fact": {
+  "en": "A ladybug can eat about 5,000 aphids in its life.",
+  "ru": "Божья коровка за жизнь съедает около 5000 тлей."
+ },
+ "card.sp_forest_8.name": {
+  "en": "Misty Ant",
+  "ru": "Туманный муравей"
+ },
+ "card.sp_forest_8.fact": {
+  "en": "Ants have no lungs: air enters through tiny holes called spiracles.",
+  "ru": "У муравьёв нет лёгких: воздух входит через крошечные дыхальца."
+ },
+ "card.sp_forest_9.name": {
+  "en": "Ancient Longhorn",
+  "ru": "Древний усач"
+ },
+ "card.sp_forest_9.fact": {
+  "en": "Some longhorns look like wasps to scare off birds.",
+  "ru": "Некоторые усачи похожи на ос и так отпугивают птиц."
+ },
+ "card.sp_pond_1.name": {
+  "en": "Reed Caterpillar",
+  "ru": "Камышовая гусеница"
+ },
+ "card.sp_pond_1.fact": {
+  "en": "Some caterpillars look like bird droppings to avoid being eaten.",
+  "ru": "Некоторые гусеницы притворяются птичьим помётом, чтобы их не съели."
+ },
+ "card.sp_pond_2.name": {
+  "en": "Dewy Scarab",
+  "ru": "Росистый скарабей"
+ },
+ "card.sp_pond_2.fact": {
+  "en": "The Hercules beetle can reach about 17 cm, horn included.",
+  "ru": "Жук-геркулес вместе с рогом достигает около 17 см."
+ },
+ "card.sp_pond_3.name": {
+  "en": "Pebble Ant",
+  "ru": "Галечный муравей"
+ },
+ "card.sp_pond_3.fact": {
+  "en": "Weaver ants stitch leaves together with silk made by their larvae.",
+  "ru": "Муравьи-ткачи сшивают листья шёлком своих личинок."
+ },
+ "card.sp_pond_4.name": {
+  "en": "Willow Longhorn",
+  "ru": "Ивовый усач"
+ },
+ "card.sp_pond_4.fact": {
+  "en": "The Rosalia longhorn is blue-grey with velvet black spots.",
+  "ru": "Альпийский усач голубовато-серый с бархатными чёрными пятнами."
+ },
+ "card.sp_pond_5.name": {
+  "en": "Lily Bee",
+  "ru": "Кувшинковая пчела"
+ },
+ "card.sp_pond_5.fact": {
+  "en": "A worker bee makes about 1/12 of a teaspoon of honey in her life.",
+  "ru": "Рабочая пчела за жизнь делает около 1/12 чайной ложки мёда."
+ },
+ "card.sp_pond_6.name": {
+  "en": "Rainy Caterpillar",
+  "ru": "Дождевая гусеница"
+ },
+ "card.sp_pond_6.fact": {
+  "en": "A silkworm spins one thread that can be about 1 km long.",
+  "ru": "Тутовый шелкопряд прядёт одну нить длиной около километра."
+ },
+ "card.sp_pond_7.name": {
+  "en": "Lotus Ant",
+  "ru": "Лотосовый муравей"
+ },
+ "card.sp_pond_7.fact": {
+  "en": "Fire ants link together into living rafts to survive floods.",
+  "ru": "Огненные муравьи сцепляются в живой плот и переживают наводнения."
+ },
+ "card.sp_pond_8.name": {
+  "en": "Mirror Longhorn",
+  "ru": "Зеркальный усач"
+ },
+ "card.sp_pond_8.fact": {
+  "en": "Longhorn beetles help forests recycle dead wood.",
+  "ru": "Усачи помогают лесу перерабатывать мёртвую древесину."
+ },
+ "card.sp_pond_9.name": {
+  "en": "Pearl Bee",
+  "ru": "Жемчужная пчела"
+ },
+ "card.sp_pond_9.fact": {
+  "en": "Bees have five eyes: two large and three small ones.",
+  "ru": "У пчелы пять глаз: два больших и три маленьких."
+ },
+ "card.sp_desert_1.name": {
+  "en": "Sandy Scarab",
+  "ru": "Песчаный скарабей"
+ },
+ "card.sp_desert_1.fact": {
+  "en": "Horned scarabs wrestle rivals with their horns.",
+  "ru": "Рогатые скарабеи борются с соперниками рогами."
+ },
+ "card.sp_desert_2.name": {
+  "en": "Dune Ant",
+  "ru": "Барханный муравей"
+ },
+ "card.sp_desert_2.fact": {
+  "en": "Honeypot ants store nectar in the bellies of special workers.",
+  "ru": "Медовые муравьи хранят нектар в брюшках особых рабочих."
+ },
+ "card.sp_desert_3.name": {
+  "en": "Cactus Longhorn",
+  "ru": "Кактусовый усач"
+ },
+ "card.sp_desert_3.fact": {
+  "en": "Many adult longhorns feed on pollen and visit flowers.",
+  "ru": "Многие взрослые усачи едят пыльцу и посещают цветы."
+ },
+ "card.sp_desert_4.name": {
+  "en": "Dusty Bee",
+  "ru": "Пыльная пчела"
+ },
+ "card.sp_desert_4.fact": {
+  "en": "A bee colony keeps its brood at about 35 degrees Celsius.",
+  "ru": "Пчёлы держат температуру у расплода около 35 °C."
+ },
+ "card.sp_desert_5.name": {
+  "en": "Amber Scarab",
+  "ru": "Янтарный скарабей"
+ },
+ "card.sp_desert_5.fact": {
+  "en": "Rhinoceros beetles can lift many times their own weight.",
+  "ru": "Жуки-носороги поднимают груз во много раз тяжелее себя."
+ },
+ "card.sp_desert_6.name": {
+  "en": "Mirage Ant",
+  "ru": "Миражный муравей"
+ },
+ "card.sp_desert_6.fact": {
+  "en": "Army ants build bridges and nests out of their own bodies.",
+  "ru": "Кочевые муравьи строят мосты и гнёзда из собственных тел."
+ },
+ "card.sp_desert_7.name": {
+  "en": "Copper Longhorn",
+  "ru": "Медный усач"
+ },
+ "card.sp_desert_7.fact": {
+  "en": "Long antennae help a longhorn smell food and mates.",
+  "ru": "Длинные усики помогают усачу находить еду и пару по запаху."
+ },
+ "card.sp_desert_8.name": {
+  "en": "Pharaoh Bee",
+  "ru": "Фараонова пчела"
+ },
+ "card.sp_desert_8.fact": {
+  "en": "Most bee species live alone, not in hives.",
+  "ru": "Большинство видов пчёл живут поодиночке, а не в ульях."
+ },
+ "card.sp_desert_9.name": {
+  "en": "Golden Caterpillar",
+  "ru": "Золотая гусеница"
+ },
+ "card.sp_desert_9.fact": {
+  "en": "Monarch caterpillars eat milkweed and become poisonous to birds.",
+  "ru": "Гусеницы монарха едят ваточник и становятся ядовитыми для птиц."
+ },
+ "card.sp_tropics_1.name": {
+  "en": "Mango Ant",
+  "ru": "Манговый муравей"
+ },
+ "card.sp_tropics_1.fact": {
+  "en": "Ants lived alongside dinosaurs over 100 million years ago.",
+  "ru": "Муравьи жили рядом с динозаврами более 100 миллионов лет назад."
+ },
+ "card.sp_tropics_2.name": {
+  "en": "Palm Longhorn",
+  "ru": "Пальмовый усач"
+ },
+ "card.sp_tropics_2.fact": {
+  "en": "Longhorn larvae can chew so loudly you can hear them in logs.",
+  "ru": "Личинки усачей иногда грызут так громко, что их слышно в брёвнах."
+ },
+ "card.sp_tropics_3.name": {
+  "en": "Banana Bee",
+  "ru": "Банановая пчела"
+ },
+ "card.sp_tropics_3.fact": {
+  "en": "In experiments, bees learned to recognize human faces.",
+  "ru": "В опытах пчёлы научились узнавать человеческие лица."
+ },
+ "card.sp_tropics_4.name": {
+  "en": "Lime Ladybug",
+  "ru": "Лаймовая божья коровка"
+ },
+ "card.sp_tropics_4.fact": {
+  "en": "Scared ladybugs ooze a bitter yellow fluid from their knees.",
+  "ru": "Испуганная божья коровка выделяет из коленей горькую жёлтую жидкость."
+ },
+ "card.sp_tropics_5.name": {
+  "en": "Orchid Ant",
+  "ru": "Орхидейный муравей"
+ },
+ "card.sp_tropics_5.fact": {
+  "en": "Some ants herd aphids and collect their sweet honeydew.",
+  "ru": "Некоторые муравьи «пасут» тлей и собирают их сладкую падь."
+ },
+ "card.sp_tropics_6.name": {
+  "en": "Coconut Longhorn",
+  "ru": "Кокосовый усач"
+ },
+ "card.sp_tropics_6.fact": {
+  "en": "The tanner beetle is one of the largest longhorns in Europe.",
+  "ru": "Усач-кожевник — один из крупнейших усачей Европы."
+ },
+ "card.sp_tropics_7.name": {
+  "en": "Emerald Bee",
+  "ru": "Изумрудная пчела"
+ },
+ "card.sp_tropics_7.fact": {
+  "en": "Bees help pollinate about a third of the crops we eat.",
+  "ru": "Пчёлы помогают опылять около трети культур, которые мы едим."
+ },
+ "card.sp_tropics_8.name": {
+  "en": "Tiger Caterpillar",
+  "ru": "Тигровая гусеница"
+ },
+ "card.sp_tropics_8.fact": {
+  "en": "Caterpillars have six true legs plus extra soft prolegs.",
+  "ru": "У гусеницы шесть настоящих ног и ещё мягкие ложные ножки."
+ },
+ "card.sp_tropics_9.name": {
+  "en": "Sunset Scarab",
+  "ru": "Закатный скарабей"
+ },
+ "card.sp_tropics_9.fact": {
+  "en": "Some scarabs shine like polished gold.",
+  "ru": "Некоторые скарабеи блестят, как полированное золото."
+ },
+ "card.sp_mountains_1.name": {
+  "en": "Rocky Longhorn",
+  "ru": "Скалистый усач"
+ },
+ "card.sp_mountains_1.fact": {
+  "en": "Wasp-like longhorns even move in quick jerks, like wasps.",
+  "ru": "Усачи, похожие на ос, даже двигаются рывками, как осы."
+ },
+ "card.sp_mountains_2.name": {
+  "en": "Snowy Bee",
+  "ru": "Снежная пчела"
+ },
+ "card.sp_mountains_2.fact": {
+  "en": "Mason bees build their nests out of mud.",
+  "ru": "Пчёлы-осмии строят гнёзда из глины."
+ },
+ "card.sp_mountains_3.name": {
+  "en": "Alpine Caterpillar",
+  "ru": "Альпийская гусеница"
+ },
+ "card.sp_mountains_3.fact": {
+  "en": "Inchworms walk by looping their bodies.",
+  "ru": "Гусеницы-пяденицы шагают, изгибая тело петлёй."
+ },
+ "card.sp_mountains_4.name": {
+  "en": "Granite Ant",
+  "ru": "Гранитный муравей"
+ },
+ "card.sp_mountains_4.fact": {
+  "en": "Trap-jaw ants snap their jaws faster than almost any animal moves.",
+  "ru": "Муравьи-капканы смыкают челюсти быстрее почти любого движения в природе."
+ },
+ "card.sp_mountains_5.name": {
+  "en": "Edelweiss Longhorn",
+  "ru": "Эдельвейсовый усач"
+ },
+ "card.sp_mountains_5.fact": {
+  "en": "Many longhorns live only a few weeks as adults.",
+  "ru": "Многие усачи живут взрослыми лишь несколько недель."
+ },
+ "card.sp_mountains_6.name": {
+  "en": "Glacier Bee",
+  "ru": "Ледниковая пчела"
+ },
+ "card.sp_mountains_6.fact": {
+  "en": "Bees build hexagon cells, the most efficient shape for wax.",
+  "ru": "Пчёлы строят шестиугольные соты — самую экономную форму."
+ },
+ "card.sp_mountains_7.name": {
+  "en": "Cloud Caterpillar",
+  "ru": "Облачная гусеница"
+ },
+ "card.sp_mountains_7.fact": {
+  "en": "Some caterpillars show fake eyes to scare enemies.",
+  "ru": "Некоторые гусеницы показывают «ложные глаза», чтобы пугать врагов."
+ },
+ "card.sp_mountains_8.name": {
+  "en": "Crystal Scarab",
+  "ru": "Хрустальный скарабей"
+ },
+ "card.sp_mountains_8.fact": {
+  "en": "Dung beetles bury dung and make the soil richer.",
+  "ru": "Навозники закапывают навоз и делают почву плодороднее."
+ },
+ "card.sp_mountains_9.name": {
+  "en": "Sky Ant",
+  "ru": "Небесный муравей"
+ },
+ "card.sp_mountains_9.fact": {
+  "en": "Desert ants find home by counting steps and reading the sun.",
+  "ru": "Пустынные муравьи находят дом, считая шаги и глядя на солнце."
+ },
+ "card.sp_night_1.name": {
+  "en": "Moon Bee",
+  "ru": "Лунная пчела"
+ },
+ "card.sp_night_1.fact": {
+  "en": "A honeybee queen can lay up to 2,000 eggs a day.",
+  "ru": "Пчелиная матка откладывает до 2000 яиц в день."
+ },
+ "card.sp_night_2.name": {
+  "en": "Dusk Scarab",
+  "ru": "Сумеречный скарабей"
+ },
+ "card.sp_night_2.fact": {
+  "en": "A dung beetle climbs its ball and turns around to check direction.",
+  "ru": "Навозник забирается на шарик и кружится, сверяя направление."
+ },
+ "card.sp_night_3.name": {
+  "en": "Sleepy Ant",
+  "ru": "Сонный муравей"
+ },
+ "card.sp_night_3.fact": {
+  "en": "The bullet ant has one of the most painful stings of any insect.",
+  "ru": "У муравья-пули один из самых болезненных укусов среди насекомых."
+ },
+ "card.sp_night_4.name": {
+  "en": "Velvet Longhorn",
+  "ru": "Бархатный усач"
+ },
+ "card.sp_night_4.fact": {
+  "en": "Longhorn beetles are named for antennae that can be longer than their bodies.",
+  "ru": "Усачи названы так за усики, которые бывают длиннее тела."
+ },
+ "card.sp_night_5.name": {
+  "en": "Glowing Bee",
+  "ru": "Светящаяся пчела"
+ },
+ "card.sp_night_5.fact": {
+  "en": "Bees can taste with their feet.",
+  "ru": "Пчёлы чувствуют вкус лапками."
+ },
+ "card.sp_night_6.name": {
+  "en": "Starry Caterpillar",
+  "ru": "Звёздная гусеница"
+ },
+ "card.sp_night_6.fact": {
+  "en": "A caterpillar's first meal is often its own eggshell.",
+  "ru": "Первая еда гусеницы — часто её собственная яйцевая оболочка."
+ },
+ "card.sp_night_7.name": {
+  "en": "Midnight Scarab",
+  "ru": "Полуночный скарабей"
+ },
+ "card.sp_night_7.fact": {
+  "en": "A cockchafer larva lives underground for 3 to 4 years.",
+  "ru": "Личинка майского жука живёт под землёй 3–4 года."
+ },
+ "card.sp_night_8.name": {
+  "en": "Aurora Ant",
+  "ru": "Сияющий муравей"
+ },
+ "card.sp_night_8.fact": {
+  "en": "An ant has a social stomach to carry food for its nestmates.",
+  "ru": "У муравья есть «общий желудок», чтобы приносить еду сородичам."
+ },
+ "card.sp_night_9.name": {
+  "en": "Comet Longhorn",
+  "ru": "Кометный усач"
+ },
+ "card.sp_night_9.fact": {
+  "en": "The titan beetle, a longhorn, can grow about 16 cm long.",
+  "ru": "Жук-титан из семейства усачей вырастает примерно до 16 см."
+ },
+ "card.sp_cave_1.name": {
+  "en": "Stone Ladybug",
+  "ru": "Каменная божья коровка"
+ },
+ "card.sp_cave_1.fact": {
+  "en": "A ladybug's spots do not tell its age.",
+  "ru": "Число пятнышек божьей коровки не говорит о её возрасте."
+ },
+ "card.sp_cave_2.name": {
+  "en": "Echo Ant",
+  "ru": "Гулкий муравей"
+ },
+ "card.sp_cave_2.fact": {
+  "en": "Wood ants spray formic acid to defend their nest.",
+  "ru": "Рыжие лесные муравьи защищают гнездо муравьиной кислотой."
+ },
+ "card.sp_cave_3.name": {
+  "en": "Dripping Longhorn",
+  "ru": "Капельный усач"
+ },
+ "card.sp_cave_3.fact": {
+  "en": "Longhorn larvae can live inside wood for several years.",
+  "ru": "Личинки усачей живут в древесине по нескольку лет."
+ },
+ "card.sp_cave_4.name": {
+  "en": "Shadow Bee",
+  "ru": "Теневая пчела"
+ },
+ "card.sp_cave_4.fact": {
+  "en": "Male bees, called drones, have no sting.",
+  "ru": "Трутни — самцы пчёл — не имеют жала."
+ },
+ "card.sp_cave_5.name": {
+  "en": "Quartz Caterpillar",
+  "ru": "Кварцевая гусеница"
+ },
+ "card.sp_cave_5.fact": {
+  "en": "Caterpillars shed their skin four or five times as they grow.",
+  "ru": "Пока гусеница растёт, она линяет 4–5 раз."
+ },
+ "card.sp_cave_6.name": {
+  "en": "Lantern Scarab",
+  "ru": "Фонарный скарабей"
+ },
+ "card.sp_cave_6.fact": {
+  "en": "Scarabs fold their wings under hard wing cases called elytra.",
+  "ru": "Скарабеи прячут крылья под жёсткими надкрыльями."
+ },
+ "card.sp_cave_7.name": {
+  "en": "Amethyst Ant",
+  "ru": "Аметистовый муравей"
+ },
+ "card.sp_cave_7.fact": {
+  "en": "More than 12,000 species of ants are known.",
+  "ru": "Известно более 12 000 видов муравьёв."
+ },
+ "card.sp_cave_8.name": {
+  "en": "Gem Longhorn",
+  "ru": "Самоцветный усач"
+ },
+ "card.sp_cave_8.fact": {
+  "en": "Many longhorns squeak by rubbing body parts together.",
+  "ru": "Многие усачи скрипят, потирая части тела друг о друга."
+ },
+ "card.sp_cave_9.name": {
+  "en": "Diamond Bee",
+  "ru": "Алмазная пчела"
+ },
+ "card.sp_cave_9.fact": {
+  "en": "Carpenter bees drill tunnels into wood.",
+  "ru": "Пчёлы-плотники сверлят ходы в древесине."
+ },
+ "card.sp_city_1.name": {
+  "en": "Brick Ant",
+  "ru": "Кирпичный муравей"
+ },
+ "card.sp_city_1.fact": {
+  "en": "Ants clean their antennae with a tiny comb on their front legs.",
+  "ru": "Муравьи чистят усики крошечным «гребешком» на передних ногах."
+ },
+ "card.sp_city_2.name": {
+  "en": "Street Longhorn",
+  "ru": "Уличный усач"
+ },
+ "card.sp_city_2.fact": {
+  "en": "There are more than 35,000 species of longhorn beetles.",
+  "ru": "Известно более 35 000 видов усачей."
+ },
+ "card.sp_city_3.name": {
+  "en": "Window Bee",
+  "ru": "Оконная пчела"
+ },
+ "card.sp_city_3.fact": {
+  "en": "A honeybee can visit up to 100 flowers on one trip.",
+  "ru": "Пчела за один вылет может посетить до 100 цветков."
+ },
+ "card.sp_city_4.name": {
+  "en": "Park Caterpillar",
+  "ru": "Парковая гусеница"
+ },
+ "card.sp_city_4.fact": {
+  "en": "The Arctic woolly bear caterpillar survives being frozen.",
+  "ru": "Арктическая гусеница-медведица переживает замерзание."
+ },
+ "card.sp_city_5.name": {
+  "en": "Bridge Scarab",
+  "ru": "Мостовой скарабей"
+ },
+ "card.sp_city_5.fact": {
+  "en": "Some jewel scarabs reflect circularly polarized light.",
+  "ru": "Некоторые скарабеи отражают особый поляризованный свет."
+ },
+ "card.sp_city_6.name": {
+  "en": "Cafe Ant",
+  "ru": "Кофейный муравей"
+ },
+ "card.sp_city_6.fact": {
+  "en": "Some ant colonies move house all together in a single night.",
+  "ru": "Некоторые колонии муравьёв переезжают целиком за одну ночь."
+ },
+ "card.sp_city_7.name": {
+  "en": "Neon Longhorn",
+  "ru": "Неоновый усач"
+ },
+ "card.sp_city_7.fact": {
+  "en": "Some longhorns look like wasps to scare off birds.",
+  "ru": "Некоторые усачи похожи на ос и так отпугивают птиц."
+ },
+ "card.sp_city_8.name": {
+  "en": "Museum Bee",
+  "ru": "Музейная пчела"
+ },
+ "card.sp_city_8.fact": {
+  "en": "Honeybees dance to show each other where flowers are.",
+  "ru": "Пчёлы танцуют, чтобы показать сородичам, где цветы."
+ },
+ "card.sp_city_9.name": {
+  "en": "Metro Caterpillar",
+  "ru": "Столичная гусеница"
+ },
+ "card.sp_city_9.fact": {
+  "en": "Swallowtail caterpillars hide a smelly orange horn called an osmeterium.",
+  "ru": "Гусеницы махаона прячут пахучие оранжевые «рожки» — осметрий."
+ },
+ "card.sp_island_1.name": {
+  "en": "Shell Longhorn",
+  "ru": "Ракушечный усач"
+ },
+ "card.sp_island_1.fact": {
+  "en": "The Rosalia longhorn is blue-grey with velvet black spots.",
+  "ru": "Альпийский усач голубовато-серый с бархатными чёрными пятнами."
+ },
+ "card.sp_island_2.name": {
+  "en": "Coral Bee",
+  "ru": "Коралловая пчела"
+ },
+ "card.sp_island_2.fact": {
+  "en": "Bees see ultraviolet patterns on flowers that we cannot see.",
+  "ru": "Пчёлы видят ультрафиолетовые узоры цветов, невидимые нам."
+ },
+ "card.sp_island_3.name": {
+  "en": "Lagoon Caterpillar",
+  "ru": "Лагунная гусеница"
+ },
+ "card.sp_island_3.fact": {
+  "en": "Some caterpillars live together in silk tents.",
+  "ru": "Некоторые гусеницы живут вместе в шёлковых «палатках»."
+ },
+ "card.sp_island_4.name": {
+  "en": "Seafoam Scarab",
+  "ru": "Пенный скарабей"
+ },
+ "card.sp_island_4.fact": {
+  "en": "Rose chafers are shiny green scarabs that love flowers.",
+  "ru": "Бронзовки — блестящие зелёные скарабеи, которые любят цветы."
+ },
+ "card.sp_island_5.name": {
+  "en": "Breeze Ant",
+  "ru": "Бризовый муравей"
+ },
+ "card.sp_island_5.fact": {
+  "en": "Ants can carry 10 to 50 times their own body weight.",
+  "ru": "Муравьи переносят грузы в 10–50 раз тяжелее себя."
+ },
+ "card.sp_island_6.name": {
+  "en": "Turquoise Longhorn",
+  "ru": "Бирюзовый усач"
+ },
+ "card.sp_island_6.fact": {
+  "en": "Longhorn beetles help forests recycle dead wood.",
+  "ru": "Усачи помогают лесу перерабатывать мёртвую древесину."
+ },
+ "card.sp_island_7.name": {
+  "en": "Pirate Bee",
+  "ru": "Пиратская пчела"
+ },
+ "card.sp_island_7.fact": {
+  "en": "A honeybee beats its wings about 200 times per second.",
+  "ru": "Пчела делает около 200 взмахов крыльями в секунду."
+ },
+ "card.sp_island_8.name": {
+  "en": "Lighthouse Scarab",
+  "ru": "Маячный скарабей"
+ },
+ "card.sp_island_8.fact": {
+  "en": "There are about 30,000 species of scarab beetles.",
+  "ru": "Известно около 30 000 видов пластинчатоусых жуков."
+ },
+ "card.sp_island_9.name": {
+  "en": "Ocean Ant",
+  "ru": "Океанский муравей"
+ },
+ "card.sp_island_9.fact": {
+  "en": "Some ant colonies have millions of workers.",
+  "ru": "В некоторых колониях муравьёв живут миллионы рабочих."
+ },
+ "card.sp_royal_garden_1.name": {
+  "en": "Courtly Bee",
+  "ru": "Придворная пчела"
+ },
+ "card.sp_royal_garden_1.fact": {
+  "en": "Bumblebees warm up by shivering, so they can fly in the cold.",
+  "ru": "Шмели разогреваются дрожью мышц и летают даже в холод."
+ },
+ "card.sp_royal_garden_2.name": {
+  "en": "Marble Caterpillar",
+  "ru": "Мраморная гусеница"
+ },
+ "card.sp_royal_garden_2.fact": {
+  "en": "Hawk moth caterpillars have a little horn on their tail.",
+  "ru": "У гусениц бражников на хвосте есть маленький рожок."
+ },
+ "card.sp_royal_garden_3.name": {
+  "en": "Fountain Scarab",
+  "ru": "Фонтанный скарабей"
+ },
+ "card.sp_royal_garden_3.fact": {
+  "en": "Scarab antennae end in little fans that open and close.",
+  "ru": "Усики скарабеев заканчиваются веерами, которые раскрываются и закрываются."
+ },
+ "card.sp_royal_garden_4.name": {
+  "en": "Topiary Ant",
+  "ru": "Фигурный муравей"
+ },
+ "card.sp_royal_garden_4.fact": {
+  "en": "Ants talk with smells called pheromones.",
+  "ru": "Муравьи общаются запахами — феромонами."
+ },
+ "card.sp_royal_garden_5.name": {
+  "en": "Silk Longhorn",
+  "ru": "Шёлковый усач"
+ },
+ "card.sp_royal_garden_5.fact": {
+  "en": "Many adult longhorns feed on pollen and visit flowers.",
+  "ru": "Многие взрослые усачи едят пыльцу и посещают цветы."
+ },
+ "card.sp_royal_garden_6.name": {
+  "en": "Ruby Bee",
+  "ru": "Рубиновая пчела"
+ },
+ "card.sp_royal_garden_6.fact": {
+  "en": "Honey found in ancient Egyptian tombs was still edible.",
+  "ru": "Мёд из древнеегипетских гробниц оказался всё ещё съедобным."
+ },
+ "card.sp_royal_garden_7.name": {
+  "en": "Sapphire Ladybug",
+  "ru": "Сапфировая божья коровка"
+ },
+ "card.sp_royal_garden_7.fact": {
+  "en": "Many ladybugs spend the winter huddled in big groups.",
+  "ru": "Многие божьи коровки зимуют большими группами."
+ },
+ "card.sp_royal_garden_8.name": {
+  "en": "Imperial Ant",
+  "ru": "Имперский муравей"
+ },
+ "card.sp_royal_garden_8.fact": {
+  "en": "Leafcutter ants grow fungus gardens for food.",
+  "ru": "Муравьи-листорезы выращивают грибы на своих «фермах»."
+ },
+ "card.sp_royal_garden_9.name": {
+  "en": "Royal Longhorn",
+  "ru": "Королевский усач"
+ },
+ "card.sp_royal_garden_9.fact": {
+  "en": "Long antennae help a longhorn smell food and mates.",
+  "ru": "Длинные усики помогают усачу находить еду и пару по запаху."
+ },
+ "card.sp_weekly_1.name": {
+  "en": "Neon Bee",
+  "ru": "Неоновая пчела"
+ },
+ "card.sp_weekly_1.fact": {
+  "en": "Bees have five eyes: two large and three small ones.",
+  "ru": "У пчелы пять глаз: два больших и три маленьких."
+ },
+ "card.sp_weekly_2.name": {
+  "en": "Night Ant",
+  "ru": "Ночной муравей"
+ },
+ "card.sp_weekly_2.fact": {
+  "en": "Weaver ants stitch leaves together with silk made by their larvae.",
+  "ru": "Муравьи-ткачи сшивают листья шёлком своих личинок."
+ },
+ "card.sp_weekly_3.name": {
+  "en": "Comet Longhorn",
+  "ru": "Кометный усач"
+ },
+ "card.sp_weekly_3.fact": {
+  "en": "Many longhorns live only a few weeks as adults.",
+  "ru": "Многие усачи живут взрослыми лишь несколько недель."
+ },
+ "card.sp_weekly_4.name": {
+  "en": "Aurora Caterpillar",
+  "ru": "Сияющая гусеница"
+ },
+ "card.sp_weekly_4.fact": {
+  "en": "Some caterpillars look like bird droppings to avoid being eaten.",
+  "ru": "Некоторые гусеницы притворяются птичьим помётом, чтобы их не съели."
+ },
+ "card.sp_weekly_5.name": {
+  "en": "Gilded Scarab",
+  "ru": "Позолоченный скарабей"
+ },
+ "card.sp_weekly_5.fact": {
+  "en": "Horned scarabs wrestle rivals with their horns.",
+  "ru": "Рогатые скарабеи борются с соперниками рогами."
+ },
+ "card.sp_weekly_6.name": {
+  "en": "Rainbow Ladybug",
+  "ru": "Радужная божья коровка"
+ },
+ "card.sp_weekly_6.fact": {
+  "en": "A ladybug's spots do not tell its age.",
+  "ru": "Число пятнышек божьей коровки не говорит о её возрасте."
+ },
+ "card.sp_weekly_7.name": {
+  "en": "Crystal Bee",
+  "ru": "Хрустальная пчела"
+ },
+ "card.sp_weekly_7.fact": {
+  "en": "Bees build hexagon cells, the most efficient shape for wax.",
+  "ru": "Пчёлы строят шестиугольные соты — самую экономную форму."
+ },
+ "card.sp_weekly_8.name": {
+  "en": "Lava Ant",
+  "ru": "Лавовый муравей"
+ },
+ "card.sp_weekly_8.fact": {
+  "en": "Trap-jaw ants snap their jaws faster than almost any animal moves.",
+  "ru": "Муравьи-капканы смыкают челюсти быстрее почти любого движения в природе."
+ },
+ "painting.mona_lisa.title": {
+  "en": "Mona Lisa",
+  "ru": "Мона Лиза"
+ },
+ "painting.mona_lisa.author": {
+  "en": "Leonardo da Vinci",
+  "ru": "Леонардо да Винчи"
+ },
+ "painting.mona_lisa.fact": {
+  "en": "It is painted on a poplar wood panel, not on canvas.",
+  "ru": "Картина написана на доске из тополя, а не на холсте."
+ },
+ "painting.starry_night.title": {
+  "en": "The Starry Night",
+  "ru": "Звёздная ночь"
+ },
+ "painting.starry_night.author": {
+  "en": "Vincent van Gogh",
+  "ru": "Винсент ван Гог"
+ },
+ "painting.starry_night.fact": {
+  "en": "Van Gogh painted the view from his window at the asylum in Saint-Remy.",
+  "ru": "Ван Гог написал вид из окна лечебницы в Сен-Реми."
+ },
+ "painting.sunflowers.title": {
+  "en": "Sunflowers",
+  "ru": "Подсолнухи"
+ },
+ "painting.sunflowers.author": {
+  "en": "Vincent van Gogh",
+  "ru": "Винсент ван Гог"
+ },
+ "painting.sunflowers.fact": {
+  "en": "Van Gogh painted sunflowers to decorate the room of his friend Gauguin in Arles.",
+  "ru": "Ван Гог писал подсолнухи, чтобы украсить комнату своего друга Гогена в Арле."
+ },
+ "painting.girl_pearl_earring.title": {
+  "en": "Girl with a Pearl Earring",
+  "ru": "Девушка с жемчужной серёжкой"
+ },
+ "painting.girl_pearl_earring.author": {
+  "en": "Johannes Vermeer",
+  "ru": "Ян Вермеер"
+ },
+ "painting.girl_pearl_earring.fact": {
+  "en": "The \"pearl\" is so large that it may be polished glass or tin.",
+  "ru": "«Жемчужина» так велика, что, возможно, это полированное стекло или олово."
+ },
+ "painting.great_wave.title": {
+  "en": "The Great Wave off Kanagawa",
+  "ru": "Большая волна в Канагаве"
+ },
+ "painting.great_wave.author": {
+  "en": "Katsushika Hokusai",
+  "ru": "Кацусика Хокусай"
+ },
+ "painting.great_wave.fact": {
+  "en": "It is a woodblock print: thousands of copies were printed from carved wooden blocks.",
+  "ru": "Это гравюра на дереве: с вырезанных досок напечатали тысячи оттисков."
+ },
+ "painting.tower_of_babel.title": {
+  "en": "The Tower of Babel",
+  "ru": "Вавилонская башня"
+ },
+ "painting.tower_of_babel.author": {
+  "en": "Pieter Bruegel the Elder",
+  "ru": "Питер Брейгель Старший"
+ },
+ "painting.tower_of_babel.fact": {
+  "en": "Bruegel based the tower on the Colosseum, which he had seen on his journey to Rome.",
+  "ru": "Башню Брейгель придумал по образцу Колизея, который видел во время поездки в Рим."
+ },
+ "painting.the_scream.title": {
+  "en": "The Scream",
+  "ru": "Крик"
+ },
+ "painting.the_scream.author": {
+  "en": "Edvard Munch",
+  "ru": "Эдвард Мунк"
+ },
+ "painting.the_scream.fact": {
+  "en": "Munch made several versions: two paintings, two pastels and many prints.",
+  "ru": "Мунк создал несколько версий: две картины, две пастели и много гравюр."
+ },
+ "painting.water_lilies.title": {
+  "en": "Water Lilies",
+  "ru": "Кувшинки"
+ },
+ "painting.water_lilies.author": {
+  "en": "Claude Monet",
+  "ru": "Клод Моне"
+ },
+ "painting.water_lilies.fact": {
+  "en": "Monet painted about 250 pictures of the water lilies in his own garden at Giverny.",
+  "ru": "Моне написал около 250 картин с кувшинками из собственного сада в Живерни."
+ },
+ "painting.ninth_wave.title": {
+  "en": "The Ninth Wave",
+  "ru": "Девятый вал"
+ },
+ "painting.ninth_wave.author": {
+  "en": "Ivan Aivazovsky",
+  "ru": "Иван Айвазовский"
+ },
+ "painting.ninth_wave.fact": {
+  "en": "Sailors believed that the ninth wave of a storm is the biggest and most dangerous.",
+  "ru": "По поверью моряков, девятый вал — самая сильная и опасная волна шторма."
+ },
+ "painting.morning_pine_forest.title": {
+  "en": "Morning in a Pine Forest",
+  "ru": "Утро в сосновом лесу"
+ },
+ "painting.morning_pine_forest.author": {
+  "en": "Ivan Shishkin, Konstantin Savitsky",
+  "ru": "Иван Шишкин, Константин Савицкий"
+ },
+ "painting.morning_pine_forest.fact": {
+  "en": "The bears were painted by Konstantin Savitsky, the forest by Ivan Shishkin.",
+  "ru": "Медведей написал Константин Савицкий, а лес — Иван Шишкин."
+ },
+ "painting.night_watch.title": {
+  "en": "The Night Watch",
+  "ru": "Ночной дозор"
+ },
+ "painting.night_watch.author": {
+  "en": "Rembrandt van Rijn",
+  "ru": "Рембрандт ван Рейн"
+ },
+ "painting.night_watch.fact": {
+  "en": "It is actually a daytime scene: darkened varnish made it look like night.",
+  "ru": "На самом деле это дневная сцена: ночной её сделал потемневший лак."
+ },
+ "painting.vertumnus.title": {
+  "en": "Vertumnus",
+  "ru": "Вертумн"
+ },
+ "painting.vertumnus.author": {
+  "en": "Giuseppe Arcimboldo",
+  "ru": "Джузеппе Арчимбольдо"
+ },
+ "painting.vertumnus.fact": {
+  "en": "This portrait of Emperor Rudolf II is made entirely of fruit, vegetables and flowers.",
+  "ru": "Этот портрет императора Рудольфа II целиком составлен из фруктов, овощей и цветов."
+ },
+ "painting.hunters_in_snow.title": {
+  "en": "The Hunters in the Snow",
+  "ru": "Охотники на снегу"
+ },
+ "painting.hunters_in_snow.author": {
+  "en": "Pieter Bruegel the Elder",
+  "ru": "Питер Брейгель Старший"
+ },
+ "painting.hunters_in_snow.fact": {
+  "en": "It is one of a series of paintings about the seasons of the year.",
+  "ru": "Это одна из серии картин о временах года."
+ },
+ "painting.rooks_returned.title": {
+  "en": "The Rooks Have Returned",
+  "ru": "Грачи прилетели"
+ },
+ "painting.rooks_returned.author": {
+  "en": "Alexei Savrasov",
+  "ru": "Алексей Саврасов"
+ },
+ "painting.rooks_returned.fact": {
+  "en": "Rooks returning to their nests in the birches are the first sign of spring in a Russian village.",
+  "ru": "Грачи, вернувшиеся к гнёздам на берёзах, — первая примета весны в русской деревне."
+ },
+ "painting.wanderer_fog.title": {
+  "en": "Wanderer above the Sea of Fog",
+  "ru": "Странник над морем тумана"
+ },
+ "painting.wanderer_fog.author": {
+  "en": "Caspar David Friedrich",
+  "ru": "Каспар Давид Фридрих"
+ },
+ "painting.wanderer_fog.fact": {
+  "en": "The man is shown from behind so that we look at the landscape through his eyes.",
+  "ru": "Странник показан со спины, чтобы мы смотрели на пейзаж его глазами."
+ },
+ "painting.luncheon_boating_party.title": {
+  "en": "Luncheon of the Boating Party",
+  "ru": "Завтрак гребцов"
+ },
+ "painting.luncheon_boating_party.author": {
+  "en": "Pierre-Auguste Renoir",
+  "ru": "Пьер Огюст Ренуар"
+ },
+ "painting.luncheon_boating_party.fact": {
+  "en": "The woman playing with the little dog is Aline, Renoir's future wife.",
+  "ru": "Девушка с собачкой — Алина, будущая жена Ренуара."
+ },
+ "painting.grande_jatte.title": {
+  "en": "A Sunday on La Grande Jatte",
+  "ru": "Воскресный день на острове Гранд-Жатт"
+ },
+ "painting.grande_jatte.author": {
+  "en": "Georges Seurat",
+  "ru": "Жорж Сёра"
+ },
+ "painting.grande_jatte.fact": {
+  "en": "Seurat built it from tiny dots of pure colour; it took him about two years.",
+  "ru": "Сёра составил картину из крошечных точек чистого цвета; работа заняла около двух лет."
+ },
+ "painting.the_kiss.title": {
+  "en": "The Kiss",
+  "ru": "Поцелуй"
+ },
+ "painting.the_kiss.author": {
+  "en": "Gustav Klimt",
+  "ru": "Густав Климт"
+ },
+ "painting.the_kiss.fact": {
+  "en": "Klimt used real gold leaf in this painting.",
+  "ru": "Климт использовал в этой картине настоящее сусальное золото."
+ },
+ "painting.lady_green_jacket.title": {
+  "en": "Lady in a Green Jacket",
+  "ru": "Дама в зелёном жакете"
+ },
+ "painting.lady_green_jacket.author": {
+  "en": "August Macke",
+  "ru": "Август Маке"
+ },
+ "painting.lady_green_jacket.fact": {
+  "en": "Macke painted it a year before he was killed in the First World War at the age of 27.",
+  "ru": "Маке написал её за год до гибели на Первой мировой войне; ему было 27 лет."
+ },
+ "painting.sistine_madonna.title": {
+  "en": "The Sistine Madonna",
+  "ru": "Сикстинская мадонна"
+ },
+ "painting.sistine_madonna.author": {
+  "en": "Raphael",
+  "ru": "Рафаэль"
+ },
+ "painting.sistine_madonna.fact": {
+  "en": "The two little angels at the bottom became famous on their own.",
+  "ru": "Два ангелочка внизу картины прославились сами по себе."
+ },
+ "painting.young_hare.title": {
+  "en": "Young Hare",
+  "ru": "Заяц"
+ },
+ "painting.young_hare.author": {
+  "en": "Albrecht Durer",
+  "ru": "Альбрехт Дюрер"
+ },
+ "painting.young_hare.fact": {
+  "en": "Durer painted it in watercolour so precisely that a window is reflected in the hare's eye.",
+  "ru": "Дюрер написал его акварелью так точно, что в глазу зайца отражается окно."
+ },
+ "painting.last_supper.title": {
+  "en": "The Last Supper",
+  "ru": "Тайная вечеря"
+ },
+ "painting.last_supper.author": {
+  "en": "Leonardo da Vinci",
+  "ru": "Леонардо да Винчи"
+ },
+ "painting.last_supper.fact": {
+  "en": "It is painted on a monastery wall in Milan with an experimental technique that soon began to flake.",
+  "ru": "Она написана на стене монастыря в Милане в экспериментальной технике, которая быстро начала осыпаться."
+ },
+ "painting.arnolfini_portrait.title": {
+  "en": "The Arnolfini Portrait",
+  "ru": "Портрет четы Арнольфини"
+ },
+ "painting.arnolfini_portrait.author": {
+  "en": "Jan van Eyck",
+  "ru": "Ян ван Эйк"
+ },
+ "painting.arnolfini_portrait.fact": {
+  "en": "The round mirror on the back wall reflects two more people entering the room.",
+  "ru": "В круглом зеркале на стене отражаются ещё два человека, входящие в комнату."
+ },
+ "painting.milkmaid.title": {
+  "en": "The Milkmaid",
+  "ru": "Молочница"
+ },
+ "painting.milkmaid.author": {
+  "en": "Johannes Vermeer",
+  "ru": "Ян Вермеер"
+ },
+ "painting.milkmaid.fact": {
+  "en": "Vermeer added tiny dots of light to the bread so that it seems to sparkle.",
+  "ru": "Вермеер добавил на хлеб крошечные световые точки, и он словно искрится."
+ },
+ "painting.view_of_delft.title": {
+  "en": "View of Delft",
+  "ru": "Вид Делфта"
+ },
+ "painting.view_of_delft.author": {
+  "en": "Johannes Vermeer",
+  "ru": "Ян Вермеер"
+ },
+ "painting.view_of_delft.fact": {
+  "en": "Vermeer painted his home town from across the harbour.",
+  "ru": "Вермеер написал родной город с другого берега гавани."
+ },
+ "painting.goldfinch.title": {
+  "en": "The Goldfinch",
+  "ru": "Щегол"
+ },
+ "painting.goldfinch.author": {
+  "en": "Carel Fabritius",
+  "ru": "Карел Фабрициус"
+ },
+ "painting.goldfinch.fact": {
+  "en": "Fabritius died the same year in the Delft gunpowder explosion; few of his works survive.",
+  "ru": "Фабрициус погиб в том же году при взрыве порохового склада в Делфте; его работ сохранилось мало."
+ },
+ "painting.las_meninas.title": {
+  "en": "Las Meninas",
+  "ru": "Менины"
+ },
+ "painting.las_meninas.author": {
+  "en": "Diego Velazquez",
+  "ru": "Диего Веласкес"
+ },
+ "painting.las_meninas.fact": {
+  "en": "Velazquez painted himself at work, standing at a huge canvas.",
+  "ru": "Веласкес изобразил себя за работой у огромного холста."
+ },
+ "painting.basket_of_fruit.title": {
+  "en": "Basket of Fruit",
+  "ru": "Корзина с фруктами"
+ },
+ "painting.basket_of_fruit.author": {
+  "en": "Caravaggio",
+  "ru": "Караваджо"
+ },
+ "painting.basket_of_fruit.fact": {
+  "en": "It is one of the first Italian paintings in which a still life is the only subject.",
+  "ru": "Это одна из первых итальянских картин, где натюрморт — единственный сюжет."
+ },
+ "painting.the_swing.title": {
+  "en": "The Swing",
+  "ru": "Качели"
+ },
+ "painting.the_swing.author": {
+  "en": "Jean-Honore Fragonard",
+  "ru": "Жан Оноре Фрагонар"
+ },
+ "painting.the_swing.fact": {
+  "en": "A pink slipper flies off the swinging lady's foot.",
+  "ru": "С ножки дамы на качелях слетает розовая туфелька."
+ },
+ "painting.magdalene_flame.title": {
+  "en": "Magdalene with the Smoking Flame",
+  "ru": "Магдалина с коптящей свечой"
+ },
+ "painting.magdalene_flame.author": {
+  "en": "Georges de La Tour",
+  "ru": "Жорж де Латур"
+ },
+ "painting.magdalene_flame.fact": {
+  "en": "De La Tour loved scenes lit by a single candle.",
+  "ru": "Де Латур любил сцены, освещённые одной свечой."
+ },
+ "painting.red_fuji.title": {
+  "en": "Fine Wind, Clear Morning (Red Fuji)",
+  "ru": "Красная Фудзи"
+ },
+ "painting.red_fuji.author": {
+  "en": "Katsushika Hokusai",
+  "ru": "Кацусика Хокусай"
+ },
+ "painting.red_fuji.fact": {
+  "en": "Mount Fuji can glow red for a few moments at sunrise in late summer.",
+  "ru": "На рассвете в конце лета Фудзи на несколько минут становится красной."
+ },
+ "painting.sudden_shower.title": {
+  "en": "Sudden Shower over Shin-Ohashi Bridge",
+  "ru": "Внезапный ливень над мостом Охаси"
+ },
+ "painting.sudden_shower.author": {
+  "en": "Utagawa Hiroshige",
+  "ru": "Утагава Хиросигэ"
+ },
+ "painting.sudden_shower.fact": {
+  "en": "Van Gogh copied this print in oil paint in 1887.",
+  "ru": "Ван Гог скопировал эту гравюру маслом в 1887 году."
+ },
+ "painting.plum_park.title": {
+  "en": "Plum Park in Kameido",
+  "ru": "Сливовый сад в Камейдо"
+ },
+ "painting.plum_park.author": {
+  "en": "Utagawa Hiroshige",
+  "ru": "Утагава Хиросигэ"
+ },
+ "painting.plum_park.fact": {
+  "en": "Van Gogh made a painted copy of this print too.",
+  "ru": "Ван Гог сделал живописную копию и этой гравюры."
+ },
+ "painting.kirifuri_waterfall.title": {
+  "en": "Kirifuri Waterfall",
+  "ru": "Водопад Кирифури"
+ },
+ "painting.kirifuri_waterfall.author": {
+  "en": "Katsushika Hokusai",
+  "ru": "Кацусика Хокусай"
+ },
+ "painting.kirifuri_waterfall.fact": {
+  "en": "It belongs to Hokusai's series A Tour of the Waterfalls of the Provinces.",
+  "ru": "Гравюра из серии Хокусая «Путешествие по водопадам провинций»."
+ },
+ "painting.fighting_temeraire.title": {
+  "en": "The Fighting Temeraire",
+  "ru": "Последний рейс корабля «Отважный»"
+ },
+ "painting.fighting_temeraire.author": {
+  "en": "J. M. W. Turner",
+  "ru": "Уильям Тёрнер"
+ },
+ "painting.fighting_temeraire.fact": {
+  "en": "The old warship fought at Trafalgar; here a steam tug tows it away to be broken up.",
+  "ru": "Старый корабль сражался при Трафальгаре; здесь паровой буксир ведёт его на слом."
+ },
+ "painting.hay_wain.title": {
+  "en": "The Hay Wain",
+  "ru": "Телега для сена"
+ },
+ "painting.hay_wain.author": {
+  "en": "John Constable",
+  "ru": "Джон Констебл"
+ },
+ "painting.hay_wain.fact": {
+  "en": "The cottage on the left still stands today near Flatford Mill in England.",
+  "ru": "Домик слева до сих пор стоит у мельницы Флэтфорд в Англии."
+ },
+ "painting.third_of_may.title": {
+  "en": "The Third of May 1808",
+  "ru": "Третье мая 1808 года"
+ },
+ "painting.third_of_may.author": {
+  "en": "Francisco Goya",
+  "ru": "Франсиско Гойя"
+ },
+ "painting.third_of_may.fact": {
+  "en": "A single lantern makes the man in the white shirt the centre of the scene.",
+  "ru": "Единственный фонарь делает человека в белой рубахе центром сцены."
+ },
+ "painting.moonlit_dnieper.title": {
+  "en": "Moonlit Night on the Dnieper",
+  "ru": "Лунная ночь на Днепре"
+ },
+ "painting.moonlit_dnieper.author": {
+  "en": "Arkhip Kuindzhi",
+  "ru": "Архип Куинджи"
+ },
+ "painting.moonlit_dnieper.fact": {
+  "en": "Kuindzhi showed it alone in a dark room under one lamp, and visitors thought the moon glowed by itself.",
+  "ru": "Куинджи выставил её одну в тёмном зале под лампой, и зрители думали, что луна светится сама."
+ },
+ "painting.impression_sunrise.title": {
+  "en": "Impression, Sunrise",
+  "ru": "Впечатление. Восходящее солнце"
+ },
+ "painting.impression_sunrise.author": {
+  "en": "Claude Monet",
+  "ru": "Клод Моне"
+ },
+ "painting.impression_sunrise.fact": {
+  "en": "This painting gave its name to the whole Impressionist movement.",
+  "ru": "Эта картина дала имя всему импрессионизму."
+ },
+ "painting.woman_parasol.title": {
+  "en": "Woman with a Parasol",
+  "ru": "Дама с зонтиком"
+ },
+ "painting.woman_parasol.author": {
+  "en": "Claude Monet",
+  "ru": "Клод Моне"
+ },
+ "painting.woman_parasol.fact": {
+  "en": "The models are Monet's wife Camille and their son Jean.",
+  "ru": "Позировали жена Моне Камилла и их сын Жан."
+ },
+ "painting.paris_rainy_day.title": {
+  "en": "Paris Street; Rainy Day",
+  "ru": "Парижская улица в дождливую погоду"
+ },
+ "painting.paris_rainy_day.author": {
+  "en": "Gustave Caillebotte",
+  "ru": "Гюстав Кайботт"
+ },
+ "painting.paris_rainy_day.fact": {
+  "en": "Caillebotte painted the new wide boulevards of rebuilt Paris.",
+  "ru": "Кайботт писал новые широкие бульвары перестроенного Парижа."
+ },
+ "painting.cafe_terrace.title": {
+  "en": "Cafe Terrace at Night",
+  "ru": "Ночная терраса кафе"
+ },
+ "painting.cafe_terrace.author": {
+  "en": "Vincent van Gogh",
+  "ru": "Винсент ван Гог"
+ },
+ "painting.cafe_terrace.fact": {
+  "en": "It was the first painting in which Van Gogh used a starry sky.",
+  "ru": "Это первая картина Ван Гога со звёздным небом."
+ },
+ "painting.bedroom_arles.title": {
+  "en": "The Bedroom",
+  "ru": "Спальня в Арле"
+ },
+ "painting.bedroom_arles.author": {
+  "en": "Vincent van Gogh",
+  "ru": "Винсент ван Гог"
+ },
+ "painting.bedroom_arles.fact": {
+  "en": "Van Gogh liked this picture so much that he painted three versions.",
+  "ru": "Ван Гогу так нравилась эта картина, что он написал три версии."
+ },
+ "painting.sainte_victoire.title": {
+  "en": "Mont Sainte-Victoire",
+  "ru": "Гора Сент-Виктуар"
+ },
+ "painting.sainte_victoire.author": {
+  "en": "Paul Cezanne",
+  "ru": "Поль Сезанн"
+ },
+ "painting.sainte_victoire.fact": {
+  "en": "Cezanne painted this mountain dozens of times.",
+  "ru": "Сезанн писал эту гору десятки раз."
+ },
+ "painting.tahitian_women.title": {
+  "en": "Tahitian Women on the Beach",
+  "ru": "Таитянки на пляже"
+ },
+ "painting.tahitian_women.author": {
+  "en": "Paul Gauguin",
+  "ru": "Поль Гоген"
+ },
+ "painting.tahitian_women.fact": {
+  "en": "Gauguin left Paris for Tahiti in 1891 looking for a simpler life.",
+  "ru": "Гоген уехал из Парижа на Таити в 1891 году в поисках простой жизни."
+ },
+ "painting.tree_of_life.title": {
+  "en": "The Tree of Life",
+  "ru": "Древо жизни"
+ },
+ "painting.tree_of_life.author": {
+  "en": "Gustav Klimt",
+  "ru": "Густав Климт"
+ },
+ "painting.tree_of_life.fact": {
+  "en": "It is a design for a mosaic frieze in the Stoclet Palace in Brussels.",
+  "ru": "Это эскиз мозаичного фриза для дворца Стокле в Брюсселе."
+ },
+ "painting.sleeping_gypsy.title": {
+  "en": "The Sleeping Gypsy",
+  "ru": "Спящая цыганка"
+ },
+ "painting.sleeping_gypsy.author": {
+  "en": "Henri Rousseau",
+  "ru": "Анри Руссо"
+ },
+ "painting.sleeping_gypsy.fact": {
+  "en": "Rousseau worked as a customs officer and taught himself to paint.",
+  "ru": "Руссо служил таможенником и научился рисовать сам."
+ },
+ "painting.tiger_storm.title": {
+  "en": "Tiger in a Tropical Storm",
+  "ru": "Тигр в тропическом шторме"
+ },
+ "painting.tiger_storm.author": {
+  "en": "Henri Rousseau",
+  "ru": "Анри Руссо"
+ },
+ "painting.tiger_storm.fact": {
+  "en": "Rousseau never saw a jungle: he studied plants in the Paris botanical garden.",
+  "ru": "Руссо никогда не был в джунглях: он изучал растения в парижском ботаническом саду."
+ },
+ "painting.blue_horses.title": {
+  "en": "The Large Blue Horses",
+  "ru": "Большие синие лошади"
+ },
+ "painting.blue_horses.author": {
+  "en": "Franz Marc",
+  "ru": "Франц Марк"
+ },
+ "painting.blue_horses.fact": {
+  "en": "For Franz Marc, blue was the colour of the spirit.",
+  "ru": "Для Франца Марка синий был цветом духа."
+ },
+ "painting.queen_of_sheba.title": {
+  "en": "Seaport with the Embarkation of the Queen of Sheba",
+  "ru": "Гавань с отплытием царицы Савской"
+ },
+ "painting.queen_of_sheba.author": {
+  "en": "Claude Lorrain",
+  "ru": "Клод Лоррен"
+ },
+ "painting.queen_of_sheba.fact": {
+  "en": "Turner asked for his own painting to hang next to this one in the National Gallery.",
+  "ru": "Тёрнер завещал повесить свою картину рядом с этой в Национальной галерее."
+ },
+ "painting.golden_autumn.title": {
+  "en": "Golden Autumn",
+  "ru": "Золотая осень"
+ },
+ "painting.golden_autumn.author": {
+  "en": "Isaac Levitan",
+  "ru": "Исаак Левитан"
+ },
+ "painting.golden_autumn.fact": {
+  "en": "Pavel Tretyakov bought it for his gallery straight from the exhibition.",
+  "ru": "Павел Третьяков купил картину для своей галереи прямо с выставки."
+ },
+ "painting.ardabil_carpet.title": {
+  "en": "The Ardabil Carpet",
+  "ru": "Ардебильский ковёр"
+ },
+ "painting.ardabil_carpet.author": {
+  "en": "Maqsud Kashani",
+  "ru": "Максуд Кашани"
+ },
+ "painting.ardabil_carpet.fact": {
+  "en": "The carpet is signed: \"the work of the servant of the court, Maqsud of Kashan\".",
+  "ru": "Ковёр подписан: «работа слуги двора Максуда Кашани»."
+ },
+ "painting.poppies.title": {
+  "en": "Poppies",
+  "ru": "Маки"
+ },
+ "painting.poppies.author": {
+  "en": "Claude Monet",
+  "ru": "Клод Моне"
+ },
+ "painting.poppies.fact": {
+  "en": "The woman and the child are thought to be Monet's wife Camille and their son Jean.",
+  "ru": "Считается, что женщина с ребёнком — жена Моне Камилла и их сын Жан."
+ },
+ "painting.travelers_mountains.title": {
+  "en": "Travelers among Mountains and Streams",
+  "ru": "Путники среди гор и потоков"
+ },
+ "painting.travelers_mountains.author": {
+  "en": "Fan Kuan",
+  "ru": "Фань Куань"
+ },
+ "painting.travelers_mountains.fact": {
+  "en": "The artist's signature, hidden among the leaves, was found only in 1958.",
+  "ru": "Подпись художника, спрятанную среди листвы, нашли только в 1958 году."
+ },
+ "painting.strawberry_thief.title": {
+  "en": "Strawberry Thief",
+  "ru": "Похититель клубники"
+ },
+ "painting.strawberry_thief.author": {
+  "en": "William Morris",
+  "ru": "Уильям Моррис"
+ },
+ "painting.strawberry_thief.fact": {
+  "en": "Thrushes stealing strawberries in Morris's kitchen garden gave him the idea for this pattern.",
+  "ru": "Идею узора Моррису подсказали дрозды, которые таскали клубнику с его огорода."
+ },
+ "painting.laughing_cavalier.title": {
+  "en": "The Laughing Cavalier",
+  "ru": "Смеющийся кавалер"
+ },
+ "painting.laughing_cavalier.author": {
+  "en": "Frans Hals",
+  "ru": "Франс Халс"
+ },
+ "painting.laughing_cavalier.fact": {
+  "en": "The man is not really laughing, he only smiles: the title was invented in the 19th century.",
+  "ru": "Кавалер на самом деле не смеётся, а лишь улыбается: название придумали в XIX веке."
+ },
+ "painting.evening_snow_kanbara.title": {
+  "en": "Evening Snow at Kanbara",
+  "ru": "Вечерний снег в Камбаре"
+ },
+ "painting.evening_snow_kanbara.author": {
+  "en": "Utagawa Hiroshige",
+  "ru": "Утагава Хиросигэ"
+ },
+ "painting.evening_snow_kanbara.fact": {
+  "en": "Snow is rare in warm Kanbara, so the snowy scene may be the artist's invention.",
+  "ru": "В тёплой Камбаре снег бывает редко, так что зимний пейзаж, возможно, придуман художником."
+ },
+ "painting.lady_ermine.title": {
+  "en": "Lady with an Ermine",
+  "ru": "Дама с горностаем"
+ },
+ "painting.lady_ermine.author": {
+  "en": "Leonardo da Vinci",
+  "ru": "Леонардо да Винчи"
+ },
+ "painting.lady_ermine.fact": {
+  "en": "The ermine was a symbol of purity and an emblem of the Duke of Milan.",
+  "ru": "Горностай был символом чистоты и эмблемой герцога Миланского."
+ },
+ "painting.swan_princess.title": {
+  "en": "The Swan Princess",
+  "ru": "Царевна-Лебедь"
+ },
+ "painting.swan_princess.author": {
+  "en": "Mikhail Vrubel",
+  "ru": "Михаил Врубель"
+ },
+ "painting.swan_princess.fact": {
+  "en": "Vrubel's wife sang the Swan Princess in Rimsky-Korsakov's opera \"The Tale of Tsar Saltan\".",
+  "ru": "Жена Врубеля пела партию Царевны-Лебеди в опере Римского-Корсакова «Сказка о царе Салтане»."
+ },
+ "painting.irises.title": {
+  "en": "Irises",
+  "ru": "Ирисы"
+ },
+ "painting.irises.author": {
+  "en": "Vincent van Gogh",
+  "ru": "Винсент ван Гог"
+ },
+ "painting.irises.fact": {
+  "en": "Van Gogh painted it in the asylum garden at Saint-Remy during his first week there.",
+  "ru": "Ван Гог написал её в саду лечебницы в Сен-Реми в первую же неделю."
+ },
+ "painting.siberian_crane.title": {
+  "en": "Siberian Crane",
+  "ru": "Стерх"
+ },
+ "painting.siberian_crane.author": {
+  "en": "Ustad Mansur",
+  "ru": "Устад Мансур"
+ },
+ "painting.siberian_crane.fact": {
+  "en": "Emperor Jahangir called Mansur \"Wonder of the Age\" for his pictures of birds and animals.",
+  "ru": "Император Джахангир называл Мансура «Чудом века» за изображения птиц и зверей."
+ },
+ "painting.calling_matthew.title": {
+  "en": "The Calling of Saint Matthew",
+  "ru": "Призвание апостола Матфея"
+ },
+ "painting.calling_matthew.author": {
+  "en": "Caravaggio",
+  "ru": "Караваджо"
+ },
+ "painting.calling_matthew.fact": {
+  "en": "It still hangs in the Roman church of San Luigi dei Francesi it was painted for.",
+  "ru": "Картина до сих пор висит в римской церкви Сан-Луиджи-деи-Франчези, для которой написана."
+ },
+ "painting.auspicious_cranes.title": {
+  "en": "Auspicious Cranes",
+  "ru": "Благовещие журавли"
+ },
+ "painting.auspicious_cranes.author": {
+  "en": "Emperor Huizong",
+  "ru": "Император Хуэйцзун"
+ },
+ "painting.auspicious_cranes.fact": {
+  "en": "The emperor painted the cranes he saw circling over his palace gate.",
+  "ru": "Император нарисовал журавлей, которые кружили над воротами его дворца."
+ },
+ "painting.chalk_cliffs.title": {
+  "en": "Chalk Cliffs on Rügen",
+  "ru": "Меловые скалы на Рюгене"
+ },
+ "painting.chalk_cliffs.author": {
+  "en": "Caspar David Friedrich",
+  "ru": "Каспар Давид Фридрих"
+ },
+ "painting.chalk_cliffs.fact": {
+  "en": "Friedrich painted it after his honeymoon on the island of Rügen.",
+  "ru": "Фридрих написал её после свадебного путешествия на остров Рюген."
+ },
+ "painting.chat_noir.title": {
+  "en": "Tournée du Chat Noir",
+  "ru": "Турне «Чёрного кота»"
+ },
+ "painting.chat_noir.author": {
+  "en": "Théophile Steinlen",
+  "ru": "Теофиль Стейнлен"
+ },
+ "painting.chat_noir.fact": {
+  "en": "The poster advertised the touring show of Le Chat Noir, a famous cabaret in Montmartre.",
+  "ru": "Плакат рекламировал гастроли «Чёрного кота», знаменитого кабаре на Монмартре."
+ },
+ "painting.yellow_cow.title": {
+  "en": "Yellow Cow",
+  "ru": "Жёлтая корова"
+ },
+ "painting.yellow_cow.author": {
+  "en": "Franz Marc",
+  "ru": "Франц Марк"
+ },
+ "painting.yellow_cow.fact": {
+  "en": "For Franz Marc yellow was a gentle, cheerful colour.",
+  "ru": "Для Франца Марка жёлтый был мягким и радостным цветом."
+ },
+ "painting.girl_peaches.title": {
+  "en": "Girl with Peaches",
+  "ru": "Девочка с персиками"
+ },
+ "painting.girl_peaches.author": {
+  "en": "Valentin Serov",
+  "ru": "Валентин Серов"
+ },
+ "painting.girl_peaches.fact": {
+  "en": "The girl is 11-year-old Vera Mamontova; she posed for Serov almost every day for two months.",
+  "ru": "Это 11-летняя Вера Мамонтова: она позировала Серову почти каждый день два месяца."
+ },
+ "painting.ice_skaters.title": {
+  "en": "Winter Landscape with Ice Skaters",
+  "ru": "Зимний пейзаж с конькобежцами"
+ },
+ "painting.ice_skaters.author": {
+  "en": "Hendrick Avercamp",
+  "ru": "Хендрик Аверкамп"
+ },
+ "painting.ice_skaters.fact": {
+  "en": "Avercamp could neither hear nor speak; people called him \"the Mute of Kampen\".",
+  "ru": "Аверкамп не слышал и не говорил, его прозвали «Немым из Кампена»."
+ },
+ "painting.squirrels_plane_tree.title": {
+  "en": "Squirrels in a Plane Tree",
+  "ru": "Белки на платане"
+ },
+ "painting.squirrels_plane_tree.author": {
+  "en": "Abu'l Hasan",
+  "ru": "Абу-ль-Хасан"
+ },
+ "painting.squirrels_plane_tree.fact": {
+  "en": "Emperor Jahangir gave the painter the title \"Wonder of the Time\".",
+  "ru": "Император Джахангир дал художнику титул «Чудо времени»."
+ },
+ "painting.moulin_galette.title": {
+  "en": "Dance at Le Moulin de la Galette",
+  "ru": "Бал в Мулен де ла Галет"
+ },
+ "painting.moulin_galette.author": {
+  "en": "Pierre-Auguste Renoir",
+  "ru": "Пьер Огюст Ренуар"
+ },
+ "painting.moulin_galette.fact": {
+  "en": "Renoir carried the big canvas up to Montmartre to paint on the spot.",
+  "ru": "Ренуар носил большой холст на Монмартр, чтобы писать прямо на месте."
+ },
+ "painting.qingming_river.title": {
+  "en": "Along the River During the Qingming Festival",
+  "ru": "По реке в праздник Цинмин"
+ },
+ "painting.qingming_river.author": {
+  "en": "Zhang Zeduan",
+  "ru": "Чжан Цзэдуань"
+ },
+ "painting.qingming_river.fact": {
+  "en": "The scroll is over 5 metres long and shows more than 800 people.",
+  "ru": "Свиток длиной больше 5 метров, на нём больше 800 человек."
+ },
+ "painting.fireworks_ryogoku.title": {
+  "en": "Fireworks at Ryōgoku",
+  "ru": "Фейерверк в Рёгоку"
+ },
+ "painting.fireworks_ryogoku.author": {
+  "en": "Utagawa Hiroshige",
+  "ru": "Утагава Хиросигэ"
+ },
+ "painting.fireworks_ryogoku.fact": {
+  "en": "Fireworks over the Sumida river opened the summer boating season in Edo.",
+  "ru": "Фейерверком над рекой Сумида в Эдо открывали летний сезон катаний на лодках."
+ },
+ "painting.adele_bloch_bauer.title": {
+  "en": "Portrait of Adele Bloch-Bauer I",
+  "ru": "Портрет Адели Блох-Бауэр I"
+ },
+ "painting.adele_bloch_bauer.author": {
+  "en": "Gustav Klimt",
+  "ru": "Густав Климт"
+ },
+ "painting.adele_bloch_bauer.fact": {
+  "en": "Klimt used real gold and silver leaf, and the portrait took him three years.",
+  "ru": "Климт использовал настоящее сусальное золото и серебро и писал портрет три года."
+ },
+ "painting.durer_self_portrait.title": {
+  "en": "Self-Portrait at Twenty-Eight",
+  "ru": "Автопортрет в двадцать восемь лет"
+ },
+ "painting.durer_self_portrait.author": {
+  "en": "Albrecht Dürer",
+  "ru": "Альбрехт Дюрер"
+ },
+ "painting.durer_self_portrait.fact": {
+  "en": "Dürer painted himself facing straight ahead, a pose used at the time only for Christ.",
+  "ru": "Дюрер изобразил себя строго анфас: тогда так писали только Христа."
+ },
+ "painting.trinity_rublev.title": {
+  "en": "Trinity",
+  "ru": "Троица"
+ },
+ "painting.trinity_rublev.author": {
+  "en": "Andrei Rublev",
+  "ru": "Андрей Рублёв"
+ },
+ "painting.trinity_rublev.fact": {
+  "en": "It shows the three angels who visited Abraham; it is the best-known Russian icon.",
+  "ru": "На иконе три ангела, явившиеся Аврааму. Это самая известная русская икона."
+ },
+ "painting.wheatfield_crows.title": {
+  "en": "Wheatfield with Crows",
+  "ru": "Пшеничное поле с воронами"
+ },
+ "painting.wheatfield_crows.author": {
+  "en": "Vincent van Gogh",
+  "ru": "Винсент ван Гог"
+ },
+ "painting.wheatfield_crows.fact": {
+  "en": "One of the last paintings Van Gogh made, in July 1890.",
+  "ru": "Одна из последних картин Ван Гога, июль 1890 года."
+ },
+ "painting.iznik_tiles.title": {
+  "en": "Iznik Tile Panel",
+  "ru": "Изникские изразцы"
+ },
+ "painting.iznik_tiles.author": {
+  "en": "Iznik potters",
+  "ru": "Мастера Изника"
+ },
+ "painting.iznik_tiles.fact": {
+  "en": "Iznik potters were the first to make a bright tomato red on their tiles.",
+  "ru": "Мастера Изника первыми получили на изразцах ярко-томатный красный цвет."
+ },
+ "painting.waterseller_seville.title": {
+  "en": "The Waterseller of Seville",
+  "ru": "Продавец воды в Севилье"
+ },
+ "painting.waterseller_seville.author": {
+  "en": "Diego Velázquez",
+  "ru": "Диего Веласкес"
+ },
+ "painting.waterseller_seville.fact": {
+  "en": "Velázquez painted it at about twenty and took it with him to Madrid.",
+  "ru": "Веласкес написал её примерно в двадцать лет и взял с собой в Мадрид."
+ },
+ "painting.early_spring.title": {
+  "en": "Early Spring",
+  "ru": "Ранняя весна"
+ },
+ "painting.early_spring.author": {
+  "en": "Guo Xi",
+  "ru": "Го Си"
+ },
+ "painting.early_spring.fact": {
+  "en": "Guo Xi wrote that mountains should be seen from three distances: from below, from afar and from above.",
+  "ru": "Го Си писал, что горы надо видеть с трёх расстояний: снизу, издали и сверху."
+ },
+ "painting.rain_steam_speed.title": {
+  "en": "Rain, Steam and Speed",
+  "ru": "Дождь, пар и скорость"
+ },
+ "painting.rain_steam_speed.author": {
+  "en": "J. M. W. Turner",
+  "ru": "Уильям Тёрнер"
+ },
+ "painting.rain_steam_speed.fact": {
+  "en": "A tiny hare runs on the bridge ahead of the train.",
+  "ru": "Перед поездом по мосту бежит крошечный заяц."
+ },
+ "painting.unknown_woman.title": {
+  "en": "Unknown Woman",
+  "ru": "Неизвестная"
+ },
+ "painting.unknown_woman.author": {
+  "en": "Ivan Kramskoi",
+  "ru": "Иван Крамской"
+ },
+ "painting.unknown_woman.fact": {
+  "en": "Nobody knows who the woman is: Kramskoi never told.",
+  "ru": "Никто не знает, кто эта женщина: Крамской так и не рассказал."
+ },
+ "painting.football_players.title": {
+  "en": "The Football Players",
+  "ru": "Футболисты"
+ },
+ "painting.football_players.author": {
+  "en": "Henri Rousseau",
+  "ru": "Анри Руссо"
+ },
+ "painting.football_players.fact": {
+  "en": "Despite the title, the men are playing rugby with an oval ball.",
+  "ru": "Несмотря на название, игроки играют в регби овальным мячом."
+ },
+ "painting.divan_japonais.title": {
+  "en": "Divan Japonais",
+  "ru": "«Японский диван»"
+ },
+ "painting.divan_japonais.author": {
+  "en": "Henri de Toulouse-Lautrec",
+  "ru": "Анри де Тулуз-Лотрек"
+ },
+ "painting.divan_japonais.fact": {
+  "en": "The singer Yvette Guilbert is recognisable on the stage only by her long black gloves.",
+  "ru": "Певицу Иветт Гильбер на сцене можно узнать только по длинным чёрным перчаткам."
+ },
+ "painting.windmill_wijk.title": {
+  "en": "The Windmill at Wijk bij Duurstede",
+  "ru": "Мельница в Вейк-бей-Дюрстеде"
+ },
+ "painting.windmill_wijk.author": {
+  "en": "Jacob van Ruisdael",
+  "ru": "Якоб ван Рёйсдал"
+ },
+ "painting.windmill_wijk.fact": {
+  "en": "The low viewpoint makes the mill look huge against the sky.",
+  "ru": "Низкая точка зрения делает мельницу огромной на фоне неба."
+ },
+ "painting.fort_khawarnaq.title": {
+  "en": "The Construction of the Fort of Khawarnaq",
+  "ru": "Строительство замка Хаварнак"
+ },
+ "painting.fort_khawarnaq.author": {
+  "en": "Kamāl ud-Dīn Behzād",
+  "ru": "Камаледдин Бехзад"
+ },
+ "painting.fort_khawarnaq.fact": {
+  "en": "Behzad shows every builder at work: carrying bricks, mixing mortar, climbing ladders.",
+  "ru": "Бехзад показал каждого строителя за делом: кто несёт кирпичи, кто мешает раствор, кто лезет по лестнице."
+ },
+ "painting.dance_class.title": {
+  "en": "The Dance Class",
+  "ru": "Урок танцев"
+ },
+ "painting.dance_class.author": {
+  "en": "Edgar Degas",
+  "ru": "Эдгар Дега"
+ },
+ "painting.dance_class.fact": {
+  "en": "Degas painted and drew ballet dancers more than a thousand times.",
+  "ru": "Дега писал и рисовал балерин больше тысячи раз."
+ },
+ "painting.thousand_li.title": {
+  "en": "A Thousand Li of Rivers and Mountains",
+  "ru": "Тысяча ли рек и гор"
+ },
+ "painting.thousand_li.author": {
+  "en": "Wang Ximeng",
+  "ru": "Ван Симэн"
+ },
+ "painting.thousand_li.fact": {
+  "en": "Wang Ximeng painted it at eighteen; the scroll is almost 12 metres long.",
+  "ru": "Ван Симэн написал его в восемнадцать лет; свиток длиной почти 12 метров."
+ },
+ "painting.ejiri_suruga.title": {
+  "en": "Ejiri in Suruga Province",
+  "ru": "Эдзири в провинции Суруга"
+ },
+ "painting.ejiri_suruga.author": {
+  "en": "Katsushika Hokusai",
+  "ru": "Кацусика Хокусай"
+ },
+ "painting.ejiri_suruga.fact": {
+  "en": "A gust of wind blows papers and a hat into the air while Mount Fuji stays calm.",
+  "ru": "Порыв ветра поднимает в воздух бумаги и шляпу, а Фудзи остаётся спокойной."
+ },
+ "painting.boyarynya_morozova.title": {
+  "en": "Boyarynya Morozova",
+  "ru": "Боярыня Морозова"
+ },
+ "painting.boyarynya_morozova.author": {
+  "en": "Vasily Surikov",
+  "ru": "Василий Суриков"
+ },
+ "painting.boyarynya_morozova.fact": {
+  "en": "Surikov searched for years for the boyarynya's face and found it in his own aunt.",
+  "ru": "Суриков годами искал лицо для боярыни и нашёл его у своей тётки."
+ },
+ "painting.annunciation_angelico.title": {
+  "en": "The Annunciation",
+  "ru": "Благовещение"
+ },
+ "painting.annunciation_angelico.author": {
+  "en": "Fra Angelico",
+  "ru": "Фра Анджелико"
+ },
+ "painting.annunciation_angelico.fact": {
+  "en": "It is painted on the wall at the top of the stairs in the monastery of San Marco in Florence.",
+  "ru": "Фреска написана на стене у верхней площадки лестницы в монастыре Сан-Марко во Флоренции."
+ },
+ "painting.youth_reading.title": {
+  "en": "Youth Reading",
+  "ru": "Читающий юноша"
+ },
+ "painting.youth_reading.author": {
+  "en": "Reza Abbasi",
+  "ru": "Реза Аббаси"
+ },
+ "painting.youth_reading.fact": {
+  "en": "Reza Abbasi painted elegant young people of Isfahan instead of heroes of legends.",
+  "ru": "Реза Аббаси рисовал изящную молодёжь Исфахана вместо героев легенд."
+ },
+ "painting.card_players.title": {
+  "en": "The Card Players",
+  "ru": "Игроки в карты"
+ },
+ "painting.card_players.author": {
+  "en": "Paul Cézanne",
+  "ru": "Поль Сезанн"
+ },
+ "painting.card_players.fact": {
+  "en": "Cézanne painted five versions; his models were local farm workers.",
+  "ru": "Сезанн написал пять вариантов, позировали ему местные работники с фермы."
+ },
+ "painting.horses_neptune.title": {
+  "en": "The Horses of Neptune",
+  "ru": "Кони Нептуна"
+ },
+ "painting.horses_neptune.author": {
+  "en": "Walter Crane",
+  "ru": "Уолтер Крейн"
+ },
+ "painting.horses_neptune.fact": {
+  "en": "The crests of the waves turn into galloping white horses.",
+  "ru": "Гребни волн превращаются в скачущих белых коней."
+ },
+ "painting.lemons_oranges_rose.title": {
+  "en": "Still Life with Lemons, Oranges and a Rose",
+  "ru": "Натюрморт с лимонами, апельсинами и розой"
+ },
+ "painting.lemons_oranges_rose.author": {
+  "en": "Francisco de Zurbarán",
+  "ru": "Франсиско де Сурбаран"
+ },
+ "painting.lemons_oranges_rose.fact": {
+  "en": "It is Zurbarán's only signed and dated still life.",
+  "ru": "Это единственный подписанный и датированный натюрморт Сурбарана."
+ },
+ "painting.night_shining_white.title": {
+  "en": "Night-Shining White",
+  "ru": "Сияющий в ночи"
+ },
+ "painting.night_shining_white.author": {
+  "en": "Han Gan",
+  "ru": "Хань Гань"
+ },
+ "painting.night_shining_white.fact": {
+  "en": "It shows Emperor Xuanzong's favourite horse; owners covered the scroll with their seals.",
+  "ru": "На свитке любимый конь императора Сюаньцзуна; владельцы свитка покрыли его своими печатями."
+ },
+ "painting.the_oxbow.title": {
+  "en": "The Oxbow",
+  "ru": "Излучина реки"
+ },
+ "painting.the_oxbow.author": {
+  "en": "Thomas Cole",
+  "ru": "Томас Коул"
+ },
+ "painting.the_oxbow.fact": {
+  "en": "Cole painted himself into the picture: a tiny artist at his easel.",
+  "ru": "Коул нарисовал на картине и себя: крошечного художника за мольбертом."
+ },
+ "painting.the_thaw.title": {
+  "en": "The Thaw",
+  "ru": "Оттепель"
+ },
+ "painting.the_thaw.author": {
+  "en": "Fyodor Vasilyev",
+  "ru": "Фёдор Васильев"
+ },
+ "painting.the_thaw.fact": {
+  "en": "Vasilyev painted it at the age of twenty-one.",
+  "ru": "Васильев написал её в двадцать один год."
+ },
+ "painting.city_rises.title": {
+  "en": "The City Rises",
+  "ru": "Город встаёт"
+ },
+ "painting.city_rises.author": {
+  "en": "Umberto Boccioni",
+  "ru": "Умберто Боччони"
+ },
+ "painting.city_rises.fact": {
+  "en": "The huge red horse stands for the energy of the modern city.",
+  "ru": "Огромный красный конь — это энергия современного города."
+ },
+ "painting.avenue_middelharnis.title": {
+  "en": "The Avenue at Middelharnis",
+  "ru": "Аллея в Мидделхарнисе"
+ },
+ "painting.avenue_middelharnis.author": {
+  "en": "Meindert Hobbema",
+  "ru": "Мейндерт Хоббема"
+ },
+ "painting.avenue_middelharnis.fact": {
+  "en": "The avenue is real: its trees were planted about twenty-five years before.",
+  "ru": "Аллея настоящая: деревья посадили примерно за двадцать пять лет до картины."
+ },
+ "painting.babur_garden.title": {
+  "en": "Babur Supervising the Garden of Fidelity",
+  "ru": "Бабур закладывает Сад верности"
+ },
+ "painting.babur_garden.author": {
+  "en": "Bishandas",
+  "ru": "Бишандас"
+ },
+ "painting.babur_garden.fact": {
+  "en": "Babur, the first Mughal emperor, loved gardens and wrote about them in his memoirs.",
+  "ru": "Бабур, первый император Великих Моголов, любил сады и писал о них в мемуарах."
+ },
+ "painting.boulevard_montmartre_night.title": {
+  "en": "Boulevard Montmartre at Night",
+  "ru": "Бульвар Монмартр ночью"
+ },
+ "painting.boulevard_montmartre_night.author": {
+  "en": "Camille Pissarro",
+  "ru": "Камиль Писсарро"
+ },
+ "painting.boulevard_montmartre_night.fact": {
+  "en": "It is Pissarro's only night painting; he painted it from a hotel window.",
+  "ru": "Это единственная ночная картина Писсарро; он писал её из окна гостиницы."
+ },
+ "painting.hundred_horses.title": {
+  "en": "One Hundred Horses",
+  "ru": "Сто коней"
+ },
+ "painting.hundred_horses.author": {
+  "en": "Giuseppe Castiglione",
+  "ru": "Джузеппе Кастильоне"
+ },
+ "painting.hundred_horses.fact": {
+  "en": "The Italian Castiglione worked at the Chinese court and mixed European shading with Chinese ink.",
+  "ru": "Итальянец Кастильоне служил при китайском дворе и соединил европейскую светотень с китайской тушью."
+ },
+ "painting.beech_grove.title": {
+  "en": "Beech Grove I",
+  "ru": "Буковая роща I"
+ },
+ "painting.beech_grove.author": {
+  "en": "Gustav Klimt",
+  "ru": "Густав Климт"
+ },
+ "painting.beech_grove.fact": {
+  "en": "Klimt chose views for his landscapes through a telescope.",
+  "ru": "Виды для пейзажей Климт выбирал через подзорную трубу."
+ },
+ "painting.kajikazawa.title": {
+  "en": "Kajikazawa in Kai Province",
+  "ru": "Кадзикадзава в провинции Каи"
+ },
+ "painting.kajikazawa.author": {
+  "en": "Katsushika Hokusai",
+  "ru": "Кацусика Хокусай"
+ },
+ "painting.kajikazawa.fact": {
+  "en": "The fisherman, his lines and the rock form a triangle that echoes Mount Fuji.",
+  "ru": "Рыбак, его лески и скала складываются в треугольник, как силуэт Фудзи."
+ },
+ "painting.hunters_rest.title": {
+  "en": "Hunters at Rest",
+  "ru": "Охотники на привале"
+ },
+ "painting.hunters_rest.author": {
+  "en": "Vasily Perov",
+  "ru": "Василий Перов"
+ },
+ "painting.hunters_rest.fact": {
+  "en": "The old hunter tells a tall tale: the young one believes it, the other one laughs.",
+  "ru": "Старый охотник рассказывает небылицу: молодой верит, а третий смеётся."
+ },
+ "painting.duke_urbino.title": {
+  "en": "Portrait of the Duke of Urbino",
+  "ru": "Портрет герцога Урбинского"
+ },
+ "painting.duke_urbino.author": {
+  "en": "Piero della Francesca",
+  "ru": "Пьеро делла Франческа"
+ },
+ "painting.duke_urbino.fact": {
+  "en": "The duke is shown in profile because he lost his right eye in a tournament.",
+  "ru": "Герцог изображён в профиль: правый глаз он потерял на турнире."
+ },
+ "painting.mansur_zebra.title": {
+  "en": "Zebra",
+  "ru": "Зебра"
+ },
+ "painting.mansur_zebra.author": {
+  "en": "Ustad Mansur",
+  "ru": "Устад Мансур"
+ },
+ "painting.mansur_zebra.fact": {
+  "en": "The zebra was brought to the Mughal court from Ethiopia; nobody there had seen one before.",
+  "ru": "Зебру привезли ко двору Великих Моголов из Эфиопии: до этого там таких не видели."
+ },
+ "painting.vision_sermon.title": {
+  "en": "Vision after the Sermon",
+  "ru": "Видение после проповеди"
+ },
+ "painting.vision_sermon.author": {
+  "en": "Paul Gauguin",
+  "ru": "Поль Гоген"
+ },
+ "painting.vision_sermon.fact": {
+  "en": "The red field is not real: it is the vision the Breton women see after the sermon.",
+  "ru": "Красного поля нет на самом деле: это видение бретонок после проповеди."
+ },
+ "painting.straw_hat.title": {
+  "en": "Le Chapeau de Paille",
+  "ru": "Соломенная шляпка"
+ },
+ "painting.straw_hat.author": {
+  "en": "Peter Paul Rubens",
+  "ru": "Питер Пауль Рубенс"
+ },
+ "painting.straw_hat.fact": {
+  "en": "Despite the title, the hat is made of felt, not straw.",
+  "ru": "Несмотря на название, шляпа фетровая, а не соломенная."
+ },
+ "painting.fish_rocks.title": {
+  "en": "Fish and Rocks",
+  "ru": "Рыбы и скалы"
+ },
+ "painting.fish_rocks.author": {
+  "en": "Bada Shanren",
+  "ru": "Бада Шаньжэнь"
+ },
+ "painting.fish_rocks.fact": {
+  "en": "Bada Shanren's fish look at the viewer with strange sideways eyes.",
+  "ru": "Рыбы Бада Шаньжэня смотрят на зрителя странным косым взглядом."
+ },
+ "painting.farm_garden_sunflowers.title": {
+  "en": "Farm Garden with Sunflowers",
+  "ru": "Сад с подсолнухами"
+ },
+ "painting.farm_garden_sunflowers.author": {
+  "en": "Gustav Klimt",
+  "ru": "Густав Климт"
+ },
+ "painting.farm_garden_sunflowers.fact": {
+  "en": "Klimt painted almost all of his landscapes on square canvases.",
+  "ru": "Почти все свои пейзажи Климт писал на квадратных холстах."
+ },
+ "painting.march_levitan.title": {
+  "en": "March",
+  "ru": "Март"
+ },
+ "painting.march_levitan.author": {
+  "en": "Isaac Levitan",
+  "ru": "Исаак Левитан"
+ },
+ "painting.march_levitan.fact": {
+  "en": "It shows the very start of spring: bright sun, blue shadows and still deep snow.",
+  "ru": "На ней самое начало весны: яркое солнце, голубые тени и ещё глубокий снег."
+ },
+ "painting.turkish_cafe.title": {
+  "en": "Turkish Café",
+  "ru": "Турецкое кафе"
+ },
+ "painting.turkish_cafe.author": {
+  "en": "August Macke",
+  "ru": "Август Маке"
+ },
+ "painting.turkish_cafe.fact": {
+  "en": "Macke painted it after a trip to Tunisia with Paul Klee.",
+  "ru": "Маке написал её после поездки в Тунис вместе с Паулем Клее."
+ },
+ "painting.ruysch_flowers.title": {
+  "en": "Flowers in a Vase",
+  "ru": "Цветы в вазе"
+ },
+ "painting.ruysch_flowers.author": {
+  "en": "Rachel Ruysch",
+  "ru": "Рахель Рюйш"
+ },
+ "painting.ruysch_flowers.fact": {
+  "en": "Rachel Ruysch was one of the best-paid painters of her time and painted until she was 83.",
+  "ru": "Рахель Рюйш была одной из самых высокооплачиваемых художниц своего времени и писала до 83 лет."
+ },
+ "painting.court_gayumars.title": {
+  "en": "The Court of Gayumars",
+  "ru": "Двор Каюмарса"
+ },
+ "painting.court_gayumars.author": {
+  "en": "Sultan Muhammad",
+  "ru": "Султан Мухаммед"
+ },
+ "painting.court_gayumars.fact": {
+  "en": "It shows Gayumars, the first king of the Persian \"Book of Kings\", holding court in the mountains.",
+  "ru": "На ней Каюмарс, первый царь персидской «Книги царей», со своим двором в горах."
+ },
+ "painting.the_cradle.title": {
+  "en": "The Cradle",
+  "ru": "Колыбель"
+ },
+ "painting.the_cradle.author": {
+  "en": "Berthe Morisot",
+  "ru": "Берта Моризо"
+ },
+ "painting.the_cradle.fact": {
+  "en": "The young mother is Morisot's sister Edma watching over her baby daughter.",
+  "ru": "Молодая мать — сестра художницы Эдма у колыбели своей дочки."
+ },
+ "painting.fuchun_mountains.title": {
+  "en": "Dwelling in the Fuchun Mountains",
+  "ru": "Жизнь в горах Фучунь"
+ },
+ "painting.fuchun_mountains.author": {
+  "en": "Huang Gongwang",
+  "ru": "Хуан Гунван"
+ },
+ "painting.fuchun_mountains.fact": {
+  "en": "In 1650 the scroll was nearly burned; its two pieces are now kept in different museums.",
+  "ru": "В 1650 году свиток едва не сгорел; две его части теперь хранятся в разных музеях."
+ },
+ "painting.three_beauties.title": {
+  "en": "Three Beauties of the Present Day",
+  "ru": "Три красавицы нашего времени"
+ },
+ "painting.three_beauties.author": {
+  "en": "Kitagawa Utamaro",
+  "ru": "Китагава Утамаро"
+ },
+ "painting.three_beauties.fact": {
+  "en": "The three young women were real celebrities of Edo.",
+  "ru": "Три девушки были настоящими знаменитостями Эдо."
+ },
+ "painting.birch_grove.title": {
+  "en": "Birch Grove",
+  "ru": "Берёзовая роща"
+ },
+ "painting.birch_grove.author": {
+  "en": "Arkhip Kuindzhi",
+  "ru": "Архип Куинджи"
+ },
+ "painting.birch_grove.fact": {
+  "en": "The sunlight looked so bright that visitors peeked behind the canvas for a lamp.",
+  "ru": "Солнечный свет казался таким ярким, что зрители заглядывали за холст в поисках лампы."
+ },
+ "painting.sea_of_ice.title": {
+  "en": "The Sea of Ice",
+  "ru": "Море льда"
+ },
+ "painting.sea_of_ice.author": {
+  "en": "Caspar David Friedrich",
+  "ru": "Каспар Давид Фридрих"
+ },
+ "painting.sea_of_ice.fact": {
+  "en": "It found no buyer in Friedrich's lifetime; now it is one of his best-known works.",
+  "ru": "При жизни Фридриха картину никто не купил, а теперь она одна из самых известных."
+ },
+ "painting.peasant_wedding.title": {
+  "en": "The Peasant Wedding",
+  "ru": "Крестьянская свадьба"
+ },
+ "painting.peasant_wedding.author": {
+  "en": "Pieter Bruegel the Elder",
+  "ru": "Питер Брейгель Старший"
+ },
+ "painting.peasant_wedding.fact": {
+  "en": "The bride sits under a paper crown in front of a green cloth; the groom is hard to find.",
+  "ru": "Невеста сидит под бумажной короной на фоне зелёной ткани, а жениха найти непросто."
+ },
+ "painting.four_trees.title": {
+  "en": "Four Trees",
+  "ru": "Четыре дерева"
+ },
+ "painting.four_trees.author": {
+  "en": "Egon Schiele",
+  "ru": "Эгон Шиле"
+ },
+ "painting.four_trees.fact": {
+  "en": "Schiele painted trees like people standing in a row, each with its own character.",
+  "ru": "Шиле писал деревья как людей, стоящих в ряд, у каждого свой характер."
+ },
+ "painting.apples_oranges.title": {
+  "en": "Still Life with Apples and Oranges",
+  "ru": "Натюрморт с яблоками и апельсинами"
+ },
+ "painting.apples_oranges.author": {
+  "en": "Paul Cézanne",
+  "ru": "Поль Сезанн"
+ },
+ "painting.apples_oranges.fact": {
+  "en": "Cézanne said he wanted to astonish Paris with an apple.",
+  "ru": "Сезанн говорил, что хочет удивить Париж яблоком."
+ },
+ "painting.boys_grapes_melon.title": {
+  "en": "Boys Eating Grapes and Melon",
+  "ru": "Мальчики, едящие виноград и дыню"
+ },
+ "painting.boys_grapes_melon.author": {
+  "en": "Bartolomé Esteban Murillo",
+  "ru": "Бартоломе Эстебан Мурильо"
+ },
+ "painting.boys_grapes_melon.fact": {
+  "en": "Murillo painted the street children of Seville.",
+  "ru": "Мурильо рисовал уличных детей Севильи."
+ },
+ "painting.jeanne_hebuterne.title": {
+  "en": "Portrait of Jeanne Hébuterne",
+  "ru": "Портрет Жанны Эбютерн"
+ },
+ "painting.jeanne_hebuterne.author": {
+  "en": "Amedeo Modigliani",
+  "ru": "Амедео Модильяни"
+ },
+ "painting.jeanne_hebuterne.fact": {
+  "en": "Modigliani's portraits are easy to recognise: long necks and almond-shaped eyes.",
+  "ru": "Портреты Модильяни легко узнать: длинные шеи и миндалевидные глаза."
+ },
+ "painting.masterpiece_1.title": {
+  "en": "The Harvesters",
+  "ru": "Жатва"
+ },
+ "painting.masterpiece_1.author": {
+  "en": "Pieter Bruegel the Elder",
+  "ru": "Питер Брейгель Старший"
+ },
+ "painting.masterpiece_1.fact": {
+  "en": "One of the first paintings in which peasants at work are the main subject.",
+  "ru": "Одна из первых картин, где главные герои — крестьяне за работой."
+ },
+ "painting.masterpiece_2.title": {
+  "en": "Almond Blossoms",
+  "ru": "Цветущие ветки миндаля"
+ },
+ "painting.masterpiece_2.author": {
+  "en": "Vincent van Gogh",
+  "ru": "Винсент ван Гог"
+ },
+ "painting.masterpiece_2.fact": {
+  "en": "Van Gogh painted it as a gift for his newborn nephew.",
+  "ru": "Ван Гог написал её в подарок новорождённому племяннику."
+ },
+ "painting.masterpiece_3.title": {
+  "en": "Bridge over a Pond of Water Lilies",
+  "ru": "Мостик над прудом с кувшинками"
+ },
+ "painting.masterpiece_3.author": {
+  "en": "Claude Monet",
+  "ru": "Клод Моне"
+ },
+ "painting.masterpiece_3.fact": {
+  "en": "Monet built this Japanese-style bridge in his own garden at Giverny.",
+  "ru": "Моне построил этот мостик в японском стиле в собственном саду в Живерни."
+ },
+ "painting.masterpiece_4.title": {
+  "en": "The Little Street",
+  "ru": "Улочка"
+ },
+ "painting.masterpiece_4.author": {
+  "en": "Johannes Vermeer",
+  "ru": "Ян Вермеер"
+ },
+ "painting.masterpiece_4.fact": {
+  "en": "Researchers found the real house in Delft with the help of old tax records.",
+  "ru": "Исследователи нашли этот дом в Делфте по старым налоговым записям."
+ },
+ "season.spring.name": {
+  "en": "Spring",
+  "ru": "Весна"
+ },
+ "season.summer.name": {
+  "en": "Summer",
+  "ru": "Лето"
+ },
+ "season.autumn.name": {
+  "en": "Autumn",
+  "ru": "Осень"
+ },
+ "season.winter.name": {
+  "en": "Winter",
+  "ru": "Зима"
+ }
+}

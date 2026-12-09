@@ -917,14 +917,15 @@ struct GameScreen: View {
                     .font(Theme.font(17, .heavy))
                     .foregroundColor(Theme.textOnDark)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                 Text(controller.launch.subtitle)
                     .font(Theme.font(13, .bold))
                     .foregroundColor(Theme.textOnDarkSoft)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
             }
-            .layoutPriority(-1)
+            .frame(minWidth: 118, alignment: .leading)
+            .layoutPriority(1)
             Spacer(minLength: 4)
             cellsLeftBox
             movesBox
@@ -968,7 +969,8 @@ struct GameScreen: View {
                 .font(Theme.font(11, .bold))
                 .foregroundColor(Theme.textOnDarkSoft)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: 74)
             Text("\(session.board.grimeLeft)")
                 .font(Theme.font(17, .heavy))
                 .foregroundColor(Theme.textOnDark)

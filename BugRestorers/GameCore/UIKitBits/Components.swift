@@ -58,6 +58,8 @@ struct PrimaryButton: View {
                     Image(systemName: systemImage)
                 }
                 Text(title)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
             }
         }
         .buttonStyle(BulgeButtonStyle(kind: kind, fullWidth: fullWidth, fontSize: fontSize))
@@ -715,6 +717,7 @@ extension RewardBundle {
             out.append(RewardItem(id: "frame", systemImage: "photo.artframe", amount: "x\(frames.count)", color: Theme.gold))
         }
         if decor != nil { out.append(RewardItem(id: "decor", systemImage: "lamp.table.fill", amount: "x1", color: Theme.gold)) }
+        if chest != nil { out.append(RewardItem(id: "chest", systemImage: "shippingbox.fill", amount: "x1", color: Theme.gold)) }
         if weekSeal > 0 { out.append(RewardItem(id: "seal", systemImage: "seal.fill", amount: "x\(weekSeal)", color: Theme.accent)) }
         return out
     }
@@ -734,6 +737,8 @@ struct RewardRow: View {
                         CoinIcon(size: iconSize)
                     } else if item.id == "gems" {
                         GemIcon(size: iconSize)
+                    } else if item.id == "chest", UIKitArt.has("ui_chest_wood") {
+                        KitImage(name: "ui_chest_wood").frame(width: iconSize * 1.3, height: iconSize * 1.3)
                     } else {
                         Image(systemName: item.systemImage)
                             .font(.system(size: iconSize, weight: .bold))

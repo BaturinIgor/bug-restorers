@@ -21,6 +21,8 @@ struct AdLadderView: View {
                     Text(LF("ladder.watched", daily.adsWatchedToday))
                         .font(Theme.font(16, .heavy))
                         .foregroundColor(Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
                     Spacer()
                     TimerLabel(until: daily.nextResetDate, font: Theme.font(13, .bold), color: Theme.inkSoft)
                 }

@@ -220,6 +220,7 @@ struct VIPView: View {
                         Text(LF("vip.trial_then", trial, priceLine(pid)))
                             .font(Theme.font(12, .bold))
                             .foregroundColor(Theme.greenDark)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 4)
@@ -265,29 +266,43 @@ struct VIPView: View {
     }
 
     private var links: some View {
-        HStack(spacing: 14) {
-            Link(L("settings.terms"), destination: AppLinks.terms)
-            Text("|").foregroundColor(Theme.textOnDarkSoft)
-            Link(L("settings.privacy"), destination: AppLinks.privacyPolicy)
-            Text("|").foregroundColor(Theme.textOnDarkSoft)
-            Button(restoring ? L("common.wait") : L("shop.restore")) {
-                guard !restoring else { return }
-                restoring = true
-                Task { @MainActor in
-                    let n = await storeService.restore()
-                    restoring = false
-                    AppRouter.shared.showToast(n > 0 ? LF("shop.restored", n) : L("shop.restored_none"))
-                }
+        // One row when it fits, else two rows (long languages: no "..." in legal links).
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { legalLinks; sep; restoreLinks }
+                .lineLimit(1).fixedSize()
+            VStack(spacing: 6) {
+                HStack(spacing: 14) { legalLinks }
+                HStack(spacing: 14) { restoreLinks }
             }
-            if economy.vipState.product != nil {
-                Text("|").foregroundColor(Theme.textOnDarkSoft)
-                Button(L("vip.manage")) { Task { await storeService.showManageSubscriptions() } }
-            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
         }
         .font(Theme.font(12, .bold))
         .foregroundColor(Theme.goldLight)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
+    }
+
+    private var sep: some View { Text("|").foregroundColor(Theme.textOnDarkSoft) }
+
+    @ViewBuilder private var legalLinks: some View {
+        Link(L("settings.terms"), destination: AppLinks.terms)
+        sep
+        Link(L("settings.privacy"), destination: AppLinks.privacyPolicy)
+    }
+
+    @ViewBuilder private var restoreLinks: some View {
+        Button(restoring ? L("common.wait") : L("shop.restore")) {
+            guard !restoring else { return }
+            restoring = true
+            Task { @MainActor in
+                let n = await storeService.restore()
+                restoring = false
+                AppRouter.shared.showToast(n > 0 ? LF("shop.restored", n) : L("shop.restored_none"))
+            }
+        }
+        if economy.vipState.product != nil {
+            sep
+            Button(L("vip.manage")) { Task { await storeService.showManageSubscriptions() } }
+        }
     }
 
     // MARK: Text helpers

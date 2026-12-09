@@ -56,7 +56,7 @@ final class ScreenshotTests: XCTestCase {
         window.isHidden = false
         host.view.setNeedsLayout()
         host.view.layoutIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.35))
+        RunLoop.main.run(until: Date().addingTimeInterval(1.2))
         let fmt = UIGraphicsImageRendererFormat()
         fmt.scale = 1.5
         let img = UIGraphicsImageRenderer(size: Self.size, format: fmt).image { _ in

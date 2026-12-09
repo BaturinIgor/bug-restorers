@@ -279,7 +279,32 @@ struct WinView: View {
     private var paintingPreview: some View {
         let lv = controller.launch.level
         let pixels = controller.launch.pixels
-        return Canvas { ctx, size in
+        return Group {
+            if let crop = Self.cropped(controller.art) {
+                // Igor (Dec 9): the real painting, not the pixel grid.
+                Image(decorative: crop, scale: 1)
+                    .resizable()
+                    .interpolation(.high)
+            } else {
+                pixelPreview(lv: lv, pixels: pixels)
+            }
+        }
+        .frame(width: 110, height: 110 * CGFloat(lv.height) / CGFloat(max(1, lv.width)))
+        .padding(5)
+        .background(Theme.goldFrameGradient)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+
+    private static func cropped(_ art: (image: CGImage, region: CGRect)?) -> CGImage? {
+        guard let art else { return nil }
+        let w = CGFloat(art.image.width), h = CGFloat(art.image.height)
+        let r = CGRect(x: art.region.minX * w, y: art.region.minY * h,
+                       width: art.region.width * w, height: art.region.height * h).integral
+        return art.image.cropping(to: r)
+    }
+
+    private func pixelPreview(lv: LevelDef, pixels: [RGB]) -> some View {
+        Canvas { ctx, size in
             let cell = min(size.width / CGFloat(max(1, lv.width)), size.height / CGFloat(max(1, lv.height)))
             for i in 0..<min(pixels.count, lv.width * lv.height) {
                 let r = i / lv.width, c = i % lv.width
@@ -287,10 +312,6 @@ struct WinView: View {
                 ctx.fill(Path(rect), with: .color(pixels[i].color))
             }
         }
-        .frame(width: 110, height: 110 * CGFloat(lv.height) / CGFloat(max(1, lv.width)))
-        .padding(5)
-        .background(Theme.goldFrameGradient)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
     }
 
     @ViewBuilder private var rewards: some View {

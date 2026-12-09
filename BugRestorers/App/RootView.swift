@@ -42,6 +42,16 @@ enum HomeTab: String, CaseIterable, Identifiable {
         }
     }
 
+    /// UI-kit icon (Resources/UIArt/ic_*.png); SF Symbol fallback.
+    var kitIcon: String {
+        switch self {
+        case .museum: return "ic_museum"
+        case .collections: return "ic_album"
+        case .events: return "ic_trophy"
+        case .shop: return "ic_shop"
+        }
+    }
+
     var title: String { L("tab.\(rawValue)") }
 
     /// Feature that reveals the tab (nil = always visible).
