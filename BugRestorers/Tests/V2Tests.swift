@@ -279,16 +279,17 @@ final class V2Tests: XCTestCase {
               let b = PhotoPixelizer.pixelize(rgba: rgba, width: w, height: h, difficulty: .medium)
         else { return XCTFail("pixelize failed") }
         XCTAssertEqual(a, b)
-        XCTAssertEqual(a.width, 18)
-        XCTAssertEqual(a.height, 18)
-        XCTAssertEqual(a.pixels.count, 18 * 18)
+        XCTAssertEqual(a.width, 27)
+        XCTAssertEqual(a.height, 27)
+        XCTAssertEqual(a.pixels.count, 27 * 27)
         XCTAssertLessThanOrEqual(a.palette.count, PhotoPixelizer.maxColors)
         XCTAssertTrue(a.pixels.allSatisfy { Int($0) < a.palette.count })
         XCTAssertNil(PhotoPixelizer.pixelize(rgba: [], width: 0, height: 0, difficulty: .easy))
 
         let levels = PhotoPixelizer.levels(for: a, paintingId: "photo_test")
-        XCTAssertEqual(levels.count, 4)
-        XCTAssertEqual(levels.map(\.fragment), [0, 1, 2, 3])
+        XCTAssertEqual(levels.count, 9)
+        XCTAssertEqual(levels.map(\.fragment), Array(0..<9))
+        XCTAssertTrue(levels.allSatisfy { $0.width == 9 && $0.height == 9 })
     }
 
     func testPhotoChallengeRoundTripAndLimits() {
@@ -298,9 +299,9 @@ final class V2Tests: XCTestCase {
             let b = Double(i * 7) / 255
             return RGB(r: r, g: g, b: b)
         }
-        let pixels = (0..<400).map { UInt8($0 % 12) }
+        let pixels = (0..<900).map { UInt8($0 % 12) }
         let c = PhotoChallenge(difficulty: .hard, palette: palette, pixels: pixels, senderName: "Мона Лиза",
-                               senderMoves: [12, 14, 9, 30])
+                               senderMoves: [12, 14, 9, 30, 8, 11, 7, 10, 13])
         XCTAssertLessThanOrEqual(c.payload().count, PhotoChallenge.maxPayloadBytes)
         let s = c.encode()
         XCTAssertFalse(s.contains("=") || s.contains("+") || s.contains("/"), "base64url without padding")

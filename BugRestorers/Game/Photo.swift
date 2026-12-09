@@ -16,10 +16,12 @@ import UIKit
 enum PhotoDifficulty: Int, Codable, CaseIterable {
     case easy = 0, medium = 1, hard = 2
 
-    /// Painting size (16 / 18 / 20).
-    var size: Int { [16, 18, 20][rawValue] }
+    /// Fragments per side (3x3 = 9 levels; photos saved before Dec 2026 were 2x2 and still work).
+    static let split = 3
+    /// Painting size (24 / 27 / 30).
+    var size: Int { fragmentSize * PhotoDifficulty.split }
     /// Fragment size (8 / 9 / 10): one level board.
-    var fragmentSize: Int { size / 2 }
+    var fragmentSize: Int { [8, 9, 10][rawValue] }
     /// Campaign level whose generator parameters the 4 levels use (41 / 101 / 181: no 201+ mechanics).
     var paramsLevel: Int { [41, 101, 181][rawValue] }
     var analyticsName: String { ["easy", "medium", "hard"][rawValue] }
@@ -49,10 +51,20 @@ struct PhotoPainting: Equatable {
                  pixels: pixels.map { Int($0) }, placeholder: false)
     }
 
-    /// Pixels of fragment f (0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right), row-major.
+    /// Fragments per side, from the pixel size (2 for old saves, 3 now).
+    var split: Int { max(1, width / max(1, difficulty.fragmentSize)) }
+    var fragmentCount: Int { split * split }
+
+    /// Fragment index of pixel (x, y), row-major over the split x split grid.
+    func fragment(x: Int, y: Int) -> Int {
+        let fs = max(1, width / split)
+        return min(split - 1, y / fs) * split + min(split - 1, x / fs)
+    }
+
+    /// Pixels of fragment f (row-major over the split grid, 0 = top-left), row-major.
     func fragmentPixels(_ f: Int) -> [RGB] {
-        let fs = width / 2
-        let fx = f % 2, fy = (f / 2) % 2
+        let fs = width / split
+        let fx = f % split, fy = (f / split) % split
         var out: [RGB] = []
         for r in 0..<fs { for c in 0..<fs { out.append(color(x: fx * fs + c, y: fy * fs + r)) } }
         return out
@@ -191,9 +203,9 @@ enum PhotoPixelizer {
         return h
     }
 
-    /// The 4 fragment levels (id 0 like other non-campaign levels; fragment 0...3).
+    /// The fragment levels (id 0 like other non-campaign levels; fragment 0..<fragmentCount).
     static func levels(for p: PhotoPainting, paintingId: String) -> [LevelDef] {
-        (0..<4).compactMap { f in
+        (0..<p.fragmentCount).compactMap { f in
             var params = Generator.params(forLevel: p.difficulty.paramsLevel)
             params.guest = nil
             params.introduce = nil
@@ -210,8 +222,8 @@ enum PhotoPixelizer {
 // MARK: - Challenge link
 
 struct PhotoChallenge: Equatable {
-    static let currentVersion = 1
-    static let maxPayloadBytes = 280
+    static let currentVersion = 2
+    static let maxPayloadBytes = 600
 
     var version: Int = PhotoChallenge.currentVersion
     var difficulty: PhotoDifficulty
@@ -236,7 +248,7 @@ struct PhotoChallenge: Equatable {
                   senderMoves: senderMoves)
     }
 
-    /// Binary: version, difficulty, colour count, palette RGB, pixels 4 bits each, 4 moves, name length, name UTF-8.
+    /// Binary: version, difficulty, colour count, palette RGB, pixels 4 bits each, move count + moves, name length, name UTF-8.
     func payload() -> [UInt8] {
         var out: [UInt8] = [UInt8(version), UInt8(difficulty.rawValue), UInt8(palette.count)]
         for c in palette {
@@ -250,7 +262,9 @@ struct PhotoChallenge: Equatable {
             out.append(hi << 4 | lo)
             i += 2
         }
-        for k in 0..<4 { out.append(UInt8(max(0, min(255, k < senderMoves.count ? senderMoves[k] : 0)))) }
+        let nMoves = painting.fragmentCount
+        out.append(UInt8(nMoves))
+        for k in 0..<nMoves { out.append(UInt8(max(0, min(255, k < senderMoves.count ? senderMoves[k] : 0)))) }
         let name = Array(senderName.utf8.prefix(32))
         out.append(UInt8(name.count))
         out += name
@@ -266,7 +280,7 @@ struct PhotoChallenge: Equatable {
 
     /// Validates everything (sizes, palette indexes, name filter). Nil for any malformed input.
     static func decode(_ s: String) -> PhotoChallenge? {
-        guard s.count <= 400 else { return nil }
+        guard s.count <= 820 else { return nil }
         var b64 = s.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         while b64.count % 4 != 0 { b64 += "=" }
         guard let data = Data(base64Encoded: b64) else { return nil }
@@ -284,7 +298,7 @@ struct PhotoChallenge: Equatable {
         }
         let count = diff.size * diff.size
         let packed = (count + 1) / 2
-        guard bytes.count >= i + packed + 5 else { return nil }
+        guard bytes.count >= i + packed + 2 else { return nil }
         var pixels: [UInt8] = []
         for k in 0..<packed {
             pixels.append(bytes[i + k] >> 4)
@@ -292,8 +306,11 @@ struct PhotoChallenge: Equatable {
         }
         guard pixels.allSatisfy({ Int($0) < nColors }) else { return nil }
         i += packed
-        let moves = (0..<4).map { Int(bytes[i + $0]) }
-        i += 4
+        let nMoves = Int(bytes[i])
+        i += 1
+        guard nMoves == PhotoDifficulty.split * PhotoDifficulty.split, bytes.count >= i + nMoves + 1 else { return nil }
+        let moves = (0..<nMoves).map { Int(bytes[i + $0]) }
+        i += nMoves
         let nameLen = Int(bytes[i])
         i += 1
         guard nameLen <= 32, bytes.count == i + nameLen,

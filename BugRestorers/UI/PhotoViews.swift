@@ -53,19 +53,25 @@ enum PhotoBridge {
 /// Pixel grid of a photo painting; fragments not in `revealed` are shown under grey dust.
 struct PhotoPixelsView: View {
     let painting: PhotoPainting
-    var revealed: Set<Int> = [0, 1, 2, 3]
+    var revealed: Set<Int>? = nil
+    /// The saved photo itself: when present, restored fragments show the real picture instead of big pixels.
+    var image: CGImage? = nil
 
     var body: some View {
         Canvas { ctx, size in
             let w = max(1, painting.width), h = max(1, painting.height)
             let cell = min(size.width / CGFloat(w), size.height / CGFloat(h))
+            if let image {
+                ctx.draw(Image(decorative: image, scale: 1),
+                         in: CGRect(x: 0, y: 0, width: cell * CGFloat(w), height: cell * CGFloat(h)))
+            }
             for y in 0..<h {
                 for x in 0..<w {
                     let rgb = painting.color(x: x, y: y)
-                    let frag = (y >= h / 2 ? 2 : 0) + (x >= w / 2 ? 1 : 0)
+                    let frag = painting.fragment(x: x, y: y)
                     let rect = CGRect(x: CGFloat(x) * cell, y: CGFloat(y) * cell, width: cell + 0.4, height: cell + 0.4)
-                    if revealed.contains(frag) {
-                        ctx.fill(Path(rect), with: .color(rgb.color))
+                    if revealed?.contains(frag) ?? true {
+                        if image == nil { ctx.fill(Path(rect), with: .color(rgb.color)) }
                     } else {
                         let g = (rgb.r + rgb.g + rgb.b) / 3
                         ctx.fill(Path(rect), with: .color(Color(red: g * 0.6 + 0.2, green: g * 0.6 + 0.18, blue: g * 0.6 + 0.15)))
@@ -129,7 +135,7 @@ struct PhotoTile: View {
         } label: {
             VStack(spacing: 6) {
                 if let p = PhotoBridge.painting(photo) {
-                    PhotoPixelsView(painting: p, revealed: Set(photo.fragmentsDone))
+                    PhotoPixelsView(painting: p, revealed: Set(photo.fragmentsDone), image: ArtImages.photo(photo.id))
                         .padding(4)
                         .background(Theme.goldFrameGradient)
                         .clipShape(RoundedRectangle(cornerRadius: 6))
@@ -138,8 +144,9 @@ struct PhotoTile: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                ProgressBar(value: Double(photo.fragmentsDone.count) / 4, height: 10, tint: Theme.green,
-                            label: "\(photo.fragmentsDone.count)/4")
+                ProgressBar(value: Double(photo.fragmentsDone.count) / Double(max(1, PhotoStudio.shared.fragmentCount(photo))),
+                            height: 10, tint: Theme.green,
+                            label: "\(photo.fragmentsDone.count)/\(PhotoStudio.shared.fragmentCount(photo))")
             }
             .padding(8)
             .background(RoundedRectangle(cornerRadius: 14).fill(Theme.creamGradient))
@@ -399,7 +406,7 @@ struct PhotoDetailView: View {
             if let photo, let painting = PhotoBridge.painting(photo) {
                 ScrollView {
                     VStack(spacing: 14) {
-                        PhotoPixelsView(painting: painting, revealed: Set(photo.fragmentsDone))
+                        PhotoPixelsView(painting: painting, revealed: Set(photo.fragmentsDone), image: ArtImages.photo(photo.id))
                             .frame(width: 240, height: 240)
                             .padding(6)
                             .background(Theme.goldFrameGradient)
@@ -430,8 +437,10 @@ struct PhotoFragmentsGrid: View {
     let photo: SavedPhoto
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-            ForEach(0..<4, id: \.self) { f in
+        let n = PhotoStudio.shared.fragmentCount(photo)
+        let side = max(1, Int(Double(n).squareRoot().rounded()))
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: side), spacing: 8) {
+            ForEach(0..<n, id: \.self) { f in
                 fragmentButton(f)
             }
         }
@@ -447,7 +456,7 @@ struct PhotoFragmentsGrid: View {
             VStack(spacing: 3) {
                 HStack(spacing: 4) {
                     Image(systemName: done ? "checkmark.seal.fill" : "play.fill")
-                    Text(LF("game.fragment", f + 1, 4))
+                    Text("\(f + 1)")
                 }
                 .font(Theme.font(14, .heavy))
                 if done && mine > 0 {
@@ -535,7 +544,7 @@ struct PhotoCompleteView: View {
                 .font(Theme.font(30, .heavy))
                 .foregroundColor(Theme.goldLight)
             if let photo, let p = PhotoBridge.painting(photo) {
-                PhotoPixelsView(painting: p)
+                PhotoPixelsView(painting: p, image: ArtImages.photo(photo.id))
                     .frame(width: 260, height: 260)
                     .padding(8)
                     .background(Theme.goldFrameGradient)

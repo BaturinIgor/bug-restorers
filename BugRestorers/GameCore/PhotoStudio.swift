@@ -98,18 +98,23 @@ final class PhotoStudio: ObservableObject {
         PhotoPixelizer.levels(for: painting(of: photo), paintingId: "photo_\(photo.id)")
     }
 
-    /// Records a finished fragment. Returns true when all 4 are done (photo_completed / challenge_completed).
+    /// Number of fragment levels of a saved photo (9 now, 4 for old 2x2 saves).
+    func fragmentCount(_ p: SavedPhoto) -> Int { painting(of: p).fragmentCount }
+
+    /// Records a finished fragment. Returns true when all fragments are done (photo_completed / challenge_completed).
     @discardableResult
     func recordFragment(photoId: String, fragment: Int, moves: Int) -> Bool {
-        guard let i = store.state.photos.photos.firstIndex(where: { $0.id == photoId }), (0..<4).contains(fragment) else { return false }
+        guard let i = store.state.photos.photos.firstIndex(where: { $0.id == photoId }) else { return false }
+        let n = fragmentCount(store.state.photos.photos[i])
+        guard (0..<n).contains(fragment) else { return false }
         var completedNow = false
         store.update { s in
             var p = s.photos.photos[i]
-            let was = Set(p.fragmentsDone).count >= 4
+            let was = Set(p.fragmentsDone).count >= n
             if !p.fragmentsDone.contains(fragment) { p.fragmentsDone.append(fragment) }
-            if p.moves.count < 4 { p.moves += Array(repeating: 0, count: 4 - p.moves.count) }
+            if p.moves.count < n { p.moves += Array(repeating: 0, count: n - p.moves.count) }
             p.moves[fragment] = p.moves[fragment] == 0 ? moves : min(p.moves[fragment], moves)
-            completedNow = !was && Set(p.fragmentsDone).count >= 4
+            completedNow = !was && Set(p.fragmentsDone).count >= n
             s.photos.photos[i] = p
         }
         guard completedNow else { return false }

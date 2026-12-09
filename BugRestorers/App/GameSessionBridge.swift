@@ -71,7 +71,9 @@ struct GameLaunch: Identifiable {
         case .masterpiece(_, let f):
             return ArtImages.painting(painting.id).map { ($0, ArtImages.region(fragment: f, split: 3)) }
         case .photo(let photoId, let f):
-            return ArtImages.photo(photoId).map { ($0, ArtImages.region(fragment: f, split: 2)) }
+            let split = PhotoStudio.shared.photos.first(where: { $0.id == photoId })
+                .map { PhotoStudio.shared.painting(of: $0).split } ?? PhotoDifficulty.split
+            return ArtImages.photo(photoId).map { ($0, ArtImages.region(fragment: f, split: split)) }
         }
     }
 
