@@ -9,35 +9,51 @@
 
 import SwiftUI
 
-/// Painting pixels; fragments (2x2 quadrants) not in `revealed` are covered with grime.
+/// Painting: the real picture (Resources/Paintings) when bundled, flat pixel colours otherwise.
+/// Fragments (2x2 quadrants) not in `revealed` look like an old dirty canvas: blurred, faded, under grime.
 struct PaintingThumb: View {
     let painting: Painting
     var revealed: Set<Int> = [0, 1, 2, 3]
 
     var body: some View {
+        let real = ArtImages.painting(painting.id)
         Canvas { ctx, size in
-            let w = max(1, painting.width), h = max(1, painting.height)
-            let cw = size.width / CGFloat(w), ch = size.height / CGFloat(h)
-            for y in 0..<h {
-                for x in 0..<w {
-                    let rect = CGRect(x: CGFloat(x) * cw, y: CGFloat(y) * ch, width: cw + 0.4, height: ch + 0.4)
-                    ctx.fill(Path(rect), with: .color(painting.color(x: x, y: y).color))
+            let full = CGRect(origin: .zero, size: size)
+            if let real {
+                ctx.draw(Image(decorative: real, scale: 1), in: full)
+            } else {
+                let w = max(1, painting.width), h = max(1, painting.height)
+                let cw = size.width / CGFloat(w), ch = size.height / CGFloat(h)
+                for y in 0..<h {
+                    for x in 0..<w {
+                        let rect = CGRect(x: CGFloat(x) * cw, y: CGFloat(y) * ch, width: cw + 0.4, height: ch + 0.4)
+                        ctx.fill(Path(rect), with: .color(painting.color(x: x, y: y).color))
+                    }
                 }
             }
             for q in 0..<4 where !revealed.contains(q) {
                 let rect = CGRect(x: CGFloat(q % 2) * size.width / 2, y: CGFloat(q / 2) * size.height / 2,
                                   width: size.width / 2 + 0.4, height: size.height / 2 + 0.4)
-                ctx.fill(Path(rect), with: .color(Theme.grimeColors[(q + 1) % Theme.grimeColors.count]))
-                ctx.fill(Path(rect), with: .linearGradient(Gradient(colors: [Color.white.opacity(0.12), Color.black.opacity(0.25)]),
-                                                           startPoint: CGPoint(x: rect.minX, y: rect.minY),
-                                                           endPoint: CGPoint(x: rect.maxX, y: rect.maxY)))
-                let step = rect.width / 5
-                for i in 0..<5 { for j in 0..<5 {
-                    let d = step * 0.28
-                    ctx.fill(Path(ellipseIn: CGRect(x: rect.minX + (CGFloat(i) + 0.5) * step - d / 2,
-                                                    y: rect.minY + (CGFloat(j) + 0.5) * step - d / 2, width: d, height: d)),
-                             with: .color(Color.black.opacity(0.18)))
-                } }
+                var dirty = ctx
+                dirty.clip(to: Path(rect))
+                if let real {
+                    var blurred = dirty
+                    blurred.addFilter(.blur(radius: max(3, size.width * 0.03)))
+                    blurred.addFilter(.saturation(0.25))
+                    blurred.draw(Image(decorative: real, scale: 1), in: full.insetBy(dx: -8, dy: -8))
+                }
+                let grime = Theme.grimeColors[(q + 1) % Theme.grimeColors.count]
+                dirty.fill(Path(rect), with: .color(grime.opacity(real == nil ? 1 : 0.62)))
+                dirty.fill(Path(rect), with: .linearGradient(Gradient(colors: [Color.white.opacity(0.10), Color.black.opacity(0.30)]),
+                                                             startPoint: CGPoint(x: rect.minX, y: rect.minY),
+                                                             endPoint: CGPoint(x: rect.maxX, y: rect.maxY)))
+            }
+            if revealed.count < 4 {
+                // seams between cleaned and dirty parts
+                ctx.stroke(Path { p in
+                    p.move(to: CGPoint(x: size.width / 2, y: 0)); p.addLine(to: CGPoint(x: size.width / 2, y: size.height))
+                    p.move(to: CGPoint(x: 0, y: size.height / 2)); p.addLine(to: CGPoint(x: size.width, y: size.height / 2))
+                }, with: .color(Color.black.opacity(0.18)), lineWidth: 1)
             }
         }
         .aspectRatio(CGFloat(max(1, painting.width)) / CGFloat(max(1, painting.height)), contentMode: .fit)

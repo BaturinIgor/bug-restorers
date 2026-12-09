@@ -78,6 +78,35 @@ struct AlbumView: View {
         }
     }
 
+    /// Set scene (art 226-237) with its best hand-painted portrait (238-269); circle + symbol fallback.
+    @ViewBuilder private func setEmblem(_ set: CardSetDef) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        if let bg = UIKitArt.image("card_bg_\(set.id)") {
+            let star = album.cards(inSet: set.id).sorted { $0.rarity > $1.rarity }
+                .first { UIKitArt.has("card_\($0.id)") }
+            ZStack {
+                Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                if let star, let ui = UIKitArt.image("card_\(star.id)") {
+                    Image(uiImage: ui).resizable().interpolation(.high).aspectRatio(contentMode: .fit).padding(4)
+                }
+            }
+            .frame(width: 72, height: 72)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Color(hex: set.color), lineWidth: 2.5))
+            .shadow(color: .black.opacity(0.25), radius: 2, y: 2)
+        } else {
+            ZStack {
+                Circle()
+                    .fill(LinearGradient(colors: [Color(hex: set.color).opacity(0.7), Color(hex: set.color)],
+                                         startPoint: .top, endPoint: .bottom))
+                Image(systemName: set.symbol)
+                    .font(.system(size: 26, weight: .bold))
+                    .foregroundColor(.white)
+            }
+            .frame(width: 58, height: 58)
+        }
+    }
+
     private func setTile(_ set: CardSetDef) -> some View {
         let owned = album.ownedCount(inSet: set.id)
         let total = max(1, album.cards(inSet: set.id).count)
@@ -89,18 +118,12 @@ struct AlbumView: View {
         } label: {
             VStack(spacing: 6) {
                 ZStack {
-                    Circle()
-                        .fill(LinearGradient(colors: [Color(hex: set.color).opacity(0.7), Color(hex: set.color)],
-                                             startPoint: .top, endPoint: .bottom))
-                        .frame(width: 58, height: 58)
-                    Image(systemName: set.symbol)
-                        .font(.system(size: 26, weight: .bold))
-                        .foregroundColor(.white)
+                    setEmblem(set)
                     if complete {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: 20, weight: .bold))
                             .foregroundColor(Theme.coin)
-                            .offset(x: 24, y: -22)
+                            .offset(x: 30, y: -28)
                     }
                 }
                 Text(set.name)

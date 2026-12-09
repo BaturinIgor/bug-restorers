@@ -44,9 +44,7 @@ struct OfferPopup: View {
         if pid.isGemPack {
             GemIcon(size: 52)
         } else {
-            Image(systemName: pid.symbolName)
-                .font(.system(size: 52, weight: .bold))
-                .foregroundColor(Theme.accentDark)
+            SymbolArt(pid.symbolName, art: pid.artName, size: 52, color: Theme.accentDark, weight: .bold)
         }
         Text(L("product.\(pid.rawValue)"))
             .font(Theme.font(22, .heavy))

@@ -395,8 +395,34 @@ struct MuseumRoomPage: View {
         }
     }
 
+    /// Painted hall (art 113-143): the dusty room turns into the restored one task by task.
+    /// The code-drawn decor is only the fallback when the art is missing.
+    @ViewBuilder private var stage: some View {
+        if let dusty = UIKitArt.image("hall_\(def.id)_dusty"), let clean = UIKitArt.image("hall_\(def.id)_restored") {
+            let total = max(1, museum.tasks(roomId: def.id).count)
+            let st = museum.state(def.id)
+            let progress = st.completed ? 1.0 : min(1, Double(st.tasksDone) / Double(total))
+            GeometryReader { g in
+                ZStack {
+                    Image(uiImage: dusty).resizable().interpolation(.medium).scaledToFill()
+                    Image(uiImage: clean).resizable().interpolation(.medium).scaledToFill()
+                        .opacity(progress)
+                        .animation(.easeInOut(duration: 1.2), value: progress)
+                }
+                .frame(width: g.size.width, height: g.size.height)
+                .clipped()
+                .overlay(LinearGradient(colors: [Color.black.opacity(0.35), .clear, .clear, Color.black.opacity(0.45)],
+                                        startPoint: .top, endPoint: .bottom))
+            }
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
+        } else {
+            decorStage
+        }
+    }
+
     // Decor of done tasks: the chosen variant's template + params, drawn in task order.
-    private var stage: some View {
+    private var decorStage: some View {
         let tasks = museum.tasks(roomId: def.id)
         let decor: [(DecorOption, Int, Bool)] = tasks.enumerated().compactMap { i, t in
             guard let v = museum.chosenVariant(t), let opt = museum.options(for: t).first(where: { $0.variant == v }) else { return nil }
@@ -441,7 +467,7 @@ struct MuseumRoomPage: View {
             }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 56)
+        .padding(.top, UIKitArt.has("hall_\(def.id)_dusty") ? max(60, size.height * 0.2) : 56)
     }
 
     private var stops: [CGFloat] { [0.12, 0.3, 0.5, 0.7, 0.88] }
@@ -472,12 +498,16 @@ struct FrameSilhouette: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .strokeBorder(Theme.textOnDarkSoft.opacity(0.45), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+            .fill(Color.black.opacity(0.28))
+            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .strokeBorder(Theme.goldLight.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [5, 4])))
             .frame(width: size * 1.16, height: size * 1.16)
             .overlay(
                 Text(LF("museum.frame_levels", firstLevel, firstLevel + 3))
-                    .font(Theme.font(9, .heavy))
-                    .foregroundColor(Theme.textOnDarkSoft)
+                    .font(Theme.font(10, .heavy))
+                    .foregroundColor(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 1.5)
+                    .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.center)
                     .padding(4)
             )

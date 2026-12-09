@@ -166,9 +166,7 @@ struct PassView: View {
                             } else if item.id == "gems" {
                                 GemIcon(size: 13)
                             } else {
-                                Image(systemName: item.systemImage)
-                                    .font(.system(size: 12, weight: .bold))
-                                    .foregroundColor(item.color)
+                                SymbolArt(item.systemImage, art: item.art, size: 13, color: item.color)
                             }
                             Text(item.amount)
                                 .font(Theme.font(11, .heavy))

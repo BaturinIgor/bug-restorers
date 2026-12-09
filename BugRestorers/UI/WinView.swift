@@ -478,10 +478,10 @@ struct WinMetaRows: View {
                     row(icon: "star.circle.fill", tint: Theme.coin, text: LF("win.museum_stars", r.museumStarsGained))
                 }
                 if r.blestkiGained > 0 && FeatureGate.shared.isRevealed(.collections) {
-                    row(icon: "sparkles", tint: Theme.purple, text: LF("win.blestki", r.blestkiGained))
+                    row(icon: "sparkles", art: "it_sparkle", tint: Theme.purple, text: LF("win.blestki", r.blestkiGained))
                 }
                 ForEach(Array(r.boosterGifts.enumerated()), id: \.offset) { _, b in
-                    row(icon: b.symbolName, tint: Theme.blueDark, text: LF("win.booster_gift", b.displayName))
+                    row(icon: b.symbolName, art: b.artName, tint: Theme.blueDark, text: LF("win.booster_gift", b.displayName))
                 }
                 if r.isTryOn, let id = controller.launch.tryOn?.skinId {
                     row(icon: "tshirt.fill", tint: Theme.accentDark,
@@ -492,11 +492,9 @@ struct WinMetaRows: View {
         }
     }
 
-    private func row(icon: String, tint: Color, text: String) -> some View {
+    private func row(icon: String, art: String? = nil, tint: Color, text: String) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.system(size: 16, weight: .heavy))
-                .foregroundColor(tint)
+            SymbolArt(icon, art: art, size: 16, color: tint, weight: .heavy)
             Text(text)
                 .font(Theme.font(14, .heavy))
                 .foregroundColor(Theme.ink)

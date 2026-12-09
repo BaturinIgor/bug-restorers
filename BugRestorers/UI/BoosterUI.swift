@@ -101,16 +101,12 @@ struct BoosterCircle: View {
                 .fill(LinearGradient(colors: [ButtonKind.secondary.top, ButtonKind.secondary.bottom], startPoint: .top, endPoint: .bottom))
                 .background(Circle().fill(ButtonKind.secondary.shadow).offset(y: 3))
                 .overlay(Circle().strokeBorder(Theme.gold, lineWidth: 2))
-            Image(systemName: booster.symbolName)
-                .font(.system(size: 24, weight: .bold))
-                .foregroundColor(booster == .ladybug ? Theme.red : Theme.ink)
+            SymbolArt(booster.symbolName, art: booster.artName, size: 24, color: booster == .ladybug ? Theme.red : Theme.ink, weight: .bold)
         }
         .frame(width: 58, height: 58)
         .overlay(alignment: .topTrailing) {
             if longPressBadge {
-                Image(systemName: BoosterID.xray.symbolName)
-                    .font(.system(size: 13, weight: .heavy))
-                    .foregroundColor(.white)
+                SymbolArt(BoosterID.xray.symbolName, art: BoosterID.xray.artName, size: 13, color: .white, weight: .heavy)
                     .padding(3)
                     .background(Circle().fill(Theme.blueDark))
                     .offset(x: 4, y: -4)
@@ -216,9 +212,7 @@ struct MoreBoostersSheet: View {
         let unlocked = economy.isBoosterUnlocked(b)
         let count = economy.boosterCount(b)
         HStack(spacing: 12) {
-            Image(systemName: b.symbolName)
-                .font(.system(size: 26, weight: .bold))
-                .foregroundColor(b == .rainbow ? Theme.purple : Theme.blueDark)
+            SymbolArt(b.symbolName, art: b.artName, size: 26, color: b == .rainbow ? Theme.purple : Theme.blueDark, weight: .bold)
                 .frame(width: 48, height: 48)
                 .background(Circle().fill(Theme.creamDark))
             VStack(alignment: .leading, spacing: 2) {
@@ -263,9 +257,7 @@ struct BoosterModeBar: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: (controller.boosterMode?.booster ?? .vacuum).symbolName)
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(Theme.goldLight)
+                SymbolArt((controller.boosterMode?.booster ?? .vacuum).symbolName, art: (controller.boosterMode?.booster ?? .vacuum).artName, size: 20, color: Theme.goldLight, weight: .bold)
                 Text(instruction)
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(Theme.textOnDark)
@@ -477,9 +469,7 @@ struct PreLevelBoosterPicker: View {
                         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .strokeBorder(recommended ? Theme.red : (on ? Theme.accentDark : Theme.inkSoft.opacity(0.4)),
                                           lineWidth: on || recommended ? 3 : 1.5))
-                    Image(systemName: b.symbolName)
-                        .font(.system(size: 26, weight: .bold))
-                        .foregroundColor(Theme.ink)
+                    SymbolArt(b.symbolName, art: b.artName, size: 26, color: Theme.ink, weight: .bold)
                     if on {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 18, weight: .bold))

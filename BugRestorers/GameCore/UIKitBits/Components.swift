@@ -119,6 +119,13 @@ struct IconButton: View {
 struct CoinIcon: View {
     var size: CGFloat = 22
     var body: some View {
+        if UIKitArt.has("it_coin") {
+            KitImage(name: "it_coin").frame(width: size * 1.15, height: size * 1.15).frame(width: size, height: size)
+        } else {
+            shapes
+        }
+    }
+    private var shapes: some View {
         ZStack {
             Circle().fill(LinearGradient(colors: [Theme.goldLight, Theme.coin, Theme.coinDark],
                                          startPoint: .topLeading, endPoint: .bottomTrailing))
@@ -193,6 +200,16 @@ struct GemShape: Shape {
 struct GemIcon: View {
     var size: CGFloat = 22
     var body: some View {
+        Group {
+            if UIKitArt.has("it_gem") {
+                KitImage(name: "it_gem").frame(width: size * 1.2, height: size * 1.2).frame(width: size, height: size)
+            } else {
+                shapes
+            }
+        }
+        .accessibilityLabel(Text(CoreLocale.text("common.gems", fallback: "Gems")))
+    }
+    private var shapes: some View {
         ZStack {
             GemShape()
                 .fill(LinearGradient(colors: [Color(hex: "#B9F3FF"), Color(hex: "#3FB6E8"), Color(hex: "#2A5FB8")],
@@ -280,9 +297,7 @@ struct LivesLabel: View {
         TimelineView(.periodic(from: .now, by: 1)) { _ in
             HStack(spacing: 6) {
                 ZStack {
-                    Image(systemName: "heart.fill")
-                        .font(.system(size: size + 8, weight: .bold))
-                        .foregroundColor(Theme.heart)
+                    SymbolArt("heart.fill", art: "it_heart", size: (size + 8) * 0.8, color: Theme.heart)
                     if economy.hasUnlimitedLives {
                         Image(systemName: "infinity")
                             .font(.system(size: size * 0.6, weight: .heavy))
@@ -670,6 +685,8 @@ struct RewardItem: Identifiable, Equatable {
     var systemImage: String
     var amount: String
     var color: Color
+    /// Painted icon in Resources/UIArt (SF Symbol fallback).
+    var art: String? = nil
 }
 
 extension RewardBundle {
@@ -677,18 +694,18 @@ extension RewardBundle {
     var displayItems: [RewardItem] {
         var out: [RewardItem] = []
         if coins > 0 { out.append(RewardItem(id: "coins", systemImage: "circle.circle.fill", amount: "\(coins)", color: Theme.coin)) }
-        if lives > 0 { out.append(RewardItem(id: "lives", systemImage: "heart.fill", amount: "+\(lives)", color: Theme.heart)) }
+        if lives > 0 { out.append(RewardItem(id: "lives", systemImage: "heart.fill", amount: "+\(lives)", color: Theme.heart, art: "it_heart")) }
         if unlimitedLivesMinutes > 0 {
             let text = unlimitedLivesMinutes >= 60
                 ? String(format: CoreLocale.text("time.h_short", fallback: "%dh"), unlimitedLivesMinutes / 60)
                 : String(format: CoreLocale.text("time.m_short", fallback: "%dm"), unlimitedLivesMinutes)
-            out.append(RewardItem(id: "unlimited", systemImage: "infinity.circle.fill", amount: text, color: Theme.heart))
+            out.append(RewardItem(id: "unlimited", systemImage: "infinity.circle.fill", amount: text, color: Theme.heart, art: "it_heart_infinite"))
         }
         for key in boosters.keys.sorted() where key == "random" && (boosters[key] ?? 0) > 0 {
             out.append(RewardItem(id: "booster_random", systemImage: "questionmark.circle.fill", amount: "x\(boosters[key] ?? 0)", color: Theme.accent))
         }
         for b in BoosterID.allCases where boosterCount(b) > 0 {
-            out.append(RewardItem(id: "booster_\(b.rawValue)", systemImage: b.symbolName, amount: "x\(boosterCount(b))", color: Theme.accent))
+            out.append(RewardItem(id: "booster_\(b.rawValue)", systemImage: b.symbolName, amount: "x\(boosterCount(b))", color: Theme.accent, art: b.artName))
         }
         for p in PackType.allCases where packCount(p) > 0 {
             let color: Color
@@ -697,10 +714,10 @@ extension RewardBundle {
             case .rare: color = Theme.blue
             default: color = Theme.green
             }
-            out.append(RewardItem(id: "pack_\(p.rawValue)", systemImage: "rectangle.stack.fill", amount: "x\(packCount(p))", color: color))
+            out.append(RewardItem(id: "pack_\(p.rawValue)", systemImage: "rectangle.stack.fill", amount: "x\(packCount(p))", color: color, art: p.artName))
         }
-        if stars + blestki > 0 { out.append(RewardItem(id: "stars", systemImage: "sparkles", amount: "\(stars + blestki)", color: Theme.goldLight)) }
-        if eventTokens > 0 { out.append(RewardItem(id: "tokens", systemImage: "key.fill", amount: "\(eventTokens)", color: Theme.gold)) }
+        if stars + blestki > 0 { out.append(RewardItem(id: "stars", systemImage: "sparkles", amount: "\(stars + blestki)", color: Theme.goldLight, art: "it_sparkle")) }
+        if eventTokens > 0 { out.append(RewardItem(id: "tokens", systemImage: "key.fill", amount: "\(eventTokens)", color: Theme.gold, art: "it_icon_key")) }
         if !cards.isEmpty || exclusiveCard {
             out.append(RewardItem(id: "card", systemImage: "rectangle.portrait.fill", amount: "x\(max(1, cards.count))", color: Theme.purple))
         }
@@ -717,7 +734,7 @@ extension RewardBundle {
             out.append(RewardItem(id: "frame", systemImage: "photo.artframe", amount: "x\(frames.count)", color: Theme.gold))
         }
         if decor != nil { out.append(RewardItem(id: "decor", systemImage: "lamp.table.fill", amount: "x1", color: Theme.gold)) }
-        if chest != nil { out.append(RewardItem(id: "chest", systemImage: "shippingbox.fill", amount: "x1", color: Theme.gold)) }
+        if chest != nil { out.append(RewardItem(id: "chest", systemImage: "shippingbox.fill", amount: "x1", color: Theme.gold, art: "ui_chest_wood")) }
         if weekSeal > 0 { out.append(RewardItem(id: "seal", systemImage: "seal.fill", amount: "x\(weekSeal)", color: Theme.accent)) }
         return out
     }
@@ -737,12 +754,8 @@ struct RewardRow: View {
                         CoinIcon(size: iconSize)
                     } else if item.id == "gems" {
                         GemIcon(size: iconSize)
-                    } else if item.id == "chest", UIKitArt.has("ui_chest_wood") {
-                        KitImage(name: "ui_chest_wood").frame(width: iconSize * 1.3, height: iconSize * 1.3)
                     } else {
-                        Image(systemName: item.systemImage)
-                            .font(.system(size: iconSize, weight: .bold))
-                            .foregroundColor(item.color)
+                        SymbolArt(item.systemImage, art: item.art, size: iconSize, color: item.color)
                     }
                     Text(item.amount)
                         .font(Theme.font(iconSize * 0.8, .heavy))

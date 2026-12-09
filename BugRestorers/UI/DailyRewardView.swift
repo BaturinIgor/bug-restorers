@@ -76,12 +76,10 @@ struct DailyRewardView: View {
                     if item.id == "coins" {
                         CoinIcon(size: 26)
                     } else {
-                        Image(systemName: item.systemImage)
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundColor(item.color)
+                        SymbolArt(item.systemImage, art: item.art, size: 22, color: item.color)
                     }
                 } else {
-                    Image(systemName: "gift.fill").foregroundColor(Theme.accent)
+                    SymbolArt("gift.fill", art: "it_icon_gift", size: 22, color: Theme.accent)
                 }
             }
             .frame(height: 28)

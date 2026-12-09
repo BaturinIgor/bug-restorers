@@ -31,6 +31,16 @@ enum ShopTab: String, CaseIterable, Identifiable {
         }
     }
 
+    var art: String {
+        switch self {
+        case .gems: return "it_gem"
+        case .coins: return "it_coin"
+        case .packs: return "it_pack_gold"
+        case .vip: return "it_icon_crown"
+        case .passes: return "it_icon_calendar"
+        }
+    }
+
     /// Round 3: tabs revealed by the max level reached (see `ShopReveal`).
     static func visible(maxLevel: Int, reveal: ShopReveal, vipEnabled: Bool, isVIP: Bool,
                         ownsPassItems: Bool) -> [ShopTab] {
@@ -175,7 +185,10 @@ struct ShopView: View {
                         withAnimation(.easeOut(duration: 0.2)) { tab = t }
                         Haptics.shared.selection()
                     } label: {
-                        Label(t.title, systemImage: t.symbol)
+                        HStack(spacing: 4) {
+                            SymbolArt(t.symbol, art: t.art, size: 15, color: shownTab == t ? Theme.ink : Theme.textOnDark)
+                            Text(t.title).lineLimit(1)
+                        }
                             .font(Theme.font(14, .heavy))
                             .foregroundColor(shownTab == t ? Theme.ink : Theme.textOnDark)
                             .padding(.horizontal, 12)
@@ -375,9 +388,7 @@ struct ShopView: View {
     private var starterCard: some View {
         VStack(spacing: 10) {
             HStack {
-                Image(systemName: ProductID.starterPack.symbolName)
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundColor(Theme.accentDark)
+                SymbolArt(ProductID.starterPack.symbolName, art: ProductID.starterPack.artName, size: 30, color: Theme.accentDark, weight: .bold)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("product.starter_pack"))
                         .font(Theme.font(20, .heavy))
@@ -397,9 +408,7 @@ struct ShopView: View {
 
     private func boosterRow(_ b: BoosterID) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: b.symbolName)
-                .font(.system(size: 24, weight: .bold))
-                .foregroundColor(b == .ladybug ? Theme.red : Theme.ink)
+            SymbolArt(b.symbolName, art: b.artName, size: 24, color: b == .ladybug ? Theme.red : Theme.ink, weight: .bold)
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(Theme.creamDark))
             VStack(alignment: .leading, spacing: 2) {
@@ -537,9 +546,7 @@ struct ShopView: View {
     private func spendRow(symbol: String, color: Color, title: String, subtitle: String?, price: Int,
                           action: @escaping () -> Bool) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 24, weight: .bold))
-                .foregroundColor(color)
+            SymbolArt(symbol, art: symbol == "heart.fill" ? "it_heart" : nil, size: 24, color: color)
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(Theme.creamDark))
             VStack(alignment: .leading, spacing: 2) {
@@ -653,9 +660,7 @@ struct ProductTile: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Image(systemName: product.symbolName)
-                .font(.system(size: 34, weight: .bold))
-                .foregroundColor(product == .noAds ? Theme.red : (product == .packRare ? Theme.blue : Theme.coinDark))
+            SymbolArt(product.symbolName, art: product.artName, size: 34, color: product == .noAds ? Theme.red : (product == .packRare ? Theme.blue : Theme.coinDark), weight: .bold)
                 .frame(height: 40)
             Text(L("product.\(product.rawValue)"))
                 .font(Theme.font(15, .heavy))

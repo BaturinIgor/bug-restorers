@@ -164,9 +164,7 @@ struct BoosterBar: View {
                     .fill(LinearGradient(colors: [ButtonKind.secondary.top, ButtonKind.secondary.bottom], startPoint: .top, endPoint: .bottom))
                     .background(Circle().fill(ButtonKind.secondary.shadow).offset(y: 3))
                     .overlay(Circle().strokeBorder(Theme.gold, lineWidth: 2))
-                Image(systemName: b.symbolName)
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundColor(b == .ladybug ? Theme.red : Theme.ink)
+                SymbolArt(b.symbolName, art: b.artName, size: 24, color: b == .ladybug ? Theme.red : Theme.ink, weight: .bold)
             }
             .frame(width: 58, height: 58)
             .overlay(alignment: .bottom) {

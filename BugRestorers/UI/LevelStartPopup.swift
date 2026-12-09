@@ -135,9 +135,7 @@ struct LivesEmptyView: View {
         Popup(title: L("lives.title"), onClose: onClose) {
             VStack(spacing: 14) {
                 ZStack {
-                    Image(systemName: "heart.fill")
-                        .font(.system(size: 70, weight: .bold))
-                        .foregroundColor(Theme.heart)
+                    SymbolArt("heart.fill", art: "it_heart", size: 62, color: Theme.heart)
                     if economy.hasUnlimitedLives {
                         Image(systemName: "infinity")
                             .font(.system(size: 26, weight: .heavy))
@@ -257,9 +255,7 @@ struct StreakTierPanel: View {
                     VStack(spacing: 2) {
                         ZStack {
                             Circle().fill(g.on ? Theme.accent : Color.black.opacity(0.15))
-                            Image(systemName: g.id.symbolName)
-                                .font(.system(size: 18, weight: .bold))
-                                .foregroundColor(g.on ? .white : Theme.inkSoft)
+                            SymbolArt(g.id.symbolName, art: g.id.artName, size: 18, color: g.on ? .white : Theme.inkSoft, weight: .bold)
                         }
                         .frame(width: 40, height: 40)
                         .overlay(Circle().strokeBorder(Theme.gold, lineWidth: g.on ? 2 : 1))

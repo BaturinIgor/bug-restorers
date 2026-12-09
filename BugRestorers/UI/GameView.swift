@@ -1131,9 +1131,7 @@ struct BoosterBuyPopup: View {
     var body: some View {
         Popup(title: booster.displayName, onClose: { withAnimation { controller.buyPrompt = nil } }) {
             VStack(spacing: 12) {
-                Image(systemName: booster.symbolName)
-                    .font(.system(size: 40, weight: .bold))
-                    .foregroundColor(booster == .ladybug ? Theme.red : Theme.ink)
+                SymbolArt(booster.symbolName, art: booster.artName, size: 40, color: booster == .ladybug ? Theme.red : Theme.ink, weight: .bold)
                 Text(booster.descriptionText)
                     .font(Theme.bodyFont)
                     .foregroundColor(Theme.ink)

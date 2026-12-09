@@ -265,3 +265,80 @@ struct KitFailBanner: View {
         .frame(width: width, height: h)
     }
 }
+
+// MARK: - Item art (Gemini prompts 106-107, tools: art/ui -> Resources/UIArt/it_*.png)
+
+extension BoosterID {
+    /// Painted icon in Resources/UIArt.
+    var artName: String {
+        switch self {
+        case .ladybug: return "it_boost_jar_ladybug"
+        case .magnifier: return "it_boost_magnifier"
+        case .undo: return "it_boost_undo_hourglass"
+        case .net: return "it_boost_net"
+        case .anthill: return "it_boost_anthill"
+        case .xray: return "it_boost_xray"
+        case .vacuum: return "it_boost_vacuum"
+        case .rainbow: return "it_boost_rainbow_beetle"
+        }
+    }
+}
+
+extension PackType {
+    var artName: String {
+        switch self {
+        case .gold: return "it_pack_gold"
+        case .rare: return "it_pack_purple"
+        default: return "it_pack_blue"
+        }
+    }
+}
+
+extension ProductID {
+    var artName: String? {
+        switch self {
+        case .starterPack: return "it_icon_gift"
+        case .coinsS: return "it_coin"
+        case .coinsM, .coinsL, .coinsXL: return "it_coins_stack"
+        case .packRare: return "it_pack_purple"
+        case .livesUnlimited1h: return "it_heart_infinite"
+        case .gemsXS, .gemsS: return "it_gem"
+        case .gemsM, .gemsL, .gemsXL, .gemsXXL: return "it_gems_pile"
+        case .eventPass, .eventPassUpgrade, .eventPassPlatinum, .collectorMonthly: return "it_icon_crown"
+        case .monthlyPass: return "it_icon_calendar"
+        case .vipWeekly, .vipMonthly, .vipYearly: return "it_icon_crown"
+        case .nearMiss: return "it_heart"
+        default: return nil
+        }
+    }
+}
+
+/// Painted item icon when the PNG exists, SF Symbol otherwise. Art is drawn ~30% larger than the glyph
+/// (a glyph's font size is smaller than its visual box).
+struct SymbolArt: View {
+    let systemName: String
+    var art: String?
+    var size: CGFloat
+    var color: Color = Theme.ink
+    var weight: Font.Weight = .bold
+
+    init(_ systemName: String, art: String?, size: CGFloat, color: Color = Theme.ink, weight: Font.Weight = .bold) {
+        self.systemName = systemName
+        self.art = art
+        self.size = size
+        self.color = color
+        self.weight = weight
+    }
+
+    var body: some View {
+        if let art, UIKitArt.has(art) {
+            KitImage(name: art)
+                .frame(width: size * 1.35, height: size * 1.35)
+                .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1.5)
+        } else {
+            Image(systemName: systemName)
+                .font(.system(size: size, weight: weight))
+                .foregroundColor(color)
+        }
+    }
+}
