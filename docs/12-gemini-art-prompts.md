@@ -1896,3 +1896,263 @@ Scene: a sunny island beach: palm leaves, seashells, turquoise sea, white sand.
 STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
 Scene: a royal palace garden: trimmed hedges, a marble fountain, golden gates, red roses.
 ```
+
+## Часть 11. Портреты редких карточек 4★ и 5★ (9 декабря)
+
+Каждый в новом чате, прикрепи мастер-кадр вида (указан). Остальные карточки рисуются кодом на фонах наборов.
+
+### 238. Карточка 4★: Пионовая пчела (прикрепи bee_master.png)
+Сохрани как: `card_sp_garden_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Peony Bee" from the Garden collection: main body colour #F4C542, secondary colour #862A36, with polka dots, with a small decorative horn, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 239. Карточка 5★: Великая садовая гусеница (прикрепи caterpillar_master.png)
+Сохрани как: `card_sp_garden_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Grand Garden Caterpillar" from the Garden collection: main body colour #E0475B, secondary colour #915260, with stripes, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 240. Карточка 4★: Радужный скарабей (прикрепи scarab_master.png)
+Сохрани как: `card_sp_meadow_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Rainbow Scarab" from the Meadow collection: main body colour #E8842C, secondary colour #6F782C, with stripes, wearing a small hat. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 241. Карточка 5★: Солнечный муравей (прикрепи ant_master.png)
+Сохрани как: `card_sp_meadow_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Sunlit Ant" from the Meadow collection: main body colour #B9C94A, secondary colour #917D2D, with round spots, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 242. Карточка 4★: Туманный муравей (прикрепи ant_master.png)
+Сохрани как: `card_sp_forest_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Misty Ant" from the Forest collection: main body colour #5E7D3A, secondary colour #254418, with round spots, with a small decorative horn, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 243. Карточка 5★: Древний усач (прикрепи longhorn_master.png)
+Сохрани как: `card_sp_forest_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Ancient Longhorn" from the Forest collection: main body colour #3E7228, secondary colour #523F29, with a zigzag pattern, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 244. Карточка 4★: Зеркальный усач (прикрепи longhorn_master.png)
+Сохрани как: `card_sp_pond_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Mirror Longhorn" from the Pond collection: main body colour #C9E4F2, secondary colour #2E5577, with a zigzag pattern, wearing a small hat. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 245. Карточка 5★: Жемчужная пчела (прикрепи bee_master.png)
+Сохрани как: `card_sp_pond_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Pearl Bee" from the Pond collection: main body colour #4E8FC7, secondary colour #42746C, with little star marks, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 246. Карточка 4★: Фараонова пчела (прикрепи bee_master.png)
+Сохрани как: `card_sp_desert_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Pharaoh Bee" from the Desert collection: main body colour #F2D9A0, secondary colour #866A39, with little star marks, with a small decorative horn, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 247. Карточка 5★: Золотая гусеница (прикрепи caterpillar_master.png)
+Сохрани как: `card_sp_desert_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Golden Caterpillar" from the Desert collection: main body colour #E0B160, secondary colour #784622, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 248. Карточка 4★: Тигровая гусеница (прикрепи caterpillar_master.png)
+Сохрани как: `card_sp_tropics_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Tiger Caterpillar" from the Tropics collection: main body colour #F4D03F, secondary colour #1C6349, wearing a small hat. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 249. Карточка 5★: Закатный скарабей (прикрепи scarab_master.png)
+Сохрани как: `card_sp_tropics_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Sunset Scarab" from the Tropics collection: main body colour #2FA67A, secondary colour #915418, with polka dots, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 250. Карточка 4★: Хрустальный скарабей (прикрепи scarab_master.png)
+Сохрани как: `card_sp_mountains_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Crystal Scarab" from the Mountains collection: main body colour #7DB8EC, secondary colour #545D69, with polka dots, with a small decorative horn, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 251. Карточка 5★: Небесный муравей (прикрепи ant_master.png)
+Сохрани как: `card_sp_mountains_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Sky Ant" from the Mountains collection: main body colour #8C9BB0, secondary colour #8B8E92, with stripes, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 252. Карточка 4★: Сияющий муравей (прикрепи ant_master.png)
+Сохрани как: `card_sp_night_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Aurora Ant" from the Night collection: main body colour #C9D86B, secondary colour #232549, with stripes, wearing a small hat. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 253. Карточка 5★: Кометный усач (прикрепи longhorn_master.png)
+Сохрани как: `card_sp_night_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Comet Longhorn" from the Night collection: main body colour #3B3F7A, secondary colour #403664, with round spots, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 254. Карточка 4★: Самоцветный усач (прикрепи longhorn_master.png)
+Сохрани как: `card_sp_cave_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Gem Longhorn" from the Cave collection: main body colour #3A2A22, secondary colour #403649, with round spots, with a small decorative horn, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 255. Карточка 5★: Алмазная пчела (прикрепи bee_master.png)
+Сохрани как: `card_sp_cave_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Diamond Bee" from the Cave collection: main body colour #6B5B7A, secondary colour #36393D, with a zigzag pattern, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 256. Карточка 4★: Музейная пчела (прикрепи bee_master.png)
+Сохрани как: `card_sp_city_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Museum Bee" from the City collection: main body colour #4E8FC7, secondary colour #603324, with a zigzag pattern, wearing a small hat. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 257. Карточка 5★: Столичная гусеница (прикрепи caterpillar_master.png)
+Сохрани как: `card_sp_city_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Metro Caterpillar" from the City collection: main body colour #A0553C, secondary colour #36393D, with little star marks, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 258. Карточка 4★: Маячный скарабей (прикрепи scarab_master.png)
+Сохрани как: `card_sp_island_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Lighthouse Scarab" from the Island collection: main body colour #1F7A8C, secondary colour #196975, with little star marks, with a small decorative horn, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 259. Карточка 5★: Океанский муравей (прикрепи ant_master.png)
+Сохрани как: `card_sp_island_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Ocean Ant" from the Island collection: main body colour #2BB0C4, secondary colour #915245, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 260. Карточка 4★: Имперский муравей (прикрепи ant_master.png)
+Сохрани как: `card_sp_royal_garden_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Imperial Ant" from the Royal Garden collection: main body colour #F5EAD8, secondary colour #826227, wearing a small hat. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 261. Карточка 5★: Королевский усач (прикрепи longhorn_master.png)
+Сохрани как: `card_sp_royal_garden_9.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Royal Longhorn" from the Royal Garden collection: main body colour #D9A441, secondary colour #55192E, with polka dots, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 262. Карточка 4★: Неоновая пчела (прикрепи bee_master.png)
+Сохрани как: `card_sp_weekly_1.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Neon Bee" from the weekly special collection: main body colour #39FF88, secondary colour #0B6E4F, with stripes, wearing round glasses, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 263. Карточка 5★: Ночной муравей (прикрепи ant_master.png)
+Сохрани как: `card_sp_weekly_2.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Night Ant" from the weekly special collection: main body colour #2A2F6B, secondary colour #0E1030, with little star marks, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 264. Карточка 4★: Кометный усач (прикрепи longhorn_master.png)
+Сохрани как: `card_sp_weekly_3.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Comet Longhorn" from the weekly special collection: main body colour #7DB8EC, secondary colour #2B5E8C, with a zigzag pattern, with a small decorative horn, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 265. Карточка 5★: Сияющая гусеница (прикрепи caterpillar_master.png)
+Сохрани как: `card_sp_weekly_4.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Aurora Caterpillar" from the weekly special collection: main body colour #9AF0D2, secondary colour #6C5BA8, with stripes, wearing a small flower, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 266. Карточка 4★: Позолоченный скарабей (прикрепи scarab_master.png)
+Сохрани как: `card_sp_weekly_5.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Gilded Scarab" from the weekly special collection: main body colour #F4C542, secondary colour #8C5A1E, with polka dots, wearing a tiny golden crown, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 267. Карточка 5★: Радужная божья коровка (прикрепи ladybug_master.png)
+Сохрани как: `card_sp_weekly_6.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Rainbow Ladybug" from the weekly special collection: main body colour #FF6B6B, secondary colour #5B9BD5, with round spots, wearing a ribbon bow, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 268. Карточка 4★: Хрустальная пчела (прикрепи bee_master.png)
+Сохрани как: `card_sp_weekly_7.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Crystal Bee" from the weekly special collection: main body colour #DDF3FF, secondary colour #7DB8EC, with little star marks, wearing a small hat, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 269. Карточка 5★: Лавовый муравей (прикрепи ant_master.png)
+Сохрани как: `card_sp_weekly_8.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Lava Ant" from the weekly special collection: main body colour #FF5A1F, secondary colour #5A1408, with a zigzag pattern, with a small decorative horn, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
