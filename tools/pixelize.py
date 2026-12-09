@@ -84,7 +84,14 @@ def download(dest):
         pid, wiki = row[0], row[-1]
         url = commons_url(wiki, 1280)
         path = os.path.join(dest, pid + '.img')
-        for attempt in range(4):
+        for attempt in range(5):
+            if attempt >= 1 and url.startswith('https://commons.wikimedia.org/wiki/Special:FilePath'):
+                # file name moved or the thumbnail failed: search Commons by title + author
+                found = commons_search(META[pid])
+                if found:
+                    url = found
+                else:
+                    print('skip %s: not found on Commons' % pid); break
             try:
                 req = urllib.request.Request(url, headers={
                     'User-Agent': 'BugRestorersArtFetcher/1.0 (https://baturinigor.github.io/bug-restorers/)'})
@@ -93,11 +100,38 @@ def download(dest):
                 got[pid] = path
                 break
             except Exception as ex:  # network blocked, missing file, rate limit
-                if '429' in str(ex) and attempt < 3:
+                if '429' in str(ex) and attempt < 4:
                     time.sleep(10 * (attempt + 1)); continue
+                if ('404' in str(ex) or '422' in str(ex)) and attempt == 0:
+                    continue   # -> search
                 print('skip %s: %s' % (pid, ex)); break
         time.sleep(1.0)
     return got
+
+
+UA = {'User-Agent': 'BugRestorersArtFetcher/1.0 (https://baturinigor.github.io/bug-restorers/)'}
+
+
+def commons_search(row):
+    """Best Commons file for a META row (title + author): 1280 px thumbnail URL or None."""
+    title, author = row[1], row[3] if len(row) > 3 else ''
+    q = '%s %s' % (title, author.split(',')[0])
+    params = urllib.parse.urlencode({
+        'action': 'query', 'format': 'json', 'generator': 'search', 'gsrnamespace': 6, 'gsrlimit': 8,
+        'gsrsearch': q + ' filetype:bitmap', 'prop': 'imageinfo', 'iiprop': 'url|size|mime', 'iiurlwidth': 1280})
+    try:
+        req = urllib.request.Request('https://commons.wikimedia.org/w/api.php?' + params, headers=UA)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            pages = json.load(r).get('query', {}).get('pages', {})
+    except Exception as ex:
+        print('search failed %s: %s' % (title, ex)); return None
+    best = None
+    for p in sorted(pages.values(), key=lambda p: p.get('index', 99)):
+        ii = (p.get('imageinfo') or [{}])[0]
+        if ii.get('mime') not in ('image/jpeg', 'image/png', 'image/tiff'): continue
+        if min(ii.get('width', 0), ii.get('height', 0)) < 500: continue
+        best = ii.get('thumburl') or ii.get('url'); break
+    return best
 
 
 LIST_OUT = os.path.join(HERE, 'paintings_to_download.txt')
