@@ -29,7 +29,12 @@ def license_lines(html):
 def kenney(slug):
     url = f"https://kenney.nl/assets/{slug}"
     html = get(url).decode("utf-8", "ignore")
-    z = re.findall(r'https://kenney\.nl/media/pages/assets/[^"\']+\.zip', html)
+    z = [urllib.parse.urljoin(url, u) for u in re.findall(r'(?:href|data-url|data-href)="([^"]+?\.zip[^"]*)"', html)]
+    if not z:
+        z = [urllib.parse.urljoin(url, u) for u in re.findall(r'["\'](\S+?\.zip)["\']', html)]
+    if not z:
+        os.makedirs(os.path.join(OUT, "_debug"), exist_ok=True)
+        open(os.path.join(OUT, "_debug", slug + ".html"), "w").write(html)
     dest = os.path.join(OUT, "kenney_" + slug)
     if not z:
         print("no zip for", slug); return
@@ -46,7 +51,9 @@ def itch(page, tag):
     # free download: POST <page>/download_url -> {"url": ".../download/<key>"}
     data = urllib.parse.urlencode({"csrf_token": csrf.group(1) if csrf else ""}).encode()
     try:
-        j = json.loads(get(page.rstrip("/") + "/download_url", data, {"X-Requested-With": "XMLHttpRequest"}))
+        raw = get(page.rstrip("/") + "/download_url", data, {"X-Requested-With": "XMLHttpRequest"})
+        print("itch download_url resp", tag, raw[:300])
+        j = json.loads(raw)
         dl_page = j["url"]
     except Exception as e:
         print("itch no download_url", tag, e); return
@@ -58,9 +65,11 @@ def itch(page, tag):
     game = page.rstrip("/")
     for uid in ids[:4]:
         try:
-            fj = json.loads(get(f"{game}/file/{uid}?key={key}&source=game_download",
+            rawf = get(f"{game}/file/{uid}?key={key}&source=game_download",
                                 urllib.parse.urlencode({"csrf_token": csrf2.group(1) if csrf2 else ""}).encode(),
-                                {"X-Requested-With": "XMLHttpRequest"}))
+                                {"X-Requested-With": "XMLHttpRequest"})
+            print("itch file resp", tag, uid, rawf[:300])
+            fj = json.loads(rawf)
             blob = get(fj["url"])
             save_zip_or_file(f"upload_{uid}.bin", blob, dest)
             print("ok", tag, uid, len(blob))
