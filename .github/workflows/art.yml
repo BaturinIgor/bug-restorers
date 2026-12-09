@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       prompts:
-        description: "Prompt numbers from docs/12, e.g. 18,29-39,81-90"
+        description: "Prompt numbers from docs/12 (e.g. 18,29-39,81-90) or cards  or cards:id1,id2"
         required: true
       model:
         description: "Gemini image model"

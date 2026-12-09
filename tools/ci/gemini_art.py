@@ -187,6 +187,40 @@ def list_image_models(key):
     return sorted(names, key=lambda n: next((i for i, p in enumerate(pref) if n.startswith(p)), 9))
 
 
+CARD_STYLE = ("Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, "
+              "thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. "
+              "Turn it into a collectible card character called \"{name}\" from the {set} collection: main body colour {c1}, "
+              "secondary colour {c2}{pattern}{acc}{glow}. Add one or two small themed details that fit the name. {rar} "
+              "Big glossy friendly eyes, no text, no letters.\n"
+              "BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on "
+              "the background. Do not use pink or purple colors inside the character.")
+PATTERN = {"stripes": ", with stripes", "zigzag": ", with a zigzag pattern", "stars": ", with little star marks",
+           "dots": ", with polka dots", "spots": ", with round spots", "none": ""}
+ACC = {"flower": ", wearing a small flower", "glasses": ", wearing round glasses", "crown": ", wearing a tiny golden crown",
+       "bow": ", wearing a ribbon bow", "hat": ", wearing a small hat", "horn": ", with a small decorative horn", "none": ""}
+RARITY = {1: "Simple and sweet.", 2: "A bit more detailed.", 3: "Rare: finer details and a subtle sheen.",
+          4: "Epic: ornate details and a soft glow.", 5: "Legendary: luxurious gold trims, sparkles and a radiant aura."}
+
+
+def card_jobs(only=None):
+    """One edit per collection card (cards_bugs.json), from the species master. Output card_<id>.png."""
+    d = json.load(open(os.path.join(ROOT, "BugRestorers", "Resources", "cards_bugs.json"), encoding="utf-8"))
+    sets = {x["id"]: x.get("nameEn", x["id"]) for x in d["sets"]}
+    res = []
+    for c in d["cards"]:
+        if only and c["id"] not in only:
+            continue
+        master = latest(f"{c['species']}_master")
+        if not master:
+            continue
+        a = c["art"]
+        prompt = CARD_STYLE.format(name=c["nameEn"], set=sets.get(c["setId"], "weekly special"), c1=a["shell"], c2=a["shell2"],
+                                   pattern=PATTERN.get(a["pattern"], ""), acc=ACC.get(a["accessory"], ""),
+                                   glow=", softly glowing" if a.get("glow") else "", rar=RARITY.get(c["rarity"], ""))
+        res.append((f"card_{c['id']}.png", prompt, [master], None))
+    return res
+
+
 def main():
     spec = sys.argv[1]
     model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else MODEL
@@ -199,12 +233,18 @@ def main():
         avail = list_image_models(key)
         if avail and model not in avail:
             print(f"model {model} not available, using {avail[0]}"); model = avail[0]
-    wanted = [n for n in ids(spec) if n in doc]
+    cards = spec.startswith("cards")
+    card_only = set(spec.split(":", 1)[1].split(",")) if cards and ":" in spec else None
+    wanted = [] if cards else [n for n in ids(spec) if n in doc]
     done, strong = set(), set()
     # Rounds: every job whose inputs exist goes into one batch; jobs that need a frame made in this run
     # (run_1 from run_0, skin poses from skin masters) and rejected copies go into the next round.
     for rnd in range(5):
         jobs, meta = [], {}
+        if cards:
+            for out, prompt, files, ref in card_jobs(card_only):
+                if out not in done:
+                    jobs.append((out, prompt, files)); meta[out] = (0, None)
         for n in wanted:
             for out, prompt, files, ref in jobs_for(doc[n]):
                 if out in done or prompt is None:
