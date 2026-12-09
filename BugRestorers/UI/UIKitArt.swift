@@ -242,3 +242,25 @@ struct PlayPlaqueStyle: ButtonStyle {
         }
     }
 }
+
+/// Grey torn ribbon with a dust puff (art 217) for fail screens; text sits on the front band.
+struct KitFailBanner: View {
+    let title: String
+    var width: CGFloat = 300
+
+    var body: some View {
+        let h = width * 246 / 768
+        ZStack {
+            KitImage(name: "ui_fail_banner")
+            Text(title)
+                .font(Theme.font(22, .heavy))
+                .foregroundColor(.white)
+                .shadow(color: Color(hex: "#2E3A48"), radius: 0, x: 0, y: 2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: width * 0.56, height: h * 0.34)
+                .offset(x: width * 0.03, y: -h * 0.1)
+        }
+        .frame(width: width, height: h)
+    }
+}

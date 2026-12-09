@@ -438,11 +438,14 @@ struct TopBar: View {
 struct Popup<Content: View>: View {
     let title: String
     var onClose: (() -> Void)? = nil
+    /// Grey torn banner (ui_fail_banner) instead of the burgundy ribbon: fail / rescue screens.
+    var fail: Bool = false
     let content: Content
 
-    init(title: String, onClose: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
+    init(title: String, onClose: (() -> Void)? = nil, fail: Bool = false, @ViewBuilder content: () -> Content) {
         self.title = title
         self.onClose = onClose
+        self.fail = fail
         self.content = content()
     }
 
@@ -456,8 +459,12 @@ struct Popup<Content: View>: View {
                     .frame(maxWidth: .infinity)
                     .kitPanel(.popup)
                     .overlay(alignment: .top) {
-                        KitRibbon(title: title)
-                            .offset(y: -24)
+                        if fail && UIKitArt.has("ui_fail_banner") {
+                            KitFailBanner(title: title).offset(y: -44)
+                        } else {
+                            KitRibbon(title: title)
+                                .offset(y: -24)
+                        }
                     }
                     .overlay(alignment: .topTrailing) {
                         if let onClose {

@@ -118,6 +118,21 @@ def jobs_for(entry):
     return [(name, prompt, [f for f in files if f], ref)]
 
 
+def list_image_models(key):
+    """Image-capable models this key can use (names without the models/ prefix), best first."""
+    try:
+        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+                                     headers={"x-goog-api-key": key})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            ms = json.load(r).get("models", [])
+    except urllib.error.HTTPError as e:
+        print("ListModels HTTP", e.code, e.read().decode()[:500]); return []
+    names = [m["name"].split("/", 1)[1] for m in ms if "image" in m["name"] and "generateContent" in m.get("supportedGenerationMethods", [])]
+    print("image models:", names)
+    pref = ["gemini-3.1-flash-image", "gemini-3-pro-image", "gemini-2.5-flash-image"]
+    return sorted(names, key=lambda n: next((i for i, p in enumerate(pref) if n.startswith(p)), 9))
+
+
 def main():
     spec = sys.argv[1]
     model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else MODEL
@@ -126,6 +141,10 @@ def main():
     if not key and not dry:
         sys.exit("GEMINI_API_KEY is not set (add it in GitHub: Settings > Secrets and variables > Actions)")
     doc = parse_doc(); report = []
+    if not dry:
+        avail = list_image_models(key)
+        if avail and model not in avail:
+            print(f"model {model} not available, using {avail[0]}"); model = avail[0]
     for n in ids(spec):
         if n not in doc:
             print(f"#{n}: no prompt (skipped or missing)"); continue
@@ -136,18 +155,19 @@ def main():
             if dry:
                 continue
             p, img, note = prompt, None, ""
-            for attempt in range(3):
+            for attempt in range(4):
                 try:
                     img = call(model, p, files, key)
                 except urllib.error.HTTPError as e:
-                    msg = e.read().decode()[:300]
+                    msg = e.read().decode()[:600]
+                    note = f"HTTP {e.code}: {msg}"; print("  ", note)
                     if e.code == 404 and FALLBACK:
-                        model = FALLBACK.pop(0); print("  model not found, trying", model); continue
+                        model = FALLBACK.pop(0); print("  trying", model); continue
                     if e.code in (429, 500, 503):
                         time.sleep(20 * (attempt + 1)); continue
-                    note = f"HTTP {e.code}: {msg}"; break
+                    break
                 except Exception as e:
-                    note = str(e)[:300]; time.sleep(5); continue
+                    note = repr(e)[:600]; print("  ", note); time.sleep(5); continue
                 if ref is not None:   # reject copies of the reference pose
                     diff = int((mask(img) ^ mask(ref)).sum())
                     if diff < 900:

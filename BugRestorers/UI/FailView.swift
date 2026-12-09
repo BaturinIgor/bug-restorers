@@ -28,7 +28,7 @@ struct FailView: View {
 
     var body: some View {
         ZStack {
-            Popup(title: L(info.near ? "rescue.near_title" : "rescue.title"), onClose: nil) {
+            Popup(title: L(info.near ? "rescue.near_title" : "rescue.title"), onClose: nil, fail: true) {
                 VStack(spacing: 12) {
                     RescueHeader(info: info, level: controller.launch.context.isCampaign ? controller.launch.level.id : 0)
                         .onAppear {
