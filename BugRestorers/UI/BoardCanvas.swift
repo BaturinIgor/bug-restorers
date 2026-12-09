@@ -896,12 +896,22 @@ struct BoardView: View {
 
             ZStack(alignment: .topLeading) {
                 // Full frame rate while a move animates; 15 fps idle life at rest (game feel 7, 10).
-                TimelineView(.animation(minimumInterval: anim == nil ? 1.0 / 15 : nil,
-                                        paused: anim == nil && !idleLife && preview.isEmpty)) { timeline in
+                let ghosts = controller.ghosts
+                TimelineView(.animation(minimumInterval: anim == nil && ghosts.isEmpty ? 1.0 / 15 : nil,
+                                        paused: anim == nil && ghosts.isEmpty && !idleLife && preview.isEmpty)) { timeline in
                     Canvas { ctx, size in
                         let t = anim.map { timeline.date.timeIntervalSince($0.start) } ?? 0
                         BoardRenderer.draw(ctx, size: size, snap: snap, anim: anim, t: t,
                                            idle: timeline.date.timeIntervalSinceReferenceDate)
+                        // earlier bugs still running out (their cells are already eaten)
+                        if !ghosts.isEmpty, b.width > 0, b.height > 0 {
+                            let cell = min(size.width / CGFloat(b.width), size.height / CGFloat(b.height))
+                            let area = CGSize(width: cell * CGFloat(b.width), height: cell * CGFloat(b.height))
+                            for g in ghosts {
+                                BoardRenderer.drawBug(ctx, anim: g, t: timeline.date.timeIntervalSince(g.start),
+                                                      cell: cell, size: area)
+                            }
+                        }
                     }
                 }
                 .frame(width: boardSize.width, height: boardSize.height)

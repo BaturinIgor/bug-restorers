@@ -62,12 +62,15 @@ enum BugSprites {
     // MARK: Pose helpers
 
     /// Walk cycle run_0, master, run_1, master. `lift` raises the in-between master frame (body bob).
+    /// The bob is a smooth sine (not a step per frame), so the body glides while the legs switch:
+    /// a stepped 2.5% jump on every other frame read as lag on device (Igor, Dec 9).
     static func walkPose(_ t: Double, fps: Double = 9) -> (pose: String, lift: CGFloat) {
+        let lift = CGFloat(0.012 * abs(sin(Double.pi * t * fps / 2)))
         switch Int((t * fps).rounded(.down)) & 3 {
-        case 0: return ("run_0", 0)
-        case 1: return ("master", 0.025)
-        case 2: return ("run_1", 0)
-        default: return ("master", 0.025)
+        case 0: return ("run_0", lift)
+        case 1: return ("master", lift)
+        case 2: return ("run_1", lift)
+        default: return ("master", lift)
         }
     }
 

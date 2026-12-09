@@ -31,6 +31,9 @@ final class GameController: ObservableObject {
     let bridge: GameSessionBridge
 
     @Published private(set) var anim: EatAnimation?
+    /// Bugs of earlier moves still running out after the player tapped again (Igor, Dec 9: no waiting).
+    /// Their cells are already eaten; only the bug sprite finishes its path. Drawn by BoardView.
+    @Published private(set) var ghosts: [EatAnimation] = []
     @Published private(set) var shake: CGFloat = 0
     @Published var hintMove: HintMove?
     @Published private(set) var tutorialMove: HintMove?
@@ -183,6 +186,8 @@ final class GameController: ObservableObject {
     // MARK: Input
 
     func tap(_ p: Pos) {
+        // A move is still animating: settle it now (its bug keeps running as a ghost) so taps never wait.
+        if let a = anim, a.booster == nil, !a.isFinal, session.phase == .animating, boosterMode == nil { settleRunning() }
         guard session.phase == .playing else { return }
         if boosterMode != nil {
             boosterTap(p)
@@ -398,6 +403,32 @@ final class GameController: ObservableObject {
         }
         await sleep(until: a.start.addingTimeInterval(a.eatDone))
         if Task.isCancelled { return }
+        afterEat(a)
+
+        await sleep(until: a.start.addingTimeInterval(a.total))
+        if anim?.id == a.id { anim = nil }
+    }
+
+    /// Settles the animating move at once: remaining bites pop, win/fail resolves, the bug runs on as a ghost.
+    private func settleRunning() {
+        guard let a = anim else { return }
+        animTask?.cancel()
+        animTask = nil
+        afterEat(a)
+        anim = nil
+        let end = a.start.addingTimeInterval(a.total)
+        if end > Date() {
+            ghosts.append(a)
+            Task { [weak self] in
+                let d = end.timeIntervalSinceNow
+                if d > 0 { try? await Task.sleep(nanoseconds: UInt64(d * 1_000_000_000)) }
+                self?.ghosts.removeAll { $0.id == a.id }
+            }
+        }
+    }
+
+    /// Everything that happens when the bug has eaten its last cell (shared by run and settleRunning).
+    private func afterEat(_ a: EatAnimation) {
         session.finishMove()
         updateCombo(cells: a.cells.count, species: a.species)
 
@@ -418,9 +449,6 @@ final class GameController: ObservableObject {
             }
         }
         refreshTutorial()
-
-        await sleep(until: a.start.addingTimeInterval(a.total))
-        if anim?.id == a.id { anim = nil }
     }
 
     private func refreshTutorial() {

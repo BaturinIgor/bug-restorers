@@ -251,7 +251,7 @@ struct VisitorsLayer: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 3.0 : tl.date.timeIntervalSinceReferenceDate
                 draw(ctx, size: size, t: t, now: tl.date)
