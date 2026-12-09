@@ -86,6 +86,7 @@ enum RCFallbacks {
         "joker_max_per_season": #"3"#,
         "joker_min_set_cards": #"7"#,
         "joker_silver_gems": #"150"#,
+        "lb_weekly_reward": #"{"top_pct":10,"min_players":20,"reward":{"gems":30}}"#,
         "level_chest": #"{"every":10,"coins":50,"boosters":1,"packs":{"common":1}}"#,
         "level_overrides": #"{}"#,
         "level_start_max_boosters": #"2"#,

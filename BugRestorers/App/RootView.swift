@@ -90,6 +90,7 @@ enum Overlay: Identifiable, Equatable {
     case profile
     case achievements
     case luckyWheel
+    case leaderboards
     /// SupportView ("Write to us"), optional preset topic.
     case support(SupportTopic?)
     case surpriseChest
@@ -135,6 +136,7 @@ enum Overlay: Identifiable, Equatable {
         case .profile: return "profile"
         case .achievements: return "achievements"
         case .luckyWheel: return "lucky_wheel"
+        case .leaderboards: return "leaderboards"
         case .support: return "support"
         case .surpriseChest: return "surprise_chest"
         case .notificationsAsk: return "notifications_ask"
@@ -696,6 +698,8 @@ struct OverlayHost: View {
             AchievementsView(onClose: close)
         case .luckyWheel:
             LuckyWheelView(onClose: close)
+        case .leaderboards:
+            LeaderboardView(onClose: close)
         case .support(let topic):
             SupportView(preset: topic, onClose: close)
         case .surpriseChest:

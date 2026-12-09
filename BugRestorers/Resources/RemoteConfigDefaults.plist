@@ -150,6 +150,8 @@
 	<integer>7</integer>
 	<key>joker_silver_gems</key>
 	<integer>150</integer>
+	<key>lb_weekly_reward</key>
+	<string>{"top_pct":10,"min_players":20,"reward":{"gems":30}}</string>
 	<key>level_chest</key>
 	<string>{"every":10,"coins":50,"boosters":1,"packs":{"common":1}}</string>
 	<key>level_overrides</key>

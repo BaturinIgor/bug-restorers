@@ -967,6 +967,13 @@
       },
       "valueType": "JSON",
       "description": "System rating sheet at happy moments only (Feedback.swift, docs/09 16)"
+    },
+    "lb_weekly_reward": {
+      "defaultValue": {
+        "value": "{\"top_pct\":10,\"min_players\":20,\"reward\":{\"gems\":30}}"
+      },
+      "valueType": "JSON",
+      "description": "Top % of last week on lb.weekly_stars get the reward once (Leaderboards.swift)"
     }
   }
 }

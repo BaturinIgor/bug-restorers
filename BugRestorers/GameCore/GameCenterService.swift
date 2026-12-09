@@ -16,6 +16,8 @@ enum Leaderboard: String, CaseIterable {
     case totalStars = "lb.total_stars"
     case levelsCompleted = "lb.levels_completed"
     case dailyPuzzleBest = "lb.daily_puzzle"
+    /// RECURRING weekly leaderboard in App Store Connect (starts Monday 00:00 UTC, 1 week): stars won this week.
+    case weeklyStars = "lb.weekly_stars"
 
     var gcId: String { ProductID.prefix + rawValue }
 }
@@ -113,6 +115,10 @@ final class GameCenterService: ObservableObject {
                     self.submitAllScores()
                     self.evaluateAchievements()
                     self.reportUnlocked()
+                    Task { @MainActor in
+                        await Leaderboards.shared.checkWeeklyReward()
+                        if Leaderboards.shared.grantedWeekly != nil { AppRouter.shared.showToast(L("lb.weekly_won")) }
+                    }
                 }
             }
         }
@@ -145,6 +151,22 @@ final class GameCenterService: ObservableObject {
     func submitAllScores() {
         submit(store.state.totalStars, to: .totalStars)
         submit(store.state.levelsCompletedTotal, to: .levelsCompleted)
+        submit(weeklyStars, to: .weeklyStars)
+    }
+
+    // MARK: Weekly stars (recurring leaderboard)
+
+    /// Stars won this ISO week (resets on Monday, like the recurring leaderboard).
+    var weeklyStars: Int {
+        store.state.fun.lbWeekKey == DayKey.weekKey(for: Date()) ? store.state.fun.lbWeekStars : 0
+    }
+
+    private func addWeeklyStars(_ n: Int) {
+        let wk = DayKey.weekKey(for: Date())
+        store.update { s in
+            if s.fun.lbWeekKey != wk { s.fun.lbWeekKey = wk; s.fun.lbWeekStars = 0 }
+            s.fun.lbWeekStars += max(0, n)
+        }
     }
 
     /// Unlocks an achievement once (logs achievement_unlocked).
@@ -240,7 +262,8 @@ final class GameCenterService: ObservableObject {
 
     private func handle(_ signal: CoreSignal) {
         switch signal {
-        case .levelWon:
+        case .levelWon(_, let stars, _):
+            addWeeklyStars(stars)
             submitAllScores()
             evaluateAchievements()
         case .rewardedWatched(let count):

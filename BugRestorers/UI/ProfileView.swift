@@ -59,7 +59,7 @@ struct ProfileView: View {
 
                     if gameCenter.isAuthenticated {
                         PrimaryButton(L("profile.leaderboards"), systemImage: "list.number", kind: .blue, fullWidth: true, fontSize: 16) {
-                            gameCenter.showLeaderboards()
+                            AppRouter.shared.replace(.profile, with: .leaderboards)
                         }
                     } else {
                         PrimaryButton(L("profile.gc_sign_in"), systemImage: "gamecontroller.fill", kind: .blue, fullWidth: true) {

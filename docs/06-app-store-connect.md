@@ -350,6 +350,7 @@ App Store Connect → приложение → Services → **Game Center**. В 
 | Reference name | Leaderboard ID | Тип | Сортировка / формат | Name en / ru |
 |---|---|---|---|---|
 | Total Stars | `com.<name>.bugrestorers.lb.total_stars` | Classic | High to Low, Integer, «Best score» | Total Stars / Всего звёзд |
+| Weekly Stars | `com.<name>.bugrestorers.lb.weekly_stars` | **Recurring**: start Monday 00:00 UTC, duration 1 week | High to Low, Integer, «Most recent score» | Stars This Week / Звёзды недели |
 | Levels Completed | `com.<name>.bugrestorers.lb.levels_completed` | Classic | High to Low, Integer | Levels Restored / Пройдено уровней |
 | Daily Puzzle | `com.<name>.bugrestorers.lb.daily_puzzle` | **Recurring**, длительность 1 день, старт 00:00 UTC | **Low to High** (меньше ходов лучше), Integer, суффикс « moves» / « ходов» | Daily Puzzle / Ежедневная головоломка |
 

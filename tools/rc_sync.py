@@ -146,6 +146,8 @@ V2 = {
                         'Near-miss $0.99 offer (product near_miss) after a fail with few cells left'),
     'review_prompt': (J, '{"enabled":true,"min_level":20,"min_sessions":3,"cooldown_days":120,"purchase_grace_h":24}',
                       'System rating sheet at happy moments only (Feedback.swift, docs/09 16)'),
+    'lb_weekly_reward': (J, '{"top_pct":10,"min_players":20,"reward":{"gems":30}}',
+                         'Top % of last week on lb.weekly_stars get the reward once (Leaderboards.swift)'),
     'story_enabled': (B, 'true', 'Story dialogs: curator / villains before levels (Story.swift, docs/09 14)'),
 }
 

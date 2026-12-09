@@ -41,6 +41,10 @@ struct FunState: Codable, Equatable {
     // Feedback.swift: last system rating request.
     var reviewAskedAt: Date? = nil
     var reviewAskedVersion: String = ""
+    // Leaderboards.swift: weekly stars and paid weekly rewards.
+    var lbWeekKey: String = ""
+    var lbWeekStars: Int = 0
+    var lbRewardedWeeks: [String] = []
 }
 
 extension FunState {
@@ -61,6 +65,9 @@ extension FunState {
         storySeen = c.value(.storySeen, [])
         reviewAskedAt = c.value(.reviewAskedAt, nil)
         reviewAskedVersion = c.value(.reviewAskedVersion, "")
+        lbWeekKey = c.value(.lbWeekKey, "")
+        lbWeekStars = c.value(.lbWeekStars, 0)
+        lbRewardedWeeks = c.value(.lbRewardedWeeks, [])
     }
 }
 
