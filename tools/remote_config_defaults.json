@@ -26,7 +26,7 @@
     },
     "lives_regen_min": {
       "defaultValue": {
-        "value": "36"
+        "value": "30"
       },
       "valueType": "NUMBER"
     },
@@ -38,7 +38,7 @@
     },
     "continue_cost_coins": {
       "defaultValue": {
-        "value": "900"
+        "value": "600"
       },
       "valueType": "NUMBER"
     },
@@ -277,7 +277,7 @@
     },
     "vip_daily_gems": {
       "defaultValue": {
-        "value": "15"
+        "value": "8"
       },
       "valueType": "NUMBER",
       "description": "VIP daily gems claim"
@@ -424,14 +424,14 @@
     },
     "daily_reward_cycle": {
       "defaultValue": {
-        "value": "[{\"coins\":50},{\"boosters\":{\"ladybug\":1}},{\"coins\":100},{\"packs\":{\"common\":1}},{\"boosters\":{\"undo\":1}},{\"coins\":150},{\"packs\":{\"rare\":1},\"gems\":5}]"
+        "value": "[{\"coins\":100},{\"boosters\":{\"ladybug\":1}},{\"coins\":200},{\"packs\":{\"common\":1}},{\"boosters\":{\"undo\":1}},{\"coins\":300},{\"packs\":{\"rare\":1},\"gems\":5}]"
       },
       "valueType": "JSON",
       "description": "7-day daily reward cycle"
     },
     "daily_tasks_reward": {
       "defaultValue": {
-        "value": "{\"tokens_per_task\":4,\"coins_per_task\":10}"
+        "value": "{\"tokens_per_task\":4,\"coins_per_task\":30}"
       },
       "valueType": "JSON",
       "description": "Reward of one daily task"
@@ -690,7 +690,7 @@
     },
     "museum_rooms": {
       "defaultValue": {
-        "value": "[{\"id\":\"lobby\",\"stars\":50,\"tasks\":6,\"task_costs\":[5,6,8,9,10,12],\"intro_free\":true},{\"id\":\"renaissance\",\"stars\":60},{\"id\":\"post_impressionism\",\"stars\":50},{\"id\":\"dutch_golden_age\",\"stars\":50},{\"id\":\"ukiyo_e\",\"stars\":60},{\"id\":\"modern\",\"stars\":65},{\"id\":\"impressionism\",\"stars\":60},{\"id\":\"romanticism\",\"stars\":65},{\"id\":\"baroque\",\"stars\":65},{\"id\":\"russian_classics\",\"stars\":65},{\"id\":\"islamic_art\",\"stars\":65},{\"id\":\"chinese_painting\",\"stars\":65},{\"id\":\"art_nouveau\",\"stars\":65},{\"id\":\"sculpture_garden\",\"stars\":65},{\"id\":\"masterpieces\",\"stars\":45}]"
+        "value": "[{\"id\":\"lobby\",\"stars\":50,\"tasks\":6,\"task_costs\":[5,6,8,9,10,12],\"intro_free\":true},{\"id\":\"renaissance\",\"stars\":75},{\"id\":\"post_impressionism\",\"stars\":63},{\"id\":\"dutch_golden_age\",\"stars\":63},{\"id\":\"ukiyo_e\",\"stars\":75},{\"id\":\"modern\",\"stars\":81},{\"id\":\"impressionism\",\"stars\":75},{\"id\":\"romanticism\",\"stars\":81},{\"id\":\"baroque\",\"stars\":81},{\"id\":\"russian_classics\",\"stars\":81},{\"id\":\"islamic_art\",\"stars\":81},{\"id\":\"chinese_painting\",\"stars\":81},{\"id\":\"art_nouveau\",\"stars\":81},{\"id\":\"sculpture_garden\",\"stars\":81},{\"id\":\"masterpieces\",\"stars\":56}]"
       },
       "valueType": "JSON",
       "description": "Museum rooms (09 1.2, 10 change 10); tasks default 8"
@@ -974,6 +974,13 @@
       },
       "valueType": "JSON",
       "description": "Top % of last week on lb.weekly_stars get the reward once (Leaderboards.swift)"
+    },
+    "event_tokens_to_coins": {
+      "defaultValue": {
+        "value": "5"
+      },
+      "valueType": "NUMBER",
+      "description": "Coins per event token earned while no season pass is running"
     }
   }
 }

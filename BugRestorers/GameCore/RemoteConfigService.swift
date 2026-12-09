@@ -178,6 +178,7 @@ enum RCKey: String, CaseIterable {
     case showcase = "showcase"
     case goldenHall = "golden_hall"
     case productsV2Enabled = "products_v2_enabled"
+    case eventTokensToCoins = "event_tokens_to_coins"
 
     /// In-code fallback, identical to RemoteConfigDefaults.plist (except events_schedule,
     /// whose full calendar lives only in the plist / JSON defaults).
@@ -195,7 +196,7 @@ enum RCKey: String, CaseIterable {
         case .rewardLevelCoinsBase: return "20"
         case .rewardLevelCoinsPerStar: return "10"
         case .livesMax: return "5"
-        case .livesRegenMin: return "36"
+        case .livesRegenMin: return "30"
         case .livesRefillCostCoins: return "600"
         case .continueCostCoins: return "600"
         case .boosterPriceLadybug: return "400"
@@ -241,7 +242,7 @@ enum RCKey: String, CaseIterable {
         case .gemsRacePlaces:
             return #"[10,5,0]"#
         case .vipEnabled: return "true"
-        case .vipDailyGems: return "15"
+        case .vipDailyGems: return "8"
         case .vipExtraLives: return "2"
         case .vipRegenMin: return "20"
         case .vipExtraFreeUndos: return "0"

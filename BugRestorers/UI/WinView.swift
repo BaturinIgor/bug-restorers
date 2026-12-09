@@ -156,7 +156,7 @@ struct WinView: View {
                 }
 
                 VStack(spacing: 12) {
-                    paintingPreview
+                    paintingPreview(maxWidth: min(geo.size.width * 0.6, 280), maxHeight: geo.size.height * 0.27)
                     rewards
                     if !quickWin {
                         WinMetaRows(controller: controller, bridge: bridge, visible: step >= 5)
@@ -227,6 +227,15 @@ struct WinView: View {
         shownCoins = Double(max(0, economy.coins - total))
         withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) { titleIn = true }
         func at(_ t: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + t, execute: f) }
+        // Reward row coins count up from 0 while the stars land (done by ~1.15 s).
+        if let r = bridge.winResult {
+            let target = Double(bridge.doubled ? r.levelCoins * 2 : r.levelCoins)
+            if reduceMotion {
+                rewardCoins = target
+            } else {
+                at(0.35) { withAnimation(.easeOut(duration: 0.8)) { rewardCoins = target } }
+            }
+        }
         // Stars
         for i in 0..<3 {
             at(0.35 + 0.3 * Double(i)) {
@@ -248,10 +257,6 @@ struct WinView: View {
         var t = 1.25
         at(t) {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { step = 4 }
-            if let r = bridge.winResult {
-                let target = Double(bridge.doubled ? r.levelCoins * 2 : r.levelCoins)
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.8)) { rewardCoins = target }
-            }
             guard n > 0 else { return }
             flightCount = n
             flightStart = Date()
@@ -299,9 +304,13 @@ struct WinView: View {
         }
     }
 
-    private var paintingPreview: some View {
+    /// The restored painting, ~60% of the screen width (height capped for tall paintings), gold frame,
+    /// with a light shine sweeping across it.
+    private func paintingPreview(maxWidth: CGFloat, maxHeight: CGFloat) -> some View {
         let lv = controller.launch.level
         let pixels = controller.launch.pixels
+        let ratio = CGFloat(lv.height) / CGFloat(max(1, lv.width))
+        let w = min(maxWidth, maxHeight / max(0.01, ratio))
         return Group {
             if let crop = Self.cropped(controller.art) {
                 // Igor (Dec 9): the real painting, not the pixel grid.
@@ -312,10 +321,13 @@ struct WinView: View {
                 pixelPreview(lv: lv, pixels: pixels)
             }
         }
-        .frame(width: 110, height: 110 * CGFloat(lv.height) / CGFloat(max(1, lv.width)))
-        .padding(5)
+        .frame(width: w, height: w * ratio)
+        .juiceGlint(!reduceMotion, period: 2.6, opacity: 0.6)
+        .clipped()
+        .padding(6)
         .background(Theme.goldFrameGradient)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .shadow(color: Theme.goldLight.opacity(step >= 1 ? 0.6 : 0), radius: 10)
     }
 
     private static func cropped(_ art: (image: CGImage, region: CGRect)?) -> CGImage? {
@@ -339,14 +351,16 @@ struct WinView: View {
 
     @ViewBuilder private var rewards: some View {
         if let r = bridge.winResult {
+            // The reward row (coins count-up, stars, keys, chest n/10) shows with the first star, not after the
+            // coin flight, so it is on screen early (and in screenshots); the coins still fly at 1.25 s.
             rewardChips(r)
-                .scaleEffect(step >= 4 ? 1 : 0.6)
-                .opacity(step >= 4 ? 1 : 0)
+                .scaleEffect(step >= 1 || reduceMotion ? 1 : 0.6)
+                .opacity(step >= 1 || reduceMotion ? 1 : 0)
             if session.coinsCollected > 0 {
                 Text(LF("win.crumbs", session.coinsCollected))
                     .font(Theme.font(13, .bold))
                     .foregroundColor(Theme.inkSoft)
-                    .opacity(step >= 4 ? 1 : 0)
+                    .opacity(step >= 1 || reduceMotion ? 1 : 0)
             }
             if controller.comboBonus > 0 {
                 HStack(spacing: 6) {
@@ -425,7 +439,7 @@ struct WinView: View {
                                 KitStar(kind: .gold, size: 20)
                                     .offset(x: CGFloat(i - 1) * 14 * (starsFly ? 1 : 0), y: starsFly ? -300 - CGFloat(i) * 30 : 0)
                                     .scaleEffect(starsFly ? 0.6 : 1)
-                                    .opacity(starsFly ? 0 : (step >= 4 ? 1 : 0))
+                                    .opacity(starsFly ? 0 : (step >= 1 ? 1 : 0))
                                     .allowsHitTesting(false)
                             }
                         }

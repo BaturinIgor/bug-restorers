@@ -3,9 +3,10 @@
 //  UI
 //
 //  The playing field, drawn with Canvas: the painting pixel under every cell, grime tiles
-//  with a per-colour pattern (35% always, stronger in colour-blind mode; dark on the light
-//  dust / lichen tiles), 2-layer grime darker with
-//  double-layer cracks, varnish shine, frame cells, sleeper peeking eyes, crumb glints.
+//  painted (Resources/UIArt/tile_<type>.png, world-space texture, raised rim + contact shadow; see
+//  BoardCanvasTiles.swift) with the per-colour pattern on top only in colour-blind mode. Without the PNGs
+//  the old flat colour + pattern (35% always, stronger in colour-blind mode) is drawn. 2-layer grime uses the
+//  darker `_double` tile with double-layer cracks, varnish shine, frame cells, sleeper peeking eyes, crumb glints.
 //  While a move animates, a TimelineView(.animation) drives the bug walking over the eaten
 //  cells (70 ms per cell), crumble particles, freed sleepers jumping out and crumb coins.
 //  Everything in the animation is a pure function of the elapsed time.
@@ -145,6 +146,8 @@ enum BoardRenderer {
         guard b.width > 0, b.height > 0 else { return }
         let cell = min(size.width / CGFloat(b.width), size.height / CGFloat(b.height))
         let ctx = context
+        // Painted grime tiles, resampled once per board size (BoardCanvasTiles.swift); empty -> flat look.
+        let tiles = GrimeTiles.resolve(cell: cell, scale: context.environment.displayScale)
 
         // 1. Painting pixels and frame pieces
         for i in 0..<(b.width * b.height) {
@@ -209,7 +212,7 @@ enum BoardRenderer {
                 }
                 drawGrime(ctx, rect: tileRect, p: p, color: g, layers: shown.layers, special: shown.special,
                           sleeper: shown.sleeperSpecies, colorBlind: snap.colorBlind,
-                          idle: snap.idleLife && anim == nil ? idle : -1)
+                          idle: snap.idleLife && anim == nil ? idle : -1, tiles: tiles)
             }
             // Crumbling overlay of the layer being eaten right now
             if let anim, let k = anim.order[i] {
@@ -220,7 +223,8 @@ enum BoardRenderer {
                     var c = ctx
                     c.opacity = Double(s)
                     c.fill(Path(roundedRect: r.insetBy(dx: 1, dy: 1), cornerRadius: cell * 0.18),
-                           with: .color(Theme.grimeColors[g % Theme.grimeColors.count]))
+                           with: tiles.shading(g, layers: anim.before.cells[i].layers)
+                               ?? GraphicsContext.Shading.color(Theme.grimeColors[g % Theme.grimeColors.count]))
                 }
             }
         }
@@ -229,7 +233,7 @@ enum BoardRenderer {
         drawGrimeOutline(ctx, board: b, anim: anim, t: t, cell: cell)
 
         // 2c. Special cells of levels 201+ (no-op when board.mech is nil); see the MARK at the end of the file
-        drawSpecialCells201(ctx, board: b, anim: anim, t: t, cell: cell, colorBlind: snap.colorBlind)
+        drawSpecialCells201(ctx, board: b, anim: anim, t: t, cell: cell, colorBlind: snap.colorBlind, tiles: tiles)
 
         // 3a. Long press: the whole piece (same-colour group) under the finger, thin dashed outline
         if !snap.group.isEmpty {
@@ -447,24 +451,40 @@ enum BoardRenderer {
     }
 
     static func drawGrime(_ ctx: GraphicsContext, rect: CGRect, p: Pos, color: Int, layers: Int,
-                          special: SpecialCell, sleeper: Species?, colorBlind: Bool, idle: Double = -1) {
+                          special: SpecialCell, sleeper: Species?, colorBlind: Bool, idle: Double = -1,
+                          tiles: GrimeTiles.TileSet = .empty) {
         let tile = rect.insetBy(dx: 0.8, dy: 0.8)
         let radius = rect.width * 0.18
         let path = Path(roundedRect: tile, cornerRadius: radius)
         let base = Theme.grimeColors[color % Theme.grimeColors.count]
-        ctx.fill(path, with: .color(base))
-        // bevel: light top, dark bottom
-        ctx.fill(path, with: .linearGradient(Gradient(colors: [Color.white.opacity(0.18), Color.clear, Color.black.opacity(0.22)]),
-                                             startPoint: CGPoint(x: tile.midX, y: tile.minY),
-                                             endPoint: CGPoint(x: tile.midX, y: tile.maxY)))
-        if layers >= 2 {
-            ctx.fill(path, with: .color(Color.black.opacity(0.3)))
-        }
-
-        var c = ctx
-        c.clip(to: path)
         let light = Theme.grimeIsLight[color % Theme.grimeIsLight.count]
-        drawPattern(c, rect: tile, index: color, opacity: colorBlind ? 0.62 : 0.35, ink: light)
+        let painted = tiles.shading(color, layers: layers)
+        var c = ctx
+        if let painted {
+            // Painted tile in world space (texture continues across neighbours), raised over the painting.
+            // The `_double` tile is already darker; the pattern only shows in colour-blind mode.
+            GrimeTiles.drawContactShadow(ctx, tile: tile, radius: radius)
+            ctx.fill(path, with: painted)
+            if special == .varnish, let glaze = tiles.varnish {
+                var g = ctx
+                g.opacity = 0.4
+                g.fill(path, with: glaze)
+            }
+            GrimeTiles.drawRelief(ctx, path: path, tile: tile, color: color)
+            c.clip(to: path)
+            if colorBlind { drawPattern(c, rect: tile, index: color, opacity: 0.62, ink: light) }
+        } else {
+            ctx.fill(path, with: .color(base))
+            // bevel: light top, dark bottom
+            ctx.fill(path, with: .linearGradient(Gradient(colors: [Color.white.opacity(0.18), Color.clear, Color.black.opacity(0.22)]),
+                                                 startPoint: CGPoint(x: tile.midX, y: tile.minY),
+                                                 endPoint: CGPoint(x: tile.midX, y: tile.maxY)))
+            if layers >= 2 {
+                ctx.fill(path, with: .color(Color.black.opacity(0.3)))
+            }
+            c.clip(to: path)
+            drawPattern(c, rect: tile, index: color, opacity: colorBlind ? 0.62 : 0.35, ink: light)
+        }
 
         if layers >= 2 { drawCracks(c, rect: tile, p: p) }
 
@@ -1181,7 +1201,7 @@ extension BoardRenderer {
 
     /// Locks, keys, resin, arrows, mould, two-tone cells and tunnels. Does nothing on levels 1-200 (mech == nil).
     static func drawSpecialCells201(_ ctx: GraphicsContext, board b: Board, anim: EatAnimation?, t: Double,
-                                    cell: CGFloat, colorBlind: Bool = false) {
+                                    cell: CGFloat, colorBlind: Bool = false, tiles: GrimeTiles.TileSet = .empty) {
         guard let m = b.mech else { return }
         let n = min(b.width * b.height, b.cells.count)
         let ink = Theme.ink
@@ -1220,13 +1240,25 @@ extension BoardRenderer {
                 var half = ctx
                 half.clip(to: tilePath)
                 half.clip(to: tri)
-                half.fill(Path(tile), with: .color(Theme.grimeColors[g2]))
-                half.fill(Path(tile), with: .linearGradient(Gradient(colors: [Color.white.opacity(0.18), Color.clear, Color.black.opacity(0.22)]),
-                                                            startPoint: CGPoint(x: tile.midX, y: tile.minY),
-                                                            endPoint: CGPoint(x: tile.midX, y: tile.maxY)))
-                drawPattern(half, rect: tile, index: g2, opacity: colorBlind ? 0.62 : 0.35,
-                            ink: Theme.grimeIsLight[g2 % Theme.grimeIsLight.count])
-                if shown.layers >= 2 { half.fill(Path(tile), with: .color(Color.black.opacity(0.3))) }
+                if let painted = tiles.shading(g2, layers: shown.layers) {
+                    // painted second colour (world space, the `_double` tile already carries the darker layer)
+                    half.fill(Path(tile), with: painted)
+                    half.fill(Path(tile), with: .linearGradient(Gradient(colors: [Color.white.opacity(0.1), Color.clear, Color.black.opacity(0.14)]),
+                                                                startPoint: CGPoint(x: tile.midX, y: tile.minY),
+                                                                endPoint: CGPoint(x: tile.midX, y: tile.maxY)))
+                    if colorBlind {
+                        drawPattern(half, rect: tile, index: g2, opacity: 0.62,
+                                    ink: Theme.grimeIsLight[g2 % Theme.grimeIsLight.count])
+                    }
+                } else {
+                    half.fill(Path(tile), with: .color(Theme.grimeColors[g2]))
+                    half.fill(Path(tile), with: .linearGradient(Gradient(colors: [Color.white.opacity(0.18), Color.clear, Color.black.opacity(0.22)]),
+                                                                startPoint: CGPoint(x: tile.midX, y: tile.minY),
+                                                                endPoint: CGPoint(x: tile.midX, y: tile.maxY)))
+                    drawPattern(half, rect: tile, index: g2, opacity: colorBlind ? 0.62 : 0.35,
+                                ink: Theme.grimeIsLight[g2 % Theme.grimeIsLight.count])
+                    if shown.layers >= 2 { half.fill(Path(tile), with: .color(Color.black.opacity(0.3))) }
+                }
                 var diag = Path()
                 diag.move(to: CGPoint(x: tile.maxX, y: tile.minY))
                 diag.addLine(to: CGPoint(x: tile.minX, y: tile.maxY))
@@ -1260,6 +1292,9 @@ extension BoardRenderer {
 
             // Resin: amber drop with a highlight in the lower half
             if i < m.resin.count, m.resin[i] {
+                if let resin = tiles.resin {
+                    GrimeTiles.drawResinBand(ctx, shading: resin, tilePath: tilePath, tile: tile, p: p)
+                }
                 let d = CGRect(x: r.midX - cell * 0.15, y: r.midY + cell * 0.0, width: cell * 0.3, height: cell * 0.38)
                 var drop = Path()
                 drop.move(to: CGPoint(x: d.midX, y: d.minY))

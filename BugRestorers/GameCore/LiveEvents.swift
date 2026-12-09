@@ -275,6 +275,7 @@ final class LiveEvents: ObservableObject {
         self.rc = rc ?? RemoteConfigService.shared
         self.economyRef = economy
         self.clock = clock ?? ServerClock.shared
+        self.autoCalendar = (store == nil)
         reloadSchedule()
         self.rc.$revision
             .dropFirst()
@@ -309,8 +310,18 @@ final class LiveEvents: ObservableObject {
 
     func reloadSchedule() {
         let all = rc.json(.eventsSchedule, as: [LiveEventDef].self) ?? []
-        schedule = all.filter { $0.kind != nil && $0.end > $0.start }.sorted { $0.start < $1.start }
+        let fromRC = all.filter { $0.kind != nil && $0.end > $0.start }.sorted { $0.start < $1.start }
+        // Rolling calendar (EventCalendar.swift): RC first, the generated weekly rotation fills the gaps.
+        calendarWeek = EventCalendar.weekIndex(of: now)
+        schedule = autoCalendar ? EventCalendar.merged(rc: fromRC, now: now) : fromRC
     }
+
+    /// Fills weeks without RC events from `EventCalendar` (on for the app; injected test stores opt in).
+    var autoCalendar: Bool = false {
+        didSet { if autoCalendar != oldValue { reloadSchedule() } }
+    }
+    /// ISO week (EventCalendar.weekIndex) the schedule was built for; `refresh()` rebuilds on a new week.
+    private var calendarWeek = Int.min
 
     /// Events running now, soonest-ending first.
     var activeEvents: [LiveEventDef] {
@@ -626,6 +637,7 @@ final class LiveEvents: ObservableObject {
     /// Periodic housekeeping: finalizes ended races, notes the clock.
     func refresh() {
         clock.noteCurrentTime()
+        if autoCalendar && EventCalendar.weekIndex(of: now) != calendarWeek { reloadSchedule() }
         if let r = race, r.finalPlace == nil, now >= r.endsAt {
             finalizeRace(at: r.endsAt)
         }
@@ -694,7 +706,13 @@ final class LiveEvents: ObservableObject {
     }
 
     private func onTokens(_ n: Int) {
-        guard let pass = activePass else { return }
+        guard let pass = activePass else {
+            // No pass running: tokens would be dead currency, so they convert to coins
+            // (RC `event_tokens_to_coins` coins per token, default 5).
+            let rate = max(0, rc.int(.eventTokensToCoins))
+            if n > 0 && rate > 0 { economy.earn(.coins, n * rate, source: .event) }
+            return
+        }
         if !isJoined(pass) { join(pass) }
         addPassTokens(pass, n)
     }

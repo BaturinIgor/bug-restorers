@@ -2,8 +2,9 @@
 //  AdLadderView.swift
 //  UI
 //
-//  ad_ladder "Watch and earn": daily rewarded-video ladder (1, 3, 5, 10, 25 videos),
-//  daily cap, claim reached steps. Resets at local midnight.
+//  ad_ladder "Watch and earn": daily rewarded-video ladder (steps from RC `ad_ladder`, fallback 1/3/5/8/12
+//  videos), daily cap, claim reached steps. Resets at local midnight. Tapping a non-obvious reward
+//  (random booster "?", goal chest, week seal) shows a short explanation.
 //
 
 import SwiftUI
@@ -24,7 +25,9 @@ struct AdLadderView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
                     Spacer()
-                    TimerLabel(until: daily.nextResetDate, font: Theme.font(13, .bold), color: Theme.inkSoft)
+                    TimerLabel(until: daily.nextResetDate, prefix: L("ladder.resets"), font: Theme.font(13, .bold), color: Theme.inkSoft)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 ScrollView {
                     VStack(spacing: 8) {
@@ -53,11 +56,14 @@ struct AdLadderView: View {
                         .font(Theme.font(14, .bold))
                         .foregroundColor(Theme.inkSoft)
                         .multilineTextAlignment(.center)
-                } else {
+                } else if ads.rewardedOfferState(.adLadder) == .capReached {
                     Text(L("ladder.cap"))
                         .font(Theme.font(14, .bold))
                         .foregroundColor(Theme.inkSoft)
+                        .multilineTextAlignment(.center)
                 }
+                // `.unavailable` (placement off): no "that's all for today" text, which would contradict
+                // "Watched today: 0".
             }
         }
         .onAppear { Analytics.screen("ad_ladder") }
@@ -73,8 +79,8 @@ struct AdLadderView: View {
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(reached ? .white : Theme.inkSoft)
             }
-            RewardRow(reward: step.reward, iconSize: 18)
-            Spacer()
+            rewardItems(step.reward)
+            Spacer(minLength: 4)
             if claimed {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 22, weight: .bold))
@@ -96,5 +102,52 @@ struct AdLadderView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream))
+    }
+
+    /// Same look as `RewardRow`, but the non-obvious items explain themselves on tap.
+    private func rewardItems(_ reward: RewardBundle) -> some View {
+        HStack(spacing: 10) {
+            ForEach(reward.displayItems) { item in
+                let tip = tooltip(for: item.id)
+                Button {
+                    guard let tip else { return }
+                    SoundEngine.shared.play(.click)
+                    Haptics.shared.selection()
+                    AppRouter.shared.showToast(tip)
+                } label: {
+                    HStack(spacing: 4) {
+                        if item.id == "coins" {
+                            CoinIcon(size: 18)
+                        } else if item.id == "gems" {
+                            GemIcon(size: 18)
+                        } else {
+                            SymbolArt(item.systemImage, art: item.art, size: 18, color: item.color)
+                        }
+                        Text(item.amount)
+                            .font(Theme.font(14.4, .heavy))
+                            .foregroundColor(Theme.ink)
+                            .lineLimit(1)
+                            .fixedSize()
+                        if tip != nil {
+                            Image(systemName: "info.circle.fill")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(Theme.inkSoft.opacity(0.7))
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(tip == nil)
+            }
+        }
+    }
+
+    private func tooltip(for itemID: String) -> String? {
+        switch itemID {
+        case "booster_random": return L("ladder.tip.random")
+        case "chest": return L("ladder.tip.chest")
+        case "seal": return LF("ladder.tip.seal", daily.weekSeals, daily.weekSealsTarget)
+        default: return nil
+        }
     }
 }

@@ -2,7 +2,7 @@
 //  DailyRewardView.swift
 //  UI
 //
-//  daily_reward: 7-day cycle (day 7 = rare pack), shown automatically once a day.
+//  daily_reward: 7-day cycle (day 7 = rare pack + gems, all prizes shown on the wide tile), shown automatically once a day.
 //  Game feel (docs/08-game-feel.md 6): today's tile wobbles while it can be claimed; claiming flashes
 //  the tile and bursts sparks and confetti.
 //
@@ -67,15 +67,19 @@ struct DailyRewardView: View {
         .onAppear { Analytics.screen("daily_reward") }
     }
 
+    @ViewBuilder private func itemArt(_ item: RewardItem, size: CGFloat) -> some View {
+        if item.id == "coins" {
+            CoinIcon(size: size * 1.18)
+        } else if item.id == "gems" {
+            GemIcon(size: size * 1.18)
+        } else {
+            SymbolArt(item.systemImage, art: item.art, size: size, color: item.color)
+        }
+    }
+
     @ViewBuilder private func prizeArt(_ reward: RewardBundle, size: CGFloat) -> some View {
         if let item = reward.displayItems.first {
-            if item.id == "coins" {
-                CoinIcon(size: size * 1.18)
-            } else if item.id == "gems" {
-                GemIcon(size: size * 1.18)
-            } else {
-                SymbolArt(item.systemImage, art: item.art, size: size, color: item.color)
-            }
+            itemArt(item, size: size)
         } else {
             SymbolArt("gift.fill", art: "it_icon_gift", size: size, color: Theme.accent)
         }
@@ -89,25 +93,36 @@ struct DailyRewardView: View {
         let big = d == 6
         return Group {
             if big {
-                // Day 7: the big prize, wide tile, larger art with a warm glow.
-                HStack(spacing: 6) {
-                    VStack(spacing: 4) {
-                        Text(LF("daily_reward.day", d + 1))
-                            .font(Theme.font(14, .heavy))
-                            .foregroundColor(isToday ? .white : Theme.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Text(reward.displayItems.first?.amount ?? "")
-                            .font(Theme.font(15, .heavy))
-                            .foregroundColor(isToday ? .white : Theme.ink)
+                // Day 7: the big prize, wide tile; every prize of the bundle is shown (e.g. rare pack + 5 gems),
+                // not just the first one.
+                VStack(spacing: 4) {
+                    Text(LF("daily_reward.day", d + 1))
+                        .font(Theme.font(14, .heavy))
+                        .foregroundColor(isToday ? .white : Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    let items = reward.displayItems
+                    HStack(spacing: items.count > 2 ? 4 : 10) {
+                        if items.isEmpty {
+                            prizeArt(reward, size: 30).frame(width: 44, height: 44)
+                        }
+                        ForEach(items) { item in
+                            VStack(spacing: 1) {
+                                itemArt(item, size: items.count > 2 ? 22 : 28)
+                                    .frame(width: 44, height: 40)
+                                    .background(
+                                        RadialGradient(colors: [Color(hex: "#FFF3B0").opacity(0.95), Color(hex: "#FFC94A").opacity(0.5), .clear],
+                                                       center: .center, startRadius: 2, endRadius: 26)
+                                    )
+                                    .juicePulse(true, amount: 0.05, period: 1.6)
+                                Text(item.amount)
+                                    .font(Theme.font(13, .heavy))
+                                    .foregroundColor(isToday ? .white : Theme.ink)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            }
+                        }
                     }
-                    prizeArt(reward, size: 36)
-                        .frame(width: 64, height: 64)
-                        .background(
-                            RadialGradient(colors: [Color(hex: "#FFF3B0").opacity(0.95), Color(hex: "#FFC94A").opacity(0.5), .clear],
-                                           center: .center, startRadius: 2, endRadius: 40)
-                        )
-                        .juicePulse(true, amount: 0.05, period: 1.6)
                 }
                 .padding(.horizontal, 6)
             } else {

@@ -71,7 +71,7 @@ final class V2Tests: XCTestCase {
         guard let first = economy.continueOffer(level: 50) else { return XCTFail("offer expected") }
         XCTAssertEqual(first.k, 1)
         XCTAssertEqual(first.package, RescuePackage(charges: 2, ladybugs: 0))
-        XCTAssertEqual(first.coinsPrice, 900)
+        XCTAssertEqual(first.coinsPrice, 600)
         XCTAssertEqual(first.gemsPrice, 29)
         XCTAssertTrue(first.adAllowed)
         economy.continueWithAd(level: 50)
@@ -337,7 +337,7 @@ final class V2Tests: XCTestCase {
         for key in RCKey.allCases where key != .eventsSchedule {
             XCTAssertNotNil(RCFallbacks.values[key.rawValue], "no fallback for \(key.rawValue)")
         }
-        XCTAssertEqual(rc.int(.continueCostCoins), 900)
+        XCTAssertEqual(rc.int(.continueCostCoins), 600)
         XCTAssertEqual(rc.int(.rewardLevelCoinsBase), 10)
         XCTAssertEqual(rc.int(.rewardLevelCoinsPerStar), 5)
         XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [29, 59, 99])

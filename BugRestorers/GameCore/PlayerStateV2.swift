@@ -401,6 +401,33 @@ extension AttemptState {
     }
 }
 
+// MARK: - Museum Fame (MuseumFame.swift)
+
+/// "Слава музея": long-goal fame points, levels 1...50 with a reward per level.
+struct FameState: Codable, Equatable {
+    /// Total fame earned (never spent).
+    var points: Int = 0
+    /// Highest level whose reward was granted (level 1 has none).
+    var claimedLevel: Int = 1
+    /// Baseline counters taken once, so progress made before the feature gives no retro fame.
+    var initialized: Bool = false
+    /// `completedPaintings.count` already turned into fame.
+    var paintingsCounted: Int = 0
+    /// Completed event ids already turned into fame (last 120).
+    var eventsCounted: [String] = []
+}
+
+extension FameState {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        points = c.value(.points, 0)
+        claimedLevel = c.value(.claimedLevel, 1)
+        initialized = c.value(.initialized, false)
+        paintingsCounted = c.value(.paintingsCounted, 0)
+        eventsCounted = c.value(.eventsCounted, [])
+    }
+}
+
 // MARK: - Migration
 
 extension PlayerState {

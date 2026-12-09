@@ -11,10 +11,12 @@ import SwiftUI
 struct DailyTasksView: View {
     let onClose: () -> Void
     @ObservedObject private var daily = DailySystems.shared
+    @ObservedObject private var events = LiveEvents.shared
 
     var body: some View {
         Popup(title: L("tasks.title"), onClose: onClose) {
             VStack(spacing: 12) {
+                keysInfo
                 ForEach(daily.tasks) { task in
                     taskRow(task)
                 }
@@ -22,6 +24,51 @@ struct DailyTasksView: View {
             }
         }
         .onAppear { Analytics.screen("daily_tasks") }
+    }
+
+    /// What the keys are for: task keys are event tokens, and tokens fill the season pass
+    /// (`LiveEvents.onTokens` -> every `tokens_per_step` keys open the pass's next reward step).
+    @ViewBuilder
+    private var keysInfo: some View {
+        let pass = events.activePass
+        HStack(spacing: 10) {
+            ZStack(alignment: .bottomTrailing) {
+                if UIKitArt.has("ui_chest_gold") {
+                    KitImage(name: "ui_chest_gold").frame(width: 44, height: 44)
+                } else {
+                    Image(systemName: "shippingbox.fill")
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundColor(Theme.goldDark)
+                        .frame(width: 44, height: 44)
+                }
+                SymbolArt("key.fill", art: "ui_badge_key", size: 16, color: Theme.goldDark)
+                    .offset(x: 4, y: 4)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                if let pass {
+                    let perStep = max(1, pass.int("tokens_per_step", 3))
+                    let steps = max(1, events.goal(for: pass))
+                    let reached = events.progressValue(for: pass)
+                    let keys = events.progress(for: pass).progress
+                    Text(LF("tasks.keys_hint", perStep))
+                        .font(Theme.font(13, .heavy))
+                        .foregroundColor(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ProgressBar(value: reached >= steps ? 1 : Double(keys % perStep) / Double(perStep), height: 12,
+                                tint: Theme.gold,
+                                label: reached >= steps ? L("pass.done") : "\(keys % perStep)/\(perStep)")
+                } else {
+                    Text(L("tasks.keys_hint_off"))
+                        .font(Theme.font(13, .heavy))
+                        .foregroundColor(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.gold.opacity(0.18)))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.goldDark.opacity(0.35), lineWidth: 1))
+        .accessibilityElement(children: .combine)
     }
 
     private func title(_ t: DailyTaskProgress) -> String {

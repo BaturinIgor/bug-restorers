@@ -3,7 +3,7 @@
 //  GameCore
 //
 //  docs/09 1.1 "Спасти попытку": at most 3 continues per attempt with growing packages
-//  (RC continue_packages [[2,0],[2,1],[3,2]]); coins (900) and a video only for the 1st one,
+//  (RC continue_packages [[2,0],[2,1],[3,2]]); coins (600) and a video only for the 1st one,
 //  gems 29 / 59 / 99. docs/10: the very first rescue ever is a gift. A continue never takes a life.
 //
 

@@ -146,7 +146,7 @@ final class MuseumContent {
     // MARK: Wings past the bundled rooms (docs/10 5.3: every +50 levels a wing of 2 rooms of 65 stars; tuned from 55)
 
     static let wingLevels = 50
-    static let wingRoomStars = 65
+    static let wingRoomStars = 81
 
     /// "wing<k>_a" / "wing<k>_b" reuse the tasks and palette of a bundled room (the lobby excluded), in turn.
     func contentRoomId(_ roomId: String) -> String {

@@ -154,7 +154,7 @@ final class EconomyTests: XCTestCase {
     func testContinueWithCoins() {
         economy.earn(.coins, 1_000, source: .other)
         XCTAssertTrue(economy.continueWithCoins(level: 5))
-        XCTAssertEqual(economy.coins, 100, "continue_cost_coins 900 (docs/09 1.1)")
+        XCTAssertEqual(economy.coins, 400, "continue_cost_coins 600")
         XCTAssertFalse(economy.continueWithCoins(level: 5))
     }
 
@@ -290,6 +290,74 @@ final class EconomyTests: XCTestCase {
         XCTAssertEqual(daily.rewardCycleDay, 0)
     }
 
+    func testDailyRewardStreakMilestones() {
+        let daily = DailySystems(store: store, rc: rc, economy: economy)
+        let cal = Calendar.current
+        let day1 = cal.date(bySettingHour: 12, minute: 0, second: 0, of: Date()) ?? Date()
+        XCTAssertEqual(daily.rewardCycle.first?.coins, 100, "daily_reward_cycle coins doubled")
+        for i in 0..<28 {
+            daily.nowOverride = cal.date(byAdding: .day, value: i, to: day1)
+            guard let r = daily.claimDailyReward() else { return XCTFail("claim on day \(i + 1)") }
+            let base = daily.rewardCycle[i % 7]
+            switch i + 1 {
+            case 14:
+                XCTAssertEqual(r, base + .gems(20) + .pack(.rare), "day 14: +20 gems + rare pack")
+                XCTAssertEqual(daily.lastStreakMilestone?.day, 14)
+            case 28:
+                XCTAssertEqual(r, base + .gems(50) + .pack(.gold), "day 28: +50 gems + gold pack")
+                XCTAssertEqual(daily.lastStreakMilestone?.day, 28)
+            default:
+                XCTAssertEqual(r, base)
+                XCTAssertNil(daily.lastStreakMilestone)
+            }
+        }
+    }
+
+    func testReplayCrumbsPayOnlyOnStarGain() {
+        guard let a1 = economy.startLevel(7) else { return XCTFail("needs lives") }
+        economy.addCrumbCoins(20)
+        XCTAssertEqual(economy.coins, 20, "first play: crumbs paid at once")
+        _ = economy.completeLevel(level: 7, stars: 2, attempt: a1, durationSec: 60, hardness: 0)
+
+        // Replay that fails: banked crumbs are lost.
+        var before = economy.coins
+        guard economy.startLevel(7) != nil else { return XCTFail("needs lives") }
+        economy.addCrumbCoins(20)
+        XCTAssertEqual(economy.coins, before, "replay crumbs are banked")
+        economy.failLevel(level: 7)
+        XCTAssertEqual(economy.coins, before)
+
+        // Replay without a star gain: nothing.
+        guard let a3 = economy.startLevel(7) else { return XCTFail("needs lives") }
+        economy.addCrumbCoins(20)
+        let same = economy.completeLevel(level: 7, stars: 2, attempt: a3, durationSec: 60, hardness: 0)
+        XCTAssertTrue(same.isReplayNoGain)
+        XCTAssertEqual(economy.coins, before)
+
+        // Replay that raises the stars: level coins + the banked crumbs.
+        guard let a4 = economy.startLevel(7) else { return XCTFail("needs lives") }
+        economy.addCrumbCoins(15)
+        economy.addCrumbCoins(5)
+        let up = economy.completeLevel(level: 7, stars: 3, attempt: a4, durationSec: 60, hardness: 0)
+        XCTAssertEqual(economy.coins, before + up.levelCoins + 20)
+
+        // 3 stars: crumbs pay nothing.
+        before = economy.coins
+        guard economy.startLevel(7) != nil else { return XCTFail("needs lives") }
+        economy.addCrumbCoins(20)
+        XCTAssertEqual(economy.coins, before, "no crumbs on a 3-star replay")
+    }
+
+    func testEventTokensConvertToCoinsWithoutPass() {
+        rc.overrides[RCKey.eventsSchedule.rawValue] = "[]"
+        let events = LiveEvents(store: store, rc: rc, economy: economy, clock: ServerClock(store: store))
+        withExtendedLifetime(events) {
+            XCTAssertNil(events.activePass)
+            economy.earn(.eventTokens, 3, source: .level)
+            XCTAssertEqual(economy.coins, 15, "event_tokens_to_coins 5 per token")
+        }
+    }
+
     func testDailyTasksProgressFromSignals() {
         let daily = DailySystems(store: store, rc: rc, economy: economy)
         daily.rolloverIfNeeded()
@@ -300,7 +368,7 @@ final class EconomyTests: XCTestCase {
         XCTAssertEqual(win?.isDone, true)
         let tokensBefore = economy.eventTokens
         XCTAssertNotNil(daily.claimTask(DailyTaskKind.winLevels.rawValue))
-        XCTAssertEqual(economy.eventTokens, tokensBefore + 4, "docs/09 9.1: 4 tokens + 20 coins per task")
+        XCTAssertEqual(economy.eventTokens, tokensBefore + 4, "docs/09 9.1: 4 tokens + 30 coins per task")
         XCTAssertNil(daily.claimTask(DailyTaskKind.winLevels.rawValue))
     }
 
@@ -362,7 +430,7 @@ final class EconomyTests: XCTestCase {
         XCTAssertEqual(rc.json(.offers, as: [OfferDef].self)?.count, 11)
         XCTAssertEqual(rc.json(.offers, as: [OfferDef].self)?.filter { $0.isGemOffer }.count, 2)
         XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [29, 59, 99])
-        XCTAssertEqual(rc.int(.vipDailyGems), 15)
+        XCTAssertEqual(rc.int(.vipDailyGems), 8)
         XCTAssertEqual(rc.string(.vipDefaultPlan), "vip_yearly")
         XCTAssertEqual(rc.json(.monthlyPassRewards, as: MonthlyPassConfig.self), MonthlyPassConfig.makeDefault(),
                        "RC default table must equal the in-code table")

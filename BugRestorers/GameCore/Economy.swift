@@ -609,6 +609,8 @@ final class Economy: ObservableObject {
         let previousStars = store.state.levelStars[level] ?? 0
         let firstCompletion = previousStars == 0
         // Replay farm guard: a win that doesn't raise the best stars pays and progresses nothing.
+        // Replay crumbs were banked (see `addCrumbCoins`): paid only when this win raises the best stars.
+        let bankedCrumbCoins = firstCompletion ? 0 : takeBankedCrumbs(level: level)
         if !firstCompletion && st <= previousStars {
             store.update { s in
                 s.pendingAttemptLevel = nil
@@ -648,6 +650,7 @@ final class Economy: ObservableObject {
             }
         }
         grant(reward, source: .level)
+        if bankedCrumbCoins > 0 { earn(.coins, bankedCrumbCoins, source: .crumbs) }
         logMilestones(completedLevel: level)
         lastWinStarGain = max(0, st - previousStars)
         CoreBus.send(.levelWon(level: level, stars: st, hardness: hardness))
@@ -669,6 +672,7 @@ final class Economy: ObservableObject {
 
     /// v1 body of a fail (streaks, life, signal).
     func failLevelCore(level: Int) {
+        bankedCrumbs = nil
         store.update { s in
             s.pendingAttemptLevel = nil
             s.firstTryStreak = 0
@@ -708,8 +712,37 @@ final class Economy: ObservableObject {
         return true
     }
 
+    /// Crumbs of a replay attempt held until the win shows whether it raised the best stars
+    /// (in memory only: keyed by level + attempt number, so a failed / quit / killed replay pays nothing).
+    private var bankedCrumbs: (level: Int, attempt: Int, coins: Int)? = nil
+
     /// Crumbs (gold coins under grime) collected in a level.
-    func addCrumbCoins(_ n: Int) { earn(.coins, n, source: .crumbs) }
+    /// Replay farm guard (like `completeLevelCore`): on a replay of an already-won campaign level the crumbs
+    /// pay nothing at 3★, otherwise they are banked and paid only if the win raises the best stars.
+    func addCrumbCoins(_ n: Int) {
+        guard n > 0 else { return }
+        let level = store.state.attempt.level
+        let previousStars = level > 0 ? (store.state.levelStars[level] ?? 0) : 0
+        if previousStars == 0 {
+            earn(.coins, n, source: .crumbs)
+            return
+        }
+        guard previousStars < 3 else { return }
+        let attempt = store.state.levelAttempts[level] ?? 0
+        if let b = bankedCrumbs, b.level == level, b.attempt == attempt {
+            bankedCrumbs = (level: level, attempt: attempt, coins: b.coins + n)
+        } else {
+            bankedCrumbs = (level: level, attempt: attempt, coins: n)
+        }
+    }
+
+    /// Takes the banked replay crumbs of this level's current attempt (0 if none); always clears the bank.
+    private func takeBankedCrumbs(level: Int) -> Int {
+        defer { bankedCrumbs = nil }
+        guard let b = bankedCrumbs, b.level == level,
+              b.attempt == (store.state.levelAttempts[level] ?? 0) else { return 0 }
+        return b.coins
+    }
 
     /// Marks the tutorial done (call on tutorial_complete).
     func markTutorialDone() { store.update { $0.tutorialDone = true } }

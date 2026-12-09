@@ -133,6 +133,10 @@ struct ShopView: View {
             tabBar
             ScrollView {
                 VStack(spacing: 14) {
+                    // Starter bundle: hero tile at the top of the first tab, before the gem / coin grid.
+                    if shownTab == visibleTabs.first, showStarterHero {
+                        starterHero
+                    }
                     switch shownTab {
                     case .gems: gemsTab
                     case .coins: coinsTab
@@ -385,7 +389,8 @@ struct ShopView: View {
 
     private var coinsTab: some View {
         var b = ItemBudget(left: budget(.coins))
-        let starter = b.take(showStarter)
+        // When Coins is the first tab the starter is already the hero tile above.
+        let starter = b.take(showStarter && visibleTabs.first != .coins)
         let coins = b.take([ProductID.coinsS, .coinsM, .coinsL, .coinsXL])
         // Gold for gems only once gems are part of the game for this player (round 3).
         let gold = b.take(gemsRevealed ? economy.goldPacks : [])
@@ -436,6 +441,61 @@ struct ShopView: View {
         guard !save.state.purchases.starterPackBought else { return false }
         if let exp = storeService.starterOfferExpiresAt { return exp > Date() }
         return false
+    }
+
+    /// Hero starter tile: until bought, and while its offer window (if it was started) is still open.
+    private var showStarterHero: Bool {
+        guard !save.state.purchases.starterPackBought else { return false }
+        if let exp = storeService.starterOfferExpiresAt { return exp > Date() }
+        return true
+    }
+
+    /// Highlighted starter bundle: big chest art with a glow, contents, timer, odds and the buy button.
+    private var starterHero: some View {
+        let contents = ProductID.starterPack.contents
+        let art = ["ui_chest_gold_open", "ui_chest_gold", "it_pack_gold"].first { UIKitArt.has($0) }
+        return VStack(spacing: 10) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RadialGradient(colors: [Color(hex: "#FFF3B0"), Color(hex: "#FFC94A").opacity(0.55), .clear],
+                                   center: .center, startRadius: 2, endRadius: 52)
+                    if let art {
+                        KitImage(name: art)
+                            .frame(width: 78, height: 78)
+                    } else {
+                        SymbolArt(ProductID.starterPack.symbolName, art: ProductID.starterPack.artName, size: 44,
+                                  color: Theme.accentDark, weight: .bold)
+                    }
+                }
+                .frame(width: 96, height: 96)
+                .juicePulse(true, amount: 0.04, period: 1.8)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L("product.starter_pack"))
+                        .font(Theme.font(22, .heavy))
+                        .foregroundColor(Theme.ink)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let exp = storeService.starterOfferExpiresAt {
+                        TimerLabel(until: exp, font: Theme.font(13, .bold), color: Theme.red)
+                    }
+                    RewardRow(reward: contents, iconSize: 18)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 0)
+            }
+            PackOddsButton(reward: contents)
+            BuyButton(product: .starterPack, placement: "shop_starter_hero")
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Theme.creamGradient))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 3))
+        .shadow(color: Theme.goldLight.opacity(0.55), radius: 10)
+        .overlay(alignment: .topTrailing) {
+            SymbolArt("sparkles", art: "ui_badge_sparkle", size: 18, color: Theme.goldDark)
+                .padding(8)
+        }
     }
 
     private var starterCard: some View {
@@ -836,10 +896,19 @@ struct BuyButton: View {
             if busy {
                 ProgressView().tint(.white)
             } else if let title, let subtitle {
-                VStack(spacing: 1) {
+                // Two-line CTA (VIP trial): own sizes so the button style's 0.6 scale-down doesn't shrink both
+                // lines to captions; the subtitle (billed price) may wrap instead of shrinking.
+                VStack(spacing: 2) {
                     Text(title)
+                        .font(Theme.font(21, .heavy))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                     Text(subtitle)
-                        .font(Theme.font(13, .bold))
+                        .font(Theme.font(15, .bold))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                         .opacity(0.95)
                 }
                 .frame(maxWidth: .infinity)

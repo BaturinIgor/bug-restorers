@@ -2,7 +2,7 @@
 //  ProfileView.swift
 //  UI
 //
-//  profile: procedural avatar, editable name, statistics, Game Center, settings.
+//  profile: portrait of the player's equipped bug, editable name (default "Restorer #ID"), statistics, Game Center, settings.
 //
 
 import SwiftUI
@@ -21,7 +21,7 @@ struct ProfileView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     VStack(spacing: 10) {
-                        ProceduralAvatar(params: RaceBots.playerAvatar(playerId: st.playerId, name: st.settings.playerName), size: 96)
+                        bugPortrait(size: 96)
                             .overlay(alignment: .bottomTrailing) {
                                 if album.isAlbumComplete {
                                     Image(systemName: "crown.fill")
@@ -30,7 +30,8 @@ struct ProfileView: View {
                                         .shadow(color: .black.opacity(0.4), radius: 2)
                                 }
                             }
-                        TextField("", text: $name, prompt: Text(L("profile.name_placeholder")).foregroundColor(Theme.inkSoft.opacity(0.8)))
+                        // Empty name: the default "Restorer #A1B2" reads as the name (not "Your name").
+                        TextField("", text: $name, prompt: Text(defaultName(st.playerId)).foregroundColor(Theme.ink.opacity(0.75)))
                             .font(Theme.font(20, .heavy))
                             .foregroundColor(Theme.ink)
                             .multilineTextAlignment(.center)
@@ -82,6 +83,33 @@ struct ProfileView: View {
         .onDisappear {
             if name != store.state.settings.playerName { AppBootstrap.shared.setPlayerName(name) }
         }
+    }
+
+    /// The player's bug: the first species wearing an equipped card/skin look, else the ant mascot.
+    private var portraitSpecies: Species {
+        Species.playable.first { album.equippedArt(for: $0.rawValue) != nil } ?? .ant
+    }
+
+    /// Portrait of the player's equipped bug (sprite with idle blink; vector fallback) in a gold-ringed medallion.
+    private func bugPortrait(size: CGFloat) -> some View {
+        let sp = portraitSpecies
+        return ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [Theme.cream, Theme.creamDark], center: .center, startRadius: 2, endRadius: size * 0.6))
+            SpriteBugView(species: sp, art: album.equippedArt(for: sp.rawValue),
+                          skin: album.equippedSkin(for: sp.rawValue), golden: sp.isGolden)
+                .padding(size * 0.1)
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .overlay(Circle().strokeBorder(Theme.goldFrameGradient, lineWidth: 4))
+        .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
+    }
+
+    /// Localized "Restorer" + a short stable id from the player id (e.g. "Restorer #A1B2").
+    private func defaultName(_ playerId: String) -> String {
+        let short = String(playerId.filter { $0.isLetter || $0.isNumber }.suffix(4)).uppercased()
+        return LF("profile.default_name", short)
     }
 
     private func stat(_ symbol: String, _ title: String, _ value: String) -> some View {

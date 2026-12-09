@@ -1,0 +1,188 @@
+//
+//  EventCalendar.swift
+//  GameCore
+//
+//  Rolling event calendar. Remote Config `events_schedule` is the source of truth, but the bundled
+//  calendar starts 2027-02-01 and a fetch can fail, which leaves weeks with no event at all.
+//  `EventCalendar.merged(rc:now:)` fills every ISO week (Monday 00:00 UTC .. next Monday) around `now`
+//  with a deterministic rotation built only from types LiveEvents understands:
+//    • 1 main event for the whole week: puzzle_event -> stamp -> special -> pass (-> repeat),
+//    • a weekend race (Sat 10:00 .. Sun 22:00 UTC),
+//    • "double" cards on Fri..Sun every other week.
+//  RC entries always win: a generated main event is dropped when an RC non-race event overlaps it,
+//  a generated race when an RC race overlaps it, generated "double" when an RC "double" overlaps it.
+//  So when RC has nothing active / upcoming, the rotation keeps one main event and the weekend race
+//  running; when RC covers a week, RC events are shown as before.
+//  Holiday override: events touching Dec 15 .. Jan 11 use winter ids ("winter_…"), the "winter" theme
+//  param and the title key `event.theme.winter` (same types, same rules).
+//
+
+import Foundation
+
+enum EventCalendar {
+    /// Seconds in a week.
+    static let week: TimeInterval = 7 * 86_400
+    /// Weeks generated before / after the week of `now` (so "upcoming within 7 days" is always filled).
+    static let weeksBack = 1
+    static let weeksAhead = 2
+    /// Main-event rotation (LiveEventType raw values).
+    static let mainRotation: [LiveEventType] = [.puzzleEvent, .stamp, .special, .pass]
+    /// Theme key of the holiday override.
+    static let winterTheme = "winter"
+    static let winterTitleKey = "event.theme.winter"
+
+    private static var utc: Calendar {
+        var c = Calendar(identifier: .iso8601)
+        c.timeZone = TimeZone(identifier: "UTC") ?? TimeZone(secondsFromGMT: 0)!
+        return c
+    }
+
+    // MARK: Merge
+
+    /// RC schedule (already filtered to known types) plus the generated rotation where RC leaves gaps.
+    /// Sorted by start, like `LiveEvents.schedule`.
+    static func merged(rc: [LiveEventDef], now: Date) -> [LiveEventDef] {
+        var out = rc
+        for e in generated(around: now) where !isCovered(e, by: rc) {
+            if !out.contains(where: { $0.id == e.id }) { out.append(e) }
+        }
+        return out.sorted { $0.start < $1.start }
+    }
+
+    /// True when an RC event of the same slot (main / race / double) overlaps `e`.
+    static func isCovered(_ e: LiveEventDef, by rc: [LiveEventDef]) -> Bool {
+        rc.contains { r in
+            guard r.start < e.end, e.start < r.end else { return false }
+            return slot(r.kind) == slot(e.kind)
+        }
+    }
+
+    private static func slot(_ k: LiveEventType?) -> String {
+        switch k {
+        case .race: return "race"
+        case .double: return "double"
+        default: return "main"
+        }
+    }
+
+    // MARK: Generation
+
+    /// Generated events for the weeks from `weeksBack` before to `weeksAhead` after the week of `now`.
+    static func generated(around now: Date) -> [LiveEventDef] {
+        let monday = weekStart(of: now)
+        var out: [LiveEventDef] = []
+        for k in -weeksBack...weeksAhead {
+            out += events(forWeekStarting: monday.addingTimeInterval(Double(k) * week))
+        }
+        return out
+    }
+
+    /// Monday 00:00 UTC of the ISO week containing `date`.
+    static func weekStart(of date: Date) -> Date {
+        Date(timeIntervalSince1970: anchor + Double(weekIndex(of: date)) * week)
+    }
+
+    /// 2024-01-01T00:00:00Z, a Monday: ISO weeks (UTC) start at `anchor + k * week`.
+    static let anchor: TimeInterval = 1_704_067_200
+
+    /// Weeks since Monday 2024-01-01 (rotation index, stable across years) of the week containing `date`.
+    static func weekIndex(of date: Date) -> Int {
+        Int(((date.timeIntervalSince1970 - anchor) / week).rounded(.down))
+    }
+
+    /// "2026w51" (ISO week-year + week).
+    static func weekKey(_ monday: Date) -> String {
+        let c = utc.dateComponents([.yearForWeekOfYear, .weekOfYear], from: monday.addingTimeInterval(3_600))
+        return String(format: "%04dw%02d", c.yearForWeekOfYear ?? 0, c.weekOfYear ?? 0)
+    }
+
+    /// Dec 15 .. Jan 11 (UTC), inclusive.
+    static func isWinterDay(_ d: Date) -> Bool {
+        let c = utc.dateComponents([.month, .day], from: d)
+        let m = c.month ?? 0, day = c.day ?? 0
+        return (m == 12 && day >= 15) || (m == 1 && day <= 11)
+    }
+
+    /// True when [start, end) touches the holiday window.
+    static func isWinter(start: Date, end: Date) -> Bool {
+        isWinterDay(start) || isWinterDay(end.addingTimeInterval(-1))
+    }
+
+    /// The generated events of one ISO week.
+    static func events(forWeekStarting monday: Date) -> [LiveEventDef] {
+        let idx = weekIndex(of: monday)
+        let key = weekKey(monday)
+        let next = monday.addingTimeInterval(week)
+        var out: [LiveEventDef] = []
+
+        // 1. Main event (whole week).
+        let main = mainRotation[((idx % mainRotation.count) + mainRotation.count) % mainRotation.count]
+        var params: [String: JSONValue]
+        switch main {
+        case .puzzleEvent:
+            params = ["pieces": .number(25)]
+        case .stamp:
+            params = ["stamps": .number(10), "wins_per_stamp": .number(8)]
+        case .special:
+            params = ["goal": .number(9)]
+        case .pass:
+            params = ["steps": .number(20), "tokens_per_step": .number(10)]
+        default:
+            params = [:]
+        }
+        out.append(make(type: main, key: key, suffix: "", start: monday, end: next, params: params, idx: idx))
+
+        // 2. Weekend race: Saturday 10:00 .. Sunday 22:00 UTC.
+        let raceStart = monday.addingTimeInterval(5 * 86_400 + 10 * 3_600)
+        let raceEnd = monday.addingTimeInterval(6 * 86_400 + 22 * 3_600)
+        let raceParams: [String: JSONValue] = [
+            "goal": .number(15), "players": .number(5),
+            "bot_skill": .array([.number(0.6), .number(0.8), .number(1.0), .number(1.2)])
+        ]
+        out.append(make(type: .race, key: key, suffix: "_wknd", start: raceStart, end: raceEnd, params: raceParams, idx: idx))
+
+        // 3. Double cards on Fri..Sun every other week.
+        if idx % 2 == 0 {
+            out.append(make(type: .double, key: key, suffix: "", start: monday.addingTimeInterval(4 * 86_400),
+                            end: next, params: [:], idx: idx))
+        }
+        return out
+    }
+
+    private static func make(type: LiveEventType, key: String, suffix: String, start: Date, end: Date,
+                             params: [String: JSONValue], idx: Int) -> LiveEventDef {
+        let winter = isWinter(start: start, end: end)
+        var p = params
+        let prefix = winter ? "winter" : "auto"
+        let short: String
+        switch type {
+        case .puzzleEvent: short = "puzzle"
+        default: short = type.rawValue
+        }
+        let id = "\(prefix)_\(short)_\(key)\(suffix)"
+        p["generated"] = .bool(true)
+        if winter {
+            p["theme"] = .string(winterTheme)
+            p["name_key"] = .string(winterTitleKey)
+        }
+        switch type {
+        case .puzzleEvent: p["image"] = .string(winter ? "mosaic_winter_\(idx % 4)" : "mosaic_auto_\(idx % 8)")
+        default: break
+        }
+        return LiveEventDef(id: id, type: type.rawValue, start: start, end: end, params: p)
+    }
+}
+
+extension LiveEventDef {
+    /// True for events made by `EventCalendar` (not from Remote Config).
+    var isGenerated: Bool { params["generated"] == .bool(true) }
+    /// Theme of the event ("winter") or nil.
+    var theme: String? { string("theme") }
+    /// Display title: "Winter <type>" for themed events, else the type title.
+    var displayTitle: String {
+        let base = kind?.title ?? type
+        guard let key = string("name_key") else { return base }
+        let theme = CoreLocale.text(key, fallback: "Winter")
+        return "\(theme) · \(base)"
+    }
+}

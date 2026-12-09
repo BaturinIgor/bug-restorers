@@ -46,7 +46,7 @@ enum ClockGuard {
     }
 
     /// Start of a new life regeneration: `now`, or the high-water mark when the clock is behind it by ANY amount.
-    /// Deliberately ignores `tolerance` (kept for daily keys only): a full lives refill (5 x 36 min = 3 h) fits
+    /// Deliberately ignores `tolerance` (kept for daily keys only): a full lives refill (5 x 30 min = 2.5 h) fits
     /// inside the 3 h tolerance, so "clock forward -> lives full -> clock back -> spend -> forward again" refilled
     /// twice. Time before the high-water mark was already counted once and never regenerates lives again.
     static func regenStart(now: Date, state: PlayerState) -> Date {
@@ -205,17 +205,35 @@ final class DailySystems: ObservableObject {
         let day = rewardCycleDay
         let continued = isStreakContinued()
         let cycle = rewardCycle
-        let reward = cycle[day % cycle.count]
+        var reward = cycle[day % cycle.count]
         let today = todayKey
         store.update { s in
             s.daily.rewardStreak = continued ? s.daily.rewardStreak + 1 : 1
             s.daily.rewardCycleDay = (day + 1) % 7
             s.daily.lastRewardClaimDayKey = today
         }
+        let streak = store.state.daily.rewardStreak
+        // Streak milestones (day 14 / 28 of claims in a row): added to the returned bundle so the claim UI
+        // shows them; `lastStreakMilestone` lets the UI toast "daily_reward.streak_milestone" (%lld = days).
+        if let bonus = DailySystems.streakMilestones[streak] {
+            reward = reward + bonus
+            lastStreakMilestone = (day: streak, reward: bonus)
+        } else {
+            lastStreakMilestone = nil
+        }
         economy.grant(reward, source: .daily)
-        Analytics.log(.dailyRewardClaim(day: day + 1, streak: store.state.daily.rewardStreak))
+        Analytics.log(.dailyRewardClaim(day: day + 1, streak: streak))
         return reward
     }
+
+    /// Daily reward streak milestones: claim streak day -> bonus on top of the cycle reward.
+    static let streakMilestones: [Int: RewardBundle] = [
+        14: RewardBundle.gems(20) + .pack(.rare),
+        28: RewardBundle.gems(50) + .pack(.gold)
+    ]
+
+    /// The milestone granted by the last `claimDailyReward()` (nil if none), for a toast.
+    private(set) var lastStreakMilestone: (day: Int, reward: RewardBundle)? = nil
 
     // MARK: Daily tasks
 
@@ -335,11 +353,11 @@ final class DailySystems: ObservableObject {
 
     // MARK: Private
 
-    /// Three tasks; reward RC `daily_tasks_reward` (docs/09 9.1: 4 tokens + 10 coins each).
+    /// Three tasks; reward RC `daily_tasks_reward` (docs/09 9.1: 4 tokens + 30 coins each).
     static func makeTasks() -> [DailyTaskProgress] {
         let cfg = RemoteConfigService.shared.object(.dailyTasksReward)
         let tokens = max(0, cfg.int("tokens_per_task", 4))
-        let coins = max(0, cfg.int("coins_per_task", 10))
+        let coins = max(0, cfg.int("coins_per_task", 30))
         return [
             DailyTaskProgress(id: DailyTaskKind.winLevels.rawValue, kind: DailyTaskKind.winLevels.rawValue, target: 5,
                               rewardTokens: tokens, rewardCoins: coins),

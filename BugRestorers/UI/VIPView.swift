@@ -231,13 +231,21 @@ struct VIPView: View {
                         Text(L("vip.plan.\(pid.rawValue)"))
                             .font(Theme.font(17, .heavy))
                             .foregroundColor(Theme.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                         if pid == .vipYearly {
+                            // Sized to its text (de "Bester Wert" was cut to "Bester W…"): never truncates,
+                            // shrinks a little only if the row is really too narrow.
                             Text(L("vip.best_value"))
                                 .font(Theme.font(11, .heavy))
                                 .foregroundColor(.white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .fixedSize(horizontal: true, vertical: false)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(Capsule().fill(Theme.red))
+                                .layoutPriority(2)
                         }
                         if isCurrent {
                             Text(L("vip.current"))
@@ -297,6 +305,8 @@ struct VIPView: View {
                 .font(Theme.font(13, .heavy))
                 .foregroundColor(Theme.textOnDark)
                 .multilineTextAlignment(.center)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)   // ru "Отмена в любой момент…" wraps, never "…"
         }
     }
 

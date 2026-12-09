@@ -422,6 +422,8 @@ struct PlayerState: Codable, Equatable {
     /// Level key of a life-costing attempt in progress. Set at launch, cleared on win / fail / quit;
     /// still set at the next cold launch = the app was killed mid-level, so one life is taken then.
     var pendingAttemptLevel: Int? = nil
+    /// Museum Fame long goal (MuseumFame.swift).
+    var fame: FameState = FameState()
 }
 
 /// One purchase for the 30-day payer segment.
@@ -506,6 +508,7 @@ extension PlayerState {
         fun = c.value(.fun, FunState())
         clockHighWater = c.value(.clockHighWater, nil)
         pendingAttemptLevel = c.value(.pendingAttemptLevel, nil)
+        fame = c.value(.fame, FameState())
     }
 
     /// Whole days since first install (for days_since_install params).

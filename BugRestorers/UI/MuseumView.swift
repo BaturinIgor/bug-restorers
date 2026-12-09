@@ -84,6 +84,8 @@ struct MuseumView: View {
         VStack(spacing: 0) {
             roomTitle
                 .padding(.top, 6)
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .leading) { FameBadge().padding(.leading, 8).padding(.top, 6) } // Museum Fame
             Spacer()
             HStack(alignment: .center) {
                 VStack(spacing: 14) { eventSlot }
@@ -708,7 +710,8 @@ struct LobbyProps: View {
         Button {
             let n = museum.collectCash()
             guard n > 0 else {
-                router.showToast(L("museum.cash_empty"))
+                // Nothing to collect: explain what the "0/30" pile is (visitors pay hourly, capped per day).
+                router.showToast(LF("museum.cash_tip", museum.cashCap))
                 return
             }
             SoundEngine.shared.play(.coin)
@@ -741,6 +744,7 @@ struct LobbyProps: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(L("museum.cash")))
+        .accessibilityHint(Text(LF("museum.cash_tip", museum.cashCap)))
     }
 
     // "Dream" pedestal: the dream item plays its idle; empty plaque "Dream?" after the first try-on.
@@ -764,7 +768,8 @@ struct LobbyProps: View {
             .buttonStyle(.plain)
         } else if gate.isRevealed(.skins) || economy.maxLevel >= 8 {
             Button {
-                router.showToast(L("museum.dream_hint"))
+                // The empty "Dream?" plaque explains itself: pick a dream outfit, it waits here with a countdown.
+                router.showToast(L("museum.dream_tip"))
                 if gate.isRevealed(.skins) {
                     router.collectionsSegment = .outfits
                     router.homeTab = .collections

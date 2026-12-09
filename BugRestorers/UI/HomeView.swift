@@ -34,18 +34,26 @@ struct HomeView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
 
-            ZStack {
-                switch router.homeTab {
-                case .museum: MuseumView()
-                case .collections: CollectionsView()
-                case .events: EventsView()
-                case .shop: ShopView(source: "tab", onClose: nil)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The tab content gets exactly the space left above the bar: a room background that wants to be
+            // taller than the screen is clipped instead of pushing the tab bar (and its labels) off screen.
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(
+                    ZStack {
+                        switch router.homeTab {
+                        case .museum: MuseumView()
+                        case .collections: CollectionsView()
+                        case .events: EventsView()
+                        case .shop: ShopView(source: "tab", onClose: nil)
+                        }
+                    }
+                )
+                .clipped()
 
             if visibleTabs.count > 1 {
                 tabBar
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
             }
         }
         .onAppear {
@@ -146,10 +154,14 @@ struct HomeView: View {
                     Image(systemName: tab.symbol)
                         .font(.system(size: selected ? 24 : 20, weight: .bold))
                 }
+                // Short label under the icon: always one line, shrinks instead of truncating (long de/ru names).
                 Text(tab.title)
                     .font(Theme.font(11, .heavy))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.5)
+                    .allowsTightening(true)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 2)
                     .foregroundColor(selected ? Theme.goldLight : Theme.cream.opacity(0.85))
                     .shadow(color: .black.opacity(0.6), radius: 0, x: 0, y: 1)
             }
