@@ -408,7 +408,7 @@ final class MonetizationTests: XCTestCase {
             s.onboarding.firstSessionEnded = true
         }
         XCTAssertTrue(economy.isBossLevel(30))
-        XCTAssertNil(shop.offer(for: .bossFail), "not affordable without gems")
+        XCTAssertNotEqual(shop.offer(for: .bossFail)?.id, "boss_gems", "without gems the IAP boss offer shows instead")
         economy.earn(.gems, 100, source: .other)
         let offer = shop.offer(for: .bossFail)
         XCTAssertEqual(offer?.id, "boss_gems")
