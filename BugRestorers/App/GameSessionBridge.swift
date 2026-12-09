@@ -63,6 +63,9 @@ struct GameLaunch: Identifiable {
     /// Try-on plan (Showcase) when this attempt wears a showcase skin.
     var tryOn: TryOnPlan? = nil
 
+    /// Photo fragments per side (photo pixels / board size: 3 now, 2 for old saves).
+    private var photoSplit: Int { max(1, painting.width / max(1, level.width)) }
+
     /// Real picture under the board and the part of it this board shows (ArtImages).
     var art: (image: CGImage, region: CGRect)? {
         switch context {
@@ -71,9 +74,7 @@ struct GameLaunch: Identifiable {
         case .masterpiece(_, let f):
             return ArtImages.painting(painting.id).map { ($0, ArtImages.region(fragment: f, split: 3)) }
         case .photo(let photoId, let f):
-            let split = PhotoStudio.shared.photos.first(where: { $0.id == photoId })
-                .map { PhotoStudio.shared.painting(of: $0).split } ?? PhotoDifficulty.split
-            return ArtImages.photo(photoId).map { ($0, ArtImages.region(fragment: f, split: split)) }
+            return ArtImages.photo(photoId).map { ($0, ArtImages.region(fragment: f, split: photoSplit)) }
         }
     }
 
@@ -96,7 +97,8 @@ struct GameLaunch: Identifiable {
 
     var subtitle: String {
         switch context {
-        case .tutorial, .campaign, .photo: return LF("game.fragment", level.fragment + 1, 4)
+        case .tutorial, .campaign: return LF("game.fragment", level.fragment + 1, 4)
+        case .photo(_, let f): return LF("game.fragment", f + 1, photoSplit * photoSplit)
         case .daily: return DayKey.key(for: Date())
         case .masterpiece(_, let f): return LF("game.fragment", f + 1, 9)
         }
