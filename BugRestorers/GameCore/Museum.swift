@@ -114,7 +114,7 @@ final class MuseumContent {
             let id = r.string("id", "")
             guard !id.isEmpty else { continue }
             let content = byId[id]
-            let stars = max(1, r.int("stars", 55))
+            let stars = max(1, r.int("stars", 65))
             let taskCount = r.int("tasks", content?.tasks.count ?? 8)
             var costs = r.ints("task_costs")
             if costs.isEmpty {
@@ -143,10 +143,10 @@ final class MuseumContent {
         return file?.rooms.first { $0.id == cid }?.palette ?? [:]
     }
 
-    // MARK: Wings past the bundled rooms (docs/10 5.3: every +50 levels a wing of 2 rooms of 55 stars)
+    // MARK: Wings past the bundled rooms (docs/10 5.3: every +50 levels a wing of 2 rooms of 65 stars; tuned from 55)
 
     static let wingLevels = 50
-    static let wingRoomStars = 55
+    static let wingRoomStars = 65
 
     /// "wing<k>_a" / "wing<k>_b" reuse the tasks and palette of a bundled room (the lobby excluded), in turn.
     func contentRoomId(_ roomId: String) -> String {
@@ -467,7 +467,10 @@ final class Museum: ObservableObject {
         }
         let hours = Int(now.timeIntervalSince(anchor) / 3_600)
         guard hours >= 1 else { return }
-        let today = DayKey.key(for: now)
+        // Clock-tamper guard: the daily cap resets only on a strictly later day with a trusted clock.
+        ClockGuard.note(now, store: store)
+        let today = ClockGuard.effectiveKey(calendarKey: DayKey.key(for: now), lastKey: m.cashDayKey,
+                                            now: now, state: store.state)
         let accruedToday = m.cashDayKey == today ? m.cashAccruedToday : 0
         let rate = max(0, cashConfig.int("per_visitor_hour", 1)) * totalVisitors
         let add = max(0, min(hours * rate, cashCap - accruedToday))

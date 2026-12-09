@@ -200,10 +200,19 @@ struct GalleryView: View {
                     .foregroundColor(Theme.textOnDark)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(frags.count == 4 ? "\(p.localizedAuthor), \(p.year)" : LF("map.painting_progress", frags.count, 4))
+                if frags.count == 4 {
+                    VStack(spacing: 0) {
+                        Text(verbatim: p.localizedAuthor).lineLimit(1).minimumScaleFactor(0.65)
+                        Text(verbatim: String(p.year)).opacity(0.8)
+                    }
                     .font(Theme.font(11, .bold))
                     .foregroundColor(Theme.textOnDarkSoft)
-                    .lineLimit(1)
+                } else {
+                    Text(LF("map.painting_progress", frags.count, 4))
+                        .font(Theme.font(11, .bold))
+                        .foregroundColor(Theme.textOnDarkSoft)
+                        .lineLimit(1)
+                }
             }
         }
         .buttonStyle(.plain)
@@ -246,7 +255,7 @@ struct PaintingDetailView: View {
                             .font(Theme.font(24, .heavy))
                             .foregroundColor(Theme.ink)
                             .multilineTextAlignment(.center)
-                        Text("\(p.localizedAuthor), \(p.year)")
+                        Text(verbatim: "\(p.localizedAuthor), \(String(p.year))")
                             .font(Theme.font(16, .bold))
                             .foregroundColor(Theme.inkSoft)
                         if complete {

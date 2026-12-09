@@ -237,7 +237,7 @@ struct TodayIntroScene: View {
                 Image(systemName: "calendar")
                     .font(.system(size: 64, weight: .bold))
                     .foregroundColor(Theme.goldLight)
-                HStack(spacing: 6) {
+                HStack(spacing: 4) {
                     ForEach(0..<min(7, daily.rewardCycle.count), id: \.self) { i in
                         dayTile(i)
                     }
@@ -258,11 +258,13 @@ struct TodayIntroScene: View {
         VStack(spacing: 3) {
             Text(LF("daily.day", i + 1))
                 .font(Theme.font(10, .heavy))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundColor(i == 1 ? Theme.ink : Theme.textOnDarkSoft)
             RewardRow(reward: daily.rewardCycle[i], iconSize: 12)
                 .scaleEffect(0.8)
         }
-        .frame(width: 44, height: 64)
+        .frame(maxWidth: 44, minHeight: 64, maxHeight: 64)
         .background(RoundedRectangle(cornerRadius: 10).fill(i == 1 ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.black.opacity(0.35))))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(i == 0 ? Theme.green : Theme.gold.opacity(0.5), lineWidth: i == 0 ? 2 : 1))
         .juicePulse(i == 1, amount: 0.06, period: 1.2)

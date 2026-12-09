@@ -164,6 +164,8 @@ enum GameLauncher {
         options.tryOnSkinId = tryOn?.skinId
         if ctx.isCampaign && economy.bossMercyAvailable(level: key) { options.bossMercy = true }
         guard let attempt = economy.startLevel(key, options: options) else { return nil }
+        // The tutorial never costs a life (giveUp / quit skip it), so it is not a pending paid attempt.
+        if ctx == .tutorial { economy.clearPendingAttempt() }
 
         var pre = PreLevelBoosters.none
         pre.tryOnSkinId = tryOn?.skinId
@@ -186,7 +188,7 @@ enum GameLauncher {
             }
             economy.logPreLevelBooster(b, level: key, source: "inv")
         }
-        // Win-streak gifts (Boosters.swift): 3+ first-try wins -> free Net; Anthill at 6, 10, 14...; Ladybug at 10, 15, 20...
+        // Win-streak gifts (Boosters.swift): 3+ first-try wins -> free Net; Anthill at 6, 12, 18...; Ladybug at 10, 15, 20...
         let streak = ctx.isCampaign && economy.streakNetActive
         let streakCount = economy.store.state.firstTryStreak
         let giftAnthill = ctx.isCampaign && Economy.streakGiftsAnthill(for: streakCount)
@@ -294,6 +296,8 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
     }
 
     func gameSession(_ session: GameSession, didWin stars: Int) {
+        // A win never costs a life (daily / event / photo wins do not go through completeLevel).
+        Economy.shared.clearPendingAttempt()
         SoundEngine.shared.play(.win)
         Haptics.shared.success()
         SoundEngine.shared.setMusicTheme(.normal)
@@ -506,6 +510,8 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
 
     /// "Give up" on the rescue screen: -1 life (Economy skips it for free attempts / try-on / photo).
     func giveUp() {
+        // The attempt is settled here (failLevel takes the life), not at the next launch.
+        Economy.shared.clearPendingAttempt()
         if let plan = launch.tryOn { Showcase.shared.endTryOn(plan, won: false, stars: 0, nextAction: "give_up") }
         if launch.isBoss {
             Analytics.log(.bossFail(level: key, attempt: launch.attempt, boosters: boostersCSV, mercy: launch.pre.mercy))
@@ -517,6 +523,8 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
 
     /// Exit from pause (confirmed): -1 life unless the attempt is free.
     func quit(_ session: GameSession) {
+        // The attempt is settled here (loseLife below), not at the next launch.
+        Economy.shared.clearPendingAttempt()
         Analytics.log(.levelQuit(level: key, moves: session.moves, durationSec: session.durationSec, reason: "pause_exit"))
         if let plan = launch.tryOn { Showcase.shared.endTryOn(plan, won: false, stars: 0, nextAction: "quit") }
         SoundEngine.shared.setMusicTheme(.normal)

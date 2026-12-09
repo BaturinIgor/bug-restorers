@@ -629,12 +629,13 @@ struct RootView: View {
 
             if let toast = router.toast {
                 VStack {
-                    ToastView(text: toast)
-                        .padding(.top, 60)
-                        .padding(.horizontal, 20)
+                    // above the Play button / tab bar, never over the header (Igor's screenshots, Dec 9)
                     Spacer()
+                    ToastView(text: toast)
+                        .padding(.bottom, 150)
+                        .padding(.horizontal, 20)
                 }
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(.move(edge: .bottom).combined(with: .opacity))
                 .zIndex(100)
                 .allowsHitTesting(false)
             }

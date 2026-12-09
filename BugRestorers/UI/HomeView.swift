@@ -457,6 +457,14 @@ struct SideButton: View {
     var wobble: Bool = false
     let action: () -> Void
 
+    /// Painted icons for the side buttons (art 106-107).
+    static let art: [String: String] = [
+        "calendar": "it_icon_calendar", "gift.fill": "it_icon_gift", "flag.checkered": "it_icon_trophy",
+        "crown.fill": "it_icon_crown", "ticket.fill": "it_icon_crown", "trophy.fill": "it_icon_trophy",
+        "key.fill": "it_icon_key", "play.rectangle.fill": "it_icon_ad_clapper", "film": "it_icon_ad_clapper",
+        "sparkles": "it_sparkle", "shippingbox.fill": "ui_chest_wood"
+    ]
+
     var body: some View {
         Button {
             SoundEngine.shared.play(.click)
@@ -464,9 +472,7 @@ struct SideButton: View {
             action()
         } label: {
             VStack(spacing: 2) {
-                Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(Theme.ink)
+                SymbolArt(symbol, art: Self.art[symbol], size: 22, color: Theme.ink)
                     .frame(width: 50, height: 50)
                     .background(Circle().fill(LinearGradient(colors: [Theme.goldLight, tint], startPoint: .top, endPoint: .bottom)))
                     .background(Circle().fill(Theme.goldDark).offset(y: 3))

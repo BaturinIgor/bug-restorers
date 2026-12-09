@@ -75,7 +75,6 @@ struct ShopView: View {
     @ObservedObject private var passes = Passes.shared
     @State private var tab: ShopTab
     @State private var restoring = false
-    @State private var openPass: LiveEventDef? = nil
     @State private var showMonthly = false
     @State private var showYear = false
     /// Tabs whose "More" was tapped (round 3: max `shop_tab_max_items` products per tab).
@@ -104,6 +103,9 @@ struct ShopView: View {
 
     /// The selected tab, or Coins when the source asked for a tab that is not revealed yet.
     private var shownTab: ShopTab { visibleTabs.contains(tab) ? tab : .coins }
+
+    /// False on the home Shop tab while the global top bar (with gems / coins) is visible above it.
+    private var showsOwnBalance: Bool { onClose != nil || !FeatureGate.shared.isRevealed(.topBar) }
 
     private var gemsRevealed: Bool { visibleTabs.contains(.gems) || economy.gems > 0 }
 
@@ -147,14 +149,22 @@ struct ShopView: View {
             if onClose != nil { Analytics.screen("shop") }
             Task { await storeService.loadProductsIfNeeded() }
         }
-        .fullScreenCover(item: $openPass) { e in
-            PassView(event: e, onClose: { openPass = nil })
-        }
-        .fullScreenCover(isPresented: $showMonthly) {
-            MonthlyPassView(onClose: { showMonthly = false })
-        }
-        .fullScreenCover(isPresented: $showYear) {
-            YearAlbumView(onClose: { showYear = false })
+        // QA: these screens used to be `.fullScreenCover`s, so the pack opening / shop they push through
+        // AppRouter rendered UNDER the cover (invisible). The season pass now opens as the router's event overlay
+        // (like EventsView); the monthly pass and the year album are drawn in place over the shop, below the
+        // router's overlay stack, so `push(.packOpen)` shows above them.
+        .overlay {
+            if showMonthly {
+                MonthlyPassView(onClose: { withAnimation(.easeOut(duration: 0.2)) { showMonthly = false } })
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .museumBackground()
+                    .transition(.move(edge: .bottom))
+            } else if showYear {
+                YearAlbumView(onClose: { withAnimation(.easeOut(duration: 0.2)) { showYear = false } })
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .museumBackground()
+                    .transition(.move(edge: .bottom))
+            }
         }
     }
 
@@ -171,9 +181,13 @@ struct ShopView: View {
                     .padding(.leading, 16)
                 Spacer()
             }
-            if gemsRevealed { GemLabel(amount: economy.gems, size: 15) }
-            CoinLabel(amount: economy.coins, size: 15)
-                .padding(.trailing, 12)
+            // The shop tab sits under the global top bar (gems / coins already shown): no duplicate here.
+            // The shop overlay covers the top bar, so it keeps its own balance.
+            if showsOwnBalance {
+                if gemsRevealed { GemLabel(amount: economy.gems, size: 15) }
+                CoinLabel(amount: economy.coins, size: 15)
+                    .padding(.trailing, 12)
+            }
         }
     }
 
@@ -463,7 +477,8 @@ struct ShopView: View {
                          subtitle: LF("pass.step", events.progressValue(for: pass), events.goal(for: pass)),
                          badge: events.hasPlatinumTrack(pass) ? L("pass.platinum") : (events.hasGoldTrack(pass) ? L("pass.gold") : nil),
                          timer: pass.end) {
-                    openPass = pass
+                    // Router overlay (as EventsView does): its pack opening / shop pushes show above it.
+                    AppRouter.shared.push(.event(pass.id))
                 }
             } else {
                 passCard(symbol: "ticket.fill", title: L("pass.season.title"), subtitle: L("pass.season.none"),
@@ -475,14 +490,14 @@ struct ShopView: View {
                          subtitle: LF("pass.monthly.day", passes.monthly.loginDays, passes.monthlyDays),
                          badge: passes.hasMonthlyPremium ? L("pass.premium") : nil, timer: nil,
                          claimable: passes.monthlyClaimableCount) {
-                    showMonthly = true
+                    withAnimation(.easeOut(duration: 0.25)) { showMonthly = true }
                 }
             }
             if rc.bool(.yearAlbumEnabled) || passes.yearClaimableCount > 0 {
                 passCard(symbol: "books.vertical.fill", title: L("pass.year.title"),
                          subtitle: LF("pass.year.sets", passes.yearSetsDone, passes.yearConfig.totalSets),
                          badge: nil, timer: nil, claimable: passes.yearClaimableCount) {
-                    showYear = true
+                    withAnimation(.easeOut(duration: 0.25)) { showYear = true }
                 }
             }
         }

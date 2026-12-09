@@ -347,7 +347,14 @@ final class GameController: ObservableObject {
             // Skin feast (doc 10 4.5): the legendary's own finale over the reveal (a flash with Reduce Motion).
             feastPreset = preset
             feastColors = SkinFX.colors(skin)
-            feastStart = Date()
+            let start = Date()
+            feastStart = start
+            // Drop the overlay when the feast is over (its TimelineView otherwise ran at display rate forever).
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64((SkinFeastOverlay.duration + 0.1) * 1_000_000_000))
+                guard let self, self.feastStart == start else { return }
+                self.feastStart = nil
+            }
         }
         SoundEngine.shared.play(.sparkle)
         Haptics.shared.play(.win)

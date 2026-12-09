@@ -431,7 +431,7 @@
     },
     "daily_tasks_reward": {
       "defaultValue": {
-        "value": "{\"tokens_per_task\":4,\"coins_per_task\":20}"
+        "value": "{\"tokens_per_task\":4,\"coins_per_task\":10}"
       },
       "valueType": "JSON",
       "description": "Reward of one daily task"
@@ -445,7 +445,7 @@
     },
     "pass_tracks": {
       "defaultValue": {
-        "value": "{\"free\":{\"coins_per_step\":40,\"booster_every\":5,\"rare_pack_every\":10,\"gems_at\":{\"10\":5,\"20\":5,\"30\":5}},\"gold\":{\"coins_per_step\":120,\"booster_every\":2,\"gold_pack_every\":10,\"gems_at\":{\"10\":20,\"20\":20,\"30\":20},\"skin_at\":30,\"skin_rarity\":\"epic\"}}"
+        "value": "{\"free\":{\"coins_per_step\":25,\"booster_every\":5,\"rare_pack_every\":10,\"gems_at\":{\"10\":5,\"20\":5,\"30\":5}},\"gold\":{\"coins_per_step\":120,\"booster_every\":2,\"gold_pack_every\":10,\"gems_at\":{\"10\":20,\"20\":20,\"30\":20},\"skin_at\":30,\"skin_rarity\":\"epic\"}}"
       },
       "valueType": "JSON",
       "description": "Season pass tracks at 10 tokens per step"
@@ -690,7 +690,7 @@
     },
     "museum_rooms": {
       "defaultValue": {
-        "value": "[{\"id\":\"lobby\",\"stars\":50,\"tasks\":6,\"task_costs\":[5,6,8,9,10,12],\"intro_free\":true},{\"id\":\"renaissance\",\"stars\":60},{\"id\":\"post_impressionism\",\"stars\":50},{\"id\":\"dutch_golden_age\",\"stars\":50},{\"id\":\"ukiyo_e\",\"stars\":60},{\"id\":\"modern\",\"stars\":55},{\"id\":\"impressionism\",\"stars\":60},{\"id\":\"romanticism\",\"stars\":55},{\"id\":\"baroque\",\"stars\":55},{\"id\":\"russian_classics\",\"stars\":55},{\"id\":\"islamic_art\",\"stars\":55},{\"id\":\"chinese_painting\",\"stars\":55},{\"id\":\"art_nouveau\",\"stars\":55},{\"id\":\"sculpture_garden\",\"stars\":55},{\"id\":\"masterpieces\",\"stars\":45}]"
+        "value": "[{\"id\":\"lobby\",\"stars\":50,\"tasks\":6,\"task_costs\":[5,6,8,9,10,12],\"intro_free\":true},{\"id\":\"renaissance\",\"stars\":60},{\"id\":\"post_impressionism\",\"stars\":50},{\"id\":\"dutch_golden_age\",\"stars\":50},{\"id\":\"ukiyo_e\",\"stars\":60},{\"id\":\"modern\",\"stars\":65},{\"id\":\"impressionism\",\"stars\":60},{\"id\":\"romanticism\",\"stars\":65},{\"id\":\"baroque\",\"stars\":65},{\"id\":\"russian_classics\",\"stars\":65},{\"id\":\"islamic_art\",\"stars\":65},{\"id\":\"chinese_painting\",\"stars\":65},{\"id\":\"art_nouveau\",\"stars\":65},{\"id\":\"sculpture_garden\",\"stars\":65},{\"id\":\"masterpieces\",\"stars\":45}]"
       },
       "valueType": "JSON",
       "description": "Museum rooms (09 1.2, 10 change 10); tasks default 8"

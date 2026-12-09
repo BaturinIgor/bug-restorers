@@ -56,7 +56,13 @@ struct PassView: View {
                                    title: L("pass.skip_tier")) {
                         events.skipPassTierWithGems(event)
                     } onShort: {
-                        AppRouter.shared.openShop(source: "pass_gems")
+                        // Opened from the shop overlay: the shop is already in the stack (a second push is
+                        // ignored), so close the pass to reveal it; otherwise open the shop above the pass.
+                        if AppRouter.shared.overlays.contains(where: { $0.id == "shop" }) {
+                            onClose()
+                        } else {
+                            AppRouter.shared.openShop(source: "pass_gems")
+                        }
                     }
                 }
             }

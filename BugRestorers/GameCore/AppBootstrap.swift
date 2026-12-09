@@ -103,6 +103,8 @@ final class AppBootstrap: ObservableObject {
 
         CoreLocale.languageOverride = store.state.settings.language
         Economy.shared.bootstrapIfNeeded()
+        // Force-quit mid-level: the pending paid attempt costs its life now (once, cold launch only).
+        Economy.shared.settlePendingAttemptOnLaunch()
         Album.shared.ensureSeason()
         DailySystems.shared.start()
         LiveEvents.shared.start()

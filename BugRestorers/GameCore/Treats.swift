@@ -180,9 +180,18 @@ final class LuckyWheel: ObservableObject {
 
     var isUnlocked: Bool { store.state.maxLevel >= config.minLevel }
 
+    /// The wheel's day (`ClockGuard`): never goes back when the device clock is moved back.
+    private var dayKey: String {
+        ClockGuard.effectiveKey(calendarKey: DayKey.key(for: now), lastKey: store.state.fun.wheelDayKey,
+                                now: now, state: store.state)
+    }
+
     private func rollover() {
-        let key = DayKey.key(for: now)
-        guard store.state.fun.wheelDayKey != key else { return }
+        let current = now
+        let key = DayKey.key(for: current)
+        ClockGuard.note(current, store: store)
+        // Clock-tamper guard: only a strictly later day (with a trusted clock) gives fresh spins.
+        guard ClockGuard.allowsRollover(from: store.state.fun.wheelDayKey, to: key, now: current, state: store.state) else { return }
         store.update { s in
             s.fun.wheelDayKey = key
             s.fun.wheelFreeUsed = false
@@ -192,13 +201,12 @@ final class LuckyWheel: ObservableObject {
 
     var freeSpinAvailable: Bool {
         guard isUnlocked else { return false }
-        let key = DayKey.key(for: now)
-        return store.state.fun.wheelDayKey != key || !store.state.fun.wheelFreeUsed
+        return store.state.fun.wheelDayKey != dayKey || !store.state.fun.wheelFreeUsed
     }
 
     var adSpinsLeft: Int {
         guard isUnlocked else { return 0 }
-        let used = store.state.fun.wheelDayKey == DayKey.key(for: now) ? store.state.fun.wheelAdSpins : 0
+        let used = store.state.fun.wheelDayKey == dayKey ? store.state.fun.wheelAdSpins : 0
         return max(0, config.adSpins - used)
     }
 

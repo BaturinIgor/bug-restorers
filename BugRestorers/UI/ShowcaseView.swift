@@ -148,9 +148,20 @@ struct ShowcaseHeroCard: View {
             }
             HStack(spacing: 12) {
                 if let skin {
-                    SkinPreviewField(skin: skin)
-                        .frame(width: 130, height: 130)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.backgroundDeep))
+                    // big skin on a set scene (the tile-field preview read as a board, Igor Dec 9)
+                    ZStack {
+                        if let bg = UIKitArt.image("card_bg_night") {
+                            Image(uiImage: bg).resizable().aspectRatio(contentMode: .fill)
+                        } else {
+                            Theme.backgroundDeep
+                        }
+                        SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant)
+                            .padding(12)
+                    }
+                    .frame(width: 130, height: 130)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(SkinText.rarityColor(item.rarity), lineWidth: 3))
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text(SkinText.name(item))

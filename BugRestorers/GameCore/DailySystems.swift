@@ -15,6 +15,53 @@ enum DailyTaskKind: String, CaseIterable {
     case watchAd = "watch_ad"
 }
 
+/// Clock-tamper guard for daily resets (QA: moving the device date back / forward re-granted daily rewards,
+/// wheel spins and museum caps). Keeps a persisted high-water mark of the latest device time seen
+/// (`PlayerState.clockHighWater`). A daily reset is allowed only when the new day key is strictly later
+/// than the last one AND the clock is not behind the high-water mark by more than `tolerance`.
+/// Going back never re-grants; going forward is locked out until real time catches up.
+enum ClockGuard {
+    /// Allowed backward drift (NTP corrections, manual fixes). Time-zone travel does not move `Date()`.
+    static let tolerance: TimeInterval = 3 * 3_600
+
+    /// False when `now` is earlier than the high-water mark minus `tolerance` (clock moved back).
+    static func isTrusted(_ now: Date, state: PlayerState) -> Bool {
+        guard let hw = state.clockHighWater else { return true }
+        return now >= hw.addingTimeInterval(-tolerance)
+    }
+
+    /// Whether a once-a-day reset from `lastKey` ("yyyy-MM-dd", nil / "" = never) to `newKey` is allowed.
+    static func allowsRollover(from lastKey: String?, to newKey: String, now: Date, state: PlayerState) -> Bool {
+        guard isTrusted(now, state: state) else { return false }
+        guard let last = lastKey, !last.isEmpty else { return true }
+        // "yyyy-MM-dd" keys sort chronologically as strings.
+        return newKey > last
+    }
+
+    /// The day key to use for once-a-day state: the calendar key of `now`, but never earlier than `lastKey`
+    /// and never advanced while the clock is behind the high-water mark.
+    static func effectiveKey(calendarKey: String, lastKey: String?, now: Date, state: PlayerState) -> String {
+        guard let last = lastKey, !last.isEmpty else { return calendarKey }
+        return allowsRollover(from: last, to: calendarKey, now: now, state: state) ? calendarKey : last
+    }
+
+    /// Start of a new life regeneration: `now`, or the high-water mark when the clock was moved back.
+    static func regenStart(now: Date, state: PlayerState) -> Date {
+        guard !isTrusted(now, state: state), let hw = state.clockHighWater else { return now }
+        return hw
+    }
+
+    /// Raises the persisted high-water mark to `now` (throttled to one save a minute).
+    @MainActor
+    static func note(_ now: Date, store: SaveStore) {
+        if let hw = store.state.clockHighWater, now <= hw.addingTimeInterval(60) { return }
+        store.update { s in
+            if let hw = s.clockHighWater, hw >= now { return }
+            s.clockHighWater = now
+        }
+    }
+}
+
 /// One step of the ad ladder (Remote Config `ad_ladder`).
 struct AdLadderStep: Codable, Equatable, Identifiable {
     var step: Int
@@ -63,7 +110,12 @@ final class DailySystems: ObservableObject {
 
     // MARK: Day rollover
 
-    var todayKey: String { DayKey.key(for: now) }
+    /// The day the daily counters belong to. Normally the calendar day of `now`; when the device clock was moved
+    /// back (`ClockGuard`) it stays on the last rolled day, so rewards already claimed stay claimed.
+    var todayKey: String {
+        ClockGuard.effectiveKey(calendarKey: DayKey.key(for: now), lastKey: store.state.daily.dayKey,
+                                now: now, state: store.state)
+    }
 
     /// When the daily counters reset (next local midnight), for timers.
     var nextResetDate: Date { DayKey.nextMidnight(after: now) }
@@ -84,8 +136,14 @@ final class DailySystems: ObservableObject {
     /// Called at launch, on foreground, at midnight and before every daily action.
     /// Getters never mutate state; they treat a stale day as already reset.
     func rolloverIfNeeded() {
-        let today = todayKey
-        guard store.state.daily.dayKey != today else { return }
+        let current = now
+        let today = DayKey.key(for: current)
+        // Clock-tamper guard: only a strictly later day with a trusted clock rolls over.
+        guard ClockGuard.allowsRollover(from: store.state.daily.dayKey, to: today, now: current, state: store.state) else {
+            ClockGuard.note(current, store: store)
+            return
+        }
+        ClockGuard.note(current, store: store)
         let yesterday = DayKey.key(for: Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now.addingTimeInterval(-86_400))
         store.update { s in
             s.daily.dayKey = today
@@ -125,7 +183,9 @@ final class DailySystems: ObservableObject {
 
     /// Whether today's reward is still unclaimed.
     var canClaimDailyReward: Bool {
-        store.state.daily.lastRewardClaimDayKey != todayKey
+        // Strictly later day only: a claim made on a future (moved-forward) date blocks until that date passes.
+        guard let last = store.state.daily.lastRewardClaimDayKey, !last.isEmpty else { return true }
+        return todayKey > last
     }
 
     /// True once per day while unclaimed (home screen auto-popup). Marks it shown.
@@ -272,11 +332,11 @@ final class DailySystems: ObservableObject {
 
     // MARK: Private
 
-    /// Three tasks; reward RC `daily_tasks_reward` (docs/09 9.1: 4 tokens + 20 coins each).
+    /// Three tasks; reward RC `daily_tasks_reward` (docs/09 9.1: 4 tokens + 10 coins each).
     static func makeTasks() -> [DailyTaskProgress] {
         let cfg = RemoteConfigService.shared.object(.dailyTasksReward)
         let tokens = max(0, cfg.int("tokens_per_task", 4))
-        let coins = max(0, cfg.int("coins_per_task", 20))
+        let coins = max(0, cfg.int("coins_per_task", 10))
         return [
             DailyTaskProgress(id: DailyTaskKind.winLevels.rawValue, kind: DailyTaskKind.winLevels.rawValue, target: 5,
                               rewardTokens: tokens, rewardCoins: coins),

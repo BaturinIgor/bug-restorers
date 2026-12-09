@@ -760,6 +760,8 @@ struct RewardRow: View {
                     Text(item.amount)
                         .font(Theme.font(iconSize * 0.8, .heavy))
                         .foregroundColor(textColor)
+                        .lineLimit(1)
+                        .fixedSize()
                 }
             }
         }

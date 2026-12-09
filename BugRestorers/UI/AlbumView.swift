@@ -168,11 +168,11 @@ struct AlbumSetView: View {
                             Text(LF("album.set_progress", album.ownedCount(inSet: setId), cards.count))
                                 .font(Theme.font(16, .heavy))
                                 .foregroundColor(Theme.ink)
-                            HStack(spacing: 6) {
+                            VStack(spacing: 4) {
                                 Text(L("album.set_reward"))
                                     .font(Theme.font(13, .bold))
                                     .foregroundColor(Theme.inkSoft)
-                                RewardRow(reward: set.reward, iconSize: 18)
+                                RewardRow(reward: set.reward, iconSize: 20)
                             }
                             if album.isSetComplete(setId) {
                                 Label(L("album.set_done"), systemImage: "checkmark.seal.fill")

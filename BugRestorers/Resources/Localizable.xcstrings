@@ -205375,6 +205375,131 @@
           }
         }
       }
+    },
+    "lives.full_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A life is spent only when you lose. You can hold up to %d."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жизнь тратится только при проигрыше. Можно копить до %d."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُستهلك الحياة فقط عند الخسارة. يمكنك الاحتفاظ بما يصل إلى %d."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Leben geht nur bei einer Niederlage verloren. Du kannst bis zu %d haben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo pierdes una vida si fallas. Puedes tener hasta %d."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une vie n'est perdue qu'en cas d'échec. Tu peux en avoir jusqu'à %d."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyawa hanya berkurang saat kalah. Kamu bisa menyimpan hingga %d."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perdi una vita solo quando fallisci. Puoi averne fino a %d."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライフは失敗したときだけ減ります。最大%d個まで貯められます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하트는 실패할 때만 줄어들어요. 최대 %d개까지 모을 수 있어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je verliest alleen een leven als je faalt. Je kunt er tot %d hebben."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Życie tracisz tylko przy porażce. Możesz mieć ich do %d."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você só perde uma vida ao falhar. Pode ter até %d."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du förlorar bara ett liv när du misslyckas. Du kan ha upp till %d."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชีวิตจะลดลงเมื่อแพ้เท่านั้น เก็บได้สูงสุด %d"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can yalnızca kaybettiğinde gider. En fazla %d can biriktirebilirsin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Життя витрачається лише при програші. Можна мати до %d."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ mất mạng khi thua. Bạn có thể giữ tối đa %d."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有失败时才会消耗生命。最多可储存%d条。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有失敗時才會消耗生命。最多可儲存%d條。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

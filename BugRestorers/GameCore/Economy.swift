@@ -389,7 +389,9 @@ final class Economy: ObservableObject {
             switch currency {
             case .coins: s.coins -= amount
             case .lives:
-                if s.lives >= self.maxLives { s.lifeRegenAnchor = Date() }
+                // Clock-tamper guard: a full bar spent with the clock moved back starts regenerating at the
+                // high-water mark, so restoring the clock grants nothing extra.
+                if s.lives >= self.maxLives { s.lifeRegenAnchor = ClockGuard.regenStart(now: Date(), state: s) }
                 s.lives -= amount
             case .booster(let b): s.boosters[b.rawValue, default: 0] -= amount
             case .stars: s.collectionStars -= amount
@@ -548,8 +550,31 @@ final class Economy: ObservableObject {
             s.freeUndosUsed = 0
             s.gemContinuesThisAttempt = 0
             s.attempt = AttemptState(level: level)
+            // A paid attempt is in progress until win / fail / quit clears it (kill mid-level, see below).
+            s.pendingAttemptLevel = level
         }
         return attempt
+    }
+
+    // MARK: Pending attempt (app killed mid-level)
+
+    /// Clears the "paid attempt in progress" marker. Called on every way out of a level (win / fail / quit).
+    func clearPendingAttempt() {
+        guard store.state.pendingAttemptLevel != nil else { return }
+        store.update { $0.pendingAttemptLevel = nil }
+    }
+
+    /// Cold launch: a paid attempt still pending means the app was force-quit mid-level. Charges it like a fail
+    /// (-1 life, streaks reset; `loseLife` skips it under unlimited lives) and clears the marker.
+    /// Free attempts never set the marker, and the normal fail / quit paths clear it, so nothing is charged twice.
+    func settlePendingAttemptOnLaunch() {
+        guard store.state.pendingAttemptLevel != nil else { return }
+        store.update { s in
+            s.pendingAttemptLevel = nil
+            s.firstTryStreak = 0
+            s.failStreak += 1
+        }
+        loseLife()
     }
 
     /// Whether the start-of-level streak booster is active (3 first-try wins in a row).
@@ -584,6 +609,7 @@ final class Economy: ObservableObject {
 
         var streak = 0
         store.update { s in
+            s.pendingAttemptLevel = nil
             s.levelStars[level] = max(previousStars, st)
             if level >= s.maxLevel { s.maxLevel = level + 1 }
             s.levelsCompletedTotal += 1
@@ -618,6 +644,7 @@ final class Economy: ObservableObject {
     /// v1 body of a fail (streaks, life, signal).
     func failLevelCore(level: Int) {
         store.update { s in
+            s.pendingAttemptLevel = nil
             s.firstTryStreak = 0
             s.failStreak += 1
         }

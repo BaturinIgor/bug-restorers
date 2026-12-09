@@ -728,7 +728,9 @@ struct SkinFeastOverlay: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation) { tl in
+        // 30 fps is plenty for the feast; paused once it is over (GameView also drops the overlay then).
+        let finished = Date().timeIntervalSince(start) >= SkinFeastOverlay.duration
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: finished)) { tl in
             let k = tl.date.timeIntervalSince(start) / SkinFeastOverlay.duration
             if k >= 0 && k < 1 {
                 if reduceMotion {

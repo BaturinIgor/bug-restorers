@@ -186,9 +186,11 @@ final class EconomyTests: XCTestCase {
         XCTAssertEqual(n.lives, 5)
         XCTAssertEqual(LivesRegen.secondsToNext(lives: 4, anchor: t0, now: t0.addingTimeInterval(600), max: 5, regenSec: regen), 1_200)
         XCTAssertNil(LivesRegen.secondsToNext(lives: 5, anchor: t0, now: t0, max: 5, regenSec: regen))
-        // Clock moved backwards: no lives gained, regeneration restarts.
+        // Clock moved backwards: no lives gained, and the anchor is not moved back (no extra lives when the
+        // clock is restored).
         n = LivesRegen.normalize(lives: 1, anchor: t0, now: t0.addingTimeInterval(-5_000), max: 5, regenSec: regen)
         XCTAssertEqual(n.lives, 1)
+        XCTAssertEqual(n.anchor, t0)
     }
 
     func testLoseLifeAndUnlimitedLives() {

@@ -150,14 +150,24 @@ struct LivesEmptyView: View {
                     TimerLabel(until: next, prefix: L("lives.next"), color: Theme.ink)
                 } else {
                     Text(L("lives.full"))
-                        .font(Theme.bodyFont)
+                        .font(Theme.font(18, .heavy))
                         .foregroundColor(Theme.ink)
+                    Text(LF("lives.full_hint", economy.maxLives))
+                        .font(Theme.font(14, .semibold))
+                        .foregroundColor(Theme.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if economy.lives > 0 || economy.hasUnlimitedLives {
                     if let retry {
                         PrimaryButton(L("common.play"), systemImage: "play.fill", kind: .green, fullWidth: true) {
                             AppRouter.shared.replace(.livesEmpty(retry), with: .levelStart(retry))
+                        }
+                    } else {
+                        PrimaryButton(L("common.play"), systemImage: "play.fill", kind: .green, fullWidth: true) {
+                            onClose()
+                            AppRouter.shared.playCampaign(min(economy.maxLevel, max(1, LevelStore.shared.count)))
                         }
                     }
                 }
@@ -207,8 +217,8 @@ struct LivesEmptyView: View {
                     }
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "infinity.circle.fill")
-                        Text(L("lives.unlimited"))
+                        SymbolArt("infinity.circle.fill", art: "it_heart_infinite", size: 18, color: Theme.ink)
+                        Text(L("lives.unlimited")).lineLimit(1).minimumScaleFactor(0.7)
                         Spacer(minLength: 4)
                         Text(storeService.displayPrice(.livesUnlimited1h))
                     }

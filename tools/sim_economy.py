@@ -397,10 +397,10 @@ CFG = {
     # daily reward (7-day cycle)
     'daily_reward': [{'coins': 50}, {'boosters': {'ladybug': 1}}, {'coins': 100}, {'packs': {'common': 1}},
                      {'boosters': {'undo': 1}}, {'coins': 150}, {'packs': {'rare': 1}, 'gems': 5}],
-    'daily_tasks_tokens': 12, 'daily_tasks_coins': 60,
+    'daily_tasks_tokens': 12, 'daily_tasks_coins': 30,
     # season pass (14 days)
     'pass_steps': 30, 'pass_tokens_per_step': 10,
-    'pass_free': {'coins_per_step': 40, 'boosters_every': 5, 'gems_total': 15, 'packs_every': 10},
+    'pass_free': {'coins_per_step': 25, 'boosters_every': 5, 'gems_total': 15, 'packs_every': 10},
     'pass_gold': {'coins_per_step': 120, 'boosters_every': 2, 'gems_total': 60, 'skin': True},
     # races / events (average per active day)
     'events_coins_per_day': 40, 'events_boosters_per_day': 0.12, 'events_gems_per_day': 1.2,
@@ -471,9 +471,9 @@ CARDS_BY_RARITY = {r: [k for k, x in enumerate(CARD_RARITY) if x == r] for r in 
 TREATS = {
     'on': True,
     'streak_thresholds': [3, 6, 10],          # Boosters.swift streakTierThresholds: net / anthill / ladybug
-    # the Net stays on from 3 wins; the Anthill comes at 6 and then every 4th win of the streak (6, 10, 14...),
+    # the Net stays on from 3 wins; the Anthill comes at 6 and then every 6th win of the streak (6, 12, 18...),
     # the Ladybug at 10 and then every 5th (10, 15, 20...): gifts are moments, not a permanent buff.
-    'anthill_every': 4, 'ladybug_every': 5,
+    'anthill_every': 6, 'ladybug_every': 5,
     'wheel': _rc_value('lucky_wheel', {}),
     'surprise': _rc_value('surprise_chest', {}),
     'foil': _rc_value('foil_cards', {'chance': 0.04, 'min_rarity': 2, 'blestki_bonus': 2}),

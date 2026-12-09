@@ -95,14 +95,27 @@ struct MuseumView: View {
             }
             .padding(.horizontal, 10)
             Spacer()
-            HStack(alignment: .bottom, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
                 taskButton
+                if museum.isUnlocked, museum.currentTask != nil, !museum.introTaskPending {
+                    // star balance sits next to the task in the layout (no overlap with Play)
+                    HStack(spacing: 3) {
+                        KitStar(kind: .gold, size: 16)
+                        Text("\(museum.stars)").monospacedDigit()
+                    }
+                    .font(Theme.font(14, .heavy))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 9)
+                    .frame(height: 28)
+                    .background(Capsule().fill(Color.black.opacity(0.5)))
+                    .accessibilityLabel(Text(LF("museum.stars_balance", museum.stars)))
+                }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14)
             MuseumPlayButton()
-                .padding(.bottom, 10)
-                .padding(.top, 6)
+                .padding(.bottom, 18)
+                .padding(.top, 12)
         }
     }
 
@@ -161,15 +174,6 @@ struct MuseumView: View {
             .overlay(alignment: .trailing) {
                 // Hand pointer for the first two tasks (the only hint on screen, doc 10 1.1).
                 if can && tasksDoneTotal < 2 { HandPointer().offset(x: 44, y: 10) }
-            }
-            .overlay(alignment: .bottomLeading) {
-                Text(LF("museum.stars_balance", museum.stars))
-                    .font(Theme.font(11, .heavy))
-                    .foregroundColor(Theme.textOnDark)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.black.opacity(0.5)))
-                    .offset(x: 6, y: 14)
             }
             .accessibilityLabel(Text(LF("museum.task_a11y", Museum.shared.taskTitle(task), task.stars)))
         }
@@ -293,7 +297,7 @@ struct MuseumPlayButton: View {
                             .padding(-3)
                             .allowsHitTesting(false)
                     )
-                    .overlay(alignment: .topTrailing) {
+                    .overlay(alignment: .bottom) {
                         // win streak: a labelled chip instead of the unclear flames (Igor, Dec 9)
                         if store.state.firstTryStreak >= 3 {
                             HStack(spacing: 3) {
@@ -311,7 +315,8 @@ struct MuseumPlayButton: View {
                             .padding(.horizontal, 8)
                             .frame(height: 22)
                             .background(Capsule().fill(Theme.accent))
-                            .offset(x: 8, y: -11)
+                            .overlay(Capsule().strokeBorder(Theme.goldLight, lineWidth: 1.5))
+                            .offset(y: 14)
                             .allowsHitTesting(false)
                         }
                     }
@@ -540,12 +545,12 @@ struct LobbyProps: View {
             featuredWall
                 .position(x: size.width * 0.5, y: size.height * 0.42)
             dreamPedestal
-                .position(x: size.width * 0.84, y: size.height * 0.6)
+                .position(x: size.width * 0.82, y: size.height * 0.68)
             if museum.cashUnlocked {
-                cashDesk.position(x: size.width * 0.16, y: size.height * 0.63)
+                cashDesk.position(x: size.width * 0.13, y: size.height * 0.6)
             }
             parcelCrate
-                .position(x: size.width * 0.28, y: size.height * 0.7)
+                .position(x: size.width * 0.36, y: size.height * 0.7)
         }
         .frame(width: size.width, height: size.height)
     }
@@ -685,9 +690,7 @@ struct LobbyProps: View {
             router.showToast(LF("museum.cash_collected", n))
         } label: {
             VStack(spacing: 2) {
-                Image(systemName: "dollarsign.square.fill")
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundColor(Theme.coin)
+                SymbolArt("dollarsign.square.fill", art: "it_coins_stack", size: 28, color: Theme.coin)
                 HStack(spacing: 2) {
                     CoinIcon(size: 12)
                     Text("\(museum.cash)/\(museum.cashCap)").monospacedDigit()
@@ -883,24 +886,47 @@ struct MuseumTaskSheet: View {
 
     private func optionRow(_ t: MuseumTask, _ opt: DecorOption, owned: Bool, chosen: Bool) -> some View {
         HStack(spacing: 10) {
-            Canvas { ctx, size in
-                ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.backgroundLift))
-                DecorPainter.draw(ctx, size: size, template: opt.template, params: opt.params, slot: 0, t: 0,
-                                  premium: opt.variant == .premium)
+            Group {
+                if UIKitArt.has(Self.variantArt(opt.variant)) {
+                    ZStack {
+                        Theme.backgroundLift
+                        KitImage(name: Self.variantArt(opt.variant)).padding(4)
+                    }
+                } else {
+                    Canvas { ctx, size in
+                        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.backgroundLift))
+                        DecorPainter.draw(ctx, size: size, template: opt.template, params: opt.params, slot: 0, t: 0,
+                                          premium: opt.variant == .premium)
+                    }
+                }
             }
-            .frame(width: 76, height: 56)
+            .frame(width: 64, height: 56)
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(chosen ? Theme.green : Theme.goldDark, lineWidth: chosen ? 3 : 1.5))
             VStack(alignment: .leading, spacing: 2) {
                 Text(L("decor.\(opt.variant.rawValue)"))
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 if opt.variant == .premium {
                     Text(L("decor.premium_note")).font(Theme.captionFont).foregroundColor(Theme.inkSoft)
                 }
             }
             Spacer(minLength: 4)
             actionButton(t, opt.variant, owned: owned, chosen: chosen)
+                .fixedSize()
+                .layoutPriority(1)
+        }
+    }
+
+    /// Quality tier of a decor variant shown with the kit frames (art 108-112).
+    static func variantArt(_ v: DecorVariant) -> String {
+        switch v {
+        case .free1: return "it_frame_wood"
+        case .free2: return "it_frame_bronze"
+        case .luxury: return "it_frame_gold"
+        case .premium: return "it_frame_rainbow"
         }
     }
 

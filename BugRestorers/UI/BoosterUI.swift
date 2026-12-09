@@ -497,8 +497,9 @@ struct PreLevelBoosterPicker: View {
                 .foregroundColor(Theme.inkSoft)
                 .multilineTextAlignment(.center)
                 .lineLimit(5)
+                .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(width: 150)
+                .frame(maxWidth: 140)
             if count > 0 {
                 Text("x\(count)")
                     .font(Theme.font(13, .heavy))

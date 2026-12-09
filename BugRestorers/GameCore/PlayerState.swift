@@ -416,6 +416,12 @@ struct PlayerState: Codable, Equatable {
     var purchaseLog: [PurchaseLogEntry] = []
     /// "Конфетка" features: lucky wheel, surprise chest, foil cards, near-miss offer (Treats.swift).
     var fun: FunState = FunState()
+    /// High-water mark of the device time seen by daily systems / lives (`ClockGuard`). Nil = none seen yet.
+    /// Moving the device clock back below it (minus a tolerance) never re-grants daily rewards.
+    var clockHighWater: Date? = nil
+    /// Level key of a life-costing attempt in progress. Set at launch, cleared on win / fail / quit;
+    /// still set at the next cold launch = the app was killed mid-level, so one life is taken then.
+    var pendingAttemptLevel: Int? = nil
 }
 
 /// One purchase for the 30-day payer segment.
@@ -498,6 +504,8 @@ extension PlayerState {
         lastRewardedAt = c.value(.lastRewardedAt, nil)
         purchaseLog = c.value(.purchaseLog, [])
         fun = c.value(.fun, FunState())
+        clockHighWater = c.value(.clockHighWater, nil)
+        pendingAttemptLevel = c.value(.pendingAttemptLevel, nil)
     }
 
     /// Whole days since first install (for days_since_install params).

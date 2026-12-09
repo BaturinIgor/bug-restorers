@@ -16,8 +16,9 @@ enum LivesRegen {
     static func normalize(lives: Int, anchor: Date, now: Date, max maxLives: Int, regenSec: TimeInterval) -> (lives: Int, anchor: Date) {
         guard regenSec > 0 else { return (Swift.max(lives, maxLives), now) }
         if lives >= maxLives { return (lives, now) }
-        // Clock moved backwards: restart the current regeneration from now.
-        if now < anchor { return (lives, now) }
+        // Clock moved backwards: no lives, and the anchor is NOT moved back (moving it back and then the clock
+        // forward again would grant extra lives). Regeneration resumes once real time passes the anchor.
+        if now < anchor { return (lives, anchor) }
         let elapsed = now.timeIntervalSince(anchor)
         let gained = Int(elapsed / regenSec)
         if gained <= 0 { return (lives, anchor) }
