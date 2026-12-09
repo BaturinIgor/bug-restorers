@@ -35,4 +35,5 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.dawnwell.bugrestorers' }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: python3 tools/ci/asc.py "${{ inputs.command }}"

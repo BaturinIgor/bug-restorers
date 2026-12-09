@@ -40,6 +40,11 @@ def cmd_status():
     bid = os.environ.get("BUNDLE_ID", "")
     b, caps = find_bundle(bid)
     say(f"- Key works. Bundle `{bid}`: " + (f"registered, capabilities: {', '.join(caps) or 'none'}" if b else "not registered"))
+    if b:
+        seed = b["attributes"].get("seedId", "")
+        team = os.environ.get("APPLE_TEAM_ID", "")
+        say(f"- APPLE_TEAM_ID check: length {len(team)}, stripped length {len(team.strip())}, "
+            f"matches bundle seedId: {'yes' if team.strip() == seed else 'NO'}; seedId starts with {seed[:2]}…")
     apps = call("GET", "/apps", params={"limit": 20}).get("data", [])
     say("- Apps: " + (", ".join(f"{a['attributes']['name']} ({a['attributes']['bundleId']}, id {a['id']})" for a in apps) or "none yet (create it in App Store Connect: Apps → + → New App)"))
 
