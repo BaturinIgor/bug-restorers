@@ -1,0 +1,226 @@
+{
+ "ic_album": [
+  210,
+  161
+ ],
+ "ic_beetle": [
+  186,
+  213
+ ],
+ "ic_calendar": [
+  200,
+  188
+ ],
+ "ic_check": [
+  191,
+  174
+ ],
+ "ic_home": [
+  206,
+  196
+ ],
+ "ic_language": [
+  158,
+  211
+ ],
+ "ic_lock": [
+  150,
+  202
+ ],
+ "ic_map": [
+  206,
+  169
+ ],
+ "ic_museum": [
+  210,
+  196
+ ],
+ "ic_music": [
+  173,
+  189
+ ],
+ "ic_play": [
+  154,
+  178
+ ],
+ "ic_settings": [
+  194,
+  195
+ ],
+ "ic_shop": [
+  195,
+  195
+ ],
+ "ic_sound": [
+  199,
+  187
+ ],
+ "ic_trophy": [
+  189,
+  205
+ ],
+ "ic_vibration": [
+  199,
+  193
+ ],
+ "ui_badge_bow": [
+  243,
+  210
+ ],
+ "ui_badge_check": [
+  221,
+  222
+ ],
+ "ui_badge_clock": [
+  221,
+  222
+ ],
+ "ui_badge_dot": [
+  221,
+  221
+ ],
+ "ui_badge_key": [
+  206,
+  226
+ ],
+ "ui_badge_lock": [
+  177,
+  235
+ ],
+ "ui_badge_new": [
+  245,
+  244
+ ],
+ "ui_badge_sparkle": [
+  214,
+  215
+ ],
+ "ui_btn_blue": [
+  512,
+  174
+ ],
+ "ui_btn_gray": [
+  512,
+  183
+ ],
+ "ui_btn_green": [
+  512,
+  180
+ ],
+ "ui_btn_orange": [
+  512,
+  197
+ ],
+ "ui_diff_hard": [
+  255,
+  256
+ ],
+ "ui_diff_normal": [
+  256,
+  256
+ ],
+ "ui_diff_very_hard": [
+  256,
+  256
+ ],
+ "ui_fail_banner": [
+  768,
+  246
+ ],
+ "ui_location_card": [
+  768,
+  525
+ ],
+ "ui_panel_popup": [
+  512,
+  512
+ ],
+ "ui_panel_small": [
+  384,
+  294
+ ],
+ "ui_play_plaque": [
+  768,
+  224
+ ],
+ "ui_progress_fill": [
+  768,
+  123
+ ],
+ "ui_progress_track": [
+  768,
+  181
+ ],
+ "ui_reward_tile": [
+  256,
+  256
+ ],
+ "ui_ribbon_title": [
+  768,
+  89
+ ],
+ "ui_round_back": [
+  256,
+  255
+ ],
+ "ui_round_close": [
+  256,
+  256
+ ],
+ "ui_round_gold": [
+  255,
+  256
+ ],
+ "ui_round_play": [
+  256,
+  256
+ ],
+ "ui_star_empty": [
+  256,
+  251
+ ],
+ "ui_star_gold": [
+  256,
+  251
+ ],
+ "ui_star_silver": [
+  256,
+  251
+ ],
+ "ui_streak_1": [
+  179,
+  256
+ ],
+ "ui_streak_2": [
+  153,
+  256
+ ],
+ "ui_streak_3": [
+  150,
+  256
+ ],
+ "ui_sunburst": [
+  512,
+  510
+ ],
+ "ui_tabbar": [
+  1024,
+  175
+ ],
+ "ui_toggle_off": [
+  256,
+  206
+ ],
+ "ui_toggle_on": [
+  256,
+  206
+ ],
+ "ui_top_bar_slot": [
+  512,
+  99
+ ],
+ "ui_win_banner": [
+  768,
+  424
+ ]
+}

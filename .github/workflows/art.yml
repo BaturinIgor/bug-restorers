@@ -1,0 +1,41 @@
+# Generates bug poses / skins with the Gemini image API (tools/ci/gemini_art.py) and pushes the new raw PNGs
+# to branch `art-gen` for review (nothing lands on main until accepted). Needs secret GEMINI_API_KEY.
+name: Art (Gemini)
+on:
+  workflow_dispatch:
+    inputs:
+      prompts:
+        description: "Prompt numbers from docs/12, e.g. 18,29-39,81-90"
+        required: true
+      model:
+        description: "Gemini image model"
+        required: false
+        default: "gemini-3.1-flash-image"
+permissions:
+  contents: write
+concurrency:
+  group: art
+  cancel-in-progress: false
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow numpy
+      - name: Key present?
+        run: if [ -n "$K" ]; then echo "GEMINI_API_KEY set"; else echo "GEMINI_API_KEY missing"; exit 1; fi
+        env:
+          K: ${{ secrets.GEMINI_API_KEY }}
+      - name: Generate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/ci/gemini_art.py "${{ inputs.prompts }}" --model "${{ inputs.model }}"
+      - name: Push to art-gen
+        if: always()
+        run: |
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git checkout -B art-gen
+          git add art/raw art/gen_report.json || true
+          git commit -qm "Gemini art run ${{ github.run_number }}: ${{ inputs.prompts }}" || exit 0
+          git push -qf origin art-gen

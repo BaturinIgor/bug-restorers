@@ -13,7 +13,7 @@ POSES=["idle_1","run_0","run_1","bite_0","bite_1","bite_2","happy","sleep",
        "talk","wow","think","point","sad","hit","defeat","look","clap","walk_0","walk_1"]  # bugs + curator/villains/visitors
 GLASS=("longhorn","bee")
 # frames waiting for a Gemini redo (bad artefacts) -> left out until replaced
-SKIP={"longhorn_sleep"}
+SKIP={"longhorn_run_1"}
 def latest(base):
     c=sorted(glob.glob(f"{RAW}/{base}.png")+glob.glob(f"{RAW}/{base}_v*.png")); return c[-1] if c else None
 def key(p,glass):
@@ -25,7 +25,12 @@ def key(p,glass):
     sizes=ndimage.sum(fg,lab,range(1,n+1)); m=lab==(int(np.argmax(sizes))+1)
     if glass:
         holes=ndimage.binary_fill_holes(m)&~m
-        a[holes]=[200,228,240]; m=m|holes
+        # only round lens-like holes (glasses, wing cells); elongated gaps between legs stay transparent
+        hl,hn=ndimage.label(holes); keep=np.zeros_like(holes)
+        for i,sl in enumerate(ndimage.find_objects(hl)):
+            h,w=sl[0].stop-sl[0].start,sl[1].stop-sl[1].start; area=(hl[sl]==i+1).sum()
+            if 300<area<20000 and 0.6<w/max(h,1)<1.7 and area/(w*h)>0.6: keep|=hl==i+1
+        a[keep]=[200,228,240]; m=m|keep
     m=ndimage.binary_erosion(ndimage.binary_opening(m,iterations=2),iterations=2)
     return a,m
 def rgba(a,m):
