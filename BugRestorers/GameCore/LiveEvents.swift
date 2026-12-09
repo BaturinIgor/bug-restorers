@@ -100,14 +100,13 @@ enum LiveEventType: String, Codable, CaseIterable {
     }
 
     var title: String {
-        let ru = CoreLocale.isRussian
         switch self {
-        case .race: return ru ? "Гонка" : "Race"
-        case .puzzleEvent: return ru ? "Собери мозаику" : "Mosaic"
-        case .stamp: return ru ? "Штампы" : "Stamps"
-        case .pass: return ru ? "Сезонная дорожка" : "Season Pass"
-        case .double: return ru ? "Двойные карточки" : "Double Cards"
-        case .special: return ru ? "Шедевр недели" : "Masterpiece of the Week"
+        case .race: return CoreLocale.text("event.race", fallback: "Race")
+        case .puzzleEvent: return CoreLocale.text("event.mosaic", fallback: "Mosaic")
+        case .stamp: return CoreLocale.text("event.stamps", fallback: "Stamps")
+        case .pass: return CoreLocale.text("event.pass", fallback: "Season Pass")
+        case .double: return CoreLocale.text("event.double", fallback: "Double Cards")
+        case .special: return CoreLocale.text("event.special", fallback: "Masterpiece of the Week")
         }
     }
 }
@@ -589,7 +588,7 @@ final class LiveEvents: ObservableObject {
     /// Standings for the race screen.
     func raceStandings() -> [RaceEntry] {
         guard let r = race else { return [] }
-        let name = store.state.settings.playerName.isEmpty ? (CoreLocale.isRussian ? "Вы" : "You") : store.state.settings.playerName
+        let name = store.state.settings.playerName.isEmpty ? CoreLocale.text("race.you", fallback: "You") : store.state.settings.playerName
         let avatar = RaceBots.playerAvatar(playerId: store.state.playerId, name: name)
         return RaceBots.standings(r, playerName: name, playerAvatar: avatar, now: now)
     }

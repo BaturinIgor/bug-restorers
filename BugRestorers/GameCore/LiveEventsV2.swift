@@ -71,7 +71,7 @@ extension LiveEvents {
 
     func tutorialRaceStandings() -> [RaceEntry] {
         guard let r = tutorialRace else { return [] }
-        let name = store.state.settings.playerName.isEmpty ? (CoreLocale.isRussian ? "Вы" : "You") : store.state.settings.playerName
+        let name = store.state.settings.playerName.isEmpty ? CoreLocale.text("race.you", fallback: "You") : store.state.settings.playerName
         return RaceBots.standings(r, playerName: name, playerAvatar: RaceBots.playerAvatar(playerId: store.state.playerId, name: name),
                                   now: now)
     }

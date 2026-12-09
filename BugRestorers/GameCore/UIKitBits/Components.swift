@@ -19,9 +19,8 @@ enum TimeFormat {
         let h = (s % 86_400) / 3_600
         let m = (s % 3_600) / 60
         let sec = s % 60
-        let ru = CoreLocale.isRussian
-        if d > 0 { return ru ? "\(d)д \(String(format: "%02d", h))ч" : "\(d)d \(String(format: "%02d", h))h" }
-        if h > 0 { return ru ? "\(h)ч \(String(format: "%02d", m))м" : "\(h)h \(String(format: "%02d", m))m" }
+        if d > 0 { return String(format: CoreLocale.text("time.d_h", fallback: "%dd %02dh"), d, h) }
+        if h > 0 { return String(format: CoreLocale.text("time.h_m", fallback: "%dh %02dm"), h, m) }
         return String(format: "%d:%02d", m, sec)
     }
 }
@@ -210,7 +209,7 @@ struct GemIcon: View {
             .stroke(Color.white.opacity(0.55), lineWidth: max(0.8, size * 0.04))
         }
         .frame(width: size, height: size)
-        .accessibilityLabel(Text(CoreLocale.isRussian ? "Кристаллы" : "Gems"))
+        .accessibilityLabel(Text(CoreLocale.text("common.gems", fallback: "Gems")))
     }
 }
 
@@ -262,7 +261,7 @@ struct VIPBadge: View {
         .padding(.vertical, 4)
         .background(Capsule().fill(Theme.goldGradient))
         .overlay(Capsule().strokeBorder(Color.white.opacity(0.8), lineWidth: 1.2))
-        .accessibilityLabel(Text(CoreLocale.isRussian ? "Клуб реставраторов" : "Restorers Club"))
+        .accessibilityLabel(Text(CoreLocale.text("vip.group_name", fallback: "Restorers Club")))
     }
 }
 
@@ -677,11 +676,12 @@ extension RewardBundle {
     /// Display items (SF Symbols) for reward rows.
     var displayItems: [RewardItem] {
         var out: [RewardItem] = []
-        let ru = CoreLocale.isRussian
         if coins > 0 { out.append(RewardItem(id: "coins", systemImage: "circle.circle.fill", amount: "\(coins)", color: Theme.coin)) }
         if lives > 0 { out.append(RewardItem(id: "lives", systemImage: "heart.fill", amount: "+\(lives)", color: Theme.heart)) }
         if unlimitedLivesMinutes > 0 {
-            let text = unlimitedLivesMinutes >= 60 ? "\(unlimitedLivesMinutes / 60)\(ru ? "ч" : "h")" : "\(unlimitedLivesMinutes)\(ru ? "м" : "m")"
+            let text = unlimitedLivesMinutes >= 60
+                ? String(format: CoreLocale.text("time.h_short", fallback: "%dh"), unlimitedLivesMinutes / 60)
+                : String(format: CoreLocale.text("time.m_short", fallback: "%dm"), unlimitedLivesMinutes)
             out.append(RewardItem(id: "unlimited", systemImage: "infinity.circle.fill", amount: text, color: Theme.heart))
         }
         for key in boosters.keys.sorted() where key == "random" && (boosters[key] ?? 0) > 0 {

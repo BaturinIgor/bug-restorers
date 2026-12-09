@@ -44,13 +44,12 @@ struct SkinDef: Identifiable, Equatable {
 
     /// Localized display name.
     var name: String {
-        let ru = CoreLocale.isRussian
         if kind == "catalog" { return CoreLocale.text(nameKey, fallback: id) }
         switch kind {
-        case "vip": return ru ? "Клубный жук" : "Club Bug"
-        case "pass": return ru ? "Платиновый жук" : "Platinum Bug"
-        case "legend": return ru ? "Легенда года" : "Legend of the Year"
-        default: return ru ? "Редкий наряд" : "Rare Outfit"
+        case "vip": return CoreLocale.text("skin.special.vip", fallback: "Club Bug")
+        case "pass": return CoreLocale.text("skin.special.pass", fallback: "Platinum Bug")
+        case "legend": return CoreLocale.text("skin.special.legend", fallback: "Legend of the Year")
+        default: return CoreLocale.text("skin.special.rare", fallback: "Rare Outfit")
         }
     }
 }

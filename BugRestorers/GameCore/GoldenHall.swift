@@ -157,6 +157,6 @@ extension GoldenHall {
     }
 
     private func fallbackTitle(_ index: Int) -> String {
-        CoreLocale.isRussian ? "Задание \(index + 1)" : "Task \(index + 1)"
+        String(format: CoreLocale.text("golden.task_n", fallback: "Task %d"), index + 1)
     }
 }

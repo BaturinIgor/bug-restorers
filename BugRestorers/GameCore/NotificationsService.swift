@@ -118,29 +118,28 @@ final class NotificationsService: ObservableObject {
     }
 
     private func buildCandidates(now: Date) -> [Candidate] {
-        let ru = CoreLocale.isRussian
         var out: [Candidate] = []
         let economy = Economy.shared
 
         if let full = economy.livesFullDate, economy.lives < economy.maxLives {
             out.append(Candidate(id: "lives_full", date: daytime(full),
-                                 title: ru ? "Жизни восстановлены" : "Lives are full",
-                                 body: ru ? "Жуки проголодались. Картины ждут реставрации!" : "Your bugs are hungry. The paintings are waiting!",
+                                 title: CoreLocale.text("push.lives.title", fallback: "Lives are full"),
+                                 body: CoreLocale.text("push.lives.body", fallback: "Your bugs are hungry. The paintings are waiting!"),
                                  priority: 0))
         }
 
         let events = LiveEvents.shared
         for e in events.upcomingEvents(withinDays: 2) where e.kind == .race {
             out.append(Candidate(id: "race_\(e.id)", date: e.start,
-                                 title: ru ? "Гонка начинается" : "A race is starting",
-                                 body: ru ? "Обгони соперников и выиграй золотой пак." : "Beat your rivals and win a gold pack.",
+                                 title: CoreLocale.text("push.race.title", fallback: "A race is starting"),
+                                 body: CoreLocale.text("push.race.body", fallback: "Beat your rivals and win a gold pack."),
                                  priority: 1))
         }
         for e in events.activeEvents where e.kind != .double && events.isJoined(e) {
             let at = e.end.addingTimeInterval(-2 * 3_600)
             out.append(Candidate(id: "ending_\(e.id)", date: at,
-                                 title: ru ? "Ивент скоро закончится" : "Event ends soon",
-                                 body: ru ? "Осталось 2 часа, чтобы забрать награды." : "Only 2 hours left to grab your rewards.",
+                                 title: CoreLocale.text("push.ending.title", fallback: "Event ends soon"),
+                                 body: CoreLocale.text("push.ending.body", fallback: "Only 2 hours left to grab your rewards."),
                                  priority: 2))
         }
 
@@ -152,22 +151,22 @@ final class NotificationsService: ObservableObject {
             default: name = SkinCatalog.cosmetic(d.id).map { CoreLocale.text($0.nameKey, fallback: $0.id) } ?? d.id
             }
             out.append(Candidate(id: "dream_reached", date: daytime(at),
-                                 title: ru ? "Мечта сбылась" : "Your dream came true",
-                                 body: ru ? "\(name) ждёт тебя." : "\(name) is waiting for you.",
+                                 title: CoreLocale.text("push.dream.title", fallback: "Your dream came true"),
+                                 body: String(format: CoreLocale.text("push.dream.body", fallback: "%@ is waiting for you."), name),
                                  priority: 1))
         }
 
         if case .waiting(let readyAt) = Parcel.shared.state {
             out.append(Candidate(id: "parcel_ready", date: readyAt,
-                                 title: ru ? "Посылка пришла" : "Your parcel has arrived",
-                                 body: ru ? "В музей доставили подарок. Открой его!" : "A gift was delivered to the museum. Open it!",
+                                 title: CoreLocale.text("push.parcel.title", fallback: "Your parcel has arrived"),
+                                 body: CoreLocale.text("push.parcel.body", fallback: "A gift was delivered to the museum. Open it!"),
                                  priority: 0))
         }
 
         if let end = Album.shared.seasonEnd {
             out.append(Candidate(id: "season_end", date: end.addingTimeInterval(-24 * 3_600),
-                                 title: ru ? "Сезон альбома заканчивается" : "Album season ends tomorrow",
-                                 body: ru ? "Последний шанс собрать сеты." : "Last chance to complete your sets.",
+                                 title: CoreLocale.text("push.season.title", fallback: "Album season ends tomorrow"),
+                                 body: CoreLocale.text("push.season.body", fallback: "Last chance to complete your sets."),
                                  priority: 3))
         }
 
@@ -175,8 +174,8 @@ final class NotificationsService: ObservableObject {
         let tomorrow = DayKey.nextMidnight(after: now)
         let tenAM = Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: tomorrow) ?? tomorrow.addingTimeInterval(36_000)
         out.append(Candidate(id: "daily_reward", date: tenAM,
-                             title: ru ? "Ежедневная награда" : "Daily reward",
-                             body: ru ? "Твой подарок на сегодня уже ждёт." : "Today's gift is waiting for you.",
+                             title: CoreLocale.text("push.daily.title", fallback: "Daily reward"),
+                             body: CoreLocale.text("push.daily.body", fallback: "Today's gift is waiting for you."),
                              priority: 4))
         return out
     }
