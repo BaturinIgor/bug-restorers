@@ -13,7 +13,7 @@ POSES=["idle_1","run_0","run_1","bite_0","bite_1","bite_2","happy","sleep",
        "talk","wow","think","point","sad","hit","defeat","look","clap","walk_0","walk_1"]  # bugs + curator/villains/visitors
 GLASS=("longhorn","bee")
 # frames waiting for a Gemini redo (bad artefacts) -> left out until replaced
-SKIP={"longhorn_run_1"}
+SKIP=set()
 def latest(base):
     c=sorted(glob.glob(f"{RAW}/{base}.png")+glob.glob(f"{RAW}/{base}_v*.png")); return c[-1] if c else None
 def key(p,glass):
