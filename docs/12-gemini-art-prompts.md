@@ -2156,3 +2156,436 @@ BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gr
 Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Lava Ant" from the weekly special collection: main body colour #FF5A1F, secondary colour #5A1408, with a zigzag pattern, with a small decorative horn, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
 BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
 ```
+
+## Часть 12. Ивенты на 3 месяца (10 декабря): Зимняя сказка, Тайны запасника, Прогулка по музею, Мастерская, Слава музея
+
+Порядок важности: сначала блок А (Зимняя сказка, нужен к 15 декабря), остальное можно позже. Всё в том же стиле, что и залы и UI-кит. Карточки и скины: прикрепи мастер-кадр жука, как раньше.
+
+
+## А. Зимняя сказка (15 дек – 11 янв): альбом, адвент-календарь, новогодний пропуск
+
+### 270. Баннер ивента: banner_winter_tale (новый чат)
+Сохрани как: `banner_winter_tale.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Wide event banner illustration, 1536x512, no text, leave the left third calm and simple for a title: a snowy museum courtyard at night with a big decorated fir tree, warm glowing windows, two cute beetles hanging a golden star garland, soft falling snow. Deep blue and warm gold palette.
+```
+
+### 271. Иконка ивента: icon_event_winter (новый чат)
+Сохрани как: `icon_event_winter.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+One round event badge icon, 1024x1024, centered, filling 80%: a sparkling snowflake over a tiny gift box inside a thick golden ring with a small ribbon at the bottom. Must read clearly at 64 pixels.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 272. Фон экрана ивента: bg_event_winter (новый чат)
+Сохрани как: `bg_event_winter.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+Vertical mobile game screen background, 1024x1536, no characters: a cozy winter museum hall at evening: frosted tall windows, fir garlands with warm lights along the top, presents and a small decorated tree in the bottom corners, soft snow outside. The CENTRAL area (about 70% width, from 20% to 85% height) must be calm, low-detail and evenly lit, because the game board is drawn on top of it. Details only around the edges.
+```
+
+### 273. Фон карточек: Снежный сад (новый чат)
+Сохрани как: `card_bg_winter_garden.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a snowy garden with frosted rose bushes, a little lantern, gentle snowfall, blue evening light.
+```
+
+### 274. Фон карточек: Каток на пруду (новый чат)
+Сохрани как: `card_bg_winter_rink.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a frozen pond used as a skating rink, fir trees around with snow caps, string lights, pastel winter sky.
+```
+
+### 275. Фон карточек: Ёлка в зале (новый чат)
+Сохрани как: `card_bg_winter_tree.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a grand museum hall with a big decorated fir tree in the corner, golden ornaments, gifts on the floor, warm lights.
+```
+
+### 276. Фон карточек: Пряничная кухня (новый чат)
+Сохрани как: `card_bg_winter_ginger.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a cozy kitchen with gingerbread cookies cooling on a tray, cinnamon sticks, a teapot and warm oven glow.
+```
+
+### 277. Фон карточек: Северное сияние (новый чат)
+Сохрани как: `card_bg_winter_aurora.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a quiet snowy pine forest under green and violet northern lights, starry sky, soft glow on the snow.
+```
+
+### 278. Фон карточек: У камина (новый чат)
+Сохрани как: `card_bg_winter_fireplace.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a cozy fireplace with a crackling fire, knitted stockings, a rocking chair with a plaid blanket, warm orange light.
+```
+
+### 279. Карточка 5★: Снежинковый муравей (прикрепи ant_master.png)
+Сохрани как: `card_sp_winter_1.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Snowflake Ant" from the Winter Tale collection: main body colour #BFE6FF, secondary colour #2E5D9A, with snowflake patterns, with tiny icicles on the antenna balls, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 280. Карточка 4★: Пряничная гусеница (прикрепи caterpillar_master.png)
+Сохрани как: `card_sp_winter_2.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Gingerbread Caterpillar" from the Winter Tale collection: main body colour #C77B3A, secondary colour #FFFFFF, with white icing zigzags, wearing a tiny candy-cane, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 281. Карточка 5★: Скарабей снежный шар (прикрепи scarab_master.png)
+Сохрани как: `card_sp_winter_3.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Snow Globe Scarab" from the Winter Tale collection: main body colour #3D6FD1, secondary colour #F4C542, with a shell like a snow globe with a tiny house inside, softly glowing. Add one or two small themed details that fit the name. Legendary: luxurious gold trims, sparkles and a radiant aura. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 282. Карточка 4★: Гирляндная пчела (прикрепи bee_master.png)
+Сохрани как: `card_sp_winter_4.png`
+
+```
+Edit the attached character. Keep the same species, body shape, proportions, pose, view, size, position, thick dark-brown outline and cute cozy cartoon style, so it reads as the same family of characters. Turn it into a collectible card character called "Garland Bee" from the Winter Tale collection: main body colour #F4C542, secondary colour #2F8F4E, with stripes, wearing a tiny fir garland with little lights, softly glowing. Add one or two small themed details that fit the name. Epic: ornate details and a soft glow. Big glossy friendly eyes, no text, no letters.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 283. Скин «Снежинка»: мастер (прикрепи ant_master.png)
+Сохрани как: `leg_snowflake_ant_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a frosty ice-blue ant with white snowflake patterns on every segment, frosted crystal antenna balls, a gentle cold shimmer.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 284. Скин «Пряничная божья коровка»: мастер (прикрепи ladybug_master.png)
+Сохрани как: `leg_gingerbread_ladybug_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a gingerbread ladybug: warm cookie-brown shell, white icing dots instead of black spots, little candy buttons.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 285. Лист адвент-календаря и зимних наград (новый чат)
+Сохрани как: `ui_sheet_winter.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 16 separate game icons on a 4x4 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: closed small wooden advent door with a gold knob, open small wooden advent door with warm light inside, snowflake token coin (blue and gold), stack of snowflake token coins, red Christmas ornament, gold Christmas ornament, candy cane, cup of hot cocoa with marshmallows, knitted mittens, golden bell with a ribbon, holly wreath, red present box with gold ribbon, blue present box with silver ribbon, wooden sled, star tree topper, winter lantern with a candle.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Б. Тайны запасника (12 янв – 8 фев): раскопки 6×8
+
+### 286. Баннер ивента: banner_dig (новый чат)
+Сохрани как: `banner_dig.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Wide event banner illustration, 1536x512, no text, leave the left third calm and simple for a title: a cute beetle with a brush and a lantern uncovering a golden vase from a dusty storage room floor, wooden crates and sheets around, sparkles of discovery. Warm brown, burgundy and gold palette.
+```
+
+### 287. Иконка ивента: icon_event_dig (новый чат)
+Сохрани как: `icon_event_dig.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+One round event badge icon, 1024x1024, centered, filling 80%: a soft paintbrush crossed with a little golden key over a dust cloud inside a thick golden ring with a small ribbon at the bottom. Must read clearly at 64 pixels.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 288. Фон экрана ивента: bg_event_dig (новый чат)
+Сохрани как: `bg_event_dig.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+Vertical mobile game screen background, 1024x1536, no characters: a museum storage room seen from above: wooden floorboards, stacked crates, covered statues and rolled carpets around the edges, a hanging lamp light from the top. The CENTRAL area (about 70% width, from 20% to 85% height) must be calm, low-detail and evenly lit, because the game board is drawn on top of it. Details only around the edges.
+```
+
+### 289. Лист раскопок: пыль, жетоны, находки (новый чат)
+Сохрани как: `ui_sheet_dig.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 16 separate game icons on a 4x4 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: square tile of thick grey dust mound, square tile of medium dust, square tile of thin dust with floorboards showing, square tile of clean polished parquet, brush token (wooden brush with gold band), golden brush token, small bellows (air puff tool), magnifying glass, broken pottery shard, gold coin half buried, blue gem half buried, small golden key, small wooden crate closed, small wooden crate open with glow, sparkle burst, cobweb in a corner.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 290. Экспонаты запасника (8 штук) (новый чат)
+Сохрани как: `dig_exhibits.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 8 separate game icons on a 4x2 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: ancient Greek amphora vase, knight helmet with a feather, golden pharaoh mask, antique music box, old world globe on a stand, gramophone with a brass horn, jeweled egg on a stand, small marble statue bust (no face details, smooth).
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 291. Скин «Скарабей-археолог»: мастер (прикрепи scarab_master.png)
+Сохрани как: `leg_archaeologist_scarab_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: an archaeologist scarab: sandy khaki shell with brown map lines and a small compass pattern, dusty gold edges, tiny dig-site flags painted on the shell.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## В. Прогулка по музею (9 фев – 1 мар): настольная игра с кубиком + Валентинов день
+
+### 292. Баннер ивента: banner_board (новый чат)
+Сохрани как: `banner_board.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Wide event banner illustration, 1536x512, no text, leave the left third calm and simple for a title: a big board-game path winding through museum halls, a giant wooden dice rolling, a cute ladybug riding a golden pawn, confetti. Warm burgundy, cream and gold palette.
+```
+
+### 293. Иконка ивента: icon_event_board (новый чат)
+Сохрани как: `icon_event_board.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+One round event badge icon, 1024x1024, centered, filling 80%: a cream wooden dice with red dots tilted on a golden star inside a thick golden ring with a small ribbon at the bottom. Must read clearly at 64 pixels.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 294. Фон экрана ивента: bg_event_board (новый чат)
+Сохрани как: `bg_event_board.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+Vertical mobile game screen background, 1024x1536, no characters: a museum atrium seen from above: marble floor with a soft pattern, potted plants and velvet rope posts around the edges, warm sunlight from a glass roof. The CENTRAL area (about 70% width, from 20% to 85% height) must be calm, low-detail and evenly lit, because the game board is drawn on top of it. Details only around the edges.
+```
+
+### 295. Клетки настольной игры (новый чат)
+Сохрани как: `ui_sheet_board.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 16 separate game icons on a 4x4 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: round stone plaque tile, plain, round plaque tile with a gold coin, round plaque tile with a blue gem, round plaque tile with a card pack, round plaque tile with a small chest, round plaque tile with an up arrow (shortcut), round plaque tile with a grey dust cloud (trap), round plaque tile with a golden star, start tile with a little flag, finish tile with a golden trophy, round plaque tile with a heart, round plaque tile with a question mark shape made of dots (mystery), round plaque tile with a lightning bolt (double), round plaque tile with a rewind arrow (go back), round plaque tile with a key, round plaque tile with a dice.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 296. Кубик без точек (4 ракурса) (новый чат)
+Сохрани как: `dice_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 4 renders of the same chunky cream wooden dice with rounded corners and NO dots on any face (the dots are added in the game), on a 2x2 grid with wide magenta gaps: straight front view, tilted 30 degrees, tumbling in the air with motion lines, landed with a little dust puff.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 297. Фон карточек: Валентинки (новый чат)
+Сохрани как: `card_bg_valentine.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a cozy room with pink-red heart garlands, roses in a vase, a box of chocolates, soft warm candle light (use red and warm rose tones, not magenta).
+```
+
+### 298. Скин «Влюблённая божья коровка»: мастер (прикрепи ladybug_master.png)
+Сохрани как: `leg_valentine_ladybug_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a sweetheart ladybug: glossy cherry-red shell with small heart-shaped spots instead of round ones, golden rim, tiny rose painted near the head.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 299. Баннер ивента: banner_valentine (новый чат)
+Сохрани как: `banner_valentine.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Wide event banner illustration, 1536x512, no text, leave the left third calm and simple for a title: two cute ladybugs sharing a heart-shaped painting in a golden frame, rose petals floating, warm candle light. Warm red, cream and gold palette.
+```
+
+
+## Г. Мастерская реставратора (2 – 29 мар): слияние 7×9 + весна
+
+### 300. Баннер ивента: banner_merge (новый чат)
+Сохрани как: `banner_merge.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Wide event banner illustration, 1536x512, no text, leave the left third calm and simple for a title: a cozy restoration workshop table with paint tubes, frames, a clock and stained glass pieces, a cute beetle in an apron combining two paint tubes with a sparkle. Warm wood, burgundy and gold palette.
+```
+
+### 301. Иконка ивента: icon_event_merge (новый чат)
+Сохрани как: `icon_event_merge.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+One round event badge icon, 1024x1024, centered, filling 80%: two paint tubes merging into a golden palette with a sparkle inside a thick golden ring with a small ribbon at the bottom. Must read clearly at 64 pixels.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 302. Фон экрана ивента: bg_event_merge (новый чат)
+Сохрани как: `bg_event_merge.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+Vertical mobile game screen background, 1024x1536, no characters: a restorer's wooden workbench seen from above: tools, rags and jars along the edges, a large clean empty wooden board area in the centre, warm lamp light. The CENTRAL area (about 70% width, from 20% to 85% height) must be calm, low-detail and evenly lit, because the game board is drawn on top of it. Details only around the edges.
+```
+
+### 303. Цепочка «Краски» (6 ступеней) (новый чат)
+Сохрани как: `merge_chain_paint.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 6 separate game icons on a 3x2 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: 1) one drop of paint, 2) small paint tube, 3) palette with three colours, 4) set of brushes in a jar, 5) small easel with a canvas, 6) finished painting in a golden frame.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 304. Цепочка «Рамы» (6 ступеней) (новый чат)
+Сохрани как: `merge_chain_frame.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 6 separate game icons on a 3x2 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: 1) thin wooden stick, 2) wooden plank, 3) carved wooden corner, 4) simple wooden frame, 5) carved wooden frame, 6) gilded ornate frame.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 305. Цепочка «Стекло» (6 ступеней) (новый чат)
+Сохрани как: `merge_chain_glass.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 6 separate game icons on a 3x2 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: 1) little pile of sand, 2) glass shard, 3) round lens, 4) magnifying glass, 5) stained glass piece, 6) round stained glass window.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 306. Цепочка «Часы» (6 ступеней) (новый чат)
+Сохрани как: `merge_chain_clock.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 6 separate game icons on a 3x2 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: 1) small gear, 2) coil spring, 3) clockwork mechanism, 4) pocket watch, 5) mantel clock, 6) grandfather clock.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 307. Генераторы мастерской (новый чат)
+Сохрани как: `merge_generators.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 4 separate game icons on a 2x2 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: wooden toolbox with paint tubes peeking out, small paint cabinet with drawers, little glass furnace with orange glow, clockmaker's box with gears.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 308. Фон карточек: Весна (новый чат)
+Сохрани как: `card_bg_spring.png`
+
+```
+STYLE: cute cozy mobile-game background art, soft painterly cartoon shading, warm and bright, low detail in the CENTER (a character card portrait will be placed on top), more detail at the edges, gentle vignette, light from top-left. No characters, no animals, no insects, no people, no text, no letters, no frame, no border. Portrait 3:4, fill the whole image.
+Scene: a blooming spring garden: tulips, cherry blossom branches, a bird house, fresh green grass, soft morning light.
+```
+
+### 309. Скин «Весенняя гусеница»: мастер (прикрепи caterpillar_master.png)
+Сохрани как: `leg_spring_caterpillar_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a spring blossom caterpillar: fresh mint-green body with small white and yellow flower patterns on each segment, tiny leaf-shaped tips on the antennae.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Д. Слава музея (долгая цель, уровни 1–50) и жетоны ивентов
+
+### 310. Табличка уровня славы (новый чат)
+Сохрани как: `fame_plaque.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+One ornate golden museum plaque, front view, 1024x1024, filling 80%: a round laurel wreath around an EMPTY cream circle in the centre (a level number is drawn by the game), small burgundy ribbon at the bottom, soft shine.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 311. Медали ступеней славы (новый чат)
+Сохрани как: `fame_medals.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 6 separate game icons on a 3x2 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: bronze medal with a paintbrush, silver medal with a picture frame, gold medal with a beetle, platinum medal with a crown, diamond medal with a star, big golden trophy with laurel: Museum of the Year.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+### 312. Жетоны ивентов (3 размера) (новый чат)
+Сохрани как: `event_tokens.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 12 separate game icons on a 4x3 grid with wide magenta gaps, each icon centered in its cell, same size, same outline thickness and same light: snowflake token single, small pouch of snowflake tokens, chest of snowflake tokens, brush token single, small pouch of brush tokens, chest of brush tokens, dice token single, small pouch of dice tokens, chest of dice tokens, gear token single, small pouch of gear tokens, chest of gear tokens.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
+```
+
+
+## Е. Новые залы (по одному в месяц, та же схема: сначала dusty, потом restored как правка)
+
+### 313. Зал winter_garden: dusty (новый чат)
+Сохрани как: `hall_winter_garden_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: a glass winter garden hall with tall arched windows, potted palms and a small fountain. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 314. Зал winter_garden: restored (прикрепи hall_winter_garden_dusty.png)
+Сохрани как: `hall_winter_garden_restored.png`
+
+```
+Edit the attached image. Keep exactly the same room, camera, walls, furniture layout and empty wall areas. Make it fully restored: clean, polished, bright warm light, fresh paint, gold details shining, plants and small decorations, cobwebs and sheets removed. No people, no text.
+```
+
+### 315. Зал clock_room: dusty (новый чат)
+Сохрани как: `hall_clock_room_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: a hall of antique clocks with a big astronomical clock, pendulums and brass gears on display. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 316. Зал clock_room: restored (прикрепи hall_clock_room_dusty.png)
+Сохрани как: `hall_clock_room_restored.png`
+
+```
+Edit the attached image. Keep exactly the same room, camera, walls, furniture layout and empty wall areas. Make it fully restored: clean, polished, bright warm light, fresh paint, gold details shining, plants and small decorations, cobwebs and sheets removed. No people, no text.
+```
+
+### 317. Зал greenhouse: dusty (новый чат)
+Сохрани как: `hall_greenhouse_dusty.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+Cozy museum hall interior, front view like a theatre stage, 1536x1024, with large plain empty wall areas ready for paintings. Theme: a spring greenhouse gallery with flower beds, painted botanical posters spots and a glass roof. State: dusty and neglected: cobwebs, furniture covered with sheets, cracked plaster, dim light. No people, no text.
+```
+
+### 318. Зал greenhouse: restored (прикрепи hall_greenhouse_dusty.png)
+Сохрани как: `hall_greenhouse_restored.png`
+
+```
+Edit the attached image. Keep exactly the same room, camera, walls, furniture layout and empty wall areas. Make it fully restored: clean, polished, bright warm light, fresh paint, gold details shining, plants and small decorations, cobwebs and sheets removed. No people, no text.
+```
