@@ -215,7 +215,7 @@ enum AppLinks {
     static let privacyPolicy = URL(string: "https://example.com/bugrestorers/privacy")!
     /// Apple's standard EULA (Terms of Use); required next to auto-renewable subscriptions (Guideline 3.1.2).
     static let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    static let supportEmail = "support@example.com"
+    static let supportEmail = "dawnwell.app+bugrestores@gmail.com"
 }
 
 // MARK: - Small shared views
