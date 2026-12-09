@@ -76,7 +76,7 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
     static let v2Products: [ProductID] = [.offerBossS, .offerBossM, .offerBossL, .jokerBundle, .photoPack, .collectorMonthly]
 
     /// REPLACE with the real bundle prefix before release.
-    static let prefix = "com.bugrestorers."
+    static let prefix = "com.dawnwell.bugrestorers."
 
     /// Reference name of the App Store Connect subscription group (all VIP plans live in it).
     static let vipSubscriptionGroup = "Restorers Club"

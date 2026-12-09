@@ -1,0 +1,3847 @@
+{
+ "prefix": "com.dawnwell.bugrestorers.",
+ "iaps": [
+  {
+   "productId": "com.dawnwell.bugrestorers.starter_pack",
+   "ref": "starter_pack",
+   "type": "CONSUMABLE",
+   "usd": "1.99",
+   "locs": {
+    "en-US": {
+     "name": "Starter pack",
+     "description": "Coins, boosters, rare pack, 2 h of lives"
+    },
+    "ja": {
+     "name": "スターターパック",
+     "description": "コイン、ブースター、レアパック、ライフ無制限2時間"
+    },
+    "ko": {
+     "name": "스타터 팩",
+     "description": "코인, 부스터, 레어 팩, 무제한 라이프 2시간"
+    },
+    "ru": {
+     "name": "Стартовый набор",
+     "description": "Монеты, бустеры, редкий пак, 2 ч жизней"
+    },
+    "zh-Hans": {
+     "name": "新手礼包",
+     "description": "金币、道具、一个稀有卡包和2小时无限体力"
+    },
+    "zh-Hant": {
+     "name": "新手禮包",
+     "description": "金幣、道具、一個稀有卡包和 2 小時無限生命"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.coins_s",
+   "ref": "coins_s",
+   "type": "CONSUMABLE",
+   "usd": "0.99",
+   "locs": {
+    "ar-SA": {
+     "name": "حفنة عملات",
+     "description": "1,000 عملة"
+    },
+    "de-DE": {
+     "name": "Handvoll Münzen",
+     "description": "1.000 Münzen"
+    },
+    "en-US": {
+     "name": "Handful of coins",
+     "description": "1,000 coins"
+    },
+    "es-ES": {
+     "name": "Puñado de monedas",
+     "description": "1.000 monedas"
+    },
+    "fr-FR": {
+     "name": "Poignée de pièces",
+     "description": "1 000 pièces"
+    },
+    "id": {
+     "name": "Segenggam koin",
+     "description": "1.000 koin"
+    },
+    "it": {
+     "name": "Manciata di monete",
+     "description": "1.000 monete"
+    },
+    "ja": {
+     "name": "ひとつかみのコイン",
+     "description": "1,000コイン"
+    },
+    "ko": {
+     "name": "코인 한 줌",
+     "description": "코인 1,000개"
+    },
+    "nl-NL": {
+     "name": "Handvol munten",
+     "description": "1.000 munten"
+    },
+    "pl": {
+     "name": "Garść monet",
+     "description": "1000 monet"
+    },
+    "pt-BR": {
+     "name": "Punhado de moedas",
+     "description": "1.000 moedas"
+    },
+    "ru": {
+     "name": "Горсть монет",
+     "description": "1 000 монет"
+    },
+    "sv": {
+     "name": "En näve mynt",
+     "description": "1 000 mynt"
+    },
+    "th": {
+     "name": "เหรียญหนึ่งกำมือ",
+     "description": "1,000 เหรียญ"
+    },
+    "tr": {
+     "name": "Bir avuç jeton",
+     "description": "1.000 jeton"
+    },
+    "uk": {
+     "name": "Жменька монет",
+     "description": "1000 монет"
+    },
+    "vi": {
+     "name": "Nắm xu",
+     "description": "1.000 xu"
+    },
+    "zh-Hans": {
+     "name": "一把金币",
+     "description": "1,000金币"
+    },
+    "zh-Hant": {
+     "name": "一把金幣",
+     "description": "1,000 金幣"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.coins_m",
+   "ref": "coins_m",
+   "type": "CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "ar-SA": {
+     "name": "كيس عملات",
+     "description": "6,000 عملة"
+    },
+    "de-DE": {
+     "name": "Münzbeutel",
+     "description": "6.000 Münzen"
+    },
+    "en-US": {
+     "name": "Bag of coins",
+     "description": "6,000 coins"
+    },
+    "es-ES": {
+     "name": "Bolsa de monedas",
+     "description": "6.000 monedas"
+    },
+    "fr-FR": {
+     "name": "Sac de pièces",
+     "description": "6 000 pièces"
+    },
+    "id": {
+     "name": "Kantong koin",
+     "description": "6.000 koin"
+    },
+    "it": {
+     "name": "Sacco di monete",
+     "description": "6.000 monete"
+    },
+    "ja": {
+     "name": "コインの袋",
+     "description": "6,000コイン"
+    },
+    "ko": {
+     "name": "코인 주머니",
+     "description": "코인 6,000개"
+    },
+    "nl-NL": {
+     "name": "Zak met munten",
+     "description": "6.000 munten"
+    },
+    "pl": {
+     "name": "Worek monet",
+     "description": "6000 monet"
+    },
+    "pt-BR": {
+     "name": "Saco de moedas",
+     "description": "6.000 moedas"
+    },
+    "ru": {
+     "name": "Мешок монет",
+     "description": "6 000 монет"
+    },
+    "sv": {
+     "name": "Påse med mynt",
+     "description": "6 000 mynt"
+    },
+    "th": {
+     "name": "ถุงเหรียญ",
+     "description": "6,000 เหรียญ"
+    },
+    "tr": {
+     "name": "Jeton kesesi",
+     "description": "6.000 jeton"
+    },
+    "uk": {
+     "name": "Мішечок монет",
+     "description": "6000 монет"
+    },
+    "vi": {
+     "name": "Túi xu",
+     "description": "6.000 xu"
+    },
+    "zh-Hans": {
+     "name": "一袋金币",
+     "description": "6,000金币"
+    },
+    "zh-Hant": {
+     "name": "一袋金幣",
+     "description": "6,000 金幣"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.coins_l",
+   "ref": "coins_l",
+   "type": "CONSUMABLE",
+   "usd": "9.99",
+   "locs": {
+    "ar-SA": {
+     "name": "صندوق عملات",
+     "description": "14,000 عملة"
+    },
+    "de-DE": {
+     "name": "Münztruhe",
+     "description": "14.000 Münzen"
+    },
+    "en-US": {
+     "name": "Chest of coins",
+     "description": "14,000 coins"
+    },
+    "es-ES": {
+     "name": "Cofre de monedas",
+     "description": "14.000 monedas"
+    },
+    "fr-FR": {
+     "name": "Coffre de pièces",
+     "description": "14 000 pièces"
+    },
+    "id": {
+     "name": "Peti koin",
+     "description": "14.000 koin"
+    },
+    "it": {
+     "name": "Forziere di monete",
+     "description": "14.000 monete"
+    },
+    "ja": {
+     "name": "コインの宝箱",
+     "description": "14,000コイン"
+    },
+    "ko": {
+     "name": "코인 상자",
+     "description": "코인 14,000개"
+    },
+    "nl-NL": {
+     "name": "Kist met munten",
+     "description": "14.000 munten"
+    },
+    "pl": {
+     "name": "Skrzynia monet",
+     "description": "14 000 monet"
+    },
+    "pt-BR": {
+     "name": "Baú de moedas",
+     "description": "14.000 moedas"
+    },
+    "ru": {
+     "name": "Сундук монет",
+     "description": "14 000 монет"
+    },
+    "sv": {
+     "name": "Kista med mynt",
+     "description": "14 000 mynt"
+    },
+    "th": {
+     "name": "หีบเหรียญ",
+     "description": "14,000 เหรียญ"
+    },
+    "tr": {
+     "name": "Jeton sandığı",
+     "description": "14.000 jeton"
+    },
+    "uk": {
+     "name": "Скриня монет",
+     "description": "14 000 монет"
+    },
+    "vi": {
+     "name": "Rương xu",
+     "description": "14.000 xu"
+    },
+    "zh-Hans": {
+     "name": "一箱金币",
+     "description": "14,000金币"
+    },
+    "zh-Hant": {
+     "name": "一箱金幣",
+     "description": "14,000 金幣"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.coins_xl",
+   "ref": "coins_xl",
+   "type": "CONSUMABLE",
+   "usd": "19.99",
+   "locs": {
+    "ar-SA": {
+     "name": "الخزينة",
+     "description": "32,000 عملة"
+    },
+    "de-DE": {
+     "name": "Schatzkammer",
+     "description": "32.000 Münzen"
+    },
+    "en-US": {
+     "name": "Treasury",
+     "description": "32,000 coins"
+    },
+    "es-ES": {
+     "name": "Tesoro",
+     "description": "32.000 monedas"
+    },
+    "fr-FR": {
+     "name": "Trésor",
+     "description": "32 000 pièces"
+    },
+    "id": {
+     "name": "Perbendaharaan",
+     "description": "32.000 koin"
+    },
+    "it": {
+     "name": "Tesoro",
+     "description": "32.000 monete"
+    },
+    "ja": {
+     "name": "宝物庫",
+     "description": "32,000コイン"
+    },
+    "ko": {
+     "name": "보물 창고",
+     "description": "코인 32,000개"
+    },
+    "nl-NL": {
+     "name": "Schatkamer",
+     "description": "32.000 munten"
+    },
+    "pl": {
+     "name": "Skarbiec",
+     "description": "32 000 monet"
+    },
+    "pt-BR": {
+     "name": "Tesouro",
+     "description": "32.000 moedas"
+    },
+    "ru": {
+     "name": "Сокровищница",
+     "description": "32 000 монет"
+    },
+    "sv": {
+     "name": "Skattkammare",
+     "description": "32 000 mynt"
+    },
+    "th": {
+     "name": "คลังสมบัติ",
+     "description": "32,000 เหรียญ"
+    },
+    "tr": {
+     "name": "Hazine",
+     "description": "32.000 jeton"
+    },
+    "uk": {
+     "name": "Скарбниця",
+     "description": "32 000 монет"
+    },
+    "vi": {
+     "name": "Kho báu",
+     "description": "32.000 xu"
+    },
+    "zh-Hans": {
+     "name": "金库",
+     "description": "32,000金币"
+    },
+    "zh-Hant": {
+     "name": "金庫",
+     "description": "32,000 金幣"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.pack_rare",
+   "ref": "pack_rare",
+   "type": "CONSUMABLE",
+   "usd": "2.99",
+   "locs": {
+    "ar-SA": {
+     "name": "3 حزم نادرة",
+     "description": "3 حزم بطاقات نادرة"
+    },
+    "de-DE": {
+     "name": "3 seltene Packs",
+     "description": "3 seltene Kartenpacks"
+    },
+    "en-US": {
+     "name": "3 rare packs",
+     "description": "3 rare packs of cards"
+    },
+    "es-ES": {
+     "name": "3 sobres raros",
+     "description": "3 sobres raros de cartas"
+    },
+    "fr-FR": {
+     "name": "3 paquets rares",
+     "description": "3 paquets de cartes rares"
+    },
+    "id": {
+     "name": "3 paket langka",
+     "description": "3 paket kartu langka"
+    },
+    "it": {
+     "name": "3 bustine rare",
+     "description": "3 bustine rare di carte"
+    },
+    "ja": {
+     "name": "レアパック3個",
+     "description": "カードのレアパック3個"
+    },
+    "ko": {
+     "name": "레어 팩 3개",
+     "description": "카드 레어 팩 3개"
+    },
+    "nl-NL": {
+     "name": "3 zeldzame pakjes",
+     "description": "3 zeldzame pakjes kaarten"
+    },
+    "pl": {
+     "name": "3 rzadkie paczki",
+     "description": "3 rzadkie paczki kart"
+    },
+    "pt-BR": {
+     "name": "3 pacotes raros",
+     "description": "3 pacotes raros de cartas"
+    },
+    "ru": {
+     "name": "3 редких пака",
+     "description": "3 редких пака карточек"
+    },
+    "sv": {
+     "name": "3 sällsynta paket",
+     "description": "3 sällsynta kortpaket"
+    },
+    "th": {
+     "name": "แพ็กหายาก 3 แพ็ก",
+     "description": "แพ็กการ์ดหายาก 3 แพ็ก"
+    },
+    "tr": {
+     "name": "3 nadir paket",
+     "description": "3 nadir kart paketi"
+    },
+    "uk": {
+     "name": "3 рідкісні паки",
+     "description": "3 рідкісні паки карток"
+    },
+    "vi": {
+     "name": "3 gói hiếm",
+     "description": "3 gói thẻ hiếm"
+    },
+    "zh-Hans": {
+     "name": "3个稀有卡包",
+     "description": "3个稀有卡牌包"
+    },
+    "zh-Hant": {
+     "name": "3 個稀有卡包",
+     "description": "3 個稀有卡片包"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.no_ads",
+   "ref": "no_ads",
+   "type": "NON_CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "en-US": {
+     "name": "No ads",
+     "description": "No ads between levels, forever"
+    },
+    "ja": {
+     "name": "広告なし",
+     "description": "レベル間の広告をずっと非表示にします。報酬用の動画はこれまでどおり任意です。"
+    },
+    "ko": {
+     "name": "광고 제거",
+     "description": "레벨 사이 광고를 영구히 없애요. 보상형 영상은 계속 선택 사항이에요."
+    },
+    "ru": {
+     "name": "Без рекламы",
+     "description": "Навсегда без рекламы между уровнями"
+    },
+    "zh-Hans": {
+     "name": "去广告",
+     "description": "永久移除关卡间广告。看视频领奖励仍可自愿选择。"
+    },
+    "zh-Hant": {
+     "name": "移除廣告",
+     "description": "永久移除關卡之間的廣告。看影片領獎勵仍可自由選擇。"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.lives_unlimited_1h",
+   "ref": "lives_unlimited_1h",
+   "type": "CONSUMABLE",
+   "usd": "0.99",
+   "locs": {
+    "ar-SA": {
+     "name": "أرواح بلا حدود",
+     "description": "أرواح بلا حدود لمدة ساعة"
+    },
+    "de-DE": {
+     "name": "Unbegrenzte Leben",
+     "description": "Unbegrenzte Leben für 1 Stunde"
+    },
+    "en-US": {
+     "name": "Unlimited lives",
+     "description": "Unlimited lives for 1 hour"
+    },
+    "es-ES": {
+     "name": "Vidas ilimitadas",
+     "description": "Vidas ilimitadas durante 1 hora"
+    },
+    "fr-FR": {
+     "name": "Vies illimitées",
+     "description": "Vies illimitées pendant 1 heure"
+    },
+    "id": {
+     "name": "Nyawa tanpa batas",
+     "description": "Nyawa tanpa batas selama 1 jam"
+    },
+    "it": {
+     "name": "Vite illimitate",
+     "description": "Vite illimitate per 1 ora"
+    },
+    "ja": {
+     "name": "ライフ無制限",
+     "description": "1時間ライフ無制限"
+    },
+    "ko": {
+     "name": "무제한 라이프",
+     "description": "1시간 동안 무제한 라이프"
+    },
+    "nl-NL": {
+     "name": "Onbeperkte levens",
+     "description": "Onbeperkte levens voor 1 uur"
+    },
+    "pl": {
+     "name": "Życia bez limitu",
+     "description": "Życia bez limitu przez 1 godzinę"
+    },
+    "pt-BR": {
+     "name": "Vidas ilimitadas",
+     "description": "Vidas ilimitadas por 1 hora"
+    },
+    "ru": {
+     "name": "Бесконечные жизни",
+     "description": "Бесконечные жизни на 1 час"
+    },
+    "sv": {
+     "name": "Obegränsade liv",
+     "description": "Obegränsade liv i 1 timme"
+    },
+    "th": {
+     "name": "ชีวิตไม่จำกัด",
+     "description": "ชีวิตไม่จำกัด 1 ชั่วโมง"
+    },
+    "tr": {
+     "name": "Sınırsız can",
+     "description": "1 saat sınırsız can"
+    },
+    "uk": {
+     "name": "Безліміт життів",
+     "description": "Безліміт життів на 1 годину"
+    },
+    "vi": {
+     "name": "Mạng vô hạn",
+     "description": "Mạng vô hạn trong 1 giờ"
+    },
+    "zh-Hans": {
+     "name": "无限体力",
+     "description": "1小时无限体力"
+    },
+    "zh-Hant": {
+     "name": "無限生命",
+     "description": "1 小時無限生命"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.gems_xs",
+   "ref": "gems_xs",
+   "type": "CONSUMABLE",
+   "usd": "0.99",
+   "locs": {
+    "ar-SA": {
+     "name": "قبضة جواهر",
+     "description": "80 جوهرة"
+    },
+    "de-DE": {
+     "name": "Prise Edelsteine",
+     "description": "80 Edelsteine"
+    },
+    "en-US": {
+     "name": "Gem Pinch",
+     "description": "80 gems"
+    },
+    "es-ES": {
+     "name": "Pizca de gemas",
+     "description": "80 gemas"
+    },
+    "fr-FR": {
+     "name": "Pincée de gemmes",
+     "description": "80 gemmes"
+    },
+    "id": {
+     "name": "Sejumput Permata",
+     "description": "80 permata"
+    },
+    "it": {
+     "name": "Pizzico di gemme",
+     "description": "80 gemme"
+    },
+    "ja": {
+     "name": "ひとつまみのジェム",
+     "description": "80ジェム"
+    },
+    "ko": {
+     "name": "보석 한 꼬집",
+     "description": "보석 80개"
+    },
+    "nl-NL": {
+     "name": "Snufje edelstenen",
+     "description": "80 edelstenen"
+    },
+    "pl": {
+     "name": "Szczypta klejnotów",
+     "description": "80 klejnotów"
+    },
+    "pt-BR": {
+     "name": "Pitada de gemas",
+     "description": "80 gemas"
+    },
+    "ru": {
+     "name": "Щепотка кристаллов",
+     "description": "80 кристаллов"
+    },
+    "sv": {
+     "name": "En nypa ädelstenar",
+     "description": "80 ädelstenar"
+    },
+    "th": {
+     "name": "เพชรหยิบมือ",
+     "description": "80 เพชร"
+    },
+    "tr": {
+     "name": "Bir Tutam Elmas",
+     "description": "80 elmas"
+    },
+    "uk": {
+     "name": "Дрібка кристалів",
+     "description": "80 кристалів"
+    },
+    "vi": {
+     "name": "Nhúm đá quý",
+     "description": "80 đá quý"
+    },
+    "zh-Hans": {
+     "name": "一小撮宝石",
+     "description": "80宝石"
+    },
+    "zh-Hant": {
+     "name": "一小撮寶石",
+     "description": "80 寶石"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.gems_s",
+   "ref": "gems_s",
+   "type": "CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "ar-SA": {
+     "name": "صرّة جواهر",
+     "description": "440 جوهرة"
+    },
+    "de-DE": {
+     "name": "Edelsteinbeutel",
+     "description": "440 Edelsteine"
+    },
+    "en-US": {
+     "name": "Gem Pouch",
+     "description": "440 gems"
+    },
+    "es-ES": {
+     "name": "Bolsita de gemas",
+     "description": "440 gemas"
+    },
+    "fr-FR": {
+     "name": "Bourse de gemmes",
+     "description": "440 gemmes"
+    },
+    "id": {
+     "name": "Kantong Permata",
+     "description": "440 permata"
+    },
+    "it": {
+     "name": "Borsellino di gemme",
+     "description": "440 gemme"
+    },
+    "ja": {
+     "name": "ジェムの小袋",
+     "description": "440ジェム"
+    },
+    "ko": {
+     "name": "보석 주머니",
+     "description": "보석 440개"
+    },
+    "nl-NL": {
+     "name": "Edelstenenbuidel",
+     "description": "440 edelstenen"
+    },
+    "pl": {
+     "name": "Sakiewka klejnotów",
+     "description": "440 klejnotów"
+    },
+    "pt-BR": {
+     "name": "Bolsinha de gemas",
+     "description": "440 gemas"
+    },
+    "ru": {
+     "name": "Мешочек кристаллов",
+     "description": "440 кристаллов"
+    },
+    "sv": {
+     "name": "Ädelstenspung",
+     "description": "440 ädelstenar"
+    },
+    "th": {
+     "name": "ถุงเพชร",
+     "description": "440 เพชร"
+    },
+    "tr": {
+     "name": "Elmas Kesesi",
+     "description": "440 elmas"
+    },
+    "uk": {
+     "name": "Торбинка кристалів",
+     "description": "440 кристалів"
+    },
+    "vi": {
+     "name": "Túi đá quý",
+     "description": "440 đá quý"
+    },
+    "zh-Hans": {
+     "name": "宝石袋",
+     "description": "440宝石"
+    },
+    "zh-Hant": {
+     "name": "寶石袋",
+     "description": "440 寶石"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.gems_m",
+   "ref": "gems_m",
+   "type": "CONSUMABLE",
+   "usd": "9.99",
+   "locs": {
+    "ar-SA": {
+     "name": "علبة جواهر",
+     "description": "930 جوهرة"
+    },
+    "de-DE": {
+     "name": "Edelsteinkiste",
+     "description": "930 Edelsteine"
+    },
+    "en-US": {
+     "name": "Gem Box",
+     "description": "930 gems"
+    },
+    "es-ES": {
+     "name": "Caja de gemas",
+     "description": "930 gemas"
+    },
+    "fr-FR": {
+     "name": "Boîte de gemmes",
+     "description": "930 gemmes"
+    },
+    "id": {
+     "name": "Kotak Permata",
+     "description": "930 permata"
+    },
+    "it": {
+     "name": "Scatola di gemme",
+     "description": "930 gemme"
+    },
+    "ja": {
+     "name": "ジェムの箱",
+     "description": "930ジェム"
+    },
+    "ko": {
+     "name": "보석 함",
+     "description": "보석 930개"
+    },
+    "nl-NL": {
+     "name": "Edelstenendoos",
+     "description": "930 edelstenen"
+    },
+    "pl": {
+     "name": "Pudełko klejnotów",
+     "description": "930 klejnotów"
+    },
+    "pt-BR": {
+     "name": "Caixa de gemas",
+     "description": "930 gemas"
+    },
+    "ru": {
+     "name": "Шкатулка кристаллов",
+     "description": "930 кристаллов"
+    },
+    "sv": {
+     "name": "Ädelstensask",
+     "description": "930 ädelstenar"
+    },
+    "th": {
+     "name": "กล่องเพชร",
+     "description": "930 เพชร"
+    },
+    "tr": {
+     "name": "Elmas Kutusu",
+     "description": "930 elmas"
+    },
+    "uk": {
+     "name": "Коробка кристалів",
+     "description": "930 кристалів"
+    },
+    "vi": {
+     "name": "Hộp đá quý",
+     "description": "930 đá quý"
+    },
+    "zh-Hans": {
+     "name": "宝石盒",
+     "description": "930宝石"
+    },
+    "zh-Hant": {
+     "name": "寶石盒",
+     "description": "930 寶石"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.gems_l",
+   "ref": "gems_l",
+   "type": "CONSUMABLE",
+   "usd": "19.99",
+   "locs": {
+    "ar-SA": {
+     "name": "صندوق جواهر",
+     "description": "1,950 جوهرة"
+    },
+    "de-DE": {
+     "name": "Edelsteintruhe",
+     "description": "1.950 Edelsteine"
+    },
+    "en-US": {
+     "name": "Gem Chest",
+     "description": "1,950 gems"
+    },
+    "es-ES": {
+     "name": "Cofre de gemas",
+     "description": "1.950 gemas"
+    },
+    "fr-FR": {
+     "name": "Coffre de gemmes",
+     "description": "1 950 gemmes"
+    },
+    "id": {
+     "name": "Peti Permata",
+     "description": "1.950 permata"
+    },
+    "it": {
+     "name": "Forziere di gemme",
+     "description": "1.950 gemme"
+    },
+    "ja": {
+     "name": "ジェムの宝箱",
+     "description": "1,950ジェム"
+    },
+    "ko": {
+     "name": "보석 상자",
+     "description": "보석 1,950개"
+    },
+    "nl-NL": {
+     "name": "Edelstenenkist",
+     "description": "1.950 edelstenen"
+    },
+    "pl": {
+     "name": "Skrzynia klejnotów",
+     "description": "1950 klejnotów"
+    },
+    "pt-BR": {
+     "name": "Baú de gemas",
+     "description": "1.950 gemas"
+    },
+    "ru": {
+     "name": "Сундук кристаллов",
+     "description": "1950 кристаллов"
+    },
+    "sv": {
+     "name": "Ädelstenskista",
+     "description": "1 950 ädelstenar"
+    },
+    "th": {
+     "name": "หีบเพชร",
+     "description": "1,950 เพชร"
+    },
+    "tr": {
+     "name": "Elmas Sandığı",
+     "description": "1.950 elmas"
+    },
+    "uk": {
+     "name": "Скриня кристалів",
+     "description": "1950 кристалів"
+    },
+    "vi": {
+     "name": "Rương đá quý",
+     "description": "1.950 đá quý"
+    },
+    "zh-Hans": {
+     "name": "宝石宝箱",
+     "description": "1,950宝石"
+    },
+    "zh-Hant": {
+     "name": "寶石寶箱",
+     "description": "1,950 寶石"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.gems_xl",
+   "ref": "gems_xl",
+   "type": "CONSUMABLE",
+   "usd": "49.99",
+   "locs": {
+    "ar-SA": {
+     "name": "خزانة جواهر",
+     "description": "5,000 جوهرة"
+    },
+    "de-DE": {
+     "name": "Edelsteintresor",
+     "description": "5.000 Edelsteine"
+    },
+    "en-US": {
+     "name": "Gem Vault",
+     "description": "5,000 gems"
+    },
+    "es-ES": {
+     "name": "Cámara de gemas",
+     "description": "5.000 gemas"
+    },
+    "fr-FR": {
+     "name": "Coffre-fort de gemmes",
+     "description": "5 000 gemmes"
+    },
+    "id": {
+     "name": "Brankas Permata",
+     "description": "5.000 permata"
+    },
+    "it": {
+     "name": "Caveau di gemme",
+     "description": "5.000 gemme"
+    },
+    "ja": {
+     "name": "ジェムの金庫",
+     "description": "5,000ジェム"
+    },
+    "ko": {
+     "name": "보석 금고",
+     "description": "보석 5,000개"
+    },
+    "nl-NL": {
+     "name": "Edelstenenkluis",
+     "description": "5.000 edelstenen"
+    },
+    "pl": {
+     "name": "Sejf klejnotów",
+     "description": "5000 klejnotów"
+    },
+    "pt-BR": {
+     "name": "Cofre de gemas",
+     "description": "5.000 gemas"
+    },
+    "ru": {
+     "name": "Хранилище кристаллов",
+     "description": "5000 кристаллов"
+    },
+    "sv": {
+     "name": "Ädelstensvalv",
+     "description": "5 000 ädelstenar"
+    },
+    "th": {
+     "name": "ตู้นิรภัยเพชร",
+     "description": "5,000 เพชร"
+    },
+    "tr": {
+     "name": "Elmas Kasası",
+     "description": "5.000 elmas"
+    },
+    "uk": {
+     "name": "Сховище кристалів",
+     "description": "5000 кристалів"
+    },
+    "vi": {
+     "name": "Két đá quý",
+     "description": "5.000 đá quý"
+    },
+    "zh-Hans": {
+     "name": "宝石保险库",
+     "description": "5,000宝石"
+    },
+    "zh-Hant": {
+     "name": "寶石金庫",
+     "description": "5,000 寶石"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.gems_xxl",
+   "ref": "gems_xxl",
+   "type": "CONSUMABLE",
+   "usd": "99.99",
+   "locs": {
+    "ar-SA": {
+     "name": "كنز الجواهر",
+     "description": "10,100 جوهرة"
+    },
+    "de-DE": {
+     "name": "Edelsteinschatz",
+     "description": "10.100 Edelsteine"
+    },
+    "en-US": {
+     "name": "Gem Treasury",
+     "description": "10,100 gems"
+    },
+    "es-ES": {
+     "name": "Tesoro de gemas",
+     "description": "10.100 gemas"
+    },
+    "fr-FR": {
+     "name": "Trésor de gemmes",
+     "description": "10 100 gemmes"
+    },
+    "id": {
+     "name": "Harta Permata",
+     "description": "10.100 permata"
+    },
+    "it": {
+     "name": "Tesoro di gemme",
+     "description": "10.100 gemme"
+    },
+    "ja": {
+     "name": "ジェムの宝物庫",
+     "description": "10,100ジェム"
+    },
+    "ko": {
+     "name": "보석 보물 창고",
+     "description": "보석 10,100개"
+    },
+    "nl-NL": {
+     "name": "Edelstenenschat",
+     "description": "10.100 edelstenen"
+    },
+    "pl": {
+     "name": "Skarbiec klejnotów",
+     "description": "10 100 klejnotów"
+    },
+    "pt-BR": {
+     "name": "Tesouro de gemas",
+     "description": "10.100 gemas"
+    },
+    "ru": {
+     "name": "Сокровищница кристаллов",
+     "description": "10 100 кристаллов"
+    },
+    "sv": {
+     "name": "Ädelstensskatt",
+     "description": "10 100 ädelstenar"
+    },
+    "th": {
+     "name": "คลังเพชร",
+     "description": "10,100 เพชร"
+    },
+    "tr": {
+     "name": "Elmas Hazinesi",
+     "description": "10.100 elmas"
+    },
+    "uk": {
+     "name": "Скарбниця кристалів",
+     "description": "10 100 кристалів"
+    },
+    "vi": {
+     "name": "Kho báu đá quý",
+     "description": "10.100 đá quý"
+    },
+    "zh-Hans": {
+     "name": "宝石宝库",
+     "description": "10,100宝石"
+    },
+    "zh-Hant": {
+     "name": "寶石寶庫",
+     "description": "10,100 寶石"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.event_pass",
+   "ref": "event_pass",
+   "type": "CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "ar-SA": {
+     "name": "المسار الذهبي",
+     "description": "يفتح المسار الذهبي في تذكرة الموسم"
+    },
+    "de-DE": {
+     "name": "Gold-Pfad",
+     "description": "Schaltet den Gold-Pfad des Saisonpasses frei"
+    },
+    "en-US": {
+     "name": "Gold track",
+     "description": "Unlocks the gold track of the season pass"
+    },
+    "fr-FR": {
+     "name": "Voie or",
+     "description": "Débloque la voie or du passe de saison"
+    },
+    "id": {
+     "name": "Jalur emas",
+     "description": "Membuka jalur emas pass musim"
+    },
+    "it": {
+     "name": "Percorso Oro",
+     "description": "Sblocca il percorso Oro del pass stagionale"
+    },
+    "ja": {
+     "name": "ゴールドコース",
+     "description": "シーズンパスのゴールドコースを解放"
+    },
+    "ko": {
+     "name": "골드 트랙",
+     "description": "시즌 패스의 골드 트랙을 열어요"
+    },
+    "pt-BR": {
+     "name": "Trilha Ouro",
+     "description": "Libera a trilha Ouro do passe da temporada"
+    },
+    "ru": {
+     "name": "Золотая дорожка",
+     "description": "Открывает золотую линию сезонной дорожки"
+    },
+    "sv": {
+     "name": "Guldspår",
+     "description": "Låser upp säsongspassets guldspår"
+    },
+    "th": {
+     "name": "แทร็กทอง",
+     "description": "ปลดล็อกแทร็กทองของพาสซีซัน"
+    },
+    "tr": {
+     "name": "Altın yol",
+     "description": "Sezon Bileti'nin altın yolunu açar"
+    },
+    "uk": {
+     "name": "Золота доріжка",
+     "description": "Відкриває золоту доріжку сезонного пропуску"
+    },
+    "vi": {
+     "name": "Nhánh Vàng",
+     "description": "Mở nhánh Vàng của Vé mùa"
+    },
+    "zh-Hans": {
+     "name": "黄金档",
+     "description": "解锁赛季通行证的黄金档"
+    },
+    "zh-Hant": {
+     "name": "黃金獎勵線",
+     "description": "解鎖賽季通行證的黃金獎勵線"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.event_pass_platinum",
+   "ref": "event_pass_platinum",
+   "type": "CONSUMABLE",
+   "usd": "9.99",
+   "locs": {
+    "en-US": {
+     "name": "Platinum Pass",
+     "description": "Gold + platinum tracks, 5 tiers at once"
+    },
+    "ja": {
+     "name": "プラチナパス",
+     "description": "今シーズンのゴールド＋プラチナコース、すぐに5段階アップ"
+    },
+    "ko": {
+     "name": "플래티넘 패스",
+     "description": "이번 시즌 골드 + 플래티넘 트랙, 즉시 5단계"
+    },
+    "ru": {
+     "name": "Платиновый пропуск",
+     "description": "Золотая и платиновая дорожки, +5 ступеней"
+    },
+    "zh-Hans": {
+     "name": "白金通行证",
+     "description": "本赛季黄金档+白金档，立即提升5级"
+    },
+    "zh-Hant": {
+     "name": "白金通行證",
+     "description": "本賽季黃金 + 白金獎勵線，立即跳 5 階"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.event_pass_upgrade",
+   "ref": "event_pass_upgrade",
+   "type": "CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "ar-SA": {
+     "name": "الترقية البلاتينية",
+     "description": "تضيف المسار البلاتيني إلى تذكرتك الذهبية"
+    },
+    "de-DE": {
+     "name": "Platin-Upgrade",
+     "description": "Fügt deinem Gold-Pass den Platin-Pfad hinzu"
+    },
+    "en-US": {
+     "name": "Platinum Upgrade",
+     "description": "Adds the platinum track to your Gold Pass"
+    },
+    "es-ES": {
+     "name": "Mejora a Platino",
+     "description": "Añade la ruta de platino a tu Pase Oro"
+    },
+    "fr-FR": {
+     "name": "Amélioration Platine",
+     "description": "Ajoute la voie platine à ton Passe Or"
+    },
+    "id": {
+     "name": "Peningkatan Platinum",
+     "description": "Menambahkan jalur platinum ke Pass Emas-mu"
+    },
+    "it": {
+     "name": "Upgrade Platino",
+     "description": "Aggiunge il percorso Platino al tuo Pass Oro"
+    },
+    "ja": {
+     "name": "プラチナアップグレード",
+     "description": "ゴールドパスにプラチナコースを追加"
+    },
+    "ko": {
+     "name": "플래티넘 업그레이드",
+     "description": "골드 패스에 플래티넘 트랙을 추가해요"
+    },
+    "nl-NL": {
+     "name": "Platina-upgrade",
+     "description": "Voegt het platina spoor toe aan je Gouden pas"
+    },
+    "pl": {
+     "name": "Ulepszenie do Platyny",
+     "description": "Dodaje platynową ścieżkę do Złotej Przepustki"
+    },
+    "pt-BR": {
+     "name": "Upgrade Platina",
+     "description": "Adiciona a trilha Platina ao seu Passe Ouro"
+    },
+    "ru": {
+     "name": "Улучшение до платины",
+     "description": "Платиновая дорожка к золотому пропуску"
+    },
+    "sv": {
+     "name": "Platinauppgradering",
+     "description": "Lägger till platinaspåret i ditt Guldpass"
+    },
+    "th": {
+     "name": "อัปเกรดแพลทินัม",
+     "description": "เพิ่มแทร็กแพลทินัมให้พาสทองของคุณ"
+    },
+    "tr": {
+     "name": "Platin Yükseltme",
+     "description": "Altın Bilet'ine platin yolu ekler"
+    },
+    "vi": {
+     "name": "Nâng cấp Bạch kim",
+     "description": "Thêm nhánh Bạch kim vào Vé Vàng của bạn"
+    },
+    "zh-Hans": {
+     "name": "白金升级",
+     "description": "为你的黄金通行证加入白金档"
+    },
+    "zh-Hant": {
+     "name": "白金升級",
+     "description": "為你的黃金通行證加上白金獎勵線"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.monthly_pass",
+   "ref": "monthly_pass",
+   "type": "CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "ar-SA": {
+     "name": "التذكرة الشهرية المميّزة",
+     "description": "مكافآت مميّزة لـ 30 يوم تسجيل دخول"
+    },
+    "de-DE": {
+     "name": "Monatspass Premium",
+     "description": "Premium-Belohnungen für 30 Login-Tage"
+    },
+    "en-US": {
+     "name": "Monthly Pass Premium",
+     "description": "Premium rewards for 30 login days"
+    },
+    "es-ES": {
+     "name": "Pase mensual Premium",
+     "description": "Premios premium por 30 días de conexión"
+    },
+    "id": {
+     "name": "Pass Bulanan Premium",
+     "description": "Hadiah premium untuk 30 hari login"
+    },
+    "it": {
+     "name": "Pass mensile Premium",
+     "description": "Premi Premium per 30 giorni di accesso"
+    },
+    "ja": {
+     "name": "月間パス・プレミアム",
+     "description": "ログイン30日分のプレミアム報酬"
+    },
+    "ko": {
+     "name": "월간 패스 프리미엄",
+     "description": "접속 30일 동안 프리미엄 보상"
+    },
+    "nl-NL": {
+     "name": "Maandpas Premium",
+     "description": "Premiumbeloningen voor 30 inlogdagen"
+    },
+    "pl": {
+     "name": "Przepustka miesięczna Premium",
+     "description": "Nagrody premium za 30 dni logowania"
+    },
+    "pt-BR": {
+     "name": "Passe Mensal Premium",
+     "description": "Prêmios Premium por 30 dias de acesso"
+    },
+    "ru": {
+     "name": "Премиум месячного пропуска",
+     "description": "Премиум-награды на 30 дней входа"
+    },
+    "sv": {
+     "name": "Månadspass Premium",
+     "description": "Premiumbelöningar för 30 inloggningsdagar"
+    },
+    "th": {
+     "name": "พาสรายเดือนพรีเมียม",
+     "description": "รางวัลพรีเมียมสำหรับการเข้าเกม 30 วัน"
+    },
+    "tr": {
+     "name": "Aylık Bilet Premium",
+     "description": "30 giriş günü boyunca premium ödüller"
+    },
+    "uk": {
+     "name": "Місячний пропуск Преміум",
+     "description": "Преміум-нагороди за 30 днів входу в гру"
+    },
+    "vi": {
+     "name": "Vé tháng Cao cấp",
+     "description": "Thưởng cao cấp cho 30 ngày đăng nhập"
+    },
+    "zh-Hans": {
+     "name": "月度通行证高级档",
+     "description": "30个登录日的高级奖励"
+    },
+    "zh-Hant": {
+     "name": "月度通行證高級版",
+     "description": "30 個登入日的高級獎勵"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.offer_boss_s",
+   "ref": "offer_boss_s",
+   "type": "CONSUMABLE",
+   "usd": "1.99",
+   "locs": {
+    "en-US": {
+     "name": "Boss rescue kit",
+     "description": "2 Anthills, 1 Vacuum, 30 min of lives"
+    },
+    "ja": {
+     "name": "ボスおたすけキット",
+     "description": "アリ塚2個、掃除機1個、ライフ無制限30分"
+    },
+    "ko": {
+     "name": "보스 구조 키트",
+     "description": "개미집 2개, 청소기 1개, 무제한 라이프 30분"
+    },
+    "ru": {
+     "name": "Набор против босса",
+     "description": "2 муравейника, пылесос и 30 мин жизней"
+    },
+    "zh-Hans": {
+     "name": "Boss救援礼包",
+     "description": "2个蚁丘、1个吸尘器和30分钟无限体力"
+    },
+    "zh-Hant": {
+     "name": "魔王救援組合",
+     "description": "2 個蟻丘、1 個吸塵器和 30 分鐘無限生命"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.offer_boss_m",
+   "ref": "offer_boss_m",
+   "type": "CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "en-US": {
+     "name": "Boss hunter kit",
+     "description": "5 Anthills, 2 Vacuums, 1 Rainbow Bug, 1 h"
+    },
+    "ja": {
+     "name": "ボスハンターキット",
+     "description": "アリ塚5個、掃除機2個、にじ虫1個、ライフ無制限1時間"
+    },
+    "ko": {
+     "name": "보스 헌터 키트",
+     "description": "개미집 5개, 청소기 2개, 무지개 벌레 1개, 무제한 라이프 1시간"
+    },
+    "ru": {
+     "name": "Набор охотника на боссов",
+     "description": "5 муравейников, 2 пылесоса, 1 радуга, 1 ч"
+    },
+    "zh-Hans": {
+     "name": "Boss猎人礼包",
+     "description": "5个蚁丘、2个吸尘器、1个彩虹虫和1小时无限体力"
+    },
+    "zh-Hant": {
+     "name": "魔王獵人組合",
+     "description": "5 個蟻丘、2 個吸塵器、1 隻彩虹蟲和 1 小時無限生命"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.offer_boss_l",
+   "ref": "offer_boss_l",
+   "type": "CONSUMABLE",
+   "usd": "9.99",
+   "locs": {
+    "en-US": {
+     "name": "Boss master kit",
+     "description": "12 Anthills, 4 Vacuums, 3 Rainbow Bugs, 2 h"
+    },
+    "ja": {
+     "name": "ボスマスターキット",
+     "description": "アリ塚12個、掃除機4個、にじ虫3個、ライフ無制限2時間"
+    },
+    "ko": {
+     "name": "보스 마스터 키트",
+     "description": "개미집 12개, 청소기 4개, 무지개 벌레 3개, 무제한 라이프 2시간"
+    },
+    "ru": {
+     "name": "Набор повелителя боссов",
+     "description": "12 муравейников, 4 пылесоса, 3 радуги, 2 ч"
+    },
+    "zh-Hans": {
+     "name": "Boss大师礼包",
+     "description": "12个蚁丘、4个吸尘器、3个彩虹虫和2小时无限体力"
+    },
+    "zh-Hant": {
+     "name": "魔王大師組合",
+     "description": "12 個蟻丘、4 個吸塵器、3 隻彩虹蟲和 2 小時無限生命"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.joker_bundle",
+   "ref": "joker_bundle",
+   "type": "CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "ar-SA": {
+     "name": "باقة الجوكر",
+     "description": "جوكر ذهبي وحزمة ذهبية"
+    },
+    "de-DE": {
+     "name": "Joker-Bündel",
+     "description": "Ein Gold-Joker und ein Goldpack"
+    },
+    "en-US": {
+     "name": "Joker bundle",
+     "description": "A gold joker and a gold pack"
+    },
+    "es-ES": {
+     "name": "Lote de comodines",
+     "description": "Un comodín de oro y un sobre dorado"
+    },
+    "fr-FR": {
+     "name": "Lot de jokers",
+     "description": "Un joker or et un paquet doré"
+    },
+    "id": {
+     "name": "Bundel joker",
+     "description": "Joker emas dan paket emas"
+    },
+    "it": {
+     "name": "Pacchetto jolly",
+     "description": "Un jolly d'oro e una bustina d'oro"
+    },
+    "ja": {
+     "name": "ジョーカーセット",
+     "description": "ゴールドジョーカーとゴールドパック"
+    },
+    "ko": {
+     "name": "조커 묶음",
+     "description": "골드 조커와 골드 팩"
+    },
+    "nl-NL": {
+     "name": "Jokerbundel",
+     "description": "Een gouden joker en een gouden pakje"
+    },
+    "pl": {
+     "name": "Zestaw z jokerem",
+     "description": "Złoty joker i złota paczka"
+    },
+    "pt-BR": {
+     "name": "Kit de curingas",
+     "description": "Um curinga de ouro e um pacote de ouro"
+    },
+    "ru": {
+     "name": "Набор с джокером",
+     "description": "Золотой джокер и золотой пак"
+    },
+    "sv": {
+     "name": "Jokerpaket",
+     "description": "En guldjoker och ett guldpaket"
+    },
+    "th": {
+     "name": "ชุดโจ๊กเกอร์",
+     "description": "โจ๊กเกอร์ทองและแพ็กทอง"
+    },
+    "tr": {
+     "name": "Joker paketi",
+     "description": "Bir altın joker ve bir altın paket"
+    },
+    "uk": {
+     "name": "Набір джокера",
+     "description": "Золотий джокер і золотий пак"
+    },
+    "vi": {
+     "name": "Gói Joker",
+     "description": "Một Joker vàng và một gói vàng"
+    },
+    "zh-Hans": {
+     "name": "百搭卡礼包",
+     "description": "一张金色百搭卡和一个黄金卡包"
+    },
+    "zh-Hant": {
+     "name": "百搭卡組合",
+     "description": "一張金百搭卡和一個黃金卡包"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.photo_pack",
+   "ref": "photo_pack",
+   "type": "CONSUMABLE",
+   "usd": "2.99",
+   "locs": {
+    "ar-SA": {
+     "name": "باقة الصور",
+     "description": "3 ألغاز صور إضافية وإطار العائلة الذهبية"
+    },
+    "en-US": {
+     "name": "Photo pack",
+     "description": "3 photo puzzles + Golden Family frame"
+    },
+    "ja": {
+     "name": "フォトパック",
+     "description": "追加の写真パズル3回分と金色のファミリー額縁"
+    },
+    "ko": {
+     "name": "사진 팩",
+     "description": "추가 사진 퍼즐 3개와 황금 가족 액자"
+    },
+    "ru": {
+     "name": "Фотонабор",
+     "description": "3 фото-уровня и рама «Золотая семья»"
+    },
+    "sv": {
+     "name": "Fotopaket",
+     "description": "3 extra fotopussel och ramen Gyllene familjen"
+    },
+    "th": {
+     "name": "แพ็กรูปถ่าย",
+     "description": "ปริศนารูปถ่ายเพิ่ม 3 ภาพ และกรอบครอบครัวทองคำ"
+    },
+    "uk": {
+     "name": "Фотонабір",
+     "description": "3 додаткові фотопазли й рама «Золота родина»"
+    },
+    "vi": {
+     "name": "Gói ảnh",
+     "description": "Thêm 3 câu đố ảnh và khung Gia đình Vàng"
+    },
+    "zh-Hans": {
+     "name": "照片礼包",
+     "description": "3个额外照片谜题和金色家庭画框"
+    },
+    "zh-Hant": {
+     "name": "照片包",
+     "description": "3 個額外照片謎題和金色家庭畫框"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.collector_monthly",
+   "ref": "collector_monthly",
+   "type": "CONSUMABLE",
+   "usd": "19.99",
+   "locs": {
+    "ar-SA": {
+     "name": "صندوق الجامع",
+     "description": "أسطورة الأسبوع و2,000 جوهرة وجوكر ذهبي"
+    },
+    "en-US": {
+     "name": "Collector's box",
+     "description": "Legend of the week, 2,000 gems, gold joker"
+    },
+    "ja": {
+     "name": "コレクターボックス",
+     "description": "今週のレジェンド、2,000ジェム、ゴールドジョーカー"
+    },
+    "ko": {
+     "name": "수집가 상자",
+     "description": "이번 주의 전설, 보석 2,000개, 골드 조커"
+    },
+    "ru": {
+     "name": "Коробка коллекционера",
+     "description": "Легенда недели, 2000 кристаллов, джокер"
+    },
+    "th": {
+     "name": "กล่องนักสะสม",
+     "description": "ตำนานประจำสัปดาห์ 2,000 เพชร และโจ๊กเกอร์ทอง"
+    },
+    "zh-Hans": {
+     "name": "收藏家礼盒",
+     "description": "本周传说、2,000宝石和一张金色百搭卡"
+    },
+    "zh-Hant": {
+     "name": "收藏家禮盒",
+     "description": "本週傳說、2,000 寶石和一張金百搭卡"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.near_miss",
+   "ref": "near_miss",
+   "type": "CONSUMABLE",
+   "usd": "0.99",
+   "locs": {
+    "en-US": {
+     "name": "Almost there!",
+     "description": "Save this attempt and get 1 Ladybug"
+    },
+    "ru": {
+     "name": "Почти получилось!",
+     "description": "Спасти попытку и 1 божья коровка"
+    }
+   }
+  }
+ ],
+ "subscriptions": [
+  {
+   "productId": "com.dawnwell.bugrestorers.vip_yearly",
+   "ref": "vip_yearly",
+   "period": "ONE_YEAR",
+   "usd": "49.99",
+   "level": 1,
+   "freeTrial3d": true,
+   "locs": {
+    "ar-SA": {
+     "name": "نادي المرمّمين، سنة",
+     "description": "VIP لمدة سنة، يتجدد تلقائيًا"
+    },
+    "de-DE": {
+     "name": "Restauratoren-Club, Jahr",
+     "description": "VIP für 1 Jahr, verlängert sich automatisch"
+    },
+    "en-US": {
+     "name": "Restorers Club, year",
+     "description": "VIP for 1 year, renews automatically"
+    },
+    "es-ES": {
+     "name": "Club de Restauradores, año",
+     "description": "VIP durante 1 año, se renueva automáticamente"
+    },
+    "fr-FR": {
+     "name": "Club des Restaurateurs, an",
+     "description": "VIP pour 1 an, renouvelé automatiquement"
+    },
+    "id": {
+     "name": "Klub Restorator, tahunan",
+     "description": "VIP selama 1 tahun, diperpanjang otomatis"
+    },
+    "it": {
+     "name": "Club dei Restauratori, anno",
+     "description": "VIP per 1 anno, rinnovo automatico"
+    },
+    "ja": {
+     "name": "修復家クラブ（1年）",
+     "description": "VIP 1年、自動更新"
+    },
+    "ko": {
+     "name": "복원가 클럽, 1년",
+     "description": "VIP 1년, 자동 갱신"
+    },
+    "nl-NL": {
+     "name": "Restauratorsclub, jaar",
+     "description": "VIP voor 1 jaar, verlengt automatisch"
+    },
+    "pl": {
+     "name": "Klub Konserwatorów, rok",
+     "description": "VIP na 1 rok, odnawia się automatycznie"
+    },
+    "pt-BR": {
+     "name": "Clube dos Restauradores, ano",
+     "description": "VIP por 1 ano, renovação automática"
+    },
+    "ru": {
+     "name": "Клуб реставраторов, год",
+     "description": "VIP на 1 год, автопродление"
+    },
+    "sv": {
+     "name": "Restauratörsklubben, år",
+     "description": "VIP i 1 år, förnyas automatiskt"
+    },
+    "th": {
+     "name": "คลับนักบูรณะ รายปี",
+     "description": "VIP 1 ปี ต่ออายุอัตโนมัติ"
+    },
+    "tr": {
+     "name": "Restoratörler Kulübü, yıl",
+     "description": "1 yıllık VIP, otomatik yenilenir"
+    },
+    "uk": {
+     "name": "Клуб реставраторів, рік",
+     "description": "VIP на 1 рік, поновлюється автоматично"
+    },
+    "vi": {
+     "name": "CLB Phục chế, 1 năm",
+     "description": "VIP 1 năm, tự động gia hạn"
+    },
+    "zh-Hans": {
+     "name": "修复师俱乐部（年）",
+     "description": "VIP 1年，自动续订"
+    },
+    "zh-Hant": {
+     "name": "修復師俱樂部（年）",
+     "description": "1 年 VIP，自動續訂"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.vip_monthly",
+   "ref": "vip_monthly",
+   "period": "ONE_MONTH",
+   "usd": "7.99",
+   "level": 2,
+   "freeTrial3d": false,
+   "locs": {
+    "ar-SA": {
+     "name": "نادي المرمّمين، شهر",
+     "description": "VIP لمدة شهر، يتجدد تلقائيًا"
+    },
+    "de-DE": {
+     "name": "Restauratoren-Club, Monat",
+     "description": "VIP für 1 Monat, verlängert sich automatisch"
+    },
+    "en-US": {
+     "name": "Restorers Club, month",
+     "description": "VIP for 1 month, renews automatically"
+    },
+    "es-ES": {
+     "name": "Club de Restauradores, mes",
+     "description": "VIP durante 1 mes, se renueva automáticamente"
+    },
+    "fr-FR": {
+     "name": "Club des Restaurateurs, mois",
+     "description": "VIP pour 1 mois, renouvelé automatiquement"
+    },
+    "id": {
+     "name": "Klub Restorator, bulanan",
+     "description": "VIP selama 1 bulan, diperpanjang otomatis"
+    },
+    "it": {
+     "name": "Club dei Restauratori, mese",
+     "description": "VIP per 1 mese, rinnovo automatico"
+    },
+    "ja": {
+     "name": "修復家クラブ（1か月）",
+     "description": "VIP 1か月、自動更新"
+    },
+    "ko": {
+     "name": "복원가 클럽, 1개월",
+     "description": "VIP 1개월, 자동 갱신"
+    },
+    "nl-NL": {
+     "name": "Restauratorsclub, maand",
+     "description": "VIP voor 1 maand, verlengt automatisch"
+    },
+    "pl": {
+     "name": "Klub Konserwatorów, miesiąc",
+     "description": "VIP na 1 miesiąc, odnawia się automatycznie"
+    },
+    "pt-BR": {
+     "name": "Clube dos Restauradores, mês",
+     "description": "VIP por 1 mês, renovação automática"
+    },
+    "ru": {
+     "name": "Клуб реставраторов, месяц",
+     "description": "VIP на 1 месяц, автопродление"
+    },
+    "sv": {
+     "name": "Restauratörsklubben, månad",
+     "description": "VIP i 1 månad, förnyas automatiskt"
+    },
+    "th": {
+     "name": "คลับนักบูรณะ รายเดือน",
+     "description": "VIP 1 เดือน ต่ออายุอัตโนมัติ"
+    },
+    "tr": {
+     "name": "Restoratörler Kulübü, ay",
+     "description": "1 aylık VIP, otomatik yenilenir"
+    },
+    "uk": {
+     "name": "Клуб реставраторів, місяць",
+     "description": "VIP на 1 місяць, поновлюється автоматично"
+    },
+    "vi": {
+     "name": "CLB Phục chế, 1 tháng",
+     "description": "VIP 1 tháng, tự động gia hạn"
+    },
+    "zh-Hans": {
+     "name": "修复师俱乐部（月）",
+     "description": "VIP 1个月，自动续订"
+    },
+    "zh-Hant": {
+     "name": "修復師俱樂部（月）",
+     "description": "1 個月 VIP，自動續訂"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.vip_weekly",
+   "ref": "vip_weekly",
+   "period": "ONE_WEEK",
+   "usd": "2.99",
+   "level": 3,
+   "freeTrial3d": false,
+   "locs": {
+    "ar-SA": {
+     "name": "نادي المرمّمين، أسبوع",
+     "description": "VIP لمدة أسبوع، يتجدد تلقائيًا"
+    },
+    "de-DE": {
+     "name": "Restauratoren-Club, Woche",
+     "description": "VIP für 1 Woche, verlängert sich automatisch"
+    },
+    "en-US": {
+     "name": "Restorers Club, week",
+     "description": "VIP for 1 week, renews automatically"
+    },
+    "id": {
+     "name": "Klub Restorator, mingguan",
+     "description": "VIP selama 1 minggu, diperpanjang otomatis"
+    },
+    "ja": {
+     "name": "修復家クラブ（1週間）",
+     "description": "VIP 1週間、自動更新"
+    },
+    "ko": {
+     "name": "복원가 클럽, 1주",
+     "description": "VIP 1주, 자동 갱신"
+    },
+    "nl-NL": {
+     "name": "Restauratorsclub, week",
+     "description": "VIP voor 1 week, verlengt automatisch"
+    },
+    "pl": {
+     "name": "Klub Konserwatorów, tydzień",
+     "description": "VIP na 1 tydzień, odnawia się automatycznie"
+    },
+    "ru": {
+     "name": "Клуб реставраторов, неделя",
+     "description": "VIP на 1 неделю, автопродление"
+    },
+    "sv": {
+     "name": "Restauratörsklubben, vecka",
+     "description": "VIP i 1 vecka, förnyas automatiskt"
+    },
+    "th": {
+     "name": "คลับนักบูรณะ รายสัปดาห์",
+     "description": "VIP 1 สัปดาห์ ต่ออายุอัตโนมัติ"
+    },
+    "tr": {
+     "name": "Restoratörler Kulübü, hafta",
+     "description": "1 haftalık VIP, otomatik yenilenir"
+    },
+    "uk": {
+     "name": "Клуб реставраторів, тиждень",
+     "description": "VIP на 1 тиждень, поновлюється автоматично"
+    },
+    "vi": {
+     "name": "CLB Phục chế, 1 tuần",
+     "description": "VIP 1 tuần, tự động gia hạn"
+    },
+    "zh-Hans": {
+     "name": "修复师俱乐部（周）",
+     "description": "VIP 1周，自动续订"
+    },
+    "zh-Hant": {
+     "name": "修復師俱樂部（週）",
+     "description": "1 週 VIP，自動續訂"
+    }
+   }
+  }
+ ],
+ "leaderboards": [
+  {
+   "vendorId": "com.dawnwell.bugrestorers.lb.total_stars",
+   "ref": "lb.total_stars",
+   "weekly": false,
+   "names": {
+    "ar-SA": "النجوم",
+    "de-DE": "Sterne",
+    "en-US": "Stars",
+    "es-ES": "Estrellas",
+    "fr-FR": "Étoiles",
+    "id": "Bintang",
+    "it": "Stelle",
+    "ja": "スター",
+    "ko": "별",
+    "nl-NL": "Sterren",
+    "pl": "Gwiazdki",
+    "pt-BR": "Estrelas",
+    "ru": "Звёзды",
+    "sv": "Stjärnor",
+    "th": "ดาว",
+    "tr": "Yıldızlar",
+    "uk": "Зірки",
+    "vi": "Sao",
+    "zh-Hans": "星星",
+    "zh-Hant": "星星"
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.lb.levels_completed",
+   "ref": "lb.levels_completed",
+   "weekly": false,
+   "names": {
+    "ar-SA": "المستويات",
+    "de-DE": "Level",
+    "en-US": "Levels",
+    "es-ES": "Niveles",
+    "fr-FR": "Niveaux",
+    "id": "Level",
+    "it": "Livelli",
+    "ja": "レベル",
+    "ko": "레벨",
+    "nl-NL": "Levels",
+    "pl": "Poziomy",
+    "pt-BR": "Fases",
+    "ru": "Уровни",
+    "sv": "Nivåer",
+    "th": "ด่าน",
+    "tr": "Bölümler",
+    "uk": "Рівні",
+    "vi": "Màn",
+    "zh-Hans": "关卡",
+    "zh-Hant": "關卡"
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.lb.daily_puzzle",
+   "ref": "lb.daily_puzzle",
+   "weekly": false,
+   "names": {
+    "en-US": "Daily Puzzle"
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.lb.weekly_stars",
+   "ref": "lb.weekly_stars",
+   "weekly": true,
+   "names": {
+    "ar-SA": "الأسبوع",
+    "de-DE": "Woche",
+    "en-US": "This week",
+    "es-ES": "Semana",
+    "fr-FR": "Semaine",
+    "id": "Minggu",
+    "it": "Settimana",
+    "ja": "今週",
+    "ko": "이번 주",
+    "nl-NL": "Week",
+    "pl": "Tydzień",
+    "pt-BR": "Semana",
+    "ru": "Неделя",
+    "sv": "Veckan",
+    "th": "สัปดาห์นี้",
+    "tr": "Hafta",
+    "uk": "Тиждень",
+    "vi": "Tuần này",
+    "zh-Hans": "本周",
+    "zh-Hant": "本週"
+   }
+  }
+ ],
+ "achievements": [
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.first_win",
+   "ref": "first_win",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "أول انتصار",
+     "description": "اربح أي مستوى"
+    },
+    "de-DE": {
+     "name": "Erster Sieg",
+     "description": "Gewinne ein beliebiges Level"
+    },
+    "en-US": {
+     "name": "First Victory",
+     "description": "Win any level"
+    },
+    "es-ES": {
+     "name": "Primera victoria",
+     "description": "Gana cualquier nivel"
+    },
+    "fr-FR": {
+     "name": "Première victoire",
+     "description": "Gagne n'importe quel niveau"
+    },
+    "id": {
+     "name": "Kemenangan Pertama",
+     "description": "Menangkan level mana saja"
+    },
+    "it": {
+     "name": "Prima vittoria",
+     "description": "Vinci un livello qualsiasi"
+    },
+    "ja": {
+     "name": "はじめての勝利",
+     "description": "どれかのレベルでクリア"
+    },
+    "ko": {
+     "name": "첫 승리",
+     "description": "아무 레벨이나 승리하기"
+    },
+    "nl-NL": {
+     "name": "Eerste zege",
+     "description": "Win een willekeurig level"
+    },
+    "pl": {
+     "name": "Pierwsze zwycięstwo",
+     "description": "Wygraj dowolny poziom"
+    },
+    "pt-BR": {
+     "name": "Primeira vitória",
+     "description": "Vença qualquer fase"
+    },
+    "ru": {
+     "name": "Первая победа",
+     "description": "Пройди любой уровень"
+    },
+    "sv": {
+     "name": "Första segern",
+     "description": "Klara valfri nivå"
+    },
+    "th": {
+     "name": "ชัยชนะแรก",
+     "description": "ชนะด่านไหนก็ได้"
+    },
+    "tr": {
+     "name": "İlk Zafer",
+     "description": "Herhangi bir bölümü kazan"
+    },
+    "uk": {
+     "name": "Перша перемога",
+     "description": "Пройди будь-який рівень"
+    },
+    "vi": {
+     "name": "Chiến thắng đầu",
+     "description": "Thắng một màn bất kỳ"
+    },
+    "zh-Hans": {
+     "name": "首次胜利",
+     "description": "赢下任意关卡"
+    },
+    "zh-Hant": {
+     "name": "首次勝利",
+     "description": "贏下任一關卡"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.levels_10",
+   "ref": "levels_10",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "متدرّب",
+     "description": "اجتز 10 مستويات"
+    },
+    "de-DE": {
+     "name": "Lehrling",
+     "description": "Schaffe 10 Level"
+    },
+    "en-US": {
+     "name": "Apprentice",
+     "description": "Pass 10 levels"
+    },
+    "es-ES": {
+     "name": "Aprendiz",
+     "description": "Supera 10 niveles"
+    },
+    "fr-FR": {
+     "name": "Apprenti",
+     "description": "Termine 10 niveaux"
+    },
+    "id": {
+     "name": "Murid Magang",
+     "description": "Selesaikan 10 level"
+    },
+    "it": {
+     "name": "Apprendista",
+     "description": "Supera 10 livelli"
+    },
+    "ja": {
+     "name": "見習い",
+     "description": "10レベルをクリア"
+    },
+    "ko": {
+     "name": "견습생",
+     "description": "10개 레벨 통과"
+    },
+    "nl-NL": {
+     "name": "Leerling",
+     "description": "Haal 10 levels"
+    },
+    "pl": {
+     "name": "Czeladnik",
+     "description": "Przejdź 10 poziomów"
+    },
+    "pt-BR": {
+     "name": "Aprendiz",
+     "description": "Passe 10 fases"
+    },
+    "ru": {
+     "name": "Подмастерье",
+     "description": "Пройди 10 уровней"
+    },
+    "sv": {
+     "name": "Lärling",
+     "description": "Klara 10 nivåer"
+    },
+    "th": {
+     "name": "นักฝึกหัด",
+     "description": "ผ่าน 10 ด่าน"
+    },
+    "tr": {
+     "name": "Çırak",
+     "description": "10 bölüm geç"
+    },
+    "uk": {
+     "name": "Підмайстер",
+     "description": "Пройди 10 рівнів"
+    },
+    "vi": {
+     "name": "Học việc",
+     "description": "Vượt 10 màn"
+    },
+    "zh-Hans": {
+     "name": "见习生",
+     "description": "通过10关"
+    },
+    "zh-Hant": {
+     "name": "見習生",
+     "description": "通過10關"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.levels_50",
+   "ref": "levels_50",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "مُرمِّم",
+     "description": "اجتز 50 مستوى"
+    },
+    "de-DE": {
+     "name": "Restaurator",
+     "description": "Schaffe 50 Level"
+    },
+    "en-US": {
+     "name": "Restorer",
+     "description": "Pass 50 levels"
+    },
+    "es-ES": {
+     "name": "Restaurador",
+     "description": "Supera 50 niveles"
+    },
+    "fr-FR": {
+     "name": "Restaurateur",
+     "description": "Termine 50 niveaux"
+    },
+    "id": {
+     "name": "Restorator",
+     "description": "Selesaikan 50 level"
+    },
+    "it": {
+     "name": "Restauratore",
+     "description": "Supera 50 livelli"
+    },
+    "ja": {
+     "name": "修復家",
+     "description": "50レベルをクリア"
+    },
+    "ko": {
+     "name": "복원가",
+     "description": "50개 레벨 통과"
+    },
+    "nl-NL": {
+     "name": "Restaurateur",
+     "description": "Haal 50 levels"
+    },
+    "pl": {
+     "name": "Konserwator",
+     "description": "Przejdź 50 poziomów"
+    },
+    "pt-BR": {
+     "name": "Restaurador",
+     "description": "Passe 50 fases"
+    },
+    "ru": {
+     "name": "Реставратор",
+     "description": "Пройди 50 уровней"
+    },
+    "sv": {
+     "name": "Konservator",
+     "description": "Klara 50 nivåer"
+    },
+    "th": {
+     "name": "นักบูรณะ",
+     "description": "ผ่าน 50 ด่าน"
+    },
+    "tr": {
+     "name": "Restoratör",
+     "description": "50 bölüm geç"
+    },
+    "uk": {
+     "name": "Реставратор",
+     "description": "Пройди 50 рівнів"
+    },
+    "vi": {
+     "name": "Thợ phục chế",
+     "description": "Vượt 50 màn"
+    },
+    "zh-Hans": {
+     "name": "修复师",
+     "description": "通过50关"
+    },
+    "zh-Hant": {
+     "name": "修復師",
+     "description": "通過50關"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.levels_100",
+   "ref": "levels_100",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "مُرمِّم بارع",
+     "description": "اجتز 100 مستوى"
+    },
+    "de-DE": {
+     "name": "Meisterrestaurator",
+     "description": "Schaffe 100 Level"
+    },
+    "en-US": {
+     "name": "Master Restorer",
+     "description": "Pass 100 levels"
+    },
+    "es-ES": {
+     "name": "Maestro restaurador",
+     "description": "Supera 100 niveles"
+    },
+    "fr-FR": {
+     "name": "Maître restaurateur",
+     "description": "Termine 100 niveaux"
+    },
+    "id": {
+     "name": "Restorator Ulung",
+     "description": "Selesaikan 100 level"
+    },
+    "it": {
+     "name": "Maestro restauratore",
+     "description": "Supera 100 livelli"
+    },
+    "ja": {
+     "name": "修復の達人",
+     "description": "100レベルをクリア"
+    },
+    "ko": {
+     "name": "복원의 달인",
+     "description": "100개 레벨 통과"
+    },
+    "nl-NL": {
+     "name": "Meesterrestaurateur",
+     "description": "Haal 100 levels"
+    },
+    "pl": {
+     "name": "Mistrz konserwacji",
+     "description": "Przejdź 100 poziomów"
+    },
+    "pt-BR": {
+     "name": "Mestre restaurador",
+     "description": "Passe 100 fases"
+    },
+    "ru": {
+     "name": "Мастер-реставратор",
+     "description": "Пройди 100 уровней"
+    },
+    "sv": {
+     "name": "Mästerkonservator",
+     "description": "Klara 100 nivåer"
+    },
+    "th": {
+     "name": "ปรมาจารย์บูรณะ",
+     "description": "ผ่าน 100 ด่าน"
+    },
+    "tr": {
+     "name": "Usta Restoratör",
+     "description": "100 bölüm geç"
+    },
+    "uk": {
+     "name": "Майстер-реставратор",
+     "description": "Пройди 100 рівнів"
+    },
+    "vi": {
+     "name": "Bậc thầy phục chế",
+     "description": "Vượt 100 màn"
+    },
+    "zh-Hans": {
+     "name": "修复大师",
+     "description": "通过100关"
+    },
+    "zh-Hant": {
+     "name": "修復大師",
+     "description": "通過100關"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.levels_200",
+   "ref": "levels_200",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "أسطورة المتحف",
+     "description": "اجتز 200 مستوى"
+    },
+    "de-DE": {
+     "name": "Museumslegende",
+     "description": "Schaffe 200 Level"
+    },
+    "en-US": {
+     "name": "Museum Legend",
+     "description": "Pass 200 levels"
+    },
+    "es-ES": {
+     "name": "Leyenda del museo",
+     "description": "Supera 200 niveles"
+    },
+    "fr-FR": {
+     "name": "Légende du musée",
+     "description": "Termine 200 niveaux"
+    },
+    "id": {
+     "name": "Legenda Museum",
+     "description": "Selesaikan 200 level"
+    },
+    "it": {
+     "name": "Leggenda del museo",
+     "description": "Supera 200 livelli"
+    },
+    "ja": {
+     "name": "美術館の伝説",
+     "description": "200レベルをクリア"
+    },
+    "ko": {
+     "name": "박물관의 전설",
+     "description": "200개 레벨 통과"
+    },
+    "nl-NL": {
+     "name": "Museumlegende",
+     "description": "Haal 200 levels"
+    },
+    "pl": {
+     "name": "Legenda muzeum",
+     "description": "Przejdź 200 poziomów"
+    },
+    "pt-BR": {
+     "name": "Lenda do museu",
+     "description": "Passe 200 fases"
+    },
+    "ru": {
+     "name": "Легенда музея",
+     "description": "Пройди 200 уровней"
+    },
+    "sv": {
+     "name": "Museilegend",
+     "description": "Klara 200 nivåer"
+    },
+    "th": {
+     "name": "ตำนานพิพิธภัณฑ์",
+     "description": "ผ่าน 200 ด่าน"
+    },
+    "tr": {
+     "name": "Müze Efsanesi",
+     "description": "200 bölüm geç"
+    },
+    "uk": {
+     "name": "Легенда музею",
+     "description": "Пройди 200 рівнів"
+    },
+    "vi": {
+     "name": "Huyền thoại bảo tàng",
+     "description": "Vượt 200 màn"
+    },
+    "zh-Hans": {
+     "name": "博物馆传奇",
+     "description": "通过200关"
+    },
+    "zh-Hant": {
+     "name": "博物館傳奇",
+     "description": "通過200關"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.first_set",
+   "ref": "first_set",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "أول مجموعة",
+     "description": "أكمل مجموعة بطاقات"
+    },
+    "de-DE": {
+     "name": "Erstes Set",
+     "description": "Vervollständige ein Kartenset"
+    },
+    "en-US": {
+     "name": "First Set",
+     "description": "Complete a card set"
+    },
+    "es-ES": {
+     "name": "Primera colección",
+     "description": "Completa una colección de cartas"
+    },
+    "fr-FR": {
+     "name": "Première série",
+     "description": "Complète une série de cartes"
+    },
+    "id": {
+     "name": "Set Pertama",
+     "description": "Lengkapi satu set kartu"
+    },
+    "it": {
+     "name": "Primo set",
+     "description": "Completa un set di carte"
+    },
+    "ja": {
+     "name": "はじめてのセット",
+     "description": "カードセットをコンプリート"
+    },
+    "ko": {
+     "name": "첫 세트",
+     "description": "카드 세트 완성하기"
+    },
+    "nl-NL": {
+     "name": "Eerste set",
+     "description": "Maak een kaartenset compleet"
+    },
+    "pl": {
+     "name": "Pierwszy zestaw",
+     "description": "Skompletuj zestaw kart"
+    },
+    "pt-BR": {
+     "name": "Primeira coleção",
+     "description": "Complete uma coleção de cartas"
+    },
+    "ru": {
+     "name": "Первый набор",
+     "description": "Собери набор карточек"
+    },
+    "sv": {
+     "name": "Första setet",
+     "description": "Samla ett kortset"
+    },
+    "th": {
+     "name": "ชุดแรก",
+     "description": "สะสมการ์ดครบหนึ่งชุด"
+    },
+    "tr": {
+     "name": "İlk Set",
+     "description": "Bir kart setini tamamla"
+    },
+    "uk": {
+     "name": "Перший набір",
+     "description": "Збери набір карток"
+    },
+    "vi": {
+     "name": "Bộ đầu tiên",
+     "description": "Hoàn thành một bộ thẻ"
+    },
+    "zh-Hans": {
+     "name": "首套卡牌",
+     "description": "集齐一套卡牌"
+    },
+    "zh-Hant": {
+     "name": "首套卡牌",
+     "description": "集滿一套卡牌"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.album_complete",
+   "ref": "album_complete",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "ألبوم كامل",
+     "description": "أكمل الألبوم كله"
+    },
+    "de-DE": {
+     "name": "Volles Album",
+     "description": "Vervollständige das ganze Album"
+    },
+    "en-US": {
+     "name": "Full Album",
+     "description": "Complete the whole album"
+    },
+    "es-ES": {
+     "name": "Álbum completo",
+     "description": "Completa todo el álbum"
+    },
+    "fr-FR": {
+     "name": "Album complet",
+     "description": "Complète tout l'album"
+    },
+    "id": {
+     "name": "Album Lengkap",
+     "description": "Lengkapi seluruh album"
+    },
+    "it": {
+     "name": "Album completo",
+     "description": "Completa l'intero album"
+    },
+    "ja": {
+     "name": "アルバム完成",
+     "description": "アルバムをすべてコンプリート"
+    },
+    "ko": {
+     "name": "앨범 완성",
+     "description": "앨범 전체 완성하기"
+    },
+    "nl-NL": {
+     "name": "Vol album",
+     "description": "Maak het hele album compleet"
+    },
+    "pl": {
+     "name": "Pełny album",
+     "description": "Skompletuj cały album"
+    },
+    "pt-BR": {
+     "name": "Álbum completo",
+     "description": "Complete o álbum inteiro"
+    },
+    "ru": {
+     "name": "Полный альбом",
+     "description": "Собери весь альбом"
+    },
+    "sv": {
+     "name": "Fullt album",
+     "description": "Fyll hela albumet"
+    },
+    "th": {
+     "name": "อัลบั้มครบ",
+     "description": "สะสมครบทั้งอัลบั้ม"
+    },
+    "tr": {
+     "name": "Tam Albüm",
+     "description": "Albümün tamamını doldur"
+    },
+    "uk": {
+     "name": "Повний альбом",
+     "description": "Збери весь альбом"
+    },
+    "vi": {
+     "name": "Album trọn vẹn",
+     "description": "Hoàn thành cả album"
+    },
+    "zh-Hans": {
+     "name": "图鉴全满",
+     "description": "集齐整本图鉴"
+    },
+    "zh-Hant": {
+     "name": "圖鑑全滿",
+     "description": "集滿整本圖鑑"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.login_7_days",
+   "ref": "login_7_days",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "زائر دائم",
+     "description": "العب 7 أيام متتالية"
+    },
+    "de-DE": {
+     "name": "Stammgast",
+     "description": "Spiele 7 Tage in Folge"
+    },
+    "en-US": {
+     "name": "Regular Visitor",
+     "description": "Play 7 days in a row"
+    },
+    "es-ES": {
+     "name": "Visitante habitual",
+     "description": "Juega 7 días seguidos"
+    },
+    "fr-FR": {
+     "name": "Habitué",
+     "description": "Joue 7 jours d'affilée"
+    },
+    "id": {
+     "name": "Pengunjung Setia",
+     "description": "Main 7 hari berturut-turut"
+    },
+    "it": {
+     "name": "Visitatore abituale",
+     "description": "Gioca 7 giorni di fila"
+    },
+    "ja": {
+     "name": "常連さん",
+     "description": "7日連続でプレイ"
+    },
+    "ko": {
+     "name": "단골 손님",
+     "description": "7일 연속 플레이"
+    },
+    "nl-NL": {
+     "name": "Vaste bezoeker",
+     "description": "Speel 7 dagen op rij"
+    },
+    "pl": {
+     "name": "Stały bywalec",
+     "description": "Graj 7 dni z rzędu"
+    },
+    "pt-BR": {
+     "name": "Visitante fiel",
+     "description": "Jogue 7 dias seguidos"
+    },
+    "ru": {
+     "name": "Постоянный гость",
+     "description": "Заходи 7 дней подряд"
+    },
+    "sv": {
+     "name": "Stamgäst",
+     "description": "Spela 7 dagar i rad"
+    },
+    "th": {
+     "name": "ขาประจำ",
+     "description": "เล่นติดต่อกัน 7 วัน"
+    },
+    "tr": {
+     "name": "Müdavim",
+     "description": "7 gün üst üste oyna"
+    },
+    "uk": {
+     "name": "Постійний гість",
+     "description": "Заходь 7 днів поспіль"
+    },
+    "vi": {
+     "name": "Khách quen",
+     "description": "Chơi 7 ngày liên tiếp"
+    },
+    "zh-Hans": {
+     "name": "常客",
+     "description": "连续7天游戏"
+    },
+    "zh-Hant": {
+     "name": "常客",
+     "description": "連續7天遊玩"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.ads_25_day",
+   "ref": "ads_25_day",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "راعي الفنون",
+     "description": "شاهد 25 فيديو في يوم واحد"
+    },
+    "de-DE": {
+     "name": "Kunstmäzen",
+     "description": "Schau 25 Videos an einem Tag"
+    },
+    "en-US": {
+     "name": "Patron of the Arts",
+     "description": "Watch 25 videos in one day"
+    },
+    "es-ES": {
+     "name": "Mecenas del arte",
+     "description": "Mira 25 vídeos en un día"
+    },
+    "fr-FR": {
+     "name": "Mécène des arts",
+     "description": "Regarde 25 vidéos en un jour"
+    },
+    "id": {
+     "name": "Pelindung Seni",
+     "description": "Tonton 25 video dalam sehari"
+    },
+    "it": {
+     "name": "Mecenate delle arti",
+     "description": "Guarda 25 video in un giorno"
+    },
+    "ja": {
+     "name": "芸術のパトロン",
+     "description": "1日に動画を25本視聴"
+    },
+    "ko": {
+     "name": "예술 후원자",
+     "description": "하루에 영상 25개 시청"
+    },
+    "nl-NL": {
+     "name": "Kunstmecenas",
+     "description": "Bekijk 25 video's op één dag"
+    },
+    "pl": {
+     "name": "Mecenas sztuki",
+     "description": "Obejrzyj 25 filmików w jeden dzień"
+    },
+    "pt-BR": {
+     "name": "Mecenas das artes",
+     "description": "Assista a 25 vídeos em um dia"
+    },
+    "ru": {
+     "name": "Меценат",
+     "description": "Посмотри 25 видео за день"
+    },
+    "sv": {
+     "name": "Konstens mecenat",
+     "description": "Titta på 25 videor på en dag"
+    },
+    "th": {
+     "name": "ผู้อุปถัมภ์ศิลปะ",
+     "description": "ดูวิดีโอ 25 คลิปในหนึ่งวัน"
+    },
+    "tr": {
+     "name": "Sanat Hamisi",
+     "description": "Bir günde 25 video izle"
+    },
+    "uk": {
+     "name": "Меценат",
+     "description": "Переглянь 25 відео за день"
+    },
+    "vi": {
+     "name": "Nhà bảo trợ nghệ thuật",
+     "description": "Xem 25 video trong một ngày"
+    },
+    "zh-Hans": {
+     "name": "艺术赞助人",
+     "description": "一天内观看25个视频"
+    },
+    "zh-Hant": {
+     "name": "藝術贊助人",
+     "description": "一天內觀看25部影片"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.first_painting",
+   "ref": "first_painting",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "أول تحفة",
+     "description": "رمّم لوحة"
+    },
+    "de-DE": {
+     "name": "Erstes Meisterwerk",
+     "description": "Restauriere ein Gemälde"
+    },
+    "en-US": {
+     "name": "First Masterpiece",
+     "description": "Restore a painting"
+    },
+    "es-ES": {
+     "name": "Primera obra maestra",
+     "description": "Restaura un cuadro"
+    },
+    "fr-FR": {
+     "name": "Premier chef-d'œuvre",
+     "description": "Restaure un tableau"
+    },
+    "id": {
+     "name": "Mahakarya Pertama",
+     "description": "Pulihkan sebuah lukisan"
+    },
+    "it": {
+     "name": "Primo capolavoro",
+     "description": "Restaura un dipinto"
+    },
+    "ja": {
+     "name": "はじめての名画",
+     "description": "絵画を1枚修復"
+    },
+    "ko": {
+     "name": "첫 걸작",
+     "description": "그림 1점 복원"
+    },
+    "nl-NL": {
+     "name": "Eerste meesterwerk",
+     "description": "Restaureer een schilderij"
+    },
+    "pl": {
+     "name": "Pierwsze arcydzieło",
+     "description": "Odnów obraz"
+    },
+    "pt-BR": {
+     "name": "Primeira obra-prima",
+     "description": "Restaure um quadro"
+    },
+    "ru": {
+     "name": "Первый шедевр",
+     "description": "Отреставрируй картину"
+    },
+    "sv": {
+     "name": "Första mästerverket",
+     "description": "Restaurera en målning"
+    },
+    "th": {
+     "name": "ผลงานชิ้นเอกแรก",
+     "description": "บูรณะภาพวาด 1 ภาพ"
+    },
+    "tr": {
+     "name": "İlk Başyapıt",
+     "description": "Bir tabloyu restore et"
+    },
+    "uk": {
+     "name": "Перший шедевр",
+     "description": "Відреставруй картину"
+    },
+    "vi": {
+     "name": "Kiệt tác đầu tiên",
+     "description": "Phục chế một bức tranh"
+    },
+    "zh-Hans": {
+     "name": "首幅杰作",
+     "description": "修复一幅画"
+    },
+    "zh-Hant": {
+     "name": "首幅傑作",
+     "description": "修復一幅畫"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.paintings_10",
+   "ref": "paintings_10",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "معرض صغير",
+     "description": "رمّم 10 لوحات"
+    },
+    "de-DE": {
+     "name": "Kleine Galerie",
+     "description": "Restauriere 10 Gemälde"
+    },
+    "en-US": {
+     "name": "Small Gallery",
+     "description": "Restore 10 paintings"
+    },
+    "es-ES": {
+     "name": "Galería pequeña",
+     "description": "Restaura 10 cuadros"
+    },
+    "fr-FR": {
+     "name": "Petite galerie",
+     "description": "Restaure 10 tableaux"
+    },
+    "id": {
+     "name": "Galeri Kecil",
+     "description": "Pulihkan 10 lukisan"
+    },
+    "it": {
+     "name": "Piccola galleria",
+     "description": "Restaura 10 dipinti"
+    },
+    "ja": {
+     "name": "小さなギャラリー",
+     "description": "絵画を10枚修復"
+    },
+    "ko": {
+     "name": "작은 갤러리",
+     "description": "그림 10점 복원"
+    },
+    "nl-NL": {
+     "name": "Kleine galerie",
+     "description": "Restaureer 10 schilderijen"
+    },
+    "pl": {
+     "name": "Mała galeria",
+     "description": "Odnów 10 obrazów"
+    },
+    "pt-BR": {
+     "name": "Pequena galeria",
+     "description": "Restaure 10 quadros"
+    },
+    "ru": {
+     "name": "Маленькая галерея",
+     "description": "Отреставрируй 10 картин"
+    },
+    "sv": {
+     "name": "Litet galleri",
+     "description": "Restaurera 10 målningar"
+    },
+    "th": {
+     "name": "แกลเลอรีเล็ก",
+     "description": "บูรณะภาพวาด 10 ภาพ"
+    },
+    "tr": {
+     "name": "Küçük Galeri",
+     "description": "10 tabloyu restore et"
+    },
+    "uk": {
+     "name": "Маленька галерея",
+     "description": "Відреставруй 10 картин"
+    },
+    "vi": {
+     "name": "Phòng tranh nhỏ",
+     "description": "Phục chế 10 bức tranh"
+    },
+    "zh-Hans": {
+     "name": "小画廊",
+     "description": "修复10幅画"
+    },
+    "zh-Hant": {
+     "name": "小畫廊",
+     "description": "修復10幅畫"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.paintings_25",
+   "ref": "paintings_25",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "معرض كبير",
+     "description": "رمّم 25 لوحة"
+    },
+    "de-DE": {
+     "name": "Große Galerie",
+     "description": "Restauriere 25 Gemälde"
+    },
+    "en-US": {
+     "name": "Big Gallery",
+     "description": "Restore 25 paintings"
+    },
+    "es-ES": {
+     "name": "Galería grande",
+     "description": "Restaura 25 cuadros"
+    },
+    "fr-FR": {
+     "name": "Grande galerie",
+     "description": "Restaure 25 tableaux"
+    },
+    "id": {
+     "name": "Galeri Besar",
+     "description": "Pulihkan 25 lukisan"
+    },
+    "it": {
+     "name": "Grande galleria",
+     "description": "Restaura 25 dipinti"
+    },
+    "ja": {
+     "name": "大きなギャラリー",
+     "description": "絵画を25枚修復"
+    },
+    "ko": {
+     "name": "큰 갤러리",
+     "description": "그림 25점 복원"
+    },
+    "nl-NL": {
+     "name": "Grote galerie",
+     "description": "Restaureer 25 schilderijen"
+    },
+    "pl": {
+     "name": "Duża galeria",
+     "description": "Odnów 25 obrazów"
+    },
+    "pt-BR": {
+     "name": "Grande galeria",
+     "description": "Restaure 25 quadros"
+    },
+    "ru": {
+     "name": "Большая галерея",
+     "description": "Отреставрируй 25 картин"
+    },
+    "sv": {
+     "name": "Stort galleri",
+     "description": "Restaurera 25 målningar"
+    },
+    "th": {
+     "name": "แกลเลอรีใหญ่",
+     "description": "บูรณะภาพวาด 25 ภาพ"
+    },
+    "tr": {
+     "name": "Büyük Galeri",
+     "description": "25 tabloyu restore et"
+    },
+    "uk": {
+     "name": "Велика галерея",
+     "description": "Відреставруй 25 картин"
+    },
+    "vi": {
+     "name": "Phòng tranh lớn",
+     "description": "Phục chế 25 bức tranh"
+    },
+    "zh-Hans": {
+     "name": "大画廊",
+     "description": "修复25幅画"
+    },
+    "zh-Hant": {
+     "name": "大畫廊",
+     "description": "修復25幅畫"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.paintings_50",
+   "ref": "paintings_50",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "متحف عظيم",
+     "description": "رمّم 50 لوحة"
+    },
+    "de-DE": {
+     "name": "Großes Museum",
+     "description": "Restauriere 50 Gemälde"
+    },
+    "en-US": {
+     "name": "Grand Museum",
+     "description": "Restore 50 paintings"
+    },
+    "es-ES": {
+     "name": "Gran museo",
+     "description": "Restaura 50 cuadros"
+    },
+    "fr-FR": {
+     "name": "Grand musée",
+     "description": "Restaure 50 tableaux"
+    },
+    "id": {
+     "name": "Museum Agung",
+     "description": "Pulihkan 50 lukisan"
+    },
+    "it": {
+     "name": "Grande museo",
+     "description": "Restaura 50 dipinti"
+    },
+    "ja": {
+     "name": "大美術館",
+     "description": "絵画を50枚修復"
+    },
+    "ko": {
+     "name": "대박물관",
+     "description": "그림 50점 복원"
+    },
+    "nl-NL": {
+     "name": "Groot museum",
+     "description": "Restaureer 50 schilderijen"
+    },
+    "pl": {
+     "name": "Wielkie muzeum",
+     "description": "Odnów 50 obrazów"
+    },
+    "pt-BR": {
+     "name": "Grande museu",
+     "description": "Restaure 50 quadros"
+    },
+    "ru": {
+     "name": "Великий музей",
+     "description": "Отреставрируй 50 картин"
+    },
+    "sv": {
+     "name": "Storslaget museum",
+     "description": "Restaurera 50 målningar"
+    },
+    "th": {
+     "name": "พิพิธภัณฑ์ยิ่งใหญ่",
+     "description": "บูรณะภาพวาด 50 ภาพ"
+    },
+    "tr": {
+     "name": "Muhteşem Müze",
+     "description": "50 tabloyu restore et"
+    },
+    "uk": {
+     "name": "Великий музей",
+     "description": "Відреставруй 50 картин"
+    },
+    "vi": {
+     "name": "Đại bảo tàng",
+     "description": "Phục chế 50 bức tranh"
+    },
+    "zh-Hans": {
+     "name": "宏伟博物馆",
+     "description": "修复50幅画"
+    },
+    "zh-Hant": {
+     "name": "宏偉博物館",
+     "description": "修復50幅畫"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.stars3_10",
+   "ref": "stars3_10",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "مُتقِن",
+     "description": "احصل على 3 نجوم في 10 مستويات"
+    },
+    "de-DE": {
+     "name": "Perfektionist",
+     "description": "Hol 3 Sterne in 10 Leveln"
+    },
+    "en-US": {
+     "name": "Perfectionist",
+     "description": "Get 3 stars on 10 levels"
+    },
+    "es-ES": {
+     "name": "Perfeccionista",
+     "description": "Consigue 3 estrellas en 10 niveles"
+    },
+    "fr-FR": {
+     "name": "Perfectionniste",
+     "description": "Obtiens 3 étoiles sur 10 niveaux"
+    },
+    "id": {
+     "name": "Perfeksionis",
+     "description": "Raih 3 bintang di 10 level"
+    },
+    "it": {
+     "name": "Perfezionista",
+     "description": "Ottieni 3 stelle in 10 livelli"
+    },
+    "ja": {
+     "name": "完璧主義者",
+     "description": "10レベルで星3つを獲得"
+    },
+    "ko": {
+     "name": "완벽주의자",
+     "description": "10개 레벨에서 별 3개 획득"
+    },
+    "nl-NL": {
+     "name": "Perfectionist",
+     "description": "Haal 3 sterren in 10 levels"
+    },
+    "pl": {
+     "name": "Perfekcjonista",
+     "description": "Zdobądź 3 gwiazdki na 10 poziomach"
+    },
+    "pt-BR": {
+     "name": "Perfeccionista",
+     "description": "Ganhe 3 estrelas em 10 fases"
+    },
+    "ru": {
+     "name": "Перфекционист",
+     "description": "Получи 3 звезды на 10 уровнях"
+    },
+    "sv": {
+     "name": "Perfektionist",
+     "description": "Få 3 stjärnor på 10 nivåer"
+    },
+    "th": {
+     "name": "นักสมบูรณ์แบบ",
+     "description": "ได้ 3 ดาวใน 10 ด่าน"
+    },
+    "tr": {
+     "name": "Mükemmeliyetçi",
+     "description": "10 bölümde 3 yıldız al"
+    },
+    "uk": {
+     "name": "Перфекціоніст",
+     "description": "Отримай 3 зірки на 10 рівнях"
+    },
+    "vi": {
+     "name": "Cầu toàn",
+     "description": "Đạt 3 sao ở 10 màn"
+    },
+    "zh-Hans": {
+     "name": "完美主义者",
+     "description": "在10个关卡获得3星"
+    },
+    "zh-Hant": {
+     "name": "完美主義者",
+     "description": "在10個關卡拿到3顆星"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.stars3_50",
+   "ref": "stars3_50",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "بلا أخطاء",
+     "description": "احصل على 3 نجوم في 50 مستوى"
+    },
+    "de-DE": {
+     "name": "Makellos",
+     "description": "Hol 3 Sterne in 50 Leveln"
+    },
+    "en-US": {
+     "name": "Flawless",
+     "description": "Get 3 stars on 50 levels"
+    },
+    "es-ES": {
+     "name": "Impecable",
+     "description": "Consigue 3 estrellas en 50 niveles"
+    },
+    "fr-FR": {
+     "name": "Sans faute",
+     "description": "Obtiens 3 étoiles sur 50 niveaux"
+    },
+    "id": {
+     "name": "Tanpa Cela",
+     "description": "Raih 3 bintang di 50 level"
+    },
+    "it": {
+     "name": "Impeccabile",
+     "description": "Ottieni 3 stelle in 50 livelli"
+    },
+    "ja": {
+     "name": "パーフェクト",
+     "description": "50レベルで星3つを獲得"
+    },
+    "ko": {
+     "name": "흠잡을 데 없음",
+     "description": "50개 레벨에서 별 3개 획득"
+    },
+    "nl-NL": {
+     "name": "Foutloos",
+     "description": "Haal 3 sterren in 50 levels"
+    },
+    "pl": {
+     "name": "Bez skazy",
+     "description": "Zdobądź 3 gwiazdki na 50 poziomach"
+    },
+    "pt-BR": {
+     "name": "Impecável",
+     "description": "Ganhe 3 estrelas em 50 fases"
+    },
+    "ru": {
+     "name": "Безупречный",
+     "description": "Получи 3 звезды на 50 уровнях"
+    },
+    "sv": {
+     "name": "Felfri",
+     "description": "Få 3 stjärnor på 50 nivåer"
+    },
+    "th": {
+     "name": "ไร้ที่ติ",
+     "description": "ได้ 3 ดาวใน 50 ด่าน"
+    },
+    "tr": {
+     "name": "Kusursuz",
+     "description": "50 bölümde 3 yıldız al"
+    },
+    "uk": {
+     "name": "Бездоганний",
+     "description": "Отримай 3 зірки на 50 рівнях"
+    },
+    "vi": {
+     "name": "Hoàn hảo",
+     "description": "Đạt 3 sao ở 50 màn"
+    },
+    "zh-Hans": {
+     "name": "无懈可击",
+     "description": "在50个关卡获得3星"
+    },
+    "zh-Hant": {
+     "name": "無懈可擊",
+     "description": "在50個關卡拿到3顆星"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.race_win_first",
+   "ref": "race_win_first",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "أسرع خنفساء",
+     "description": "اربح سباقًا"
+    },
+    "de-DE": {
+     "name": "Flinkster Käfer",
+     "description": "Gewinne ein Rennen"
+    },
+    "en-US": {
+     "name": "Fastest Bug",
+     "description": "Win a race"
+    },
+    "es-ES": {
+     "name": "Bicho veloz",
+     "description": "Gana una carrera"
+    },
+    "fr-FR": {
+     "name": "Insecte éclair",
+     "description": "Gagne une course"
+    },
+    "id": {
+     "name": "Kumbang Tercepat",
+     "description": "Menangkan balapan"
+    },
+    "it": {
+     "name": "Insetto sprint",
+     "description": "Vinci una gara"
+    },
+    "ja": {
+     "name": "最速の虫",
+     "description": "レースで勝利"
+    },
+    "ko": {
+     "name": "가장 빠른 벌레",
+     "description": "레이스에서 승리"
+    },
+    "nl-NL": {
+     "name": "Snelste beestje",
+     "description": "Win een race"
+    },
+    "pl": {
+     "name": "Najszybszy żuczek",
+     "description": "Wygraj wyścig"
+    },
+    "pt-BR": {
+     "name": "Inseto veloz",
+     "description": "Vença uma corrida"
+    },
+    "ru": {
+     "name": "Самый быстрый жук",
+     "description": "Выиграй гонку"
+    },
+    "sv": {
+     "name": "Snabbaste skalbaggen",
+     "description": "Vinn ett lopp"
+    },
+    "th": {
+     "name": "แมลงที่เร็วที่สุด",
+     "description": "ชนะการแข่งขัน"
+    },
+    "tr": {
+     "name": "En Hızlı Böcek",
+     "description": "Bir yarış kazan"
+    },
+    "uk": {
+     "name": "Найшвидший жук",
+     "description": "Виграй перегони"
+    },
+    "vi": {
+     "name": "Bọ nhanh nhất",
+     "description": "Thắng một cuộc đua"
+    },
+    "zh-Hans": {
+     "name": "最快的虫虫",
+     "description": "赢得一场竞速"
+    },
+    "zh-Hant": {
+     "name": "最快的蟲蟲",
+     "description": "贏得一場競速"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.race_win_10",
+   "ref": "race_win_10",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "بطل",
+     "description": "اربح 10 سباقات"
+    },
+    "de-DE": {
+     "name": "Champion",
+     "description": "Gewinne 10 Rennen"
+    },
+    "en-US": {
+     "name": "Champion",
+     "description": "Win 10 races"
+    },
+    "es-ES": {
+     "name": "Campeón",
+     "description": "Gana 10 carreras"
+    },
+    "fr-FR": {
+     "name": "Champion",
+     "description": "Gagne 10 courses"
+    },
+    "id": {
+     "name": "Juara",
+     "description": "Menangkan 10 balapan"
+    },
+    "it": {
+     "name": "Campione",
+     "description": "Vinci 10 gare"
+    },
+    "ja": {
+     "name": "チャンピオン",
+     "description": "レースで10回勝利"
+    },
+    "ko": {
+     "name": "챔피언",
+     "description": "레이스 10회 승리"
+    },
+    "nl-NL": {
+     "name": "Kampioen",
+     "description": "Win 10 races"
+    },
+    "pl": {
+     "name": "Mistrz",
+     "description": "Wygraj 10 wyścigów"
+    },
+    "pt-BR": {
+     "name": "Campeão",
+     "description": "Vença 10 corridas"
+    },
+    "ru": {
+     "name": "Чемпион",
+     "description": "Выиграй 10 гонок"
+    },
+    "sv": {
+     "name": "Mästare",
+     "description": "Vinn 10 lopp"
+    },
+    "th": {
+     "name": "แชมป์",
+     "description": "ชนะการแข่งขัน 10 ครั้ง"
+    },
+    "tr": {
+     "name": "Şampiyon",
+     "description": "10 yarış kazan"
+    },
+    "uk": {
+     "name": "Чемпіон",
+     "description": "Виграй 10 перегонів"
+    },
+    "vi": {
+     "name": "Nhà vô địch",
+     "description": "Thắng 10 cuộc đua"
+    },
+    "zh-Hans": {
+     "name": "冠军",
+     "description": "赢得10场竞速"
+    },
+    "zh-Hant": {
+     "name": "冠軍",
+     "description": "贏得10場競速"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.star_chest_first",
+   "ref": "star_chest_first",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "صائد الكنوز",
+     "description": "افتح صندوق النجوم"
+    },
+    "de-DE": {
+     "name": "Schatzjäger",
+     "description": "Öffne eine Sternentruhe"
+    },
+    "en-US": {
+     "name": "Treasure Hunter",
+     "description": "Open a star chest"
+    },
+    "es-ES": {
+     "name": "Cazatesoros",
+     "description": "Abre un cofre de estrellas"
+    },
+    "fr-FR": {
+     "name": "Chasseur de trésors",
+     "description": "Ouvre un coffre à étoiles"
+    },
+    "id": {
+     "name": "Pemburu Harta",
+     "description": "Buka peti bintang"
+    },
+    "it": {
+     "name": "Cacciatore di tesori",
+     "description": "Apri un forziere stellare"
+    },
+    "ja": {
+     "name": "宝探し名人",
+     "description": "スター宝箱を開ける"
+    },
+    "ko": {
+     "name": "보물 사냥꾼",
+     "description": "별 상자 열기"
+    },
+    "nl-NL": {
+     "name": "Schatzoeker",
+     "description": "Open een sterrenkist"
+    },
+    "pl": {
+     "name": "Łowca skarbów",
+     "description": "Otwórz gwiezdną skrzynię"
+    },
+    "pt-BR": {
+     "name": "Caçador de tesouros",
+     "description": "Abra um baú de estrelas"
+    },
+    "ru": {
+     "name": "Охотник за сокровищами",
+     "description": "Открой звёздный сундук"
+    },
+    "sv": {
+     "name": "Skattjägare",
+     "description": "Öppna en stjärnkista"
+    },
+    "th": {
+     "name": "นักล่าสมบัติ",
+     "description": "เปิดหีบดาว"
+    },
+    "tr": {
+     "name": "Hazine Avcısı",
+     "description": "Bir yıldız sandığı aç"
+    },
+    "uk": {
+     "name": "Мисливець за скарбами",
+     "description": "Відкрий зоряну скриню"
+    },
+    "vi": {
+     "name": "Thợ săn kho báu",
+     "description": "Mở một rương sao"
+    },
+    "zh-Hans": {
+     "name": "寻宝达人",
+     "description": "打开一个星星宝箱"
+    },
+    "zh-Hant": {
+     "name": "尋寶高手",
+     "description": "打開一個星星寶箱"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.unique_cards_50",
+   "ref": "unique_cards_50",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "جامع البطاقات",
+     "description": "امتلك 50 بطاقة مختلفة"
+    },
+    "de-DE": {
+     "name": "Sammler",
+     "description": "Besitze 50 verschiedene Karten"
+    },
+    "en-US": {
+     "name": "Collector",
+     "description": "Own 50 different cards"
+    },
+    "es-ES": {
+     "name": "Coleccionista",
+     "description": "Ten 50 cartas diferentes"
+    },
+    "fr-FR": {
+     "name": "Collectionneur",
+     "description": "Possède 50 cartes différentes"
+    },
+    "id": {
+     "name": "Kolektor",
+     "description": "Miliki 50 kartu berbeda"
+    },
+    "it": {
+     "name": "Collezionista",
+     "description": "Possiedi 50 carte diverse"
+    },
+    "ja": {
+     "name": "コレクター",
+     "description": "異なるカードを50枚集める"
+    },
+    "ko": {
+     "name": "수집가",
+     "description": "서로 다른 카드 50장 보유"
+    },
+    "nl-NL": {
+     "name": "Verzamelaar",
+     "description": "Bezit 50 verschillende kaarten"
+    },
+    "pl": {
+     "name": "Kolekcjoner",
+     "description": "Zbierz 50 różnych kart"
+    },
+    "pt-BR": {
+     "name": "Colecionador",
+     "description": "Tenha 50 cartas diferentes"
+    },
+    "ru": {
+     "name": "Коллекционер",
+     "description": "Собери 50 разных карточек"
+    },
+    "sv": {
+     "name": "Samlare",
+     "description": "Äg 50 olika kort"
+    },
+    "th": {
+     "name": "นักสะสม",
+     "description": "มีการ์ดไม่ซ้ำกัน 50 ใบ"
+    },
+    "tr": {
+     "name": "Koleksiyoncu",
+     "description": "50 farklı karta sahip ol"
+    },
+    "uk": {
+     "name": "Колекціонер",
+     "description": "Збери 50 різних карток"
+    },
+    "vi": {
+     "name": "Nhà sưu tầm",
+     "description": "Sở hữu 50 thẻ khác nhau"
+    },
+    "zh-Hans": {
+     "name": "收藏家",
+     "description": "拥有50张不同的卡牌"
+    },
+    "zh-Hant": {
+     "name": "收藏家",
+     "description": "擁有50張不同的卡牌"
+    }
+   }
+  },
+  {
+   "vendorId": "com.dawnwell.bugrestorers.ach.daily_puzzle_7",
+   "ref": "daily_puzzle_7",
+   "points": 50,
+   "locs": {
+    "ar-SA": {
+     "name": "أسبوع الألغاز",
+     "description": "حُلّ اللغز اليومي 7 أيام متتالية"
+    },
+    "de-DE": {
+     "name": "Rätselwoche",
+     "description": "Löse 7 Tage in Folge das Tagesrätsel"
+    },
+    "en-US": {
+     "name": "Puzzle Week",
+     "description": "Solve the daily puzzle 7 days in a row"
+    },
+    "es-ES": {
+     "name": "Semana de acertijos",
+     "description": "Resuelve el acertijo diario 7 días seguidos"
+    },
+    "fr-FR": {
+     "name": "Semaine d'énigmes",
+     "description": "Résous l'énigme du jour 7 jours d'affilée"
+    },
+    "id": {
+     "name": "Minggu Teka-teki",
+     "description": "Selesaikan teka-teki harian 7 hari berturut-turut"
+    },
+    "it": {
+     "name": "Settimana enigmistica",
+     "description": "Risolvi il rompicapo del giorno 7 giorni di fila"
+    },
+    "ja": {
+     "name": "パズルウィーク",
+     "description": "デイリーパズルを7日連続で解く"
+    },
+    "ko": {
+     "name": "퍼즐 위크",
+     "description": "일일 퍼즐을 7일 연속 풀기"
+    },
+    "nl-NL": {
+     "name": "Puzzelweek",
+     "description": "Los 7 dagen op rij de dagpuzzel op"
+    },
+    "pl": {
+     "name": "Tydzień łamigłówek",
+     "description": "Rozwiąż codzienną łamigłówkę 7 dni z rzędu"
+    },
+    "pt-BR": {
+     "name": "Semana de enigmas",
+     "description": "Resolva o enigma do dia 7 dias seguidos"
+    },
+    "ru": {
+     "name": "Неделя головоломок",
+     "description": "Реши ежедневную головоломку 7 дней подряд"
+    },
+    "sv": {
+     "name": "Pusselvecka",
+     "description": "Lös dagens pussel 7 dagar i rad"
+    },
+    "th": {
+     "name": "สัปดาห์ปริศนา",
+     "description": "ไขปริศนาประจำวันติดต่อกัน 7 วัน"
+    },
+    "tr": {
+     "name": "Bulmaca Haftası",
+     "description": "Günlük bulmacayı 7 gün üst üste çöz"
+    },
+    "uk": {
+     "name": "Тиждень головоломок",
+     "description": "Розв'язуй щоденну головоломку 7 днів поспіль"
+    },
+    "vi": {
+     "name": "Tuần giải đố",
+     "description": "Giải câu đố hằng ngày 7 ngày liên tiếp"
+    },
+    "zh-Hans": {
+     "name": "谜题周",
+     "description": "连续7天完成每日谜题"
+    },
+    "zh-Hant": {
+     "name": "謎題週",
+     "description": "連續7天完成每日謎題"
+    }
+   }
+  }
+ ],
+ "subscriptionGroup": {
+  "ref": "Restorers Club",
+  "locs": {
+   "ar-SA": {
+    "name": "Restorers Club"
+   },
+   "de-DE": {
+    "name": "Restorers Club"
+   },
+   "en-US": {
+    "name": "Restorers Club"
+   },
+   "es-ES": {
+    "name": "Restorers Club"
+   },
+   "fr-FR": {
+    "name": "Restorers Club"
+   },
+   "id": {
+    "name": "Restorers Club"
+   },
+   "it": {
+    "name": "Restorers Club"
+   },
+   "ja": {
+    "name": "Restorers Club"
+   },
+   "ko": {
+    "name": "Restorers Club"
+   },
+   "nl-NL": {
+    "name": "Restorers Club"
+   },
+   "pl": {
+    "name": "Restorers Club"
+   },
+   "pt-BR": {
+    "name": "Restorers Club"
+   },
+   "ru": {
+    "name": "Restorers Club"
+   },
+   "sv": {
+    "name": "Restorers Club"
+   },
+   "th": {
+    "name": "Restorers Club"
+   },
+   "tr": {
+    "name": "Restorers Club"
+   },
+   "uk": {
+    "name": "Restorers Club"
+   },
+   "vi": {
+    "name": "Restorers Club"
+   },
+   "zh-Hans": {
+    "name": "Restorers Club"
+   },
+   "zh-Hant": {
+    "name": "Restorers Club"
+   }
+  }
+ }
+}
