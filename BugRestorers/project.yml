@@ -65,6 +65,10 @@ targets:
         product: FirebaseCrashlytics
       - package: Firebase
         product: FirebaseRemoteConfig
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
       - package: GoogleMobileAds
         product: GoogleMobileAds
       - package: GoogleUMP

@@ -128,6 +128,7 @@ final class AppBootstrap: ObservableObject {
             Task { await ConsentService.shared.refreshOnLaunch() }
         }
         Analytics.refreshUserProperties()
+        CloudProgress.shared.start()
         let loadMs = Int(Date().timeIntervalSince(t0) * 1_000)
         Analytics.log(.appOpenCustom(coldStart: true, loadMs: loadMs))
         progress = 1
