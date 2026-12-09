@@ -1,0 +1,30 @@
+# Downloads the real paintings from Wikimedia Commons (public domain), re-pixelizes paintings.json from them
+# and saves 768 px square crops to BugRestorers/Resources/Paintings, then commits to main.
+name: Paintings
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - name: Download + pixelize
+        run: python3 -I tools/pixelize.py --download "$RUNNER_TEMP/dl" | tee "$RUNNER_TEMP/dl.log"
+      - name: Save art crops
+        run: python3 -I tools/ci/save_painting_art.py "$RUNNER_TEMP/dl"
+      - name: Report
+        run: |
+          echo "### Paintings" >> "$GITHUB_STEP_SUMMARY"
+          echo "- downloaded: $(ls "$RUNNER_TEMP/dl" | wc -l)" >> "$GITHUB_STEP_SUMMARY"
+          grep '^skip' "$RUNNER_TEMP/dl.log" | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          du -sh BugRestorers/Resources/Paintings
+      - name: Commit
+        run: |
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git add BugRestorers/Resources/Paintings BugRestorers/Resources/paintings.json
+          git commit -m "Real paintings from Wikimedia Commons (CI run ${{ github.run_number }})" || exit 0
+          git pull --rebase -q origin main && git push -q origin HEAD:main

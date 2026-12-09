@@ -18,6 +18,7 @@ so every entry in paintings.json is still a procedural placeholder.
 import json
 import os
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -81,15 +82,21 @@ def download(dest):
     got = {}
     for row in PAINTINGS + MASTERPIECES:
         pid, wiki = row[0], row[-1]
-        url = commons_url(wiki, 400)
+        url = commons_url(wiki, 1280)
         path = os.path.join(dest, pid + '.img')
-        try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'pixelize-script/1.0'})
-            with urllib.request.urlopen(req, timeout=30) as r, open(path, 'wb') as f:
-                f.write(r.read())
-            got[pid] = path
-        except Exception as ex:  # network blocked, missing file, ...
-            print('skip %s: %s' % (pid, ex))
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(url, headers={
+                    'User-Agent': 'BugRestorersArtFetcher/1.0 (https://baturinigor.github.io/bug-restorers/)'})
+                with urllib.request.urlopen(req, timeout=60) as r, open(path, 'wb') as f:
+                    f.write(r.read())
+                got[pid] = path
+                break
+            except Exception as ex:  # network blocked, missing file, rate limit
+                if '429' in str(ex) and attempt < 3:
+                    time.sleep(10 * (attempt + 1)); continue
+                print('skip %s: %s' % (pid, ex)); break
+        time.sleep(1.0)
     return got
 
 
