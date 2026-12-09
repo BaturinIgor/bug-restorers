@@ -54,7 +54,7 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
         run: |
-          if [ -n "$GSI" ]; then echo "$GSI" | base64 --decode > BugRestorers/Resources/GoogleService-Info.plist; echo "Firebase plist: yes"; else echo "Firebase plist: NO (analytics off in this build)"; fi
+          if [ -n "$GSI" ]; then echo "$GSI" | base64 --decode > BugRestorers/Resources/Secrets/GoogleService-Info.plist; echo "Firebase plist: yes"; else echo "Firebase plist: NO (analytics off in this build)"; fi
           if [ -n "$ASC_KEY_P8" ]; then
             mkdir -p "$RUNNER_TEMP/asc"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
             echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
@@ -132,11 +132,11 @@ jobs:
           echo "### Uploaded build $MARKETING_VERSION ($BUILD_NUMBER) to App Store Connect" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Crashlytics dSYMs
-        if: inputs.mode == 'testflight' && hashFiles('BugRestorers/Resources/GoogleService-Info.plist') != ''
+        if: inputs.mode == 'testflight' && hashFiles('BugRestorers/Resources/Secrets/GoogleService-Info.plist') != ''
         continue-on-error: true
         run: |
           UP=$(find ~/spm -path '*FirebaseCrashlytics/upload-symbols' | head -1)
-          [ -n "$UP" ] && "$UP" -gsp BugRestorers/Resources/GoogleService-Info.plist -p ios "$RUNNER_TEMP/BugRestorers.xcarchive/dSYMs"
+          [ -n "$UP" ] && "$UP" -gsp BugRestorers/Resources/Secrets/GoogleService-Info.plist -p ios "$RUNNER_TEMP/BugRestorers.xcarchive/dSYMs"
 
       - name: Keep logs
         if: always()
