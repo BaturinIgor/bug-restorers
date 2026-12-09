@@ -715,7 +715,7 @@ struct PedestalShape: View {
             Canvas { ctx, size in
                 let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                 let id = pedestalId ?? ""
-                let colors = (SkinCatalog.cosmetic(id)?.palette ?? []).map { Color(hex: $0) }
+                let colors: [Color] = []   // cosmetics carry no palette: per-id colours below
                 let body = CGRect(x: size.width * 0.2, y: size.height * 0.2, width: size.width * 0.6, height: size.height * 0.8)
                 if id.contains("cloud") {
                     let bob = CGFloat(sin(t * 2 * .pi / 3)) * 2

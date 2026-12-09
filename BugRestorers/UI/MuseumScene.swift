@@ -378,8 +378,8 @@ struct LegendaryFrameOverlay: View {
             TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { tl in
                 Canvas { ctx, size in
                     let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
-                    let def = SkinCatalog.cosmetic(id)
-                    let colors = (def?.palette ?? []).map { Color(hex: $0) }
+                    // cosmetics carry no palette: the painter uses its own colours per frame id
+                    let colors: [Color] = []
                     LegendaryFramePainter.draw(ctx, size: size, frameId: id, colors: colors, t: t)
                 }
             }
