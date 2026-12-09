@@ -1,0 +1,38 @@
+# App Store Connect API tasks (cheap Linux runner). Started by Claude via the API or by hand.
+name: App Store Connect
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "status | bundle"
+        required: true
+        default: status
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: Secrets present?
+        env:
+          A: ${{ secrets.ASC_KEY_ID }}
+          B: ${{ secrets.ASC_ISSUER_ID }}
+          C: ${{ secrets.ASC_KEY_P8 }}
+          D: ${{ secrets.APPLE_TEAM_ID }}
+          E: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+          F: ${{ secrets.FIREBASE_SA_JSON }}
+        run: |
+          {
+            echo "### Secrets"
+            for n in A:ASC_KEY_ID B:ASC_ISSUER_ID C:ASC_KEY_P8 D:APPLE_TEAM_ID E:GOOGLE_SERVICE_INFO_PLIST_B64 F:FIREBASE_SA_JSON; do
+              v=${n%%:*}; if [ -n "${!v}" ]; then echo "- ${n#*:}: set"; else echo "- ${n#*:}: MISSING"; fi
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Run
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.dawnwell.bugrestorers' }}
+        run: python3 tools/ci/asc.py "${{ inputs.command }}"
