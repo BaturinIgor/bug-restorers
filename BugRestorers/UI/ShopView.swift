@@ -412,11 +412,7 @@ struct ShopView: View {
         let gold = b.take(gemsRevealed ? economy.goldPacks : [])
         return VStack(spacing: 14) {
             if starter { starterCard }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                ForEach(coins) { pid in
-                    ProductTile(product: pid, placement: "shop_\(source)")
-                }
-            }
+            ProductGrid(products: coins, placement: "shop_\(source)")
             if !gold.isEmpty {
                 sectionTitle(L("shop.gold_for_gems"))
                 ForEach(gold) { p in
@@ -438,11 +434,7 @@ struct ShopView: View {
         // v2: only unlocked boosters (doc 10 change 7); vacuum / rainbow are gems-only.
         let boosters = b.take(BoosterID.allCases.filter { economy.isBoosterUnlocked($0) })
         return VStack(spacing: 14) {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                ForEach(products) { pid in
-                    ProductTile(product: pid, placement: "shop_\(source)")
-                }
-            }
+            ProductGrid(products: products, placement: "shop_\(source)")
             if !boosters.isEmpty {
                 sectionTitle(L("shop.boosters"))
                 ForEach(boosters) { booster in
@@ -858,6 +850,27 @@ struct GemPackTile: View {
     }
 }
 
+/// Two product tiles per row, both tiles of a row as tall as the taller one (LazyVGrid sized them separately).
+struct ProductGrid: View {
+    let products: [ProductID]
+    let placement: String
+
+    var body: some View {
+        Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+            ForEach(Array(stride(from: 0, to: products.count, by: 2)), id: \.self) { i in
+                GridRow {
+                    ProductTile(product: products[i], placement: placement)
+                    if i + 1 < products.count {
+                        ProductTile(product: products[i + 1], placement: placement)
+                    } else {
+                        Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct ProductTile: View {
     let product: ProductID
     let placement: String
@@ -901,10 +914,12 @@ struct ProductTile: View {
             }
             // Loot box rule: odds of the random packs before the purchase.
             PackOddsButton(reward: product.contents)
+            Spacer(minLength: 0)
             BuyButton(product: product, placement: placement)
         }
         .padding(12)
-        .frame(maxWidth: .infinity)
+        // Fill the row height so both tiles of a row are equally tall (Igor, Dec 11).
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.creamGradient))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
     }
