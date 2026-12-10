@@ -84,7 +84,7 @@ V2 = {
     'ads_life_daily_cap': (N, '3', 'Lives for video per day'),
     'ads_double_daily_cap': (N, '2', 'x2 coins for video per day'),
     'ads_double_rule': (S, '3stars_or_boss', 'x2 coins only on 3 stars or a boss (or "any")'),
-    'ads_inter_daily_cap': (N, '3', 'Interstitials per day (Dec 9: 5 -> 3)'),
+    'ads_inter_daily_cap': (N, '0', 'Interstitials per day (Dec 10: off at launch, Igor; RC can turn on for a test group)'),
     'ads_inter_min_level': (N, '40', 'No interstitial before this level (Dec 9: -> 40)'),
     'ads_inter_after_rewarded_sec': (N, '300', 'No interstitial this long after a rewarded'),
     'ads_inter_min_wins_in_session': (N, '2', 'Interstitial not before this win of the session'),

@@ -627,7 +627,7 @@
     },
     "ads_inter_daily_cap": {
       "defaultValue": {
-        "value": "3"
+        "value": "0"
       },
       "valueType": "NUMBER",
       "description": "Interstitials per day"

@@ -24,7 +24,7 @@ enum RCFallbacks {
         "ads_inter_after_boss": #"false"#,
         "ads_inter_after_rewarded_sec": #"300"#,
         "ads_inter_cooldown_sec": #"300"#,
-        "ads_inter_daily_cap": #"3"#,
+        "ads_inter_daily_cap": #"0"#,
         "ads_inter_min_level": #"40"#,
         "ads_inter_min_session": #"2"#,
         "ads_inter_min_wins_in_session": #"2"#,
