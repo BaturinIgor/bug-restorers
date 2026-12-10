@@ -88,29 +88,95 @@ def itch(page, tag):
         except Exception as e:
             print("itch file fail", tag, uid, e)
 
-def oga(page, tag):
+OK_LIC = re.compile(r"\b(CC0|CC-BY [34]\.0|OGA-BY [34]\.0)\b")
+BAD_LIC = re.compile(r"(GPL|BY-SA|NC)")
+
+def oga_license(html):
+    m = re.search(r"License\(s\):(.*?)(Collections:|Favorites:|File\(s\))", re.sub(r"<[^>]+>", " ", html), re.S)
+    return re.sub(r"\s+", " ", m.group(1)).replace("&nbsp;", " ").strip() if m else ""
+
+def oga(page, tag, max_mb=40):
     html = get(page).decode("utf-8", "ignore")
+    lic = oga_license(html)
+    title = re.search(r"<title>(.*?)</title>", html, re.S)
+    author = re.search(r"Author:.*?<a[^>]*>([^<]+)</a>", html, re.S)
+    # accept only if at least one permissive license is offered (dual-licensed pages list several)
+    if not OK_LIC.search(lic):
+        print("skip license", tag, repr(lic)); return
     dest = os.path.join(OUT, "oga_" + tag)
     os.makedirs(dest, exist_ok=True)
-    open(os.path.join(dest, "SOURCE.txt"), "w").write(f"{page}\n{license_lines(html)}\n")
-    for f in dict.fromkeys(re.findall(r'https://opengameart\.org/sites/default/files/[^"\']+', html)):
-        if re.search(r"\.(zip|ogg|mp3|wav)$", f, re.I):
-            save_zip_or_file(urllib.parse.unquote(f.split("/")[-1]), get(f), dest); print("ok", tag, f)
+    open(os.path.join(dest, "SOURCE.txt"), "w").write(
+        f"{page}\nTitle: {title.group(1).strip() if title else ''}\nAuthor: {author.group(1).strip() if author else ''}\n"
+        f"License(s): {lic}\n{license_lines(html)}\n")
+    files = list(dict.fromkeys(re.findall(r'https://opengameart\.org/sites/default/files/[^"\'\s>]+', html)))
+    files = [f for f in files if re.search(r"\.(zip|ogg|mp3|wav|flac)$", f, re.I)]
+    stems = {}
+    for f in files:  # one format per stem: ogg > mp3 > flac > wav > zip
+        st = re.sub(r"\.(zip|ogg|mp3|wav|flac)$", "", f.split("/")[-1], flags=re.I)
+        rank = {"ogg": 0, "mp3": 1, "flac": 2, "wav": 3, "zip": 4}[f.rsplit(".", 1)[1].lower()]
+        if st not in stems or rank < stems[st][0]:
+            stems[st] = (rank, f)
+    for _, f in list(stems.values())[:14]:
+        try:
+            blob = get(f)
+            if len(blob) > max_mb * 1e6:
+                print("skip big", f, len(blob)); continue
+            save_zip_or_file(urllib.parse.unquote(f.split("/")[-1]), blob, dest); print("ok", tag, f)
+        except Exception as e:
+            print("fail file", f, e)
+
+def oga_search(keys, art_type, n=4):
+    """art_type 13 = sound effect, 12 = music. Follows top n results (license-filtered in oga())."""
+    url = "https://opengameart.org/art-search-advanced?" + urllib.parse.urlencode(
+        {"keys": keys, "field_art_type_tid[]": art_type, "sort_by": "count", "sort_order": "DESC",
+         "field_art_licenses_tid[]": "4"})  # 4 = CC0
+    html = get(url).decode("utf-8", "ignore")
+    links = list(dict.fromkeys(re.findall(r'href="(/content/[a-z0-9\-]+)"', html)))[:n]
+    print("search", keys, links)
+    for l in links:
+        try:
+            oga("https://opengameart.org" + l, "s_" + l.split("/")[-1][:40])
+        except Exception as e:
+            print("FAIL", l, e)
+
+def gh_clone(repo, tag):
+    dest = os.path.join(OUT, "gh_" + tag)
+    r = os.system(f"git clone -q --depth 1 https://github.com/{repo}.git '{dest}' && rm -rf '{dest}/.git'")
+    if r == 0:
+        open(os.path.join(dest, "SOURCE.txt"), "a").write(f"https://github.com/{repo}\nLicense: CC0 (Kenney asset mirror)\n")
+        print("ok gh", repo)
+    else:
+        print("fail gh", repo)
 
 def font(url, name):
     dest = os.path.join(OUT, "fonts"); os.makedirs(dest, exist_ok=True)
     open(os.path.join(dest, name), "wb").write(get(url)); print("ok font", name)
 
-for job in [lambda: kenney("interface-sounds"), lambda: kenney("ui-audio"), lambda: kenney("impact-sounds"),
-            lambda: kenney("digital-audio"), lambda: kenney("music-jingles"),
-            lambda: itch("https://fablefly-music.itch.io/sunny-stroll", "sunny_stroll"),
-            lambda: itch("https://fablefly-music.itch.io/lily-paddling-down-the-stream", "lily_paddling"),
-            lambda: itch("https://sunixdev.itch.io/casual-music-pack", "casual_music_pack"),
-            lambda: oga("https://opengameart.org/content/indie-meditations-free-music-pack", "indie_meditations"),
-            lambda: oga("https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks", "ui51"),
-            lambda: font("https://github.com/google/fonts/raw/main/ofl/rubik/Rubik%5Bwght%5D.ttf", "Rubik.ttf"),
-            lambda: font("https://github.com/google/fonts/raw/main/ofl/nunito/Nunito%5Bwght%5D.ttf", "Nunito.ttf"),
-            lambda: font("https://github.com/google/fonts/raw/main/ofl/balsamiqsans/BalsamiqSans-Bold.ttf", "BalsamiqSans-Bold.ttf")]:
+O = "https://opengameart.org/content/"
+JOBS = [lambda: oga(O + "indie-meditations-free-music-pack", "indie_meditations"),
+        lambda: oga(O + "51-ui-sound-effects-buttons-switches-and-clicks", "ui51")]
+for slug in ["interface-sounds", "54-casino-sound-effects-cards-dice-chips", "multiple-dice-rolling", "5-dice-rolling",
+             "2-dice-roll-29-throws", "50-rpg-sound-effects", "music-jingles", "impact-sounds", "ui-audio",
+             "cc0-sound-effects", "sound-items", "wintery-loop", "short-loop-winter-theme", "snow-theme", "four-winter",
+             "happy-synths-loop-with-slight-christmas-feeling", "pleasant-creek", "calm-bgm", "rpg-piano-music",
+             "happy-clappy-loop", "happy-adventure-loop", "happy-menu-song", "flowerbed-fields-loop", "game-music-3",
+             "magic-sfx-sample", "level-up-sound-effects", "8-wet-squish-slurp-impacts", "inventory-sound-effects",
+             "100-cc0-sfx", "won-orchestral-winning-jingle", "sound-effects-pack", "cute-sounds"]:
+    JOBS.append(lambda slug=slug: oga(O + slug, slug.replace("-", "_")[:40]))
+for keys, t in [("music box", 12), ("cozy", 12), ("relaxing piano", 12), ("puzzle", 12), ("christmas", 12),
+                ("romantic", 12), ("magic", 12), ("dig", 13), ("shovel", 13), ("chime", 13), ("coin", 13),
+                ("page turn", 13), ("pop", 13), ("whoosh", 13), ("bells", 13), ("sparkle", 13), ("stamp", 13),
+                ("jingle", 13)]:
+    JOBS.append(lambda keys=keys, t=t: oga_search(keys, t))
+for repo, tag in [("Calinou/kenney-interface-sounds", "kenney_interface"), ("Calinou/kenney-ui-audio", "kenney_ui_audio"),
+                  ("Calinou/kenney-impact-sounds", "kenney_impact"), ("Calinou/kenney-music-jingles", "kenney_jingles"),
+                  ("Calinou/kenney-casino-audio", "kenney_casino"), ("Calinou/kenney-rpg-audio", "kenney_rpg"),
+                  ("Calinou/kenney-digital-audio", "kenney_digital")]:
+    JOBS.append(lambda repo=repo, tag=tag: gh_clone(repo, tag))
+for fn in [("rubik/Rubik%5Bwght%5D.ttf", "Rubik.ttf"), ("nunito/Nunito%5Bwght%5D.ttf", "Nunito.ttf"),
+           ("balsamiqsans/BalsamiqSans-Bold.ttf", "BalsamiqSans-Bold.ttf")]:
+    JOBS.append(lambda fn=fn: font("https://github.com/google/fonts/raw/main/ofl/" + fn[0], fn[1]))
+for job in JOBS:
     try:
         job()
     except Exception as e:
