@@ -862,19 +862,36 @@ struct RewardRow: View {
 
     var body: some View {
         if wrap {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: iconSize * 3.6), spacing: 8, alignment: .leading)],
-                      alignment: .leading, spacing: 6) {
-                ForEach(reward.displayItems) { item in itemView(item) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            grid
         } else {
-            HStack(spacing: 12) {
-                ForEach(reward.displayItems) { item in itemView(item) }
+            // One line when it fits, else rows: a single HStack wider than the screen stretched the whole
+            // root view on device (starter pack popup, TestFlight 43).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    ForEach(reward.displayItems) { item in itemView(item, fixed: true) }
+                }
+                centeredGrid
             }
         }
     }
 
-    @ViewBuilder private func itemView(_ item: RewardItem) -> some View {
+    private var grid: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: iconSize * 3.6), spacing: 8, alignment: .leading)],
+                  alignment: .leading, spacing: 6) {
+            ForEach(reward.displayItems) { item in itemView(item, fixed: false) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var centeredGrid: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: min(3, max(1, reward.displayItems.count))),
+                  alignment: .center, spacing: 8) {
+            ForEach(reward.displayItems) { item in itemView(item, fixed: false) }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder private func itemView(_ item: RewardItem, fixed: Bool) -> some View {
         HStack(spacing: 4) {
             if item.id == "coins" {
                 CoinIcon(size: iconSize)
@@ -885,7 +902,7 @@ struct RewardRow: View {
             } else {
                 SymbolArt(item.systemImage, art: item.art, size: iconSize, color: item.color)
             }
-            if wrap {
+            if !fixed {
                 // Grid cell: shrink a long amount instead of overflowing the cell.
                 Text(item.amount)
                     .font(Theme.display(iconSize * 0.8))

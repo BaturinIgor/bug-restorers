@@ -224,8 +224,9 @@ struct ShopView: View {
                         // of shrinking to ~8 pt (de / nl / sv / pl / ru / uk / th screenshots).
                         Text(t.title)
                             .font(Theme.font(13, .heavy))
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.85)
+                            // One word ("Кристаллы") never breaks mid-word: it shrinks on one line instead.
+                            .lineLimit(t.title.contains(" ") ? 2 : 1)
+                            .minimumScaleFactor(t.title.contains(" ") ? 0.85 : 0.7)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }

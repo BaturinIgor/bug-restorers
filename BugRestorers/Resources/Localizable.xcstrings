@@ -20603,7 +20603,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "БЕЗКОШТОВНО"
+            "value": "БЕЗКОШТ."
           }
         },
         "vi": {
@@ -20781,7 +20781,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Movimientos %ld / %ld"
+            "value": "Mov. %ld / %ld"
           }
         },
         "fr": {
