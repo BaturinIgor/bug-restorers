@@ -648,7 +648,9 @@ struct LevelNode: View {
                         .foregroundColor(Theme.textOnDarkSoft)
                 } else {
                     Text("\(level)")
-                        .font(Theme.font(isCurrent ? 28 : 22, .heavy))
+                        .font(Theme.display(isCurrent ? 28 : 22))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .foregroundColor(isCurrent ? .white : Theme.ink)
                         .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 1.5)
                 }

@@ -43,7 +43,9 @@ struct PaintingCompleteView: View {
             VStack(spacing: 16) {
                 Spacer(minLength: 10)
                 Text(L("complete.title"))
-                    .font(Theme.font(30, .heavy))
+                    .font(Theme.display(30))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)
                     .shadow(color: Theme.accentDark, radius: 0, x: 0, y: 3)
                     .multilineTextAlignment(.center)
@@ -64,7 +66,8 @@ struct PaintingCompleteView: View {
 
                 VStack(spacing: 6) {
                     Text(p.localizedTitle)
-                        .font(Theme.font(24, .heavy))
+                        .font(Theme.display(24))
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundColor(Theme.ink)
                         .multilineTextAlignment(.center)
                     Text("\(p.localizedAuthor), \(String(p.year))")

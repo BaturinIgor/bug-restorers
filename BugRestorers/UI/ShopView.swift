@@ -185,7 +185,9 @@ struct ShopView: View {
                 ScreenHeader(title: L("shop.title"), onBack: onClose)
             } else {
                 Text(L("shop.title"))
-                    .font(Theme.font(26, .heavy))
+                    .font(Theme.display(26))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.textOnDark)
                     .padding(.leading, 16)
                 Spacer()
@@ -473,7 +475,7 @@ struct ShopView: View {
                 .juicePulse(true, amount: 0.04, period: 1.8)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L("product.starter_pack"))
-                        .font(Theme.font(22, .heavy))
+                        .font(Theme.display(22))
                         .foregroundColor(Theme.ink)
                         .lineLimit(2)
                         .minimumScaleFactor(0.7)
@@ -506,7 +508,9 @@ struct ShopView: View {
                 SymbolArt(ProductID.starterPack.symbolName, art: ProductID.starterPack.artName, size: 30, color: Theme.accentDark, weight: .bold)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("product.starter_pack"))
-                        .font(Theme.font(20, .heavy))
+                        .font(Theme.display(20))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .foregroundColor(Theme.ink)
                     if let exp = storeService.starterOfferExpiresAt {
                         TimerLabel(until: exp, font: Theme.font(13, .bold), color: Theme.red)
@@ -750,7 +754,7 @@ struct GemPackTile: View {
                     }
                 }
             Text(Self.grouped(first && k > 1 ? product.gemsAmount * k : product.gemsAmount))
-                .font(Theme.font(20, .heavy))
+                .font(Theme.display(20))
                 .foregroundColor(Theme.ink)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -904,7 +908,7 @@ struct BuyButton: View {
                 // lines to captions; the subtitle (billed price) may wrap instead of shrinking.
                 VStack(spacing: 2) {
                     Text(title)
-                        .font(Theme.font(21, .heavy))
+                        .font(Theme.display(21))
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     Text(subtitle)

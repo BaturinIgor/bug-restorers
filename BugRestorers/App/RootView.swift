@@ -790,7 +790,9 @@ struct SplashView: View {
             }
             VStack(spacing: 4) {
                 Text(L("app.title"))
-                    .font(Theme.font(38, .heavy))
+                    .font(Theme.display(38))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)
                     .shadow(color: Theme.goldDark, radius: 0, x: 0, y: 3)
                 Text(L("app.slogan"))
@@ -830,7 +832,9 @@ struct ConsentView: View {
             }
             VStack(spacing: 12) {
                 Text(L("consent.title"))
-                    .font(Theme.font(26, .heavy))
+                    .font(Theme.display(26))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.ink)
                 Text(L("consent.body"))
                     .font(Theme.bodyFont)

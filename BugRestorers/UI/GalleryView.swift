@@ -120,7 +120,9 @@ struct GalleryView: View {
         VStack(spacing: 10) {
             HStack {
                 Text(L("gallery.title"))
-                    .font(Theme.font(26, .heavy))
+                    .font(Theme.display(26))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.textOnDark)
                 Spacer()
                 InfoPill(systemImage: "photo.artframe",
@@ -252,7 +254,8 @@ struct PaintingDetailView: View {
                         .frame(maxWidth: 300)
                     VStack(spacing: 6) {
                         Text(p.localizedTitle)
-                            .font(Theme.font(24, .heavy))
+                            .font(Theme.display(24))
+                            .fixedSize(horizontal: false, vertical: true)
                             .foregroundColor(Theme.ink)
                             .multilineTextAlignment(.center)
                         Text(verbatim: "\(p.localizedAuthor), \(String(p.year))")

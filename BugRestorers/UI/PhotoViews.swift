@@ -541,7 +541,9 @@ struct PhotoCompleteView: View {
         VStack(spacing: 16) {
             Spacer()
             Text(L("photo.complete_title"))
-                .font(Theme.font(30, .heavy))
+                .font(Theme.display(30))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundColor(Theme.goldLight)
             if let photo, let p = PhotoBridge.painting(photo) {
                 PhotoPixelsView(painting: p, image: ArtImages.photo(photo.id))

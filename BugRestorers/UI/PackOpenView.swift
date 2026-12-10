@@ -134,7 +134,9 @@ struct PackOpenView: View {
         VStack(spacing: 18) {
             Spacer()
             Text(type.displayName)
-                .font(Theme.font(28, .heavy))
+                .font(Theme.display(28))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundColor(Theme.goldLight)
             TimelineView(.animation(minimumInterval: nil, paused: chargeStart == nil)) { tl in
                 let k = chargeStart.map { min(1, tl.date.timeIntervalSince($0) / 0.9) } ?? 0
@@ -220,7 +222,9 @@ struct PackOpenView: View {
                 if flipped {
                     if item.isNew {
                         Text(L("card.new_long"))
-                            .font(Theme.font(24, .heavy))
+                            .font(Theme.display(24))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .foregroundColor(Theme.goldLight)
                             .shadow(color: Theme.accentDark, radius: 0, x: 0, y: 2)
                             .background(BurstRays(color: Theme.goldLight, rays: 12).frame(width: 220, height: 120).opacity(0.7))
@@ -232,7 +236,9 @@ struct PackOpenView: View {
                             Image(systemName: "star.fill").foregroundColor(Theme.coin)
                             Text("+\(item.starsGained)")
                         }
-                        .font(Theme.font(20, .heavy))
+                        .font(Theme.display(20))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .foregroundColor(Theme.textOnDark)
                     }
                 } else {
@@ -257,7 +263,9 @@ struct PackOpenView: View {
         ScrollView {
             VStack(spacing: 16) {
                 Text(L("pack.summary"))
-                    .font(Theme.font(26, .heavy))
+                    .font(Theme.display(26))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)
                     .onAppear { celebrateSets(r) }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {

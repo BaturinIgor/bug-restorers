@@ -1,5 +1,5 @@
-Жуки-реставраторы: audio credits
-================================
+Жуки-реставраторы: audio and font credits
+=========================================
 
 MUSIC
 music_main.m4a          "lvl 2 - The Village"           \
@@ -32,3 +32,8 @@ sfx_dig_crumble, sfx_dice_land, sfx_merge_pop, sfx_winter_bells
                         https://opengameart.org/content/100-cc0-sfx
 Changes to SFX: trimmed silence, mono 44.1 kHz, level-normalised (winter bells low-passed).
 All other sounds are synthesized in code (SoundEngine.swift).
+
+FONTS
+Nunito-Black.ttf        Nunito by The Nunito Project Authors
+                        Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+                        SIL Open Font License, Version 1.1 (full text below)

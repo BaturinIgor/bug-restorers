@@ -165,7 +165,9 @@ struct CardDetailView: View {
                         VStack(spacing: 8) {
                             HStack {
                                 Text(species.displayName)
-                                    .font(Theme.font(20, .heavy))
+                                    .font(Theme.display(20))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
                                     .foregroundColor(Theme.ink)
                                 Spacer()
                                 RarityStars(rarity: card.rarity, size: 16)

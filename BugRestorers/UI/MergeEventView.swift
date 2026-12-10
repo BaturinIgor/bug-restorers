@@ -73,7 +73,9 @@ struct MergeEventView: View {
         HStack(spacing: 4) {
             EventTokenIcon(size: 28, event: event)
             Text("\(events.eventTokenCount(event))")
-                .font(Theme.font(18, .heavy))
+                .font(Theme.display(18))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundColor(Theme.ink)
                 .monospacedDigit()
         }

@@ -15,7 +15,9 @@ struct EventsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(L("events.title"))
-                    .font(Theme.font(26, .heavy))
+                    .font(Theme.display(26))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.textOnDark)
 
                 if events.rewardsBlocked {
@@ -375,7 +377,7 @@ struct EventThemeBanner: View {
                 .overlay(alignment: .leading) {
                     GeometryReader { geo in
                         Text(title)
-                            .font(Theme.font(20, .heavy))
+                            .font(Theme.display(20))
                             .foregroundColor(.white)
                             .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
                             .lineLimit(2)
@@ -402,7 +404,7 @@ struct WinterTaleBanner: View {
                 .overlay(alignment: .leading) {
                     GeometryReader { geo in
                         Text(CoreLocale.text("event.winter_tale.title", fallback: "Winter Tale"))
-                            .font(Theme.font(24, .heavy))
+                            .font(Theme.display(24))
                             .foregroundColor(.white)
                             .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
                             .lineLimit(2)

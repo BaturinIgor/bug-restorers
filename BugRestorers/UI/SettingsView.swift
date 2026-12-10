@@ -295,7 +295,13 @@ struct CreditsSheet: View {
     private var text: String {
         let url = Bundle.main.url(forResource: "CREDITS", withExtension: "txt", subdirectory: "Audio")
             ?? Bundle.main.url(forResource: "CREDITS", withExtension: "txt")
-        return url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+        let credits = url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+        // The SIL OFL 1.1 text must ship with Nunito; show it under the credits.
+        let ofl = (Bundle.main.url(forResource: "Nunito-OFL", withExtension: "txt", subdirectory: "Fonts")
+            ?? Bundle.main.url(forResource: "Nunito-OFL", withExtension: "txt"))
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+        guard let ofl, !ofl.isEmpty else { return credits }
+        return credits + "\n\nNUNITO FONT LICENSE (Fonts/Nunito-OFL.txt)\n" + ofl
     }
     var body: some View {
         VStack(spacing: 8) {

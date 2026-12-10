@@ -127,7 +127,8 @@ struct RescueHeader: View {
         VStack(spacing: 6) {
             if info.near {
                 Text(LP("fail.near_miss", info.cellsLeft))
-                    .font(Theme.font(22, .heavy))
+                    .font(Theme.display(22))
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundColor(Theme.accentDark)
                     .multilineTextAlignment(.center)
                     .juicePulse(true, amount: 0.05, period: 1.0)
@@ -187,7 +188,7 @@ struct RescuePreviewCard: View {
                         SquadBugView(species: g.species)
                             .frame(width: 30, height: 30)
                         Text("+\(g.count)")
-                            .font(Theme.font(18, .heavy))
+                            .font(Theme.display(18))
                             .foregroundColor(Theme.ink)
                         Text(g.species.displayName)
                             .font(Theme.font(13, .bold))

@@ -32,7 +32,7 @@ struct ProfileView: View {
                             }
                         // Empty name: the default "Restorer #A1B2" reads as the name (not "Your name").
                         TextField("", text: $name, prompt: Text(defaultName(st.playerId)).foregroundColor(Theme.ink.opacity(0.75)))
-                            .font(Theme.font(20, .heavy))
+                            .font(Theme.display(20))
                             .foregroundColor(Theme.ink)
                             .multilineTextAlignment(.center)
                             .textInputAutocapitalization(.words)
@@ -122,7 +122,7 @@ struct ProfileView: View {
             SymbolArt(symbol, art: ProfileView.statArt[symbol], size: 26, color: Theme.accentDark)
                 .frame(height: 36)
             Text(value)
-                .font(Theme.font(22, .heavy))
+                .font(Theme.display(22))
                 .foregroundColor(Theme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

@@ -77,7 +77,9 @@ struct RaceView: View {
                 .font(.system(size: 44, weight: .bold))
                 .foregroundColor(place == 1 ? Theme.coin : (place <= 3 ? Theme.gold : Theme.inkSoft))
             Text(LF("race.place", place))
-                .font(Theme.font(22, .heavy))
+                .font(Theme.display(22))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundColor(Theme.ink)
             if !race.rewardClaimed && place <= 3 {
                 PrimaryButton(L("events.claim"), systemImage: "gift.fill", kind: .green, fullWidth: true) {

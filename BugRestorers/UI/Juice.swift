@@ -550,7 +550,7 @@ struct RestoredStamp: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(Theme.font(22, .heavy))
+            .font(Theme.display(22))
             .tracking(1.5)
             .multilineTextAlignment(.center)
             .foregroundColor(Theme.redDark)

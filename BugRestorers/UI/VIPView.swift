@@ -104,7 +104,9 @@ struct VIPView: View {
                     .foregroundStyle(Theme.goldGradient)
             }
             Text(L("vip.title"))
-                .font(Theme.font(26, .heavy))
+                .font(Theme.display(26))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundColor(Theme.textOnDark)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)

@@ -256,7 +256,7 @@ struct CoinLabel: View {
         HStack(spacing: 6) {
             CoinIcon(size: size + 6)
             Text(CoinLabel.format(amount))
-                .font(Theme.font(size, .heavy))
+                .font(Theme.display(size))
                 .foregroundColor(Theme.textOnDark)
                 .monospacedDigit()
                 .contentTransition(.numericText())
@@ -349,7 +349,7 @@ struct GemLabel: View {
         HStack(spacing: 6) {
             GemIcon(size: size + 6)
             Text(CoinLabel.format(amount))
-                .font(Theme.font(size, .heavy))
+                .font(Theme.display(size))
                 .foregroundColor(Theme.textOnDark)
                 .monospacedDigit()
                 .contentTransition(.numericText())
@@ -413,7 +413,7 @@ struct LivesLabel: View {
                             .foregroundColor(.white)
                     } else {
                         Text("\(economy.lives)")
-                            .font(Theme.font(size * 0.8, .heavy))
+                            .font(Theme.display(size * 0.8))
                             .foregroundColor(.white)
                     }
                 }
@@ -640,9 +640,11 @@ struct ProgressBar: View {
                 }
                 if let label {
                     Text(label)
-                        .font(Theme.font(height * 0.65, .heavy))
+                        .font(Theme.display(height * 0.65))
                         .foregroundColor(.white)
                         .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -886,13 +888,13 @@ struct RewardRow: View {
             if wrap {
                 // Grid cell: shrink a long amount instead of overflowing the cell.
                 Text(item.amount)
-                    .font(Theme.font(iconSize * 0.8, .heavy))
+                    .font(Theme.display(iconSize * 0.8))
                     .foregroundColor(textColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             } else {
                 Text(item.amount)
-                    .font(Theme.font(iconSize * 0.8, .heavy))
+                    .font(Theme.display(iconSize * 0.8))
                     .foregroundColor(textColor)
                     .lineLimit(1)
                     .fixedSize()

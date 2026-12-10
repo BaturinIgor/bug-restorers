@@ -127,7 +127,9 @@ struct LuckyWheelView: View {
         if let won, !spinning {
             VStack(spacing: 10) {
                 Text(won.big == true ? L("wheel.jackpot") : L("wheel.won"))
-                    .font(Theme.font(won.big == true ? 22 : 18, .heavy))
+                    .font(Theme.display(won.big == true ? 22 : 18))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(won.big == true ? Theme.accent : Theme.ink)
                 RewardRow(reward: won.reward, iconSize: 26)
                 buttons

@@ -47,7 +47,9 @@ struct AlbumView: View {
         VStack(spacing: 8) {
             HStack {
                 Text(LF("album.season", album.seasonName))
-                    .font(Theme.font(24, .heavy))
+                    .font(Theme.display(24))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.textOnDark)
                 Spacer()
                 if let end = album.seasonEnd, end > Date() {

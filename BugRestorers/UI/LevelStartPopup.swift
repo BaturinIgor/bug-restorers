@@ -142,7 +142,9 @@ struct LivesEmptyView: View {
                             .foregroundColor(.white)
                     } else {
                         Text("\(economy.lives)")
-                            .font(Theme.font(30, .heavy))
+                            .font(Theme.display(30))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .foregroundColor(.white)
                     }
                 }

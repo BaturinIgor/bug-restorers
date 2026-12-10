@@ -157,7 +157,9 @@ struct MechanicIntroView: View {
         SceneStage(onSkip: finish) {
             VStack(spacing: 16) {
                 Text(L("mech.title"))
-                    .font(Theme.font(26, .heavy))
+                    .font(Theme.display(26))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)
                     .shadow(color: .black, radius: 2)
                 HStack(alignment: .bottom, spacing: 8) {
@@ -297,7 +299,7 @@ enum MechanicDemoPainter {
                 let c = center(b.path.last ?? b.tap)
                 var g = ctx
                 g.opacity = 1 - u
-                g.draw(Text(label).font(Theme.font(22, .heavy)).foregroundColor(Theme.goldLight),
+                g.draw(Text(label).font(Theme.display(22)).foregroundColor(Theme.goldLight),
                        at: CGPoint(x: c.x, y: c.y - cell * 0.4 - CGFloat(u) * cell * 0.6))
             }
         }

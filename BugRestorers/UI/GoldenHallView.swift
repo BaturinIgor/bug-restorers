@@ -92,7 +92,9 @@ struct GoldenHallLocked: View {
             }
             .overlay(Image(systemName: "lock.fill").font(.system(size: 34, weight: .bold)).foregroundColor(Theme.goldDark))
             Text(LF("golden.progress", hall.progress.have, hall.progress.need))
-                .font(Theme.font(20, .heavy))
+                .font(Theme.display(20))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundColor(Theme.goldLight)
             ProgressBar(value: Double(hall.progress.have) / Double(max(1, hall.progress.need)), height: 16, tint: Theme.gold,
                         label: "\(hall.progress.have)/\(hall.progress.need)")

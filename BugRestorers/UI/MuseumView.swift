@@ -1078,7 +1078,7 @@ struct HallListSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(L("museum.halls"))
-                .font(Theme.font(20, .heavy))
+                .font(Theme.display(20))
                 .foregroundColor(Theme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

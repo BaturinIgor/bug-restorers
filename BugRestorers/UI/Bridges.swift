@@ -235,9 +235,11 @@ struct InfoPill: View {
                 .font(.system(size: 14, weight: .bold))
                 .foregroundColor(tint)
             Text(text)
-                .font(Theme.font(15, .heavy))
+                .font(Theme.display(15))
                 .foregroundColor(Theme.textOnDark)
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
@@ -255,7 +257,7 @@ struct ScreenHeader: View {
         HStack(spacing: 10) {
             IconButton("chevron.backward", size: 40, action: onBack)
             Text(title)
-                .font(Theme.font(24, .heavy))
+                .font(Theme.display(24))
                 .foregroundColor(Theme.textOnDark)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

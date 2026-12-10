@@ -108,7 +108,7 @@ struct WinView: View {
                     .position(x: w * x, y: h * y)
             }
             Text(title)
-                .font(Theme.font(26, .heavy))
+                .font(Theme.display(26))
                 .foregroundColor(Color(hex: "#5A1420"))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -130,7 +130,9 @@ struct WinView: View {
                     winBanner(width: min(geo.size.width - 40, 360))
                 } else {
                 Text(title)
-                    .font(Theme.font(34, .heavy))
+                    .font(Theme.display(34))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)
                     .shadow(color: Theme.accentDark, radius: 0, x: 0, y: 3)
                     .offset(y: titleIn || reduceMotion ? 0 : -120)
@@ -176,7 +178,7 @@ struct WinView: View {
                     Spacer()
                     HStack(spacing: 6) {
                         CoinIcon(size: 24)
-                        CountingText(value: shownCoins, font: Theme.font(18, .heavy), color: Theme.textOnDark)
+                        CountingText(value: shownCoins, font: Theme.display(18), color: Theme.textOnDark)
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
@@ -427,7 +429,8 @@ struct WinView: View {
             HStack(spacing: 8) {
                 CoinIcon(size: 28)
                 Text("+\(bridge.dailyCoins)")
-                    .font(Theme.font(26, .heavy))
+                    .font(Theme.display(26))
+                    .lineLimit(1)
                     .foregroundColor(Theme.ink)
             }
             .opacity(step >= 4 ? 1 : 0)
@@ -452,8 +455,8 @@ struct WinView: View {
             HStack(spacing: 6) {
                 CoinIcon(size: 30)
                 HStack(spacing: 0) {
-                    Text("+").font(Theme.font(26, .heavy)).foregroundColor(Theme.ink)
-                    CountingText(value: rewardCoins, font: Theme.font(26, .heavy), color: Theme.ink)
+                    Text("+").font(Theme.display(26)).foregroundColor(Theme.ink)
+                    CountingText(value: rewardCoins, font: Theme.display(26), color: Theme.ink)
                 }
                 .environment(\.layoutDirection, .leftToRight)   // "+120", not "120+", in RTL too
             }
@@ -471,7 +474,8 @@ struct WinView: View {
                             }
                         }
                     Text("+\(museumStars)")
-                        .font(Theme.font(20, .heavy))
+                        .font(Theme.display(20))
+                        .lineLimit(1)
                         .foregroundColor(Theme.ink)
                 }
                 .accessibilityLabel(Text(LF("win.museum_stars", museumStars)))
@@ -480,7 +484,8 @@ struct WinView: View {
                 HStack(spacing: 4) {
                     EventTokenIcon(size: 20)
                     Text("+\(tokens)")
-                        .font(Theme.font(20, .heavy))
+                        .font(Theme.display(20))
+                        .lineLimit(1)
                         .foregroundColor(Theme.ink)
                 }
             }

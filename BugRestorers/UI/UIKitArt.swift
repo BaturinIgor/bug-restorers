@@ -189,7 +189,7 @@ struct KitRibbon: View {
 
     var body: some View {
         Text(title)
-            .font(Theme.font(fontSize, .heavy))
+            .font(Theme.display(fontSize))
             .foregroundColor(.white)
             .shadow(color: Color(hex: "#5A1420"), radius: 0, x: 0, y: 2)
             .lineLimit(1)
@@ -230,9 +230,11 @@ struct PlayPlaqueStyle: ButtonStyle {
         let pressed = configuration.isPressed
         if !boss, UIKitArt.has("ui_play_plaque") {
             configuration.label
-                .font(Theme.font(24, .heavy))
+                .font(Theme.display(24))
                 .foregroundColor(.white)
                 .shadow(color: Color(hex: "#0F4A1E"), radius: 0, x: 0, y: 2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .padding(.horizontal, 34)
                 .padding(.vertical, 18)
                 .frame(minHeight: 76)
@@ -255,7 +257,7 @@ struct KitFailBanner: View {
         ZStack {
             KitImage(name: "ui_fail_banner")
             Text(title)
-                .font(Theme.font(22, .heavy))
+                .font(Theme.display(22))
                 .foregroundColor(.white)
                 .shadow(color: Color(hex: "#2E3A48"), radius: 0, x: 0, y: 2)
                 .lineLimit(1)

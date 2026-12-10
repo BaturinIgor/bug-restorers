@@ -9,6 +9,8 @@
 //
 
 import SwiftUI
+import UIKit
+import CoreText
 
 // MARK: - Hex colors
 
@@ -109,11 +111,58 @@ enum Theme {
     static func font(_ style: Font.TextStyle, _ weight: Font.Weight = .bold) -> Font {
         Font.system(style, design: .rounded, weight: weight)
     }
-    static let titleFont = font(.title, .heavy)
+    // Display font (Nunito Black, SIL OFL 1.1; Resources/Fonts) for headings, ribbons, big buttons,
+    // banners and numbers. Body/caption text stays SF Rounded. Nunito has no Arabic, Thai or CJK
+    // glyphs, so those languages (and a missing font) fall back to SF Rounded heavy/black.
+    static let displayFontName = "Nunito-Black"
+    private static let displayFontAvailable: Bool = {
+        if UIFont(name: displayFontName, size: 12) != nil { return true }
+        // UIAppFonts missed it (e.g. path changed): register from the bundle directly.
+        if let url = Bundle.main.url(forResource: displayFontName, withExtension: "ttf", subdirectory: "Fonts")
+            ?? Bundle.main.url(forResource: displayFontName, withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        return UIFont(name: displayFontName, size: 12) != nil
+    }()
+
+    /// True when the display font is used for the current UI language.
+    static var usesDisplayFont: Bool {
+        guard displayFontAvailable else { return false }
+        switch CoreLocale.language {
+        case .ar, .th, .ja, .ko, .zhHans, .zhHant: return false
+        default: return true
+        }
+    }
+
+    /// Display (heading) font at a fixed size: Nunito Black, else SF Rounded `fallback`.
+    static func display(_ size: CGFloat, fallback weight: Font.Weight = .heavy) -> Font {
+        usesDisplayFont ? .custom(displayFontName, fixedSize: size) : font(size, weight)
+    }
+    /// Dynamic Type display font (scales with `style`).
+    static func display(_ style: Font.TextStyle, fallback weight: Font.Weight = .heavy) -> Font {
+        usesDisplayFont ? .custom(displayFontName, size: baseSize(style), relativeTo: style) : font(style, weight)
+    }
+    private static func baseSize(_ style: Font.TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle: return 34
+        case .title: return 28
+        case .title2: return 22
+        case .title3: return 20
+        case .headline, .body: return 17
+        case .callout: return 16
+        case .subheadline: return 15
+        case .footnote: return 13
+        case .caption: return 12
+        case .caption2: return 11
+        @unknown default: return 17
+        }
+    }
+
+    static var titleFont: Font { display(.title) }
     static let headlineFont = font(.headline, .bold)
     static let bodyFont = font(.body, .semibold)
     static let captionFont = font(.caption, .bold)
-    static let numberFont = font(18, .heavy)
+    static var numberFont: Font { display(18) }
 
     // Metrics
     static let cornerRadius: CGFloat = 18
@@ -183,7 +232,7 @@ struct BulgeButtonStyle: ButtonStyle {
         let pressed = configuration.isPressed
         let depth = Theme.buttonDepth
         return configuration.label
-            .font(Theme.font(fontSize, .heavy))
+            .font(Theme.display(fontSize))
             .foregroundColor(kind.text)
             .shadow(color: kind.shadow.opacity(kind == .secondary ? 0 : 0.6), radius: 0, x: 0, y: 1.5)
             .lineLimit(1)

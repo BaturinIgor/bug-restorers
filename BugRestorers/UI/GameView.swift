@@ -1006,14 +1006,17 @@ struct GameScreen: View {
         if t != .none {
             VStack(spacing: 0) {
                 Text(L(t.textKey))
-                    .font(Theme.font(t.fontSize, .heavy))
+                    .font(Theme.display(t.fontSize))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundColor(t == .feast ? Theme.cream : Theme.goldLight)
                     .shadow(color: t == .feast ? Theme.accent : Theme.accentDark, radius: 0, x: 0, y: 4)
                     .shadow(color: t == .feast ? Theme.accentDark : .clear, radius: 0, x: 0, y: 7)
                     .shadow(color: .black.opacity(0.5), radius: 8, x: 0, y: 4)
                 if controller.tierCount >= 6 {
                     Text("\u{00D7}\(controller.tierCount)")
-                        .font(Theme.font(24, .heavy))
+                        .font(Theme.display(24))
+                        .lineLimit(1)
                         .foregroundColor(Theme.cream)
                         .shadow(color: .black.opacity(0.6), radius: 4, x: 0, y: 2)
                         .monospacedDigit()
