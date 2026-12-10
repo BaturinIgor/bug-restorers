@@ -929,6 +929,14 @@ struct PedestalShape: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        if let art = ShowcaseArt.pedestal(pedestalId) {
+            KitImage(name: art).accessibilityHidden(true)
+        } else {
+            codePedestal
+        }
+    }
+
+    private var codePedestal: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate

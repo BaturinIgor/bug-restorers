@@ -370,6 +370,30 @@ struct MuseumFrame: View {
     var size: CGFloat = 70
 
     var body: some View {
+        if let art = ShowcaseArt.frame(legendaryFrame), let px = UIKitArt.pixelSize(art.name), px.height > 0 {
+            // Painted legendary frame (sc_*): the painting is cut to the frame's oval opening.
+            let box = size * 1.16
+            let aspect = px.width / px.height
+            let w = aspect >= 1 ? box : box * aspect
+            let h = aspect >= 1 ? box / aspect : box
+            let o = art.opening
+            ZStack {
+                PaintingThumb(painting: painting, revealed: Set(0..<4))
+                    .aspectRatio(CGFloat(max(1, painting.width)) / CGFloat(max(1, painting.height)), contentMode: .fill)
+                    .frame(width: w * o.width, height: h * o.height)
+                    .clipShape(Ellipse())
+                    .position(x: w * o.midX, y: h * o.midY)
+                KitImage(name: art.name)
+            }
+            .frame(width: w, height: h)
+            .frame(width: box, height: box)
+            .shadow(color: .black.opacity(0.45), radius: 4, x: 0, y: 3)
+        } else {
+            codeFrame
+        }
+    }
+
+    private var codeFrame: some View {
         PaintingThumb(painting: painting, revealed: Set(0..<4))
             .frame(width: size, height: size)
             .padding(size * 0.08)
@@ -386,6 +410,33 @@ struct MuseumFrame: View {
         case .silver: LinearGradient(colors: [Theme.cream, Theme.textOnDarkSoft, Theme.inkSoft], startPoint: .topLeading, endPoint: .bottomTrailing)
         case .wood, .none: LinearGradient(colors: [Theme.accentDark, Theme.goldDark, Theme.ink], startPoint: .topLeading, endPoint: .bottomTrailing)
         }
+    }
+}
+
+/// Painted showcase art (UIArt sc_*, prompts 33x) for legendary frames and pedestals; nil = code-drawn look.
+/// Frame openings measured from each PNG's alpha channel (inner transparent oval), slightly enlarged so the
+/// painting tucks under the moulding.
+enum ShowcaseArt {
+    static func frame(_ id: String?) -> (name: String, opening: CGRect)? {
+        guard let id else { return nil }
+        let pick: (String, CGRect)?
+        if id.contains("faberge") { pick = ("sc_faberge", CGRect(x: 0.20, y: 0.17, width: 0.60, height: 0.59)) }
+        else if id.contains("cherubs") { pick = ("sc_cherubs", CGRect(x: 0.26, y: 0.18, width: 0.48, height: 0.64)) }
+        else if id.contains("aurora") { pick = ("sc_aurora", CGRect(x: 0.14, y: 0.10, width: 0.72, height: 0.80)) }
+        else { pick = nil }
+        guard let pick, UIKitArt.has(pick.0) else { return nil }
+        return pick
+    }
+
+    static func pedestal(_ id: String?) -> String? {
+        guard let id else { return nil }
+        let name: String?
+        if id.contains("malachite") { name = "sc_malachite" }
+        else if id.contains("throne") { name = "sc_cushion" }
+        else if id.contains("crystal") { name = "sc_dome" }
+        else { name = nil }
+        guard let name, UIKitArt.has(name) else { return nil }
+        return name
     }
 }
 

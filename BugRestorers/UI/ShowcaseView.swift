@@ -315,9 +315,13 @@ struct ShowcaseItemIcon: View {
             SkinBugView(skin: skin, species: Species(rawValue: skin?.species ?? "ant") ?? .ant, idle: false,
                         spriteFallback: true)
         case .frame:
-            ZStack {
-                RoundedRectangle(cornerRadius: 6).fill(Theme.creamDark)
-                LegendaryFrameOverlay(frameId: item.id)
+            if let art = ShowcaseArt.frame(item.id) {
+                KitImage(name: art.name)
+            } else {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6).fill(Theme.creamDark)
+                    LegendaryFrameOverlay(frameId: item.id)
+                }
             }
         case .pedestal:
             PedestalShape(pedestalId: item.id)
