@@ -42,13 +42,27 @@ struct CardView: View {
                     BugShape(species: species, art: card.art)
                         .padding(width * 0.06)
                 } else {
-                    BugShape(species: species, art: card.art)
-                        .padding(width * 0.06)
-                        .colorMultiply(Theme.ink)
-                        .opacity(0.3)
+                    // Locked: the bug's dark silhouette over the set scene (sets look different, not nine
+                    // identical "?" boxes); a small "?" badge in the corner.
+                    Group {
+                        if let sprite = BugSprites.image(species.rawValue, pose: "master") {
+                            sprite.resizable().interpolation(.medium).aspectRatio(contentMode: .fit)
+                                .padding(width * 0.05)
+                        } else {
+                            BugShape(species: species, art: card.art)
+                                .padding(width * 0.06)
+                        }
+                    }
+                    .colorMultiply(.black)
+                    .opacity(0.72)
+                    .shadow(color: Theme.cream.opacity(0.35), radius: 2)
                     Image(systemName: "questionmark")
-                        .font(.system(size: width * 0.3, weight: .heavy))
-                        .foregroundColor(Theme.cream.opacity(0.85))
+                        .font(.system(size: width * 0.13, weight: .heavy))
+                        .foregroundColor(Theme.cream)
+                        .frame(width: width * 0.22, height: width * 0.22)
+                        .background(Circle().fill(Color.black.opacity(0.55)))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                        .padding(width * 0.05)
                 }
             }
             .frame(width: width * 0.86, height: width * 0.86)
