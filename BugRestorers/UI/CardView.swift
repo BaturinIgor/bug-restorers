@@ -66,12 +66,16 @@ struct CardView: View {
                 }
             }
             .frame(width: width * 0.86, height: width * 0.86)
+            // Long names ("Дубовая божья коровка") wrap to 2 lines and shrink, inset from the rarity border
+            // (they ran under both card edges in the pack reveal).
             Text(owned ? card.name : "? ? ?")
                 .font(Theme.font(max(9, width * 0.11), .heavy))
                 .foregroundColor(Theme.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, 4)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
+                .padding(.horizontal, max(4, width * 0.08))
+                .frame(maxWidth: .infinity)
             RarityStars(rarity: card.rarity, size: max(7, width * 0.08))
         }
         .padding(.vertical, width * 0.06)
