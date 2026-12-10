@@ -2590,3 +2590,104 @@ Cozy museum hall interior, front view like a theatre stage, 1536x1024, with larg
 ```
 Edit the attached image. Keep exactly the same room, camera, walls, furniture layout and empty wall areas. Make it fully restored: clean, polished, bright warm light, fresh paint, gold details shining, plants and small decorations, cobwebs and sheets removed. No people, no text.
 ```
+
+## Ж. Новый вид экранов: фоны, наборы, медальоны (часть 13)
+Фоны 319–323 без пурпурного фона (это картинки на весь экран). Всё остальное как обычно на #FF00FF. Каждый номер в новом чате, кроме 327.
+
+### 319. Фон главного экрана (зал музея, вечер)
+Сохрани как: `bg_home.png`
+
+```
+Portrait 1080x1920 (9:16) illustrated game screen background, NO outline needed on far objects, soft depth of field. The CENTRAL area (from 20% to 85% of the height, middle 80% of the width) must be calm and low-detail, slightly darker and blurred, because UI panels will sit on top. Interesting details only along the edges and corners. No characters, no bugs, no people, no UI, no text. Scene: a grand cozy museum main hall seen from the entrance at golden-hour evening: tall arched windows with warm sunset light rays on the left and right, rich burgundy walls with gold mouldings, polished herringbone parquet floor, a velvet rope and two marble busts in the lower corners, a crystal chandelier glow at the top. Saturated and inviting, not beige.
+```
+
+### 320. Фон магазина (лавка сокровищ)
+Сохрани как: `bg_shop.png`
+
+```
+Portrait 1080x1920 (9:16) illustrated game screen background, NO outline needed on far objects, soft depth of field. The CENTRAL area (from 20% to 85% of the height, middle 80% of the width) must be calm and low-detail, slightly darker and blurred, because UI panels will sit on top. Interesting details only along the edges and corners. No characters, no bugs, no people, no UI, no text. Scene: a magical museum gift shop: deep emerald walls, glass display cabinets with sparkling gems and gold coins along the sides, hanging warm lanterns at the top, a curtain of burgundy velvet framing the top corners, treasure chests peeking from the bottom corners.
+```
+
+### 321. Фон коллекций (альбом и витрины)
+Сохрани как: `bg_collections.png`
+
+```
+Portrait 1080x1920 (9:16) illustrated game screen background, NO outline needed on far objects, soft depth of field. The CENTRAL area (from 20% to 85% of the height, middle 80% of the width) must be calm and low-detail, slightly darker and blurred, because UI panels will sit on top. Interesting details only along the edges and corners. No characters, no bugs, no people, no UI, no text. Scene: a cozy collectors' cabinet room: deep sapphire-blue walls with gold star pattern, pinned butterfly and beetle display frames (no living bugs, just empty decorative frames with gold borders) along the left and right edges, an open antique album and a magnifying glass in the bottom corner, warm desk lamp light.
+```
+
+### 322. Фон «Сегодня» (утро, сад у музея)
+Сохрани как: `bg_today.png`
+
+```
+Portrait 1080x1920 (9:16) illustrated game screen background, NO outline needed on far objects, soft depth of field. The CENTRAL area (from 20% to 85% of the height, middle 80% of the width) must be calm and low-detail, slightly darker and blurred, because UI panels will sit on top. Interesting details only along the edges and corners. No characters, no bugs, no people, no UI, no text. Scene: a sunny morning museum garden terrace: soft turquoise sky at the top, blooming flower bushes and a small fountain in the bottom corners, ivy on stone columns along the sides, warm sun glow in the top-left corner. Fresh and cheerful.
+```
+
+### 323. Фон профиля и настроек (кабинет куратора)
+Сохрани как: `bg_office.png`
+
+```
+Portrait 1080x1920 (9:16) illustrated game screen background, NO outline needed on far objects, soft depth of field. The CENTRAL area (from 20% to 85% of the height, middle 80% of the width) must be calm and low-detail, slightly darker and blurred, because UI panels will sit on top. Interesting details only along the edges and corners. No characters, no bugs, no people, no UI, no text. Scene: a curator's cozy study: deep plum-purple wallpaper with subtle gold pattern, tall bookshelves along both sides, a globe and a brass telescope in the bottom corners, a round window with night sky and stars at the top, warm fireplace glow.
+```
+
+### 324. Монеты: 6 наборов
+Сохрани как: `shop_coins_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet, 3 columns x 2 rows, equal cells, one item per cell, centred, same scale feel, growing in size and richness from left to right, top to bottom: 1) small handful of gold coins, 2) stack of gold coins, 3) small leather pouch overflowing with coins, 4) big sack of coins, 5) open wooden chest full of coins, 6) huge treasure pile of coins with a golden crown and sparkles. Gold coins are plain round gold coins with a simple embossed beetle shape. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 325. Кристаллы: 6 наборов
+Сохрани как: `shop_gems_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet, 3 columns x 2 rows, equal cells, one item per cell, centred, growing in size and richness: 1) a few small pink-purple faceted gems, 2) a pile of gems, 3) a small velvet bag spilling gems, 4) a glass jar full of gems, 5) an ornate jewellery box full of gems, 6) a giant gem crystal cluster on a golden stand with sparkles. Gems are bright magenta-violet with white highlights (NOT pure #FF00FF, use #B03CFF to #E060FF). BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 326. Иконки-медальоны для главного экрана (6 штук)
+Сохрани как: `home_medallions_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet, 3 columns x 2 rows, equal cells. Six round game buttons in ONE identical style: same size, same thick gold rim, same glossy coloured inner disc, a single simple object in the centre. 1) gift box on a sunny orange disc (daily reward), 2) piggy bank on a pink disc, 3) cloud with a star on a light-blue disc (dream), 4) flag with a trophy on a purple disc (events), 5) clipboard with a check mark on a green disc (tasks), 6) laurel medal on a red disc (fame). BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 327. Ещё 6 медальонов в том же стиле (прикрепи home_medallions_sheet.png)
+Сохрани как: `home_medallions_sheet2.png`
+
+```
+Using the attached image as the exact style reference (same rim, size, gloss, outline), draw a new sprite sheet 3 columns x 2 rows with six new round buttons: 1) shopping bag on a gold disc (shop), 2) crown on a deep red disc (VIP), 3) ticket on a teal disc (pass), 4) open book on a blue disc (album), 5) spinning wheel on an orange disc (wheel), 6) treasure chest on a brown disc (chest). No text. Solid flat pure magenta #FF00FF background, no shadow on it.
+```
+
+### 328. Большая рама для картины на главном экране
+Сохрани как: `frame_home_big.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. One big ornate museum painting frame, front view, landscape 4:3 proportions, thick carved gold frame with corner rosettes and a small empty plaque bar at the bottom centre, a deep burgundy velvet mat inside. The INSIDE of the frame (the picture area) must be solid pure magenta #FF00FF (it will be replaced with a painting). BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 329. Цветные панели-карточки (4 цвета, для 9-slice)
+Сохрани как: `ui_panels_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet, 2 columns x 2 rows, equal cells. Four identical rounded-rectangle UI card panels (about 3:2), each with a thick dark-brown outline, a 2-tone glossy fill (lighter top, darker bottom), a soft inner highlight line at the top edge, and simple matching corner ornaments. Colours: 1) golden-yellow, 2) sapphire blue, 3) amethyst purple, 4) emerald green. Edges straight and even so they can be stretched (9-slice). BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 330. Рамы и пьедесталы для витрины (6 предметов)
+Сохрани как: `showcase_frames_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet, 3 columns x 2 rows, equal cells, one object per cell: 1) Faberge-style egg-shaped jewelled frame (gold, enamel blue, pearls) with empty magenta inside, 2) round frame held by two little cherub statues (stone, NO faces details — simple smooth heads), 3) aurora frame of glowing green-teal light ribbons around an empty magenta oval, 4) malachite green column pedestal with gold capital, 5) red velvet cushion on a gold pedestal, 6) glass dome on a wooden base. Empty insides are pure magenta. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 331. Иконки декора зала (лист 4x4)
+Сохрани как: `decor_icons_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet, 4 columns x 4 rows, equal cells, one small icon-like object per cell, same scale: 1) parquet floor tile, 2) wallpaper roll, 3) chandelier, 4) velvet bench, 5) hanging museum sign (blank), 6) wooden reception desk, 7) potted palm, 8) velvet rope with brass posts, 9) marble statue on plinth (abstract shape, no face), 10) small fountain, 11) arched window, 12) red ribbon bow, 13) marble column, 14) round patterned rug, 15) blank brass plaque, 16) brass lamp. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 332. Иконка обмена «кристаллы → монеты»
+Сохрани как: `icon_exchange.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. One square game icon: a few violet gems on the left and a stack of gold coins on the right with a curved glossy green arrow from gems to coins. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
