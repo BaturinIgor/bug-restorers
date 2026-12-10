@@ -306,16 +306,31 @@ struct MuseumBackground: View {
     var scene: String? = nil
     var body: some View {
         if let scene, let ui = UIKitArt.image(scene) {
+            // Always laid out at the full screen size and pinned to the screen (not to this view's frame), so
+            // screens with different frames (Collections tab vs a full-screen album) show the picture at the
+            // same size and place: no jump when switching (owner build 49).
             GeometryReader { geo in
+                let screen = Self.screenSize ?? geo.size
+                let f = geo.frame(in: .global)
                 Image(uiImage: ui).resizable().scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height).clipped()
+                    .frame(width: screen.width, height: screen.height)
+                    .clipped()
+                    .position(x: screen.width / 2 - f.minX, y: screen.height / 2 - f.minY)
             }
             .overlay(LinearGradient(colors: [Color.black.opacity(0.10), Color.black.opacity(0.30)], startPoint: .top, endPoint: .bottom))
             .ignoresSafeArea()
+            .clipped()
         } else {
             wallpaper
         }
     }
+    /// Size of the screen the app runs on (nil in previews / tests without a window scene).
+    private static var screenSize: CGSize? {
+        let size = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen.bounds.size
+        guard let size, size.width > 0, size.height > 0 else { return nil }
+        return size
+    }
+
     private var wallpaper: some View {
         ZStack {
             Theme.background

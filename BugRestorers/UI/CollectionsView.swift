@@ -28,6 +28,10 @@ struct CollectionsView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Same full-screen, screen-pinned picture as the album / painting screens opened from here, so the
+        // background does not change size between the list and one album (owner build 49).
+        .museumBackground("bg_collections")
         .onAppear {
             if !segments.contains(router.collectionsSegment), let first = segments.first {
                 router.collectionsSegment = first
