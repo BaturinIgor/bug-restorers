@@ -174,7 +174,12 @@ struct FameView: View {
                     .frame(maxWidth: .infinity)
                     .creamPanel()
 
-                    let next = fame.nextRewards(3)
+                    // Only the coming levels: reached-but-unclaimed ones are collected with Claim (they used to
+                    // be listed here with a check mark and read as "already claimed").
+                    let reachedLevel = fame.isMaxed ? MuseumFame.maxLevel + fame.prestige : fame.level
+                    let next = Array(fame.nextRewards(3 + fame.claimableLevels.count + fame.claimablePrestige)
+                        .filter { $0.level > reachedLevel }
+                        .prefix(3))
                     if !next.isEmpty || claimed != nil {
                         VStack(alignment: .leading, spacing: 8) {
                             if !next.isEmpty {
@@ -188,15 +193,12 @@ struct FameView: View {
                                 HStack(spacing: 10) {
                                     Text(LF("fame.level", item.level))
                                         .font(Theme.font(13, .heavy))
-                                        .foregroundColor(item.level <= fame.level ? Theme.green : Theme.inkSoft)
+                                        .foregroundColor(Theme.inkSoft)
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.6)
                                         .frame(width: 92, alignment: .leading)
                                     RewardRow(reward: item.reward, iconSize: 20)
                                     Spacer(minLength: 0)
-                                    if item.level <= fame.level {
-                                        Image(systemName: "checkmark.circle.fill").foregroundColor(Theme.green)
-                                    }
                                 }
                                 .padding(.horizontal, 12)
                                 .frame(height: 40)
@@ -212,17 +214,18 @@ struct FameView: View {
                         .creamPanel()
                     }
 
-                    PrimaryButton(L("fame.claim"), kind: fame.hasClaimable ? .green : .secondary, fullWidth: true) {
-                        guard fame.hasClaimable else { Haptics.shared.warning(); return }
-                        let r = fame.claimAll()
-                        Haptics.shared.success()
-                        SoundEngine.shared.play(.sparkle)
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { claimed = r }
-                        burst += 1
+                    // Shown only when something is claimable (no dead grey button).
+                    if fame.hasClaimable {
+                        PrimaryButton(L("fame.claim"), kind: .green, fullWidth: true) {
+                            guard fame.hasClaimable else { Haptics.shared.warning(); return }
+                            let r = fame.claimAll()
+                            Haptics.shared.success()
+                            SoundEngine.shared.play(.sparkle)
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { claimed = r }
+                            burst += 1
+                        }
+                        .padding(.horizontal, 12)
                     }
-                    .disabled(!fame.hasClaimable)
-                    .opacity(fame.hasClaimable ? 1 : 0.6)
-                    .padding(.horizontal, 12)
                 }
                 .padding(16)
             }
