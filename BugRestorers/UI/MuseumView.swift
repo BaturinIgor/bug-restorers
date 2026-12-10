@@ -139,6 +139,20 @@ struct MuseumView: View {
                     .font(Theme.font(18, .heavy))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                // Hall progress ("Lobby 9/12"): restored tasks of this hall, same count as the hall list.
+                if let def, museum.isRoomOpen(def.id) {
+                    let total = max(1, def.taskCosts.count)
+                    let st = museum.state(def.id)
+                    Text("\(st.completed ? total : min(st.tasksDone, total))/\(total)")
+                        .font(Theme.font(14, .heavy))
+                        .monospacedDigit()
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(Color.black.opacity(0.35)))
+                }
                 Image(systemName: "chevron.down")
                     .font(.system(size: 13, weight: .heavy))
             }
@@ -748,12 +762,21 @@ struct LobbyProps: View {
                     }
                     .frame(width: 38, height: 38)
                 }
+                // Named, so the pile explains itself ("Piggy bank" over "12/150").
+                Text(L("museum.cash_pile"))
+                    .font(Theme.font(10, .heavy))
+                    .foregroundColor(Theme.goldLight)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: 76)
                 HStack(spacing: 2) {
                     CoinIcon(size: 12)
                     Text("\(museum.cash)/\(museum.cashCap)").monospacedDigit()
                 }
                 .font(Theme.font(11, .heavy))
                 .foregroundColor(Theme.textOnDark)
+                .lineLimit(1)
+                .fixedSize()
             }
             .padding(6)
             .background(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(0.35)))
@@ -792,12 +815,22 @@ struct LobbyProps: View {
                 }
             } label: {
                 VStack(spacing: 2) {
-                    Text(L("museum.dream_plaque"))
-                        .font(Theme.font(11, .heavy))
-                        .foregroundColor(Theme.ink)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(RoundedRectangle(cornerRadius: 3).fill(Theme.goldLight))
+                    // A clear tappable chip (sparkles + "Dream?"), not a bare plaque.
+                    HStack(spacing: 3) {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 11, weight: .heavy))
+                        Text(L("museum.dream_plaque"))
+                            .font(Theme.font(11, .heavy))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
+                    .foregroundColor(Theme.ink)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .frame(maxWidth: 96)
+                    .background(Capsule().fill(Theme.goldGradient))
+                    .overlay(Capsule().strokeBorder(Theme.goldDark, lineWidth: 1.2))
+                    .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
                     PedestalShape(pedestalId: nil)
                         .frame(width: 48, height: 40)
                 }
