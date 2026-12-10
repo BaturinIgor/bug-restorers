@@ -41,6 +41,27 @@ enum DecorPainter {
         return .plaque
     }
 
+    /// SF Symbol for a decor kind: the item icon in the decor choice popup.
+    static func symbol(_ kind: Kind) -> String {
+        switch kind {
+        case .floor: return "square.grid.3x3.fill"
+        case .wall: return "paintbrush.fill"
+        case .light: return "lightbulb.fill"
+        case .seating: return "sofa.fill"
+        case .sign: return "signpost.right.fill"
+        case .desk: return "table.furniture.fill"
+        case .plant: return "leaf.fill"
+        case .rope: return "line.3.horizontal"
+        case .statue: return "person.bust.fill"
+        case .fountain: return "drop.fill"
+        case .window: return "window.casement"
+        case .ribbon: return "scissors"
+        case .column: return "building.columns.fill"
+        case .rug: return "rectangle.fill"
+        case .plaque: return "rectangle.and.pencil.and.ellipsis"
+        }
+    }
+
     static func color(_ params: [String: String], _ key: String, _ fallback: Color) -> Color {
         guard let hex = params[key], hex.hasPrefix("#") else { return fallback }
         return Color(hex: hex)

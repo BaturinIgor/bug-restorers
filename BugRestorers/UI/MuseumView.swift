@@ -987,9 +987,16 @@ struct MuseumTaskSheet: View {
         HStack(spacing: 10) {
             Group {
                 if UIKitArt.has(Self.variantArt(opt.variant)) {
+                    // No per-variant decor art: show what the task places (bench, lamp, rug...) in the
+                    // variant's own colours inside the tier frame, not an empty frame on a dark square.
                     ZStack {
-                        Theme.backgroundLift
-                        KitImage(name: Self.variantArt(opt.variant)).padding(4)
+                        LinearGradient(colors: [Theme.creamDark, Theme.cream], startPoint: .top, endPoint: .bottom)
+                        Image(systemName: DecorPainter.symbol(DecorPainter.kind(opt.template)))
+                            .font(.system(size: 24, weight: .bold))
+                            .foregroundStyle(DecorPainter.color(opt.params, "color", Theme.goldDark),
+                                             DecorPainter.color(opt.params, "color2", Theme.accentDark))
+                            .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+                        KitImage(name: Self.variantArt(opt.variant)).padding(2)
                     }
                 } else {
                     Canvas { ctx, size in
