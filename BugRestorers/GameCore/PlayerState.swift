@@ -241,6 +241,8 @@ struct EventProgress: Codable, Equatable {
     var dig: DigProgress? = nil
     /// "Museum Walk" dice board state.
     var board: DiceBoardProgress? = nil
+    /// "Restorer's Workshop" merge board state (LiveEventsMerge.swift).
+    var merge: MergeProgress? = nil
 }
 
 extension EventProgress {
@@ -266,6 +268,7 @@ extension EventProgress {
         tokenPacksBought = c.value(.tokenPacksBought, 0)
         dig = c.value(.dig, nil)
         board = c.value(.board, nil)
+        merge = c.value(.merge, nil)
     }
 }
 

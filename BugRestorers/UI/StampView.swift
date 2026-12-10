@@ -23,7 +23,8 @@ struct StampView: View {
                 VStack(spacing: 16) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 5), spacing: 12) {
                         ForEach(1...goal, id: \.self) { k in
-                            StampSlot(number: k, stamped: k <= value, big: k == goal || k == 5)
+                            StampSlot(number: k, stamped: k <= value, big: k == goal || k == 5,
+                                      tokenArt: EventArt.tokenName(event, amount: k == goal ? 3 : (k == 5 ? 2 : 1)))
                         }
                     }
                     .creamPanel()
@@ -56,13 +57,19 @@ struct StampSlot: View {
     let number: Int
     let stamped: Bool
     let big: Bool
+    /// Winter stamp card: snowflake tokens (token_snow_*) instead of the seal.
+    var tokenArt: String? = nil
 
     var body: some View {
         ZStack {
             Circle()
                 .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
                 .foregroundColor(Theme.inkSoft.opacity(0.5))
-            if stamped {
+            if stamped, let tokenArt {
+                KitImage(name: tokenArt)
+                    .frame(width: big ? 44 : 36, height: big ? 44 : 36)
+                    .rotationEffect(.degrees(Double((number * 37) % 30) - 15))
+            } else if stamped {
                 Image(systemName: "seal.fill")
                     .font(.system(size: big ? 40 : 32, weight: .bold))
                     .foregroundColor(big ? Theme.gold : Theme.purple)

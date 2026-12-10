@@ -34,6 +34,40 @@ enum FameSource: String {
     case level, painting, task, set, event
 }
 
+/// Medal band of a fame level (art 311): 1-9 bronze, 10-19 silver, 20-29 gold, 30-39 platinum, 40-49 diamond,
+/// 50 the "Museum of the Year" trophy.
+enum FameTier: String, CaseIterable {
+    case bronze, silver, gold, platinum, diamond, trophy
+
+    static func tier(forLevel level: Int) -> FameTier {
+        if level >= MuseumFame.maxLevel { return .trophy }
+        let all = FameTier.allCases
+        return all[min(all.count - 2, max(0, level / 10))]
+    }
+
+    /// First fame level of the band.
+    var firstLevel: Int {
+        switch self {
+        case .bronze: return 1
+        case .silver: return 10
+        case .gold: return 20
+        case .platinum: return 30
+        case .diamond: return 40
+        case .trophy: return MuseumFame.maxLevel
+        }
+    }
+
+    var next: FameTier? {
+        let all = FameTier.allCases
+        guard let i = all.firstIndex(of: self), i + 1 < all.count else { return nil }
+        return all[i + 1]
+    }
+
+    /// UIArt name: fame_medal_<tier>, fame_trophy.
+    var art: String { self == .trophy ? "fame_trophy" : "fame_medal_\(rawValue)" }
+    var titleKey: String { "fame.tier.\(rawValue)" }
+}
+
 @MainActor
 final class MuseumFame: ObservableObject {
     static let shared = MuseumFame()
@@ -165,6 +199,8 @@ final class MuseumFame: ObservableObject {
     var prestige: Int { MuseumFame.prestige(forPoints: points) }
     /// Level to display: "50+N" in prestige.
     var levelLabel: String { MuseumFame.levelLabel(points: points) }
+    /// Medal band of the current level.
+    var tier: FameTier { FameTier.tier(forLevel: level) }
     /// Prestige gold packs reached but not granted yet.
     var claimablePrestige: Int { max(0, prestige - store.state.fame.claimedPrestige) }
 

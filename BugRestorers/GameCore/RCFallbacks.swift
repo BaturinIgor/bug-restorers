@@ -103,7 +103,7 @@ enum RCFallbacks {
         "museum_cash": #"{"per_visitor_hour":5,"cap":150,"from_level":20,"vip_mult":2}"#,
         "museum_enabled": #"true"#,
         "museum_room_done_reward": #"{"blestki":10,"packs":{"common":1}}"#,
-        "museum_rooms": #"[{"id":"lobby","stars":50,"tasks":6,"task_costs":[5,6,8,9,10,12],"intro_free":true},{"id":"renaissance","stars":75},{"id":"post_impressionism","stars":63},{"id":"dutch_golden_age","stars":63},{"id":"ukiyo_e","stars":75},{"id":"modern","stars":81},{"id":"impressionism","stars":75},{"id":"romanticism","stars":81},{"id":"baroque","stars":81},{"id":"russian_classics","stars":81},{"id":"islamic_art","stars":81},{"id":"chinese_painting","stars":81},{"id":"art_nouveau","stars":81},{"id":"sculpture_garden","stars":81},{"id":"masterpieces","stars":56}]"#,
+        "museum_rooms": #"[{"id":"lobby","stars":50,"tasks":6,"task_costs":[5,6,8,9,10,12],"intro_free":true},{"id":"renaissance","stars":75},{"id":"post_impressionism","stars":63},{"id":"dutch_golden_age","stars":63},{"id":"ukiyo_e","stars":75},{"id":"modern","stars":81},{"id":"impressionism","stars":75},{"id":"romanticism","stars":81},{"id":"baroque","stars":81},{"id":"russian_classics","stars":81},{"id":"islamic_art","stars":81},{"id":"chinese_painting","stars":81},{"id":"art_nouveau","stars":81},{"id":"sculpture_garden","stars":81},{"id":"masterpieces","stars":56},{"id":"winter_garden","stars":68},{"id":"clock_room","stars":68},{"id":"greenhouse","stars":68}]"#,
         "museum_task_weights": #"[0.08,0.10,0.11,0.12,0.13,0.14,0.15,0.17]"#,
         "museum_unlock_level": #"4"#,
         "near_miss_offer": #"{"enabled":true,"min_level":15,"max_cells_left":3,"daily_cap":1,"cooldown_h":20,"moves":5,"reward":{"boosters":{"ladybug":1}}}"#,

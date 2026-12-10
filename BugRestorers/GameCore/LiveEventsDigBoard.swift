@@ -486,9 +486,9 @@ enum BoardEngine {
 // MARK: - LiveEvents: dig & board
 
 extension LiveEvents {
-    static let tokenEventKinds: [LiveEventType] = [.dig, .board]
+    static let tokenEventKinds: [LiveEventType] = [.dig, .board, .merge]
 
-    /// Brushes (dig) or dice rolls (board) available now.
+    /// Brushes (dig), dice rolls (board) or gears (merge, LiveEventsMerge.swift) available now.
     func eventTokenCount(_ e: LiveEventDef) -> Int { progress(for: e).tokens }
 
     /// Creates the field / board and grants the starting tokens (once). Call when the screen opens.
@@ -506,10 +506,16 @@ extension LiveEvents {
                 q.board = DiceBoardProgress()
                 q.tokens += BoardRules.startRolls(e)
             }
+        } else if k == .merge && p.merge == nil {
+            let seed = MergeRules.seedKey(e)
+            mutate(e) { q in
+                q.merge = MergeEngine.normalized(MergeProgress(), seed: seed)
+                q.tokens += MergeRules.startGears(e)
+            }
         }
     }
 
-    /// A level win: +brushes / +rolls (coins once the dig is finished).
+    /// A level win: +brushes / +rolls / +gears (coins once the dig is finished).
     func onDigBoardWin(_ e: LiveEventDef) {
         guard let k = e.kind else { return }
         startTokenEvent(e)
@@ -524,7 +530,7 @@ extension LiveEvents {
                 q.tokensEarned += n
             }
         } else {
-            let n = BoardRules.rollsPerWin(e)
+            let n = k == .merge ? MergeRules.gearsPerWin(e) : BoardRules.rollsPerWin(e)
             mutate(e) { q in
                 q.tokens += n
                 q.tokensEarned += n
@@ -533,10 +539,27 @@ extension LiveEvents {
     }
 
     /// Gem price / size / remaining packs of the token pack of `e`.
-    func tokenPackGems(_ e: LiveEventDef) -> Int { e.kind == .dig ? DigRules.packGems(e) : BoardRules.packGems(e) }
-    func tokenPackSize(_ e: LiveEventDef) -> Int { e.kind == .dig ? DigRules.packSize(e) : BoardRules.packSize(e) }
+    func tokenPackGems(_ e: LiveEventDef) -> Int {
+        switch e.kind {
+        case .dig: return DigRules.packGems(e)
+        case .merge: return MergeRules.packGems(e)
+        default: return BoardRules.packGems(e)
+        }
+    }
+    func tokenPackSize(_ e: LiveEventDef) -> Int {
+        switch e.kind {
+        case .dig: return DigRules.packSize(e)
+        case .merge: return MergeRules.packSize(e)
+        default: return BoardRules.packSize(e)
+        }
+    }
     func tokenPacksLeft(_ e: LiveEventDef) -> Int {
-        let limit = e.kind == .dig ? DigRules.packLimit(e) : BoardRules.packLimit(e)
+        let limit: Int
+        switch e.kind {
+        case .dig: limit = DigRules.packLimit(e)
+        case .merge: limit = MergeRules.packLimit(e)
+        default: limit = BoardRules.packLimit(e)
+        }
         return max(0, limit - progress(for: e).tokenPacksBought)
     }
 
@@ -545,7 +568,7 @@ extension LiveEvents {
     func buyTokenPack(_ e: LiveEventDef) -> Bool {
         guard let k = e.kind, LiveEvents.tokenEventKinds.contains(k), e.isActive(at: now), tokenPacksLeft(e) > 0 else { return false }
         if k == .dig && digFinished(e) { return false }
-        guard economy.spend(.gems, tokenPackGems(e), item: k == .dig ? "dig_brushes" : "board_rolls") else { return false }
+        guard economy.spend(.gems, tokenPackGems(e), item: k == .dig ? "dig_brushes" : (k == .merge ? "merge_gears" : "board_rolls")) else { return false }
         startTokenEvent(e)
         let size = tokenPackSize(e)
         mutate(e) { q in

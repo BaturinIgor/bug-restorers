@@ -3,7 +3,8 @@
 //  UI
 //
 //  Museum Fame (MuseumFame.swift): the small level badge on the museum home (top-left of the hall title row)
-//  and the compact sheet it opens: level plaque, progress bar, the next 3 rewards, claim button.
+//  and the compact sheet it opens: level plaque (art 310, the number on its cream centre), medal band (art 311:
+//  bronze 1-9 ... diamond 40-49, "Museum of the Year" trophy at 50), progress bar, the next 3 rewards, claim button.
 //
 
 import SwiftUI
@@ -35,15 +36,12 @@ struct FameBadge: View {
                         .trim(from: 0, to: ringProgress)
                         .stroke(Theme.goldLight, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                    FamePlaque(size: 30)
-                    Text("\(fame.level)")
-                        .font(Theme.font(13, .heavy))
-                        .monospacedDigit()
-                        .foregroundColor(.white)
-                        .shadow(color: .black.opacity(0.6), radius: 0, x: 0, y: 1)
-                        .minimumScaleFactor(0.6)
+                    FamePlaque(size: 34, label: "\(fame.level)")
                 }
                 .frame(width: 40, height: 40)
+                .overlay(alignment: .bottomTrailing) {
+                    FameMedal(tier: fame.tier, size: 18).offset(x: 5, y: 5)
+                }
                 .overlay(alignment: .topTrailing) {
                     if fame.hasClaimable && HomeBadgeBudget.allows(.fame) { Badge(text: "!").offset(x: 6, y: -6) }
                 }
@@ -55,15 +53,67 @@ struct FameBadge: View {
     }
 }
 
-/// Plaque art ("fame_plaque" from the UI kit), gold star fallback.
+/// Plaque art ("fame_plaque", art 310) with the level number on its empty cream centre; gold star fallback
+/// (white number).
 struct FamePlaque: View {
     var size: CGFloat
+    var label: String? = nil
 
     var body: some View {
-        if UIKitArt.has("fame_plaque") {
-            KitImage(name: "fame_plaque").frame(width: size, height: size)
-        } else {
-            KitStar(kind: .gold, size: size)
+        let art = UIKitArt.has("fame_plaque")
+        ZStack {
+            if art {
+                KitImage(name: "fame_plaque").frame(width: size, height: size)
+            } else {
+                KitStar(kind: .gold, size: size)
+            }
+            if let label {
+                Text(label)
+                    .font(Theme.font(size * (label.count > 2 ? 0.26 : 0.36), .heavy))
+                    .monospacedDigit()
+                    .foregroundColor(art ? Color(hex: "#5A2A12") : .white)
+                    .shadow(color: art ? .white.opacity(0.6) : .black.opacity(0.6), radius: 0, x: 0, y: art ? 1 : 2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .frame(width: size * 0.5)
+                    // the cream circle sits a little above the ribbon
+                    .offset(y: art ? -size * 0.03 : 0)
+            }
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// Medal of a fame band (fame_medal_<tier> / fame_trophy), SF-symbol fallback.
+struct FameMedal: View {
+    let tier: FameTier
+    var size: CGFloat
+    var dimmed = false
+
+    var body: some View {
+        Group {
+            if UIKitArt.has(tier.art) {
+                KitImage(name: tier.art)
+            } else {
+                Image(systemName: tier == .trophy ? "trophy.fill" : "medal.fill")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .foregroundColor(color)
+            }
+        }
+        .frame(width: size, height: size)
+        .saturation(dimmed ? 0 : 1)
+        .opacity(dimmed ? 0.45 : 1)
+        .accessibilityLabel(Text(L(tier.titleKey)))
+    }
+
+    private var color: Color {
+        switch tier {
+        case .bronze: return Color(hex: "#B87333")
+        case .silver: return Color(hex: "#B8C2CC")
+        case .gold, .trophy: return Theme.gold
+        case .platinum: return Color(hex: "#9FD3E0")
+        case .diamond: return Color(hex: "#7FD8FF")
         }
     }
 }
@@ -80,21 +130,16 @@ struct FameView: View {
             KitRibbon(title: L("fame.title"), fontSize: 20)
                 .padding(.top, 18)
 
-            ZStack {
-                FamePlaque(size: 96)
-                Text(fame.levelLabel)
-                    .font(Theme.font(30, .heavy))
-                    .monospacedDigit()
-                    .foregroundColor(.white)
-                    .shadow(color: .black.opacity(0.6), radius: 0, x: 0, y: 2)
-            }
-            .overlay(SparkBurst(trigger: burst, count: 18, color: Theme.goldLight, speed: 170))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(LF("fame.level", fame.level)))
+            FamePlaque(size: 110, label: fame.levelLabel)
+                .overlay(SparkBurst(trigger: burst, count: 18, color: Theme.goldLight, speed: 170))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(LF("fame.level", fame.level)))
 
             Text(LF("fame.level", fame.level))
                 .font(Theme.font(18, .heavy))
                 .foregroundColor(Theme.ink)
+
+            tierRow
 
             if fame.isMaxed {
                 Text(L("fame.max"))
@@ -164,5 +209,40 @@ struct FameView: View {
         .background(Theme.cream.ignoresSafeArea())
         .presentationDetents([.large])
         .onAppear { Analytics.screen("fame") }
+    }
+
+    /// Current medal + the six bands (reached ones in colour) + the level of the next medal.
+    private var tierRow: some View {
+        let tier = fame.tier
+        return VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                FameMedal(tier: tier, size: 40)
+                Text(L(tier.titleKey))
+                    .font(Theme.font(16, .heavy))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            HStack(spacing: 6) {
+                ForEach(FameTier.allCases, id: \.self) { t in
+                    VStack(spacing: 1) {
+                        FameMedal(tier: t, size: 30, dimmed: fame.level < t.firstLevel)
+                        Text("\(t.firstLevel)")
+                            .font(Theme.font(10, .heavy))
+                            .foregroundColor(Theme.inkSoft)
+                            .monospacedDigit()
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, 24)
+            if let next = tier.next {
+                Text(LF("fame.next_tier", L(next.titleKey), next.firstLevel))
+                    .font(Theme.font(12, .bold))
+                    .foregroundColor(Theme.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+            }
+        }
     }
 }

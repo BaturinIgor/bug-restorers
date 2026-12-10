@@ -78,6 +78,8 @@ enum LiveEventType: String, Codable, CaseIterable {
     case dig
     /// "Museum Walk": a dice board loop, laps give rewards (LiveEventsDigBoard.swift).
     case board
+    /// "Restorer's Workshop": merge items on a 7x9 workbench, fill orders (LiveEventsMerge.swift).
+    case merge
 
     /// Screen id of the event screen.
     var screenId: String {
@@ -90,6 +92,7 @@ enum LiveEventType: String, Codable, CaseIterable {
         case .special: return "event_special"
         case .dig: return "event_dig"
         case .board: return "event_board"
+        case .merge: return "event_merge"
         }
     }
 
@@ -104,6 +107,7 @@ enum LiveEventType: String, Codable, CaseIterable {
         case .special: return "photo.artframe"
         case .dig: return "paintbrush.fill"
         case .board: return "dice.fill"
+        case .merge: return "square.grid.3x3.fill"
         }
     }
 
@@ -117,6 +121,7 @@ enum LiveEventType: String, Codable, CaseIterable {
         case .special: return CoreLocale.text("event.special", fallback: "Masterpiece of the Week")
         case .dig: return CoreLocale.text("event.dig", fallback: "Storeroom Secrets")
         case .board: return CoreLocale.text("event.board", fallback: "Museum Walk")
+        case .merge: return CoreLocale.text("event.merge", fallback: "Restorer's Workshop")
         }
     }
 }
@@ -367,6 +372,7 @@ final class LiveEvents: ObservableObject {
         case .special: return e.int("goal", 9)
         case .dig: return DigRules.floors(e)
         case .board: return BoardRules.lapsGoal(e)
+        case .merge: return MergeRules.goal
         case .double, .none: return 0
         }
     }
@@ -513,6 +519,8 @@ final class LiveEvents: ObservableObject {
             out += digTiers(e)
         case .board:
             out += boardTiers(e)
+        case .merge:
+            out += mergeTiers(e)
         case .double, .none:
             break
         }
@@ -726,7 +734,7 @@ final class LiveEvents: ObservableObject {
                 if stampEarned, let u = advance(e, by: 1) { updates.append(u) }
             case .pass:
                 if !isJoined(e) { join(e) }
-            case .dig, .board:
+            case .dig, .board, .merge:
                 onDigBoardWin(e)
             case .special, .double:
                 break

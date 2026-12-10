@@ -29,7 +29,13 @@ ROOMS = [
     ('art_nouveau', (401, 435), 'art_nouveau', ('#C8D5B9', '#8F6B2E', '#9A7B55')),
     ('sculpture_garden', (436, 470), None, ('#CFE3C8', '#7F8C8D', '#B5A58A')),
     ('masterpieces', (471, 500), 'masterpieces', ('#2A2A3A', '#F2C14E', '#3A3030')),
+    # Late halls (art 313-318, one a month), 25 levels / 68 stars each like the wings; wings follow them.
+    ('winter_garden', (501, 525), None, ('#DCEBE4', '#3E7C59', '#B9A37E')),
+    ('clock_room', (526, 550), None, ('#4A3B2E', '#C89B3C', '#6B4A2F')),
+    ('greenhouse', (551, 575), None, ('#E6F0D8', '#D9708A', '#A88B63')),
 ]
+# Rooms with garden tasks (paths, lawn, fountain, ...) instead of hall tasks.
+GARDEN_ROOMS = ('sculpture_garden', 'greenhouse')
 
 LOBBY_TASKS = ['cash_desk', 'floor', 'cloakroom', 'signs', 'benches', 'chandelier']
 ROOM_TASKS = ['floor', 'walls', 'lighting', 'benches', 'frames_wall', 'window', 'centerpiece', 'chandelier']
@@ -56,7 +62,7 @@ GOLDEN = ['golden_floor', 'golden_walls', 'golden_light', 'golden_benches', 'gol
 def build():
     rooms = []
     for rid, (lo, hi), hall, (wall, accent, floor) in ROOMS:
-        names = LOBBY_TASKS if rid == 'lobby' else GARDEN_TASKS if rid == 'sculpture_garden' else ROOM_TASKS
+        names = LOBBY_TASKS if rid == 'lobby' else GARDEN_TASKS if rid in GARDEN_ROOMS else ROOM_TASKS
         prem = PREMIUM['lobby'] if rid == 'lobby' else PREMIUM['default']
         tasks = []
         for i, t in enumerate(names):

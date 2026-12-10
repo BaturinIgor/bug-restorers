@@ -94,7 +94,7 @@ V2 = {
     'ad_week_seals_for_exclusive': (N, '3', 'Week seals for the exclusive card'),
     'museum_enabled': (B, 'true', 'Museum is the home screen'),
     'museum_unlock_level': (N, '4', 'Museum from this level'),
-    'museum_rooms': (J, '[{"id":"lobby","stars":50,"tasks":6,"task_costs":[5,6,8,9,10,12],"intro_free":true},{"id":"renaissance","stars":75},{"id":"post_impressionism","stars":63},{"id":"dutch_golden_age","stars":63},{"id":"ukiyo_e","stars":75},{"id":"modern","stars":81},{"id":"impressionism","stars":75},{"id":"romanticism","stars":81},{"id":"baroque","stars":81},{"id":"russian_classics","stars":81},{"id":"islamic_art","stars":81},{"id":"chinese_painting","stars":81},{"id":"art_nouveau","stars":81},{"id":"sculpture_garden","stars":81},{"id":"masterpieces","stars":56}]',
+    'museum_rooms': (J, '[{"id":"lobby","stars":50,"tasks":6,"task_costs":[5,6,8,9,10,12],"intro_free":true},{"id":"renaissance","stars":75},{"id":"post_impressionism","stars":63},{"id":"dutch_golden_age","stars":63},{"id":"ukiyo_e","stars":75},{"id":"modern","stars":81},{"id":"impressionism","stars":75},{"id":"romanticism","stars":81},{"id":"baroque","stars":81},{"id":"russian_classics","stars":81},{"id":"islamic_art","stars":81},{"id":"chinese_painting","stars":81},{"id":"art_nouveau","stars":81},{"id":"sculpture_garden","stars":81},{"id":"masterpieces","stars":56},{"id":"winter_garden","stars":68},{"id":"clock_room","stars":68},{"id":"greenhouse","stars":68}]',
                      'Museum rooms (09 1.2, 10 change 10); tasks default 8'),
     'museum_task_weights': (J, '[0.08,0.10,0.11,0.12,0.13,0.14,0.15,0.17]', 'Share of the room budget per task'),
     'decor_luxury_coins': (J, '{"base":250,"per_level":5}', 'Luxury decor price'),

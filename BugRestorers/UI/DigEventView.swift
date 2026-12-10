@@ -48,7 +48,8 @@ struct DigEventView: View {
                         .multilineTextAlignment(.center)
                     if event.isActive(at: events.now) && !finished && events.tokenPacksLeft(event) > 0 {
                         GemPriceButton(price: events.tokenPackGems(event), kind: .secondary, fontSize: 15, fullWidth: true,
-                                       title: LF("dig.buy", events.tokenPackSize(event))) {
+                                       title: LF("dig.buy", events.tokenPackSize(event)),
+                                       leadingArt: EventArt.tokenName(event, amount: EventArt.packTokenAmount(events.tokenPackSize(event)))) {
                             events.buyTokenPack(event)
                         } onShort: {
                             AppRouter.shared.openShop(source: "dig_gems")
@@ -60,12 +61,16 @@ struct DigEventView: View {
             }
         }
         .eventBackground(event)
-        .onAppear { events.startTokenEvent(event) }
+        .onAppear {
+            SoundEngine.shared.playEventMusic(theme: "dig")
+            events.startTokenEvent(event)
+        }
+        .onDisappear { SoundEngine.shared.playEventMusic(theme: nil) }
     }
 
     private var tokenChip: some View {
         HStack(spacing: 4) {
-            DigArt(name: "dig_brush", fallback: "paintbrush.fill", tint: Theme.accentDark).frame(width: 28, height: 28)
+            EventTokenIcon(size: 28, event: event)
             Text("\(events.eventTokenCount(event))")
                 .font(Theme.font(18, .heavy))
                 .foregroundColor(Theme.ink)
@@ -298,7 +303,7 @@ struct DigEventView: View {
             outcome = events.digTap(event, cell: cell)
             if outcome != nil {
                 puffs[cell, default: 0] += 1
-                SoundEngine.shared.playCrunch(step: (puffs[cell] ?? 0) % 5)
+                SoundEngine.shared.play(event: .digCrumble, volume: 0.8)
                 Haptics.shared.light()
             }
         }
@@ -308,7 +313,7 @@ struct DigEventView: View {
         }
         if !o.exhibitsFound.isEmpty {
             sparkle += 1
-            SoundEngine.shared.play(.sparkle)
+            SoundEngine.shared.play(event: .digReveal)
             Haptics.shared.success()
         }
         if o.floorCompleted {

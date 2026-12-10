@@ -20,7 +20,11 @@
 //  Seasonal main events after winter (docs/12 part 12 Б/В), 2 weeks each instead of the rotation:
 //    • "Storeroom Secrets" (`dig`) from the first Monday on/after Jan 12 (the first week not touching winter),
 //    • "Museum Walk" dice board (`board`) the 2 weeks after it (Jan 26..Feb 1 -> Feb 9..15): Valentine edition
-//      (theme "valentine", Valentine ladybug grand prize), as it always overlaps Feb 1..14.
+//      (theme "valentine", Valentine ladybug grand prize), as it always overlaps Feb 1..14,
+//    • "Restorer's Workshop" merge event (`merge`, theme "spring", spring caterpillar grand prize) the 2 weeks
+//      after the board (2027: Feb 15 .. Mar 1).
+//  Spring: rotation main events of weeks touching March (Mar 1 .. Mar 31) carry the "spring" theme
+//  (title key `event.theme.spring`, card_bg_spring reward panel); same types, same rules.
 //  Races and double cards keep running in those weeks; RC passes / puzzles etc. do not replace them (own slot).
 //
 
@@ -74,7 +78,7 @@ enum EventCalendar {
         case .double: return "double"
         // Seasonal dig / board events run beside RC passes / puzzles (the bundled RC calendar from Feb 1 would
         // otherwise drop the Valentine board); only an RC dig / board event replaces them.
-        case .dig, .board: return "seasonal"
+        case .dig, .board, .merge: return "seasonal"
         default: return "main"
         }
     }
@@ -152,7 +156,7 @@ enum EventCalendar {
         return monday < jan12 ? monday.addingTimeInterval(week) : monday
     }
 
-    /// The 2-week dig or board event covering the week of `monday`, or nil.
+    /// The 2-week dig, board or merge event covering the week of `monday`, or nil.
     static func seasonalMain(forWeekStarting monday: Date) -> LiveEventDef? {
         let year = utc.component(.year, from: monday.addingTimeInterval(3_600))
         let dig = digStart(year: year)
@@ -172,7 +176,20 @@ enum EventCalendar {
             return make(type: .board, key: weekKey(board), suffix: "", start: board, end: end,
                         params: params, idx: weekIndex(of: board))
         }
+        let merge = board.addingTimeInterval(2 * week)
+        if monday == merge || monday == merge.addingTimeInterval(week) {
+            let params: [String: JSONValue] = ["gears_per_win": .number(Double(3)),
+                                               "theme": .string(MergeRules.springTheme),
+                                               "name_key": .string(MergeRules.springTitleKey)]
+            return make(type: .merge, key: weekKey(merge), suffix: "", start: merge, end: merge.addingTimeInterval(2 * week),
+                        params: params, idx: weekIndex(of: merge))
+        }
         return nil
+    }
+
+    /// True when [start, end) touches March (UTC): spring-themed rotation events.
+    static func isSpring(start: Date, end: Date) -> Bool {
+        utc.component(.month, from: start) == 3 || utc.component(.month, from: end.addingTimeInterval(-1)) == 3
     }
 
     /// True when [start, end) overlaps Feb 1 .. Feb 14 of `year`.
@@ -201,6 +218,10 @@ enum EventCalendar {
             params = ["steps": .number(20), "tokens_per_step": .number(6)]
         default:
             params = [:]
+        }
+        if isSpring(start: monday, end: next) && !isWinter(start: monday, end: next) {
+            params["theme"] = .string(MergeRules.springTheme)
+            params["name_key"] = .string(MergeRules.springTitleKey)
         }
         return make(type: main, key: key, suffix: "", start: monday, end: next, params: params, idx: idx)
     }

@@ -16,6 +16,8 @@ struct GemPriceButton: View {
     var fontSize: CGFloat = 15
     var fullWidth: Bool = false
     var title: String? = nil
+    /// UIArt image before the title (event token pouch / chest on token packs).
+    var leadingArt: String? = nil
     let action: () -> Bool
     var onShort: (() -> Void)? = nil
 
@@ -31,6 +33,9 @@ struct GemPriceButton: View {
             }
         } label: {
             HStack(spacing: 5) {
+                if let leadingArt, UIKitArt.has(leadingArt) {
+                    KitImage(name: leadingArt).frame(width: fontSize + 13, height: fontSize + 13)
+                }
                 if let title { Text(title) }
                 GemIcon(size: fontSize + 3)
                 Text("\(price)").monospacedDigit()

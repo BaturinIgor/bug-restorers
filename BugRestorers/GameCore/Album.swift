@@ -283,6 +283,12 @@ final class Album: ObservableObject {
         return t
     }
     var seasonId: String { rc.string(.albumSeasonId) }
+
+    /// Scene behind the season header: the spring garden (card_bg_spring, art 308) while the "spring" content is
+    /// shown as spring (not during the first season's winter display). Nil for other seasons.
+    var seasonBackgroundName: String? {
+        displayTheme == nil && seasonContentId == "spring" ? "card_bg_spring" : nil
+    }
     var seasonEnd: Date? { rc.date(.albumSeasonEnd) }
     var seasonStart: Date? {
         seasonEnd.map { $0.addingTimeInterval(-Double(max(1, rc.int(.albumSeasonWeeks))) * 7 * 86_400) }

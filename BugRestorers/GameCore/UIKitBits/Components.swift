@@ -156,7 +156,7 @@ enum HomeBadgeBudget {
         if events.tutorialRaceStartsAt != nil, events.tutorialRace == nil || events.tutorialRaceReady {
             return events.tutorialRaceReady ? .count(1) : .none
         }
-        let order: [LiveEventType] = [.race, .pass, .dig, .board, .special, .puzzleEvent, .stamp]
+        let order: [LiveEventType] = [.race, .pass, .dig, .board, .merge, .special, .puzzleEvent, .stamp]
         let list = events.activeEvents.filter { $0.kind != nil && $0.kind != .double }
         guard let e = list.min(by: { a, b in
             (order.firstIndex(of: a.kind ?? .stamp) ?? 9) < (order.firstIndex(of: b.kind ?? .stamp) ?? 9)
@@ -170,9 +170,38 @@ enum SnapshotMode {
     static var isActive = false
 }
 
+/// Event token. With art (Gemini 312) it shows the event's own token: token_snow_* (winter pass / stamps),
+/// token_brush_* (dig), token_dice_* (board), token_gear_* (merge); `amount` 1 = single, 2 = pouch, 3 = chest.
+/// `event` nil = pass tokens (snowflakes while a winter pass / event runs). Generic purple token otherwise.
 struct EventTokenIcon: View {
     var size: CGFloat = 22
+    var event: LiveEventDef? = nil
+    var amount: Int = 1
+
+    private var source: LiveEventDef? { event ?? EventArt.passTokenEvent }
+
     var body: some View {
+        if let name = EventArt.tokenName(source, amount: amount) {
+            KitImage(name: name).frame(width: size * 1.15, height: size * 1.15).frame(width: size, height: size)
+        } else if let e = event, let legacy = legacyArt(e) {
+            DigArt(name: legacy.art, fallback: legacy.symbol, tint: e.kind?.accent ?? Theme.gold)
+                .frame(width: size, height: size)
+        } else {
+            generic
+        }
+    }
+
+    /// Dig / board / merge art from before the token sheet (dig_brush, board_dice), SF symbol fallback.
+    private func legacyArt(_ e: LiveEventDef) -> (art: String, symbol: String)? {
+        switch e.kind {
+        case .dig: return ("dig_brush", "paintbrush.fill")
+        case .board: return ("board_dice", "dice.fill")
+        case .merge: return ("merge_gear", "gearshape.fill")
+        default: return nil
+        }
+    }
+
+    private var generic: some View {
         ZStack {
             if UIKitArt.has("it_coin") {
                 KitImage(name: "it_coin")

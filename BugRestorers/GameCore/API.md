@@ -55,7 +55,7 @@ protocol AnalyticsLogger { func log(_ event: AnalyticsEvent) }   // @MainActor, 
 FirebaseAnalyticsLogger.shared                          // default logger for GameSession
 RecordingAnalyticsLogger()                              // tests: .events
 ```
-Screen ids (use exactly): `splash consent tutorial home level_start game pause level_win level_fail pack_open album album_set card_detail collection events event_race event_puzzle event_stamp event_pass event_special event_dig event_board ad_ladder daily_reward daily_tasks daily_puzzle shop offer lives_empty star_chest settings profile painting_complete vip_paywall monthly_pass year_album`.
+Screen ids (use exactly): `splash consent tutorial home level_start game pause level_win level_fail pack_open album album_set card_detail collection events event_race event_puzzle event_stamp event_pass event_special event_dig event_board event_merge ad_ladder daily_reward daily_tasks daily_puzzle shop offer lives_empty star_chest settings profile painting_complete vip_paywall monthly_pass year_album`.
 
 `AnalyticsEvent` cases (labels exactly as below; Bool params become 0/1):
 - Lifecycle: `appOpenCustom(coldStart:loadMs:)`, `remoteConfigFetched(status:ms:)`, `consentShown`, `consentResult(status:)`, `attPromptShown`, `attResult(status:)`, `notificationPermission(granted:)`, `screenView(screenName:screenClass:fromScreen:)`, `settingsChanged(setting:value:)`, `errorShown(kind:code:)`
@@ -738,6 +738,19 @@ SoundEngine.playSkinCrunch(sfx: String?, step: Int)                         // n
 enum MusicTheme { normal, hard /* boss & hard: -2 semitones, -10% tempo */, goldenHall /* celesta */ }
 SoundEngine.setMusicTheme(_ t: MusicTheme); SoundEngine.play(.drumroll) (new Sfx case `drumroll`)
 ```
+
+## Sound v3: bundled audio (`Resources/Audio`, folder resource "Audio")
+```swift
+// Music: music_main / music_hard / music_golden / music_event_<theme>.m4a (AAC, loops, ~-18 LUFS). Cross-fade 0.4 s.
+enum MusicTheme { ..., event(String) }                 // resourceName "music_event_" + theme; missing -> music_main
+SoundEngine.playEventMusic(theme: String?)             // "winter" | "dig" | "board" | "valentine" | "merge" | "spring"; nil -> main
+// Recorded SFX (mono 44.1 kHz CAF) override the synthesized buffer when bundled: SoundEngine.sampleNames
+//   click tick coin cardFlip packOpen win fanfare fail sparkle whoosh stamp thud -> sfx_<name>.caf; crunch/star/coinTick/combo stay synthesized.
+enum EventSfx: String { digCrumble, digReveal, diceRoll, diceLand, boardHop, mergePop, winterBells }
+SoundEngine.play(event: EventSfx, volume: Float = 1)  // sfx_<rawValue>.caf, else synthesized stand-in (EventSfx.fallback)
+```
+Event screens should call `playEventMusic(theme:)` on appear and `playEventMusic(theme: nil)` on disappear.
+Licenses / attribution: `Resources/Audio/CREDITS.txt` (CC-BY music must stay credited).
 
 ## Economy pass Dec 9 (retention)
 ```swift

@@ -17,6 +17,7 @@ struct SettingsView: View {
     @ObservedObject private var consent = ConsentService.shared
     @State private var confirmDelete = false
     @State private var restoring = false
+    @State private var showCredits = false
 
     private var s: PlayerSettings { store.state.settings }
 
@@ -95,6 +96,8 @@ struct SettingsView: View {
                         actionRow("envelope.fill", L("settings.support")) {
                             AppRouter.shared.replace(.settings, with: .support(nil))
                         }
+                        actionRow("music.note.list", L("settings.credits")) { showCredits = true }
+                            .sheet(isPresented: $showCredits) { CreditsSheet(onClose: { showCredits = false }) }
                     }
 
                     section {
@@ -283,5 +286,29 @@ struct SettingsIcon: View {
                 .foregroundColor(Theme.accentDark)
                 .frame(width: 32, height: 32)
         }
+    }
+}
+
+/// Licences / attribution for bundled music and sounds (CC BY requires visible credit).
+struct CreditsSheet: View {
+    let onClose: () -> Void
+    private var text: String {
+        let url = Bundle.main.url(forResource: "CREDITS", withExtension: "txt", subdirectory: "Audio")
+            ?? Bundle.main.url(forResource: "CREDITS", withExtension: "txt")
+        return url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+    }
+    var body: some View {
+        VStack(spacing: 8) {
+            ScreenHeader(title: L("settings.credits"), onBack: onClose)
+            ScrollView {
+                Text(text)
+                    .font(.system(size: 11, weight: .regular, design: .monospaced))
+                    .foregroundColor(Theme.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+                    .padding(16)
+            }
+        }
+        .background(MuseumBackground().ignoresSafeArea())
     }
 }

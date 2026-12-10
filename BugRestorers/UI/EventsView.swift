@@ -3,7 +3,7 @@
 //  UI
 //
 //  events: active live events with timers and progress, upcoming events, and the host that
-//  opens event_race / event_puzzle / event_stamp / event_pass / event_special / event_dig / event_board.
+//  opens event_race / event_puzzle / event_stamp / event_pass / event_special / event_dig / event_board / event_merge.
 //
 
 import SwiftUI
@@ -30,7 +30,7 @@ struct EventsView: View {
                 if let winter = active.first(where: { EventArt.isWinter($0) }) {
                     WinterTaleBanner(event: winter)
                 }
-                if let themed = active.first(where: { !EventArt.isWinter($0) && ($0.kind == .dig || $0.kind == .board) }) {
+                if let themed = active.first(where: { !EventArt.isWinter($0) && ($0.kind == .dig || $0.kind == .board || $0.kind == .merge) }) {
                     EventThemeBanner(event: themed, title: themed.displayTitle)
                 }
                 if active.isEmpty && events.race == nil {
@@ -179,6 +179,7 @@ struct EventDetailHost: View {
                 case .special: MasterpieceView(event: e, onClose: onClose)
                 case .dig: DigEventView(event: e, onClose: onClose)
                 case .board: BoardEventView(event: e, onClose: onClose)
+                case .merge: MergeEventView(event: e, onClose: onClose)
                 case .double, .none: unknown
                 }
             } else {
@@ -283,6 +284,7 @@ struct EventTiersList: View {
 enum EventArt {
     static func isWinter(_ e: LiveEventDef) -> Bool { e.theme == EventCalendar.winterTheme }
     static func isValentine(_ e: LiveEventDef) -> Bool { e.theme == BoardRules.valentineTheme }
+    static func isSpring(_ e: LiveEventDef) -> Bool { e.theme == MergeRules.springTheme }
 
     /// First of `names` that exists in UIArt.
     private static func first(_ names: [String]) -> String? { names.first { UIKitArt.has($0) } }
@@ -292,16 +294,18 @@ enum EventArt {
         switch e.kind {
         case .dig: return first(["banner_dig"])
         case .board: return first(isValentine(e) ? ["banner_valentine", "banner_board"] : ["banner_board"])
+        case .merge: return first(["banner_merge"])
         default: return nil
         }
     }
 
-    /// Round badge (events list, home side buttons): winter (art 271), dig (287), board (293).
+    /// Round badge (events list, home side buttons): winter (art 271), dig (287), board (293), merge (301).
     static func iconName(_ e: LiveEventDef) -> String? {
         if isWinter(e) { return first(["icon_event_winter"]) }
         switch e.kind {
         case .dig: return first(["icon_event_dig"])
         case .board: return first(["icon_event_board"])
+        case .merge: return first(["icon_event_merge"])
         default: return nil
         }
     }
@@ -311,6 +315,7 @@ enum EventArt {
         switch e.kind {
         case .dig: return first(["bg_event_dig"])
         case .board: return first(["bg_event_board"])
+        case .merge: return first(["bg_event_merge"])
         default: return nil
         }
     }
@@ -318,11 +323,43 @@ enum EventArt {
     static func banner(_ e: LiveEventDef) -> UIImage? { bannerName(e).flatMap { UIKitArt.image($0) } }
     static func icon(_ e: LiveEventDef) -> UIImage? { iconName(e).flatMap { UIKitArt.image($0) } }
     static func background(_ e: LiveEventDef) -> UIImage? { backgroundName(e).flatMap { UIKitArt.image($0) } }
-    /// Scene behind reward panels: the winter fireplace, or the Valentine card background (art 297).
+    /// Scene behind reward panels: the winter fireplace, the Valentine card background (art 297) or the
+    /// spring garden (art 308: merge event and the March events).
     static func rewardPanel(_ e: LiveEventDef) -> UIImage? {
         if isWinter(e) { return UIKitArt.image("card_bg_winter_fireplace") }
         if isValentine(e) { return UIKitArt.image("card_bg_valentine") }
+        if isSpring(e) { return UIKitArt.image("card_bg_spring") }
         return nil
+    }
+
+    // MARK: Event tokens (art 312: token_<family>_1 single, _2 pouch, _3 chest)
+
+    /// Token family of an event: winter pass / stamp -> snow, dig brushes -> brush, board rolls -> dice,
+    /// merge gears -> gear. Nil for events whose tokens keep the generic look.
+    static func tokenFamily(_ e: LiveEventDef?) -> String? {
+        guard let e else { return nil }
+        switch e.kind {
+        case .dig: return "brush"
+        case .board: return "dice"
+        case .merge: return "gear"
+        default: return isWinter(e) ? "snow" : nil
+        }
+    }
+
+    /// "token_gear_2" etc. when the art exists (`amount` 1 = single, 2 = pouch, 3 = chest).
+    static func tokenName(_ e: LiveEventDef?, amount: Int = 1) -> String? {
+        guard let family = tokenFamily(e) else { return nil }
+        let k = min(3, max(1, amount))
+        return first(["token_\(family)_\(k)", "token_\(family)_1"])
+    }
+
+    /// Pouch for a small gem pack, chest for a big one (15+ tokens).
+    static func packTokenAmount(_ size: Int) -> Int { size >= 15 ? 3 : 2 }
+
+    /// Pass tokens: the running pass (winter pass -> snowflake tokens), else any winter event.
+    @MainActor static var passTokenEvent: LiveEventDef? {
+        let events = LiveEvents.shared
+        return events.activePass ?? events.activeEvents.first { isWinter($0) }
     }
 }
 
@@ -426,5 +463,9 @@ struct WinterRewardPanelBackground: View {
 
 extension View {
     /// Event screen background (winter art for winter-themed events, else the museum).
-    func eventBackground(_ event: LiveEventDef) -> some View { background(EventBackground(event: event)) }
+    func eventBackground(_ event: LiveEventDef) -> some View {
+        background(EventBackground(event: event))
+            .onAppear { if EventArt.isWinter(event) { SoundEngine.shared.playEventMusic(theme: "winter") } }
+            .onDisappear { if EventArt.isWinter(event) { SoundEngine.shared.playEventMusic(theme: nil) } }
+    }
 }

@@ -43,13 +43,18 @@ targets:
       - path: UI
         excludes: ["**/*.md"]
       - path: Resources
-        excludes: ["*.md", "Sprites", "UIArt", "Secrets", "Paintings", "Paintings/**", "Sprites/**", "UIArt/**", "Secrets/**", "Info.plist", "GoogleService-Info.plist"]
+        excludes: ["*.md", "Audio", "Audio/**", "Sprites", "UIArt", "Secrets", "Paintings", "Paintings/**", "Sprites/**", "UIArt/**", "Secrets/**", "Info.plist", "GoogleService-Info.plist"]
       - path: Resources/Sprites
         type: folder
         buildPhase: resources
       - path: Resources/UIArt
         type: folder
         buildPhase: resources
+      # Music (m4a) + recorded SFX (caf) + CREDITS.txt; SoundEngine looks them up in subdirectory "Audio"
+      - path: Resources/Audio
+        type: folder
+        buildPhase: resources
+        optional: true
       - path: Resources/Paintings
         type: folder
         buildPhase: resources

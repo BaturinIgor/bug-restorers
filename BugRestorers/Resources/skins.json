@@ -4087,6 +4087,50 @@
     "event_board_valentine"
    ],
    "species": "ladybug"
+  },
+  {
+   "all_species": [
+    "caterpillar"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_spring_caterpillar",
+   "name_key": "skin.leg_spring_caterpillar.name",
+   "palette": [
+    "#8FD9A8",
+    "#FFFFFF",
+    "#F6D55C"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "legendary",
+   "release_date": "2027-02-15T00:00:00Z",
+   "release_month": 0,
+   "season": "spring",
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "leaf_nibble",
+    "feast": "cherry_blossom_storm",
+    "idle": "blink",
+    "look": "spring_caterpillar",
+    "run": "blossom_crawl",
+    "sfx": "flute",
+    "trail": "blossom_petals"
+   },
+   "sources": [
+    "event_merge"
+   ],
+   "species": "caterpillar"
   }
  ],
  "version": 1

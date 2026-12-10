@@ -136,6 +136,7 @@ extension LiveEventType {
         case .special: return Theme.accent
         case .dig: return Theme.accentDark
         case .board: return Theme.red
+        case .merge: return Theme.green
         }
     }
 }

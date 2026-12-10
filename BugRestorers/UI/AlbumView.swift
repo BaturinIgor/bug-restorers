@@ -62,6 +62,22 @@ struct AlbumView: View {
                     .foregroundColor(Theme.goldLight)
             }
         }
+        .padding(album.seasonBackgroundName.flatMap { UIKitArt.image($0) } != nil ? 10 : 0)
+        .background(seasonScene)
+    }
+
+    /// Spring season: the blooming garden card scene behind the header (darkened for the light text).
+    @ViewBuilder private var seasonScene: some View {
+        if let name = album.seasonBackgroundName, let bg = UIKitArt.image(name) {
+            GeometryReader { geo in
+                Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+                    .overlay(Color.black.opacity(0.4))
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .accessibilityHidden(true)
+        }
     }
 
     private var actions: some View {

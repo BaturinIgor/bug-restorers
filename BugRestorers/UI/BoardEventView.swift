@@ -35,7 +35,7 @@ struct BoardEventView: View {
                             .foregroundColor(Theme.textOnDark)
                         Spacer()
                         HStack(spacing: 4) {
-                            DigArt(name: "board_dice", fallback: "dice.fill", tint: Theme.red).frame(width: 28, height: 28)
+                            EventTokenIcon(size: 28, event: event)
                             Text("\(events.eventTokenCount(event))")
                                 .font(Theme.font(18, .heavy))
                                 .foregroundColor(Theme.ink)
@@ -53,7 +53,8 @@ struct BoardEventView: View {
                         .multilineTextAlignment(.center)
                     if event.isActive(at: events.now) && events.tokenPacksLeft(event) > 0 {
                         GemPriceButton(price: events.tokenPackGems(event), kind: .secondary, fontSize: 15, fullWidth: true,
-                                       title: LF("board.buy", events.tokenPackSize(event))) {
+                                       title: LF("board.buy", events.tokenPackSize(event)),
+                                       leadingArt: EventArt.tokenName(event, amount: EventArt.packTokenAmount(events.tokenPackSize(event)))) {
                             events.buyTokenPack(event)
                         } onShort: {
                             AppRouter.shared.openShop(source: "board_gems")
@@ -65,7 +66,9 @@ struct BoardEventView: View {
             }
         }
         .eventBackground(event)
+        .onDisappear { SoundEngine.shared.playEventMusic(theme: nil) }
         .onAppear {
+            SoundEngine.shared.playEventMusic(theme: "board")
             events.startTokenEvent(event)
             diceValue = max(1, events.boardState(event).lastRoll)
         }
@@ -178,7 +181,7 @@ struct BoardEventView: View {
         shownTile = before.position
         Task { @MainActor in
             // Dice: tilt -> tumble x3 -> land -> front with the pips.
-            SoundEngine.shared.play(.whoosh)
+            SoundEngine.shared.play(event: .diceRoll)
             for f in ["dice_tilt", "dice_tumble", "dice_tilt", "dice_tumble"] {
                 diceFrame = f
                 diceValue = Int.random(in: 1...6)
@@ -188,14 +191,14 @@ struct BoardEventView: View {
             diceFrame = "dice_land"
             diceValue = move.roll
             Haptics.shared.medium()
-            SoundEngine.shared.play(.thud)
+            SoundEngine.shared.play(event: .diceLand)
             try? await Task.sleep(nanoseconds: 220_000_000)
             diceFrame = "dice_front"
             // Hop tile by tile.
             let n = BoardRules.path.count
             for k in 1...move.steps {
                 shownTile = (move.from + k) % n
-                SoundEngine.shared.play(.tick)
+                SoundEngine.shared.play(event: .boardHop, volume: 0.7)
                 Haptics.shared.selection()
                 if shownTile == 0 { lapBurst += 1 }
                 try? await Task.sleep(nanoseconds: 160_000_000)

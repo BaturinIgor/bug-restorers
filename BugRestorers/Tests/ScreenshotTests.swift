@@ -20,6 +20,7 @@ final class ScreenshotTests: XCTestCase {
     private var winFixture: GameController?
 
     private func screens() -> [(String, AnyView)] {
+        seedMergeFixture()
         var list: [(String, AnyView)] = [
             ("home", AnyView(HomeView())),
             ("settings", AnyView(SettingsView(onClose: {}))),
@@ -36,7 +37,9 @@ final class ScreenshotTests: XCTestCase {
             ("museum", AnyView(MuseumView())),
             ("album", AnyView(AlbumView(onClose: {}))),
             ("event_dig", AnyView(DigEventView(event: Self.digFixture, onClose: {}))),
-            ("event_board", AnyView(BoardEventView(event: Self.boardFixture, onClose: {})))
+            ("event_board", AnyView(BoardEventView(event: Self.boardFixture, onClose: {}))),
+            ("event_merge", AnyView(MergeEventView(event: Self.mergeFixture, onClose: {}))),
+            ("fame", AnyView(FameView()))
         ]
         if let c = gameFixture {
             list.append(("game", AnyView(GameScreen(controller: c, session: c.session, bridge: c.bridge))))
@@ -57,6 +60,21 @@ final class ScreenshotTests: XCTestCase {
                                                    start: Date().addingTimeInterval(-2 * 86_400), end: Date().addingTimeInterval(12 * 86_400),
                                                    params: ["laps": .number(15), "theme": .string(BoardRules.valentineTheme),
                                                             "name_key": .string(BoardRules.valentineTitleKey)])
+    private static let mergeFixture = LiveEventDef(id: "shot_merge", type: LiveEventType.merge.rawValue,
+                                                   start: Date().addingTimeInterval(-2 * 86_400), end: Date().addingTimeInterval(12 * 86_400),
+                                                   params: ["theme": .string(MergeRules.springTheme),
+                                                            "name_key": .string(MergeRules.springTitleKey)])
+
+    /// A few workshop items (one merged) so the merge board is not empty; same state for every language.
+    private func seedMergeFixture() {
+        let ev = LiveEvents.shared
+        let e = Self.mergeFixture
+        guard ev.progress(for: e).merge == nil else { return }
+        ev.startTokenEvent(e)
+        for c in [MergeChain.paint, .paint, .frame, .glass, .clock, .clock, .paint] { _ = ev.mergeSpawn(e, chain: c) }
+        ev.mergeMove(e, from: 0, to: 1)
+        ev.mergeMove(e, from: 4, to: 5)
+    }
 
     /// Game / fail: level 12 with a few hint moves played, so "Cleared N%" and the mini board agree.
     /// Win: a real first win (3 stars) of a level whose painting is bright (the win screen shows the restored

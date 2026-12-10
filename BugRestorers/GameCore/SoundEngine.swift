@@ -4,8 +4,10 @@
 //
 //  Procedural sound effects: every effect is synthesized once into a PCM buffer at start-up and
 //  played through a pool of 12 AVAudioPlayerNodes. The session category is .ambient (respects the
-//  silent switch, mixes with other audio). Respects Settings > Sound / Music. Optional CC0 music is
-//  played from the bundle if a file named music_main.(m4a|mp3) is present; fanfares duck it.
+//  silent switch, mixes with other audio). Respects Settings > Sound / Music. Music is played from
+//  the bundle (Resources/Audio/music_*.m4a, see Resources/Audio/CREDITS.txt); fanfares duck it.
+//  Recorded samples (Resources/Audio/sfx_*.caf, mono 44.1 kHz) replace the synthesized buffer of the
+//  same effect when bundled; a missing file keeps the synthesized version. The crunch stays synthesized.
 //
 //  Game feel (docs/08-game-feel.md section 8): the crunch of the k-th eaten cell plays the k-th note
 //  of a major pentatonic over three octaves from G4 (3 noise variants rotate so long moves do not
@@ -65,6 +67,15 @@ final class SoundEngine {
     private var timbreBuffers: [SkinTimbre: [AVAudioPCMBuffer]] = [:]
     /// v2: current music theme (normal / hard / golden hall).
     private(set) var musicTheme: MusicTheme = .normal
+    /// Event effects: bundled sample, else a synthesized stand-in (built on first use).
+    private var eventBuffers: [EventSfx: AVAudioPCMBuffer] = [:]
+
+    /// Bundled sample per effect (Resources/Audio/<name>.caf). Effects without an entry stay synthesized.
+    static let sampleNames: [Sfx: String] = [
+        .click: "sfx_click", .tick: "sfx_tick", .coin: "sfx_coin", .cardFlip: "sfx_card_flip",
+        .packOpen: "sfx_pack_open", .win: "sfx_win", .fanfare: "sfx_fanfare", .fail: "sfx_fail",
+        .sparkle: "sfx_sparkle", .whoosh: "sfx_whoosh", .stamp: "sfx_stamp", .thud: "sfx_thud",
+    ]
 
     /// Major pentatonic, semitones above G4, one note per eaten cell (capped at the top note).
     static let pentatonic: [Int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36]
@@ -126,7 +137,7 @@ final class SoundEngine {
         guard let b = buffers[sfx], notTooSoon(sfx.rawValue) else { return }
         schedule(b, volume: volume)
         switch sfx {
-        case .fanfare, .feast, .win: duckMusic(seconds: 1.4)
+        case .fanfare, .feast, .win: duckMusic(seconds: max(1.4, Double(b.frameLength) / sampleRate - 0.3))
         default: break
         }
     }
@@ -177,14 +188,10 @@ final class SoundEngine {
             return
         }
         if musicPlayer == nil {
-            let name = musicTheme.resourceName
-            let url = Bundle.main.url(forResource: name, withExtension: "m4a")
-                ?? Bundle.main.url(forResource: name, withExtension: "mp3")
-                ?? Bundle.main.url(forResource: "music_main", withExtension: "m4a")
-                ?? Bundle.main.url(forResource: "music_main", withExtension: "mp3")
+            let url = musicURL(musicTheme.resourceName) ?? musicURL("music_main")
             if let url, let p = try? AVAudioPlayer(contentsOf: url) {
                 p.numberOfLoops = -1
-                p.volume = musicVolume
+                p.volume = 0
                 p.enableRate = true
                 // Without a dedicated track the hard theme is the main one 10% slower (docs/10 2.5 D).
                 p.rate = musicTheme == .hard && url.lastPathComponent.hasPrefix("music_main") ? 0.9 : 1
@@ -192,7 +199,18 @@ final class SoundEngine {
                 musicPlayer = p
             }
         }
-        if let p = musicPlayer, !p.isPlaying { p.play() }
+        if let p = musicPlayer, !p.isPlaying {
+            p.play()
+            p.setVolume(musicVolume, fadeDuration: 0.6)
+        }
+    }
+
+    private func musicURL(_ name: String) -> URL? {
+        for ext in ["m4a", "mp3"] {
+            if let u = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "Audio")
+                ?? Bundle.main.url(forResource: name, withExtension: ext) { return u }
+        }
+        return nil
     }
 
     // MARK: v2: skin timbres and music themes (docs/10 4.4)
@@ -214,13 +232,36 @@ final class SoundEngine {
         playTimbre(t, step: step)
     }
 
-    /// Boss / hard levels: -10% tempo; Golden Hall: celesta track (falls back to the main track).
+    /// Boss / hard levels: music_hard (else main -10% tempo); Golden Hall: music_golden;
+    /// events: music_event_<theme>. Missing tracks fall back to music_main. Cross-fades ~0.4 s.
     func setMusicTheme(_ t: MusicTheme) {
         guard t != musicTheme else { return }
         musicTheme = t
-        musicPlayer?.stop()
+        if let old = musicPlayer {
+            old.setVolume(0, fadeDuration: 0.35)
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                old.stop()
+            }
+        }
         musicPlayer = nil
         updateMusic()
+    }
+
+    /// Event screens: plays music_event_<theme> (winter, dig, board, valentine, merge, spring ...);
+    /// nil returns to the main theme. Call on appear / disappear of the event screen.
+    func playEventMusic(theme: String?) {
+        setMusicTheme(theme.map { MusicTheme.event($0) } ?? .normal)
+    }
+
+    /// Event effects (dig, dice board, merge, winter). Bundled sfx_<rawValue>.caf, else a synthesized stand-in.
+    func play(event e: EventSfx, volume: Float = 1) {
+        if eventBuffers[e] == nil {
+            eventBuffers[e] = loadSample("sfx_" + e.rawValue) ?? buffers[e.fallback]
+        }
+        guard let b = eventBuffers[e], notTooSoon("event." + e.rawValue) else { return }
+        schedule(b, volume: volume)
+        if e == .digReveal { duckMusic(seconds: 0.8) }
     }
 
     private func renderTimbre(_ t: SkinTimbre, hz f: Double) -> AVAudioPCMBuffer? {
@@ -429,6 +470,9 @@ final class SoundEngine {
         }
         buffers[.charge] = renderCharge()
         buffers[.drumroll] = renderDrumroll()
+        for (sfx, name) in SoundEngine.sampleNames {
+            if let b = loadSample(name) { buffers[sfx] = b }
+        }
         crunchBuffers = (0..<crunchVariants).map { variant -> [AVAudioPCMBuffer] in
             SoundEngine.pentatonic.compactMap { semis -> AVAudioPCMBuffer? in
                 renderCrunch(noteHz: SoundEngine.crunchBaseHz * pow(2.0, Double(semis) / 12.0), variant: variant)
@@ -458,6 +502,38 @@ final class SoundEngine {
                 return (a + b) * 0.5
             }
         }
+    }
+
+    /// Reads Resources/Audio/<name>.caf into a buffer in the players' format (mono 44.1 kHz float),
+    /// converting when the file differs. Nil when the file is missing or unreadable.
+    private func loadSample(_ name: String) -> AVAudioPCMBuffer? {
+        guard let format,
+              let url = Bundle.main.url(forResource: name, withExtension: "caf", subdirectory: "Audio")
+                ?? Bundle.main.url(forResource: name, withExtension: "caf"),
+              let file = try? AVAudioFile(forReading: url),
+              file.length > 0 else { return nil }
+        let src = file.processingFormat
+        guard let raw = AVAudioPCMBuffer(pcmFormat: src, frameCapacity: AVAudioFrameCount(file.length)),
+              (try? file.read(into: raw)) != nil, raw.frameLength > 0 else { return nil }
+        if src.sampleRate == format.sampleRate, src.channelCount == format.channelCount,
+           src.commonFormat == format.commonFormat, src.isInterleaved == format.isInterleaved {
+            return raw
+        }
+        guard let converter = AVAudioConverter(from: src, to: format) else { return nil }
+        let capacity = AVAudioFrameCount(Double(raw.frameLength) * format.sampleRate / src.sampleRate) + 1_024
+        guard let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return nil }
+        var fed = false
+        var error: NSError?
+        converter.convert(to: out, error: &error) { _, status in
+            if fed {
+                status.pointee = .endOfStream
+                return nil
+            }
+            fed = true
+            status.pointee = .haveData
+            return raw
+        }
+        return error == nil && out.frameLength > 0 ? out : nil
     }
 
     /// Generic renderer: `f(timeSeconds, sampleIndex)` -> sample. Normalized to 0.85 peak.
@@ -736,12 +812,39 @@ enum MusicTheme: Equatable {
     case hard
     /// Golden Hall: celesta ("music_golden" when bundled).
     case goldenHall
+    /// Event screen: "music_event_<theme>" (winter, dig, board, valentine, merge, spring).
+    case event(String)
 
     var resourceName: String {
         switch self {
         case .normal: return "music_main"
         case .hard: return "music_hard"
         case .goldenHall: return "music_golden"
+        case .event(let theme): return "music_event_" + theme
+        }
+    }
+}
+
+/// Event sound effects (SoundEngine.play(event:)); file Resources/Audio/sfx_<rawValue>.caf.
+enum EventSfx: String, CaseIterable {
+    case digCrumble = "dig_crumble"    // brush / dust over a storage tile
+    case digReveal = "dig_reveal"      // exhibit uncovered (chime)
+    case diceRoll = "dice_roll"
+    case diceLand = "dice_land"
+    case boardHop = "board_hop"        // token steps one tile
+    case mergePop = "merge_pop"        // two items merge
+    case winterBells = "winter_bells"  // winter event reward / open
+
+    /// Synthesized stand-in when no sample is bundled.
+    var fallback: SoundEngine.Sfx {
+        switch self {
+        case .digCrumble: return .whoosh
+        case .digReveal: return .sparkle
+        case .diceRoll: return .drumroll
+        case .diceLand: return .thud
+        case .boardHop: return .tick
+        case .mergePop: return .yum
+        case .winterBells: return .sparkle
         }
     }
 }

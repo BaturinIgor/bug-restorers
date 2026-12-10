@@ -135,11 +135,17 @@ SEASONAL = [
          'rose_window', 'blink', ['#E0475B', '#FFFFFF', '#F7B6C2'],
          {'trail': {'life_ms': 800, 'max_alive': 40}, 'feast': {'particles': 100, 'duration_ms': 1400}},
          ['event_board_valentine'], release=0, sellable=False),
+    skin('leg_spring_caterpillar', 'caterpillar', 'legendary', 'spring_caterpillar', 'blossom_crawl', 'leaf_nibble',
+         'blossom_petals', 'flute', 'cherry_blossom_storm', 'blink', ['#8FD9A8', '#FFFFFF', '#F6D55C'],
+         {'trail': {'life_ms': 800, 'max_alive': 40}, 'feast': {'particles': 100, 'duration_ms': 1400}},
+         ['event_merge'], release=0, sellable=False),
 ]
 SEASONAL[0]['season'] = 'storeroom'
 SEASONAL[0]['release_date'] = '2027-01-18T00:00:00Z'
 SEASONAL[1]['season'] = 'valentine'
 SEASONAL[1]['release_date'] = '2027-02-01T00:00:00Z'
+SEASONAL[2]['season'] = 'spring'
+SEASONAL[2]['release_date'] = '2027-02-15T00:00:00Z'
 
 ROYAL = [
     ('set_royal_guard', 'ant', ['#B22234', '#D4AF37', '#111111'], ('march', 'drumstick', 'fleur_de_lis', 'snare')),

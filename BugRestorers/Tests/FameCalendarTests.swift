@@ -251,7 +251,8 @@ final class FameCalendarTests: XCTestCase {
     }
 
     func testCalendarRunsAPassEveryOtherWeekAndA32WinStampCard() {
-        let monday = date("2027-02-15T00:00:00Z")
+        // From Mar 1 2027: after the seasonal dig / board / merge slots (Jan 18 .. Mar 1).
+        let monday = date("2027-03-01T00:00:00Z")
         let mains: [LiveEventDef] = (0..<12).compactMap { k in
             EventCalendar.events(forWeekStarting: monday.addingTimeInterval(Double(k) * EventCalendar.week))
                 .first { $0.kind != .race && $0.kind != .double }
