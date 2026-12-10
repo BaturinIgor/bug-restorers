@@ -12,10 +12,28 @@
   "sleep"
  ],
  "bee": [
-  "master"
+  "bite_0",
+  "bite_1",
+  "bite_2",
+  "happy",
+  "icon",
+  "idle_1",
+  "master",
+  "run_0",
+  "run_1",
+  "sleep"
  ],
  "caterpillar": [
-  "master"
+  "bite_0",
+  "bite_1",
+  "bite_2",
+  "happy",
+  "icon",
+  "idle_1",
+  "master",
+  "run_0",
+  "run_1",
+  "sleep"
  ],
  "curator": [
   "happy",
@@ -27,7 +45,16 @@
   "wow"
  ],
  "ladybug": [
-  "master"
+  "bite_0",
+  "bite_1",
+  "bite_2",
+  "happy",
+  "icon",
+  "idle_1",
+  "master",
+  "run_0",
+  "run_1",
+  "sleep"
  ],
  "leg_archaeologist_scarab": [
   "master"
@@ -69,7 +96,16 @@
   "sleep"
  ],
  "scarab": [
-  "master"
+  "bite_0",
+  "bite_1",
+  "bite_2",
+  "happy",
+  "icon",
+  "idle_1",
+  "master",
+  "run_0",
+  "run_1",
+  "sleep"
  ],
  "villain_dust_king": [
   "defeat",
