@@ -143,14 +143,22 @@ final class ScreenshotTests: XCTestCase {
     /// Hosts the view in a real window so ScrollView/List/UIKit-backed views render (ImageRenderer can't).
     /// The hosting controller gets no device safe area (the test window is not the device screen and its
     /// insets pushed bottom bars out of the capture); an iPhone-like 59 / 34 pt inset is added in SwiftUI.
+    /// One window for every capture: creating ~420 windows exhausted the simulator's render server and the
+    /// last languages (uk, ar) came out pure black.
+    private static var captureWindow: UIWindow?
+
     private func snapshot<V: View>(_ view: V, settle: TimeInterval) -> UIImage? {
         let frame = CGRect(origin: .zero, size: Self.size)
         let window: UIWindow
-        if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+        if let w = Self.captureWindow {
+            window = w
+        } else if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
             window = UIWindow(windowScene: scene)
             window.frame = frame
+            Self.captureWindow = window
         } else {
             window = UIWindow(frame: frame)
+            Self.captureWindow = window
         }
         let root = view
             .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 59) }
@@ -171,12 +179,36 @@ final class ScreenshotTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(settle))
         let fmt = UIGraphicsImageRendererFormat()
         fmt.scale = 1.5
-        let img = UIGraphicsImageRenderer(size: Self.size, format: fmt).image { _ in
-            host.view.drawHierarchy(in: frame, afterScreenUpdates: true)
+        let renderer = UIGraphicsImageRenderer(size: Self.size, format: fmt)
+        var img: UIImage?
+        for attempt in 0..<3 {
+            var drawn = false
+            let shot = renderer.image { ctx in
+                drawn = host.view.drawHierarchy(in: frame, afterScreenUpdates: true)
+                if !drawn { host.view.layer.render(in: ctx.cgContext) }
+            }
+            img = shot
+            if drawn && !Self.isBlank(shot) { break }
+            print("snapshot: blank capture (attempt \(attempt + 1)), retrying")
+            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
         }
-        window.isHidden = true
         window.rootViewController = nil
         return img
+    }
+
+    /// True when a sparse grid of pixels is all (near) black: the render server gave up.
+    private static func isBlank(_ image: UIImage) -> Bool {
+        guard let cg = image.cgImage, let data = cg.dataProvider?.data, let ptr = CFDataGetBytePtr(data) else { return false }
+        let bpr = cg.bytesPerRow, bpp = max(1, cg.bitsPerPixel / 8)
+        let first: Bool = [.premultipliedFirst, .first, .noneSkipFirst].contains(cg.alphaInfo)
+        let c0 = first ? 1 : 0
+        for y in stride(from: 0, to: cg.height, by: max(1, cg.height / 24)) {
+            for x in stride(from: 0, to: cg.width, by: max(1, cg.width / 12)) {
+                let o = y * bpr + x * bpp + c0
+                if Int(ptr[o]) + Int(ptr[o + 1]) + Int(ptr[o + 2]) > 30 { return false }
+            }
+        }
+        return true
     }
 
     /// A believable mid-game player: levels 1-39 won (mostly 3 stars, a few 2), the paintings and gold frames
@@ -254,17 +286,20 @@ final class ScreenshotTests: XCTestCase {
         let saved = CoreLocale.languageOverride
         defer { CoreLocale.languageOverride = saved }
         var written = 0
-        for lang in AppLanguage.allCases where lang != .system {
+        // SCREENSHOT_LANGS="ar,uk" limits a run to some languages (quick re-checks).
+        let only = Set((ProcessInfo.processInfo.environment["SCREENSHOT_LANGS"] ?? "")
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+        for lang in AppLanguage.allCases where lang != .system && (only.isEmpty || only.contains(lang.rawValue)) {
             CoreLocale.languageOverride = lang.rawValue
-            for (name, view) in screens() {
+            for (name, view) in screens() { try autoreleasepool {
                 let content = view
                     .environment(\.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
                     .environment(\.locale, Locale(identifier: lang.rawValue))
-                guard let img = snapshot(content, settle: Self.settleTime(name)), let data = img.jpegData(compressionQuality: 0.72) else { continue }
+                guard let img = snapshot(content, settle: Self.settleTime(name)), let data = img.jpegData(compressionQuality: 0.72) else { return }
                 let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang.rawValue).jpg")
                 try data.write(to: url)
                 written += 1
-            }
+            } }
         }
         XCTAssertGreaterThan(written, 0)
     }

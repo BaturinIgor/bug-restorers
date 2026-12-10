@@ -18,6 +18,10 @@ on:
         description: "Version shown in the store (e.g. 1.0.0)"
         required: false
         default: "1.0.0"
+      langs:
+        description: "screens: only these languages, comma-separated (empty = all 20)"
+        required: false
+        default: ""
 
 concurrency:
   group: ios-${{ github.ref }}-${{ inputs.mode }}
@@ -100,6 +104,7 @@ jobs:
           set -o pipefail
           SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screens"
+          export TEST_RUNNER_SCREENSHOT_LANGS="${{ inputs.langs }}"
           xcodebuild test -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
             -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/ScreenshotTests \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions
