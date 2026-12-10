@@ -130,10 +130,6 @@ final class GameController: ObservableObject {
         self.launch = launch
         self.goodThreshold = ComboState.goodThreshold(launch.level)
         self.dustyGlass = RemoteConfigService.shared.bool(.dustyGlassEnabled)
-        // Known before the first layout, so the board is sized once (not re-scaled when onAppear sets it).
-        let tut = TutorialOverlay.textKey(for: launch).map { L($0) }
-        self.tutorialText = tut
-        self.tutorialSlot = tut
         let bridge = GameSessionBridge(launch: launch)
         self.bridge = bridge
         self.session = GameSession(level: launch.level, bonusSpecies: launch.bonusSpecies,
@@ -153,6 +149,10 @@ final class GameController: ObservableObject {
                 Task { @MainActor [weak self] in self?.starSlipped() }
             }
             .store(in: &cancellables)
+        // Known before the first layout, so the board is sized once (not re-scaled when onAppear sets it).
+        let tut = TutorialOverlay.textKey(for: launch).map { L($0) }
+        tutorialText = tut
+        tutorialSlot = tut
         prepareArt()
     }
 
