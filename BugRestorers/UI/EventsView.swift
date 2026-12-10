@@ -380,10 +380,13 @@ struct EventThemeBanner: View {
                             .font(Theme.display(20))
                             .foregroundColor(.white)
                             .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.6)
+                            // Long titles (de "Frühling · Restauratoren-Werkstatt") take a 3rd line and shrink
+                            // further instead of ending in "…".
+                            .lineLimit(3)
+                            .minimumScaleFactor(0.4)
                             .multilineTextAlignment(.center)
-                            .frame(width: geo.size.width / 3, height: geo.size.height)
+                            .padding(.horizontal, 4)
+                            .frame(width: geo.size.width * 0.36, height: geo.size.height)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -407,10 +410,13 @@ struct WinterTaleBanner: View {
                             .font(Theme.display(24))
                             .foregroundColor(.white)
                             .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.6)
+                            // Long titles (de "Frühling · Restauratoren-Werkstatt") take a 3rd line and shrink
+                            // further instead of ending in "…".
+                            .lineLimit(3)
+                            .minimumScaleFactor(0.4)
                             .multilineTextAlignment(.center)
-                            .frame(width: geo.size.width / 3, height: geo.size.height)
+                            .padding(.horizontal, 4)
+                            .frame(width: geo.size.width * 0.36, height: geo.size.height)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))

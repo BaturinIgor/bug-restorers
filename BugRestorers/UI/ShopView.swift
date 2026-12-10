@@ -910,13 +910,13 @@ struct BuyButton: View {
                     Text(title)
                         .font(Theme.display(21))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .minimumScaleFactor(0.65)
+                    // One line, shrinking: a wrapped subtitle (ru/pt-BR/pl) overflowed the pill face.
                     Text(subtitle)
                         .font(Theme.font(15, .bold))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
                         .opacity(0.95)
                 }
                 .frame(maxWidth: .infinity)
