@@ -323,6 +323,34 @@ def cmd_crashes():
                 if not l.strip(): break
         for l in keep[:120]: say("    " + l)
 
+def cmd_diag():
+    """Screenshot feedback comments + Xcode Organizer diagnostics (hangs etc.) for the latest builds."""
+    aid = app_id()
+    try:
+        d = call("GET", f"/apps/{aid}/betaFeedbackScreenshotSubmissions", params={"limit": 10, "sort": "-createdDate"})
+        say(f"- screenshot feedback: {len(d.get('data', []))}")
+        for c in d.get("data", []):
+            a = c["attributes"]
+            say(f"  {a.get('createdDate')} build? {a.get('appPlatform')} {a.get('deviceModel')} comment: {a.get('comment')}")
+    except RuntimeError as e:
+        say(f"- screenshot feedback: {e}")
+    b = call("GET", "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 6})
+    for bd in b.get("data", []):
+        v = bd["attributes"].get("version")
+        for t in ("HANGS", "DISK_WRITES", "LAUNCHES"):
+            try:
+                sig = call("GET", f"/builds/{bd['id']}/diagnosticSignatures", params={"filter[diagnosticType]": t, "limit": 10})
+            except RuntimeError as e:
+                say(f"- build {v} {t}: {e}"); continue
+            for x in sig.get("data", []):
+                a = x["attributes"]
+                say(f"- build {v} {t} weight {a.get('weight')} sig {a.get('signature')}")
+                try:
+                    logs = call("GET", f"/diagnosticSignatures/{x['id']}/logs", params={"limit": 1})
+                    say("    " + str(logs)[:3000])
+                except RuntimeError as e:
+                    say(f"    logs: {e}")
+
 def cmd_certs():
     """List signing certificates (type, name, created via, expiry). Read-only."""
     d = call("GET", "/certificates", params={"limit": 200, "fields[certificates]": "certificateType,displayName,name,expirationDate,platform,serialNumber,activated"})
@@ -367,7 +395,7 @@ if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     try:
         {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
-         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api}[c]()
+         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
