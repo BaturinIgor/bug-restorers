@@ -17,43 +17,49 @@ struct SquadBar: View {
     @ObservedObject private var album = Album.shared
 
     var body: some View {
-        VStack(spacing: 6) {
-            if let tip = controller.ruleTip {
-                HStack(spacing: 8) {
-                    Image(systemName: "info.circle.fill")
-                        .foregroundColor(Theme.accentDark)
-                    Text(tip.ruleText)
-                        .font(Theme.font(14, .bold))
-                        .foregroundColor(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 8) {
+            ForEach(session.squad) { s in
+                SquadSlot(species: s,
+                          charges: session.chargeCount(s),
+                          selected: session.selectedSpecies == s,
+                          bonus: session.bonusSpecies == s,
+                          bouncing: controller.bounce == s,
+                          enabled: session.phase == .playing,
+                          skin: s == .ladybug ? nil : controller.skin(for: s)) {
+                    controller.select(s)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(Capsule().fill(Theme.creamGradient))
-                .overlay(Capsule().strokeBorder(Theme.gold, lineWidth: 1.5))
-                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            HStack(spacing: 8) {
-                ForEach(session.squad) { s in
-                    SquadSlot(species: s,
-                              charges: session.chargeCount(s),
-                              selected: session.selectedSpecies == s,
-                              bonus: session.bonusSpecies == s,
-                              bouncing: controller.bounce == s,
-                              enabled: session.phase == .playing,
-                              skin: s == .ladybug ? nil : controller.skin(for: s)) {
-                        controller.select(s)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color.black.opacity(0.35))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1.5))
+        )
+        // The rule tip floats above the squad (over the board's bottom edge) instead of pushing the column:
+        // selecting a bug must never change the board size (device report).
+        .overlay(alignment: .top) {
+            ZStack {
+                if let tip = controller.ruleTip {
+                    HStack(spacing: 8) {
+                        Image(systemName: "info.circle.fill")
+                            .foregroundColor(Theme.accentDark)
+                        Text(tip.ruleText)
+                            .font(Theme.font(14, .bold))
+                            .foregroundColor(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(Theme.creamGradient))
+                    .overlay(Capsule().strokeBorder(Theme.gold, lineWidth: 1.5))
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .allowsHitTesting(false)
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Color.black.opacity(0.35))
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1.5))
-            )
+            .alignmentGuide(.top) { d in d[.bottom] + 6 }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: controller.ruleTip)
     }

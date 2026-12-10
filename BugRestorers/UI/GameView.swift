@@ -40,6 +40,9 @@ final class GameController: ObservableObject {
     @Published var hintMove: HintMove?
     @Published private(set) var tutorialMove: HintMove?
     @Published private(set) var tutorialText: String?
+    /// The bubble's text as first shown: its space stays reserved after the bubble fades, so the board never
+    /// grows on the first move (device report: tapping changed the board size).
+    private(set) var tutorialSlot: String?
     // Game feel
     @Published private(set) var tier: MoveTier = .none
     @Published private(set) var tierID = 0
@@ -124,6 +127,10 @@ final class GameController: ObservableObject {
         self.launch = launch
         self.goodThreshold = ComboState.goodThreshold(launch.level)
         self.dustyGlass = RemoteConfigService.shared.bool(.dustyGlassEnabled)
+        // Known before the first layout, so the board is sized once (not re-scaled when onAppear sets it).
+        let tut = TutorialOverlay.textKey(for: launch).map { L($0) }
+        self.tutorialText = tut
+        self.tutorialSlot = tut
         let bridge = GameSessionBridge(launch: launch)
         self.bridge = bridge
         self.session = GameSession(level: launch.level, bonusSpecies: launch.bonusSpecies,
@@ -153,7 +160,6 @@ final class GameController: ObservableObject {
         started = true
         session.start()
         if launch.startWithHint { hintMove = session.hint() }
-        tutorialText = TutorialOverlay.textKey(for: launch).map { L($0) }
         refreshTutorial()
         showStartPlaque()
     }
@@ -806,44 +812,58 @@ struct GameScreen: View {
 
             VStack(spacing: 10) {
                 header
-                if let text = controller.tutorialText {
-                    TutorialBubble(text: text)
+                if let slot = controller.tutorialSlot {
+                    // Space reserved for the whole attempt; the bubble only fades (board size stays fixed).
+                    TutorialBubble(text: controller.tutorialText ?? slot)
                         .padding(.horizontal, 16)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .opacity(controller.tutorialText == nil ? 0 : 1)
+                        .allowsHitTesting(controller.tutorialText != nil)
                 }
-                // Round 3: "left by colour" chips on big boards (9x9, 10x10).
+                // Round 3: "left by colour" chips on big boards (9x9, 10x10). Fixed height: the row keeps its
+                // space when the last colour is gone.
                 if session.board.width >= 9 {
                     ColorChips(board: session.board, colorBlind: SaveStore.shared.state.settings.colorBlindMode)
+                        .frame(height: 22)
                         .padding(.horizontal, 12)
                 }
                 // 10x10 uses the full width (no side padding, 3 pt frame): cells >= 36 pt on a 375 pt iPhone (spec 2).
                 // Other boards: 12 pt side margins. The board yields height first (layoutPriority -1), so the
                 // squad and booster bars below always keep their full size above the bottom safe area.
+                // Device report (board resized on bug taps): nothing transient may change the column's height.
+                // The rule tip, dead-end banner and booster-mode bar are overlays; the squad + booster bars
+                // always keep their space (hidden while a booster mode bar covers them).
                 BoardView(controller: controller, session: session)
                     // The grid is the real board ("left/right" in tutorials): never mirror it in RTL.
                     .environment(\.layoutDirection, .leftToRight)
                     .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                     .padding(.horizontal, session.board.width >= 10 ? 0 : 6)
                     .layoutPriority(-1)
-                if session.isDeadEnd && session.phase == .playing && controller.anim == nil {
-                    DeadEndBanner(controller: controller, session: session)
-                        .padding(.horizontal, 12)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-                if controller.boosterMode != nil {
-                    BoosterModeBar(controller: controller)
-                        .padding(.horizontal, 12)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, 12)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                } else {
+                    .overlay(alignment: .bottom) {
+                        if session.isDeadEnd && session.phase == .playing && controller.anim == nil {
+                            DeadEndBanner(controller: controller, session: session)
+                                .padding(.horizontal, 12)
+                                .padding(.bottom, 4)
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                        }
+                    }
+                VStack(spacing: 10) {
                     SquadBar(controller: controller, session: session)
                         .padding(.horizontal, 8)
                         .fixedSize(horizontal: false, vertical: true)
                     BoosterBarV2(controller: controller, session: session)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, 12)
                 }
+                .opacity(controller.boosterMode == nil ? 1 : 0)
+                .allowsHitTesting(controller.boosterMode == nil)
+                .overlay(alignment: .bottom) {
+                    if controller.boosterMode != nil {
+                        BoosterModeBar(controller: controller)
+                            .padding(.horizontal, 12)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .padding(.bottom, 12)
             }
             .padding(.top, 4)
             // The play column stays inside the safe area (the background alone bleeds under it).
