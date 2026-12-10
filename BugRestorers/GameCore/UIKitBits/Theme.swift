@@ -318,8 +318,10 @@ extension View {
             self
                 .padding(padding)
                 .padding(6)
-                .background(SlicedArt(name: KitPanel.small.name, caps: KitPanel.small.caps, scale: KitPanel.small.scale))
-                .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 3)
+                // Shadow on the (opaque) panel art only: on the whole view it was re-rendered offscreen whenever
+                // the content changed (win screen counters, bars), same look.
+                .background(SlicedArt(name: KitPanel.small.name, caps: KitPanel.small.caps, scale: KitPanel.small.scale)
+                    .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 3))
         } else {
             self
                 .padding(padding)

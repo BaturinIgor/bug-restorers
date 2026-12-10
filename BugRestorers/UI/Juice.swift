@@ -376,6 +376,25 @@ struct PulseModifier: ViewModifier {
 }
 
 /// A light band sweeping across the view every `period` seconds (share button, holo cards).
+/// 30 fps dates while `phase < sweep` (phase = reference time mod `period`), one more frame to hide the glint,
+/// then nothing until the next period starts.
+struct GlintSchedule: TimelineSchedule {
+    let period: Double
+    let sweep: Double
+
+    func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
+        let period = max(0.1, self.period)
+        let sweep = self.sweep
+        var t = startDate.timeIntervalSinceReferenceDate
+        return AnyIterator {
+            let current = t
+            let phase = current.truncatingRemainder(dividingBy: period)
+            t = phase < sweep ? current + 1.0 / 30 : current - phase + period
+            return Date(timeIntervalSinceReferenceDate: current)
+        }
+    }
+}
+
 struct GlintModifier: ViewModifier {
     var active: Bool
     var period: Double = 2.5
@@ -386,7 +405,9 @@ struct GlintModifier: ViewModifier {
         if active && !reduceMotion {
             content.overlay(
                 GeometryReader { geo in
-                    TimelineView(.animation(minimumInterval: 1.0 / 30)) { tl in
+                    // Ticks only during the 0.7 s sweep (30 fps) and sleeps until the next period: it used to redraw
+                    // the masked overlay at 30 fps all the time (win screen painting, "Next" buttons...).
+                    TimelineView(GlintSchedule(period: period, sweep: 0.7)) { tl in
                         let t = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period)
                         let k = min(1, t / 0.7)
                         LinearGradient(colors: [Color.white.opacity(0), Color.white.opacity(opacity), Color.white.opacity(0)],

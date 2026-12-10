@@ -350,6 +350,13 @@ struct WinView: View {
         .padding(6)
         .background(Theme.goldFrameGradient)
         .clipShape(RoundedRectangle(cornerRadius: 8))
+        // Gold halo from a static shape under the frame: a shadow on the whole view re-rendered it offscreen on every
+        // glint frame.
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Theme.goldLight)
+                .shadow(color: Theme.goldLight.opacity(step >= 1 || SnapshotMode.isActive ? 0.8 : 0), radius: 14)
+        )
         // Warm glow around the frame.
         .background(
             RadialGradient(colors: [Color(hex: "#FFF3B0").opacity(0.9), Color(hex: "#FFC94A").opacity(0.45), .clear],
@@ -357,7 +364,6 @@ struct WinView: View {
                 .padding(-28)
                 .allowsHitTesting(false)
         )
-        .shadow(color: Theme.goldLight.opacity(step >= 1 || SnapshotMode.isActive ? 0.8 : 0), radius: 14)
     }
 
     private static func cropped(_ art: (image: CGImage, region: CGRect)?) -> CGImage? {
