@@ -416,11 +416,12 @@ Edit the attached character. Keep exactly the same design, colors, proportions, 
 BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
 ```
 
-### 56. Скарабей: поза run_0 (новый чат + прикрепи scarab_master.png)
+### 56. Скарабей: поза run_0 (новый чат + прикрепи ТОЛЬКО scarab_run_1.png)
 Сохрани как: `scarab_run_0.png`
 
 ```
-Edit the attached character. Keep exactly the same design, colors, proportions, outline thickness, size and the position of the body center in the image. Only change the pose to: exaggerated cartoon walking, step A: the FRONT and BACK legs on the near side are lifted high off the ground and stretched far forward, the middle near leg pushes back; body leans forward and is raised a little; antennae swing back. The change must be clearly visible. Keep every small detail exactly as in the reference (antenna tips, accessories, number of legs, spots, stripes).
+Edit the attached beetle. Keep it IDENTICAL: same bronze shell, same single horn, same face, eyes, smile, colors, outline thickness, size, camera angle and exactly the same position in the image. This beetle has NO antennae: do not add antennae, feelers or any thin lines on the head. The head has only the one horn.
+Change ONLY the legs, to the opposite walking step: swap the legs. Every leg that is lifted and stretched forward in the reference must now be on the ground pushing back, and every leg that is on the ground must now be lifted high and stretched forward. The difference in the legs must be clearly visible. Still exactly six legs.
 BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the character.
 ```
 
