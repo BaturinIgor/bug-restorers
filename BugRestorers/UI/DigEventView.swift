@@ -99,8 +99,9 @@ struct DigEventView: View {
                 let found = state.found.contains(i)
                 DigArt(name: ex.exhibit.art, fallback: "questionmark.circle.fill", tint: Theme.gold)
                     .frame(width: 40, height: 40)
-                    .colorMultiply(found ? .white : .black)
-                    .opacity(found ? 1 : 0.35)
+                    .colorMultiply(found ? .white : Color(white: 0.12))
+                    .opacity(found ? 1 : 0.7)
+                    .shadow(color: found ? .clear : Theme.gold.opacity(0.55), radius: 2)
                     .overlay(alignment: .bottomTrailing) {
                         if found {
                             Image(systemName: "checkmark.circle.fill").font(.system(size: 13, weight: .bold)).foregroundColor(Theme.green)
@@ -261,8 +262,10 @@ struct DigEventView: View {
                 Text(title)
                     .font(Theme.font(11, .heavy))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
