@@ -300,11 +300,33 @@ def cmd_compliance():
             say(f"- build {a.get('version')}: set usesNonExemptEncryption=false")
     cmd_builds()
 
+def cmd_crashes():
+    """TestFlight crash reports testers shared (betaFeedbackCrashSubmissions) with the top of each crash log."""
+    aid = app_id()
+    d = call("GET", f"/apps/{aid}/betaFeedbackCrashSubmissions", params={"limit": 5, "sort": "-createdDate"})
+    for c in d.get("data", []):
+        a = c["attributes"]
+        say(f"== crash {c['id']} {a.get('createdDate')} {a.get('deviceModel')} iOS {a.get('osVersion')} comment: {a.get('comment')}")
+        try:
+            log = call("GET", f"/betaFeedbackCrashSubmissions/{c['id']}/crashLog").get("data", {}).get("attributes", {}).get("logText", "")
+        except RuntimeError as e:
+            log = f"(no log: {e})"
+        lines = log.splitlines()
+        # exception header + the crashed thread
+        keep = [l for l in lines[:40]]
+        crashed = False
+        for l in lines:
+            if "Crashed:" in l: crashed = True
+            if crashed:
+                keep.append(l)
+                if not l.strip(): break
+        for l in keep[:120]: say("    " + l)
+
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     try:
         {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
-         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter}[c]()
+         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
