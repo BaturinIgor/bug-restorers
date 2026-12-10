@@ -10,31 +10,63 @@ import UIKit
 
 enum UIKitArt {
     /// Cached UIImage at a given scale (px per point) so 9-slice caps have a fixed size in points. Thread-safe.
-    private static var cache: [String: UIImage] = [:]
+    /// Bounded (NSCache, cost = decoded bytes): the decoded UI kit + backgrounds + hall paintings are > 600 MB
+    /// in total, so an unbounded dictionary grew until iOS killed the app on long sessions.
+    private static let cache: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
+        c.totalCostLimit = 160 * 1_024 * 1_024
+        return c
+    }()
+    /// Decoded source bitmaps by name (shared by the per-scale UIImages).
+    private static let decoded: NSCache<NSString, CGImageBox> = {
+        let c = NSCache<NSString, CGImageBox>()
+        c.totalCostLimit = 160 * 1_024 * 1_024
+        return c
+    }()
+    private final class CGImageBox { let image: CGImage; init(_ i: CGImage) { image = i } }
     private static var missing: Set<String> = []
+    private static var present: Set<String> = []
     private static let lock = NSLock()
 
+    private static func cost(_ cg: CGImage) -> Int { cg.bytesPerRow * cg.height }
+
     static func image(_ name: String, scale: CGFloat = 1) -> UIImage? {
-        let key = "\(name)@\(scale)"
+        let key = "\(name)@\(scale)" as NSString
+        if let c = cache.object(forKey: key) { return c }
         lock.lock()
-        if let c = cache[key] { lock.unlock(); return c }
-        if missing.contains(name) { lock.unlock(); return nil }
-        let decodedBase = decoded[name]
+        let isMissing = missing.contains(name)
         lock.unlock()
-        // Load + decode outside the lock (a background prewarm never blocks the main thread), once per name:
-        // the decoded bitmap is shared by every scale, so the PNG is never decoded again at first draw.
-        let cgImage = decodedBase ?? load(name).flatMap { ($0.preparingForDisplay() ?? $0).cgImage }
-        lock.lock(); defer { lock.unlock() }
-        if let c = cache[key] { return c }
-        guard let cg = cgImage else { missing.insert(name); return nil }
-        decoded[name] = cg
+        if isMissing { return nil }
+        // Load + decode off any lock (a background prewarm never blocks the main thread); the decoded bitmap is
+        // shared by every scale, so the PNG is not decoded again at first draw while it stays cached.
+        let cg = decoded.object(forKey: name as NSString)?.image
+            ?? load(name).flatMap { ($0.preparingForDisplay() ?? $0).cgImage }
+        guard let cg else {
+            lock.lock(); missing.insert(name); lock.unlock()
+            return nil
+        }
+        decoded.setObject(CGImageBox(cg), forKey: name as NSString, cost: cost(cg))
         let ui = UIImage(cgImage: cg, scale: scale, orientation: .up)
-        cache[key] = ui
+        cache.setObject(ui, forKey: key, cost: cost(cg) / 8)   // shares the bitmap; small bookkeeping cost
+        lock.lock(); present.insert(name); lock.unlock()
         return ui
     }
 
-    /// Decoded source bitmaps by name (shared by the per-scale UIImages).
-    private static var decoded: [String: CGImage] = [:]
+    /// Whether the art exists, without decoding it (bundle lookup, remembered).
+    static func has(_ name: String) -> Bool {
+        lock.lock()
+        if present.contains(name) { lock.unlock(); return true }
+        if missing.contains(name) { lock.unlock(); return false }
+        lock.unlock()
+        let found = ["png", "jpg"].contains { ext in
+            Bundle.main.path(forResource: name, ofType: ext, inDirectory: "UIArt") != nil
+                || Bundle.main.path(forResource: name, ofType: ext) != nil
+        }
+        lock.lock()
+        if found { present.insert(name) } else { missing.insert(name) }
+        lock.unlock()
+        return found
+    }
 
     /// Source size in pixels.
     static func pixelSize(_ name: String) -> CGSize? { image(name).map { $0.size } }
@@ -47,7 +79,6 @@ enum UIKitArt {
         return nil
     }
 
-    static func has(_ name: String) -> Bool { image(name) != nil }
 }
 
 /// A 9-slice image: `caps` in source pixels, `scale` source pixels per point.

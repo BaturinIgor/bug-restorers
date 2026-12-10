@@ -11,7 +11,17 @@ import UIKit
 
 enum ArtImages {
     private static let lock = NSLock()
-    private static var cache: [String: CGImage] = [:]
+    /// Bounded (paintings are ~2.3 MB each once drawn; a gallery visit used to keep all of them forever).
+    private final class Box { let image: CGImage; init(_ i: CGImage) { image = i } }
+    private static let store: NSCache<NSString, Box> = {
+        let c = NSCache<NSString, Box>()
+        c.totalCostLimit = 96 * 1_024 * 1_024
+        return c
+    }()
+    private static func put(_ key: String, _ img: CGImage?) {
+        if let img { store.setObject(Box(img), forKey: key as NSString, cost: img.bytesPerRow * img.height) }
+        else { store.removeObject(forKey: key as NSString) }
+    }
     private static var missing: Set<String> = []
 
     /// Real painting image (nil when the bundle has none: the flat pixel colours are drawn instead).
@@ -39,12 +49,12 @@ enum ArtImages {
         let url = photoURL(id)
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? data.write(to: url, options: .atomic)
-        lock.lock(); cache["f:" + id] = img.cgImage; missing.remove("f:" + id); lock.unlock()
+        put("f:" + id, img.cgImage); lock.lock(); missing.remove("f:" + id); lock.unlock()
     }
 
     static func deletePhoto(_ id: String) {
         try? FileManager.default.removeItem(at: photoURL(id))
-        lock.lock(); cache["f:" + id] = nil; lock.unlock()
+        put("f:" + id, nil)
     }
 
     private static func photoURL(_ id: String) -> URL {
@@ -54,14 +64,13 @@ enum ArtImages {
     }
 
     private static func cached(_ key: String, load: () -> CGImage?) -> CGImage? {
+        if let c = store.object(forKey: key as NSString) { return c.image }
         lock.lock()
-        if let c = cache[key] { lock.unlock(); return c }
-        if missing.contains(key) { lock.unlock(); return nil }
+        let isMissing = missing.contains(key)
         lock.unlock()
+        if isMissing { return nil }
         let img = load()
-        lock.lock()
-        if let img { cache[key] = img } else { missing.insert(key) }
-        lock.unlock()
+        if let img { put(key, img) } else { lock.lock(); missing.insert(key); lock.unlock() }
         return img
     }
 
