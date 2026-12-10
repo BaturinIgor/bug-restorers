@@ -67,6 +67,7 @@ final class V2Tests: XCTestCase {
     // MARK: Rescue ladder
 
     func testContinueLadderPackagesAndCaps() {
+        rc.overrides["gems_continue_prices"] = "[29,59,99]"   // test the ladder logic, not the tuned RC prices
         _ = economy.startLevel(50)
         guard let first = economy.continueOffer(level: 50) else { return XCTFail("offer expected") }
         XCTAssertEqual(first.k, 1)

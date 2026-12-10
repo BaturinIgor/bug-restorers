@@ -84,6 +84,7 @@ final class MonetizationTests: XCTestCase {
     }
 
     func testGemContinueEscalatesAndResetsPerAttempt() {
+        rc.overrides["gems_continue_prices"] = "[29,59,99]"   // test the ladder logic, not the tuned RC prices
         economy.earn(.gems, 200, source: .other)
         _ = economy.startLevel(30)
         XCTAssertEqual(economy.gemContinuePrice, 29)
@@ -235,6 +236,7 @@ final class MonetizationTests: XCTestCase {
     }
 
     func testVIPPerks() {
+        rc.overrides["ad_ladder"] = #"[{"step":1,"reward":{"coins":21}}]"#   // coin step to check the VIP x2
         XCTAssertFalse(economy.isVIP)
         XCTAssertEqual(economy.maxLives, 5)
         XCTAssertEqual(economy.lifeRegenSeconds, 40 * 60)
@@ -513,6 +515,7 @@ final class MonetizationTests: XCTestCase {
     // MARK: VIP free daily continue (Dec 9)
 
     func testVIPFirstContinueOfTheDayIsFree() {
+        rc.overrides["gems_continue_prices"] = "[29,59,99]"   // test the ladder logic, not the tuned RC prices
         store.update { $0.onboarding.firstRescueFreeUsed = true }
         _ = economy.startLevel(50)
         XCTAssertEqual(economy.continueOffer(level: 50)?.freeGift, false, "non-VIP: no free continue")

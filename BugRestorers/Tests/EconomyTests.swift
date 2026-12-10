@@ -217,6 +217,7 @@ final class EconomyTests: XCTestCase {
     // MARK: Interstitial rules
 
     func testInterstitialRules() {
+        rc.overrides["ads_inter_daily_cap"] = "3"   // off at launch (RC 0); rules tested with a cap
         let ads = AdsService(store: store, rc: rc)
         let now = Date()
         // docs/09 4.3: never in the first session, only after 2 wins in the session.
@@ -248,6 +249,7 @@ final class EconomyTests: XCTestCase {
     }
 
     func testInterstitialRulesV2() {
+        rc.overrides["ads_inter_daily_cap"] = "3"   // off at launch (RC 0); rules tested with a cap
         let ads = AdsService(store: store, rc: rc)
         let now = Date()
         store.update { $0.onboarding.sessionNumber = 1 }
@@ -398,7 +400,7 @@ final class EconomyTests: XCTestCase {
         XCTAssertNil(goal?.chest)
         XCTAssertTrue(daily.adGoal.claimed)
         XCTAssertNil(daily.claimLadderStep(3))
-        XCTAssertEqual(economy.coins, 42)
+        XCTAssertEqual(economy.coins, 21)
         XCTAssertEqual(economy.pendingPackCount(.single), 1)
         XCTAssertEqual(daily.adChestSeals, 3, "every rewarded view adds a seal")
     }
