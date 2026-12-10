@@ -36,6 +36,9 @@ final class GameController: ObservableObject {
     @Published private(set) var ghosts: [EatAnimation] = []
     /// Real picture under the board, resolved once per attempt (ArtImages).
     lazy var art: (image: CGImage, region: CGRect)? = launch.art
+    /// The board's piece of `art`, cropped + decoded off the main thread at start (and its dusty-glass variant).
+    /// Nil until ready: the board draws the flat pixel colours meanwhile.
+    @Published private(set) var artPiece: ArtImages.BoardPiece?
     @Published private(set) var shake: CGFloat = 0
     @Published var hintMove: HintMove?
     @Published private(set) var tutorialMove: HintMove?
@@ -150,6 +153,17 @@ final class GameController: ObservableObject {
                 Task { @MainActor [weak self] in self?.starSlipped() }
             }
             .store(in: &cancellables)
+        prepareArt()
+    }
+
+    /// Crops and decodes the real picture once, off the main thread (it used to be decoded lazily by the first
+    /// board frame on the main thread, and re-drawn from the full JPEG with a saturation filter every frame).
+    private func prepareArt() {
+        guard let src = art else { return }
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let piece = ArtImages.boardPiece(src.image, region: src.region)
+            await MainActor.run { self?.artPiece = piece }
+        }
     }
 
     /// Levels 1-3 show a hand on the next solution move.

@@ -118,6 +118,8 @@ struct BoardSnapshot {
     var art: CGImage? = nil
     /// Normalized part of `art` that this board covers.
     var artRegion: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)
+    /// `art` already has the dusty-glass desaturation baked in (no per-frame saturation filter).
+    var artPreDusted: Bool = false
 }
 
 // MARK: - Renderer
@@ -190,7 +192,7 @@ enum BoardRenderer {
                 ctx.drawLayer { l in
                     l.clip(to: clip)
                     if snap.dusty {
-                        l.addFilter(.saturation(0.3))
+                        if !snap.artPreDusted { l.addFilter(.saturation(0.3)) }
                         l.opacity = 0.85
                     }
                     l.draw(Image(decorative: art, scale: 1), in: full)
@@ -938,18 +940,22 @@ struct BoardView: View {
             let boardSize = CGSize(width: cell * CGFloat(b.width), height: cell * CGFloat(b.height))
             let anim = controller.anim
             let idleLife = !reduceMotion && session.phase == .playing
-            let artInfo = controller.art
+            // Pre-cropped, pre-decoded piece of the picture (GameController.prepareArt); dusty variant baked in.
+            let piece = controller.artPiece
+            let dusty = controller.showDustyGlass
             let snap = BoardSnapshot(board: b, pixels: controller.launch.pixels,
                                      colorBlind: store.state.settings.colorBlindMode, preview: preview,
                                      pressed: pressed.map { b.index($0) }, idleLife: idleLife,
-                                     dusty: controller.showDustyGlass, group: group,
-                                     art: artInfo?.image, artRegion: artInfo?.region ?? CGRect(x: 0, y: 0, width: 1, height: 1))
+                                     dusty: dusty, group: group,
+                                     art: dusty ? (piece?.dusty ?? piece?.image) : piece?.image,
+                                     artRegion: CGRect(x: 0, y: 0, width: 1, height: 1),
+                                     artPreDusted: dusty && piece?.dusty != nil)
             let small = BoardRenderer.isolatedSmallCells(b, initial: session.level.grime.filter { $0 >= 0 }.count)
 
             ZStack(alignment: .topLeading) {
-                // Full frame rate while a move animates; 15 fps idle life at rest (game feel 7, 10).
+                // 60 fps while a move animates (capped: ProMotion ran it at 120), 15 fps idle life at rest (game feel 7, 10).
                 let ghosts = controller.ghosts
-                TimelineView(.animation(minimumInterval: anim == nil && ghosts.isEmpty ? 1.0 / 15 : nil,
+                TimelineView(.animation(minimumInterval: anim == nil && ghosts.isEmpty ? 1.0 / 15 : 1.0 / 60,
                                         paused: anim == nil && ghosts.isEmpty && !idleLife && preview.isEmpty)) { timeline in
                     Canvas { ctx, size in
                         let t = anim.map { timeline.date.timeIntervalSince($0.start) } ?? 0

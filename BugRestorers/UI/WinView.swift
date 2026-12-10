@@ -325,7 +325,9 @@ struct WinView: View {
         let ratio = CGFloat(lv.height) / CGFloat(max(1, lv.width))
         let w = min(maxWidth, maxHeight / max(0.01, ratio))
         return Group {
-            if let crop = Self.cropped(controller.art) {
+            // The decoded board piece (prepared once at level start); cropping in body made a new CGImage on
+            // every re-render of this screen, so the JPEG was decoded again during the coin flight.
+            if let crop = controller.artPiece?.image ?? Self.cropped(controller.art) {
                 // Igor (Dec 9): the real painting, not the pixel grid.
                 Image(decorative: crop, scale: 1)
                     .resizable()

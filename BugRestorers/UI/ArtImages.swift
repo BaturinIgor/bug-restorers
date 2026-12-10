@@ -65,6 +65,44 @@ enum ArtImages {
         return img
     }
 
+    /// The part of a picture one board shows, cropped and decoded once into a small bitmap (max `maxSide` px),
+    /// plus its "dusty glass" variant (30% saturation) baked in, so the board Canvas never decodes the JPEG or
+    /// runs a saturation filter per frame (device report: hitch at level start, phone getting hot).
+    /// Pure CoreGraphics: safe to call off the main thread.
+    struct BoardPiece {
+        let image: CGImage
+        let dusty: CGImage?
+    }
+
+    static func boardPiece(_ image: CGImage, region: CGRect, maxSide: Int = 512) -> BoardPiece? {
+        let w = CGFloat(image.width), h = CGFloat(image.height)
+        let r = CGRect(x: region.minX * w, y: region.minY * h, width: region.width * w, height: region.height * h)
+            .integral.intersection(CGRect(x: 0, y: 0, width: w, height: h))
+        guard r.width >= 1, r.height >= 1, let crop = image.cropping(to: r) else { return nil }
+        let k = min(1, CGFloat(maxSide) / max(r.width, r.height))
+        let ow = max(1, Int((r.width * k).rounded())), oh = max(1, Int((r.height * k).rounded()))
+        let rgb = CGColorSpaceCreateDeviceRGB()
+        let info = CGImageAlphaInfo.noneSkipLast.rawValue
+        guard let ctx = CGContext(data: nil, width: ow, height: oh, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: rgb, bitmapInfo: info) else { return nil }
+        ctx.interpolationQuality = .high
+        let box = CGRect(x: 0, y: 0, width: ow, height: oh)
+        ctx.draw(crop, in: box)
+        guard let decoded = ctx.makeImage() else { return nil }
+        // Dusty glass: 30% colour over 70% grey (what `.saturation(0.3)` did per frame).
+        var dusty: CGImage?
+        if let gctx = CGContext(data: nil, width: ow, height: oh, bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) {
+            gctx.draw(decoded, in: box)
+            if let gray = gctx.makeImage() {
+                ctx.setAlpha(0.7)
+                ctx.draw(gray, in: box)
+                dusty = ctx.makeImage()
+            }
+        }
+        return BoardPiece(image: decoded, dusty: dusty)
+    }
+
     /// Normalized part of the full picture that one board shows: fragment k of an n x n split.
     static func region(fragment k: Int, split n: Int) -> CGRect {
         let n = max(1, n), k = max(0, k)
