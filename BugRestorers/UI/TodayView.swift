@@ -182,7 +182,7 @@ struct TodayCashCard: View {
             .disabled(museum.cash == 0)
             .opacity(museum.cash == 0 ? 0.5 : 1)
         }
-        .creamPanel(padding: 12)
+        .colorPanel("panel_gold", padding: 12)
     }
 }
 

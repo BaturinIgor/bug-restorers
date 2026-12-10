@@ -341,10 +341,7 @@ struct ShopView: View {
             Spacer(minLength: 0)
             GemIcon(size: 24)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.goldLight))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.accentDark, lineWidth: 1.5))
+        .colorPanel("panel_gold", padding: 8)
     }
 
     private var vipDailyCard: some View {
@@ -370,7 +367,7 @@ struct ShopView: View {
             }
             .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 15))
         }
-        .creamPanel()
+        .colorPanel("panel_gold")
     }
 
     private func skinRow(_ skin: SkinDef) -> some View {

@@ -112,6 +112,22 @@ extension View {
     }
 }
 
+extension View {
+    /// Glossy coloured card (UIArt panel_gold / panel_blue / panel_purple / panel_green, corner pieces kept by
+    /// the 9-slice caps); falls back to the cream panel when the art is missing.
+    @ViewBuilder
+    func colorPanel(_ name: String, padding: CGFloat = Theme.padding) -> some View {
+        if UIKitArt.has(name) {
+            self
+                .padding(padding + 6)
+                .background(SlicedArt(name: name, caps: EdgeInsets(top: 80, leading: 80, bottom: 80, trailing: 80), scale: 3)
+                    .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 3))
+        } else {
+            self.creamPanel(padding: padding)
+        }
+    }
+}
+
 /// Button face art per kind (nil = keep the code-drawn gradient).
 extension ButtonKind {
     var artName: String? {
