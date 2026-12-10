@@ -320,7 +320,7 @@ struct MuseumView: View {
     @ViewBuilder private var eventSlot: some View {
         if gate.isRevealed(.events) {
             if let race = events.tutorialRaceStartsAt, events.tutorialRace == nil || events.tutorialRaceReady {
-                HomeMedallion(art: "med_events", symbol: "flag.checkered",
+                HomeMedallion(art: EventArt.medallionName(LiveEventType.race) ?? "med_events", symbol: "flag.checkered",
                               caption: events.tutorialRaceReady ? L("race.ready_short") : TimeFormat.short(Int(max(0, race.timeIntervalSinceNow))),
                               badge: events.tutorialRaceReady && HomeBadgeBudget.allows(.eventSlot) ? .count(1) : .none,
                               wobble: events.tutorialRaceReady) {
@@ -329,7 +329,7 @@ struct MuseumView: View {
                 }
             } else if let e = urgentEvent {
                 let kind = e.kind ?? .race
-                HomeMedallion(art: "med_events", symbol: kind.symbolName, caption: TimeFormat.short(Int(events.timeLeft(e))),
+                HomeMedallion(art: EventArt.medallionName(e) ?? "med_events", symbol: kind.symbolName, caption: TimeFormat.short(Int(events.timeLeft(e))),
                               badge: events.progress(for: e).seen || !HomeBadgeBudget.allows(.eventSlot) ? .none : .count(1)) {
                     events.markSeen(e)
                     router.push(.event(e.id))

@@ -488,7 +488,7 @@ struct MapView: View {
             ForEach(events.activeEvents.filter { $0.kind != nil && $0.kind != .double }.prefix(3)) { e in
                 let kind = e.kind ?? .race
                 SideButton(symbol: kind.symbolName, title: TimeFormat.short(Int(events.timeLeft(e))),
-                           badge: events.progress(for: e).seen ? 0 : 1, tint: kind.accent, badgeArt: EventArt.iconName(e)) {
+                           badge: events.progress(for: e).seen ? 0 : 1, tint: kind.accent, badgeArt: EventArt.medallionName(e)) {
                     events.markSeen(e)
                     router.push(.event(e.id))
                 }

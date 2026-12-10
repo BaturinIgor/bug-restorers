@@ -37,9 +37,14 @@ struct EventsView: View {
                 }
                 if active.isEmpty && events.race == nil {
                     VStack(spacing: 10) {
-                        Image(systemName: "calendar.badge.clock")
-                            .font(.system(size: 44, weight: .bold))
-                            .foregroundColor(Theme.gold)
+                        if UIKitArt.has("ev_upcoming") {
+                            KitImage(name: "ev_upcoming").frame(width: 84, height: 84)
+                                .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
+                        } else {
+                            Image(systemName: "calendar.badge.clock")
+                                .font(.system(size: 44, weight: .bold))
+                                .foregroundColor(Theme.gold)
+                        }
                         Text(L("events.none"))
                             .font(Theme.bodyFont)
                             .foregroundColor(Theme.textOnDarkSoft)
@@ -62,20 +67,25 @@ struct EventsView: View {
 
                 let upcoming = events.upcomingEvents(withinDays: 7).filter { $0.start > events.now }
                 if !upcoming.isEmpty {
-                    Text(L("events.upcoming"))
-                        .font(Theme.font(18, .heavy))
-                        .foregroundColor(Theme.textOnDarkSoft)
-                        .padding(.top, 8)
+                    HStack(spacing: 8) {
+                        if UIKitArt.has("ev_upcoming") {
+                            KitImage(name: "ev_upcoming").frame(width: 30, height: 30)
+                        }
+                        Text(L("events.upcoming"))
+                            .font(Theme.font(18, .heavy))
+                            .foregroundColor(Theme.textOnDarkSoft)
+                    }
+                    .padding(.top, 8)
                     ForEach(upcoming) { e in
                         HStack(spacing: 10) {
-                            if let icon = EventArt.icon(e) {
+                            if let icon = EventArt.medallion(e) {
                                 Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                                    .frame(width: 30, height: 30)
+                                    .frame(width: 36, height: 36)
                             } else {
                                 Image(systemName: e.kind?.symbolName ?? "calendar")
                                     .font(.system(size: 20, weight: .bold))
                                     .foregroundColor(e.kind?.accent ?? Theme.gold)
-                                    .frame(width: 30)
+                                    .frame(width: 36)
                             }
                             Text(e.kind?.title ?? e.type)
                                 .font(Theme.font(15, .heavy))
@@ -114,8 +124,8 @@ struct EventCard: View {
         } label: {
             HStack(spacing: 12) {
                 ZStack {
-                    if let icon = EventArt.icon(event) {
-                        // Event badge art: Winter Tale (271), dig (287), board (293)
+                    if let icon = EventArt.medallion(event) {
+                        // Round event medallion (ev_*, art 333-341); older badge art (271/287/293) as fallback
                         Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
                             .frame(width: 60, height: 60)
                     } else {
@@ -145,7 +155,7 @@ struct EventCard: View {
                         }
                     }
                     if goal > 0 {
-                        ProgressBar(value: Double(value) / Double(goal), height: 14, tint: kind.accent, label: "\(value)/\(goal)")
+                        KitProgressBar(value: Double(value) / Double(goal), fill: kind.barFill, height: 16, label: "\(value)/\(goal)")
                     } else {
                         Text(L("events.double_info"))
                             .font(Theme.font(12, .bold))
@@ -279,6 +289,17 @@ struct EventTiersList: View {
     }
 }
 
+extension LiveEventType {
+    /// Progress bar fill art closest to the event accent.
+    var barFill: KitBarFill {
+        switch self {
+        case .race, .special: return .gold
+        case .dig, .merge, .board: return .green
+        default: return .purple
+        }
+    }
+}
+
 // MARK: - Winter Tale art (Gemini 270-284)
 
 /// Banner / badge / screen background of themed events: the Winter Tale art when
@@ -311,6 +332,28 @@ enum EventArt {
         default: return nil
         }
     }
+
+    /// Round gold-rimmed medallion (art 333-341: ev_*) for the Events tab and the home event slot; falls back
+    /// to the older badge art (iconName), nil when neither exists.
+    static func medallionName(_ e: LiveEventDef) -> String? {
+        if isWinter(e) { return first(["ev_winter"]) ?? iconName(e) }
+        if isValentine(e) { return first(["ev_valentine", "ev_board"]) ?? iconName(e) }
+        return medallionName(e.kind) ?? iconName(e)
+    }
+
+    static func medallionName(_ kind: LiveEventType?) -> String? {
+        switch kind {
+        case .race: return first(["ev_race"])
+        case .dig: return first(["ev_dig"])
+        case .board: return first(["ev_board"])
+        case .merge: return first(["ev_merge"])
+        case .pass: return first(["ev_pass"])
+        case .puzzleEvent, .special, .double, .stamp: return first(["ev_album"])
+        case .none: return nil
+        }
+    }
+
+    static func medallion(_ e: LiveEventDef) -> UIImage? { medallionName(e).flatMap { UIKitArt.image($0) } }
 
     static func backgroundName(_ e: LiveEventDef) -> String? {
         if isWinter(e) { return first(["bg_event_winter"]) }

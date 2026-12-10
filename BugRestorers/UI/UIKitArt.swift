@@ -382,3 +382,66 @@ struct SymbolArt: View {
         }
     }
 }
+
+// MARK: - Progress bar (art 333-341: bar_track + bar_fill_green / gold / purple, same 600x117 canvas)
+
+enum KitBarFill {
+    case green, gold, purple
+
+    var artName: String {
+        switch self {
+        case .green: return "bar_fill_green"
+        case .gold: return "bar_fill_gold"
+        case .purple: return "bar_fill_purple"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .green: return Theme.green
+        case .gold: return Theme.gold
+        case .purple: return Theme.purple
+        }
+    }
+}
+
+/// Walnut groove with a gold rim and a glossy fill clipped to `value` (0...1). The round ends keep their shape
+/// (height-driven 9-slice); falls back to the code-drawn ProgressBar when the art is missing.
+struct KitProgressBar: View {
+    let value: Double
+    var fill: KitBarFill = .gold
+    var height: CGFloat = 18
+    var label: String? = nil
+
+    var body: some View {
+        if UIKitArt.has("bar_track") && UIKitArt.has(fill.artName) {
+            let v = CGFloat(min(1, max(0, value)))
+            GeometryReader { geo in
+                // The groove inside the rim is ~16% of the height in from every edge.
+                let inset = height * 0.16
+                let innerW = max(0, geo.size.width - inset * 2)
+                let innerH = max(1, height - inset * 2)
+                ZStack(alignment: .leading) {
+                    PillArt(name: "bar_track")
+                    PillArt(name: fill.artName)
+                        .frame(width: max(innerH, innerW * v), height: innerH)
+                        .padding(.leading, inset)
+                        .opacity(v > 0 ? 1 : 0)
+                    if let label {
+                        Text(label)
+                            .font(Theme.display(height * 0.6))
+                            .foregroundColor(.white)
+                            .shadow(color: .black.opacity(0.6), radius: 0, x: 0, y: 1)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .frame(height: height)
+            .animation(.easeOut(duration: 0.4), value: value)
+        } else {
+            ProgressBar(value: value, height: height, tint: fill.tint, label: label)
+        }
+    }
+}
