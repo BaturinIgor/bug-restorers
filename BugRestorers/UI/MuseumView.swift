@@ -173,7 +173,8 @@ struct MuseumView: View {
                 .padding(.horizontal, 14)
                 .padding(.top, 8)
             MuseumPlayButton(showsHint: false)
-                .padding(.bottom, 14)
+                // Clears the raised Museum tab socket (−22 pt + halo) and the streak chip under the plaque.
+                .padding(.bottom, 44)
                 .padding(.top, 10)
         }
         .sheet(isPresented: $fameOpen) { FameView() }
