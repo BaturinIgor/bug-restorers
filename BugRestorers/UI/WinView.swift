@@ -143,12 +143,17 @@ struct WinView: View {
                     fragmentProgress
                     rewards
                     if !quickWin {
-                        WinMetaRows(controller: controller, bridge: bridge, visible: step >= 5)
+                        // Only when it has a row: an empty one still took a VStack gap at the bottom of the card.
+                        if WinMetaRows.hasRows(controller: controller, bridge: bridge) {
+                            WinMetaRows(controller: controller, bridge: bridge, visible: step >= 5)
+                        }
                         eventProgress
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .creamPanel()
+                // The card hugs its content (the default 16 pt inset + the panel art's 6 left a tall empty strip
+                // under the reward row).
+                .creamPanel(padding: compact ? 8 : 10)
                 .overlay(SparkBurst(trigger: cardBurst, count: 46, speed: 300, confetti: true))
                 .padding(.horizontal, 22)
                 // The restored fragment card slides up after the stars.
@@ -242,20 +247,26 @@ struct WinView: View {
         let fullH = size.height + insets.top + insets.bottom
         let aspect = UIKitArt.pixelSize("win_curtains_left").map { $0.width / max(1, $0.height) } ?? 0.5
         let w = max(size.width / 2 + 2, fullH * aspect)
+        let fullW = size.width + insets.leading + insets.trailing
         let keep = size.width * 0.13
+        // Fixed widths, not maxWidth: .infinity: a flexible frame grows to its child's width, and a half is wider
+        // than the screen on tall phones (w = fullH * 0.53 ~ 450 pt on a 393 pt screen). That made the whole
+        // win ZStack wider than the screen, so the card and the coin counter were centred in the wider box and
+        // cut off on the right (device report).
         return ZStack {
             curtainImage("win_curtains_left")
                 .frame(width: w, height: fullH, alignment: .leading)
                 .clipped()
                 .offset(x: curtainsOpen ? -(w - keep) : 0)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(width: fullW, alignment: .leading)
             curtainImage("win_curtains_right")
                 .frame(width: w, height: fullH, alignment: .trailing)
                 .clipped()
                 .offset(x: curtainsOpen ? w - keep : 0)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                .frame(width: fullW, alignment: .trailing)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(width: fullW)
+        .frame(maxHeight: .infinity)
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .environment(\.layoutDirection, .leftToRight)
@@ -831,6 +842,14 @@ struct WinMetaRows: View {
     @ObservedObject var controller: GameController
     @ObservedObject var bridge: GameSessionBridge
     let visible: Bool
+
+    /// Whether `body` shows any row (the win card leaves the view out otherwise).
+    @MainActor static func hasRows(controller: GameController, bridge: GameSessionBridge) -> Bool {
+        guard let r = bridge.winResult else { return false }
+        return (r.blestkiGained > 0 && FeatureGate.shared.isRevealed(.collections))
+            || !r.boosterGifts.isEmpty
+            || (r.isTryOn && controller.launch.tryOn != nil)
+    }
 
     var body: some View {
         if let r = bridge.winResult {

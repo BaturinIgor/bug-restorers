@@ -324,25 +324,48 @@ final class AppRouter: ObservableObject {
         proceedCampaign(n, tryOn: tryOn)
     }
 
+    /// A game launch whose assets are being decoded (LevelPrep): the screen is inserted once they are ready.
+    /// Further level starts are ignored meanwhile (a double tap on Play must not take two attempts).
+    private var launching = false
+
+    /// Decodes the level's art off the main thread, then runs `show` (which inserts the game screen), so the
+    /// first frame of the game is already the final one.
+    private func present(_ launch: GameLaunch, _ show: @escaping () -> Void) {
+        launching = true
+        LevelPrep.prepare(launch) { [weak self] in
+            self?.launching = false
+            show()
+        }
+    }
+
     /// Takes the attempt (lives) and opens the game; nil launch -> lives_empty.
     func startLevel(_ req: LevelStartRequest, boosters: [BoosterID], tryOn: TryOnPlan? = nil) {
+        guard !launching else { return }
+        guard let launch = GameLauncher.launch(req, preLevel: boosters, tryOn: tryOn) else {
+            removeLevelStartScreens()
+            push(.livesEmpty(req))
+            return
+        }
+        present(launch) { [weak self] in
+            guard let self else { return }
+            self.removeLevelStartScreens()
+            self.suspended = self.overlays.filter {
+                if case .livesEmpty = $0 { return false }
+                return true
+            }
+            withAnimation(.easeInOut(duration: 0.3)) {
+                self.overlays.removeAll()
+                self.game = launch
+            }
+        }
+    }
+
+    private func removeLevelStartScreens() {
         overlays.removeAll {
             switch $0 {
             case .levelStart, .preLevel: return true
             default: return false
             }
-        }
-        guard let launch = GameLauncher.launch(req, preLevel: boosters, tryOn: tryOn) else {
-            push(.livesEmpty(req))
-            return
-        }
-        suspended = overlays.filter {
-            if case .livesEmpty = $0 { return false }
-            return true
-        }
-        withAnimation(.easeInOut(duration: 0.3)) {
-            overlays.removeAll()
-            game = launch
         }
     }
 
@@ -359,6 +382,7 @@ final class AppRouter: ObservableObject {
     /// Win screen "Replay for 3 stars" (round 3): the same level again at once as a free attempt. The
     /// painting-complete and pack screens of the win wait in `suspended` until the replay ends.
     func replayForStars(_ req: LevelStartRequest, completedPainting: Painting?) {
+        guard !launching else { return }
         guard let launch = GameLauncher.launch(req, freeAttempt: true) else {
             endGame(completedPainting: completedPainting, won: true)
             return
@@ -367,7 +391,9 @@ final class AppRouter: ObservableObject {
             let o = Overlay.paintingComplete(p.id)
             if !suspended.contains(where: { $0.id == o.id }) { suspended.append(o) }
         }
-        withAnimation(.easeInOut(duration: 0.3)) { game = launch }
+        present(launch) { [weak self] in
+            withAnimation(.easeInOut(duration: 0.3)) { self?.game = launch }
+        }
     }
 
     /// First levels (route .tutorial): the next level at once, no home. Also used by the tutorial backdrop.
@@ -378,7 +404,7 @@ final class AppRouter: ObservableObject {
 
     /// The first-session chain: until the museum is introduced every win leads straight to the next level.
     private func continueFirstLevels() {
-        guard route == .tutorial, game == nil, overlays.isEmpty else { return }
+        guard route == .tutorial, game == nil, overlays.isEmpty, !launching else { return }
         if homeReached || (SaveStore.shared.state.tutorialDone && !OnboardingDirector.shared.enabled) {
             goHome()
             return
@@ -389,11 +415,15 @@ final class AppRouter: ObservableObject {
             return
         }
         if let launch = GameLauncher.launch(.campaign(n)) {
-            withAnimation(.easeInOut(duration: 0.3)) { game = launch }
+            present(launch) { [weak self] in
+                withAnimation(.easeInOut(duration: 0.3)) { self?.game = launch }
+            }
         } else {
             // No lives during the first levels should not happen; refill one and retry.
             Economy.shared.addLives(1, method: .timer)
-            if let launch = GameLauncher.launch(.campaign(n)) { game = launch }
+            if let launch = GameLauncher.launch(.campaign(n)) {
+                present(launch) { [weak self] in self?.game = launch }
+            }
         }
     }
 

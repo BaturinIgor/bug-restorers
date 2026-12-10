@@ -153,6 +153,8 @@ final class GameController: ObservableObject {
         let tut = TutorialOverlay.textKey(for: launch).map { L($0) }
         tutorialText = tut
         tutorialSlot = tut
+        // Decoded before the screen was inserted (LevelPrep): the first frame already shows the real picture.
+        artPiece = LevelPrep.take(launch.id)
         prepareArt()
     }
 
@@ -161,7 +163,7 @@ final class GameController: ObservableObject {
     /// Also decodes the grime tiles, the squad's sprite frames and the wallpaper off the main thread, so the
     /// first frames of the level (during the screen transition) do not decode PNGs on the main thread.
     private func prepareArt() {
-        let src = art
+        let src = artPiece == nil ? art : nil
         let spriteIds = session.squad.compactMap { BugSprites.id(species: $0, skin: $0 == .ladybug ? nil : skin(for: $0)) }
         Task.detached(priority: .userInitiated) { [weak self] in
             if let src {
@@ -188,7 +190,12 @@ final class GameController: ObservableObject {
 
     /// The skin a species wears in this attempt: the try-on skin, else the equipped one.
     func skin(for species: Species) -> SkinDef? {
-        if let id = launch.tryOn?.skinId ?? session.tryOnSkinId, let s = SkinCatalog.skin(id),
+        GameController.skin(for: species, tryOnSkinId: launch.tryOn?.skinId ?? session.tryOnSkinId)
+    }
+
+    /// The skin a species wears: the try-on skin when it fits the species, else the equipped one.
+    static func skin(for species: Species, tryOnSkinId: String?) -> SkinDef? {
+        if let id = tryOnSkinId, let s = SkinCatalog.skin(id),
            s.species == species.rawValue || s.allSpecies.contains(species.rawValue) {
             return s
         }
@@ -810,6 +817,53 @@ final class GameController: ObservableObject {
 }
 
 // MARK: - Views
+
+/// Level assets decoded off the main thread BEFORE the game screen is inserted, so its first frame is already
+/// the final one (device report: at level start something showed for a split second, plus a short freeze).
+/// Before, the screen was inserted at once and GameController started this work in its init: the first frames
+/// (during the fade-in) drew the board's clean cells as flat pixel colours until the picture piece arrived a
+/// moment later and replaced them, and the first board frame decoded the grime tile PNGs and squad sprite
+/// frames on the main thread itself while the background prewarm was still running.
+@MainActor
+enum LevelPrep {
+    private static var pieces: [UUID: ArtImages.BoardPiece] = [:]
+    private static var waiting: [UUID: () -> Void] = [:]
+
+    /// Decodes the board piece of the picture, the grime tiles, the squad's sprite frames and the wallpaper,
+    /// then calls `show` on the main thread.
+    static func prepare(_ launch: GameLaunch, then show: @escaping () -> Void) {
+        let id = launch.id
+        let src = launch.art
+        let tryOnId = launch.tryOn?.skinId ?? launch.pre.tryOnSkinId
+        var squad = launch.level.squad
+        if launch.ladybugCharges > 0 { squad.append(.ladybug) }
+        let spriteIds: [String] = squad.compactMap { s in
+            BugSprites.id(species: s, skin: s == .ladybug ? nil : GameController.skin(for: s, tryOnSkinId: tryOnId))
+        }
+        waiting[id] = show
+        Task.detached(priority: .userInitiated) {
+            var piece: ArtImages.BoardPiece?
+            if let src {
+                piece = ArtImages.boardPiece(src.image, region: src.region)
+            }
+            GrimeTiles.prewarmSources()
+            BugSprites.prewarm(ids: spriteIds)
+            _ = UIKitArt.image("ui_wallpaper", scale: 2)
+            let ready = piece
+            await MainActor.run { LevelPrep.finish(id, piece: ready) }
+        }
+    }
+
+    private static func finish(_ id: UUID, piece: ArtImages.BoardPiece?) {
+        if let piece { pieces[id] = piece }
+        waiting.removeValue(forKey: id)?()
+    }
+
+    /// The prepared piece for this launch (handed over once).
+    static func take(_ id: UUID) -> ArtImages.BoardPiece? {
+        pieces.removeValue(forKey: id)
+    }
+}
 
 struct GameView: View {
     @StateObject private var controller: GameController
