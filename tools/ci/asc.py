@@ -332,11 +332,42 @@ def cmd_certs():
         a = c["attributes"]
         say(f"  {c['id']} {a.get('certificateType')} '{a.get('displayName')}' name='{a.get('name')}' exp {a.get('expirationDate')} serial {a.get('serialNumber')}")
 
+def _api_dev_certs():
+    d = call("GET", "/certificates", params={"limit": 200, "fields[certificates]": "certificateType,displayName"})
+    return [c["id"] for c in d.get("data", [])
+            if c["attributes"].get("certificateType") in ("DEVELOPMENT", "IOS_DEVELOPMENT")
+            and c["attributes"].get("displayName") == "Created via API"]
+
+def cmd_certs_snapshot():
+    """Before a signed build: remember the throw-away 'Created via API' dev certs that already exist."""
+    ids = _api_dev_certs()
+    with open(os.environ.get("CERT_SNAPSHOT", "/tmp/certs_before.txt"), "w") as f:
+        f.write("\n".join(ids))
+    say(f"- api dev certs before build: {len(ids)}")
+
+def cmd_certs_revoke_new():
+    """After a signed build: revoke only the 'Created via API' dev cert(s) this run created (runner keychain is gone anyway)."""
+    try:
+        before = set(open(os.environ.get("CERT_SNAPSHOT", "/tmp/certs_before.txt")).read().split())
+    except FileNotFoundError:
+        say("- no snapshot, nothing revoked"); return
+    for cid in _api_dev_certs():
+        if cid not in before:
+            call("DELETE", f"/certificates/{cid}")
+            say(f"- revoked this run's cert {cid}")
+
+def cmd_certs_revoke_api():
+    """One-off cleanup (Igor approved Dec 10): revoke ALL throw-away 'Created via API' development certs."""
+    ids = _api_dev_certs()
+    for cid in ids:
+        call("DELETE", f"/certificates/{cid}")
+    say(f"- revoked {len(ids)} 'Created via API' development certificates")
+
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     try:
         {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
-         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs}[c]()
+         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
