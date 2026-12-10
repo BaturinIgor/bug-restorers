@@ -16,14 +16,25 @@ enum UIKitArt {
 
     static func image(_ name: String, scale: CGFloat = 1) -> UIImage? {
         let key = "\(name)@\(scale)"
+        lock.lock()
+        if let c = cache[key] { lock.unlock(); return c }
+        if missing.contains(name) { lock.unlock(); return nil }
+        let decodedBase = decoded[name]
+        lock.unlock()
+        // Load + decode outside the lock (a background prewarm never blocks the main thread), once per name:
+        // the decoded bitmap is shared by every scale, so the PNG is never decoded again at first draw.
+        let cgImage = decodedBase ?? load(name).flatMap { ($0.preparingForDisplay() ?? $0).cgImage }
         lock.lock(); defer { lock.unlock() }
         if let c = cache[key] { return c }
-        if missing.contains(name) { return nil }
-        guard let base = load(name), let cg = base.cgImage else { missing.insert(name); return nil }
+        guard let cg = cgImage else { missing.insert(name); return nil }
+        decoded[name] = cg
         let ui = UIImage(cgImage: cg, scale: scale, orientation: .up)
         cache[key] = ui
         return ui
     }
+
+    /// Decoded source bitmaps by name (shared by the per-scale UIImages).
+    private static var decoded: [String: CGImage] = [:]
 
     /// Source size in pixels.
     static func pixelSize(_ name: String) -> CGSize? { image(name).map { $0.size } }

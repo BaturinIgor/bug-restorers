@@ -158,11 +158,19 @@ final class GameController: ObservableObject {
 
     /// Crops and decodes the real picture once, off the main thread (it used to be decoded lazily by the first
     /// board frame on the main thread, and re-drawn from the full JPEG with a saturation filter every frame).
+    /// Also decodes the grime tiles, the squad's sprite frames and the wallpaper off the main thread, so the
+    /// first frames of the level (during the screen transition) do not decode PNGs on the main thread.
     private func prepareArt() {
-        guard let src = art else { return }
+        let src = art
+        let spriteIds = session.squad.compactMap { BugSprites.id(species: $0, skin: $0 == .ladybug ? nil : skin(for: $0)) }
         Task.detached(priority: .userInitiated) { [weak self] in
-            let piece = ArtImages.boardPiece(src.image, region: src.region)
-            await MainActor.run { self?.artPiece = piece }
+            if let src {
+                let piece = ArtImages.boardPiece(src.image, region: src.region)
+                await MainActor.run { self?.artPiece = piece }
+            }
+            GrimeTiles.prewarmSources()
+            BugSprites.prewarm(ids: spriteIds)
+            _ = UIKitArt.image("ui_wallpaper", scale: 2)
         }
     }
 

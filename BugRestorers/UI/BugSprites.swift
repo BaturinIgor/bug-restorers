@@ -48,15 +48,30 @@ enum BugSprites {
     static func image(_ id: String, pose: String) -> Image? {
         let p = has(id, pose: pose) ? pose : "master"
         let name = "\(id)_\(p)"
-        lock.lock(); defer { lock.unlock() }
-        if let img = cache[name] { return img }
-        if missing.contains(name) { return nil }
-        let ui = UIImage(named: name) ?? UIImage(named: "Sprites/\(name)")
+        lock.lock()
+        if let img = cache[name] { lock.unlock(); return img }
+        if missing.contains(name) { lock.unlock(); return nil }
+        lock.unlock()
+        // Loaded and decoded outside the lock (a background prewarm never blocks a main-thread lookup);
+        // decoded once here, so Core Animation does not decode the PNG on the main thread at first draw.
+        let raw = UIImage(named: name) ?? UIImage(named: "Sprites/\(name)")
             ?? Bundle.main.path(forResource: name, ofType: "png", inDirectory: "Sprites").flatMap(UIImage.init(contentsOfFile:))
-        guard let ui else { missing.insert(name); return nil }
-        let img = Image(uiImage: ui)
+        lock.lock(); defer { lock.unlock() }
+        guard let raw else { missing.insert(name); return nil }
+        if let img = cache[name] { return img }
+        let img = Image(uiImage: raw.preparingForDisplay() ?? raw)
         cache[name] = img
         return img
+    }
+
+    /// Poses a level draws (walk cycle + bite frames).
+    static let gamePoses = ["master", "run_0", "run_1", "bite_0", "bite_1", "bite_2"]
+
+    /// Loads + decodes the frames of these sprite ids (call off the main thread before a level shows).
+    static func prewarm(ids: [String]) {
+        for id in ids where has(id) {
+            for pose in gamePoses { _ = image(id, pose: pose) }
+        }
     }
 
     // MARK: Pose helpers

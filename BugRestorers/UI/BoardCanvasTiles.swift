@@ -45,6 +45,16 @@ enum GrimeTiles {
     private static let lock = NSLock()
     private static var sets: [Int: TileSet] = [:]
 
+    /// Decodes the tile PNGs (call off the main thread before a level shows; the per-size resample stays lazy).
+    static func prewarmSources() {
+        for n in names {
+            _ = UIKitArt.image("tile_\(n)")
+            _ = UIKitArt.image("tile_\(n)_double")
+        }
+        _ = UIKitArt.image("tile_varnish")
+        _ = UIKitArt.image("tile_resin")
+    }
+
     /// Tile set for cells of `cell` points on a screen of `scale` pixels per point. Cached by period in pixels,
     /// so this is one dictionary lookup per frame.
     static func resolve(cell: CGFloat, scale: CGFloat) -> TileSet {
