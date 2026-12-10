@@ -218,6 +218,38 @@ struct VIPView: View {
         }
     }
 
+    private func planName(_ pid: ProductID) -> some View {
+        Text(L("vip.plan.\(pid.rawValue)"))
+            .font(Theme.font(17, .heavy))
+            .foregroundColor(Theme.ink)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+    }
+
+    @ViewBuilder private func planBadges(_ pid: ProductID, isCurrent: Bool) -> some View {
+        if pid == .vipYearly {
+            // Sized to its text (de "Bester Wert" was cut to "Bester W…"): never truncates.
+            Text(L("vip.best_value"))
+                .font(Theme.font(11, .heavy))
+                .foregroundColor(.white)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(Theme.red))
+        }
+        if isCurrent {
+            Text(L("vip.current"))
+                .font(Theme.font(11, .heavy))
+                .foregroundColor(Theme.ink)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(Theme.goldGradient))
+        }
+    }
+
     private func planRow(_ pid: ProductID) -> some View {
         let isSelected = selected == pid
         let isCurrent = economy.isVIP && economy.vipState.productId == pid.rawValue
@@ -231,33 +263,16 @@ struct VIPView: View {
                     .font(.system(size: 22, weight: .bold))
                     .foregroundColor(isSelected ? Theme.green : Theme.inkSoft)
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(L("vip.plan.\(pid.rawValue)"))
-                            .font(Theme.font(17, .heavy))
-                            .foregroundColor(Theme.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        if pid == .vipYearly {
-                            // Sized to its text (de "Bester Wert" was cut to "Bester W…"): never truncates,
-                            // shrinks a little only if the row is really too narrow.
-                            Text(L("vip.best_value"))
-                                .font(Theme.font(11, .heavy))
-                                .foregroundColor(.white)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                                .fixedSize(horizontal: true, vertical: false)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(Theme.red))
-                                .layoutPriority(2)
+                    // Plan name and its badges on one row when they fit, else the badges go under the name
+                    // (pt-BR "Anual" was squeezed to "A…" by "Melhor custo-benefício").
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            planName(pid)
+                            planBadges(pid, isCurrent: isCurrent)
                         }
-                        if isCurrent {
-                            Text(L("vip.current"))
-                                .font(Theme.font(11, .heavy))
-                                .foregroundColor(Theme.ink)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(Theme.goldGradient))
+                        VStack(alignment: .leading, spacing: 3) {
+                            planName(pid)
+                            HStack(spacing: 6) { planBadges(pid, isCurrent: isCurrent) }
                         }
                     }
                     if let perWeek = storeService.pricePerWeek(pid), pid != .vipWeekly {

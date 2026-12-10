@@ -918,10 +918,11 @@ struct BuyButton: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
                     // One line, shrinking: a wrapped subtitle (ru/pt-BR/pl) overflowed the pill face.
+                    // Small caption under the main line ("then $49.99/year, cancel anytime").
                     Text(subtitle)
-                        .font(Theme.font(15, .bold))
+                        .font(Theme.font(13, .bold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.65)
                         .multilineTextAlignment(.center)
                         .opacity(0.95)
                 }
