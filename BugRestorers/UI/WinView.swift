@@ -93,7 +93,7 @@ struct WinView: View {
     /// Kit victory banner (art 214): title on the ribbon, gold stars land in the three sockets, sunburst behind.
     private func winBanner(width w: CGFloat) -> some View {
         let h = w * 424 / 768
-        let sockets: [(CGFloat, CGFloat, CGFloat)] = [(0.299, 0.347, 0.16), (0.5, 0.256, 0.215), (0.701, 0.347, 0.16)]   // measured socket centres of ui_win_banner
+        let sockets: [(CGFloat, CGFloat, CGFloat)] = [(0.297, 0.347, 0.17), (0.5, 0.247, 0.225), (0.703, 0.347, 0.17)]   // socket bounding-box centres/widths of ui_win_banner (the star art is centred by its box, not its mass)
         // The side sockets are drawn tilted outwards (measured tip angles -10° / +11°): the stars lean the same way.
         let tilts: [Double] = [-10, 0, 10.5]
         return ZStack(alignment: .topLeading) {
