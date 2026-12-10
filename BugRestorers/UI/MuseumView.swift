@@ -805,8 +805,9 @@ struct HomeMedallion: View {
                     .minimumScaleFactor(0.6)
                     .padding(.horizontal, 5)
                     .frame(height: 15)
-                    .frame(maxWidth: HomeLayout.railWidth)
+                    // The pill hugs its text (centred under the medallion); long captions shrink to the rail width.
                     .background(Capsule().fill(Color.black.opacity(0.55)))
+                    .frame(maxWidth: HomeLayout.railWidth)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(width: HomeLayout.railWidth)
