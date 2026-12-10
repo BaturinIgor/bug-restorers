@@ -93,7 +93,9 @@ struct WinView: View {
     /// Kit victory banner (art 214): title on the ribbon, gold stars land in the three sockets, sunburst behind.
     private func winBanner(width w: CGFloat) -> some View {
         let h = w * 424 / 768
-        let sockets: [(CGFloat, CGFloat, CGFloat)] = [(0.298, 0.346, 0.16), (0.5, 0.252, 0.215), (0.702, 0.346, 0.16)]   // measured socket centres of ui_win_banner
+        let sockets: [(CGFloat, CGFloat, CGFloat)] = [(0.299, 0.347, 0.16), (0.5, 0.256, 0.215), (0.701, 0.347, 0.16)]   // measured socket centres of ui_win_banner
+        // The side sockets are drawn tilted outwards (measured tip angles -10° / +11°): the stars lean the same way.
+        let tilts: [Double] = [-10, 0, 10.5]
         return ZStack(alignment: .topLeading) {
             // Warm glow + gold rays, added (not dimmed) over the dark backdrop so they read bright gold, not olive.
             sunRays(size: w * 1.15)
@@ -104,7 +106,7 @@ struct WinView: View {
                 let (x, y, sz) = sockets[i]
                 KitStar(kind: .gold, size: w * sz)
                     .scaleEffect(on ? 1 : (reduceMotion ? 1 : 2.2))
-                    .rotationEffect(.degrees(on || reduceMotion ? 0 : -30))
+                    .rotationEffect(.degrees(on || reduceMotion ? tilts[i] : tilts[i] - 30))
                     .opacity(on ? 1 : 0)
                     .background(RingFlash(trigger: landed[i], color: Theme.goldLight).frame(width: w * sz * 1.4, height: w * sz * 1.4))
                     .overlay(SparkBurst(trigger: landed[i], count: 10, color: Theme.goldLight, speed: 150))
