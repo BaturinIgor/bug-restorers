@@ -8,9 +8,15 @@ jar = http.cookiejar.CookieJar()
 op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
 op.addheaders = [("User-Agent", "Mozilla/5.0 (asset-fetch)")]
 
+import time
+T0 = time.time()
+BUDGET = 13 * 60  # stop starting new downloads after 13 min so the job always pushes what it has
+
 def get(url, data=None, headers=None):
+    if time.time() - T0 > BUDGET:
+        raise RuntimeError("time budget exhausted")
     req = urllib.request.Request(url, data=data, headers=headers or {})
-    with op.open(req, timeout=120) as r:
+    with op.open(req, timeout=45) as r:
         return r.read()
 
 def save_zip_or_file(name, blob, dest):
@@ -95,7 +101,7 @@ def oga_license(html):
     m = re.search(r"License\(s\):(.*?)(Collections:|Favorites:|File\(s\))", re.sub(r"<[^>]+>", " ", html), re.S)
     return re.sub(r"\s+", " ", m.group(1)).replace("&nbsp;", " ").strip() if m else ""
 
-def oga(page, tag, max_mb=40):
+def oga(page, tag, max_mb=25):
     html = get(page).decode("utf-8", "ignore")
     lic = oga_license(html)
     title = re.search(r"<title>(.*?)</title>", html, re.S)
@@ -125,7 +131,7 @@ def oga(page, tag, max_mb=40):
         except Exception as e:
             print("fail file", f, e)
 
-def oga_search(keys, art_type, n=4):
+def oga_search(keys, art_type, n=3):
     """art_type 13 = sound effect, 12 = music. Follows top n results (license-filtered in oga())."""
     url = "https://opengameart.org/art-search-advanced?" + urllib.parse.urlencode(
         {"keys": keys, "field_art_type_tid[]": art_type, "sort_by": "count", "sort_order": "DESC",
@@ -178,6 +184,7 @@ for fn in [("rubik/Rubik%5Bwght%5D.ttf", "Rubik.ttf"), ("nunito/Nunito%5Bwght%5D
     JOBS.append(lambda fn=fn: font("https://github.com/google/fonts/raw/main/ofl/" + fn[0], fn[1]))
 for job in JOBS:
     try:
+        print(f"[{time.time() - T0:5.0f}s]", flush=True)
         job()
     except Exception as e:
         print("FAIL", e)
