@@ -5,9 +5,11 @@
 //  pack_open: the pending pack (odds viewable before opening, App Store loot box rule),
 //  card-by-card flip with "NEW" / "duplicate +N stars", summary with completed sets,
 //  "second pack for video", open next / to album.
-//  Game feel (docs/08-game-feel.md 6): the closed pack glows; opening charges for 900 ms (shake
-//  growing 2 -> 10 pt, rays in the colour of the best rarity inside, rising rumble) and bursts (white
-//  flash, 60 sparks); a 4-5 star card trembles and glows before the flip and gets a holo foil after it
+//  Game feel (docs/08-game-feel.md 6): the sealed pack is the painted foil (ui_pack_*), floating and tilting
+//  over rotating rays and a glow in its colour, with a glint, a "N cards" ribbon and a "1/3" stack badge;
+//  opening shakes it for 350 ms (haptic ticks, rays turn the colour of the best rarity inside) and bursts
+//  (white flash, 60 sparks, confetti, the torn ui_pack_*_open art pops and fades); a 4-5 star card trembles
+//  and glows before the flip and gets a holo foil after it
 //  (5 stars: rays + fanfare); a new card gets a "New" burst; duplicate stars fly into the star meter;
 //  a completed set drops a banner with confetti and fanfare.
 //
@@ -26,7 +28,6 @@ struct PackOpenView: View {
     @State private var index = 0
     @State private var flipped = false
     @State private var showOdds = false
-    @State private var shakePack: CGFloat = 0
     @State private var secondPackUsed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var chargeStart: Date?
@@ -41,6 +42,13 @@ struct PackOpenView: View {
     @State private var starCount = 0
     @State private var setBanner = false
     @State private var setConfetti = 0
+    /// Packs pending when the screen opened (for the "1/3" stack badge).
+    @State private var queueTotal = 0
+    /// Sealed -> torn: the _open art pops and fades between the burst and the first card.
+    @State private var packTorn = false
+    @State private var tornScale: CGFloat = 1
+    @State private var tornOpacity: Double = 1
+    @State private var confettiBurst = 0
 
     var body: some View {
         GeometryReader { geo in
@@ -73,7 +81,7 @@ struct PackOpenView: View {
                         summary(result)
                     }
                 } else if let packType {
-                    closedPack(packType)
+                    closedPack(packType, size: geo.size)
                 } else {
                     emptyState
                 }
@@ -98,6 +106,11 @@ struct PackOpenView: View {
                 .frame(width: 10, height: 10)
                 .position(x: geo.size.width / 2, y: geo.size.height * 0.45)
                 .zIndex(6)
+            SparkBurst(trigger: confettiBurst, count: 50, speed: 360, confetti: true)
+                .frame(width: 10, height: 10)
+                .position(x: geo.size.width / 2, y: geo.size.height * 0.42)
+                .allowsHitTesting(false)
+                .zIndex(6)
 
             if showOdds, let t = packType ?? result?.packType {
                 oddsSheet(t)
@@ -111,6 +124,7 @@ struct PackOpenView: View {
         .onAppear {
             Analytics.screen("pack_open")
             if packType == nil { packType = album.nextPendingPack }
+            queueTotal = economy.totalPendingPacks
         }
     }
 
@@ -130,36 +144,81 @@ struct PackOpenView: View {
         }
     }
 
-    private func closedPack(_ type: PackType) -> some View {
-        VStack(spacing: 18) {
-            Spacer()
+    // MARK: Sealed pack
+
+    /// Pack art by kind: gold -> ui_pack_gold, rare -> ui_pack_purple, common / single -> the gold foil hue-shifted
+    /// to blue (matches it_pack_blue, the small icon of these packs).
+    private func packArtName(_ type: PackType, torn: Bool) -> String {
+        let base = type == .rare ? "ui_pack_purple" : "ui_pack_gold"
+        return torn ? base + "_open" : base
+    }
+
+    private func packColor(_ type: PackType) -> Color {
+        switch type {
+        case .gold: return Theme.goldLight
+        case .rare: return Theme.purple
+        case .common, .single: return Theme.blue
+        }
+    }
+
+    @ViewBuilder
+    private func packArt(_ type: PackType, torn: Bool, width: CGFloat) -> some View {
+        if let img = UIKitArt.image(packArtName(type, torn: torn)) {
+            let isBlue = type == .common || type == .single
+            Image(uiImage: img)
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fit)
+                .frame(width: torn ? width * 1.15 : width)
+                .hueRotation(.degrees(isBlue ? 180 : 0))
+                .saturation(isBlue ? 1.5 : 1)
+                .brightness(isBlue ? -0.06 : 0)
+        } else {
+            PackGraphic(type: type, cards: album.cardsPerPack(type))
+                .frame(width: 200, height: 270)
+                .scaleEffect(width / 200)
+                .frame(width: width, height: width * 1.35)
+        }
+    }
+
+    private func closedPack(_ type: PackType, size: CGSize) -> some View {
+        let color = packColor(type)
+        // ~60 % of the width, but never so tall that the buttons get pushed off a 667-pt phone.
+        let packW = max(120, min(size.width * 0.6, (size.height - 340) * 0.69, 300))
+        let packH = packW * 212 / 148
+        let remaining = economy.totalPendingPacks
+        let queueAll = max(queueTotal, remaining)
+        let queuePos = queueAll - remaining + 1
+        let sealed = chargeStart == nil && !packTorn
+        return VStack(spacing: 10) {
+            Spacer(minLength: 0)
             Text(type.displayName)
-                .font(Theme.heading(28))
+                .font(Theme.heading(30))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .foregroundColor(Theme.goldLight)
-            TimelineView(.animation(minimumInterval: 1.0 / 60, paused: chargeStart == nil)) { tl in
-                let k = chargeStart.map { min(1, tl.date.timeIntervalSince($0) / 0.9) } ?? 0
-                let amp = reduceMotion ? 0 : (chargeStart == nil ? 0 : 2 + 8 * k)
-                let wiggle = CGFloat(amp * sin(tl.date.timeIntervalSinceReferenceDate * 70))
-                ZStack {
-                    BurstRays(color: chargeStart == nil ? type.tint : chargeColor, rays: 14)
-                        .frame(width: 380, height: 380)
-                        .opacity(chargeStart == nil ? 0.35 : 0.5 + 0.5 * k)
-                        .scaleEffect(chargeStart == nil ? 1 : CGFloat(1 + 0.25 * k))
-                    PackGraphic(type: type, cards: album.cardsPerPack(type))
-                        .modifier(ShakeEffect(amount: 6, shakes: 4, animatableData: shakePack))
-                        .offset(x: wiggle, y: wiggle * 0.4)
-                        .scaleEffect(chargeStart == nil ? 1 : CGFloat(1 + 0.08 * k))
-                        .shadow(color: chargeColor.opacity(chargeStart == nil ? 0 : k), radius: 30)
-                        .onTapGesture { open(type) }
-                }
-                .frame(height: 290)
+                .shadow(color: .black.opacity(0.55), radius: 0, x: 0, y: 2)
+                .shadow(color: color.opacity(0.7), radius: 10)
+                .padding(.horizontal, 24)
+
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || packTorn)) { tl in
+                sealedPackScene(type, date: tl.date, size: size, packW: packW, packH: packH,
+                                remaining: remaining, queuePos: queuePos, queueAll: queueAll)
             }
+            .padding(.vertical, 8)
+
             Text(album.guaranteedRarity(type) > 1 ? LF("pack.guaranteed", album.guaranteedRarity(type)) : L("pack.tap"))
                 .font(Theme.font(15, .bold))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
                 .foregroundColor(Theme.textOnDarkSoft)
+                .padding(.horizontal, 24)
+                .padding(.top, 10)
+                .opacity(sealed ? 1 : 0)
             PrimaryButton(L("pack.open"), systemImage: "sparkles", kind: .green, fontSize: 24) { open(type) }
+                .juicePulse(sealed && !reduceMotion, amount: 0.03, period: 1.3)
+                .disabled(!sealed)
             Button {
                 album.logOddsView(type)
                 withAnimation { showOdds = true }
@@ -168,11 +227,129 @@ struct PackOpenView: View {
                     .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.goldLight)
             }
-            Spacer()
+            Spacer(minLength: 0)
         }
-        .onAppear {
-            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: false)) { shakePack = 1 }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// The pack with its rays, glow, stack and badges at one moment: idle float / tilt, or the anticipation shake.
+    private func sealedPackScene(_ type: PackType, date: Date, size: CGSize, packW: CGFloat, packH: CGFloat,
+                                 remaining: Int, queuePos: Int, queueAll: Int) -> some View {
+        let color: Color = packColor(type)
+        let cards: Int = album.cardsPerPack(type)
+        let sealed: Bool = chargeStart == nil && !packTorn
+        let now: Double = date.timeIntervalSinceReferenceDate
+        let charging: Bool = chargeStart != nil
+        let k: Double = chargeStart.map { min(1, max(0, date.timeIntervalSince($0) / 0.35)) } ?? 0
+        let still: Bool = reduceMotion || charging
+        let floatY: CGFloat = still ? 0 : CGFloat(sin(now * 2 * Double.pi / 2.6) * 7)
+        let tilt: Double = still ? 0 : sin(now * 2 * Double.pi / 3.4) * 3
+        let turn: Double = still ? 0 : sin(now * 2 * Double.pi / 4.2) * 9
+        let shaking: Bool = charging && !reduceMotion
+        let amp: Double = shaking ? 2 + 9 * k : 0
+        let wiggle: CGFloat = CGFloat(amp * sin(now * 70))
+        let shakeAngle: Double = shaking ? 4 * k * sin(now * 55) : 0
+        let glowColor: Color = charging ? chargeColor : color
+        let glowOpacity: Double = charging ? 0.6 + 0.4 * k : 0.75
+        let glowRadius: CGFloat = charging ? CGFloat(18 + 16 * k) : 18
+        let packScale: CGFloat = packTorn ? tornScale : CGFloat(1 + 0.08 * k)
+        let raysSize: CGFloat = min(size.width * 1.1, packW * 2)
+        let raysOpacity: Double = packTorn ? 0 : (charging ? 0.6 + 0.4 * k : 0.5)
+        let raysScale: CGFloat = charging ? CGFloat(1 + 0.3 * k) : 1
+        let ghostCount: Int = packTorn ? 0 : min(2, max(0, remaining - 1))
+        return ZStack {
+            // stacked packs still waiting behind this one
+            if ghostCount > 0 {
+                ForEach(0..<ghostCount, id: \.self) { i in
+                    packArt(type, torn: false, width: packW)
+                        .brightness(-0.3)
+                        .opacity(0.85)
+                        .rotationEffect(.degrees(i == 0 ? -8 : 7))
+                        .offset(x: i == 0 ? -packW * 0.12 : packW * 0.12, y: 6)
+                }
+                .transition(.opacity)
+            }
+            ZStack {
+                if packTorn {
+                    packArt(type, torn: true, width: packW)
+                } else {
+                    packArt(type, torn: false, width: packW)
+                        .juiceGlint(sealed, period: 2.2, opacity: 0.6)
+                        .overlay(
+                            BugShape(species: .ladybug, art: CardArt(shell: "#E0473B", shell2: "#8E2A1E", pattern: "spots",
+                                                                     eyes: "big", accessory: type == .gold ? "crown" : "none",
+                                                                     glow: type != .common && type != .single))
+                                .frame(width: packW * 0.5, height: packW * 0.5)
+                                .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 3)
+                                .offset(y: -packH * 0.02)
+                                .allowsHitTesting(false)
+                        )
+                }
+            }
+            .shadow(color: glowColor.opacity(glowOpacity), radius: glowRadius)
+            .rotation3DEffect(.degrees(turn), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+            .rotationEffect(.degrees(tilt + shakeAngle))
+            .offset(x: wiggle, y: floatY + wiggle * 0.3)
+            .scaleEffect(packScale)
+            .opacity(packTorn ? tornOpacity : 1)
+            .overlay(alignment: .topTrailing) {
+                if queueAll > 1 && sealed {
+                    Text("\(queuePos)/\(queueAll)")
+                        .font(Theme.font(15, .heavy))
+                        .monospacedDigit()
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Theme.red))
+                        .overlay(Capsule().strokeBorder(Color.white, lineWidth: 2))
+                        .shadow(color: .black.opacity(0.4), radius: 3, x: 0, y: 2)
+                        .offset(x: 10, y: -8)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if sealed {
+                    HStack(spacing: 6) {
+                        Image(systemName: "rectangle.stack.fill")
+                            .font(.system(size: 14, weight: .heavy))
+                        Text(LF("pack.cards_count", cards))
+                            .font(Theme.font(17, .heavy))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .foregroundColor(Theme.ink)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: packW * 1.1)
+                    .background(Capsule().fill(Theme.goldGradient))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.85), lineWidth: 2))
+                    .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .offset(y: 14)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { open(type) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(type.displayName + ", " + LF("pack.cards_count", cards))
+            .accessibilityAddTraits(.isButton)
         }
+        .frame(width: packW, height: packH)
+        .background(
+            ZStack {
+                BurstRays(color: glowColor, rays: 14)
+                    .frame(width: raysSize, height: raysSize)
+                    .opacity(raysOpacity)
+                    .scaleEffect(raysScale)
+                Circle()
+                    .fill(RadialGradient(colors: [glowColor.opacity(0.55), Color.clear],
+                                         center: .center, startRadius: 0, endRadius: packW * 0.8))
+                    .frame(width: packW * 1.6, height: packW * 1.6)
+            }
+            .allowsHitTesting(false)
+        )
     }
 
     private func revealing(_ r: PackOpenResult) -> some View {
@@ -394,27 +571,50 @@ struct PackOpenView: View {
 
     // MARK: Actions
 
-    /// Charge (900 ms) then burst, then the first card.
+    /// Anticipation shake (350 ms, haptic ticks), burst (flash, sparks, confetti), the torn pack pops and
+    /// fades (450 ms), then the first card.
     private func open(_ type: PackType) {
-        guard result == nil, chargeStart == nil, let r = album.openPendingPack(type) else { return }
+        guard result == nil, chargeStart == nil, !packTorn, let r = album.openPendingPack(type) else { return }
         let best = r.cards.map(\.card.rarity).max() ?? 1
         chargeColor = Theme.rarityColor(best)
         shownStars = Double(max(0, economy.balance(.stars) - r.cards.reduce(0) { $0 + $1.starsGained }))
         SoundEngine.shared.play(.charge)
-        Haptics.shared.play(.packCharge)
         chargeStart = Date()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+        for i in 0..<5 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.07 * Double(i)) {
+                if i < 3 { Haptics.shared.light() } else { Haptics.shared.medium() }
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
             SoundEngine.shared.play(.packOpen)
+            Haptics.shared.heavy()
             flash = reduceMotion ? 0.4 : 0.85
-            burst += 1
+            if !reduceMotion {
+                burst += 1
+                confettiBurst += 1
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
-                withAnimation(.easeOut(duration: 0.25)) { flash = 0 }
+                withAnimation(.easeOut(duration: 0.3)) { flash = 0 }
             }
             chargeStart = nil
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                result = r
-                index = 0
-                flipped = false
+            tornScale = 1
+            tornOpacity = 1
+            packTorn = true
+            if reduceMotion {
+                withAnimation(.easeOut(duration: 0.4)) { tornOpacity = 0 }
+            } else {
+                withAnimation(.spring(response: 0.22, dampingFraction: 0.5)) { tornScale = 1.2 }
+                withAnimation(.easeIn(duration: 0.3).delay(0.15)) { tornOpacity = 0 }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                    result = r
+                    index = 0
+                    flipped = false
+                }
+                packTorn = false
+                tornScale = 1
+                tornOpacity = 1
             }
         }
     }
