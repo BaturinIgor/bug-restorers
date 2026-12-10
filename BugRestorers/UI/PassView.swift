@@ -47,9 +47,8 @@ struct PassView: View {
                         .font(Theme.font(15, .bold))
                         .foregroundColor(Theme.textOnDarkSoft)
                 }
-                ProgressBar(value: reached >= steps ? 1 : Double(p.progress % perStep) / Double(perStep), height: 14,
-                            tint: Theme.gold,
-                            label: reached >= steps ? L("pass.done") : "\(p.progress % perStep)/\(perStep)")
+                KitProgressBar(value: reached >= steps ? 1 : Double(p.progress % perStep) / Double(perStep), fill: .gold, height: 18,
+                               label: reached >= steps ? L("pass.done") : "\(p.progress % perStep)/\(perStep)")
                 purchaseButtons(gold: gold, platinum: platinum)
                 if reached < steps && event.isActive(at: events.now) {
                     GemPriceButton(price: events.passSkipCostGems, kind: .secondary, fontSize: 15, fullWidth: true,

@@ -160,8 +160,8 @@ struct FameView: View {
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                         } else {
-                            ProgressBar(value: Double(progress.current) / Double(max(1, progress.needed)), height: 22,
-                                        tint: Theme.gold, label: "\(progress.current) / \(progress.needed)")
+                            KitProgressBar(value: Double(progress.current) / Double(max(1, progress.needed)), fill: .gold, height: 24,
+                                           label: "\(progress.current) / \(progress.needed)")
                                 .padding(.horizontal, 8)
                         }
 
