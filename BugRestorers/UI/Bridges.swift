@@ -228,12 +228,12 @@ struct InfoPill: View {
     let systemImage: String
     let text: String
     var tint: Color = Theme.gold
+    /// Painted icon (UIArt) drawn instead of the SF symbol when present.
+    var art: String? = nil
 
     var body: some View {
         HStack(spacing: 5) {
-            Image(systemName: systemImage)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundColor(tint)
+            SymbolArt(systemImage, art: art, size: 14, color: tint)
             Text(text)
                 .font(Theme.display(15))
                 .foregroundColor(Theme.textOnDark)

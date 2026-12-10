@@ -53,7 +53,7 @@ struct ShowcasePriceButtons: View {
                     buy(.blestki)
                 } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: "sparkles")
+                        BlestkiIcon(size: 15, tint: .white)
                         Text("\(p)").monospacedDigit()
                     }
                 }
@@ -229,8 +229,11 @@ struct DreamCard: View {
                     .font(Theme.font(14, .heavy))
                     .foregroundColor(Theme.ink)
                 if showcase.showBlestkiPrice && price > 0 {
-                    ProgressBar(value: Double(economy.blestki) / Double(price), height: 12, tint: Theme.purple,
-                                label: "\(min(economy.blestki, price))/\(price)")
+                    HStack(spacing: 4) {
+                        BlestkiIcon(size: 13)
+                        KitProgressBar(value: Double(economy.blestki) / Double(price), fill: .purple, height: 16,
+                                       label: "\(min(economy.blestki, price))/\(price)")
+                    }
                     if let days = showcase.etaDays(item) {
                         Text(LF("showcase.eta_days", days))
                             .font(Theme.font(11, .bold))

@@ -445,3 +445,26 @@ struct KitProgressBar: View {
         }
     }
 }
+
+// MARK: - Blestki currency icon (art 333: icon_blestki, a sparkle flask)
+
+/// The «блёстки» currency icon: the painted flask when present, the SF "sparkles" glyph otherwise.
+/// `size` is the glyph font size; the art is drawn in the same box the glyph would take.
+struct BlestkiIcon: View {
+    var size: CGFloat = 16
+    var tint: Color = Theme.purple
+
+    static let artName = "icon_blestki"
+
+    var body: some View {
+        if UIKitArt.has(Self.artName) {
+            KitImage(name: Self.artName)
+                .frame(width: size * 1.3, height: size * 1.3)
+                .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+        } else {
+            Image(systemName: "sparkles")
+                .font(.system(size: size, weight: .bold))
+                .foregroundColor(tint)
+        }
+    }
+}

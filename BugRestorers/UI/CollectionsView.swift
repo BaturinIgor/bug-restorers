@@ -118,7 +118,7 @@ struct BlestkiPill: View {
         Button {
             explain.toggle()
         } label: {
-            InfoPill(systemImage: "sparkles", text: "\(amount)", tint: Theme.purple)
+            InfoPill(systemImage: "sparkles", text: "\(amount)", tint: Theme.purple, art: BlestkiIcon.artName)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(LF("blestki.a11y", amount)))

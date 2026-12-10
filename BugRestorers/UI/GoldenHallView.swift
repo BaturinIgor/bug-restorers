@@ -291,7 +291,7 @@ struct GoldenTaskRow: View {
                             pay(.blestki)
                         } label: {
                             HStack(spacing: 3) {
-                                Image(systemName: "sparkles")
+                                BlestkiIcon(size: 13, tint: .white)
                                 Text("\(task.blestki)").monospacedDigit()
                             }
                         }

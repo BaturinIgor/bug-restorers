@@ -100,7 +100,7 @@ struct AlbumView: View {
                 router.push(.starChest)
             } label: {
                 HStack(spacing: 6) {
-                    SymbolArt("sparkles", art: "it_sparkle", size: 17, color: Theme.ink)
+                    SymbolArt("sparkles", art: BlestkiIcon.artName, size: 17, color: Theme.ink)
                     Text("\(economy.blestki)")
                 }
             }
@@ -377,7 +377,7 @@ struct StarChestView: View {
         Popup(title: L("chest.title"), onClose: onClose) {
             VStack(spacing: 14) {
                 HStack(spacing: 6) {
-                    SymbolArt("sparkles", art: "it_sparkle", size: 18, color: Theme.purple)
+                    SymbolArt("sparkles", art: BlestkiIcon.artName, size: 18, color: Theme.purple)
                     Text(LF("chest.blestki", economy.blestki))
                         .font(Theme.font(18, .heavy))
                         .foregroundColor(Theme.ink)
@@ -392,7 +392,7 @@ struct StarChestView: View {
                 // v2: blestki also buy the Dream in the showcase; say so before they are spent here.
                 if let dream = Showcase.shared.dream, let price = dream.priceBlestki, economy.blestki < price + StarChestKind.small.cost {
                     HStack(spacing: 6) {
-                        Image(systemName: "sparkles").foregroundColor(Theme.purple)
+                        BlestkiIcon(size: 12)
                         Text(LF("chest.dream_warning", price))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -440,7 +440,7 @@ struct StarChestView: View {
                 }
             } label: {
                 HStack(spacing: 3) {
-                    Image(systemName: "sparkles")
+                    BlestkiIcon(size: 14, tint: .white)
                     Text("\(kind.cost)")
                 }
             }

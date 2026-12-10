@@ -829,7 +829,7 @@ struct WinMetaRows: View {
         if let r = bridge.winResult {
             VStack(spacing: 6) {
                 if r.blestkiGained > 0 && FeatureGate.shared.isRevealed(.collections) {
-                    row(icon: "sparkles", art: "it_sparkle", tint: Theme.purple, text: LF("win.blestki", r.blestkiGained))
+                    row(icon: "sparkles", art: BlestkiIcon.artName, tint: Theme.purple, text: LF("win.blestki", r.blestkiGained))
                 }
                 ForEach(Array(r.boosterGifts.enumerated()), id: \.offset) { _, b in
                     row(icon: b.symbolName, art: b.artName, tint: Theme.blueDark, text: LF("win.booster_gift", b.displayName))

@@ -639,7 +639,7 @@ struct RoomOpenedScene: View {
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .overlay(SparkBurst(trigger: burst, count: 30, color: Theme.goldLight, speed: 260, confetti: true))
                 HStack(spacing: 8) {
-                    Image(systemName: "sparkles").foregroundColor(Theme.purple)
+                    BlestkiIcon(size: 16)
                     Text(L("museum.room_reward"))
                         .font(Theme.font(15, .heavy))
                         .foregroundColor(Theme.textOnDark)

@@ -837,7 +837,7 @@ extension RewardBundle {
             }
             out.append(RewardItem(id: "pack_\(p.rawValue)", systemImage: "rectangle.stack.fill", amount: "x\(packCount(p))", color: color, art: p.artName))
         }
-        if stars + blestki > 0 { out.append(RewardItem(id: "stars", systemImage: "sparkles", amount: "\(stars + blestki)", color: Theme.goldLight, art: "it_sparkle")) }
+        if stars + blestki > 0 { out.append(RewardItem(id: "stars", systemImage: "sparkles", amount: "\(stars + blestki)", color: Theme.goldLight, art: "icon_blestki")) }
         if eventTokens > 0 { out.append(RewardItem(id: "tokens", systemImage: "sparkle", amount: "\(eventTokens)", color: Theme.purple)) }
         if !cards.isEmpty || exclusiveCard {
             out.append(RewardItem(id: "card", systemImage: "rectangle.portrait.fill", amount: "x\(max(1, cards.count))", color: Theme.purple))
