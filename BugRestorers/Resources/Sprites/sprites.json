@@ -59,7 +59,19 @@
  "leg_archaeologist_scarab": [
   "master"
  ],
+ "leg_clockwork_longhorn": [
+  "master"
+ ],
+ "leg_crystal_dragonfly": [
+  "master"
+ ],
+ "leg_faberge_scarab": [
+  "master"
+ ],
  "leg_gingerbread_ladybug": [
+  "master"
+ ],
+ "leg_phoenix_caterpillar": [
   "master"
  ],
  "leg_snowflake_ant": [
@@ -94,6 +106,9 @@
   "run_0",
   "run_1",
   "sleep"
+ ],
+ "myth_leonardo": [
+  "master"
  ],
  "scarab": [
   "bite_0",
