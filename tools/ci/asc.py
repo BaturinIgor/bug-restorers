@@ -323,11 +323,20 @@ def cmd_crashes():
                 if not l.strip(): break
         for l in keep[:120]: say("    " + l)
 
+def cmd_certs():
+    """List signing certificates (type, name, created via, expiry). Read-only."""
+    d = call("GET", "/certificates", params={"limit": 200, "fields[certificates]": "certificateType,displayName,name,expirationDate,platform,serialNumber,activated"})
+    rows = d.get("data", [])
+    say(f"- certificates: {len(rows)}")
+    for c in rows:
+        a = c["attributes"]
+        say(f"  {c['id']} {a.get('certificateType')} '{a.get('displayName')}' name='{a.get('name')}' exp {a.get('expirationDate')} serial {a.get('serialNumber')}")
+
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     try:
         {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
-         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes}[c]()
+         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
