@@ -598,7 +598,9 @@ struct ShopView: View {
                     // Router overlay (as EventsView does): its pack opening / shop pushes show above it.
                     AppRouter.shared.push(.event(pass.id))
                 }
-            } else {
+            } else if !(rc.bool(.monthlyPassEnabled) || passes.hasMonthlyPremium || passes.monthlyClaimableCount > 0
+                        || rc.bool(.yearAlbumEnabled) || passes.yearClaimableCount > 0) {
+                // The greyed "Next season soon" row only when the tab would be empty otherwise.
                 passCard(symbol: "ticket.fill", title: L("pass.season.title"), subtitle: L("pass.season.none"),
                          badge: nil, timer: nil, action: nil)
             }
