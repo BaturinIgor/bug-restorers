@@ -416,20 +416,27 @@ struct MuseumRoomPage: View {
             ZStack(alignment: .topLeading) {
                 stage
                 if isLobby {
+                    // Lobby: the visitors walk *behind* the props, so a bug or its heart bubble never covers
+                    // the "Piggy bank" label or the "Dream?" chip (screenshots: "Piggy♥k", "Копи♥").
+                    visitors
                     LobbyProps(size: geo.size)
                 } else {
                     wall(size: geo.size)
+                    visitors
                 }
-                VisitorsLayer(count: open ? museum.visitorsCount(roomId: def.id) : 0,
-                              stops: stops, goldStops: goldStops, benchStop: benchStop,
-                              // Walk lane above the bottom controls (Task / stars / Play sit at ~0.77-1.0):
-                              // bugs and heart bubbles used to walk over the Task button.
-                              exclaimAt: exclaimAt, royal: royalVisitors, floorY: 0.68)
                 if !open {
                     ScaffoldingOverlay(startsAtLevel: def.levels.lowerBound)
                 }
             }
         }
+    }
+
+    private var visitors: some View {
+        VisitorsLayer(count: open ? museum.visitorsCount(roomId: def.id) : 0,
+                      stops: stops, goldStops: goldStops, benchStop: benchStop,
+                      // Walk lane above the bottom controls (Task / stars / Play sit at ~0.77-1.0):
+                      // bugs and heart bubbles used to walk over the Task button.
+                      exclaimAt: exclaimAt, royal: royalVisitors, floorY: 0.68)
     }
 
     /// Painted hall (art 113-143): the dusty room turns into the restored one task by task.
