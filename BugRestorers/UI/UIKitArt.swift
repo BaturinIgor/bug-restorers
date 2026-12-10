@@ -155,9 +155,11 @@ struct KitStar: View {
     }
 }
 
-/// Ladybug toggle from the kit.
+/// Settings switch: green track with a checked white knob on the right when ON, grey track with the knob
+/// on the left when OFF (the kit's coin-knob art read the same either way, so it is drawn instead).
 struct KitToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
+        let on = configuration.isOn
         HStack {
             configuration.label
             Spacer(minLength: 8)
@@ -166,18 +168,26 @@ struct KitToggleStyle: ToggleStyle {
                 Haptics.shared.tap()
                 withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { configuration.isOn.toggle() }
             } label: {
-                ZStack {
-                    if UIKitArt.has("ui_toggle_on") {
-                        KitImage(name: configuration.isOn ? "ui_toggle_on" : "ui_toggle_off")
-                    } else {
-                        Capsule().fill(configuration.isOn ? Theme.green : Color.gray)
-                    }
+                ZStack(alignment: on ? .trailing : .leading) {
+                    Capsule()
+                        .fill(on ? Theme.green : Color(white: 0.62))
+                        .overlay(Capsule().strokeBorder(Color.black.opacity(0.18), lineWidth: 1.5))
+                    Circle()
+                        .fill(Color.white)
+                        .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
+                        .overlay {
+                            Image(systemName: on ? "checkmark" : "xmark")
+                                .font(.system(size: on ? 14 : 11, weight: .heavy))
+                                .foregroundColor(on ? Theme.green : Color(white: 0.55))
+                        }
+                        .padding(3)
                 }
+                .frame(width: 58, height: 34)
                 .frame(width: 62, height: 50)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(Text(configuration.isOn ? "on" : "off"))
+            .accessibilityValue(Text(on ? "on" : "off"))
         }
     }
 }
