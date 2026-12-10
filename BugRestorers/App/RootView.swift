@@ -680,7 +680,12 @@ struct RootView: View {
         .environment(\.locale, Locale(identifier: effectiveLanguage.rawValue))
         .preferredColorScheme(.dark)
         .task {
+            let shownAt = Date()
             await boot.launch()
+            // Igor (Dec 10): the splash flashed by too fast; keep the key art up for at least 2.8 s.
+            let minSplash = SnapshotMode.isActive ? 0 : 2.8
+            let left = minSplash - Date().timeIntervalSince(shownAt)
+            if left > 0 { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
             router.didFinishLaunch()
         }
         .onChange(of: scenePhase) { phase in
@@ -809,6 +814,8 @@ struct SplashView: View {
     let progress: Double
     @State private var bob = false
     @State private var shown = false
+    /// Paces the bar over the minimum splash time (2.8 s) so it fills smoothly instead of jumping.
+    @State private var paced: Double = 0
 
     var body: some View {
         if let bg = UIKitArt.image("splash_bg") {
@@ -849,7 +856,7 @@ struct SplashView: View {
                     .padding(.horizontal, 24)
                     .padding(.top, 36)
                 Spacer()
-                KitProgressBar(value: progress, fill: .gold, height: 14)
+                KitProgressBar(value: min(progress, paced), fill: .gold, height: 14)
                     .frame(width: 200)
                 Text(L("splash.loading"))
                     .font(Theme.captionFont)
@@ -862,6 +869,7 @@ struct SplashView: View {
         .onAppear {
             Analytics.screen("splash")
             withAnimation(.easeOut(duration: 0.5)) { shown = true }
+            withAnimation(.easeInOut(duration: 2.6)) { paced = 1 }
         }
     }
 
