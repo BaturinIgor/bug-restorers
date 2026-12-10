@@ -29,6 +29,12 @@
  "ladybug": [
   "master"
  ],
+ "leg_gingerbread_ladybug": [
+  "master"
+ ],
+ "leg_snowflake_ant": [
+  "master"
+ ],
  "leg_starry_ant": [
   "bite_0",
   "bite_1",
