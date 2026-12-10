@@ -25,15 +25,15 @@ final class ScreenshotTests: XCTestCase {
             ("home", AnyView(HomeView())),
             ("settings", AnyView(SettingsView(onClose: {}))),
             ("shop", AnyView(ShopView(source: "test", onClose: {}))),
-            ("vip", AnyView(VIPView(placement: "test"))),
+            ("vip", AnyView(VIPView(placement: "test").museumBackground())),
             ("profile", AnyView(ProfileView(onClose: {}))),
-            ("daily_reward", AnyView(DailyRewardView(onClose: {}))),
-            ("wheel", AnyView(LuckyWheelView(onClose: {}))),
+            ("daily_reward", onHome(DailyRewardView(onClose: {}))),
+            ("wheel", onHome(LuckyWheelView(onClose: {}))),
             ("achievements", AnyView(AchievementsView(onClose: {}))),
-            ("daily_tasks", AnyView(DailyTasksView(onClose: {}))),
-            ("ad_ladder", AnyView(AdLadderView(onClose: {}))),
-            ("support", AnyView(SupportView(onClose: {}))),
-            ("level_start", AnyView(LevelStartPopup(request: .campaign(12), onClose: {}))),
+            ("daily_tasks", onHome(DailyTasksView(onClose: {}))),
+            ("ad_ladder", onHome(AdLadderView(onClose: {}))),
+            ("support", onHome(SupportView(onClose: {}))),
+            ("level_start", onHome(LevelStartPopup(request: .campaign(12), onClose: {}))),
             ("museum", AnyView(MuseumView())),
             ("album", AnyView(AlbumView(onClose: {}))),
             ("event_dig", AnyView(DigEventView(event: Self.digFixture, onClose: {}))),
@@ -43,12 +43,26 @@ final class ScreenshotTests: XCTestCase {
         ]
         if let c = gameFixture {
             list.append(("game", AnyView(GameScreen(controller: c, session: c.session, bridge: c.bridge))))
-            list.append(("fail", AnyView(FailView(controller: c, session: c.session, bridge: c.bridge))))
+            // In the app the fail popup sits over the game board (GameView zIndex 21), not on black.
+            list.append(("fail", AnyView(ZStack {
+                GameScreen(controller: c, session: c.session, bridge: c.bridge)
+                FailView(controller: c, session: c.session, bridge: c.bridge)
+            })))
         }
         if let c = winFixture {
             list.append(("win", AnyView(WinView(controller: c, session: c.session, bridge: c.bridge))))
         }
         return list
+    }
+
+    /// Popup-type overlays: in the app they are stacked above Home (RootView `OverlayHost`) and draw their
+    /// own `Theme.dim` scrim (`Popup`), so the capture shows the dimmed home screen behind them, not black.
+    private func onHome<V: View>(_ popup: V) -> AnyView {
+        AnyView(ZStack {
+            HomeView()
+                .allowsHitTesting(false)
+            popup
+        })
     }
 
     /// Dig / Valentine board events running now (same ids every run, so the saved field / board state is shared
