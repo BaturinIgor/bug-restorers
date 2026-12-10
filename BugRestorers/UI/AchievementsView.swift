@@ -59,6 +59,13 @@ struct AchievementsView: View {
         let unlocked = gameCenter.isUnlocked(a)
         let p = gameCenter.progress(a)
         return HStack(spacing: 12) {
+            if UIKitArt.has(a.medalArt) {
+                KitImage(name: a.medalArt)
+                    .frame(width: 56, height: 56)
+                    .saturation(unlocked ? 1 : 0)
+                    .opacity(unlocked ? 1 : 0.55)
+                    .shadow(color: unlocked ? Theme.gold.opacity(0.5) : .clear, radius: 6)
+            } else {
             ZStack {
                 Circle()
                     .fill(unlocked ? AnyShapeStyle(LinearGradient(colors: [Theme.coin, Theme.gold], startPoint: .top, endPoint: .bottom))
@@ -69,6 +76,7 @@ struct AchievementsView: View {
             }
             .frame(width: 52, height: 52)
             .overlay(Circle().strokeBorder(Theme.gold, lineWidth: unlocked ? 2 : 1))
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(L(a.titleKey))

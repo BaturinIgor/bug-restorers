@@ -89,12 +89,19 @@ struct DailyTasksView: View {
         }
     }
 
+    private func taskArt(_ t: DailyTaskProgress) -> String? {
+        switch DailyTaskKind(rawValue: t.kind) {
+        case .winLevels: return "medal_checkered"
+        case .useBoosters: return "medal_magnifier"
+        case .watchAd: return "medal_play"
+        case .none: return "medal_stars"
+        }
+    }
+
     private func taskRow(_ t: DailyTaskProgress) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: symbol(t))
-                .font(.system(size: 22, weight: .bold))
-                .foregroundColor(Theme.accentDark)
-                .frame(width: 34)
+            SymbolArt(symbol(t), art: taskArt(t), size: 26, color: Theme.accentDark)
+                .frame(width: 40)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title(t))
                     .font(Theme.font(15, .heavy))

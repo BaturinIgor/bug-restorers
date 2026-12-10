@@ -112,11 +112,15 @@ struct ProfileView: View {
         return LF("profile.default_name", short)
     }
 
+    static let statArt: [String: String] = [
+        "flag.checkered": "medal_checkered", "star.fill": "medal_stars", "photo.artframe": "medal_frame",
+        "rectangle.stack.fill": "medal_cards", "trophy.fill": "medal_trophy", "flame.fill": "medal_calendar",
+    ]
+
     private func stat(_ symbol: String, _ title: String, _ value: String) -> some View {
         VStack(spacing: 4) {
-            Image(systemName: symbol)
-                .font(.system(size: 22, weight: .bold))
-                .foregroundColor(Theme.accentDark)
+            SymbolArt(symbol, art: ProfileView.statArt[symbol], size: 26, color: Theme.accentDark)
+                .frame(height: 36)
             Text(value)
                 .font(Theme.font(22, .heavy))
                 .foregroundColor(Theme.ink)

@@ -81,6 +81,23 @@ enum Achievement: String, CaseIterable {
     }
 
     /// SF Symbol for the badge.
+    /// Painted medal (UIArt medal_*, cut from prompt 195); SF `symbol` is the fallback.
+    var medalArt: String {
+        switch self {
+        case .firstWin: return "medal_flag"
+        case .levels10, .levels50, .levels100, .levels200: return "medal_checkered"
+        case .firstSet, .uniqueCards50: return "medal_cards"
+        case .albumComplete: return "medal_album"
+        case .login7Days: return "medal_calendar"
+        case .ads25Day: return "medal_play"
+        case .firstPainting, .paintings10, .paintings25, .paintings50: return "medal_frame"
+        case .stars3x10, .stars3x50: return "medal_stars"
+        case .raceWinFirst, .raceWin10: return "medal_trophy"
+        case .starChestFirst: return "medal_chest"
+        case .dailyPuzzle7: return "medal_puzzle"
+        }
+    }
+
     var symbol: String {
         switch self {
         case .firstWin: return "flag.fill"
