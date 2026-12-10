@@ -390,7 +390,12 @@ struct WinView: View {
     // MARK: Timeline
 
     private func at(_ t: Double, _ f: @escaping () -> Void) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + t) { if !skipped { f() } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + t) {
+            if !skipped {
+                ExitWatch.shared.crumb("win step \(step)/\(rewardShown)")
+                f()
+            }
+        }
     }
 
     /// Reward chips present on this screen, in order (coins, museum stars, event tokens, chest n/10).
@@ -530,6 +535,7 @@ struct WinView: View {
 
     /// Reward row coins count up from 0 and the coins fly from the painting into the counter.
     private func startCoins(total: Int) {
+        ExitWatch.shared.crumb("win coins \(total)")
         if let r = bridge.winResult {
             let target = Double(bridge.doubled ? r.levelCoins * 2 : r.levelCoins)
             if reduceMotion { rewardCoins = target } else { withAnimation(.easeOut(duration: 0.8)) { rewardCoins = target } }

@@ -111,6 +111,7 @@ final class CloudProgress {
             "region": Locale.current.region?.identifier ?? "?",
             "appVersion": "\(version) (\(build))",
             "platform": "ios",
+            "lastExit": ExitWatch.shared.lastExitSummary ?? "",
         ]
     }
 

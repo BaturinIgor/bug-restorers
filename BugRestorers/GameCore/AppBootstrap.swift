@@ -83,6 +83,7 @@ final class AppBootstrap: ObservableObject {
     func launch() async {
         guard !launched else { return }
         launched = true
+        ExitWatch.shared.start()
         let t0 = AppSession.shared.processStartedAt
         let store = SaveStore.shared
 

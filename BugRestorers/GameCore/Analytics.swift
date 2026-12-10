@@ -611,6 +611,11 @@ enum Analytics {
 
     static func send(name: String, params: [String: Any]) {
         observer?(name, params)
+        if name == "screen_view", let sn = params["screen_name"] {
+            ExitWatch.shared.crumb("screen \(sn)")
+        } else {
+            ExitWatch.shared.crumb(name)
+        }
         #if canImport(FirebaseAnalytics) && canImport(FirebaseCore)
         if FirebaseApp.app() != nil {
             FirebaseAnalytics.Analytics.logEvent(name, parameters: sanitize(params))
