@@ -12,6 +12,9 @@
 //  v2: quick win on levels 1-3 (stars + coins + Next, auto-continue), boss / hard titles, museum stars,
 //  blestki (only once collections are revealed), booster unlock gifts, x2 only when `canDoubleForAd`,
 //  the try-on line ("The Starry Ant is back in the showcase").
+//  TF49: opaque velvet backdrop (the level HUD and boosters no longer show through), optional curtains
+//  (win_curtains_left/right), staged sequence stars -> card slides up -> rewards pop one by one -> the
+//  "Fragment n/4" segment lights up -> buttons; rays spin only while shown; tap the backdrop to skip.
 //
 
 import SwiftUI
@@ -38,6 +41,18 @@ struct WinView: View {
     @State private var rewardCoins: Double = 0
     /// Museum stars in the reward row fly up toward the top.
     @State private var starsFly = false
+    /// Staged sequence: curtains, card, reward chips (count shown), fragment segment, buttons.
+    @State private var curtainsOpen = false
+    @State private var cardIn = false
+    @State private var rewardShown = 0
+    @State private var fragLit = false
+    @State private var fragPop = false
+    @State private var buttonsIn = false
+    @State private var cardBurst = 0
+    /// Rays exist (and spin) only while the screen is on.
+    @State private var raysOn = false
+    /// Tapped the backdrop: the end state at once, pending steps do nothing.
+    @State private var skipped = false
 
     private var stars: Int {
         if case .won(let s) = session.phase { return s }
@@ -80,21 +95,8 @@ struct WinView: View {
         let sockets: [(CGFloat, CGFloat, CGFloat)] = [(0.302, 0.357, 0.19), (0.5, 0.265, 0.25), (0.70, 0.354, 0.19)]
         return ZStack(alignment: .topLeading) {
             // Warm glow + gold rays, added (not dimmed) over the dark backdrop so they read bright gold, not olive.
-            RadialGradient(colors: [Color(hex: "#FFC94A").opacity(0.55), Color(hex: "#FF9F1C").opacity(0.18), .clear],
-                           center: .center, startRadius: 0, endRadius: w * 0.55)
-                .frame(width: w * 1.15, height: w * 1.15)
-                .blendMode(.plusLighter)
-                .opacity(stars > 0 ? 1 : 0)
+            sunRays(size: w * 1.15)
                 .position(x: w / 2, y: h * 0.3)
-            KitImage(name: "ui_sunburst")
-                .saturation(0)
-                .colorMultiply(Color(hex: "#FFC94A"))
-                .frame(width: w * 1.15, height: w * 1.15)
-                .rotationEffect(.degrees(sunTurn ? 360 : 0))
-                .blendMode(.plusLighter)
-                .opacity(stars > 0 ? 0.8 : 0)
-                .position(x: w / 2, y: h * 0.3)
-                .animation(reduceMotion ? nil : .linear(duration: 24).repeatForever(autoreverses: false), value: sunTurn)
             KitImage(name: "ui_win_banner").frame(width: w, height: h)
             ForEach(0..<3, id: \.self) { i in
                 let on = step > i && i < stars
@@ -118,59 +120,48 @@ struct WinView: View {
                 .scaleEffect(titleIn || reduceMotion ? 1 : 0.6)
         }
         .frame(width: w, height: h)
-        .onAppear { sunTurn = true }
     }
 
     var body: some View {
         GeometryReader { geo in
+        let compact = geo.size.height < 720
         ZStack {
-            Theme.dim.ignoresSafeArea()
-            VStack(spacing: 14) {
-                if UIKitArt.has("ui_win_banner") {
-                    winBanner(width: min(geo.size.width - 40, 360))
-                } else {
-                Text(title)
-                    .font(Theme.heading(34))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .foregroundColor(Theme.goldLight)
-                    .shadow(color: Theme.accentDark, radius: 0, x: 0, y: 3)
-                    .offset(y: titleIn || reduceMotion ? 0 : -120)
-                    .opacity(titleIn ? 1 : 0)
+            backdrop
+                .contentShape(Rectangle())
+                .onTapGesture { skipToEnd() }
 
-                HStack(spacing: 10) {
-                    ForEach(0..<3, id: \.self) { i in
-                        let on = step > i
-                        Image(systemName: "star.fill")
-                            .font(.system(size: i == 1 ? 64 : 50, weight: .heavy))
-                            .foregroundColor(i < stars ? Theme.coin : Theme.inkSoft.opacity(0.6))
-                            .shadow(color: i < stars ? Theme.coinDark : .clear, radius: 0, x: 0, y: 3)
-                            .scaleEffect(on ? 1 : (reduceMotion ? 1 : 2.2))
-                            .rotationEffect(.degrees(on || reduceMotion ? 0 : -30))
-                            .offset(y: on || reduceMotion ? 0 : 90)
-                            .opacity(on ? 1 : 0)
-                            .background(RingFlash(trigger: landed[i], color: Theme.goldLight).frame(width: 90, height: 90))
-                            .overlay(SparkBurst(trigger: landed[i], count: 10, color: Theme.goldLight, speed: 150))
-                            .offset(y: i == 1 ? -10 : 0)
-                    }
-                }
-                .frame(height: 80)
-                }
+            if hasCurtains {
+                curtains(size: geo.size)
+            }
 
-                VStack(spacing: 12) {
-                    paintingPreview(maxWidth: min(geo.size.width * 0.6, 280), maxHeight: geo.size.height * 0.27)
+            VStack(spacing: compact ? 8 : 12) {
+                header(width: min(geo.size.width - 40, compact ? 300 : 350))
+
+                VStack(spacing: compact ? 8 : 11) {
+                    paintingPreview(maxWidth: min(geo.size.width * 0.56, 260),
+                                    maxHeight: geo.size.height * (compact ? 0.2 : 0.24))
+                    fragmentProgress
                     rewards
                     if !quickWin {
                         WinMetaRows(controller: controller, bridge: bridge, visible: step >= 5)
                         eventProgress
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .creamPanel()
+                .overlay(SparkBurst(trigger: cardBurst, count: 46, speed: 300, confetti: true))
                 .padding(.horizontal, 22)
+                // The restored fragment card slides up after the stars.
+                .offset(y: cardIn || reduceMotion ? 0 : geo.size.height * 0.6)
+                .opacity(cardIn ? 1 : 0)
 
                 buttons
                     .padding(.horizontal, 30)
+                    .offset(y: buttonsIn || reduceMotion ? 0 : 60)
+                    .opacity(buttonsIn ? 1 : 0)
+                    .allowsHitTesting(buttonsIn)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             // Coin counter the coins fly into
             VStack {
@@ -190,10 +181,11 @@ struct WinView: View {
                 Spacer()
             }
             .padding(.top, 8)
+            .allowsHitTesting(false)
 
             if let start = flightStart, !reduceMotion {
                 FlyingSprites(count: flightCount,
-                              from: CGPoint(x: geo.size.width / 2, y: geo.size.height * 0.42),
+                              from: CGPoint(x: geo.size.width / 2, y: geo.size.height * 0.45),
                               to: CGPoint(x: geo.size.width - 80, y: 26),
                               start: start)
             }
@@ -209,12 +201,15 @@ struct WinView: View {
         }
         .onAppear {
             Analytics.screen("level_win")
+            raysOn = true
             runTimeline()
             if canDouble && ads.rewardedReady { ads.rewardedOfferShown(.doubleReward) }
             if quickWin {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { goNext() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { goNext() }
             }
         }
+        // The slow ray spin is the only repeating animation here: it goes with the screen.
+        .onDisappear { raysOn = false; sunTurn = false }
         .overlay {
             if showSurprise {
                 SurpriseChestView(onClose: { showSurprise = false })
@@ -223,36 +218,221 @@ struct WinView: View {
         }
     }
 
-    /// The win screen timeline (game feel 4).
+    // MARK: Backdrop, curtains, header
+
+    /// Opaque-enough dark velvet: the level HUD, the squad and the booster bar do not show through.
+    private var backdrop: some View {
+        ZStack {
+            LinearGradient(colors: [Color(hex: "#2A1230"), Color(hex: "#160A18"), Color(hex: "#0E070F")],
+                           startPoint: .top, endPoint: .bottom)
+                .opacity(0.97)
+            RadialGradient(colors: [Color(hex: "#FFB347").opacity(stars > 0 ? 0.28 : 0.1), .clear],
+                           center: UnitPoint(x: 0.5, y: 0.22), startRadius: 0, endRadius: 420)
+        }
+        .ignoresSafeArea()
+    }
+
+    private var hasCurtains: Bool { UIKitArt.has("win_curtains_left") && UIKitArt.has("win_curtains_right") }
+
+    /// Theatre curtains (art `win_curtains_left` / `_right`, optional): closed at the start, they slide out and
+    /// stay as a narrow frame at the screen edges.
+    private func curtains(size: CGSize) -> some View {
+        let half = size.width / 2 + 2
+        let keep = size.width * 0.13
+        return ZStack {
+            curtainImage("win_curtains_left")
+                .frame(width: half, height: size.height)
+                .offset(x: curtainsOpen ? -(half - keep) : 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            curtainImage("win_curtains_right")
+                .frame(width: half, height: size.height)
+                .offset(x: curtainsOpen ? half - keep : 0)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    @ViewBuilder private func curtainImage(_ name: String) -> some View {
+        if let ui = UIKitArt.image(name) {
+            Image(uiImage: ui).resizable().interpolation(.medium).scaledToFill()
+                .clipped()
+        }
+    }
+
+    /// Banner art with stars in its sockets, or the code-drawn title + stars; golden rays behind either.
+    @ViewBuilder private func header(width w: CGFloat) -> some View {
+        if UIKitArt.has("ui_win_banner") {
+            winBanner(width: w)
+        } else {
+            VStack(spacing: 6) {
+                Text(title)
+                    .font(Theme.heading(32))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundColor(Theme.goldLight)
+                    .shadow(color: Theme.accentDark, radius: 0, x: 0, y: 3)
+                    .offset(y: titleIn || reduceMotion ? 0 : -120)
+                    .opacity(titleIn ? 1 : 0)
+                HStack(spacing: 10) {
+                    ForEach(0..<3, id: \.self) { i in
+                        let on = step > i
+                        Image(systemName: "star.fill")
+                            .font(.system(size: i == 1 ? 64 : 50, weight: .heavy))
+                            .foregroundColor(i < stars ? Theme.coin : Theme.inkSoft.opacity(0.6))
+                            .shadow(color: i < stars ? Theme.coinDark : .clear, radius: 0, x: 0, y: 3)
+                            .scaleEffect(on ? 1 : (reduceMotion ? 1 : 2.2))
+                            .rotationEffect(.degrees(on || reduceMotion ? 0 : -30))
+                            .opacity(on ? 1 : 0)
+                            .background(RingFlash(trigger: landed[i], color: Theme.goldLight).frame(width: 90, height: 90))
+                            .overlay(SparkBurst(trigger: landed[i], count: 10, color: Theme.goldLight, speed: 150))
+                            .offset(y: i == 1 ? -10 : 0)
+                    }
+                }
+                .frame(height: 80)
+            }
+            .frame(width: w)
+            .background(sunRays(size: w * 1.15).allowsHitTesting(false))
+        }
+    }
+
+    /// Gold rays turning slowly (one turn in 30 s) while the screen is on; removed on disappear.
+    @ViewBuilder private func sunRays(size: CGFloat) -> some View {
+        if raysOn && stars > 0 {
+            ZStack {
+                RadialGradient(colors: [Color(hex: "#FFC94A").opacity(0.55), Color(hex: "#FF9F1C").opacity(0.18), .clear],
+                               center: .center, startRadius: 0, endRadius: size * 0.48)
+                Group {
+                    if UIKitArt.has("ui_sunburst") {
+                        KitImage(name: "ui_sunburst")
+                            .saturation(0)
+                            .colorMultiply(Color(hex: "#FFC94A"))
+                    } else {
+                        SunRayFan(rays: 14)
+                            .fill(RadialGradient(colors: [Color(hex: "#FFD36B").opacity(0.7), .clear],
+                                                 center: .center, startRadius: 0, endRadius: size / 2))
+                    }
+                }
+                .rotationEffect(.degrees(sunTurn ? 360 : 0))
+                .opacity(0.8)
+            }
+            .frame(width: size, height: size)
+            .blendMode(.plusLighter)
+            .opacity(titleIn ? 1 : 0)
+            .onAppear {
+                guard !reduceMotion, !SnapshotMode.isActive else { return }
+                withAnimation(.linear(duration: 30).repeatForever(autoreverses: false)) { sunTurn = true }
+            }
+        }
+    }
+
+    // MARK: Fragment progress
+
+    /// Campaign paintings have 4 fragments: "Fragment 3/4" with 4 segments; the earlier ones are gold,
+    /// the one restored now lights up after the rewards.
+    @ViewBuilder private var fragmentProgress: some View {
+        if controller.launch.context.isCampaign {
+            let total = 4
+            let current = max(0, min(total - 1, controller.launch.level.fragment))
+            let before = Set(Economy.shared.fragmentsDone(paintingId: controller.launch.painting.id)).subtracting([current])
+            VStack(spacing: 5) {
+                Text(LF("game.fragment", min(total, before.count + 1), total))
+                    .font(Theme.display(15))
+                    .foregroundColor(Theme.inkSoft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                HStack(spacing: 5) {
+                    ForEach(0..<total, id: \.self) { i in
+                        let isNew = i == current
+                        let filled = before.contains(i) || (isNew && fragLit)
+                        Capsule()
+                            .fill(Color(hex: "#5A3A2A").opacity(0.35))
+                            .overlay(
+                                Capsule()
+                                    .fill(isNew ? AnyShapeStyle(LinearGradient(colors: [Color(hex: "#FFF1B8"), Theme.coin, Theme.accent],
+                                                                               startPoint: .top, endPoint: .bottom))
+                                                : AnyShapeStyle(Theme.goldGradient))
+                                    .scaleEffect(x: filled ? 1 : 0.001, y: 1, anchor: .leading)
+                            )
+                            .overlay(Capsule().strokeBorder(Theme.goldDark.opacity(0.6), lineWidth: 1))
+                            .frame(height: 14)
+                            .shadow(color: isNew && fragLit ? Theme.goldLight.opacity(0.9) : .clear, radius: 6)
+                            .scaleEffect(isNew && fragPop ? 1.12 : 1)
+                            .overlay(isNew ? SparkBurst(trigger: fragLit ? 1 : 0, count: 14, color: Theme.goldLight, speed: 130) : nil)
+                    }
+                }
+                .environment(\.layoutDirection, .leftToRight)
+                .frame(maxWidth: 220)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    // MARK: Timeline
+
+    private func at(_ t: Double, _ f: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + t) { if !skipped { f() } }
+    }
+
+    /// Reward chips present on this screen, in order (coins, museum stars, event tokens, chest n/10).
+    private var rewardSlots: [Int] {
+        guard let r = bridge.winResult else { return [] }
+        var s = [0]
+        if Museum.shared.isUnlocked && r.museumStarsGained > 0 { s.append(1) }
+        if r.reward.eventTokens > 0 { s.append(2) }
+        if showsChestProgress(r) { s.append(3) }
+        return s
+    }
+
+    private func slotShown(_ id: Int) -> Bool {
+        guard let k = rewardSlots.firstIndex(of: id) else { return false }
+        return reduceMotion || rewardShown > k
+    }
+
+    /// Tap on the backdrop: jump to the end state (the coins are already credited).
+    private func skipToEnd() {
+        guard !skipped, !settled else { return }
+        skipped = true
+        flightStart = nil
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { finalState() }
+    }
+
+    private func finalState() {
+        titleIn = true
+        curtainsOpen = true
+        cardIn = true
+        buttonsIn = true
+        fragLit = true
+        fragPop = false
+        rewardShown = 4
+        if let r = bridge.winResult { rewardCoins = Double(bridge.doubled ? r.levelCoins * 2 : r.levelCoins) }
+        shownCoins = Double(economy.coins)
+        starsFly = true
+        step = 7
+        settled = true
+    }
+
+    /// The win screen timeline: curtains -> stars one by one -> the fragment card slides up -> rewards pop one
+    /// after another (coins fly into the counter) -> the fragment segment lights up -> extra rows -> buttons.
     private func runTimeline() {
         let total = flyingCoinTotal
-        // Snapshot mode (contact-sheet screenshots): the end state at once. The timeline runs on asyncAfter, and
-        // under load (ar / th captures) the stars and the step >= 5 rows (gift lines, event bars) were not in yet.
+        // Snapshot mode (contact-sheet screenshots): the end state at once.
         if SnapshotMode.isActive {
-            titleIn = true
-            if let r = bridge.winResult { rewardCoins = Double(bridge.doubled ? r.levelCoins * 2 : r.levelCoins) }
-            shownCoins = Double(economy.coins)
-            starsFly = true
-            step = 7
-            settled = true
+            finalState()
             return
         }
         shownCoins = Double(max(0, economy.coins - total))
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) { titleIn = true }
-        func at(_ t: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + t, execute: f) }
-        // Reward row coins count up from 0 while the stars land (done by ~1.15 s).
-        if let r = bridge.winResult {
-            let target = Double(bridge.doubled ? r.levelCoins * 2 : r.levelCoins)
-            if reduceMotion {
-                rewardCoins = target
-            } else {
-                at(0.35) { withAnimation(.easeOut(duration: 0.8)) { rewardCoins = target } }
-            }
+        let b: Double = hasCurtains && !reduceMotion ? 0.45 : 0
+        if hasCurtains {
+            SoundEngine.shared.play(.whoosh, volume: 0.6)
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.8)) { curtainsOpen = true }
         }
+        at(b * 0.6) { withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) { titleIn = true } }
         // Stars
         for i in 0..<3 {
-            at(0.35 + 0.3 * Double(i)) {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.55)) { step = i + 1 }
+            at(b + 0.35 + 0.3 * Double(i)) {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) { step = max(step, i + 1) }
                 at(0.18) {
                     if i < stars {
                         SoundEngine.shared.playStar(i)
@@ -265,36 +445,43 @@ struct WinView: View {
                 }
             }
         }
-        // Coins
-        let n = total > 0 ? max(3, min(12, total / 5)) : 0
-        var t = 1.25
-        at(t) {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { step = 4 }
-            guard n > 0 else { return }
-            flightCount = n
-            flightStart = Date()
-            let base = Double(max(0, economy.coins - total))
-            for j in 0..<n {
-                let arrive = reduceMotion ? 0.05 * Double(j) : 0.06 * Double(j) + 0.55
-                at(arrive) {
-                    SoundEngine.shared.playCoinTick(j)
-                    if j % 2 == 0 { Haptics.shared.light() }
-                    withAnimation(.easeOut(duration: 0.12)) {
-                        shownCoins = base + Double(total) * Double(j + 1) / Double(n)
-                    }
+        // The fragment card slides up.
+        let tCard = b + 1.3
+        at(tCard) {
+            withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.72)) { cardIn = true }
+            SoundEngine.shared.play(.whoosh, volume: 0.45)
+            if stars >= 3 && !reduceMotion { at(0.3) { cardBurst += 1 } }
+        }
+        // Rewards, one after another.
+        let slots = rewardSlots
+        let tRewards = tCard + 0.45
+        let gap = 0.24
+        for (k, id) in slots.enumerated() {
+            at(tRewards + gap * Double(k)) {
+                withAnimation(.spring(response: 0.32, dampingFraction: 0.5)) { rewardShown = max(rewardShown, k + 1) }
+                Haptics.shared.light()
+                if id == 0 {
+                    startCoins(total: total)
+                } else {
+                    SoundEngine.shared.play(.sparkle, volume: 0.45)
                 }
             }
-            at((reduceMotion ? 0.05 * Double(n) : FlyingSprites.duration(count: n)) + 0.05) {
-                flightStart = nil
-                shownCoins = Double(economy.coins)
-                withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) { counterBump = true }
-                at(0.15) { withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { counterBump = false } }
+        }
+        if slots.isEmpty { at(tRewards) { startCoins(total: total) } }
+        // Fragment segment lights up.
+        let tFrag = tRewards + gap * Double(max(1, slots.count)) + 0.15
+        at(tFrag) {
+            withAnimation(.easeOut(duration: 0.45)) { fragLit = true; step = max(step, 4) }
+            withAnimation(.spring(response: 0.2, dampingFraction: 0.45)) { fragPop = true }
+            at(0.22) { withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { fragPop = false } }
+            if controller.launch.context.isCampaign {
+                SoundEngine.shared.play(.sparkle, volume: 0.7)
+                Haptics.shared.medium()
             }
         }
-        t += n > 0 ? (reduceMotion ? 0.05 * Double(n) : FlyingSprites.duration(count: n)) + 0.1 : 0.3
-        // Combo bonus row
-        at(t) {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.65)) { step = 5 }
+        // Combo bonus / chest / streak rows
+        at(tFrag + 0.35) {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.65)) { step = max(step, 5) }
             if !reduceMotion { withAnimation(.easeIn(duration: 0.9)) { starsFly = true } }
             if controller.comboBonus > 0 {
                 SoundEngine.shared.playComboUp(controller.combo.mult)
@@ -302,8 +489,8 @@ struct WinView: View {
             }
         }
         // Bars
-        at(t + 0.35) {
-            withAnimation(.easeOut(duration: 0.7)) { step = 6 }
+        at(tFrag + 0.7) {
+            withAnimation(.easeOut(duration: 0.7)) { step = max(step, 6) }
             if !bridge.eventUpdates.isEmpty || bridge.winResult?.chest != nil {
                 SoundEngine.shared.play(.sparkle, volume: 0.6)
             }
@@ -311,9 +498,44 @@ struct WinView: View {
                 at(0.7) { Haptics.shared.medium() }
             }
         }
-        at(t + 1.1) {
+        // Buttons
+        at(tFrag + 0.9) {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { buttonsIn = true }
+        }
+        at(tFrag + 1.5) {
             step = 7
             settled = true
+            flightStart = nil
+            shownCoins = Double(economy.coins)
+        }
+    }
+
+    /// Reward row coins count up from 0 and the coins fly from the painting into the counter.
+    private func startCoins(total: Int) {
+        if let r = bridge.winResult {
+            let target = Double(bridge.doubled ? r.levelCoins * 2 : r.levelCoins)
+            if reduceMotion { rewardCoins = target } else { withAnimation(.easeOut(duration: 0.8)) { rewardCoins = target } }
+        }
+        let n = total > 0 ? max(3, min(12, total / 5)) : 0
+        guard n > 0 else { return }
+        flightCount = n
+        flightStart = Date()
+        let base = Double(max(0, economy.coins - total))
+        for j in 0..<n {
+            let arrive = reduceMotion ? 0.05 * Double(j) : 0.06 * Double(j) + 0.55
+            at(arrive) {
+                SoundEngine.shared.playCoinTick(j)
+                if j % 2 == 0 { Haptics.shared.light() }
+                withAnimation(.easeOut(duration: 0.12)) {
+                    shownCoins = base + Double(total) * Double(j + 1) / Double(n)
+                }
+            }
+        }
+        at((reduceMotion ? 0.05 * Double(n) : FlyingSprites.duration(count: n)) + 0.05) {
+            flightStart = nil
+            shownCoins = Double(economy.coins)
+            withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) { counterBump = true }
+            at(0.15) { withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { counterBump = false } }
         }
     }
 
@@ -387,16 +609,14 @@ struct WinView: View {
 
     @ViewBuilder private var rewards: some View {
         if let r = bridge.winResult {
-            // The reward row (coins count-up, stars, keys, chest n/10) shows with the first star, not after the
-            // coin flight, so it is on screen early (and in screenshots); the coins still fly at 1.25 s.
+            // The reward row (coins count-up, stars, keys, chest n/10): the chips pop in one after another
+            // once the card is up; the coins fly from the first one.
             rewardChips(r)
-                .scaleEffect(step >= 1 || reduceMotion ? 1 : 0.6)
-                .opacity(step >= 1 || reduceMotion ? 1 : 0)
             if session.coinsCollected > 0 {
                 Text(LF("win.crumbs", session.coinsCollected))
                     .font(Theme.font(13, .bold))
                     .foregroundColor(Theme.inkSoft)
-                    .opacity(step >= 1 || reduceMotion ? 1 : 0)
+                    .opacity(slotShown(0) ? 1 : 0)
             }
             if controller.comboBonus > 0 {
                 HStack(spacing: 6) {
@@ -453,12 +673,14 @@ struct WinView: View {
     /// Levels between level chests (RC `level_chest.every`).
     private var chestEvery: Int { max(1, RemoteConfigService.shared.object(.levelChest).int("every", 10)) }
 
+    private func showsChestProgress(_ r: LevelWinResult) -> Bool {
+        controller.launch.context.isCampaign && r.isFirstCompletion && r.chest == nil && !r.isTryOn && !r.isReplayNoGain
+    }
+
     /// One uncluttered row: coins (count up from 0), museum stars (fly up), event tokens, level chest n/10.
     private func rewardChips(_ r: LevelWinResult) -> some View {
         let museumStars = Museum.shared.isUnlocked ? r.museumStarsGained : 0
         let tokens = r.reward.eventTokens
-        let showsChestProgress = controller.launch.context.isCampaign && r.isFirstCompletion && r.chest == nil
-            && !r.isTryOn && !r.isReplayNoGain
         return HStack(spacing: 16) {
             HStack(spacing: 6) {
                 CoinIcon(size: 30)
@@ -468,6 +690,7 @@ struct WinView: View {
                 }
                 .environment(\.layoutDirection, .leftToRight)   // "+120", not "120+", in RTL too
             }
+            .modifier(ChipPop(on: slotShown(0)))
             if museumStars > 0 {
                 HStack(spacing: 4) {
                     KitStar(kind: .gold, size: 26)
@@ -477,7 +700,7 @@ struct WinView: View {
                                 KitStar(kind: .gold, size: 20)
                                     .offset(x: CGFloat(i - 1) * 14 * (starsFly ? 1 : 0), y: starsFly ? -300 - CGFloat(i) * 30 : 0)
                                     .scaleEffect(starsFly ? 0.6 : 1)
-                                    .opacity(starsFly ? 0 : (step >= 1 ? 1 : 0))
+                                    .opacity(starsFly ? 0 : (slotShown(1) ? 1 : 0))
                                     .allowsHitTesting(false)
                             }
                         }
@@ -487,6 +710,7 @@ struct WinView: View {
                         .foregroundColor(Theme.ink)
                 }
                 .accessibilityLabel(Text(LF("win.museum_stars", museumStars)))
+                .modifier(ChipPop(on: slotShown(1)))
             }
             if tokens > 0 {
                 HStack(spacing: 4) {
@@ -496,8 +720,9 @@ struct WinView: View {
                         .lineLimit(1)
                         .foregroundColor(Theme.ink)
                 }
+                .modifier(ChipPop(on: slotShown(2)))
             }
-            if showsChestProgress {
+            if showsChestProgress(r) {
                 HStack(spacing: 4) {
                     SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: 20, color: Theme.goldDark)
                     Text("\(r.level % chestEvery)/\(chestEvery)")
@@ -505,6 +730,7 @@ struct WinView: View {
                         .foregroundColor(Theme.inkSoft)
                         .monospacedDigit()
                 }
+                .modifier(ChipPop(on: slotShown(3)))
             }
         }
         .lineLimit(1)
@@ -626,5 +852,36 @@ struct WinMetaRows: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// A reward chip popping in (scale from small with a bounce, rising a little).
+private struct ChipPop: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(on ? 1 : 0.2)
+            .offset(y: on ? 0 : 18)
+            .opacity(on ? 1 : 0)
+    }
+}
+
+/// Fan of thin rays from the centre (win screen fallback when `ui_sunburst` is missing).
+struct SunRayFan: Shape {
+    var rays: Int = 14
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        let r = min(rect.width, rect.height) / 2
+        let w = Double.pi / Double(max(1, rays)) * 0.5
+        for i in 0..<rays {
+            let a = Double(i) / Double(rays) * 2 * .pi
+            p.move(to: c)
+            p.addLine(to: CGPoint(x: c.x + r * CGFloat(cos(a - w)), y: c.y + r * CGFloat(sin(a - w))))
+            p.addLine(to: CGPoint(x: c.x + r * CGFloat(cos(a + w)), y: c.y + r * CGFloat(sin(a + w))))
+            p.closeSubpath()
+        }
+        return p
     }
 }
