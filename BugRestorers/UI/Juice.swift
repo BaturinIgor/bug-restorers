@@ -344,7 +344,8 @@ struct WobbleModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         if active && !reduceMotion {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { tl in
+            // Ticks only during the 0.6 s wobble of each period (was 30 fps re-evaluating the content all the time).
+            TimelineView(GlintSchedule(period: period, sweep: 0.6)) { tl in
                 let t = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period)
                 let a = t < 0.6 ? angle * sin(t / 0.6 * 3 * 2 * .pi) * (1 - t / 0.6) : 0
                 content.rotationEffect(.degrees(a))
