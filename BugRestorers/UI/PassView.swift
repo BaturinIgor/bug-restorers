@@ -37,7 +37,7 @@ struct PassView: View {
             EventHeader(event: event, onClose: onClose)
             VStack(spacing: 6) {
                 HStack {
-                    Image(systemName: "key.fill").foregroundColor(Theme.gold)
+                    EventTokenIcon(size: 20)
                     Text(LF("pass.keys", p.progress))
                         .font(Theme.font(16, .heavy))
                         .foregroundColor(Theme.textOnDark)

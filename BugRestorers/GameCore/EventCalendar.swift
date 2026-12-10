@@ -7,7 +7,8 @@
 //  `EventCalendar.merged(rc:now:)` fills every ISO week (Monday 00:00 UTC .. next Monday) around `now`
 //  with a deterministic rotation built only from types LiveEvents understands:
 //    • 1 main event for the whole week: puzzle_event -> stamp -> special -> pass (-> repeat),
-//    • a weekend race (Sat 10:00 .. Sun 22:00 UTC),
+//    • a short weekday race (Tue 10:00 .. Thu 22:00 UTC, id suffix "_mid"),
+//    • a weekend race (Sat 10:00 .. Sun 22:00 UTC, id suffix "_wknd"),
 //    • "double" cards on Fri..Sun every other week.
 //  RC entries always win: a generated main event is dropped when an RC non-race event overlaps it,
 //  a generated race when an RC race overlaps it, generated "double" when an RC "double" overlaps it.
@@ -126,7 +127,7 @@ enum EventCalendar {
         case .special:
             params = ["goal": .number(9)]
         case .pass:
-            params = ["steps": .number(20), "tokens_per_step": .number(7)]
+            params = ["steps": .number(20), "tokens_per_step": .number(6)]
         default:
             params = [:]
         }
@@ -140,6 +141,15 @@ enum EventCalendar {
             "bot_skill": .array([.number(0.6), .number(0.8), .number(1.0), .number(1.2)])
         ]
         out.append(make(type: .race, key: key, suffix: "_wknd", start: raceStart, end: raceEnd, params: raceParams, idx: idx))
+
+        // 2b. Short weekday race: Tuesday 10:00 .. Thursday 22:00 UTC (never overlaps the weekend race).
+        let midStart = monday.addingTimeInterval(1 * 86_400 + 10 * 3_600)
+        let midEnd = monday.addingTimeInterval(3 * 86_400 + 22 * 3_600)
+        let midParams: [String: JSONValue] = [
+            "goal": .number(10), "players": .number(5),
+            "bot_skill": .array([.number(0.5), .number(0.7), .number(0.9), .number(1.1)])
+        ]
+        out.append(make(type: .race, key: key, suffix: "_mid", start: midStart, end: midEnd, params: midParams, idx: idx))
 
         // 3. Double cards on Fri..Sun every other week.
         if idx % 2 == 0 {

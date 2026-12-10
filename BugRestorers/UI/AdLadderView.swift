@@ -17,18 +17,21 @@ struct AdLadderView: View {
     var body: some View {
         Popup(title: L("ladder.title"), onClose: onClose) {
             VStack(spacing: 12) {
-                HStack {
-                    Image(systemName: "play.tv.fill").foregroundColor(Theme.blue)
-                    Text(LF("ladder.watched", daily.adsWatchedToday))
-                        .font(Theme.font(16, .heavy))
-                        .foregroundColor(Theme.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                    Spacer()
+                // Two lines (watched / reset timer): side by side both truncated in ru/de.
+                VStack(spacing: 4) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "play.tv.fill").foregroundColor(Theme.blue)
+                        Text(LF("ladder.watched", daily.adsWatchedToday))
+                            .font(Theme.font(16, .heavy))
+                            .foregroundColor(Theme.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                    }
                     TimerLabel(until: daily.nextResetDate, prefix: L("ladder.resets"), font: Theme.font(13, .bold), color: Theme.inkSoft)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
+                .frame(maxWidth: .infinity)
                 ScrollView {
                     VStack(spacing: 8) {
                         ForEach(daily.ladderSteps) { step in
@@ -120,6 +123,8 @@ struct AdLadderView: View {
                             CoinIcon(size: 18)
                         } else if item.id == "gems" {
                             GemIcon(size: 18)
+                        } else if item.id == "tokens" {
+                            EventTokenIcon(size: 18)
                         } else {
                             SymbolArt(item.systemImage, art: item.art, size: 18, color: item.color)
                         }

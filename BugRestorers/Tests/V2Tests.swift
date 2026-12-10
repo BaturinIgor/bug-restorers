@@ -49,9 +49,9 @@ final class V2Tests: XCTestCase {
         let r = economy.addBoosters(.ladybug, 3, source: .chest)
         XCTAssertEqual(r.added, 1)
         XCTAssertEqual(r.overflow, 2)
-        XCTAssertEqual(r.overflowCoins, 100)
+        XCTAssertEqual(r.overflowCoins, 50, "2 x booster_overflow_coins 25")
         XCTAssertEqual(economy.boosterCount(.ladybug), 9)
-        XCTAssertEqual(economy.coins, 100)
+        XCTAssertEqual(economy.coins, 50)
         XCTAssertEqual(economy.lastBoosterOverflow, r)
     }
 
@@ -392,7 +392,7 @@ final class V2Tests: XCTestCase {
 
     func testBundledLevelsReplayAndBossFlags() {
         let levels = LevelStore.shared.levels
-        XCTAssertEqual(levels.count, 500)
+        XCTAssertEqual(levels.count, 1000)
         for lv in levels {
             XCTAssertEqual(lv.isBoss, Generator.isBossLevel(lv.id), "boss flag of level \(lv.id)")
             var board = Board(level: lv)

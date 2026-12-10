@@ -208,7 +208,7 @@ struct WinView: View {
         .onAppear {
             Analytics.screen("level_win")
             runTimeline()
-            if canDouble { ads.rewardedOfferShown(.doubleReward) }
+            if canDouble && ads.rewardedReady { ads.rewardedOfferShown(.doubleReward) }
             if quickWin {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { goNext() }
             }
@@ -322,12 +322,27 @@ struct WinView: View {
             }
         }
         .frame(width: w, height: w * ratio)
+        // Restored = bright: a touch of light and a warm, light vignette (dark fragments read as "dirty").
+        .brightness(0.04)
+        .overlay(
+            RadialGradient(colors: [.clear, .clear, Color(hex: "#FFE7A8").opacity(0.35)],
+                           center: .center, startRadius: 0, endRadius: max(w, w * ratio) * 0.75)
+                .blendMode(.screen)
+                .allowsHitTesting(false)
+        )
         .juiceGlint(!reduceMotion, period: 2.6, opacity: 0.6)
         .clipped()
         .padding(6)
         .background(Theme.goldFrameGradient)
         .clipShape(RoundedRectangle(cornerRadius: 8))
-        .shadow(color: Theme.goldLight.opacity(step >= 1 ? 0.6 : 0), radius: 10)
+        // Warm glow around the frame.
+        .background(
+            RadialGradient(colors: [Color(hex: "#FFF3B0").opacity(0.9), Color(hex: "#FFC94A").opacity(0.45), .clear],
+                           center: .center, startRadius: 4, endRadius: max(w, w * ratio) * 0.85)
+                .padding(-28)
+                .allowsHitTesting(false)
+        )
+        .shadow(color: Theme.goldLight.opacity(step >= 1 || SnapshotMode.isActive ? 0.8 : 0), radius: 14)
     }
 
     private static func cropped(_ art: (image: CGImage, region: CGRect)?) -> CGImage? {
@@ -451,7 +466,7 @@ struct WinView: View {
             }
             if tokens > 0 {
                 HStack(spacing: 4) {
-                    SymbolArt("key.fill", art: "it_icon_key", size: 18, color: Theme.gold)
+                    EventTokenIcon(size: 20)
                     Text("+\(tokens)")
                         .font(Theme.font(20, .heavy))
                         .foregroundColor(Theme.ink)
@@ -509,11 +524,11 @@ struct WinView: View {
 
     private var buttons: some View {
         VStack(spacing: 10) {
-            if canDouble {
+            // Hidden (not a disabled ghost) when no rewarded video is loaded.
+            if canDouble && ads.rewardedReady {
                 PrimaryButton(L("win.double"), systemImage: "play.rectangle.fill", kind: .blue, fullWidth: true) {
                     bridge.doubleReward()
                 }
-                .disabled(!ads.rewardedReady)
                 .opacity(step >= 3 ? 1 : 0)
             }
             if case .daily = controller.launch.context {

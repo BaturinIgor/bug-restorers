@@ -54,6 +54,8 @@ enum OfferTrigger: String {
     case passMid = "pass_mid"
     case lapsedReturn = "lapsed_return"
     case collectorMonthly = "collector_monthly"
+    /// Last 48 h of a pass / stamp / puzzle event at 60%..<100%: $1.99 to finish it (once per event).
+    case eventAlmostDone = "event_almost_done"
 }
 
 /// An offer. `product` is a ProductID raw value (IAP offer) or "gems" (gem-priced offer:
@@ -500,7 +502,7 @@ final class StoreService: ObservableObject {
             guard let end = Album.shared.seasonEnd else { return false }
             let left = end.timeIntervalSince(now)
             guard left > 0, left < Double(def.hours ?? 24) * 3_600 else { return false }
-        case .bossFail, .rescueNoGems, .setLastCard, .livesOut, .passMid, .lapsedReturn, .collectorMonthly:
+        case .bossFail, .rescueNoGems, .setLastCard, .livesOut, .passMid, .lapsedReturn, .collectorMonthly, .eventAlmostDone:
             break   // isEligibleV2 (Offers.swift)
         }
         return true
@@ -516,6 +518,9 @@ final class StoreService: ObservableObject {
     /// Call when an offer popup appears. Logs offer_shown and uses the per-session slot.
     func offerShown(_ offer: OfferDef) {
         AppSession.shared.autoOfferShown = true
+        if offer.trigger == OfferTrigger.eventAlmostDone.rawValue, let e = LiveEvents.shared.almostDoneEvent {
+            LiveEvents.shared.markAlmostDoneOffered(e)
+        }
         if offer.trigger == OfferTrigger.starter.rawValue, store.state.purchases.starterOfferFirstShownAt == nil {
             store.update { $0.purchases.starterOfferFirstShownAt = Date() }
         }
@@ -613,6 +618,13 @@ final class StoreService: ObservableObject {
             Passes.shared.activateMonthlyPremium()
         case .livesUnlimited1h:
             Analytics.log(.livesRefill(method: LivesRefillMethod.iap.rawValue))
+        case .eventFinish:
+            // The event ended while buying: the same value in gems instead (2 x the $0.99 base rate).
+            if !LiveEvents.shared.finishAlmostDoneEvent() {
+                let fallback = RewardBundle.gems(ProductID.gemsXS.gemsAmount * 2)
+                economy.grant(fallback, source: .iap)
+                reward = reward + fallback
+            }
         case .collectorMonthly:
             // "Коллекционное издание": the legendary skin of the week (showcase hero).
             if let hero = Showcase.shared.hero, hero.kind == .skin, !economy.ownsSkin(hero.id) {

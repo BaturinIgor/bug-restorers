@@ -258,8 +258,8 @@ final class MonetizationTests: XCTestCase {
         let daily = DailySystems(store: store, rc: rc, economy: economy)
         daily.rolloverIfNeeded()
         daily.registerRewardedView()
-        XCTAssertEqual(daily.claimLadderStep(1)?.coins, 60, "VIP doubles ladder rewards")
-        XCTAssertEqual(economy.coins, 60)
+        XCTAssertEqual(daily.claimLadderStep(1)?.coins, 42, "VIP doubles ladder rewards (21 x 2)")
+        XCTAssertEqual(economy.coins, 42)
     }
 
     func testVIPDailyClaim() {
@@ -267,9 +267,9 @@ final class MonetizationTests: XCTestCase {
         makeVIP()
         XCTAssertTrue(economy.canClaimVIPDaily)
         let r = economy.claimVIPDaily()
-        XCTAssertEqual(r?.gems, 8)
+        XCTAssertEqual(r?.gems, 12)
         XCTAssertEqual(r?.skins, [SkinCatalog.vipSkinId(for: Date())], "first claim of the month grants the VIP skin")
-        XCTAssertEqual(economy.gems, 8)
+        XCTAssertEqual(economy.gems, 12)
         XCTAssertTrue(economy.ownsSkin(SkinCatalog.vipSkinId(for: Date())))
         XCTAssertFalse(economy.canClaimVIPDaily)
         XCTAssertNil(economy.claimVIPDaily(), "once per day")
@@ -483,5 +483,41 @@ final class MonetizationTests: XCTestCase {
                        "clock moved back: wait")
         economy.store.update { $0.maxLevel = 39 }
         XCTAssertFalse(StoreService(store: store, economy: economy).canAutoShowPaywall)
+    }
+
+    // MARK: VIP free daily continue (Dec 9)
+
+    func testVIPFirstContinueOfTheDayIsFree() {
+        store.update { $0.onboarding.firstRescueFreeUsed = true }
+        _ = economy.startLevel(50)
+        XCTAssertEqual(economy.continueOffer(level: 50)?.freeGift, false, "non-VIP: no free continue")
+        XCTAssertFalse(economy.continueWithGift(level: 50))
+
+        makeVIP()
+        XCTAssertTrue(economy.vipFreeContinueAvailable)
+        let offer = economy.continueOffer(level: 50)
+        XCTAssertEqual(offer?.freeGift, true)
+        XCTAssertEqual(offer?.vipFree, true)
+        XCTAssertTrue(economy.continueWithGift(level: 50))
+        XCTAssertEqual(economy.continuesThisAttempt, 1)
+        XCTAssertFalse(economy.vipFreeContinueAvailable, "one a day")
+        XCTAssertEqual(economy.continueOffer(level: 50)?.freeGift, false)
+        XCTAssertFalse(economy.continueWithGift(level: 50))
+        XCTAssertEqual(economy.continueOffer(level: 50)?.gemsPrice, 59, "the 2nd continue is paid as usual")
+
+        // A new day: free again.
+        store.update { $0.vip.lastFreeContinueDayKey = "2000-01-01" }
+        XCTAssertTrue(economy.vipFreeContinueAvailable)
+        XCTAssertEqual(rc.int(.vipDailyGems), 12)
+    }
+
+    func testFirstRescueGiftIsUsedBeforeTheVIPFreeContinue() {
+        makeVIP()
+        _ = economy.startLevel(50)
+        XCTAssertEqual(economy.continueOffer(level: 50)?.vipFree, false, "the account gift comes first")
+        XCTAssertTrue(economy.continueWithGift(level: 50))
+        XCTAssertTrue(store.state.onboarding.firstRescueFreeUsed)
+        XCTAssertTrue(economy.vipFreeContinueAvailable, "VIP daily free continue untouched")
+        XCTAssertEqual(economy.continueOffer(level: 50)?.vipFree, true)
     }
 }

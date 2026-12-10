@@ -15,6 +15,8 @@
 //  Each level from 2 gives a reward, claimed with one button (all reached levels at once):
 //  coins / booster / common pack / gems; every 5th level a bigger bundle (rare pack + gems + coins);
 //  every 10th a showcase frame (SkinCatalog.frames, sellable ones, not owned) or 60 gems.
+//  Prestige: past level 50 every further `prestigeStep` (500) fame grants a gold pack, shown as "50+N"
+//  (`levelLabel`, `prestige`, claimed with the same button via `claimAll`).
 //  State lives in PlayerState.fame. Start with `MuseumFame.shared.start()` at launch.
 //
 
@@ -41,6 +43,9 @@ final class MuseumFame: ObservableObject {
     static let pointsTask = 10
     static let pointsSet = 30
     static let pointsEvent = 50
+    /// Fame per prestige step after level 50 (each grants `prestigeReward`).
+    nonisolated static let prestigeStep = 500
+    nonisolated static var prestigeReward: RewardBundle { .pack(.gold) }
 
     let store: SaveStore
     private let economyRef: Economy?
@@ -100,6 +105,20 @@ final class MuseumFame: ObservableObject {
         return l
     }
 
+    /// Prestige steps reached with `points` (0 below level 50 + 500 fame).
+    nonisolated static func prestige(forPoints points: Int) -> Int {
+        let top = threshold(for: maxLevel)
+        guard points >= top else { return 0 }
+        return (points - top) / prestigeStep
+    }
+
+    /// "37", "50", "50+3".
+    nonisolated static func levelLabel(points: Int) -> String {
+        let l = level(forPoints: points)
+        let p = prestige(forPoints: points)
+        return l >= maxLevel && p > 0 ? "\(maxLevel)+\(p)" : "\(l)"
+    }
+
     // MARK: Rewards (pure apart from frame ownership)
 
     /// Reward of reaching `level` (2...50). `owned` = showcase cosmetics already owned.
@@ -142,11 +161,21 @@ final class MuseumFame: ObservableObject {
     var level: Int { MuseumFame.level(forPoints: points) }
     var claimedLevel: Int { max(1, store.state.fame.claimedLevel) }
     var isMaxed: Bool { level >= MuseumFame.maxLevel }
+    /// Prestige steps past level 50 (see `prestigeStep`).
+    var prestige: Int { MuseumFame.prestige(forPoints: points) }
+    /// Level to display: "50+N" in prestige.
+    var levelLabel: String { MuseumFame.levelLabel(points: points) }
+    /// Prestige gold packs reached but not granted yet.
+    var claimablePrestige: Int { max(0, prestige - store.state.fame.claimedPrestige) }
 
     /// Fame inside the current level and the size of the level (for the progress bar).
+    /// At level 50 it is the progress toward the next prestige step.
     var levelProgress: (current: Int, needed: Int) {
         let l = level
-        guard l < MuseumFame.maxLevel else { return (1, 1) }
+        guard l < MuseumFame.maxLevel else {
+            let into = points - MuseumFame.threshold(for: MuseumFame.maxLevel) - prestige * MuseumFame.prestigeStep
+            return (max(0, into), MuseumFame.prestigeStep)
+        }
         let base = MuseumFame.threshold(for: l)
         return (points - base, MuseumFame.cost(toLeave: l))
     }
@@ -158,12 +187,17 @@ final class MuseumFame: ObservableObject {
         return c < l ? Array((c + 1)...l) : []
     }
 
-    var hasClaimable: Bool { !claimableLevels.isEmpty }
+    var hasClaimable: Bool { !claimableLevels.isEmpty || claimablePrestige > 0 }
 
     /// The next `count` levels with their rewards: unclaimed reached levels first, then the coming ones.
+    /// Past level 50 the rows are prestige steps: `level` = 50 + N (display with "50+N").
     func nextRewards(_ count: Int = 3) -> [FameRewardStep] {
         let from = claimedLevel + 1
-        guard from <= MuseumFame.maxLevel, count > 0 else { return [] }
+        guard count > 0 else { return [] }
+        guard from <= MuseumFame.maxLevel else {
+            let p0 = store.state.fame.claimedPrestige + 1
+            return (p0..<(p0 + count)).map { FameRewardStep(level: MuseumFame.maxLevel + $0, reward: MuseumFame.prestigeReward) }
+        }
         let to = min(MuseumFame.maxLevel, from + count - 1)
         return (from...to).map { FameRewardStep(level: $0, reward: levelReward($0)) }
     }
@@ -192,6 +226,17 @@ final class MuseumFame: ObservableObject {
             economy.grant(r, source: .achievement)
             total = total + r
             Analytics.send(name: "fame_reward_claim", params: ["fame_level": l, "reward": r.summary])
+        }
+        let reached = prestige
+        let claimed = store.state.fame.claimedPrestige
+        if reached > claimed {
+            for n in (claimed + 1)...reached {
+                let r = MuseumFame.prestigeReward
+                store.update { $0.fame.claimedPrestige = max($0.fame.claimedPrestige, n) }
+                economy.grant(r, source: .achievement)
+                total = total + r
+                Analytics.send(name: "fame_reward_claim", params: ["fame_level": MuseumFame.maxLevel + n, "reward": r.summary])
+            }
         }
         return total
     }

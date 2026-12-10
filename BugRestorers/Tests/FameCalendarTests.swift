@@ -177,4 +177,104 @@ final class FameCalendarTests: XCTestCase {
         let raceSoon = (events.activeEvents + events.upcomingEvents(withinDays: 7)).contains { $0.kind == .race }
         XCTAssertTrue(raceSoon, "a weekend race is active or within 7 days")
     }
+
+    // MARK: Fame prestige (Dec 9)
+
+    func testFamePrestigeGrantsAGoldPackEvery500PointsAfterLevel50() {
+        let top = MuseumFame.threshold(for: MuseumFame.maxLevel)
+        XCTAssertEqual(MuseumFame.prestige(forPoints: top - 1), 0)
+        XCTAssertEqual(MuseumFame.prestige(forPoints: top), 0)
+        XCTAssertEqual(MuseumFame.prestige(forPoints: top + 499), 0)
+        XCTAssertEqual(MuseumFame.prestige(forPoints: top + 500), 1)
+        XCTAssertEqual(MuseumFame.prestige(forPoints: top + 1_750), 3)
+        XCTAssertEqual(MuseumFame.levelLabel(points: 0), "1")
+        XCTAssertEqual(MuseumFame.levelLabel(points: top), "50")
+        XCTAssertEqual(MuseumFame.levelLabel(points: top + 1_000), "50+2")
+
+        let fame = MuseumFame(store: store, economy: economy)
+        store.update { s in
+            s.fame.initialized = true
+            s.fame.points = top + 1_200
+            s.fame.claimedLevel = MuseumFame.maxLevel
+        }
+        XCTAssertTrue(fame.isMaxed)
+        XCTAssertEqual(fame.prestige, 2)
+        XCTAssertEqual(fame.levelLabel, "50+2")
+        XCTAssertEqual(fame.claimablePrestige, 2)
+        XCTAssertTrue(fame.hasClaimable)
+        XCTAssertEqual(fame.levelProgress.current, 200)
+        XCTAssertEqual(fame.levelProgress.needed, MuseumFame.prestigeStep)
+        XCTAssertEqual(fame.nextRewards(2).map { $0.level }, [51, 52])
+        let r = fame.claimAll()
+        XCTAssertEqual(r.packCount(.gold), 2, "one gold pack per prestige step")
+        XCTAssertEqual(store.state.fame.claimedPrestige, 2)
+        XCTAssertFalse(fame.hasClaimable)
+        XCTAssertTrue(fame.claimAll().isEmpty, "nothing claimed twice")
+        XCTAssertEqual(fame.nextRewards(1).first?.level, 53)
+        fame.add(300, source: .level)
+        XCTAssertEqual(fame.claimablePrestige, 1)
+        XCTAssertEqual(fame.levelLabel, "50+3")
+    }
+
+    func testFameStateWithoutPrestigeDecodes() throws {
+        let f = try JSONDecoder().decode(FameState.self, from: Data(#"{"points": 5, "claimedLevel": 3}"#.utf8))
+        XCTAssertEqual(f.claimedPrestige, 0)
+    }
+
+    // MARK: Weekday race (Dec 9)
+
+    func testCalendarHasAWeekdayRaceThatNeverOverlapsTheWeekendRace() {
+        let monday = date("2027-02-15T00:00:00Z")
+        let races = EventCalendar.events(forWeekStarting: monday).filter { $0.kind == .race }
+        XCTAssertEqual(races.count, 2)
+        guard let mid = races.first(where: { $0.id.hasSuffix("_mid") }),
+              let wknd = races.first(where: { $0.id.hasSuffix("_wknd") }) else { return XCTFail("both races") }
+        XCTAssertEqual(mid.start, date("2027-02-16T10:00:00Z"), "Tuesday 10:00 UTC")
+        XCTAssertEqual(mid.end, date("2027-02-18T22:00:00Z"), "Thursday 22:00 UTC")
+        XCTAssertFalse(mid.start < wknd.end && wknd.start < mid.end, "no overlap")
+        XCTAssertNotEqual(mid.id, wknd.id)
+        // Across many weeks: ids unique, races never overlap each other.
+        var t = date("2026-11-30T00:30:00Z")
+        while t < date("2027-04-30T00:00:00Z") {
+            let all = EventCalendar.merged(rc: [], now: t).filter { $0.kind == .race }
+            XCTAssertEqual(Set(all.map { $0.id }).count, all.count)
+            for a in all { for b in all where a.id != b.id { XCTAssertFalse(a.start < b.end && b.start < a.end, "\(a.id) vs \(b.id)") } }
+            t = t.addingTimeInterval(5 * 86_400)
+        }
+        // Wednesday noon: the weekday race is running.
+        let wed = date("2027-02-17T12:00:00Z")
+        XCTAssertTrue(EventCalendar.merged(rc: [], now: wed).contains { $0.kind == .race && $0.isActive(at: wed) })
+        // Pass rotation: 6 tokens per step.
+        let pass = (0..<4).flatMap { EventCalendar.events(forWeekStarting: monday.addingTimeInterval(Double($0) * EventCalendar.week)) }
+            .first { $0.kind == .pass }
+        XCTAssertEqual(pass?.int("tokens_per_step", 0), 6)
+    }
+
+    // MARK: "Almost done" event finish offer (Dec 9)
+
+    func testAlmostDoneEventOfferWindowAndFinish() {
+        let json = #"[{"id":"stamp_t","type":"stamp","start":"2027-02-01T00:00:00Z","end":"2027-02-08T00:00:00Z","params":{"stamps":10}}]"#
+        rc.overrides[RCKey.eventsSchedule.rawValue] = json
+        let events = LiveEvents(store: store, rc: rc, economy: economy, clock: ServerClock(store: store))
+        store.update { s in
+            var p = EventProgress(eventId: "stamp_t", type: "stamp")
+            p.joined = true
+            p.progress = 5
+            s.events["stamp_t"] = p
+        }
+        events.nowOverride = date("2027-02-03T00:00:00Z")
+        XCTAssertNil(events.almostDoneEvent, "not in the last 48 h")
+        events.nowOverride = date("2027-02-06T12:00:00Z")
+        XCTAssertNil(events.almostDoneEvent, "50% is below 60%")
+        store.update { $0.events["stamp_t"]?.progress = 7 }
+        XCTAssertEqual(events.almostDoneEvent?.id, "stamp_t")
+        guard let e = events.almostDoneEvent else { return XCTFail("offer target") }
+        XCTAssertEqual(events.missingToFinish(e), 3)
+        events.markAlmostDoneOffered(e)
+        XCTAssertNil(events.almostDoneEvent, "once per event")
+        XCTAssertTrue(events.finishAlmostDoneEvent())
+        XCTAssertEqual(events.progressValue(for: e), 10)
+        XCTAssertTrue(events.progress(for: e).completed)
+        XCTAssertFalse(events.finishAlmostDoneEvent(), "nothing left to finish")
+    }
 }

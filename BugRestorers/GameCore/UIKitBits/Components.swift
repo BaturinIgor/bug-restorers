@@ -116,6 +116,86 @@ struct IconButton: View {
 // MARK: - Currency labels
 
 /// Gold coin drawn with shapes.
+/// Event token (pass / daily tasks / events): a violet coin with a sparkle, so it does not read as a key
+/// or as a gold coin. Built from the kit coin (hue-shifted) + kit sparkle; drawn shapes as a fallback.
+/// Red badges visible on the home screen at once (museum controls + fame + bottom tab bar).
+enum HomeBadgeSlot: Hashable {
+    case fame, today, eventSlot, museumTask, tabCollections, tabEvents, tabShop
+}
+
+/// At most `maxVisible` red badges on the home screen: claimable things (numbers) first, then dots,
+/// in a fixed order inside each group; the rest are hidden until the shown ones are cleared.
+@MainActor
+enum HomeBadgeBudget {
+    static let maxVisible = 3
+
+    static func visible() -> Set<HomeBadgeSlot> {
+        let badges = Badges.shared
+        let home = badges.homeBadges()
+        func homeValue(_ p: BadgePlace) -> BadgeValue { home.contains(p) ? badges.badge(p) : .none }
+        var all: [(HomeBadgeSlot, BadgeValue)] = []
+        if Museum.shared.isUnlocked && MuseumFame.shared.hasClaimable { all.append((.fame, .count(1))) }
+        all.append((.today, homeValue(.today)))
+        all.append((.eventSlot, eventSlotValue))
+        all.append((.tabCollections, badges.badge(.collections)))
+        all.append((.tabEvents, badges.badge(.events)))
+        all.append((.museumTask, homeValue(.museumTask)))
+        all.append((.tabShop, badges.badge(.shop)))
+        let shown = all.filter { $0.1.isVisible }
+        let counts = shown.filter { if case .count = $0.1 { return true } else { return false } }
+        let dots = shown.filter { if case .count = $0.1 { return false } else { return true } }
+        return Set((counts + dots).prefix(maxVisible).map { $0.0 })
+    }
+
+    static func allows(_ slot: HomeBadgeSlot) -> Bool { visible().contains(slot) }
+
+    /// Same rule as the museum event slot: a ready tutorial race (claimable), else an unseen urgent event (dot).
+    private static var eventSlotValue: BadgeValue {
+        guard FeatureGate.shared.isRevealed(.events) else { return .none }
+        let events = LiveEvents.shared
+        if events.tutorialRaceStartsAt != nil, events.tutorialRace == nil || events.tutorialRaceReady {
+            return events.tutorialRaceReady ? .count(1) : .none
+        }
+        let order: [LiveEventType] = [.race, .pass, .special, .puzzleEvent, .stamp]
+        let list = events.activeEvents.filter { $0.kind != nil && $0.kind != .double }
+        guard let e = list.min(by: { a, b in
+            (order.firstIndex(of: a.kind ?? .stamp) ?? 9) < (order.firstIndex(of: b.kind ?? .stamp) ?? 9)
+        }) else { return .none }
+        return events.progress(for: e).seen ? .none : .dot
+    }
+}
+
+/// Set by the screenshot tests: skip delayed fly-ins / intro animations so captures are deterministic.
+enum SnapshotMode {
+    static var isActive = false
+}
+
+struct EventTokenIcon: View {
+    var size: CGFloat = 22
+    var body: some View {
+        ZStack {
+            if UIKitArt.has("it_coin") {
+                KitImage(name: "it_coin")
+                    .frame(width: size * 1.15, height: size * 1.15)
+                    .hueRotation(.degrees(235))
+                    .saturation(1.15)
+            } else {
+                Circle().fill(LinearGradient(colors: [Color(hex: "#D9C2FF"), Theme.purple, Color(hex: "#4B2A86")],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                Circle().inset(by: size * 0.16).stroke(Color(hex: "#4B2A86").opacity(0.7), lineWidth: max(1, size * 0.07))
+            }
+            if UIKitArt.has("it_sparkle") {
+                KitImage(name: "it_sparkle").frame(width: size * 0.62, height: size * 0.62)
+            } else {
+                Image(systemName: "sparkle")
+                    .font(.system(size: size * 0.5, weight: .heavy))
+                    .foregroundColor(.white)
+            }
+        }
+        .frame(width: size, height: size)
+    }
+}
+
 struct CoinIcon: View {
     var size: CGFloat = 22
     var body: some View {
@@ -717,7 +797,7 @@ extension RewardBundle {
             out.append(RewardItem(id: "pack_\(p.rawValue)", systemImage: "rectangle.stack.fill", amount: "x\(packCount(p))", color: color, art: p.artName))
         }
         if stars + blestki > 0 { out.append(RewardItem(id: "stars", systemImage: "sparkles", amount: "\(stars + blestki)", color: Theme.goldLight, art: "it_sparkle")) }
-        if eventTokens > 0 { out.append(RewardItem(id: "tokens", systemImage: "key.fill", amount: "\(eventTokens)", color: Theme.gold, art: "it_icon_key")) }
+        if eventTokens > 0 { out.append(RewardItem(id: "tokens", systemImage: "sparkle", amount: "\(eventTokens)", color: Theme.purple)) }
         if !cards.isEmpty || exclusiveCard {
             out.append(RewardItem(id: "card", systemImage: "rectangle.portrait.fill", amount: "x\(max(1, cards.count))", color: Theme.purple))
         }
@@ -745,24 +825,48 @@ struct RewardRow: View {
     let reward: RewardBundle
     var iconSize: CGFloat = 22
     var textColor: Color = Theme.ink
+    /// Wrap the items onto several rows instead of one HStack (which can be wider than the screen
+    /// for big bundles like the starter pack and push the whole ScrollView content sideways).
+    var wrap: Bool = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            ForEach(reward.displayItems) { item in
-                HStack(spacing: 4) {
-                    if item.id == "coins" {
-                        CoinIcon(size: iconSize)
-                    } else if item.id == "gems" {
-                        GemIcon(size: iconSize)
-                    } else {
-                        SymbolArt(item.systemImage, art: item.art, size: iconSize, color: item.color)
-                    }
-                    Text(item.amount)
-                        .font(Theme.font(iconSize * 0.8, .heavy))
-                        .foregroundColor(textColor)
-                        .lineLimit(1)
-                        .fixedSize()
-                }
+        if wrap {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: iconSize * 3.6), spacing: 8, alignment: .leading)],
+                      alignment: .leading, spacing: 6) {
+                ForEach(reward.displayItems) { item in itemView(item) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(spacing: 12) {
+                ForEach(reward.displayItems) { item in itemView(item) }
+            }
+        }
+    }
+
+    @ViewBuilder private func itemView(_ item: RewardItem) -> some View {
+        HStack(spacing: 4) {
+            if item.id == "coins" {
+                CoinIcon(size: iconSize)
+            } else if item.id == "gems" {
+                GemIcon(size: iconSize)
+            } else if item.id == "tokens" {
+                EventTokenIcon(size: iconSize)
+            } else {
+                SymbolArt(item.systemImage, art: item.art, size: iconSize, color: item.color)
+            }
+            if wrap {
+                // Grid cell: shrink a long amount instead of overflowing the cell.
+                Text(item.amount)
+                    .font(Theme.font(iconSize * 0.8, .heavy))
+                    .foregroundColor(textColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            } else {
+                Text(item.amount)
+                    .font(Theme.font(iconSize * 0.8, .heavy))
+                    .foregroundColor(textColor)
+                    .lineLimit(1)
+                    .fixedSize()
             }
         }
     }

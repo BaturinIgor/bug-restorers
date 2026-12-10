@@ -213,9 +213,9 @@ final class DailySystems: ObservableObject {
             s.daily.lastRewardClaimDayKey = today
         }
         let streak = store.state.daily.rewardStreak
-        // Streak milestones (day 14 / 28 of claims in a row): added to the returned bundle so the claim UI
+        // Streak milestones (day 14 / 28 / 42 / 56 ... of claims in a row): added to the returned bundle so the claim UI
         // shows them; `lastStreakMilestone` lets the UI toast "daily_reward.streak_milestone" (%lld = days).
-        if let bonus = DailySystems.streakMilestones[streak] {
+        if let bonus = DailySystems.streakMilestone(forDay: streak) {
             reward = reward + bonus
             lastStreakMilestone = (day: streak, reward: bonus)
         } else {
@@ -226,11 +226,46 @@ final class DailySystems: ObservableObject {
         return reward
     }
 
-    /// Daily reward streak milestones: claim streak day -> bonus on top of the cycle reward.
+    /// Daily reward streak milestones of the first 28-day block: claim streak day -> bonus on top of the cycle
+    /// reward. The block repeats (day 42 = day 14, day 56 = day 28, ...): use `streakMilestone(forDay:)`.
     static let streakMilestones: [Int: RewardBundle] = [
         14: RewardBundle.gems(20) + .pack(.rare),
         28: RewardBundle.gems(50) + .pack(.gold)
     ]
+    /// Length of the repeating milestone block.
+    static let streakMilestonePeriod = 28
+
+    /// Milestone bonus of a claim streak day (14, 28, 42, 56, ...), nil on other days.
+    static func streakMilestone(forDay day: Int) -> RewardBundle? {
+        guard day > 0 else { return nil }
+        let inBlock = (day - 1) % streakMilestonePeriod + 1
+        return streakMilestones[inBlock]
+    }
+
+    // MARK: Streak freeze
+
+    /// Gem price of keeping the claim streak after missing exactly one day.
+    static let streakFreezeGems = 20
+
+    /// The last claim was the day before yesterday (exactly one day missed), the streak is worth keeping
+    /// and the player has `streakFreezeGems` gems. UI: offer it in DailyRewardView before the claim.
+    var canFreezeStreak: Bool {
+        guard canClaimDailyReward, store.state.daily.rewardStreak > 0,
+              let last = store.state.daily.lastRewardClaimDayKey else { return false }
+        let cal = Calendar.current
+        let dayBefore = DayKey.key(for: cal.date(byAdding: .day, value: -2, to: now) ?? now.addingTimeInterval(-2 * 86_400))
+        return last == dayBefore && economy.gems >= DailySystems.streakFreezeGems
+    }
+
+    /// Pays `streakFreezeGems` and bridges the missed day: the next claim continues the streak and the cycle.
+    /// Returns false (and changes nothing) when `canFreezeStreak` is false.
+    @discardableResult
+    func freezeStreak() -> Bool {
+        guard canFreezeStreak, economy.spend(.gems, DailySystems.streakFreezeGems, item: "streak_freeze") else { return false }
+        let yesterday = DayKey.key(for: Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now.addingTimeInterval(-86_400))
+        store.update { s in s.daily.lastRewardClaimDayKey = yesterday }
+        return true
+    }
 
     /// The milestone granted by the last `claimDailyReward()` (nil if none), for a toast.
     private(set) var lastStreakMilestone: (day: Int, reward: RewardBundle)? = nil

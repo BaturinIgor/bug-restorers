@@ -4,7 +4,7 @@
 //
 //  docs/09 1.1 "Спасти попытку": at most 3 continues per attempt with growing packages
 //  (RC continue_packages [[2,0],[2,1],[3,2]]); coins (600) and a video only for the 1st one,
-//  gems 29 / 59 / 99. docs/10: the very first rescue ever is a gift. A continue never takes a life.
+//  gems 29 / 59 / 99. docs/10: the very first rescue ever is a gift; VIP: the first continue of each day is free. A continue never takes a life.
 //
 
 import Foundation
@@ -18,8 +18,10 @@ struct ContinueOffer: Equatable {
     var gemsPrice: Int
     /// Only for k == 1 (`ads_continue_per_attempt`) and while the daily cap allows.
     var adAllowed: Bool
-    /// The first rescue ever is free (`onboarding.first_rescue_free`).
+    /// The first rescue ever is free (`onboarding.first_rescue_free`), and for VIP the first continue of each day.
     var freeGift: Bool
+    /// The free continue is the VIP daily one (UI may show a VIP badge instead of the gift label).
+    var vipFree: Bool = false
 }
 
 extension Economy {
@@ -49,7 +51,8 @@ extension Economy {
         return ContinueOffer(k: k, package: packages[k - 1],
                              coinsPrice: coinsAllowed ? continueCostCoins : nil,
                              gemsPrice: gems, adAllowed: adAllowed,
-                             freeGift: firstRescueFreeAvailable)
+                             freeGift: firstRescueFreeAvailable || vipFreeContinueAvailable,
+                             vipFree: !firstRescueFreeAvailable && vipFreeContinueAvailable)
     }
 
     /// docs/10: the first rescue of the player's life is free (RC `onboarding.first_rescue_free`).
@@ -61,11 +64,17 @@ extension Economy {
         store.update { $0.onboarding.firstRescueFreeUsed = true }
     }
 
-    /// Free first rescue. Logs level_continue method "gift".
+    /// Free continue: the first rescue ever (method "gift"), else the VIP free continue of the day
+    /// (method "vip_free"). Logs level_continue.
     func continueWithGift(level: Int) -> Bool {
-        guard firstRescueFreeAvailable, let offer = continueOffer(level: level) else { return false }
-        consumeFirstRescue()
-        registerContinue(level: level, method: "gift", cost: 0, offer: offer)
+        guard let offer = continueOffer(level: level) else { return false }
+        if firstRescueFreeAvailable {
+            consumeFirstRescue()
+            registerContinue(level: level, method: "gift", cost: 0, offer: offer)
+            return true
+        }
+        guard consumeVIPFreeContinue() else { return false }
+        registerContinue(level: level, method: "vip_free", cost: 0, offer: offer)
         return true
     }
 

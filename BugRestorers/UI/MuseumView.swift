@@ -82,10 +82,15 @@ struct MuseumView: View {
 
     private var controls: some View {
         VStack(spacing: 0) {
-            roomTitle
-                .padding(.top, 6)
-                .frame(maxWidth: .infinity)
-                .overlay(alignment: .leading) { FameBadge().padding(.leading, 8).padding(.top, 6) } // Museum Fame
+            // Museum Fame badge (level + progress ring) right next to the hall title, so it reads as part of
+            // the museum header instead of a stray star in the corner.
+            HStack(spacing: 8) {
+                FameBadge()
+                roomTitle
+            }
+            .padding(.top, 6)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity)
             Spacer()
             HStack(alignment: .center) {
                 VStack(spacing: 14) { eventSlot }
@@ -149,7 +154,14 @@ struct MuseumView: View {
     }
 
     private func homeBadge(_ p: BadgePlace) -> BadgeValue {
-        badges.homeBadges().contains(p) ? badges.badge(p) : .none
+        guard badges.homeBadges().contains(p) else { return .none }
+        // At most 3 red badges on home (HomeBadgeBudget): claimable ones first.
+        switch p {
+        case .today: if !HomeBadgeBudget.allows(.today) { return .none }
+        case .museumTask: if !HomeBadgeBudget.allows(.museumTask) { return .none }
+        default: break
+        }
+        return badges.badge(p)
     }
 
     // 2. "Task ★N"
@@ -186,14 +198,16 @@ struct MuseumView: View {
         if gate.isRevealed(.events) {
             if let race = events.tutorialRaceStartsAt, events.tutorialRace == nil || events.tutorialRaceReady {
                 SideButton(symbol: "flag.checkered", title: events.tutorialRaceReady ? L("race.ready_short") : TimeFormat.short(Int(max(0, race.timeIntervalSinceNow))),
-                           badge: events.tutorialRaceReady ? 1 : 0, tint: Theme.red, wobble: events.tutorialRaceReady) {
+                           badge: events.tutorialRaceReady && HomeBadgeBudget.allows(.eventSlot) ? 1 : 0,
+                           tint: Theme.red, wobble: events.tutorialRaceReady) {
                     if events.tutorialRaceReady { events.startTutorialRace() }
                     router.homeTab = .events
                 }
             } else if let e = urgentEvent {
                 let kind = e.kind ?? .race
                 SideButton(symbol: kind.symbolName, title: TimeFormat.short(Int(events.timeLeft(e))),
-                           badge: events.progress(for: e).seen ? 0 : 1, tint: kind.accent) {
+                           badge: events.progress(for: e).seen || !HomeBadgeBudget.allows(.eventSlot) ? 0 : 1,
+                           tint: kind.accent) {
                     events.markSeen(e)
                     router.push(.event(e.id))
                 }
@@ -394,7 +408,9 @@ struct MuseumRoomPage: View {
                 }
                 VisitorsLayer(count: open ? museum.visitorsCount(roomId: def.id) : 0,
                               stops: stops, goldStops: goldStops, benchStop: benchStop,
-                              exclaimAt: exclaimAt, royal: royalVisitors, floorY: 0.8)
+                              // Walk lane above the bottom controls (Task / stars / Play sit at ~0.77-1.0):
+                              // bugs and heart bubbles used to walk over the Task button.
+                              exclaimAt: exclaimAt, royal: royalVisitors, floorY: 0.68)
                 if !open {
                     ScaffoldingOverlay(startsAtLevel: def.levels.lowerBound)
                 }

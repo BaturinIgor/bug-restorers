@@ -86,7 +86,7 @@ struct HomeView: View {
         for t in HomeTab.allCases {
             guard let f = t.feature, fresh.contains(f) else { continue }
             gate.markAnnounced(f)
-            if reduceMotion { continue }
+            if reduceMotion || SnapshotMode.isActive { continue }
             flying.insert(t)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                 withAnimation(.spring(response: 0.55, dampingFraction: 0.6)) { _ = flying.remove(t) }
@@ -97,11 +97,18 @@ struct HomeView: View {
     }
 
     private func badge(for tab: HomeTab) -> BadgeValue {
+        // At most 3 red badges on the home screen at once (HomeBadgeBudget), claimable ones first;
+        // the other tabs keep theirs.
+        let budget = router.homeTab == .museum ? HomeBadgeBudget.visible() : nil
+        func gated(_ slot: HomeBadgeSlot, _ p: BadgePlace) -> BadgeValue {
+            if let budget, !budget.contains(slot) { return .none }
+            return badges.badge(p)
+        }
         switch tab {
         case .museum: return .none
-        case .collections: return badges.badge(.collections)
-        case .events: return badges.badge(.events)
-        case .shop: return badges.badge(.shop)
+        case .collections: return gated(.tabCollections, .collections)
+        case .events: return gated(.tabEvents, .events)
+        case .shop: return gated(.tabShop, .shop)
         }
     }
 
@@ -474,7 +481,11 @@ struct SideButton: View {
         "calendar": "it_icon_calendar", "gift.fill": "it_icon_gift", "flag.checkered": "it_icon_trophy",
         "crown.fill": "it_icon_crown", "ticket.fill": "it_icon_crown", "trophy.fill": "it_icon_trophy",
         "key.fill": "it_icon_key", "play.rectangle.fill": "it_icon_ad_clapper", "film": "it_icon_ad_clapper",
-        "sparkles": "it_sparkle", "shippingbox.fill": "ui_chest_wood"
+        "sparkles": "it_sparkle", "shippingbox.fill": "ui_chest_wood",
+        // Event kinds without their own icon art (the SF symbol in ink read as a black blob on the
+        // purple/teal event circle, e.g. the stamp event's "seal.fill").
+        "seal.fill": "it_icon_gift", "puzzlepiece.fill": "it_icon_gift", "photo.artframe": "it_frame_gold",
+        "rectangle.on.rectangle.angled": "it_icon_gift"
     ]
 
     var body: some View {
@@ -484,7 +495,9 @@ struct SideButton: View {
             action()
         } label: {
             VStack(spacing: 2) {
-                SymbolArt(symbol, art: Self.art[symbol], size: 22, color: Theme.ink)
+                // SF fallback in white with a shadow: ink on a dark event tint looked like a black blob.
+                SymbolArt(symbol, art: Self.art[symbol], size: 22, color: .white)
+                    .shadow(color: .black.opacity(0.35), radius: 1, y: 1)
                     .frame(width: 50, height: 50)
                     .background(Circle().fill(LinearGradient(colors: [Theme.goldLight, tint], startPoint: .top, endPoint: .bottom)))
                     .background(Circle().fill(Theme.goldDark).offset(y: 3))

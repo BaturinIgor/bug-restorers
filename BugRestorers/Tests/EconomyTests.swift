@@ -223,28 +223,28 @@ final class EconomyTests: XCTestCase {
         store.update { $0.onboarding.sessionNumber = 2 }
         AppSession.shared.winsThisSession = 2
         XCTAssertEqual(ads.interstitialBlockReason(level: 10, afterFail: false, now: now), "min_level")
-        XCTAssertEqual(ads.interstitialBlockReason(level: 24, afterFail: false, now: now), "min_level")  // RC default 25
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: true, now: now), "after_fail")
-        XCTAssertNil(ads.interstitialBlockReason(level: 30, afterFail: false, now: now))
+        XCTAssertEqual(ads.interstitialBlockReason(level: 39, afterFail: false, now: now), "min_level")  // RC default 40
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: true, now: now), "after_fail")
+        XCTAssertNil(ads.interstitialBlockReason(level: 45, afterFail: false, now: now))
 
         AppSession.shared.startedAt = now.addingTimeInterval(-30)
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: false, now: now), "session_start")
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, now: now), "session_start")
         AppSession.shared.startedAt = now.addingTimeInterval(-3_600)
 
         store.update { $0.lastInterstitialAt = now.addingTimeInterval(-100) }
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: false, now: now), "cooldown")
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, now: now), "cooldown")
         store.update { $0.lastInterstitialAt = now.addingTimeInterval(-280) }
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: false, now: now), "cooldown")  // RC default 300 s
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, now: now), "cooldown")  // RC default 300 s
         store.update { $0.lastInterstitialAt = now.addingTimeInterval(-301) }
-        XCTAssertNil(ads.interstitialBlockReason(level: 30, afterFail: false, now: now))
+        XCTAssertNil(ads.interstitialBlockReason(level: 45, afterFail: false, now: now))
 
         store.update { $0.purchases.lastPurchaseDate = now.addingTimeInterval(-6 * 86_400) }
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: false, now: now), "recent_purchase")
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, now: now), "recent_purchase")
         store.update { $0.purchases.lastPurchaseDate = now.addingTimeInterval(-8 * 86_400) }
-        XCTAssertNil(ads.interstitialBlockReason(level: 30, afterFail: false, now: now))
+        XCTAssertNil(ads.interstitialBlockReason(level: 45, afterFail: false, now: now))
 
         store.update { $0.purchases.noAds = true }
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: false, now: now), "no_ads")
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, now: now), "no_ads")
     }
 
     func testInterstitialRulesV2() {
@@ -252,21 +252,29 @@ final class EconomyTests: XCTestCase {
         let now = Date()
         store.update { $0.onboarding.sessionNumber = 1 }
         AppSession.shared.winsThisSession = 5
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: false, afterBoss: false, now: now), "first_session")
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, afterBoss: false, now: now), "first_session")
         store.update { $0.onboarding.sessionNumber = 2 }
-        XCTAssertNil(ads.interstitialBlockReason(level: 30, afterFail: false, afterBoss: false, now: now))
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: false, afterBoss: true, now: now), "after_boss")
+        XCTAssertNil(ads.interstitialBlockReason(level: 45, afterFail: false, afterBoss: false, now: now))
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, afterBoss: true, now: now), "after_boss")
         AppSession.shared.winsThisSession = 1
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: false, afterBoss: false, now: now), "min_wins")
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, afterBoss: false, now: now), "min_wins")
         AppSession.shared.winsThisSession = 2
         store.update { $0.lastRewardedAt = now.addingTimeInterval(-100) }
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: false, afterBoss: false, now: now), "after_rewarded")
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, afterBoss: false, now: now), "after_rewarded")
         store.update { $0.lastRewardedAt = now.addingTimeInterval(-400) }
         store.update { s in
             s.daily.dayKey = DayKey.key(for: now)
-            s.daily.interstitialsToday = 5
+            s.daily.interstitialsToday = 3
         }
-        XCTAssertEqual(ads.interstitialBlockReason(level: 30, afterFail: false, afterBoss: false, now: now), "daily_cap")
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, afterBoss: false, now: now), "daily_cap")
+        // Dec 9: 3+ rewarded videos today -> no interstitials for the rest of the day.
+        store.update { s in
+            s.daily.interstitialsToday = 0
+            s.daily.adsWatchedToday = 2
+        }
+        XCTAssertNil(ads.interstitialBlockReason(level: 45, afterFail: false, afterBoss: false, now: now))
+        store.update { $0.daily.adsWatchedToday = 3 }
+        XCTAssertEqual(ads.interstitialBlockReason(level: 45, afterFail: false, afterBoss: false, now: now), "rewarded_viewer")
         AppSession.shared.winsThisSession = 0
     }
 
@@ -294,7 +302,7 @@ final class EconomyTests: XCTestCase {
         let daily = DailySystems(store: store, rc: rc, economy: economy)
         let cal = Calendar.current
         let day1 = cal.date(bySettingHour: 12, minute: 0, second: 0, of: Date()) ?? Date()
-        XCTAssertEqual(daily.rewardCycle.first?.coins, 100, "daily_reward_cycle coins doubled")
+        XCTAssertEqual(daily.rewardCycle.first?.coins, 60, "daily_reward_cycle coins 60 / 120 / 200")
         for i in 0..<28 {
             daily.nowOverride = cal.date(byAdding: .day, value: i, to: day1)
             guard let r = daily.claimDailyReward() else { return XCTFail("claim on day \(i + 1)") }
@@ -378,8 +386,8 @@ final class EconomyTests: XCTestCase {
         for _ in 0..<3 { daily.registerRewardedView() }
         XCTAssertEqual(daily.adsWatchedToday, 3)
         XCTAssertEqual(daily.claimableLadderSteps.map { $0.step }, [1, 3])
-        XCTAssertEqual(daily.claimLadderStep(1)?.coins, 30)
-        XCTAssertEqual(economy.coins, 30)
+        XCTAssertEqual(daily.claimLadderStep(1)?.coins, 21, "ad ladder coins -30% (30 -> 21)")
+        XCTAssertEqual(economy.coins, 21)
         XCTAssertNil(daily.claimLadderStep(1))
         XCTAssertNil(daily.claimLadderStep(5), "step 5 is not reached yet")
         // Step 3 is the daily goal chest (docs/09 4.2): 60 coins + a single pack (+50% a booster).
@@ -420,17 +428,17 @@ final class EconomyTests: XCTestCase {
 
     func testRemoteConfigFallbacksParse() {
         XCTAssertEqual(rc.int(.livesMax), 5)
-        XCTAssertEqual(rc.int(.adsInterMinLevel), 25)
+        XCTAssertEqual(rc.int(.adsInterMinLevel), 40)
         XCTAssertEqual(rc.int(.adsInterCooldownSec), 300)
         XCTAssertTrue(rc.bool(.speciesBonusEnabled))
         XCTAssertNotNil(rc.date(.albumSeasonEnd))
         XCTAssertNotNil(rc.json(.economyStart, as: RewardBundle.self))
         XCTAssertEqual(rc.json(.adLadder, as: [AdLadderStep].self)?.count, 5)
         XCTAssertEqual(rc.json(.packOdds, as: PackOdds.self)?.rule(.gold).minRarity, 4)
-        XCTAssertEqual(rc.json(.offers, as: [OfferDef].self)?.count, 11)
+        XCTAssertEqual(rc.json(.offers, as: [OfferDef].self)?.count, 12)
         XCTAssertEqual(rc.json(.offers, as: [OfferDef].self)?.filter { $0.isGemOffer }.count, 2)
         XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [29, 59, 99])
-        XCTAssertEqual(rc.int(.vipDailyGems), 8)
+        XCTAssertEqual(rc.int(.vipDailyGems), 12)
         XCTAssertEqual(rc.string(.vipDefaultPlan), "vip_yearly")
         XCTAssertEqual(rc.json(.monthlyPassRewards, as: MonthlyPassConfig.self), MonthlyPassConfig.makeDefault(),
                        "RC default table must equal the in-code table")
@@ -504,5 +512,107 @@ final class EconomyTests: XCTestCase {
                                                 value: 0.01, currency: "USD", precision: "precise")
         XCTAssertEqual(paid.name, "ad_revenue_paid")
         XCTAssertEqual(paid.params["value"] as? Double, 0.01)
+    }
+
+    // MARK: Dec 9 economy pass: boss fail lives, login streak repeat + freeze
+
+    func testBossFailCostsTwoLivesWhenPlayerHasTwo() {
+        store.update { $0.lives = 5; $0.lifeRegenAnchor = Date() }
+        XCTAssertTrue(economy.isBossLevel(45))
+        XCTAssertFalse(economy.isBossLevel(44))
+        XCTAssertNotNil(economy.startLevel(45))
+        XCTAssertEqual(economy.failLifeCost(level: 45), 2)
+        economy.failLevel(level: 45)
+        XCTAssertEqual(economy.lives, 3, "boss fail: -2")
+        XCTAssertNil(store.state.pendingAttemptLevel)
+
+        XCTAssertNotNil(economy.startLevel(44))
+        XCTAssertEqual(economy.failLifeCost(level: 44), 1)
+        economy.failLevel(level: 44)
+        XCTAssertEqual(economy.lives, 2, "regular fail: -1")
+
+        store.update { $0.lives = 1; $0.lifeRegenAnchor = Date() }
+        XCTAssertEqual(economy.failLifeCost(level: 45), 1, "only 1 life: a boss fail takes 1")
+        XCTAssertNotNil(economy.startLevel(45))
+        economy.failLevel(level: 45)
+        XCTAssertEqual(economy.lives, 0)
+    }
+
+    func testKilledBossAttemptIsChargedLikeAFail() {
+        store.update { $0.lives = 4; $0.lifeRegenAnchor = Date() }
+        XCTAssertNotNil(economy.startLevel(45))
+        XCTAssertEqual(store.state.pendingAttemptLevel, 45)
+        economy.settlePendingAttemptOnLaunch()
+        XCTAssertEqual(economy.lives, 2, "force-quit mid-boss never costs less than a boss fail")
+        XCTAssertNil(store.state.pendingAttemptLevel)
+        economy.settlePendingAttemptOnLaunch()
+        XCTAssertEqual(economy.lives, 2, "settled once")
+
+        XCTAssertNotNil(economy.startLevel(7))
+        economy.settlePendingAttemptOnLaunch()
+        XCTAssertEqual(economy.lives, 1, "regular level: -1")
+    }
+
+    func testBossFailUnderUnlimitedLivesTakesNothing() {
+        store.update { $0.lives = 5; $0.lifeRegenAnchor = Date() }
+        economy.addUnlimitedLives(minutes: 30)
+        XCTAssertNotNil(economy.startLevel(45))
+        economy.failLevel(level: 45)
+        XCTAssertEqual(economy.lives, 5)
+    }
+
+    func testStreakMilestonesRepeatEvery28Days() {
+        XCTAssertNil(DailySystems.streakMilestone(forDay: 0))
+        XCTAssertNil(DailySystems.streakMilestone(forDay: 13))
+        XCTAssertEqual(DailySystems.streakMilestone(forDay: 14), RewardBundle.gems(20) + .pack(.rare))
+        XCTAssertEqual(DailySystems.streakMilestone(forDay: 28), RewardBundle.gems(50) + .pack(.gold))
+        XCTAssertEqual(DailySystems.streakMilestone(forDay: 42), DailySystems.streakMilestone(forDay: 14))
+        XCTAssertEqual(DailySystems.streakMilestone(forDay: 56), DailySystems.streakMilestone(forDay: 28))
+        XCTAssertEqual(DailySystems.streakMilestone(forDay: 70), DailySystems.streakMilestone(forDay: 14))
+        XCTAssertNil(DailySystems.streakMilestone(forDay: 29))
+        XCTAssertNil(DailySystems.streakMilestone(forDay: 43))
+
+        let daily = DailySystems(store: store, rc: rc, economy: economy)
+        let cal = Calendar.current
+        let day1 = cal.date(bySettingHour: 12, minute: 0, second: 0, of: Date()) ?? Date()
+        var milestoneDays: [Int] = []
+        for i in 0..<56 {
+            daily.nowOverride = cal.date(byAdding: .day, value: i, to: day1)
+            guard daily.claimDailyReward() != nil else { return XCTFail("claim on day \(i + 1)") }
+            if let m = daily.lastStreakMilestone { milestoneDays.append(m.day) }
+        }
+        XCTAssertEqual(milestoneDays, [14, 28, 42, 56])
+    }
+
+    func testStreakFreezeKeepsTheStreakForGems() {
+        let daily = DailySystems(store: store, rc: rc, economy: economy)
+        let cal = Calendar.current
+        let day1 = cal.date(bySettingHour: 12, minute: 0, second: 0, of: Date()) ?? Date()
+        for i in 0..<5 {
+            daily.nowOverride = cal.date(byAdding: .day, value: i, to: day1)
+            XCTAssertNotNil(daily.claimDailyReward())
+        }
+        XCTAssertEqual(store.state.daily.rewardStreak, 5)
+        // Day 6 missed; day 7 without gems: no freeze.
+        daily.nowOverride = cal.date(byAdding: .day, value: 6, to: day1)
+        store.update { $0.gems = 19 }
+        XCTAssertFalse(daily.canFreezeStreak)
+        XCTAssertFalse(daily.freezeStreak())
+        store.update { $0.gems = 25 }
+        XCTAssertTrue(daily.canFreezeStreak)
+        XCTAssertTrue(daily.freezeStreak())
+        XCTAssertEqual(economy.gems, 5, "costs 20 gems")
+        XCTAssertFalse(daily.canFreezeStreak, "once")
+        XCTAssertEqual(daily.rewardCycleDay, 5, "the cycle continues")
+        XCTAssertNotNil(daily.claimDailyReward())
+        XCTAssertEqual(store.state.daily.rewardStreak, 6, "streak kept")
+        XCTAssertFalse(daily.canFreezeStreak, "already claimed today")
+
+        // Two days missed: no freeze.
+        daily.nowOverride = cal.date(byAdding: .day, value: 9, to: day1)
+        store.update { $0.gems = 100 }
+        XCTAssertFalse(daily.canFreezeStreak)
+        XCTAssertNotNil(daily.claimDailyReward())
+        XCTAssertEqual(store.state.daily.rewardStreak, 1)
     }
 }

@@ -573,16 +573,17 @@ final class Economy: ObservableObject {
     }
 
     /// Cold launch: a paid attempt still pending means the app was force-quit mid-level. Charges it like a fail
-    /// (-1 life, streaks reset; `loseLife` skips it under unlimited lives) and clears the marker.
+    /// (-1 life, -2 on a boss level via `loseLives(forFailOf:)`, so killing the app never costs less than a fail;
+    /// streaks reset; nothing under unlimited lives) and clears the marker.
     /// Free attempts never set the marker, and the normal fail / quit paths clear it, so nothing is charged twice.
     func settlePendingAttemptOnLaunch() {
-        guard store.state.pendingAttemptLevel != nil else { return }
+        guard let level = store.state.pendingAttemptLevel else { return }
         store.update { s in
             s.pendingAttemptLevel = nil
             s.firstTryStreak = 0
             s.failStreak += 1
         }
-        loseLife()
+        loseLives(forFailOf: level)
     }
 
     /// Whether the start-of-level streak booster is active (3 first-try wins in a row).
@@ -670,7 +671,7 @@ final class Economy: ObservableObject {
         failLevel(level: level, options: currentLaunchOptions(level: level))
     }
 
-    /// v1 body of a fail (streaks, life, signal).
+    /// v1 body of a fail (streaks, lives, signal). A boss fail costs 2 lives when the player has 2+ (`failLifeCost`).
     func failLevelCore(level: Int) {
         bankedCrumbs = nil
         store.update { s in
@@ -678,7 +679,7 @@ final class Economy: ObservableObject {
             s.firstTryStreak = 0
             s.failStreak += 1
         }
-        loseLife()
+        loseLives(forFailOf: level)
         CoreBus.send(.levelFailed(level: level))
     }
 

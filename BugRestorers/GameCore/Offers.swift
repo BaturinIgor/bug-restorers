@@ -123,6 +123,8 @@ extension StoreService {
                 && AppSession.shared.previousSessionGapDays >= RemoteConfigService.shared.object(.segments).int("lapsed_days", 14)
         case .collectorMonthly:
             return Calendar.current.component(.day, from: now) == 1
+        case .eventAlmostDone:
+            return LiveEvents.shared.almostDoneEvent != nil
         case .rescueNoGems, .failStreak, .lowCoins, .lowGems, .seasonEnd:
             return true
         }

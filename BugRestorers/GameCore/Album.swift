@@ -250,7 +250,26 @@ final class Album: ObservableObject {
 
     // MARK: Season
 
-    var seasonName: String { CoreLocale.content(key: "season.\(seasonContentId).name", en: seasonNameEn, ru: seasonNameRu) }
+    var seasonName: String {
+        if let t = displayTheme {
+            return CoreLocale.content(key: "season.\(t.theme).name", en: t.en, ru: t.ru)
+        }
+        return CoreLocale.content(key: "season.\(seasonContentId).name", en: seasonNameEn, ru: seasonNameRu)
+    }
+
+    /// Display theme that overrides the content file's season name. Season ids are persisted (`album.seasonId`;
+    /// a new id wipes album progress, and the year album counts sets by id), so the first season keeps the id
+    /// "spring" and its cards_bugs.json content but is shown as "Winter": it runs ~8 weeks from install-season
+    /// start (2026-12-14) to `firstSeasonEnd` (2027-02-08). A later season with the same id and a later end
+    /// date shows its own content name again.
+    static let firstSeasonEnd = ISODate.parse("2027-02-08T00:00:00Z")
+    static let firstSeasonThemes: [String: (theme: String, en: String, ru: String)] = ["spring": ("winter", "Winter", "Зима")]
+
+    var displayTheme: (theme: String, en: String, ru: String)? {
+        guard let t = Album.firstSeasonThemes[seasonId], let end = seasonEnd, let first = Album.firstSeasonEnd,
+              end <= first else { return nil }
+        return t
+    }
     var seasonId: String { rc.string(.albumSeasonId) }
     var seasonEnd: Date? { rc.date(.albumSeasonEnd) }
     var seasonStart: Date? {
@@ -391,7 +410,26 @@ final class Album: ObservableObject {
             let rarity = rollRarity(type: type, minRarity: isGuaranteedSlot ? minR : 1, now: now)
             out.append(pickCard(rarity: rarity))
         }
+        // Common packs always bring at least one card of a set the player has not completed yet.
+        if type == .common { ensureIncompleteSetCard(&out, now: now) }
         return out
+    }
+
+    /// Replaces the first card with a card (same rarity, else the nearest lower, else higher unless gold-blocked)
+    /// from a set that is not complete yet, when no drawn card is from such a set. No-op when every set is done.
+    func ensureIncompleteSetCard(_ cards: inout [CardDef], now: Date = Date()) {
+        guard !cards.isEmpty else { return }
+        let open = Set(sets.map { $0.id }.filter { !isSetComplete($0) })
+        guard !open.isEmpty, !cards.contains(where: { open.contains($0.setId) }) else { return }
+        let pool = albumCards.filter { open.contains($0.setId) }
+        let r0 = cards[0].rarity
+        let goldBlocked = isGoldBlocked(now: now)
+        for delta in [0, -1, -2, -3, -4, 1, 2, 3, 4] {
+            let r = r0 + delta
+            if delta > 0 && goldBlocked && r >= 4 { continue }
+            let c = pool.filter { $0.rarity == r }
+            if !c.isEmpty { cards[0] = c[rng.int(c.count)]; return }
+        }
     }
 
     /// Grants a specific card (event / ladder rewards). Returns the result, nil if unknown id.

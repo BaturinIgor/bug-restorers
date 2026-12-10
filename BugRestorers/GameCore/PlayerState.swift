@@ -226,6 +226,8 @@ struct EventProgress: Codable, Equatable {
     var pendingTiers: [String] = []
     var completed: Bool = false
     var completionLogged: Bool = false
+    /// The "almost done" $1.99 finish offer was shown for this event (once per event).
+    var almostDoneOffered: Bool = false
 }
 
 extension EventProgress {
@@ -245,6 +247,7 @@ extension EventProgress {
         pendingTiers = c.value(.pendingTiers, [])
         completed = c.value(.completed, false)
         completionLogged = c.value(.completionLogged, false)
+        almostDoneOffered = c.value(.almostDoneOffered, false)
     }
 }
 

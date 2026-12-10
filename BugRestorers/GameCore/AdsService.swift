@@ -296,7 +296,7 @@ final class AdsService: ObservableObject {
 
     /// v2 rules (docs/09 4.4, docs/10 1.2): + first_session (ads_inter_min_session), min_wins
     /// (ads_inter_min_wins_in_session), after_rewarded (ads_inter_after_rewarded_sec), daily_cap
-    /// (ads_inter_daily_cap), after_boss (ads_inter_after_boss).
+    /// (ads_inter_daily_cap), after_boss (ads_inter_after_boss), rewarded_viewer (3+ rewarded videos today).
     func interstitialBlockReason(level: Int, afterFail: Bool, afterBoss: Bool, now: Date = Date()) -> String? {
         if let v1 = interstitialBlockReasonV1(level: level, afterFail: afterFail, now: now) { return v1 }
         let s = store.state
@@ -307,8 +307,14 @@ final class AdsService: ObservableObject {
         let today = DayKey.key(for: now)
         let shown = s.daily.dayKey == today ? s.daily.interstitialsToday : 0
         if shown >= rc.int(.adsInterDailyCap) { return "daily_cap" }
+        // Players who already watched enough rewarded videos today get no interstitials for the rest of the day.
+        let rewardedToday = s.daily.dayKey == today ? s.daily.adsWatchedToday : 0
+        if rewardedToday >= AdsService.interSkipAfterRewardedToday { return "rewarded_viewer" }
         return nil
     }
+
+    /// Rewarded videos watched today after which interstitials stop for the rest of the day.
+    static let interSkipAfterRewardedToday = 3
 
     private func interstitialBlockReasonV1(level: Int, afterFail: Bool, now: Date) -> String? {
         let s = store.state

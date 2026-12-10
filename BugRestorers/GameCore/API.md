@@ -734,3 +734,20 @@ SoundEngine.playSkinCrunch(sfx: String?, step: Int)                         // n
 enum MusicTheme { normal, hard /* boss & hard: -2 semitones, -10% tempo */, goldenHall /* celesta */ }
 SoundEngine.setMusicTheme(_ t: MusicTheme); SoundEngine.play(.drumroll) (new Sfx case `drumroll`)
 ```
+
+## Economy pass Dec 9 (retention)
+```swift
+Economy.failLifeCost(level:) -> Int          // boss: 2 when lives >= 2, else 1 (fail, quit, kill mid-level)
+Economy.loseLives(forFailOf:)                // used by failLevelCore, settlePendingAttemptOnLaunch, GameSessionBridge.quit
+Economy.vipFreeContinueAvailable / consumeVIPFreeContinue()   // VIP: first continue of the day free
+ContinueOffer.vipFree                        // freeGift came from VIP (UI may show L("rescue.vip_free"))
+DailySystems.streakMilestone(forDay:)        // 14/28 repeating every 28 days (42, 56, ...)
+DailySystems.canFreezeStreak / freezeStreak() // missed exactly 1 day, 20 gems (streakFreezeGems)
+AdsService.interSkipAfterRewardedToday = 3   // block reason "rewarded_viewer"
+LiveEvents.almostDoneEvent / markAlmostDoneOffered(_:) / missingToFinish(_:) / finishAlmostDoneEvent()
+OfferTrigger.eventAlmostDone ("event_almost_done"), ProductID.eventFinish ("event_finish", $1.99, v2-gated)
+MuseumFame.prestige / levelLabel ("50+N") / claimablePrestige; claimAll() grants a gold pack per 500 fame past 50
+Album.ensureIncompleteSetCard(_:now:)        // common packs: >= 1 card of an unfinished set
+Album.displayTheme                           // first season (id "spring", ends 2027-02-08) shown as Winter
+EventCalendar: weekday race "auto_race_<week>_mid" Tue 10:00 .. Thu 22:00 UTC; pass tokens_per_step 6
+```

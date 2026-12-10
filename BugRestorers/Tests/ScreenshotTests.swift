@@ -14,6 +14,11 @@ final class ScreenshotTests: XCTestCase {
 
     private static let size = CGSize(width: 393, height: 852)   // iPhone 15/16/17 points
 
+    /// Built once (before the language loop) so every language shows the same game / fail / win state:
+    /// a fresh `completeLevel` per language could give other coins, and the save is restored after each.
+    private var gameFixture: GameController?
+    private var winFixture: GameController?
+
     private func screens() -> [(String, AnyView)] {
         var list: [(String, AnyView)] = [
             ("home", AnyView(HomeView())),
@@ -31,25 +36,84 @@ final class ScreenshotTests: XCTestCase {
             ("museum", AnyView(MuseumView())),
             ("album", AnyView(AlbumView()))
         ]
-        if let launch = GameLauncher.launch(.campaign(12)) {
-            let c = GameController(launch: launch)
+        if let c = gameFixture {
             list.append(("game", AnyView(GameScreen(controller: c, session: c.session, bridge: c.bridge))))
             list.append(("fail", AnyView(FailView(controller: c, session: c.session, bridge: c.bridge))))
         }
-        // Win: a real first win of the next level so the reward row (coins, stars, keys, chest n/10) has a
-        // `winResult`; the save is put back afterwards so the other screens keep the fixture player.
-        let before = SaveStore.shared.state
-        if let launch = GameLauncher.launch(.campaign(before.maxLevel)) {
-            let c = GameController(launch: launch)
-            c.bridge.gameSession(c.session, didWin: 3)
+        if let c = winFixture {
             list.append(("win", AnyView(WinView(controller: c, session: c.session, bridge: c.bridge))))
         }
-        SaveStore.shared.update { $0 = before }
         return list
     }
 
+    /// Game / fail: level 12 with a few hint moves played, so "Cleared N%" and the mini board agree.
+    /// Win: a real first win (3 stars) of a level whose painting is bright (the win screen shows the restored
+    /// painting; a dark forest fragment read as "dirty"); the save is put back afterwards.
+    private func buildGameFixtures() {
+        let before = SaveStore.shared.state
+        if let launch = GameLauncher.launch(.campaign(12)) {
+            let c = GameController(launch: launch)
+            for _ in 0..<3 {
+                guard let h = c.session.hint() else { break }
+                c.session.select(h.species)
+                guard c.session.play(at: h.pos) != nil else { break }
+                c.session.finishMove()
+                if c.session.phase != .playing { break }
+            }
+            gameFixture = c
+        }
+        SaveStore.shared.update { $0 = before }
+
+        // First level from the current one whose fragment is bright enough, else the brightest one seen.
+        var chosen: Int?
+        var best: (lv: Int, lum: Double)?
+        for lv in before.maxLevel..<(before.maxLevel + 40) {
+            SaveStore.shared.update { $0 = before; $0.maxLevel = lv }
+            guard let launch = GameLauncher.launch(.campaign(lv)) else { continue }
+            let c = GameController(launch: launch)
+            let lum = Self.luminance(c.art)
+            if lum >= 0.45 { chosen = lv; break }
+            if lum > (best?.lum ?? -1) { best = (lv, lum) }
+        }
+        if chosen == nil { chosen = best?.lv }
+        SaveStore.shared.update { $0 = before; $0.maxLevel = chosen ?? before.maxLevel }
+        if let launch = GameLauncher.launch(.campaign(chosen ?? before.maxLevel)) {
+            let c = GameController(launch: launch)
+            c.bridge.gameSession(c.session, didWin: 3)
+            winFixture = c
+        }
+        SaveStore.shared.update { $0 = before }
+    }
+
+    /// Mean luminance (0...1) of the level's painting region; 0 when there is no art.
+    private static func luminance(_ art: (image: CGImage, region: CGRect)?) -> Double {
+        guard let art else { return 0 }
+        let w = CGFloat(art.image.width), h = CGFloat(art.image.height)
+        let r = CGRect(x: art.region.minX * w, y: art.region.minY * h,
+                       width: art.region.width * w, height: art.region.height * h).integral
+        guard let crop = art.image.cropping(to: r) else { return 0 }
+        var px = [UInt8](repeating: 0, count: 4)
+        let ok: Bool = px.withUnsafeMutableBytes { buf in
+            guard let ctx = CGContext(data: buf.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.interpolationQuality = .medium
+            ctx.draw(crop, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            return true
+        }
+        guard ok else { return 0 }
+        return (0.2126 * Double(px[0]) + 0.7152 * Double(px[1]) + 0.0722 * Double(px[2])) / 255
+    }
+
+    /// Seconds to let a screen settle before the capture (the win timeline runs ~3.8 s).
+    private static func settleTime(_ name: String) -> TimeInterval {
+        name == "win" ? 5.0 : 1.5
+    }
+
     /// Hosts the view in a real window so ScrollView/List/UIKit-backed views render (ImageRenderer can't).
-    private func snapshot<V: View>(_ view: V) -> UIImage? {
+    /// The hosting controller gets no device safe area (the test window is not the device screen and its
+    /// insets pushed bottom bars out of the capture); an iPhone-like 59 / 34 pt inset is added in SwiftUI.
+    private func snapshot<V: View>(_ view: V, settle: TimeInterval) -> UIImage? {
         let frame = CGRect(origin: .zero, size: Self.size)
         let window: UIWindow
         if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
@@ -58,13 +122,23 @@ final class ScreenshotTests: XCTestCase {
         } else {
             window = UIWindow(frame: frame)
         }
-        let host = UIHostingController(rootView: view)
+        let root = view
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 59) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 34) }
+            .frame(width: Self.size.width, height: Self.size.height)
+            // Deterministic captures: state changes land without animation (no half-faded rows / titles).
+            .transaction { t in
+                t.animation = nil
+                t.disablesAnimations = true
+            }
+        let host = UIHostingController(rootView: root)
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
         host.view.frame = frame
         window.rootViewController = host
         window.isHidden = false
         host.view.setNeedsLayout()
         host.view.layoutIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(1.2))
+        RunLoop.main.run(until: Date().addingTimeInterval(settle))
         let fmt = UIGraphicsImageRendererFormat()
         fmt.scale = 1.5
         let img = UIGraphicsImageRenderer(size: Self.size, format: fmt).image { _ in
@@ -104,6 +178,11 @@ final class ScreenshotTests: XCTestCase {
             s.racesWon = max(s.racesWon, 2)
             s.daily.bestLoginStreak = max(s.daily.bestLoginStreak, 6)
             s.daily.loginStreak = max(s.daily.loginStreak, 4)
+            // Daily reward cycle in step with the 4-day streak: days 1-3 claimed (last one yesterday), day 4 today.
+            let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date().addingTimeInterval(-86_400)
+            s.daily.lastRewardClaimDayKey = DayKey.key(for: yesterday)
+            s.daily.rewardCycleDay = 3
+            s.daily.rewardStreak = 3
             s.album.starChestsOpened = max(s.album.starChestsOpened, 1)
             for id in cards where (s.album.cards[id] ?? 0) == 0 { s.album.cards[id] = 1 }
             // Museum: stars from every won level (+1 per boss), most lobby tasks already paid for.
@@ -124,6 +203,10 @@ final class ScreenshotTests: XCTestCase {
                 s.museum.stars = max(0, s.museum.earnedTotal - spent)
             }
             s.museum.cash = max(s.museum.cash, 12)
+            // Some fame (level 6, half-way to 7, rewards claimed) so the hall title shows the fame badge
+            // with a part-filled level ring and no extra "!" badge.
+            s.fame.points = max(s.fame.points, MuseumFame.threshold(for: 6) + MuseumFame.cost(toLeave: 6) / 2)
+            s.fame.claimedLevel = max(s.fame.claimedLevel, 6)
         }
         GameCenterService.shared.evaluateAchievements()
     }
@@ -134,6 +217,10 @@ final class ScreenshotTests: XCTestCase {
         }
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
         applyMidGameFixture()
+        // Snapshot mode: no fly-in of tabs / delayed intros, so the first language looks like the others.
+        SnapshotMode.isActive = true
+        defer { SnapshotMode.isActive = false }
+        buildGameFixtures()
         let saved = CoreLocale.languageOverride
         defer { CoreLocale.languageOverride = saved }
         var written = 0
@@ -141,10 +228,9 @@ final class ScreenshotTests: XCTestCase {
             CoreLocale.languageOverride = lang.rawValue
             for (name, view) in screens() {
                 let content = view
-                    .frame(width: Self.size.width, height: Self.size.height)
                     .environment(\.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
                     .environment(\.locale, Locale(identifier: lang.rawValue))
-                guard let img = snapshot(content), let data = img.jpegData(compressionQuality: 0.72) else { continue }
+                guard let img = snapshot(content, settle: Self.settleTime(name)), let data = img.jpegData(compressionQuality: 0.72) else { continue }
                 let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang.rawValue).jpg")
                 try data.write(to: url)
                 written += 1

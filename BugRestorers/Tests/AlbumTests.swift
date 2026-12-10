@@ -303,4 +303,47 @@ final class AlbumTests: XCTestCase {
             XCTAssertFalse(c.factRu.isEmpty, c.id)
         }
     }
+
+    // MARK: Dec 9: common pack incomplete-set guarantee, first season shown as Winter
+
+    func testCommonPackAlwaysHasACardOfAnIncompleteSet() {
+        // s1 complete: every common pack must bring at least one s2 card.
+        store.update { s in for i in 0..<9 { s.album.cards["s1_\(i)"] = 1 } }
+        XCTAssertTrue(album.isSetComplete("s1"))
+        XCTAssertFalse(album.isSetComplete("s2"))
+        for _ in 0..<500 {
+            XCTAssertTrue(album.drawCards(.common).contains { $0.setId == "s2" }, "common pack: a card of an unfinished set")
+        }
+        // Single packs are unchanged (no guarantee): they still draw s1 cards sometimes.
+        var singleS1 = 0
+        for _ in 0..<300 where album.drawCards(.single).first?.setId == "s1" { singleS1 += 1 }
+        XCTAssertGreaterThan(singleS1, 0)
+        // Every set done: no-op, still 3 cards.
+        store.update { s in for i in 0..<9 { s.album.cards["s2_\(i)"] = 1 } }
+        XCTAssertEqual(album.drawCards(.common).count, 3)
+    }
+
+    func testIncompleteSetGuaranteeRespectsTheGoldBlock() {
+        store.update { s in for i in 0..<9 { s.album.cards["s1_\(i)"] = 1 } }
+        rc.overrides[RCKey.albumSeasonEnd.rawValue] = ISODate.string(Date().addingTimeInterval(3 * 86_400))
+        XCTAssertTrue(album.isGoldBlocked())
+        for _ in 0..<300 {
+            let cards = album.drawCards(.common)
+            XCTAssertFalse(cards.contains { $0.rarity >= 4 })
+            XCTAssertTrue(cards.contains { $0.setId == "s2" })
+        }
+    }
+
+    func testFirstSeasonIsWinterThemedAndEndsFebruary8() {
+        rc.overrides[RCKey.albumSeasonEnd.rawValue] = nil
+        XCTAssertEqual(rc.string(.albumSeasonId), "spring", "season id stays stable (persisted progress)")
+        XCTAssertEqual(album.seasonEnd, ISODate.parse("2027-02-08T00:00:00Z"))
+        XCTAssertEqual(album.seasonStart, ISODate.parse("2026-12-14T00:00:00Z"), "8 weeks")
+        XCTAssertEqual(album.displayTheme?.theme, "winter")
+        XCTAssertFalse(album.seasonName.isEmpty)
+        XCTAssertNotEqual(album.seasonName, "Spring")
+        // A later season that reuses the id shows its own content name.
+        rc.overrides[RCKey.albumSeasonEnd.rawValue] = "2027-05-31T00:00:00Z"
+        XCTAssertNil(album.displayTheme)
+    }
 }

@@ -388,6 +388,12 @@ final class LiveEvents: ObservableObject {
         Analytics.log(.eventJoin(eventId: e.id, eventType: e.type))
         switch e.kind {
         case .race:
+            // Two races a week now (Tue-Thu + weekend): a finished, unclaimed earlier race is paid out
+            // before the new one replaces it, so its reward is never lost.
+            if let old = race, old.eventId != e.id {
+                if old.finalPlace == nil && old.endsAt <= joinTime { finalizeRace(at: old.endsAt) }
+                if race?.finalPlace != nil && race?.rewardClaimed == false { _ = claimRaceReward() }
+            }
             let pace = RaceBots.averagePace(durations: store.state.recentLevelDurations)
             let players = max(2, e.int("players", 5))
             let skills = e.doubles("bot_skill")
@@ -822,5 +828,65 @@ final class LiveEvents: ObservableObject {
                 s.events = s.events.filter { known.contains($0.key) || $0.key == e.id }
             }
         }
+    }
+}
+
+// MARK: - "Almost done" finish offer (OfferTrigger.eventAlmostDone, product event_finish)
+
+extension LiveEvents {
+    /// Event kinds the finish offer covers.
+    static let almostDoneKinds: [LiveEventType] = [.pass, .stamp, .puzzleEvent]
+    /// The offer runs in the last this-many hours of the event.
+    static let almostDoneWindowHours: Double = 48
+    /// From this share of the goal (percent) up to (not including) 100%.
+    static let almostDoneMinPct = 60
+
+    /// True when `e` is in its last 48 h and 60%..<100% done (pure check, ignores "already offered").
+    func isAlmostDone(_ e: LiveEventDef) -> Bool {
+        guard let k = e.kind, LiveEvents.almostDoneKinds.contains(k), e.isActive(at: now) else { return false }
+        guard timeLeft(e) <= LiveEvents.almostDoneWindowHours * 3_600 else { return false }
+        let g = goal(for: e)
+        guard g > 0 else { return false }
+        let v = progressValue(for: e)
+        return v < g && v * 100 >= g * LiveEvents.almostDoneMinPct
+    }
+
+    /// The event the "almost done" offer should be shown for (not offered yet), or nil.
+    var almostDoneEvent: LiveEventDef? {
+        activeEvents.first { isAlmostDone($0) && !progress(for: $0).almostDoneOffered }
+    }
+
+    /// Call when the offer popup is shown: once per event.
+    func markAlmostDoneOffered(_ e: LiveEventDef) {
+        mutate(e) { $0.almostDoneOffered = true }
+    }
+
+    /// Pass: tokens missing to the last step; stamp / puzzle: goal units missing.
+    func missingToFinish(_ e: LiveEventDef) -> Int {
+        let g = goal(for: e)
+        if e.kind == .pass {
+            let tps = max(1, e.int("tokens_per_step", 3))
+            return max(0, g * tps - progress(for: e).progress)
+        }
+        return max(0, g - progressValue(for: e))
+    }
+
+    /// Completes the event the finish offer was shown for (bought `event_finish`). Returns false when no such
+    /// event is still running (StoreService then grants a gem fallback).
+    @discardableResult
+    func finishAlmostDoneEvent() -> Bool {
+        let target = activeEvents.first { e in
+            guard let k = e.kind, LiveEvents.almostDoneKinds.contains(k) else { return false }
+            return progress(for: e).almostDoneOffered && missingToFinish(e) > 0
+        }
+        guard let e = target else { return false }
+        if !isJoined(e) { join(e) }
+        let missing = missingToFinish(e)
+        if e.kind == .pass {
+            addPassTokens(e, missing)
+        } else {
+            _ = advance(e, by: missing)
+        }
+        return true
     }
 }

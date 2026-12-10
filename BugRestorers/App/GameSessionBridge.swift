@@ -521,7 +521,7 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
         Economy.shared.failLevel(level: key, options: launch.options)
     }
 
-    /// Exit from pause (confirmed): -1 life unless the attempt is free.
+    /// Exit from pause (confirmed): -1 life (-2 on a boss, `failLifeCost`) unless the attempt is free.
     func quit(_ session: GameSession) {
         // The attempt is settled here (loseLife below), not at the next launch.
         Economy.shared.clearPendingAttempt()
@@ -529,7 +529,7 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
         if let plan = launch.tryOn { Showcase.shared.endTryOn(plan, won: false, stars: 0, nextAction: "quit") }
         SoundEngine.shared.setMusicTheme(.normal)
         guard launch.context != .tutorial, !launch.freeAttempt else { return }
-        Economy.shared.loseLife()
+        Economy.shared.loseLives(forFailOf: key)
     }
 
     func restart(_ session: GameSession) {

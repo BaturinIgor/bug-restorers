@@ -213,7 +213,7 @@ enum RCKey: String, CaseIterable {
             return #"{"rarity_weights":[55,27,12,5,1],"packs":{"single":{"cards":1,"min_rarity":1},"common":{"cards":2,"min_rarity":1},"rare":{"cards":4,"min_rarity":3},"gold":{"cards":6,"min_rarity":4}}}"#
         case .goldBlockLastDays: return "7"
         case .albumSeasonId: return "spring"
-        case .albumSeasonEnd: return "2027-03-29T00:00:00Z"
+        case .albumSeasonEnd: return "2027-02-08T00:00:00Z"
         case .albumSeasonWeeks: return "8"
         case .eventsSchedule: return "[]"
         case .offers:

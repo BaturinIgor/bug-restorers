@@ -1045,7 +1045,7 @@ def run_player(seg, rnd, T, days):
         p.login_streak += 1
         cyc = CFG['daily_reward']
         p.earn(cyc[(day - 1) % len(cyc)], 'daily')
-        ms = CFG['streak_milestones'].get(p.login_streak)
+        ms = CFG['streak_milestones'].get((p.login_streak - 1) % 28 + 1)   # repeats every 28 days
         if ms:
             p.earn(ms, 'streak_milestone')
         if p.vip(day):
@@ -1516,14 +1516,16 @@ def play_session(p, T, day, budget, d):
             if (not p.no_ads and not p.vip(day) and not p.payer and p.level > CFG['ads_inter_min_level']
                     and since_inter >= CFG['ads_inter_cooldown_min'] and p.inter_today < CFG['ads_inter_daily_cap']
                     and p.since_rw >= CFG['ads_inter_after_rewarded_min']
-                    and wins >= CFG['ads_inter_min_wins_in_session']):
+                    and wins >= CFG['ads_inter_min_wins_in_session']
+                    and p.ads_today < 3):   # AdsService: no interstitials after 3 rewarded videos today
                 p.inter_today += 1
                 d['interstitial'] += 1
                 since_inter = 0
                 used += 0.5
         else:
             if not unlimited:
-                p.lives -= 1
+                # boss fail costs 2 lives when the player has 2+ (Economy.failLifeCost)
+                p.lives -= 2 if (row['boss'] and p.lives >= 2) else 1
     return used, wins, False
 
 

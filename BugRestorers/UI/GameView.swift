@@ -817,7 +817,7 @@ struct GameScreen: View {
                     // The grid is the real board ("left/right" in tutorials): never mirror it in RTL.
                     .environment(\.layoutDirection, .leftToRight)
                     .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                    .padding(.horizontal, session.board.width >= 10 ? 0 : 12)
+                    .padding(.horizontal, session.board.width >= 10 ? 0 : 6)
                     .layoutPriority(-1)
                 if session.isDeadEnd && session.phase == .playing && controller.anim == nil {
                     DeadEndBanner(controller: controller, session: session)

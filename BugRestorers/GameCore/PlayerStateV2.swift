@@ -415,6 +415,8 @@ struct FameState: Codable, Equatable {
     var paintingsCounted: Int = 0
     /// Completed event ids already turned into fame (last 120).
     var eventsCounted: [String] = []
+    /// Prestige steps past level 50 whose gold pack was granted ("50+N").
+    var claimedPrestige: Int = 0
 }
 
 extension FameState {
@@ -425,6 +427,7 @@ extension FameState {
         initialized = c.value(.initialized, false)
         paintingsCounted = c.value(.paintingsCounted, 0)
         eventsCounted = c.value(.eventsCounted, [])
+        claimedPrestige = c.value(.claimedPrestige, 0)
     }
 }
 

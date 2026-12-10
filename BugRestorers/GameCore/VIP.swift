@@ -8,6 +8,7 @@
 //  expire, unit-tested without StoreKit), and the VIP perks on Economy.
 //
 //  Perks (numbers in Remote Config): no interstitials; daily gems claim (`vip_daily_gems`);
+//  the first continue (rescue) of each day is free (`vipFreeContinueAvailable`, Rescue.swift);
 //  +`vip_extra_lives` max lives and `vip_regen_min` regeneration; +`vip_extra_free_undos`
 //  free undo per level; one exclusive bug skin per calendar month; VIP frame in the top bar;
 //  ad-ladder rewards x`vip_ad_ladder_multiplier`.
@@ -47,6 +48,8 @@ struct VIPState: Codable, Equatable {
     var lastDailyClaimDayKey: String? = nil
     /// "yyyy-MM" of the last monthly VIP skin granted.
     var lastSkinMonthKey: String? = nil
+    /// Local day key of the last free VIP continue (first continue of each day is free for VIP).
+    var lastFreeContinueDayKey: String? = nil
     /// Last time StoreKit confirmed the status.
     var lastVerifiedAt: Date? = nil
 
@@ -86,6 +89,7 @@ extension VIPState {
         expiredLogged = c.value(.expiredLogged, false)
         lastDailyClaimDayKey = c.value(.lastDailyClaimDayKey, nil)
         lastSkinMonthKey = c.value(.lastSkinMonthKey, nil)
+        lastFreeContinueDayKey = c.value(.lastFreeContinueDayKey, nil)
         lastVerifiedAt = c.value(.lastVerifiedAt, nil)
     }
 }
@@ -233,6 +237,25 @@ extension Economy {
     private func vipToday(_ now: Date) -> String {
         let s = store.state
         return ClockGuard.effectiveKey(calendarKey: DayKey.key(for: now), lastKey: s.vip.lastDailyClaimDayKey, now: now, state: s)
+    }
+
+    /// VIP: the first continue of each day is free (offered as `ContinueOffer.freeGift` with `vipFree`).
+    var vipFreeContinueAvailable: Bool {
+        isVIP && store.state.vip.lastFreeContinueDayKey != vipFreeContinueToday(Date())
+    }
+
+    private func vipFreeContinueToday(_ now: Date) -> String {
+        let s = store.state
+        return ClockGuard.effectiveKey(calendarKey: DayKey.key(for: now), lastKey: s.vip.lastFreeContinueDayKey, now: now, state: s)
+    }
+
+    /// Uses today's free VIP continue. False when not VIP or already used today.
+    @discardableResult
+    func consumeVIPFreeContinue(now: Date = Date()) -> Bool {
+        let today = vipFreeContinueToday(now)
+        guard isVIP, store.state.vip.lastFreeContinueDayKey != today else { return false }
+        store.update { $0.vip.lastFreeContinueDayKey = today }
+        return true
     }
 
     var canClaimVIPDaily: Bool {

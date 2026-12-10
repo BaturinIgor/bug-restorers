@@ -14,6 +14,11 @@ struct FameBadge: View {
     @ObservedObject private var museum = Museum.shared
     @State private var open = false
 
+    private var ringProgress: CGFloat {
+        let p = fame.levelProgress
+        return CGFloat(min(1, max(0, Double(p.current) / Double(max(1, p.needed)))))
+    }
+
     var body: some View {
         if museum.isUnlocked {
             Button {
@@ -23,7 +28,14 @@ struct FameBadge: View {
                 Analytics.send(name: "fame_open", params: ["fame_level": fame.level])
             } label: {
                 ZStack {
-                    FamePlaque(size: 36)
+                    // Progress to the next fame level as a ring around the plaque.
+                    Circle()
+                        .stroke(Color.black.opacity(0.45), lineWidth: 4)
+                    Circle()
+                        .trim(from: 0, to: ringProgress)
+                        .stroke(Theme.goldLight, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    FamePlaque(size: 30)
                     Text("\(fame.level)")
                         .font(Theme.font(13, .heavy))
                         .monospacedDigit()
@@ -31,9 +43,9 @@ struct FameBadge: View {
                         .shadow(color: .black.opacity(0.6), radius: 0, x: 0, y: 1)
                         .minimumScaleFactor(0.6)
                 }
-                .frame(width: 36, height: 36)
+                .frame(width: 40, height: 40)
                 .overlay(alignment: .topTrailing) {
-                    if fame.hasClaimable { Badge(text: "!").offset(x: 6, y: -6) }
+                    if fame.hasClaimable && HomeBadgeBudget.allows(.fame) { Badge(text: "!").offset(x: 6, y: -6) }
                 }
             }
             .buttonStyle(.plain)
@@ -70,7 +82,7 @@ struct FameView: View {
 
             ZStack {
                 FamePlaque(size: 96)
-                Text("\(fame.level)")
+                Text(fame.levelLabel)
                     .font(Theme.font(30, .heavy))
                     .monospacedDigit()
                     .foregroundColor(.white)

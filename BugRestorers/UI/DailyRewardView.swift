@@ -30,6 +30,22 @@ struct DailyRewardView: View {
                         dayTile(6).gridCellColumns(2)
                     }
                 }
+                if claimed == nil && daily.canFreezeStreak {
+                    // Missed exactly one day: keep the streak for gems (gem sink, docs/09).
+                    VStack(spacing: 6) {
+                        Text(L("daily_reward.freeze.title"))
+                            .font(Theme.font(16, .heavy))
+                            .foregroundColor(Theme.ink)
+                        Text(LF("daily_reward.freeze.body", daily.loginStreak, DailySystems.streakFreezeGems))
+                            .font(Theme.font(13, .bold))
+                            .foregroundColor(Theme.inkSoft)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                        PrimaryButton(LF("daily_reward.freeze.button", DailySystems.streakFreezeGems), kind: .blue, fontSize: 17) {
+                            if daily.freezeStreak() { Haptics.shared.success() }
+                        }
+                    }
+                }
                 Text(LF("daily_reward.streak", daily.loginStreak))
                     .font(Theme.font(14, .bold))
                     .foregroundColor(Theme.inkSoft)

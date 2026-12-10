@@ -107,6 +107,21 @@ extension Economy {
         _ = spend(.lives, 1, item: "lives")
     }
 
+    /// Lives a lost paid attempt costs (fail, quit, app killed mid-level): 2 on a boss level when the player
+    /// has at least 2 lives, else 1. Under unlimited lives nothing is taken (see `loseLives(forFailOf:)`).
+    func failLifeCost(level: Int) -> Int {
+        guard isBossLevel(level) else { return 1 }
+        return lives >= 2 ? 2 : 1
+    }
+
+    /// Takes the lives of a lost attempt (`failLifeCost`). Does nothing while unlimited lives are active.
+    func loseLives(forFailOf level: Int) {
+        guard !hasUnlimitedLives else { return }
+        refreshLives()
+        let n = failLifeCost(level: level)
+        if !spend(.lives, n, item: "lives") { _ = spend(.lives, 1, item: "lives") }
+    }
+
     /// Adds lives (ad: +1, IAP...) and logs lives_refill.
     func addLives(_ n: Int, method: LivesRefillMethod) {
         let source: EarnSource

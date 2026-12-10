@@ -149,6 +149,8 @@ struct ShopView: View {
                     }
                     footer
                 }
+                // Never wider than the screen: a too-wide child used to shift the whole column left.
+                .frame(maxWidth: .infinity)
                 .padding(16)
             }
         }
@@ -479,12 +481,12 @@ struct ShopView: View {
                     if let exp = storeService.starterOfferExpiresAt {
                         TimerLabel(until: exp, font: Theme.font(13, .bold), color: Theme.red)
                     }
-                    RewardRow(reward: contents, iconSize: 18)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)
             }
+            // Contents wrap onto several rows: one HStack of 6+ items was wider than the screen and
+            // pushed the whole shop ScrollView content off the left edge.
+            RewardRow(reward: contents, iconSize: 18, wrap: true)
             PackOddsButton(reward: contents)
             BuyButton(product: .starterPack, placement: "shop_starter_hero")
         }
@@ -512,7 +514,7 @@ struct ShopView: View {
                 }
                 Spacer()
             }
-            RewardRow(reward: ProductID.starterPack.contents, iconSize: 20)
+            RewardRow(reward: ProductID.starterPack.contents, iconSize: 20, wrap: true)
             PackOddsButton(reward: ProductID.starterPack.contents)
             BuyButton(product: .starterPack, placement: "shop_starter")
         }
@@ -844,9 +846,11 @@ struct ProductTile: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
             } else {
-                RewardRow(reward: product.contents, iconSize: 16)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                // One row when it fits the tile, otherwise wrap (never wider than the tile).
+                ViewThatFits(in: .horizontal) {
+                    RewardRow(reward: product.contents, iconSize: 16)
+                    RewardRow(reward: product.contents, iconSize: 16, wrap: true)
+                }
             }
             // Loot box rule: odds of the random packs before the purchase.
             PackOddsButton(reward: product.contents)
@@ -1025,11 +1029,15 @@ struct LegendOfWeekRow: View {
                     Text(L("showcase.hero"))
                         .font(Theme.font(12, .heavy))
                         .foregroundColor(Theme.accentDark)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     Text(SkinText.name(item))
                         .font(Theme.font(16, .heavy))
                         .foregroundColor(Theme.ink)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.forward").foregroundColor(Theme.inkSoft)
             }
             .modifier(ShopRowStyle())

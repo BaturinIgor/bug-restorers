@@ -548,7 +548,7 @@ final class AppRouter: ObservableObject {
             add(.dailyReward, "daily_reward")
         }
         if !OnboardingDirector.shared.isFirstSession {
-            for trigger in [OfferTrigger.starter, .seasonEnd, .lapsedReturn] where StoreService.shared.offer(for: trigger) != nil {
+            for trigger in [OfferTrigger.starter, .seasonEnd, .lapsedReturn, .eventAlmostDone] where StoreService.shared.offer(for: trigger) != nil {
                 add(.offer, "offer_\(trigger.rawValue)", trigger.rawValue)
                 break
             }

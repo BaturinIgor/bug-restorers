@@ -41,7 +41,7 @@ struct DailyTasksView: View {
                         .foregroundColor(Theme.goldDark)
                         .frame(width: 44, height: 44)
                 }
-                SymbolArt("key.fill", art: "ui_badge_key", size: 16, color: Theme.goldDark)
+                EventTokenIcon(size: 20)
                     .offset(x: 4, y: 4)
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -115,15 +115,15 @@ struct DailyTasksView: View {
                         Haptics.shared.success()
                     }
                 } label: {
-                    HStack(spacing: 2) {
-                        Image(systemName: "key.fill")
+                    HStack(spacing: 3) {
+                        EventTokenIcon(size: 16)
                         Text("\(t.rewardTokens)")
                     }
                 }
                 .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 15))
             } else {
-                HStack(spacing: 2) {
-                    Image(systemName: "key.fill")
+                HStack(spacing: 3) {
+                    EventTokenIcon(size: 16)
                     Text("\(t.rewardTokens)")
                 }
                 .font(Theme.font(15, .heavy))

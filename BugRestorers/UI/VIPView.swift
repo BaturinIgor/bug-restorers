@@ -83,8 +83,10 @@ struct VIPView: View {
             benefits
             plans
             cta
-            terms
+            // Links right under the CTA (visible without scrolling in long languages like ru),
+            // the auto-renew legal text below them in a compact caption.
             links
+            terms
         }
     }
 
@@ -312,7 +314,7 @@ struct VIPView: View {
 
     private var terms: some View {
         Text(LF("vip.terms", L("vip.group_name")))
-            .font(Theme.font(11, .medium))
+            .font(Theme.font(9.5, .medium))
             .foregroundColor(Theme.textOnDarkSoft)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
