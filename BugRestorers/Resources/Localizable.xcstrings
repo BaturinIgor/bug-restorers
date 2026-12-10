@@ -18817,7 +18817,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gebruik een lieveheersbeestje (je hebt er %ld)"
+            "value": "Lieveheersbeestje gebruiken (%ld)"
           }
         },
         "pl": {
@@ -76525,7 +76525,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edelsteine"
+            "value": "Juwelen"
           }
         },
         "es": {
@@ -76567,7 +76567,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edelstenen"
+            "value": "Juwelen"
           }
         },
         "pl": {
@@ -76585,7 +76585,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ädelstenar"
+            "value": "Juveler"
           }
         },
         "th": {
@@ -76763,7 +76763,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пропуски"
+            "value": "Пропуска"
           }
         },
         "ar": {
@@ -76823,7 +76823,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przepustki"
+            "value": "Karnety"
           }
         },
         "pt-BR": {
@@ -101853,7 +101853,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "VIP-членство для справжніх поціновувачів мистецтва"
+            "value": "VIP-членство для справжніх поціновувачів"
           }
         },
         "vi": {
@@ -206001,252 +206001,127 @@
         }
       }
     },
-    "tasks.keys_hint": {
+    "tasks.keys_to_pass": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keys fill the Season Pass: every %ld keys open its next reward"
+            "value": "Keys fill the Pass"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключи заполняют Сезонный пропуск: каждые %ld ключа открывают следующую награду"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المفاتيح تملأ تذكرة الموسم: كل %ld مفاتيح تفتح المكافأة التالية"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schlüssel füllen den Saisonpass: alle %ld Schlüssel öffnen die nächste Belohnung"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las llaves llenan el Pase de temporada: cada %ld llaves abren la siguiente recompensa"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les clés remplissent le Passe de saison : toutes les %ld clés ouvrent la récompense suivante"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunci mengisi Pass Musim: setiap %ld kunci membuka hadiah berikutnya"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le chiavi riempiono il Pass stagionale: ogni %ld chiavi sblocchi la ricompensa successiva"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カギでシーズンパスが進む：%ld本ごとに次の報酬が開く"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "열쇠로 시즌 패스가 채워져요: 열쇠 %ld개마다 다음 보상이 열려요"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sleutels vullen de Seizoenspas: elke %ld sleutels openen de volgende beloning"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klucze wypełniają Przepustkę sezonową: co %ld klucze otwierają kolejną nagrodę"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chaves enchem o Passe da Temporada: a cada %ld chaves abre a próxima recompensa"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nycklar fyller Säsongspasset: var %ld:e nyckel öppnar nästa belöning"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "กุญแจช่วยเติมพาสซีซัน: ทุก %ld ดอกจะเปิดรางวัลถัดไป"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anahtarlar Sezon Biletini doldurur: her %ld anahtar sıradaki ödülü açar"
+            "value": "Ключи идут в Пропуск"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключі заповнюють Сезонний пропуск: кожні %ld ключі відкривають наступну нагороду"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chìa khóa lấp đầy Vé mùa: cứ %ld chìa mở phần thưởng tiếp theo"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "钥匙用于推进赛季通行证：每 %ld 把钥匙开启下一个奖励"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "鑰匙用於推進賽季通行證：每 %ld 把鑰匙開啟下一個獎勵"
-          }
-        }
-      }
-    },
-    "tasks.keys_hint_off": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keys fill the Season Pass while a season is running"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ключи заполняют Сезонный пропуск, пока идёт сезон"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المفاتيح تملأ تذكرة الموسم أثناء الموسم"
+            "value": "Ключі йдуть у Пропуск"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schlüssel füllen den Saisonpass, solange eine Saison läuft"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las llaves llenan el Pase de temporada mientras dura la temporada"
+            "value": "Schlüssel füllen den Pass"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les clés remplissent le Passe de saison pendant une saison"
+            "value": "Les clés remplissent le Passe"
           }
         },
-        "id": {
+        "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci mengisi Pass Musim selama musim berlangsung"
+            "value": "Las llaves llenan el Pase"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le chiavi riempiono il Pass stagionale durante la stagione"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カギはシーズン開催中にシーズンパスを進めます"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "열쇠는 시즌 진행 중에 시즌 패스를 채워요"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sleutels vullen de Seizoenspas zolang er een seizoen loopt"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klucze wypełniają Przepustkę sezonową w trakcie sezonu"
+            "value": "Le chiavi riempiono il Pass"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaves enchem o Passe da Temporada durante a temporada"
+            "value": "As chaves enchem o Passe"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleutels vullen de Pas"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nycklar fyller Säsongspasset medan en säsong pågår"
+            "value": "Nycklar fyller passet"
           }
         },
-        "th": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "กุญแจช่วยเติมพาสซีซันระหว่างที่ซีซันเปิดอยู่"
+            "value": "Klucze napełniają Przepustkę"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtarlar sezon sürerken Sezon Biletini doldurur"
+            "value": "Anahtarlar Bileti doldurur"
           }
         },
-        "uk": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключі заповнюють Сезонний пропуск, поки триває сезон"
+            "value": "المفاتيح تملأ التذكرة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci mengisi Pass"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カギでパスが進む"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열쇠로 패스가 채워져요"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กุญแจช่วยเติมพาส"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chìa khóa lấp đầy Vé mùa khi mùa đang diễn ra"
+            "value": "Chìa khóa lấp đầy Vé"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "赛季进行时，钥匙用于推进赛季通行证"
+            "value": "钥匙用于推进通行证"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "賽季進行時，鑰匙用於推進賽季通行證"
+            "value": "鑰匙用於推進通行證"
           }
         }
       }

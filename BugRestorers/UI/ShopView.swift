@@ -220,15 +220,19 @@ struct ShopView: View {
                 } label: {
                     VStack(spacing: 2) {
                         SymbolArt(t.symbol, art: t.art, size: 18, color: shownTab == t ? Theme.ink : Theme.textOnDark)
+                        // Readable floor (~11 pt): a label that still does not fit wraps to a 2nd line instead
+                        // of shrinking to ~8 pt (de / nl / sv / pl / ru / uk / th screenshots).
                         Text(t.title)
                             .font(Theme.font(13, .heavy))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                         .foregroundColor(shownTab == t ? Theme.ink : Theme.textOnDark)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, 2)
                         .padding(.vertical, 6)
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .fill(shownTab == t ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.black.opacity(0.3))))
                         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -244,6 +248,8 @@ struct ShopView: View {
                 .accessibilityAddTraits(shownTab == t ? .isSelected : [])
             }
         }
+        // Equal-height tabs when one label wraps to two lines.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 12)
     }
 
