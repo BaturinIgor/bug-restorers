@@ -29,6 +29,9 @@
  "ladybug": [
   "master"
  ],
+ "leg_archaeologist_scarab": [
+  "master"
+ ],
  "leg_gingerbread_ladybug": [
   "master"
  ],
@@ -46,6 +49,9 @@
   "run_0",
   "run_1",
   "sleep"
+ ],
+ "leg_valentine_ladybug": [
+  "master"
  ],
  "longhorn": [
   "bite_0",
