@@ -19,6 +19,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 enum Route: Equatable {
     case splash, consent, tutorial, home
@@ -523,7 +524,7 @@ final class AppRouter: ObservableObject {
             homeReached = true
             next = .home
         }
-        withAnimation(.easeInOut(duration: 0.4)) { route = next }
+        withAnimation(.easeInOut(duration: 0.6)) { route = next }
         if next == .home {
             startGameCenterIfNeeded()
             homeAutoPopups()
@@ -777,8 +778,64 @@ struct OverlayHostV2: View {
 struct SplashView: View {
     let progress: Double
     @State private var bob = false
+    @State private var shown = false
 
     var body: some View {
+        if let bg = UIKitArt.image("splash_bg") {
+            keyArt(bg)
+        } else {
+            legacy
+        }
+    }
+
+    /// Key art (splash_bg: museum hall, five bugs restoring a painting; its top 30% is left calm for the title),
+    /// the title in Yeseva gold, a slim walnut-and-gold loading bar near the bottom. Fades in once; the route
+    /// change fades it out into the game.
+    private func keyArt(_ bg: UIImage) -> some View {
+        ZStack {
+            Theme.background.ignoresSafeArea()
+            GeometryReader { geo in
+                Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+            }
+            .ignoresSafeArea()
+            // Darken only the title band and the bar band so the art stays bright in the middle.
+            LinearGradient(stops: [.init(color: Color.black.opacity(0.45), location: 0),
+                                   .init(color: Color.black.opacity(0), location: 0.3),
+                                   .init(color: Color.black.opacity(0), location: 0.75),
+                                   .init(color: Color.black.opacity(0.55), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+            VStack(spacing: 6) {
+                Text(L("app.title"))
+                    .font(Theme.heading(46))
+                    .foregroundColor(Theme.goldLight)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .shadow(color: Color(hex: "#2A140A"), radius: 0, x: 0, y: 3)
+                    .shadow(color: Color.black.opacity(0.6), radius: 8, x: 0, y: 2)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 36)
+                Spacer()
+                KitProgressBar(value: progress, fill: .gold, height: 14)
+                    .frame(width: 200)
+                Text(L("splash.loading"))
+                    .font(Theme.captionFont)
+                    .foregroundColor(Color.white.opacity(0.8))
+                    .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+                    .padding(.bottom, 28)
+            }
+            .opacity(shown ? 1 : 0)
+        }
+        .onAppear {
+            Analytics.screen("splash")
+            withAnimation(.easeOut(duration: 0.5)) { shown = true }
+        }
+    }
+
+    private var legacy: some View {
         VStack(spacing: 22) {
             Spacer()
             ZStack {

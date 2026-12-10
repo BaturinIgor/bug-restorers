@@ -105,7 +105,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
         UILaunchScreen:
-          UIColorName: AccentColor
+          UIColorName: LaunchBackground
         UIRequiresFullScreen: true
         UIAppFonts: ["Fonts/Nunito-Black.ttf", "Fonts/YesevaOne-Regular.ttf"]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
