@@ -278,6 +278,16 @@ struct CoinLabel: View {
         .animation(.easeOut(duration: 0.3), value: amount)
     }
 
+    /// Exact amount grouped by the app language: "20 000" (ru), "20,000" (en). Shop rows and reward
+    /// rows use this so one screen never mixes "800", "4,500" and "20.0K".
+    static func grouped(_ n: Int) -> String {
+        let f = NumberFormatter()
+        f.locale = CoreLocale.locale
+        f.numberStyle = .decimal
+        f.usesGroupingSeparator = true
+        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
+
     /// 1234 -> "1,234"; 123456 -> "123K".
     static func format(_ n: Int) -> String {
         if n >= 1_000_000 { return String(format: "%.1fM", Double(n) / 1_000_000) }
@@ -804,7 +814,7 @@ extension RewardBundle {
     /// Display items (SF Symbols) for reward rows.
     var displayItems: [RewardItem] {
         var out: [RewardItem] = []
-        if coins > 0 { out.append(RewardItem(id: "coins", systemImage: "circle.circle.fill", amount: "\(coins)", color: Theme.coin)) }
+        if coins > 0 { out.append(RewardItem(id: "coins", systemImage: "circle.circle.fill", amount: CoinLabel.grouped(coins), color: Theme.coin)) }
         if lives > 0 { out.append(RewardItem(id: "lives", systemImage: "heart.fill", amount: "+\(lives)", color: Theme.heart, art: "it_heart")) }
         if unlimitedLivesMinutes > 0 {
             let text = unlimitedLivesMinutes >= 60
@@ -832,7 +842,7 @@ extension RewardBundle {
         if !cards.isEmpty || exclusiveCard {
             out.append(RewardItem(id: "card", systemImage: "rectangle.portrait.fill", amount: "x\(max(1, cards.count))", color: Theme.purple))
         }
-        if gems > 0 { out.append(RewardItem(id: "gems", systemImage: "diamond.fill", amount: "\(gems)", color: Theme.blue)) }
+        if gems > 0 { out.append(RewardItem(id: "gems", systemImage: "diamond.fill", amount: CoinLabel.grouped(gems), color: Theme.blue)) }
         if !skins.isEmpty {
             out.append(RewardItem(id: "skin", systemImage: "paintbrush.pointed.fill", amount: "x\(skins.count)", color: Theme.purple))
         }

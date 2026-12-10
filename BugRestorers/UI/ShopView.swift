@@ -421,8 +421,8 @@ struct ShopView: View {
             if !gold.isEmpty {
                 sectionTitle(L("shop.gold_for_gems"))
                 ForEach(gold) { p in
-                    spendRow(symbol: "dollarsign.circle.fill", color: Theme.coinDark,
-                             title: LF("shop.gold_pack", CoinLabel.format(p.coins)), subtitle: nil, price: p.gems) {
+                    spendRow(symbol: "coin", color: Theme.coinDark,
+                             title: LF("shop.gold_pack", CoinLabel.grouped(p.coins)), subtitle: nil, price: p.gems) {
                         economy.buyGoldPack(p.id)
                     }
                 }
@@ -569,7 +569,7 @@ struct ShopView: View {
                     } label: {
                         HStack(spacing: 4) {
                             CoinIcon(size: 16)
-                            Text("\(b.priceCoins)")
+                            Text(CoinLabel.grouped(b.priceCoins))
                         }
                     }
                     .buttonStyle(BulgeButtonStyle(kind: .primary, fontSize: 14))
@@ -679,7 +679,13 @@ struct ShopView: View {
     private func spendRow(symbol: String, color: Color, title: String, subtitle: String?, price: Int,
                           action: @escaping () -> Bool) -> some View {
         HStack(spacing: 12) {
-            SymbolArt(symbol, art: symbol == "heart.fill" ? "it_heart" : nil, size: 24, color: color)
+            Group {
+                if symbol == "coin" {
+                    CoinIcon(size: 30)
+                } else {
+                    SymbolArt(symbol, art: symbol == "heart.fill" ? "it_heart" : nil, size: 24, color: color)
+                }
+            }
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(Theme.creamDark))
             VStack(alignment: .leading, spacing: 2) {
@@ -740,11 +746,7 @@ struct GemPackTile: View {
 
     /// "10 000" (ru), "10,000" (en): exact gem amounts, grouped by the app locale.
     static func grouped(_ n: Int) -> String {
-        let f = NumberFormatter()
-        f.locale = Loc.locale
-        f.numberStyle = .decimal
-        f.usesGroupingSeparator = true
-        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+        CoinLabel.grouped(n)
     }
 
     var body: some View {
