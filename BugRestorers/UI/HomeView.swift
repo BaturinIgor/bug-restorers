@@ -172,7 +172,7 @@ struct HomeView: View {
                                 .frame(width: icon, height: icon)
                                 .saturation(selected ? 1 : 0.55)
                         } else {
-                            // No painted icon (e.g. tab_rating not drawn yet): gold SF Symbol in the socket.
+                            // No painted icon (art missing): gold SF Symbol in the socket.
                             Image(systemName: tab.symbol)
                                 .font(.system(size: icon * 0.62, weight: .heavy))
                                 .foregroundStyle(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom))

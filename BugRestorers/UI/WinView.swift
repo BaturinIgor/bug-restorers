@@ -131,7 +131,7 @@ struct WinView: View {
                 .onTapGesture { skipToEnd() }
 
             if hasCurtains {
-                curtains(size: geo.size)
+                curtains(size: geo.size, insets: geo.safeAreaInsets)
             }
 
             VStack(spacing: compact ? 8 : 12) {
@@ -235,20 +235,27 @@ struct WinView: View {
     private var hasCurtains: Bool { UIKitArt.has("win_curtains_left") && UIKitArt.has("win_curtains_right") }
 
     /// Theatre curtains (art `win_curtains_left` / `_right`, optional): closed at the start, they slide out and
-    /// stay as a narrow frame at the screen edges.
-    private func curtains(size: CGSize) -> some View {
-        let half = size.width / 2 + 2
+    /// stay as a narrow frame at the screen edges. Each half is drawn at the full screen height (safe areas
+    /// included, so the gold rod sits at the very top) at its own aspect (~1:1.9), anchored to its screen edge;
+    /// closed, the halves overlap in the middle.
+    private func curtains(size: CGSize, insets: EdgeInsets) -> some View {
+        let fullH = size.height + insets.top + insets.bottom
+        let aspect = UIKitArt.pixelSize("win_curtains_left").map { $0.width / max(1, $0.height) } ?? 0.5
+        let w = max(size.width / 2 + 2, fullH * aspect)
         let keep = size.width * 0.13
         return ZStack {
             curtainImage("win_curtains_left")
-                .frame(width: half, height: size.height)
-                .offset(x: curtainsOpen ? -(half - keep) : 0)
+                .frame(width: w, height: fullH, alignment: .leading)
+                .clipped()
+                .offset(x: curtainsOpen ? -(w - keep) : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
             curtainImage("win_curtains_right")
-                .frame(width: half, height: size.height)
-                .offset(x: curtainsOpen ? half - keep : 0)
+                .frame(width: w, height: fullH, alignment: .trailing)
+                .clipped()
+                .offset(x: curtainsOpen ? w - keep : 0)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .environment(\.layoutDirection, .leftToRight)
