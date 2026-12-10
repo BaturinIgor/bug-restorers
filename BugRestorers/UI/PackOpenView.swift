@@ -78,14 +78,17 @@ struct PackOpenView: View {
                     if index < result.cards.count {
                         revealing(result)
                     } else {
-                        summary(result)
+                        summary(result, size: geo.size)
                     }
                 } else if let packType {
                     closedPack(packType, size: geo.size)
                 } else {
                     emptyState
                 }
-                Spacer(minLength: 0)
+                if !showingSummary {
+                    // the summary fills the rest itself (buttons pinned to the bottom)
+                    Spacer(minLength: 0)
+                }
             }
             .padding(.top, 8)
 
@@ -129,6 +132,11 @@ struct PackOpenView: View {
     }
 
     // MARK: States
+
+    private var showingSummary: Bool {
+        guard let result else { return false }
+        return index >= result.cards.count
+    }
 
     private var emptyState: some View {
         VStack(spacing: 14) {
@@ -216,14 +224,14 @@ struct PackOpenView: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 10)
                 .opacity(sealed ? 1 : 0)
-            PrimaryButton(L("pack.open"), systemImage: "sparkles", kind: .green, fontSize: 24) { open(type) }
+            PrimaryButton(L("pack.open"), art: type.artName, kind: .green, fontSize: 24) { open(type) }
                 .juicePulse(sealed && !reduceMotion, amount: 0.03, period: 1.3)
                 .disabled(!sealed)
             Button {
                 album.logOddsView(type)
                 withAnimation { showOdds = true }
             } label: {
-                Label(L("pack.odds"), systemImage: "percent")
+                Text(L("pack.odds"))
                     .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.goldLight)
             }
@@ -426,8 +434,7 @@ struct PackOpenView: View {
             }
             .frame(height: 34)
 
-            PrimaryButton(flipped ? L("common.next") : L("pack.flip"), systemImage: flipped ? "arrow.forward" : "arrow.triangle.2.circlepath",
-                          kind: .primary) { advance(r) }
+            PrimaryButton(flipped ? L("common.next") : L("pack.flip"), kind: .primary) { advance(r) }
             Button(L("pack.skip")) {
                 withAnimation { index = r.cards.count }
             }
@@ -436,97 +443,141 @@ struct PackOpenView: View {
         }
     }
 
-    private func summary(_ r: PackOpenResult) -> some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                Text(L("pack.summary"))
-                    .font(Theme.heading(26))
+    /// Summary: title on top, the cards centred in the free space (as large as fits, 3 across), the buttons
+    /// pinned to the bottom. Falls back to scrolling the middle when sets / rewards make it too tall.
+    private func summary(_ r: PackOpenResult, size: CGSize) -> some View {
+        let rows: Int = max(1, (r.cards.count + 2) / 3)
+        let extras: CGFloat = CGFloat(r.completedSets.count) * 58
+            + (r.albumCompleted ? 36 : 0) + (r.bonusReward.isEmpty ? 0 : 40)
+        // top bar ~64, title ~50, buttons + close + margins ~200
+        let cardsH: CGFloat = size.height - 64 - 50 - 200 - extras
+        let byHeight: CGFloat = (cardsH / CGFloat(rows) - 34) / 1.36
+        let byWidth: CGFloat = (min(size.width, 520) - 32 - 24) / 3
+        let cardW: CGFloat = max(64, min(byWidth, byHeight, 132))
+        return VStack(spacing: 0) {
+            Text(L("pack.summary"))
+                .font(Theme.heading(26))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundColor(Theme.goldLight)
+                .padding(.horizontal, 24)
+                .onAppear { celebrateSets(r) }
+
+            ViewThatFits(in: .vertical) {
+                summaryContent(r, cardW: cardW)
+                    .padding(.vertical, 12)
+                ScrollView(showsIndicators: false) {
+                    summaryContent(r, cardW: cardW)
+                        .padding(.vertical, 12)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            summaryButtons(r)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 16)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func summaryContent(_ r: PackOpenResult, cardW: CGFloat) -> some View {
+        let rowStarts: [Int] = Array(stride(from: 0, to: r.cards.count, by: 3))
+        return VStack(spacing: 16) {
+            VStack(spacing: 12) {
+                ForEach(rowStarts, id: \.self) { start in
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(Array(r.cards[start..<min(start + 3, r.cards.count)])) { item in
+                            VStack(spacing: 4) {
+                                CardView(card: item.card, owned: true, isNew: item.isNew, width: cardW, foil: item.foil)
+                                if !item.isNew {
+                                    HStack(spacing: 2) {
+                                        Image(systemName: "star.fill").foregroundColor(Theme.coin)
+                                        Text("+\(item.starsGained)")
+                                    }
+                                    .font(Theme.font(13, .heavy))
+                                    .foregroundColor(Theme.textOnDark)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+
+            ForEach(r.completedSets, id: \.self) { setId in
+                let name = album.sets.first(where: { $0.id == setId })?.name ?? setId
+                Label(LF("pack.set_complete", name), systemImage: "checkmark.seal.fill")
+                    .font(Theme.font(18, .heavy))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundColor(Theme.ink)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Capsule().fill(Theme.goldGradient))
+                    .overlay(Capsule().strokeBorder(Theme.goldLight, lineWidth: 2))
+                    .shadow(color: Theme.goldLight.opacity(0.8), radius: setBanner ? 16 : 0)
+                    .offset(y: setBanner || reduceMotion ? 0 : -80)
+                    .opacity(setBanner ? 1 : 0)
+                    .overlay(SparkBurst(trigger: setConfetti, count: 80, speed: 420, confetti: true))
+                    .padding(.horizontal, 16)
+            }
+            if r.albumCompleted {
+                Label(L("album.complete"), systemImage: "crown.fill")
+                    .font(Theme.font(18, .heavy))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)
-                    .onAppear { celebrateSets(r) }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {
-                    ForEach(r.cards) { item in
-                        VStack(spacing: 4) {
-                            CardView(card: item.card, owned: true, isNew: item.isNew, width: 96, foil: item.foil)
-                            if !item.isNew {
-                                HStack(spacing: 2) {
-                                    Image(systemName: "star.fill").foregroundColor(Theme.coin)
-                                    Text("+\(item.starsGained)")
-                                }
-                                .font(Theme.font(12, .heavy))
-                                .foregroundColor(Theme.textOnDark)
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 12)
-
-                ForEach(r.completedSets, id: \.self) { setId in
-                    let name = album.sets.first(where: { $0.id == setId })?.name ?? setId
-                    Label(LF("pack.set_complete", name), systemImage: "checkmark.seal.fill")
-                        .font(Theme.font(18, .heavy))
-                        .foregroundColor(Theme.ink)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(Theme.goldGradient))
-                        .overlay(Capsule().strokeBorder(Theme.goldLight, lineWidth: 2))
-                        .shadow(color: Theme.goldLight.opacity(0.8), radius: setBanner ? 16 : 0)
-                        .offset(y: setBanner || reduceMotion ? 0 : -80)
-                        .opacity(setBanner ? 1 : 0)
-                        .overlay(SparkBurst(trigger: setConfetti, count: 80, speed: 420, confetti: true))
-                }
-                if r.albumCompleted {
-                    Label(L("album.complete"), systemImage: "crown.fill")
-                        .font(Theme.font(18, .heavy))
-                        .foregroundColor(Theme.goldLight)
-                }
-                if !r.bonusReward.isEmpty {
-                    RewardRow(reward: r.bonusReward, iconSize: 22, textColor: Theme.textOnDark)
-                }
-
-                VStack(spacing: 10) {
-                    if let next = album.nextPendingPack {
-                        PrimaryButton(LF("pack.open_next", economy.totalPendingPacks), systemImage: "rectangle.stack.fill",
-                                      kind: .green, fullWidth: true) {
-                            withAnimation {
-                                result = nil
-                                index = 0
-                                flipped = false
-                                packType = next
-                            }
-                        }
-                    } else if !secondPackUsed && r.packType != .gold && ads.canOfferRewarded(.secondPack) {
-                        PrimaryButton(L("pack.second_video"), systemImage: "play.rectangle.fill", kind: .blue, fullWidth: true) {
-                            ads.showRewarded(.secondPack) { ok in
-                                guard ok else { return }
-                                secondPackUsed = true
-                                let second = album.openPack(.common, source: "ad")
-                                SoundEngine.shared.play(.packOpen)
-                                withAnimation {
-                                    packType = .common
-                                    result = second
-                                    index = 0
-                                    flipped = false
-                                }
-                            }
-                        }
-                        .disabled(!ads.rewardedReady)
-                        .onAppear { ads.rewardedOfferShown(.secondPack) }
-                    }
-                    PrimaryButton(L("pack.to_album"), systemImage: "rectangle.stack.fill", kind: .gold, fullWidth: true) {
-                        AppRouter.shared.collectionsSegment = .album
-                        AppRouter.shared.homeTab = .album
-                        onClose()
-                    }
-                    Button(L("common.close"), action: onClose)
-                        .font(Theme.font(16, .bold))
-                        .foregroundColor(Theme.textOnDarkSoft)
-                }
-                .padding(.horizontal, 30)
+                    .padding(.horizontal, 16)
             }
-            .padding(.bottom, 30)
+            if !r.bonusReward.isEmpty {
+                RewardRow(reward: r.bonusReward, iconSize: 22, textColor: Theme.textOnDark)
+            }
         }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Open next / second pack for video / to album, "Close" under them. Painted icons only (no SF Symbols).
+    private func summaryButtons(_ r: PackOpenResult) -> some View {
+        VStack(spacing: 10) {
+            if let next = album.nextPendingPack {
+                PrimaryButton(LF("pack.open_next", economy.totalPendingPacks), art: next.artName,
+                              kind: .green, fullWidth: true) {
+                    withAnimation {
+                        result = nil
+                        index = 0
+                        flipped = false
+                        packType = next
+                    }
+                }
+            } else if !secondPackUsed && r.packType != .gold && ads.canOfferRewarded(.secondPack) {
+                PrimaryButton(L("pack.second_video"), art: "it_icon_ad_clapper", kind: .blue, fullWidth: true) {
+                    ads.showRewarded(.secondPack) { ok in
+                        guard ok else { return }
+                        secondPackUsed = true
+                        let second = album.openPack(.common, source: "ad")
+                        SoundEngine.shared.play(.packOpen)
+                        withAnimation {
+                            packType = .common
+                            result = second
+                            index = 0
+                            flipped = false
+                        }
+                    }
+                }
+                .disabled(!ads.rewardedReady)
+                .onAppear { ads.rewardedOfferShown(.secondPack) }
+            }
+            PrimaryButton(L("pack.to_album"), art: "ic_album", kind: .gold, fullWidth: true) {
+                AppRouter.shared.collectionsSegment = .album
+                AppRouter.shared.homeTab = .album
+                onClose()
+            }
+            Button(L("common.close"), action: onClose)
+                .font(Theme.font(16, .bold))
+                .foregroundColor(Theme.textOnDarkSoft)
+                .padding(.vertical, 4)
+        }
+        .frame(maxWidth: 420)
     }
 
     private func oddsSheet(_ type: PackType) -> some View {

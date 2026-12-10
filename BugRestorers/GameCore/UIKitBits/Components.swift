@@ -31,15 +31,18 @@ enum TimeFormat {
 struct PrimaryButton: View {
     let title: String
     var systemImage: String? = nil
+    /// Painted icon (Resources/UIArt name) shown left of the title; wins over systemImage when the PNG exists.
+    var art: String? = nil
     var kind: ButtonKind = .primary
     var fullWidth: Bool = false
     var fontSize: CGFloat = 20
     let action: () -> Void
 
-    init(_ title: String, systemImage: String? = nil, kind: ButtonKind = .primary,
+    init(_ title: String, systemImage: String? = nil, art: String? = nil, kind: ButtonKind = .primary,
          fullWidth: Bool = false, fontSize: CGFloat = 20, action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
+        self.art = art
         self.kind = kind
         self.fullWidth = fullWidth
         self.fontSize = fontSize
@@ -54,7 +57,11 @@ struct PrimaryButton: View {
             action()
         } label: {
             HStack(spacing: 8) {
-                if let systemImage {
+                if let art, UIKitArt.has(art) {
+                    KitImage(name: art)
+                        .frame(width: fontSize * 1.4, height: fontSize * 1.4)
+                        .shadow(color: .black.opacity(0.25), radius: 1.5, x: 0, y: 1.5)
+                } else if let systemImage {
                     Image(systemName: systemImage)
                 }
                 Text(title)
