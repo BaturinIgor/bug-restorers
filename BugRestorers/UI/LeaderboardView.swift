@@ -67,7 +67,7 @@ struct LeaderboardView: View {
                 if board == .weeklyStars { weeklyHeader }
                 content
                     .frame(height: embedded ? nil : 330)
-                    .frame(maxHeight: embedded ? .infinity : nil)
+                    .frame(maxHeight: embedded ? CGFloat.infinity : nil)
             }
             .overlay(SparkBurst(trigger: burst, count: 50, speed: 280, confetti: true).allowsHitTesting(false))
     }
