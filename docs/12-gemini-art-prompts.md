@@ -2691,3 +2691,69 @@ STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outlin
 ```
 STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. One square game icon: a few violet gems on the left and a stack of gold coins on the right with a curved glossy green arrow from gems to coins. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
 ```
+
+## З. Доделки после теста сборки 49 (часть 14)
+339 без пурпурного фона. Остальные на #FF00FF. Каждый номер в новом чате.
+
+### 333. Иконка «блёстки» (валюта коллекций)
+Сохрани как: `icon_blestki.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. One square game currency icon: a small round crystal flask (like a perfume bottle) filled with glittering pink-and-gold sparkle dust, a few four-pointed sparkle stars floating above it, warm glow. Must read clearly at 24px. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 334. Иконки ивентов (лист 3x3)
+Сохрани как: `event_icons_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet, 3 columns x 3 rows, equal cells, nine round medallions in ONE identical style (same thick gold rim with rivets, same glossy coloured inner disc, one simple object in the centre): 1) racing flag with a stopwatch on a red disc (race), 2) small shovel and brush over sand on an orange disc (dig), 3) two dice on a teal disc (board), 4) three brass gears on a bronze disc (workshop), 5) open album with a star on a blue disc (album season), 6) golden ticket on a purple disc (pass), 7) snowflake with a tiny gift on an icy blue disc (winter), 8) heart with a ribbon on a pink disc (valentine), 9) calendar page with a clock on a green disc (upcoming). BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 335. Заставка игры (загрузочный экран)
+Сохрани как: `splash_bg.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark. Portrait 1080x1920 (9:16) splash screen illustration. A grand cozy museum hall at golden hour. In the lower half: a big ornate gold frame on an easel with a half-cleaned old painting (one half grimy and dark, the other half bright and clean), and five cute round bug restorers working on it: an ant with a tiny brush, a ladybug, a bee, a caterpillar and a scarab beetle, with buckets and sponges, sparkles where it is clean. The TOP 30% is calm (soft chandelier light, warm haze) and EMPTY for the game logo. Rich saturated colours, premium key-art look. No text.
+```
+
+### 336. Страница штампов: бланк и ячейка (2 предмета)
+Сохрани как: `stamps_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet, 2 columns x 1 row: 1) a vintage museum visitor passport page: cream paper with a decorative burgundy and gold border, subtle guilloche pattern, slightly worn corners, portrait 3:4, EMPTY inside; 2) one round empty stamp slot: a faint dashed circle printed on cream paper with tiny laurel marks around it. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 337. Штампы-печати (лист 4x2)
+Сохрани как: `stamps_icons_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet, 4 columns x 2 rows, eight round ink rubber-stamp imprints in different colours (burgundy, navy blue, emerald, violet, orange, teal, gold, crimson), each with a simple museum symbol inside a double ring: 1) column, 2) painting frame, 3) brush, 4) magnifier, 5) beetle silhouette, 6) star, 7) crown, 8) key. Slightly uneven ink texture like a real stamp. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 338. Полосы прогресса (лист)
+Сохрани как: `progress_bars_sheet.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet with 4 horizontal items stacked vertically, each wide and thin (about 8:1): 1) an EMPTY progress bar track: dark walnut wood groove with a gold rim and rounded ends, 2) a FILL bar: glossy emerald green liquid with a white highlight stripe, rounded ends, 3) a FILL bar: glossy golden honey, 4) a FILL bar: glossy violet. All four exactly the same length and height so the fills fit inside the track. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 339. Фон страницы гонки
+Сохрани как: `bg_race.png`
+
+```
+Portrait 1080x1920 (9:16) illustrated game screen background, soft depth of field. The CENTRAL area (from 20% to 85% of the height, middle 80% of the width) must be calm and low-detail, slightly darker, because UI panels will sit on top. Interesting details only along the edges and corners. No characters, no UI, no text. Scene: a sunny garden race track for tiny bugs seen from above at an angle: a winding sand path with chequered start and finish flags in the corners, grass, flowers, mushrooms and pebbles along the edges, bunting flags strung across the top, a small wooden podium with 1-2-3 steps in the bottom corner. Bright, cheerful, saturated.
+```
+
+### 340. Занавес для экрана победы (2 половины)
+Сохрани как: `win_curtains.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. A sprite sheet, 2 columns x 1 row: the LEFT and RIGHT halves of a theatre-style deep red velvet curtain with gold tassels and gold trim, each half tall portrait (about 1:3), gathered and tied back to the outer side, so together they frame an opening in the middle. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
+
+### 341. Иконка вкладки «Рейтинг» (прикрепи иконку любой вкладки из ui_tabbar, если есть)
+Сохрани как: `tab_rating.png`
+
+```
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. One square tab-bar icon: a small golden winners podium with steps 1-2-3 and a shiny trophy cup on the top step, same chunky style as other game tab icons. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
+```
