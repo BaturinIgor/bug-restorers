@@ -796,9 +796,28 @@ struct HomeMedallion: View {
                 }
                 .frame(width: HomeLayout.medallion, height: HomeLayout.medallion)
                 .shadow(color: .black.opacity(0.35), radius: 2, y: 2)
-                .overlay(alignment: .topTrailing) { BadgeMark(value: badge).offset(x: 3, y: -2) }
+                .overlay(alignment: .topTrailing) {
+                    if isCounter, let caption {
+                        // Counters ("4/12", "120/500") sit on the medallion's top-right corner like a badge.
+                        Text(caption)
+                            .font(Theme.display(11))
+                            .foregroundColor(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .padding(.horizontal, 5)
+                            .frame(height: 18)
+                            .background(Capsule().fill(Theme.goldDark))
+                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.2))
+                            .frame(maxWidth: HomeLayout.medallion)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .offset(x: 8, y: -4)
+                    } else {
+                        BadgeMark(value: badge).offset(x: 3, y: -2)
+                    }
+                }
                 .juiceWobble(wobble)
-                captionView
+                if !isCounter {
+                    captionView
                     .font(Theme.font(10, .heavy))
                     .foregroundColor(Theme.goldLight)
                     .lineLimit(1)
@@ -809,11 +828,18 @@ struct HomeMedallion: View {
                     .background(Capsule().fill(Color.black.opacity(0.55)))
                     .frame(maxWidth: HomeLayout.railWidth)
                     .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(width: HomeLayout.railWidth)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    /// A pure counter caption ("4/12"): digits and separators only, no timer.
+    private var isCounter: Bool {
+        guard timerUntil == nil, let c = caption, !c.isEmpty else { return false }
+        return c.allSatisfy { $0.isNumber || "/ ×x+".contains($0) } && c.contains(where: { $0.isNumber })
     }
 
     @ViewBuilder private var captionView: some View {
