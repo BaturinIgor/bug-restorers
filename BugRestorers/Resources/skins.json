@@ -3910,6 +3910,95 @@
    ],
    "species": "bee",
    "vip_month": "2028-02"
+  },
+  {
+   "all_species": [
+    "ant"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_snowflake_ant",
+   "name_key": "skin.leg_snowflake_ant.name",
+   "palette": [
+    "#BFE6FF",
+    "#2E5D9A",
+    "#FFFFFF"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "legendary",
+   "release_date": "2026-12-15T00:00:00Z",
+   "release_month": 0,
+   "season": "winter",
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "freeze_chip",
+    "feast": "aurora_blizzard",
+    "idle": "shimmer",
+    "look": "snowflake",
+    "run": "ice_slide",
+    "sfx": "sleigh",
+    "trail": "snowflakes"
+   },
+   "sources": [
+    "event_winter_pass"
+   ],
+   "species": "ant"
+  },
+  {
+   "all_species": [
+    "ladybug"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_gingerbread_ladybug",
+   "name_key": "skin.leg_gingerbread_ladybug.name",
+   "palette": [
+    "#B5713A",
+    "#FFFFFF",
+    "#E74C3C"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "legendary",
+   "release_date": "2026-12-15T00:00:00Z",
+   "release_month": 0,
+   "season": "winter",
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "cookie_crumb",
+    "feast": "cookie_shower",
+    "idle": "shimmer",
+    "look": "gingerbread",
+    "run": "hop",
+    "sfx": "jingle",
+    "trail": "sprinkles"
+   },
+   "sources": [
+    "event_winter_puzzle",
+    "event_winter_stamp"
+   ],
+   "species": "ladybug"
   }
  ],
  "version": 1

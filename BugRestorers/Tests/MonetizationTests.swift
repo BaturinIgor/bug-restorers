@@ -338,6 +338,31 @@ final class MonetizationTests: XCTestCase {
         XCTAssertEqual(tiers.first { $0.id == "place_3" }?.reward.gems, 0)
     }
 
+    func testWinterEventGrandPrizesAreWonByPlay() {
+        let (events, _) = makePassEvents()
+        let t0 = Date(), t1 = Date().addingTimeInterval(7 * 86_400)
+        let winter: JSONValue = .string(EventCalendar.winterTheme)
+        let pass = LiveEventDef(id: "winter_pass_x", type: "pass", start: t0, end: t1,
+                                params: ["steps": .number(20), "tokens_per_step": .number(6), "theme": winter])
+        let passTiers = events.tiers(for: pass)
+        XCTAssertTrue(passTiers.first { $0.id == "free_20" }?.reward.skins.contains(EventCalendar.winterPassSkin) == true,
+                      "snowflake ant: last step of the FREE track")
+        XCTAssertFalse(passTiers.contains { $0.track != "free" && $0.reward.skins.contains(EventCalendar.winterPassSkin) })
+        let puzzle = LiveEventDef(id: "winter_puzzle_x", type: "puzzle_event", start: t0, end: t1,
+                                  params: ["pieces": .number(25), "theme": winter])
+        XCTAssertEqual(events.tiers(for: puzzle).first { $0.id == "done" }?.reward.skins, [EventCalendar.winterEventSkin])
+        let stamp = LiveEventDef(id: "winter_stamp_x", type: "stamp", start: t0, end: t1,
+                                 params: ["stamps": .number(8), "wins_per_stamp": .number(4), "theme": winter])
+        XCTAssertEqual(events.tiers(for: stamp).first { $0.id == "stamp_8" }?.reward.skins, [EventCalendar.winterEventSkin])
+        // Not winter: no Winter Tale skins.
+        let plain = LiveEventDef(id: "auto_puzzle_x", type: "puzzle_event", start: t0, end: t1, params: ["pieces": .number(25)])
+        XCTAssertFalse(events.tiers(for: plain).contains { !$0.reward.skins.isEmpty })
+        // The grand prizes are never sold (when the bundled catalog is present).
+        for id in [EventCalendar.winterPassSkin, EventCalendar.winterEventSkin] {
+            if let def = SkinCatalog.catalogSkin(id) { XCTAssertFalse(def.sellable, id) }
+        }
+    }
+
     // MARK: Monthly pass
 
     func testMonthlyPassCycle() {

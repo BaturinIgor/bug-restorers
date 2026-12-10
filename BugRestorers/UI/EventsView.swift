@@ -27,6 +27,9 @@ struct EventsView: View {
                 }
 
                 let active = events.activeEvents
+                if let winter = active.first(where: { EventArt.isWinter($0) }) {
+                    WinterTaleBanner(event: winter)
+                }
                 if active.isEmpty && events.race == nil {
                     VStack(spacing: 10) {
                         Image(systemName: "calendar.badge.clock")
@@ -101,16 +104,25 @@ struct EventCard: View {
         } label: {
             HStack(spacing: 12) {
                 ZStack {
-                    Circle()
-                        .fill(LinearGradient(colors: [kind.accent.opacity(0.7), kind.accent], startPoint: .top, endPoint: .bottom))
-                        .frame(width: 56, height: 56)
-                    Image(systemName: kind.symbolName)
-                        .font(.system(size: 24, weight: .bold))
-                        .foregroundColor(.white)
+                    if let icon = EventArt.icon(event) {
+                        // Winter Tale badge (art 271)
+                        Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                            .frame(width: 60, height: 60)
+                    } else {
+                        Circle()
+                            .fill(LinearGradient(colors: [kind.accent.opacity(0.7), kind.accent], startPoint: .top, endPoint: .bottom))
+                            .frame(width: 56, height: 56)
+                        Image(systemName: kind.symbolName)
+                            .font(.system(size: 24, weight: .bold))
+                            .foregroundColor(.white)
+                    }
                 }
+                .frame(width: 60, height: 60)
                 VStack(alignment: .leading, spacing: 5) {
                     HStack {
-                        Text(kind.title)
+                        Text(event.displayTitle)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                             .font(Theme.font(17, .heavy))
                             .foregroundColor(Theme.ink)
                         Spacer()
@@ -194,7 +206,7 @@ struct EventHeader: View {
     var body: some View {
         let kind = event.kind ?? .race
         VStack(spacing: 6) {
-            ScreenHeader(title: kind.title, onBack: onClose)
+            ScreenHeader(title: event.theme == nil ? kind.title : event.displayTitle, onBack: onClose)
             if event.end > LiveEvents.shared.now {
                 TimerLabel(until: event.end, prefix: L("events.ends_in"), font: Theme.font(15, .bold), color: Theme.goldLight)
             } else {
@@ -248,5 +260,96 @@ struct EventTiersList: View {
                 .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream.opacity(reached ? 1 : 0.7)))
             }
         }
+        // Winter Tale: the reward list sits on the fireplace scene (art 279).
+        .padding(EventArt.isWinter(event) ? 8 : 0)
+        .background(WinterRewardPanelBackground(event: event))
     }
+}
+
+// MARK: - Winter Tale art (Gemini 270-284)
+
+/// Banner / badge / screen background of themed events: the Winter Tale art when
+/// `event.theme == EventCalendar.winterTheme`, nil (default look) otherwise or when the art is missing.
+enum EventArt {
+    static func isWinter(_ e: LiveEventDef) -> Bool { e.theme == EventCalendar.winterTheme }
+    static func banner(_ e: LiveEventDef) -> UIImage? { isWinter(e) ? UIKitArt.image("banner_winter_tale") : nil }
+    static func icon(_ e: LiveEventDef) -> UIImage? { isWinter(e) ? UIKitArt.image("icon_event_winter") : nil }
+    static func iconName(_ e: LiveEventDef) -> String? { isWinter(e) && UIKitArt.has("icon_event_winter") ? "icon_event_winter" : nil }
+    static func background(_ e: LiveEventDef) -> UIImage? { isWinter(e) ? UIKitArt.image("bg_event_winter") : nil }
+    /// Scene behind the winter reward panels (pass tracks, puzzle / stamp rewards).
+    static func rewardPanel(_ e: LiveEventDef) -> UIImage? { isWinter(e) ? UIKitArt.image("card_bg_winter_fireplace") : nil }
+}
+
+/// Wide "Winter Tale" banner (1050x350): the title sits in its calm left third.
+struct WinterTaleBanner: View {
+    let event: LiveEventDef
+
+    var body: some View {
+        if let ui = EventArt.banner(event) {
+            Image(uiImage: ui).resizable().interpolation(.medium).aspectRatio(3, contentMode: .fit)
+                .overlay(alignment: .leading) {
+                    GeometryReader { geo in
+                        Text(CoreLocale.text("event.winter_tale.title", fallback: "Winter Tale"))
+                            .font(Theme.font(24, .heavy))
+                            .foregroundColor(.white)
+                            .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.6)
+                            .multilineTextAlignment(.center)
+                            .frame(width: geo.size.width / 3, height: geo.size.height)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
+                .shadow(color: .black.opacity(0.3), radius: 4, y: 3)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Full-screen background of an event screen: bg_event_winter for winter events, the museum otherwise.
+struct EventBackground: View {
+    let event: LiveEventDef
+
+    var body: some View {
+        if let bg = EventArt.background(event) {
+            ZStack {
+                Theme.background
+                GeometryReader { geo in
+                    Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                }
+                // keep the light text readable over the snowy scene (its calm centre stays visible)
+                LinearGradient(colors: [Color.black.opacity(0.5), Color.black.opacity(0.15), Color.black.opacity(0.55)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .ignoresSafeArea()
+        } else {
+            MuseumBackground()
+        }
+    }
+}
+
+/// Rounded scene (card_bg_winter_fireplace) behind a reward panel of a winter event; nothing otherwise.
+struct WinterRewardPanelBackground: View {
+    let event: LiveEventDef
+    var cornerRadius: CGFloat = 16
+
+    var body: some View {
+        if let bg = EventArt.rewardPanel(event) {
+            GeometryReader { geo in
+                Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+                    .overlay(Color.black.opacity(0.35))
+            }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        }
+    }
+}
+
+extension View {
+    /// Event screen background (winter art for winter-themed events, else the museum).
+    func eventBackground(_ event: LiveEventDef) -> some View { background(EventBackground(event: event)) }
 }

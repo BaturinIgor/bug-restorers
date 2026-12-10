@@ -633,5 +633,13 @@
   "season.spring.name": "Lente",
   "season.summer.name": "Zomer",
   "season.autumn.name": "Herfst",
-  "season.winter.name": "Winter"
+  "season.winter.name": "Winter",
+  "card.sp_winter_1.name": "Sneeuwvlokmier",
+  "card.sp_winter_1.fact": "Bosmieren overwinteren diep in hun nest, dicht opeengepakt in een levende bal.",
+  "card.sp_winter_2.name": "Peperkoekrups",
+  "card.sp_winter_2.fact": "Sommige rupsen brengen de hele winter bevroren door en ontdooien levend in de lente.",
+  "card.sp_winter_3.name": "Sneeuwbolscarabee",
+  "card.sp_winter_3.fact": "Mestkevers navigeren ’s nachts op de gloed van de Melkweg.",
+  "card.sp_winter_4.name": "Slingerbij",
+  "card.sp_winter_4.fact": "In de winter vormen honingbijen een tros en laten ze hun vliegspieren rillen om de korf warm te houden."
 }

@@ -207,7 +207,7 @@ struct MuseumView: View {
                 let kind = e.kind ?? .race
                 SideButton(symbol: kind.symbolName, title: TimeFormat.short(Int(events.timeLeft(e))),
                            badge: events.progress(for: e).seen || !HomeBadgeBudget.allows(.eventSlot) ? 0 : 1,
-                           tint: kind.accent) {
+                           tint: kind.accent, badgeArt: EventArt.iconName(e)) {
                     events.markSeen(e)
                     router.push(.event(e.id))
                 }

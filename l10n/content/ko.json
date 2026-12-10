@@ -633,5 +633,13 @@
   "season.spring.name": "봄",
   "season.summer.name": "여름",
   "season.autumn.name": "가을",
-  "season.winter.name": "겨울"
+  "season.winter.name": "겨울",
+  "card.sp_winter_1.name": "눈송이 개미",
+  "card.sp_winter_1.fact": "숲개미는 개미집 깊은 곳에서 서로 뭉쳐 살아 있는 공처럼 겨울을 납니다.",
+  "card.sp_winter_2.name": "진저브레드 애벌레",
+  "card.sp_winter_2.fact": "어떤 애벌레는 겨울 내내 꽁꽁 언 채로 지내다가 봄에 살아서 녹아납니다.",
+  "card.sp_winter_3.name": "스노우볼 풍뎅이",
+  "card.sp_winter_3.fact": "쇠똥구리는 밤에 은하수의 빛을 보고 길을 찾습니다.",
+  "card.sp_winter_4.name": "갈랜드 벌",
+  "card.sp_winter_4.fact": "겨울이 되면 꿀벌은 한데 뭉쳐 날개 근육을 떨며 벌집을 따뜻하게 유지합니다."
 }

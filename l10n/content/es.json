@@ -633,5 +633,13 @@
   "season.spring.name": "Primavera",
   "season.summer.name": "Verano",
   "season.autumn.name": "Otoño",
-  "season.winter.name": "Invierno"
+  "season.winter.name": "Invierno",
+  "card.sp_winter_1.name": "Hormiga copo de nieve",
+  "card.sp_winter_1.fact": "Las hormigas de bosque pasan el invierno en lo hondo de su hormiguero, apiñadas en una bola viva.",
+  "card.sp_winter_2.name": "Oruga de jengibre",
+  "card.sp_winter_2.fact": "Algunas orugas pasan todo el invierno congeladas y se descongelan vivas en primavera.",
+  "card.sp_winter_3.name": "Escarabajo bola de nieve",
+  "card.sp_winter_3.fact": "Los escarabajos peloteros se orientan de noche con el brillo de la Vía Láctea.",
+  "card.sp_winter_4.name": "Abeja guirnalda",
+  "card.sp_winter_4.fact": "En invierno, las abejas forman un racimo y hacen vibrar los músculos de las alas para calentar la colmena."
 }

@@ -633,5 +633,13 @@
   "season.spring.name": "春",
   "season.summer.name": "夏",
   "season.autumn.name": "秋",
-  "season.winter.name": "冬"
+  "season.winter.name": "冬",
+  "card.sp_winter_1.name": "雪の結晶アリ",
+  "card.sp_winter_1.fact": "ヤマアリは冬になると巣の奥深くで身を寄せ合い、生きたボールになって冬を越します。",
+  "card.sp_winter_2.name": "ジンジャーブレッドイモムシ",
+  "card.sp_winter_2.fact": "冬の間カチカチに凍ったまま過ごし、春に生きたまま解けるイモムシもいます。",
+  "card.sp_winter_3.name": "スノードームスカラベ",
+  "card.sp_winter_3.fact": "フンコロガシは夜、天の川の光を頼りに方向を決めます。",
+  "card.sp_winter_4.name": "ガーランドバチ",
+  "card.sp_winter_4.fact": "冬になるとミツバチは集まって蜂球をつくり、羽の筋肉を震わせて巣を温めます。"
 }

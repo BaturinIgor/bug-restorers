@@ -2538,5 +2538,37 @@
  "season.winter.name": {
   "en": "Winter",
   "ru": "Зима"
+ },
+ "card.sp_winter_1.name": {
+  "en": "Snowflake Ant",
+  "ru": "Муравей-снежинка"
+ },
+ "card.sp_winter_1.fact": {
+  "en": "Wood ants survive winter deep in their mound, huddled together in a living ball.",
+  "ru": "Рыжие лесные муравьи зимуют глубоко в муравейнике, сбившись в живой клубок."
+ },
+ "card.sp_winter_2.name": {
+  "en": "Gingerbread Caterpillar",
+  "ru": "Пряничная гусеница"
+ },
+ "card.sp_winter_2.fact": {
+  "en": "Some caterpillars spend the whole winter frozen solid and thaw out alive in spring.",
+  "ru": "Некоторые гусеницы зимуют полностью замёрзшими и весной оттаивают живыми."
+ },
+ "card.sp_winter_3.name": {
+  "en": "Snow Globe Scarab",
+  "ru": "Скарабей-снежный шар"
+ },
+ "card.sp_winter_3.fact": {
+  "en": "Dung beetles navigate at night by the glow of the Milky Way.",
+  "ru": "Навозные жуки ориентируются ночью по свечению Млечного Пути."
+ },
+ "card.sp_winter_4.name": {
+  "en": "Garland Bee",
+  "ru": "Пчела-гирлянда"
+ },
+ "card.sp_winter_4.fact": {
+  "en": "In winter honeybees form a cluster and shiver their wing muscles to keep the hive warm.",
+  "ru": "Зимой пчёлы собираются в клуб и дрожат мышцами крыльев, согревая улей."
  }
 }

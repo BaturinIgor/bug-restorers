@@ -19,7 +19,7 @@ final class AlbumTests: XCTestCase {
 
     static let rarities = [1, 1, 1, 1, 2, 2, 3, 4, 5]
 
-    /// 2 sets x 9 cards + 2 weekly exclusives.
+    /// 2 sets x 9 cards + 2 weekly exclusives + 2 Winter Tale exclusives (no week).
     static func makeFile() -> CardsFile {
         var cards: [CardDef] = []
         let species = ["ant", "longhorn", "bee", "caterpillar", "scarab", "ant", "longhorn", "bee", "ant"]
@@ -34,6 +34,11 @@ final class AlbumTests: XCTestCase {
             cards.append(CardDef(id: "wk_\(w)", setId: "weekly", species: "bee", rarity: 5, nameEn: "Weekly \(w)",
                                  nameRu: "Неделя \(w)", factEn: "", factRu: "", art: CardArt.placeholder,
                                  exclusive: true, week: w))
+        }
+        for w in 1...2 {
+            cards.append(CardDef(id: "wt_\(w)", setId: Album.winterSetId, species: "ant", rarity: 5, nameEn: "Winter \(w)",
+                                 nameRu: "Зима \(w)", factEn: "", factRu: "", art: CardArt.placeholder,
+                                 exclusive: true, bg: "winter_garden"))
         }
         let sets = ["s1", "s2"].map {
             CardSetDef(id: $0, nameEn: $0, nameRu: $0, color: "#FFFFFF", symbol: "leaf.fill", reward: .coins(500))
@@ -193,6 +198,22 @@ final class AlbumTests: XCTestCase {
         XCTAssertEqual(album.uniqueOwnedCount, 0, "exclusives are not part of album progress")
     }
 
+    func testWinterTaleCardsAreEventOnly() {
+        XCTAssertEqual(album.weeklyExclusives.map { $0.id }, ["wk_1", "wk_2"], "winter cards never enter the ad rotation")
+        XCTAssertEqual(album.winterExclusives.map { $0.id }, ["wt_1", "wt_2"])
+        // Late in the season the weekly pick stays on the last weekly card.
+        XCTAssertEqual(album.weeklyExclusive(now: Date().addingTimeInterval(50 * 86_400))?.id, "wk_2")
+        // A non-winter event gives weekly exclusives only.
+        XCTAssertEqual(album.grantEventExclusive(source: "event")?.card.id, "wk_1")
+        // A winter-themed event prefers an unowned Winter Tale card.
+        XCTAssertEqual(album.grantEventExclusive(source: "event", theme: EventCalendar.winterTheme)?.card.id, "wt_1")
+        XCTAssertEqual(album.grantEventExclusive(source: "event", theme: EventCalendar.winterTheme)?.card.id, "wt_2")
+        // All winter cards owned: falls back to the weekly ones.
+        XCTAssertEqual(album.grantEventExclusive(source: "event", theme: EventCalendar.winterTheme)?.card.id, "wk_2")
+        XCTAssertEqual(album.card(id: "wt_1")?.bgImageName, "card_bg_winter_garden")
+        XCTAssertEqual(album.card(id: "wk_1")?.bgImageName, "card_bg_weekly")
+    }
+
     func testExclusiveCardThroughEconomyGrant() {
         var reward = RewardBundle()
         reward.exclusiveCard = true
@@ -286,7 +307,9 @@ final class AlbumTests: XCTestCase {
         let exclusive = file.cards.filter { $0.exclusive }
         XCTAssertEqual(file.sets.count, 12)
         XCTAssertEqual(regular.count, 108)
-        XCTAssertEqual(exclusive.count, 8)
+        XCTAssertEqual(exclusive.count, 12, "8 weekly + 4 Winter Tale")
+        XCTAssertEqual(exclusive.filter { $0.setId == Album.winterSetId }.count, 4)
+        XCTAssertTrue(exclusive.filter { $0.setId == Album.winterSetId }.allSatisfy { $0.week == nil && $0.bg != nil })
         XCTAssertEqual(Set(file.cards.map { $0.id }).count, file.cards.count, "card ids are unique")
         let validSpecies: Set<String> = ["ant", "longhorn", "bee", "caterpillar", "scarab", "ladybug"]
         for set in file.sets {

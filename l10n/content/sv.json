@@ -633,5 +633,13 @@
   "season.spring.name": "Vår",
   "season.summer.name": "Sommar",
   "season.autumn.name": "Höst",
-  "season.winter.name": "Vinter"
+  "season.winter.name": "Vinter",
+  "card.sp_winter_1.name": "Snöflingemyra",
+  "card.sp_winter_1.fact": "Skogsmyror övervintrar djupt inne i stacken, tätt ihopkurade i en levande boll.",
+  "card.sp_winter_2.name": "Pepparkakslarv",
+  "card.sp_winter_2.fact": "Vissa larver tillbringar hela vintern djupfrysta och tinar upp levande på våren.",
+  "card.sp_winter_3.name": "Snöglobsskarabé",
+  "card.sp_winter_3.fact": "Dyngbaggar navigerar på natten efter Vintergatans sken.",
+  "card.sp_winter_4.name": "Girlandbi",
+  "card.sp_winter_4.fact": "På vintern bildar honungsbin ett klot och darrar med vingmusklerna för att hålla kupan varm."
 }

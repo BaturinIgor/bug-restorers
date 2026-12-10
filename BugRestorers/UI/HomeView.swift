@@ -474,6 +474,8 @@ struct SideButton: View {
     var tint: Color = Theme.gold
     /// Wobble +-8 deg every 2.4 s (something to collect).
     var wobble: Bool = false
+    /// Full round badge art (e.g. icon_event_winter) drawn instead of the tinted circle + symbol.
+    var badgeArt: String? = nil
     let action: () -> Void
 
     /// Painted icons for the side buttons (art 106-107).
@@ -495,15 +497,23 @@ struct SideButton: View {
             action()
         } label: {
             VStack(spacing: 2) {
-                // SF fallback in white with a shadow: ink on a dark event tint looked like a black blob.
-                SymbolArt(symbol, art: Self.art[symbol], size: 22, color: .white)
-                    .shadow(color: .black.opacity(0.35), radius: 1, y: 1)
-                    .frame(width: 50, height: 50)
-                    .background(Circle().fill(LinearGradient(colors: [Theme.goldLight, tint], startPoint: .top, endPoint: .bottom)))
-                    .background(Circle().fill(Theme.goldDark).offset(y: 3))
-                    .overlay(Circle().strokeBorder(Color.white.opacity(0.4), lineWidth: 1.5))
-                    .overlay(alignment: .topTrailing) { Badge(count: badge).directionalOffset(x: 4, y: -4) }
-                    .juiceWobble(wobble)
+                if let badgeArt, UIKitArt.has(badgeArt) {
+                    KitImage(name: badgeArt)
+                        .frame(width: 54, height: 54)
+                        .shadow(color: .black.opacity(0.35), radius: 2, y: 2)
+                        .overlay(alignment: .topTrailing) { Badge(count: badge).directionalOffset(x: 4, y: -4) }
+                        .juiceWobble(wobble)
+                } else {
+                    // SF fallback in white with a shadow: ink on a dark event tint looked like a black blob.
+                    SymbolArt(symbol, art: Self.art[symbol], size: 22, color: .white)
+                        .shadow(color: .black.opacity(0.35), radius: 1, y: 1)
+                        .frame(width: 50, height: 50)
+                        .background(Circle().fill(LinearGradient(colors: [Theme.goldLight, tint], startPoint: .top, endPoint: .bottom)))
+                        .background(Circle().fill(Theme.goldDark).offset(y: 3))
+                        .overlay(Circle().strokeBorder(Color.white.opacity(0.4), lineWidth: 1.5))
+                        .overlay(alignment: .topTrailing) { Badge(count: badge).directionalOffset(x: 4, y: -4) }
+                        .juiceWobble(wobble)
+                }
                 Text(title)
                     .font(Theme.font(10, .heavy))
                     .foregroundColor(Theme.textOnDark)

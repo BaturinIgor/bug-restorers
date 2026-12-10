@@ -53,6 +53,11 @@ struct CardDef: Codable, Identifiable, Equatable, Hashable {
     var exclusive: Bool = false
     /// Week number 1...8 for exclusives.
     var week: Int? = nil
+    /// Card scene override: "winter_garden" -> card_bg_winter_garden (else card_bg_<setId>).
+    var bg: String? = nil
+
+    /// UIArt name of the card's background scene.
+    var bgImageName: String { "card_bg_\(bg ?? setId)" }
 
     /// xcstrings `card.<id>.name` / `card.<id>.fact` when present, else en / ru field.
     var name: String { CoreLocale.content(key: "card.\(id).name", en: nameEn, ru: nameRu) }
@@ -73,6 +78,7 @@ extension CardDef {
         art = c.value(.art, CardArt.placeholder)
         exclusive = c.value(.exclusive, false)
         week = c.value(.week, nil)
+        bg = c.value(.bg, nil)
     }
 }
 
@@ -187,8 +193,14 @@ final class Album: ObservableObject {
     private(set) var sets: [CardSetDef] = []
     /// The 108 album cards (no exclusives).
     private(set) var albumCards: [CardDef] = []
-    /// Weekly ad-exclusive cards ordered by week.
+    /// All exclusive cards (weekly ad-exclusives + Winter Tale), weekly ones ordered by week.
     private(set) var exclusives: [CardDef] = []
+    /// Set id of the Winter Tale exclusives: event rewards only, never in the weekly ad rotation.
+    static let winterSetId = "winter"
+    /// Weekly ad-exclusive cards ordered by week (no Winter Tale cards).
+    var weeklyExclusives: [CardDef] { exclusives.filter { $0.setId != Album.winterSetId } }
+    /// Winter Tale exclusive cards (winter-themed event rewards).
+    var winterExclusives: [CardDef] { exclusives.filter { $0.setId == Album.winterSetId } }
     private var byId: [String: CardDef] = [:]
 
     /// Random source for packs (tests set a seeded generator).
@@ -242,7 +254,7 @@ final class Album: ObservableObject {
         seasonNameRu = file.seasonNameRu
         sets = file.sets
         albumCards = file.cards.filter { !$0.exclusive }
-        exclusives = file.cards.filter { $0.exclusive }.sorted { ($0.week ?? 0) < ($1.week ?? 0) }
+        exclusives = file.cards.filter { $0.exclusive }.sorted { ($0.week ?? Int.max, $0.id) < ($1.week ?? Int.max, $1.id) }
         var map: [String: CardDef] = [:]
         for c in file.cards { map[c.id] = c }
         byId = map
@@ -444,9 +456,10 @@ final class Album: ObservableObject {
 
     /// The ad-exclusive card of the current season week.
     func weeklyExclusive(now: Date = Date()) -> CardDef? {
-        guard !exclusives.isEmpty else { return nil }
-        let week = min(exclusives.count - 1, daysSinceSeasonStart(now: now) / 7)
-        return exclusives[max(0, week)]
+        let weekly = weeklyExclusives
+        guard !weekly.isEmpty else { return nil }
+        let week = min(weekly.count - 1, daysSinceSeasonStart(now: now) / 7)
+        return weekly[max(0, week)]
     }
 
     /// Grants this week's exclusive card (ad ladder step 25).
@@ -457,9 +470,14 @@ final class Album: ObservableObject {
     }
 
     /// Grants the first exclusive the player does not own yet (event rewards), else this week's.
+    /// A winter-themed event (`theme == EventCalendar.winterTheme`) prefers an unowned Winter Tale card;
+    /// other events never give Winter Tale cards.
     @discardableResult
-    func grantEventExclusive(source: String) -> PackCardResult? {
-        if let c = exclusives.first(where: { !isOwned($0.id) }) { return grantCard(c.id, source: source) }
+    func grantEventExclusive(source: String, theme: String? = nil) -> PackCardResult? {
+        if theme == EventCalendar.winterTheme, let c = winterExclusives.first(where: { !isOwned($0.id) }) {
+            return grantCard(c.id, source: source)
+        }
+        if let c = weeklyExclusives.first(where: { !isOwned($0.id) }) { return grantCard(c.id, source: source) }
         return grantWeeklyExclusive(source: source)
     }
 

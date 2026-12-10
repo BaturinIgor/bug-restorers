@@ -633,5 +633,13 @@
   "season.spring.name": "Musim Semi",
   "season.summer.name": "Musim Panas",
   "season.autumn.name": "Musim Gugur",
-  "season.winter.name": "Musim Dingin"
+  "season.winter.name": "Musim Dingin",
+  "card.sp_winter_1.name": "Semut Kepingan Salju",
+  "card.sp_winter_1.fact": "Semut hutan bertahan di musim dingin jauh di dalam sarangnya, berkumpul membentuk bola hidup.",
+  "card.sp_winter_2.name": "Ulat Roti Jahe",
+  "card.sp_winter_2.fact": "Beberapa ulat menghabiskan musim dingin dalam keadaan beku dan mencair hidup-hidup di musim semi.",
+  "card.sp_winter_3.name": "Kumbang Bola Salju",
+  "card.sp_winter_3.fact": "Kumbang kotoran bernavigasi di malam hari dengan cahaya Bimasakti.",
+  "card.sp_winter_4.name": "Lebah Untaian Lampu",
+  "card.sp_winter_4.fact": "Di musim dingin, lebah madu berkerumun dan menggetarkan otot sayapnya agar sarang tetap hangat."
 }

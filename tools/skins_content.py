@@ -104,6 +104,24 @@ for id_, sp, month, pal, (run, bite, trail, sfx, feast) in MONTHS:
                     {'trail': {'life_ms': 800, 'max_alive': 40}, 'feast': {'particles': 100, 'duration_ms': 1400}},
                     ['showcase'], release=month))
 
+# Winter Tale (Dec 15 .. Jan 11 holiday events, art 283-284): event grand prizes, never sold.
+#   leg_snowflake_ant: final free-track step of a winter event pass (LiveEvents.tiers, .pass).
+#   leg_gingerbread_ladybug: "done" reward of a winter puzzle / stamp event.
+# No set_id (a 2-skin set would change set bonuses); season / release_date mark the holiday season.
+WINTER = [
+    skin('leg_snowflake_ant', 'ant', 'legendary', 'snowflake', 'ice_slide', 'freeze_chip', 'snowflakes', 'sleigh',
+         'aurora_blizzard', 'shimmer', ['#BFE6FF', '#2E5D9A', '#FFFFFF'],
+         {'trail': {'life_ms': 800, 'max_alive': 40}, 'feast': {'particles': 100, 'duration_ms': 1400}},
+         ['event_winter_pass'], release=0, sellable=False),
+    skin('leg_gingerbread_ladybug', 'ladybug', 'legendary', 'gingerbread', 'hop', 'cookie_crumb', 'sprinkles', 'jingle',
+         'cookie_shower', 'shimmer', ['#B5713A', '#FFFFFF', '#E74C3C'],
+         {'trail': {'life_ms': 800, 'max_alive': 40}, 'feast': {'particles': 100, 'duration_ms': 1400}},
+         ['event_winter_puzzle', 'event_winter_stamp'], release=0, sellable=False),
+]
+for _w in WINTER:
+    _w['season'] = 'winter'
+    _w['release_date'] = '2026-12-15T00:00:00Z'
+
 ROYAL = [
     ('set_royal_guard', 'ant', ['#B22234', '#D4AF37', '#111111'], ('march', 'drumstick', 'fleur_de_lis', 'snare')),
     ('set_royal_chancellor', 'longhorn', ['#5B2A86', '#FFFFFF', '#111111', '#D4AF37'], ('stately', 'wax_seal', 'parchment', 'harpsichord')),
@@ -149,7 +167,7 @@ def build():
     sets = [{'id': 'royal', 'name_key': 'skinset.royal.name', 'skin_ids': [e['id'] for e in EPIC],
              'bonus3': 'visitors_crowns', 'bonus5_feast': 'coronation', 'bonus5_decor': 'pedestal_throne',
              'bonus5_frame': 'profile_royal'}]
-    return {'version': 1, 'skins': LEG + EPIC + RARE + [MYTH], 'sets': sets, 'cosmetics': cos}
+    return {'version': 1, 'skins': LEG + EPIC + RARE + [MYTH] + WINTER, 'sets': sets, 'cosmetics': cos}
 
 
 def main():

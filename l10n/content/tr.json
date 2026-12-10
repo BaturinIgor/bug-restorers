@@ -633,5 +633,13 @@
   "season.spring.name": "İlkbahar",
   "season.summer.name": "Yaz",
   "season.autumn.name": "Sonbahar",
-  "season.winter.name": "Kış"
+  "season.winter.name": "Kış",
+  "card.sp_winter_1.name": "Kar Tanesi Karınca",
+  "card.sp_winter_1.fact": "Orman karıncaları kışı yuvalarının derinliklerinde, canlı bir top hâlinde sokulup geçirir.",
+  "card.sp_winter_2.name": "Zencefilli Kurabiye Tırtılı",
+  "card.sp_winter_2.fact": "Bazı tırtıllar bütün kışı donmuş hâlde geçirir ve baharda canlı olarak çözülür.",
+  "card.sp_winter_3.name": "Kar Küresi Bok Böceği",
+  "card.sp_winter_3.fact": "Bok böcekleri geceleri Samanyolu’nun ışığıyla yön bulur.",
+  "card.sp_winter_4.name": "Süs Zinciri Arısı",
+  "card.sp_winter_4.fact": "Kışın bal arıları kümelenir ve kovanı sıcak tutmak için kanat kaslarını titretir."
 }

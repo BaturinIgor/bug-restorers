@@ -633,5 +633,13 @@
   "season.spring.name": "春季",
   "season.summer.name": "夏季",
   "season.autumn.name": "秋季",
-  "season.winter.name": "冬季"
+  "season.winter.name": "冬季",
+  "card.sp_winter_1.name": "雪花螞蟻",
+  "card.sp_winter_1.fact": "林蟻在蟻丘深處過冬，擠成一個活生生的球。",
+  "card.sp_winter_2.name": "薑餅毛毛蟲",
+  "card.sp_winter_2.fact": "有些毛毛蟲整個冬天都凍得硬邦邦的，到了春天解凍後依然活著。",
+  "card.sp_winter_3.name": "雪球聖甲蟲",
+  "card.sp_winter_3.fact": "蜣螂在夜裡藉著銀河的光輝辨認方向。",
+  "card.sp_winter_4.name": "彩燈蜜蜂",
+  "card.sp_winter_4.fact": "冬天，蜜蜂會抱成一團，顫動翅膀肌肉來給蜂巢保暖。"
 }

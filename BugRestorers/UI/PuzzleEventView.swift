@@ -43,7 +43,7 @@ struct PuzzleEventView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .eventBackground(event)
     }
 }
 

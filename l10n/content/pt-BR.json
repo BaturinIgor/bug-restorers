@@ -633,5 +633,13 @@
   "season.spring.name": "Primavera",
   "season.summer.name": "Verão",
   "season.autumn.name": "Outono",
-  "season.winter.name": "Inverno"
+  "season.winter.name": "Inverno",
+  "card.sp_winter_1.name": "Formiga Floco de Neve",
+  "card.sp_winter_1.fact": "As formigas-de-madeira passam o inverno no fundo do formigueiro, amontoadas numa bola viva.",
+  "card.sp_winter_2.name": "Lagarta de Gengibre",
+  "card.sp_winter_2.fact": "Algumas lagartas passam o inverno inteiro congeladas e descongelam vivas na primavera.",
+  "card.sp_winter_3.name": "Escaravelho Globo de Neve",
+  "card.sp_winter_3.fact": "Os besouros-rola-bosta se orientam à noite pelo brilho da Via Láctea.",
+  "card.sp_winter_4.name": "Abelha Guirlanda",
+  "card.sp_winter_4.fact": "No inverno, as abelhas formam um cacho e tremem os músculos das asas para aquecer a colmeia."
 }

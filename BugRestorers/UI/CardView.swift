@@ -24,7 +24,7 @@ struct CardView: View {
         let setColor = Album.shared.sets.first(where: { $0.id == card.setId }).map { Color(hex: $0.color) } ?? Theme.gold
         VStack(spacing: width * 0.03) {
             ZStack {
-                if let bg = UIKitArt.image("card_bg_\(card.setId)") {
+                if let bg = UIKitArt.image(card.bgImageName) {
                     // set scene (art 226-237); the portrait sits in the calm centre
                     Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
                         .frame(width: width * 0.86, height: width * 0.86)

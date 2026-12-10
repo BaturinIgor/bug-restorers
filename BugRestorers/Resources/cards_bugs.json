@@ -2267,6 +2267,86 @@
    },
    "exclusive": true,
    "week": 8
+  },
+  {
+   "id": "sp_winter_1",
+   "setId": "winter",
+   "species": "ant",
+   "rarity": 5,
+   "nameEn": "Snowflake Ant",
+   "nameRu": "Муравей-снежинка",
+   "factEn": "Wood ants survive winter deep in their mound, huddled together in a living ball.",
+   "factRu": "Рыжие лесные муравьи зимуют глубоко в муравейнике, сбившись в живой клубок.",
+   "art": {
+    "shell": "#BFE6FF",
+    "shell2": "#2E5D9A",
+    "pattern": "stars",
+    "eyes": "big",
+    "accessory": "crown",
+    "glow": true
+   },
+   "exclusive": true,
+   "bg": "winter_garden"
+  },
+  {
+   "id": "sp_winter_2",
+   "setId": "winter",
+   "species": "caterpillar",
+   "rarity": 4,
+   "nameEn": "Gingerbread Caterpillar",
+   "nameRu": "Пряничная гусеница",
+   "factEn": "Some caterpillars spend the whole winter frozen solid and thaw out alive in spring.",
+   "factRu": "Некоторые гусеницы зимуют полностью замёрзшими и весной оттаивают живыми.",
+   "art": {
+    "shell": "#B5713A",
+    "shell2": "#5A2E12",
+    "pattern": "dots",
+    "eyes": "round",
+    "accessory": "bow",
+    "glow": false
+   },
+   "exclusive": true,
+   "bg": "winter_ginger"
+  },
+  {
+   "id": "sp_winter_3",
+   "setId": "winter",
+   "species": "scarab",
+   "rarity": 5,
+   "nameEn": "Snow Globe Scarab",
+   "nameRu": "Скарабей-снежный шар",
+   "factEn": "Dung beetles navigate at night by the glow of the Milky Way.",
+   "factRu": "Навозные жуки ориентируются ночью по свечению Млечного Пути.",
+   "art": {
+    "shell": "#9AD0F5",
+    "shell2": "#1F3C88",
+    "pattern": "spots",
+    "eyes": "big",
+    "accessory": "crown",
+    "glow": true
+   },
+   "exclusive": true,
+   "bg": "winter_tree"
+  },
+  {
+   "id": "sp_winter_4",
+   "setId": "winter",
+   "species": "bee",
+   "rarity": 4,
+   "nameEn": "Garland Bee",
+   "nameRu": "Пчела-гирлянда",
+   "factEn": "In winter honeybees form a cluster and shiver their wing muscles to keep the hive warm.",
+   "factRu": "Зимой пчёлы собираются в клуб и дрожат мышцами крыльев, согревая улей.",
+   "art": {
+    "shell": "#F2C14E",
+    "shell2": "#C0392B",
+    "pattern": "stripes",
+    "eyes": "round",
+    "accessory": "hat",
+    "glow": true
+   },
+   "exclusive": true,
+   "bg": "winter_aurora"
   }
  ]
 }

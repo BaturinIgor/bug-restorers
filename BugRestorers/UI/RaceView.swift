@@ -46,7 +46,7 @@ struct RaceView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .eventBackground(event)
     }
 
     private var joinPanel: some View {

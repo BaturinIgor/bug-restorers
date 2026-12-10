@@ -424,6 +424,7 @@ final class LiveEvents: ObservableObject {
     /// All reward tiers of an event.
     func tiers(for e: LiveEventDef) -> [EventTier] {
         var out: [EventTier] = []
+        let winter = e.theme == EventCalendar.winterTheme
         switch e.kind {
         case .puzzleEvent:
             let g = goal(for: e)
@@ -439,12 +440,15 @@ final class LiveEvents: ObservableObject {
             }
             var doneReward = RewardBundle.coins(500)
             doneReward.exclusiveCard = true
+            // Winter Tale grand prize: won by play only, never sold.
+            if winter { doneReward = doneReward + .skin(EventCalendar.winterEventSkin) }
             out.append(EventTier(id: "done", threshold: g, reward: doneReward, track: "main"))
         case .stamp:
             let g = goal(for: e)
             for k in 1...max(1, g) {
-                let r: RewardBundle
+                var r: RewardBundle
                 if k == g { r = RewardBundle.pack(.gold) + .coins(1_000) } else if k == 5 { r = .pack(.rare) } else { r = .coins(150) }
+                if k == g && winter { r = r + .skin(EventCalendar.winterEventSkin) }
                 out.append(EventTier(id: "stamp_\(k)", threshold: k, reward: r, track: "main"))
             }
         case .pass:
@@ -453,11 +457,13 @@ final class LiveEvents: ObservableObject {
             // docs/09 1.7 / docs/10 5.3: an epic skin on the gold track (RC pass_tracks.gold.skin_at, 30)
             let goldSkinAt = rc.object(.passTracks).object("gold").int("skin_at", 30)
             for k in 1...max(1, steps) {
-                let free: RewardBundle
+                var free: RewardBundle
                 if k % 10 == 0 { free = .pack(.rare) }
                 else if k % 5 == 0 { free = RewardBundle.pack(.common) + .gems(5) }
                 else if k % 3 == 0 { free = .booster(boosters[(k / 3) % boosters.count], 1) }
                 else { free = .coins(50 + 5 * k) }
+                // Winter Tale grand prize on the FREE track's last step: reachable by play, never sold.
+                if k == steps && winter { free = free + .skin(EventCalendar.winterPassSkin) }
                 out.append(EventTier(id: "free_\(k)", threshold: k, reward: free, track: "free"))
                 var gold: RewardBundle
                 if k == steps { gold = .pack(.gold); gold.exclusiveCard = true }
@@ -779,7 +785,7 @@ final class LiveEvents: ObservableObject {
         var r = tier.reward
         if r.exclusiveCard {
             r.exclusiveCard = false
-            Album.shared.grantEventExclusive(source: "event")
+            Album.shared.grantEventExclusive(source: "event", theme: e.theme)
         }
         economy.grant(r, source: .event)
         Analytics.log(.eventReward(eventId: e.id, tier: tier.id, reward: tier.reward.summary))

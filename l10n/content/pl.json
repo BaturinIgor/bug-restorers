@@ -633,5 +633,13 @@
   "season.spring.name": "Wiosna",
   "season.summer.name": "Lato",
   "season.autumn.name": "Jesień",
-  "season.winter.name": "Zima"
+  "season.winter.name": "Zima",
+  "card.sp_winter_1.name": "Mrówka Śnieżynka",
+  "card.sp_winter_1.fact": "Mrówki rudnice zimują głęboko w mrowisku, zbite w żywą kulę.",
+  "card.sp_winter_2.name": "Piernikowa Gąsienica",
+  "card.sp_winter_2.fact": "Niektóre gąsienice spędzają całą zimę zamarznięte na kość i wiosną odmarzają żywe.",
+  "card.sp_winter_3.name": "Skarabeusz Śnieżna Kula",
+  "card.sp_winter_3.fact": "Żuki gnojarze nocą orientują się według blasku Drogi Mlecznej.",
+  "card.sp_winter_4.name": "Pszczoła Girlanda",
+  "card.sp_winter_4.fact": "Zimą pszczoły tworzą kłąb i drżą mięśniami skrzydeł, by ogrzać ul."
 }

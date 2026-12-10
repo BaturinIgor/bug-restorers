@@ -4183,5 +4183,25 @@
   "en": "Where did I lose a move?",
   "ru": "Где я потерял ход?",
   "comment": ""
+ },
+ "skin.leg_snowflake_ant.name": {
+  "en": "Snowflake Ant",
+  "ru": "Муравей-снежинка",
+  "comment": ""
+ },
+ "skin.leg_gingerbread_ladybug.name": {
+  "en": "Gingerbread Ladybug",
+  "ru": "Пряничная божья коровка",
+  "comment": ""
+ },
+ "event.winter_tale.title": {
+  "en": "Winter Tale",
+  "ru": "Зимняя сказка",
+  "comment": ""
+ },
+ "album.winter_tale.hint": {
+  "en": "Win winter events to collect these cards!",
+  "ru": "Побеждай в зимних событиях, чтобы собрать эти карты!",
+  "comment": ""
  }
 }

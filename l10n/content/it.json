@@ -633,5 +633,13 @@
   "season.spring.name": "Primavera",
   "season.summer.name": "Estate",
   "season.autumn.name": "Autunno",
-  "season.winter.name": "Inverno"
+  "season.winter.name": "Inverno",
+  "card.sp_winter_1.name": "Formica fiocco di neve",
+  "card.sp_winter_1.fact": "Le formiche dei boschi svernano in fondo al formicaio, strette in una palla vivente.",
+  "card.sp_winter_2.name": "Bruco pan di zenzero",
+  "card.sp_winter_2.fact": "Alcuni bruchi passano l’intero inverno congelati e si scongelano vivi in primavera.",
+  "card.sp_winter_3.name": "Scarabeo palla di neve",
+  "card.sp_winter_3.fact": "Gli scarabei stercorari di notte si orientano con il bagliore della Via Lattea.",
+  "card.sp_winter_4.name": "Ape ghirlanda",
+  "card.sp_winter_4.fact": "D’inverno le api formano un glomere e fanno vibrare i muscoli delle ali per scaldare l’alveare."
 }

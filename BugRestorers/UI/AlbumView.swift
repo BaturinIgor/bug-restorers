@@ -32,6 +32,7 @@ struct AlbumView: View {
             VStack(spacing: 14) {
                 header
                 actions
+                winterTale
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
                     ForEach(album.sets) { set in
                         setTile(set)
@@ -87,6 +88,57 @@ struct AlbumView: View {
             }
             .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 16))
             .accessibilityLabel(Text(LF("blestki.a11y", economy.blestki)))
+        }
+    }
+
+    /// Winter Tale exclusives (art 270-284): won in winter-themed events, shown during the holidays or once owned.
+    @ViewBuilder private var winterTale: some View {
+        let cards = album.winterExclusives
+        let ownedCount = cards.filter { album.isOwned($0.id) }.count
+        if !cards.isEmpty, EventCalendar.isWinterDay(Date()) || ownedCount > 0 {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(CoreLocale.text("event.winter_tale.title", fallback: "Winter Tale"))
+                        .font(Theme.font(17, .heavy))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+                    Spacer()
+                    Text("\(ownedCount)/\(cards.count)")
+                        .font(Theme.font(14, .heavy))
+                        .foregroundColor(Theme.goldLight)
+                        .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+                }
+                HStack(spacing: 8) {
+                    ForEach(cards) { card in
+                        let owned = album.isOwned(card.id)
+                        Button {
+                            guard owned else { AppRouter.shared.showToast(L("album.winter_tale.hint")); return }
+                            SoundEngine.shared.play(.cardFlip)
+                            AppRouter.shared.push(.cardDetail(card.id))
+                        } label: {
+                            CardView(card: card, owned: owned, isNew: album.isUnseen(card.id), width: 70)
+                        }
+                        .buttonStyle(.plain)
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .padding(10)
+            .background {
+                // second winter scene (art 281) behind the strip; snowy gradient when the art is missing
+                if let bg = UIKitArt.image("card_bg_winter_rink") {
+                    GeometryReader { geo in
+                        Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .clipped()
+                            .overlay(Color.black.opacity(0.3))
+                    }
+                } else {
+                    LinearGradient(colors: [Color(hex: "#2E5D9A"), Color(hex: "#BFE6FF")], startPoint: .top, endPoint: .bottom)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldLight, lineWidth: 2))
         }
     }
 

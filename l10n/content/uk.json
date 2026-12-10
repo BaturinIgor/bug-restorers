@@ -633,5 +633,13 @@
   "season.spring.name": "Весна",
   "season.summer.name": "Літо",
   "season.autumn.name": "Осінь",
-  "season.winter.name": "Зима"
+  "season.winter.name": "Зима",
+  "card.sp_winter_1.name": "Мураха-сніжинка",
+  "card.sp_winter_1.fact": "Руді лісові мурахи зимують глибоко в мурашнику, збившись у живий клубок.",
+  "card.sp_winter_2.name": "Пряникова гусінь",
+  "card.sp_winter_2.fact": "Деякі гусениці зимують повністю замерзлими й навесні відтають живими.",
+  "card.sp_winter_3.name": "Скарабей-сніжна куля",
+  "card.sp_winter_3.fact": "Гнойовики вночі орієнтуються за сяйвом Чумацького Шляху.",
+  "card.sp_winter_4.name": "Бджола-гірлянда",
+  "card.sp_winter_4.fact": "Узимку бджоли збираються в клуб і тремтять м’язами крил, зігріваючи вулик."
 }

@@ -633,5 +633,13 @@
   "season.spring.name": "Mùa xuân",
   "season.summer.name": "Mùa hạ",
   "season.autumn.name": "Mùa thu",
-  "season.winter.name": "Mùa đông"
+  "season.winter.name": "Mùa đông",
+  "card.sp_winter_1.name": "Kiến Bông Tuyết",
+  "card.sp_winter_1.fact": "Kiến rừng trú đông sâu trong tổ, túm tụm lại thành một quả bóng sống.",
+  "card.sp_winter_2.name": "Sâu Bánh Gừng",
+  "card.sp_winter_2.fact": "Một số loài sâu trải qua cả mùa đông trong trạng thái đông cứng và tan băng sống lại vào mùa xuân.",
+  "card.sp_winter_3.name": "Bọ Hung Quả Cầu Tuyết",
+  "card.sp_winter_3.fact": "Bọ hung định hướng vào ban đêm nhờ ánh sáng của Dải Ngân Hà.",
+  "card.sp_winter_4.name": "Ong Dây Đèn",
+  "card.sp_winter_4.fact": "Vào mùa đông, ong mật tụ lại thành đám và rung cơ cánh để giữ ấm cho tổ."
 }

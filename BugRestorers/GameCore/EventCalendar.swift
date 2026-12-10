@@ -32,6 +32,10 @@ enum EventCalendar {
     /// Theme key of the holiday override.
     static let winterTheme = "winter"
     static let winterTitleKey = "event.theme.winter"
+    /// Winter Tale grand prizes (skins.json, never sold): the winter pass's last free step and the
+    /// "done" reward of winter puzzle / stamp events.
+    static let winterPassSkin = "leg_snowflake_ant"
+    static let winterEventSkin = "leg_gingerbread_ladybug"
 
     private static var utc: Calendar {
         var c = Calendar(identifier: .iso8601)

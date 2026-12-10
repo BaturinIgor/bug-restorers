@@ -48,7 +48,7 @@ struct StampView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .eventBackground(event)
     }
 }
 

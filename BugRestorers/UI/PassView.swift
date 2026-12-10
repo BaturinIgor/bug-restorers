@@ -91,8 +91,10 @@ struct PassView: View {
                 }
                 .onAppear { proxy.scrollTo(max(1, min(steps, reached)), anchor: .center) }
             }
+            // Winter Tale: the tracks scroll over the fireplace scene (art 279).
+            .background(WinterRewardPanelBackground(event: event).padding(.horizontal, 6))
         }
-        .museumBackground()
+        .eventBackground(event)
         .onAppear {
             if !events.isJoined(event) { events.join(event) }
         }

@@ -633,5 +633,13 @@
   "season.spring.name": "Frühling",
   "season.summer.name": "Sommer",
   "season.autumn.name": "Herbst",
-  "season.winter.name": "Winter"
+  "season.winter.name": "Winter",
+  "card.sp_winter_1.name": "Schneeflocken-Ameise",
+  "card.sp_winter_1.fact": "Waldameisen überwintern tief in ihrem Hügel, eng zusammengedrängt zu einer lebenden Kugel.",
+  "card.sp_winter_2.name": "Lebkuchen-Raupe",
+  "card.sp_winter_2.fact": "Manche Raupen verbringen den ganzen Winter steif gefroren und tauen im Frühling lebendig auf.",
+  "card.sp_winter_3.name": "Schneekugel-Skarabäus",
+  "card.sp_winter_3.fact": "Mistkäfer orientieren sich nachts am Leuchten der Milchstraße.",
+  "card.sp_winter_4.name": "Girlanden-Biene",
+  "card.sp_winter_4.fact": "Im Winter bilden Honigbienen eine Traube und zittern mit ihren Flugmuskeln, um den Stock zu wärmen."
 }

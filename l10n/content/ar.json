@@ -633,5 +633,13 @@
   "season.spring.name": "الربيع",
   "season.summer.name": "الصيف",
   "season.autumn.name": "الخريف",
-  "season.winter.name": "الشتاء"
+  "season.winter.name": "الشتاء",
+  "card.sp_winter_1.name": "نملة ندفة الثلج",
+  "card.sp_winter_1.fact": "يقضي نمل الغابات الشتاء في عمق تلّه، متكتلًا معًا في كرة حية.",
+  "card.sp_winter_2.name": "يرقة خبز الزنجبيل",
+  "card.sp_winter_2.fact": "تقضي بعض اليرقات الشتاء كله متجمدة تمامًا، ثم تذوب حيّة في الربيع.",
+  "card.sp_winter_3.name": "جعل كرة الثلج",
+  "card.sp_winter_3.fact": "تهتدي خنافس الروث ليلًا بوهج درب التبانة.",
+  "card.sp_winter_4.name": "نحلة الزينة",
+  "card.sp_winter_4.fact": "في الشتاء يتجمع نحل العسل في عنقود ويرعش عضلات أجنحته ليُبقي الخلية دافئة."
 }

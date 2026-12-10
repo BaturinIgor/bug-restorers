@@ -633,5 +633,13 @@
   "season.spring.name": "Printemps",
   "season.summer.name": "Été",
   "season.autumn.name": "Automne",
-  "season.winter.name": "Hiver"
+  "season.winter.name": "Hiver",
+  "card.sp_winter_1.name": "Fourmi flocon",
+  "card.sp_winter_1.fact": "Les fourmis des bois passent l’hiver au fond de leur dôme, serrées en une boule vivante.",
+  "card.sp_winter_2.name": "Chenille pain d’épice",
+  "card.sp_winter_2.fact": "Certaines chenilles passent tout l’hiver gelées et dégèlent vivantes au printemps.",
+  "card.sp_winter_3.name": "Scarabée boule à neige",
+  "card.sp_winter_3.fact": "Les bousiers s’orientent la nuit grâce à la lueur de la Voie lactée.",
+  "card.sp_winter_4.name": "Abeille guirlande",
+  "card.sp_winter_4.fact": "En hiver, les abeilles forment une grappe et font frissonner leurs muscles alaires pour chauffer la ruche."
 }
