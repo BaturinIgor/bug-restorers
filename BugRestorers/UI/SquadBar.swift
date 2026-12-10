@@ -25,6 +25,8 @@ struct SquadBar: View {
                           bonus: session.bonusSpecies == s,
                           bouncing: controller.bounce == s,
                           enabled: session.phase == .playing,
+                          // Idle life only while the level runs (it ran at 15 fps x 5 bugs under the win / fail screens).
+                          idle: session.phase == .playing || session.phase == .animating,
                           skin: s == .ladybug ? nil : controller.skin(for: s)) {
                     controller.select(s)
                 }
@@ -72,6 +74,7 @@ struct SquadSlot: View {
     let bonus: Bool
     let bouncing: Bool
     let enabled: Bool
+    var idle: Bool = true
     /// v2: try-on / equipped skin of the species.
     var skin: SkinDef? = nil
     let action: () -> Void
@@ -81,7 +84,7 @@ struct SquadSlot: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 2) {
-                IdleSquadBug(species: species, skin: skin)
+                IdleSquadBug(species: species, skin: skin, animated: idle)
                     .frame(width: 46, height: 46)
                     .scaleEffect(x: hop ? 0.88 : 1, y: hop ? 1.12 : 1, anchor: .bottom)
                     .offset(y: hop ? -12 : 0)
@@ -217,12 +220,15 @@ struct IdleSquadBug: View {
     let species: Species
     /// v2: the worn skin (try-on or equipped); drawn with its look overlay.
     var skin: SkinDef? = nil
+    /// False: drawn at rest (no TimelineView ticks).
+    var animated: Bool = true
     @ObservedObject private var album = Album.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(species: Species, skin: SkinDef? = nil) {
+    init(species: Species, skin: SkinDef? = nil, animated: Bool = true) {
         self.species = species
         self.skin = skin
+        self.animated = animated
     }
 
     private var phase: Double {
@@ -231,7 +237,7 @@ struct IdleSquadBug: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || !animated)) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
             let period = 2.5 + 3 * phase
             let bt = (t + phase * 11).truncatingRemainder(dividingBy: period)
