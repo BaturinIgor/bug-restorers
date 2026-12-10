@@ -43,7 +43,7 @@ struct PaintingCompleteView: View {
             VStack(spacing: 16) {
                 Spacer(minLength: 10)
                 Text(L("complete.title"))
-                    .font(Theme.display(30))
+                    .font(Theme.heading(30))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)
@@ -66,7 +66,7 @@ struct PaintingCompleteView: View {
 
                 VStack(spacing: 6) {
                     Text(p.localizedTitle)
-                        .font(Theme.display(24))
+                        .font(Theme.heading(24))
                         .fixedSize(horizontal: false, vertical: true)
                         .foregroundColor(Theme.ink)
                         .multilineTextAlignment(.center)

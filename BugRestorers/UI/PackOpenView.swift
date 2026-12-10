@@ -134,7 +134,7 @@ struct PackOpenView: View {
         VStack(spacing: 18) {
             Spacer()
             Text(type.displayName)
-                .font(Theme.display(28))
+                .font(Theme.heading(28))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .foregroundColor(Theme.goldLight)
@@ -222,7 +222,7 @@ struct PackOpenView: View {
                 if flipped {
                     if item.isNew {
                         Text(L("card.new_long"))
-                            .font(Theme.display(24))
+                            .font(Theme.heading(24))
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .foregroundColor(Theme.goldLight)
@@ -263,7 +263,7 @@ struct PackOpenView: View {
         ScrollView {
             VStack(spacing: 16) {
                 Text(L("pack.summary"))
-                    .font(Theme.display(26))
+                    .font(Theme.heading(26))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)

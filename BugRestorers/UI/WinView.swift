@@ -108,7 +108,7 @@ struct WinView: View {
                     .position(x: w * x, y: h * y)
             }
             Text(title)
-                .font(Theme.display(26))
+                .font(Theme.heading(26))
                 .foregroundColor(Color(hex: "#5A1420"))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -130,7 +130,7 @@ struct WinView: View {
                     winBanner(width: min(geo.size.width - 40, 360))
                 } else {
                 Text(title)
-                    .font(Theme.display(34))
+                    .font(Theme.heading(34))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)

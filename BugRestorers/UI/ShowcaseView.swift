@@ -571,7 +571,7 @@ struct SkinRevealView: View {
                 .overlay(SparkBurst(trigger: burst, count: 40, color: Theme.goldLight, speed: 260, confetti: true))
                 VStack(spacing: 6) {
                     Text(skin?.name ?? item.map { SkinText.name($0) } ?? "")
-                        .font(Theme.display(28))
+                        .font(Theme.heading(28))
                         .fixedSize(horizontal: false, vertical: true)
                         .foregroundColor(Theme.goldLight)
                         .multilineTextAlignment(.center)

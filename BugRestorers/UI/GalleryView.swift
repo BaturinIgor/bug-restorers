@@ -120,7 +120,7 @@ struct GalleryView: View {
         VStack(spacing: 10) {
             HStack {
                 Text(L("gallery.title"))
-                    .font(Theme.display(26))
+                    .font(Theme.heading(26))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.textOnDark)
@@ -254,7 +254,7 @@ struct PaintingDetailView: View {
                         .frame(maxWidth: 300)
                     VStack(spacing: 6) {
                         Text(p.localizedTitle)
-                            .font(Theme.display(24))
+                            .font(Theme.heading(24))
                             .fixedSize(horizontal: false, vertical: true)
                             .foregroundColor(Theme.ink)
                             .multilineTextAlignment(.center)

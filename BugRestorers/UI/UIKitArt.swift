@@ -210,7 +210,7 @@ struct KitRibbon: View {
 
     var body: some View {
         Text(title)
-            .font(Theme.display(fontSize))
+            .font(Theme.heading(fontSize))
             .foregroundColor(.white)
             .shadow(color: Color(hex: "#5A1420"), radius: 0, x: 0, y: 2)
             .lineLimit(1)
@@ -278,7 +278,7 @@ struct KitFailBanner: View {
         ZStack {
             KitImage(name: "ui_fail_banner")
             Text(title)
-                .font(Theme.display(22))
+                .font(Theme.heading(22))
                 .foregroundColor(.white)
                 .shadow(color: Color(hex: "#2E3A48"), radius: 0, x: 0, y: 2)
                 .lineLimit(1)

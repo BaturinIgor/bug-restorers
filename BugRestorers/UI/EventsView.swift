@@ -15,7 +15,7 @@ struct EventsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(L("events.title"))
-                    .font(Theme.display(26))
+                    .font(Theme.heading(26))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.textOnDark)
@@ -411,7 +411,7 @@ struct WinterTaleBanner: View {
                 .overlay(alignment: .leading) {
                     GeometryReader { geo in
                         Text(CoreLocale.text("event.winter_tale.title", fallback: "Winter Tale"))
-                            .font(Theme.display(24))
+                            .font(Theme.heading(24))
                             .foregroundColor(.white)
                             .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
                             // Long titles (de "Frühling · Restauratoren-Werkstatt") take a 3rd line and shrink

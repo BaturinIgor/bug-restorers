@@ -80,7 +80,7 @@ struct SceneTitle: View {
 
     var body: some View {
         Text(text)
-            .font(Theme.display(32))
+            .font(Theme.heading(32))
             .lineLimit(2)
             .minimumScaleFactor(0.7)
             .fixedSize(horizontal: false, vertical: true)
@@ -456,7 +456,7 @@ struct NewSpeciesScene: View {
                     .offset(x: run || reduceMotion ? 0 : -320)
                     .rotation3DEffect(.degrees(flipped ? 0 : (reduceMotion ? 0 : 90)), axis: (x: 0, y: 1, z: 0))
                 Text(species.displayName)
-                    .font(Theme.display(26))
+                    .font(Theme.heading(26))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)

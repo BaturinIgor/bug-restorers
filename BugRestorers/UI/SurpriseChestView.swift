@@ -30,7 +30,7 @@ struct SurpriseChestView: View {
                 .onTapGesture { if opened && shown >= prizes.count { onClose() } }
             VStack(spacing: 18) {
                 Text(opened ? L("surprise.title_open") : L("surprise.title"))
-                    .font(Theme.display(28))
+                    .font(Theme.heading(28))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.goldLight)

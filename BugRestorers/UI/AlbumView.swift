@@ -47,7 +47,7 @@ struct AlbumView: View {
         VStack(spacing: 8) {
             HStack {
                 Text(LF("album.season", album.seasonName))
-                    .font(Theme.display(24))
+                    .font(Theme.heading(24))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.textOnDark)

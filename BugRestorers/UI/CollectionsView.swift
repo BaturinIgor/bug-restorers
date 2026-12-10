@@ -38,7 +38,7 @@ struct CollectionsView: View {
     private var header: some View {
         HStack {
             Text(L("tab.collections"))
-                .font(Theme.display(24))
+                .font(Theme.heading(24))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .foregroundColor(Theme.textOnDark)

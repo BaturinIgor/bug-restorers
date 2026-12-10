@@ -47,7 +47,7 @@ struct OfferPopup: View {
             SymbolArt(pid.symbolName, art: pid.artName, size: 52, color: Theme.accentDark, weight: .bold)
         }
         Text(L("product.\(pid.rawValue)"))
-            .font(Theme.display(22))
+            .font(Theme.heading(22))
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .foregroundColor(Theme.ink)

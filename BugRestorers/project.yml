@@ -107,7 +107,7 @@ targets:
         UILaunchScreen:
           UIColorName: AccentColor
         UIRequiresFullScreen: true
-        UIAppFonts: ["Fonts/Nunito-Black.ttf"]
+        UIAppFonts: ["Fonts/Nunito-Black.ttf", "Fonts/YesevaOne-Regular.ttf"]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIStatusBarHidden: false
         ITSAppUsesNonExemptEncryption: false

@@ -259,7 +259,7 @@ struct ScreenHeader: View {
             // Long event titles (th "ฤดูใบไม้ผลิ · เวิร์กช็อป…") wrap to two lines instead of shrinking into the
             // header art; a dark shadow keeps them readable over the painted backdrops.
             Text(title)
-                .font(Theme.display(24))
+                .font(Theme.heading(24))
                 .foregroundColor(Theme.textOnDark)
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)

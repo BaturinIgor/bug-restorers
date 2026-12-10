@@ -301,7 +301,13 @@ struct CreditsSheet: View {
             ?? Bundle.main.url(forResource: "Nunito-OFL", withExtension: "txt"))
             .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
         guard let ofl, !ofl.isEmpty else { return credits }
-        return credits + "\n\nNUNITO FONT LICENSE (Fonts/Nunito-OFL.txt)\n" + ofl
+        var out = credits + "\n\nNUNITO FONT LICENSE (Fonts/Nunito-OFL.txt)\n" + ofl
+        if let y = (Bundle.main.url(forResource: "YesevaOne-OFL", withExtension: "txt", subdirectory: "Fonts")
+            ?? Bundle.main.url(forResource: "YesevaOne-OFL", withExtension: "txt"))
+            .flatMap({ try? String(contentsOf: $0, encoding: .utf8) }) {
+            out += "\n\nYESEVA ONE FONT LICENSE (Fonts/YesevaOne-OFL.txt)\n" + y
+        }
+        return out
     }
     var body: some View {
         VStack(spacing: 8) {

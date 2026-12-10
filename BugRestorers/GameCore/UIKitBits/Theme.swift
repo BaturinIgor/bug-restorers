@@ -138,6 +138,20 @@ enum Theme {
     static func display(_ size: CGFloat, fallback weight: Font.Weight = .heavy) -> Font {
         usesDisplayFont ? .custom(displayFontName, fixedSize: size) : font(size, weight)
     }
+    /// Heading font (Yeseva One, SIL OFL 1.1): museum-style serif for screen titles, ribbons and popup
+    /// titles only. Buttons and numbers stay Nunito. Same language fallback as `display`.
+    static let headingFontName = "YesevaOne-Regular"
+    private static let headingFontAvailable: Bool = {
+        if UIFont(name: headingFontName, size: 12) != nil { return true }
+        if let url = Bundle.main.url(forResource: headingFontName, withExtension: "ttf", subdirectory: "Fonts")
+            ?? Bundle.main.url(forResource: headingFontName, withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        return UIFont(name: headingFontName, size: 12) != nil
+    }()
+    static func heading(_ size: CGFloat, fallback weight: Font.Weight = .heavy) -> Font {
+        (usesDisplayFont && headingFontAvailable) ? .custom(headingFontName, fixedSize: size) : display(size, fallback: weight)
+    }
     /// Dynamic Type display font (scales with `style`).
     static func display(_ style: Font.TextStyle, fallback weight: Font.Weight = .heavy) -> Font {
         usesDisplayFont ? .custom(displayFontName, size: baseSize(style), relativeTo: style) : font(style, weight)
@@ -158,7 +172,7 @@ enum Theme {
         }
     }
 
-    static var titleFont: Font { display(.title) }
+    static var titleFont: Font { heading(28) }
     static let headlineFont = font(.headline, .bold)
     static let bodyFont = font(.body, .semibold)
     static let captionFont = font(.caption, .bold)

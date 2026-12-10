@@ -185,7 +185,7 @@ struct ShopView: View {
                 ScreenHeader(title: L("shop.title"), onBack: onClose)
             } else {
                 Text(L("shop.title"))
-                    .font(Theme.display(26))
+                    .font(Theme.heading(26))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.textOnDark)
@@ -488,7 +488,7 @@ struct ShopView: View {
                 .juicePulse(true, amount: 0.04, period: 1.8)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L("product.starter_pack"))
-                        .font(Theme.display(22))
+                        .font(Theme.heading(22))
                         .foregroundColor(Theme.ink)
                         .lineLimit(2)
                         .minimumScaleFactor(0.7)
