@@ -351,11 +351,13 @@ struct ShopView: View {
                 Text(L("vip.daily.title"))
                     .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.ink)
-                HStack(spacing: 4) {
-                    GemIcon(size: 16)
+                HStack(spacing: 6) {
+                    GemIcon(size: 24)
                     Text("+\(economy.vipDailyGems)")
-                        .font(Theme.font(14, .heavy))
-                        .foregroundColor(Theme.inkSoft)
+                        .font(Theme.display(20))
+                        .foregroundColor(Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
             }
             Spacer()
@@ -374,9 +376,9 @@ struct ShopView: View {
         let owned = economy.ownsSkin(skin.id)
         return HStack(spacing: 12) {
             Image(systemName: "paintbrush.pointed.fill")
-                .font(.system(size: 22, weight: .bold))
+                .font(.system(size: 28, weight: .bold))
                 .foregroundColor(Color(hex: skin.art.shell))
-                .frame(width: 44, height: 44)
+                .frame(width: 52, height: 52)
                 .background(Circle().fill(Color(hex: skin.art.shell2).opacity(0.25)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(skin.name)
@@ -475,13 +477,13 @@ struct ShopView: View {
                                    center: .center, startRadius: 2, endRadius: 52)
                     if let art {
                         KitImage(name: art)
-                            .frame(width: 78, height: 78)
+                            .frame(width: 92, height: 92)
                     } else {
-                        SymbolArt(ProductID.starterPack.symbolName, art: ProductID.starterPack.artName, size: 44,
+                        SymbolArt(ProductID.starterPack.symbolName, art: ProductID.starterPack.artName, size: 52,
                                   color: Theme.accentDark, weight: .bold)
                     }
                 }
-                .frame(width: 96, height: 96)
+                .frame(width: 104, height: 104)
                 .juicePulse(true, amount: 0.04, period: 1.8)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L("product.starter_pack"))
@@ -498,7 +500,7 @@ struct ShopView: View {
             }
             // Contents wrap onto several rows: one HStack of 6+ items was wider than the screen and
             // pushed the whole shop ScrollView content off the left edge.
-            RewardRow(reward: contents, iconSize: 18, wrap: true)
+            RewardRow(reward: contents, iconSize: 28, wrap: true)
             PackOddsButton(reward: contents)
             BuyButton(product: .starterPack, placement: "shop_starter_hero")
         }
@@ -515,7 +517,7 @@ struct ShopView: View {
     private var starterCard: some View {
         VStack(spacing: 10) {
             HStack {
-                SymbolArt(ProductID.starterPack.symbolName, art: ProductID.starterPack.artName, size: 30, color: Theme.accentDark, weight: .bold)
+                SymbolArt(ProductID.starterPack.symbolName, art: ProductID.starterPack.artName, size: 40, color: Theme.accentDark, weight: .bold)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("product.starter_pack"))
                         .font(Theme.display(20))
@@ -528,7 +530,7 @@ struct ShopView: View {
                 }
                 Spacer()
             }
-            RewardRow(reward: ProductID.starterPack.contents, iconSize: 20, wrap: true)
+            RewardRow(reward: ProductID.starterPack.contents, iconSize: 28, wrap: true)
             PackOddsButton(reward: ProductID.starterPack.contents)
             BuyButton(product: .starterPack, placement: "shop_starter")
         }
@@ -537,8 +539,8 @@ struct ShopView: View {
 
     private func boosterRow(_ b: BoosterID) -> some View {
         HStack(spacing: 10) {
-            SymbolArt(b.symbolName, art: b.artName, size: 24, color: b == .ladybug ? Theme.red : Theme.ink, weight: .bold)
-                .frame(width: 44, height: 44)
+            SymbolArt(b.symbolName, art: b.artName, size: 32, color: b == .ladybug ? Theme.red : Theme.ink, weight: .bold)
+                .frame(width: 54, height: 54)
                 .background(Circle().fill(Theme.creamDark))
             VStack(alignment: .leading, spacing: 2) {
                 Text(b.displayName)
@@ -682,12 +684,12 @@ struct ShopView: View {
                 if symbol == "exchange", UIKitArt.has("icon_exchange") {
                     KitImage(name: "icon_exchange")
                 } else if symbol == "coin" || symbol == "exchange" {
-                    CoinIcon(size: 30)
+                    CoinIcon(size: 40)
                 } else {
-                    SymbolArt(symbol, art: symbol == "heart.fill" ? "it_heart" : nil, size: 24, color: color)
+                    SymbolArt(symbol, art: symbol == "heart.fill" ? "it_heart" : nil, size: 32, color: color)
                 }
             }
-                .frame(width: 44, height: 44)
+                .frame(width: 54, height: 54)
                 .background(Circle().fill(Theme.creamDark))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -755,7 +757,7 @@ struct GemPackTile: View {
         let k = storeService.gemsFirstPurchaseMultiplier
         VStack(spacing: 6) {
             tierArt
-                .frame(height: 58)
+                .frame(height: 86)
                 .overlay(alignment: .topTrailing) {
                     if first && k > 1 {
                         Text("x\(k)")
@@ -770,7 +772,7 @@ struct GemPackTile: View {
                     }
                 }
             Text(Self.grouped(first && k > 1 ? product.gemsAmount * k : product.gemsAmount))
-                .font(Theme.display(20))
+                .font(Theme.display(28))
                 .foregroundColor(Theme.ink)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -873,11 +875,11 @@ struct ProductTile: View {
         VStack(spacing: 8) {
             if let art = Self.coinArt(product) {
                 KitImage(name: art)
-                    .frame(height: 58)
+                    .frame(height: 86)
                     .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1.5)
             } else {
-                SymbolArt(product.symbolName, art: product.artName, size: 34, color: product == .noAds ? Theme.red : (product == .packRare ? Theme.blue : Theme.coinDark), weight: .bold)
-                    .frame(height: 40)
+                SymbolArt(product.symbolName, art: product.artName, size: 50, color: product == .noAds ? Theme.red : (product == .packRare ? Theme.blue : Theme.coinDark), weight: .bold)
+                    .frame(height: 70)
             }
             Text(L("product.\(product.rawValue)"))
                 .font(Theme.font(15, .heavy))
@@ -893,8 +895,8 @@ struct ProductTile: View {
             } else {
                 // One row when it fits the tile, otherwise wrap (never wider than the tile).
                 ViewThatFits(in: .horizontal) {
-                    RewardRow(reward: product.contents, iconSize: 16)
-                    RewardRow(reward: product.contents, iconSize: 16, wrap: true)
+                    RewardRow(reward: product.contents, iconSize: 26)
+                    RewardRow(reward: product.contents, iconSize: 26, wrap: true)
                 }
             }
             // Loot box rule: odds of the random packs before the purchase.
@@ -930,9 +932,17 @@ struct BuyButton: View {
                 case .success(let reward):
                     SoundEngine.shared.play(.win)
                     Haptics.shared.success()
-                    AppRouter.shared.showToast(L("shop.thanks"))
-                    onSuccess?()
-                    if reward.packs.values.reduce(0, +) > 0 { AppRouter.shared.push(.packOpen) }
+                    if reward.displayItems.isEmpty {
+                        // Flags only (no_ads, passes, VIP): the short thank-you toast.
+                        AppRouter.shared.showToast(L("shop.thanks"))
+                        onSuccess?()
+                    } else {
+                        // Big reward reveal over any screen; it opens the packs (if any) when claimed.
+                        // Pushed before onSuccess (e.g. the offer popup closing) so the stack never empties
+                        // in between and no queued popup jumps in front of it.
+                        AppRouter.shared.push(.purchaseReward(reward))
+                        onSuccess?()
+                    }
                 case .cancelled:
                     break
                 case .pending:

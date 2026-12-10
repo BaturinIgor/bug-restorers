@@ -129,6 +129,8 @@ enum Overlay: Identifiable, Equatable {
     case photoDetail(String)
     case photoComplete(String)
     case photoChallenge(String)
+    /// Reward reveal after a successful in-app purchase (PurchaseRewardView); packs open after it.
+    case purchaseReward(RewardBundle)
 
     var id: String {
         switch self {
@@ -171,6 +173,7 @@ enum Overlay: Identifiable, Equatable {
         case .photoDetail(let id): return "photo_detail_\(id)"
         case .photoComplete(let id): return "photo_complete_\(id)"
         case .photoChallenge: return "photo_challenge"
+        case .purchaseReward: return "purchase_reward"
         }
     }
 }
@@ -802,6 +805,8 @@ struct OverlayHostV2: View {
             PhotoCompleteView(photoId: id, onClose: onClose)
         case .photoChallenge(let link):
             PhotoChallengeView(link: link, onClose: onClose)
+        case .purchaseReward(let reward):
+            PurchaseRewardView(reward: reward, onClose: onClose)
         default:
             EmptyView()
         }
