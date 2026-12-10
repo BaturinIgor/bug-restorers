@@ -106,17 +106,20 @@ struct TodayRewardCard: View {
                 Spacer()
                 TimerLabel(until: daily.nextResetDate, font: Theme.font(12, .bold), color: Theme.inkSoft)
             }
-            HStack(spacing: 4) {
+            // Two rows of 4 (was one row of 7 at 9 pt: unreadable on device).
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
                 ForEach(0..<min(7, daily.rewardCycle.count), id: \.self) { i in
                     let today = i == daily.rewardCycleDay
-                    VStack(spacing: 2) {
+                    VStack(spacing: 3) {
                         Text(LF("daily.day", i + 1))
-                            .font(Theme.font(9, .heavy))
+                            .font(Theme.font(12, .heavy))
                             .foregroundColor(today ? Theme.ink : Theme.inkSoft)
-                        RewardRow(reward: daily.rewardCycle[i], iconSize: 11)
-                            .scaleEffect(0.75)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        RewardRow(reward: daily.rewardCycle[i], iconSize: 15)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .padding(.horizontal, 3)
+                    .frame(maxWidth: .infinity, minHeight: 58)
                     .background(RoundedRectangle(cornerRadius: 8)
                         .fill(today ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.white.opacity(0.4))))
                     .opacity(i < daily.rewardCycleDay ? 0.5 : 1)
