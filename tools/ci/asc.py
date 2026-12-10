@@ -21,8 +21,14 @@ def token():
                       headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
 
 def call(method, path, body=None, params=None):
-    r = requests.request(method, API + path, params=params, json=body,
-                         headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"}, timeout=60)
+    for attempt in range(3):
+        try:
+            r = requests.request(method, API + path, params=params, json=body,
+                                 headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"}, timeout=60)
+            break
+        except requests.exceptions.RequestException:
+            if attempt == 2: raise
+            time.sleep(5 * (attempt + 1))
     if r.status_code >= 400:
         errs = r.json().get("errors", []) if r.text else []
         raise RuntimeError(f"{method} {path} -> {r.status_code}: " + "; ".join(e.get("detail", e.get("title", "")) for e in errs))
