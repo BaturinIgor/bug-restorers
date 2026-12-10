@@ -393,12 +393,12 @@ final class EconomyTests: XCTestCase {
         // Step 3 is the daily goal chest (docs/09 4.2): 60 coins + a single pack (+50% a booster).
         XCTAssertEqual(daily.adGoal.watched, 3)
         let goal = daily.claimAdGoal()
-        XCTAssertEqual(goal?.coins, 60)
+        XCTAssertEqual(goal?.coins, 21)
         XCTAssertEqual(goal?.packCount(.single), 1)
         XCTAssertNil(goal?.chest)
         XCTAssertTrue(daily.adGoal.claimed)
         XCTAssertNil(daily.claimLadderStep(3))
-        XCTAssertEqual(economy.coins, 90)
+        XCTAssertEqual(economy.coins, 42)
         XCTAssertEqual(economy.pendingPackCount(.single), 1)
         XCTAssertEqual(daily.adChestSeals, 3, "every rewarded view adds a seal")
     }

@@ -51,7 +51,7 @@ final class GeneratorTests: XCTestCase {
     }
 
     func testManySeedsSolvable() {
-        for id in stride(from: 1, through: 500, by: 7) {
+        for id in stride(from: 1, through: 1200, by: 13) {   // bundled 1-1000 and the runtime curve past it
             let p = Generator.params(forLevel: id)
             guard let lv = Generator.generate(params: p, seed: UInt64(id) &* 7919) else { return XCTFail("level \(id) nil") }
             assertSolutionReplays(lv)
@@ -125,8 +125,8 @@ final class GeneratorTests: XCTestCase {
     }
 
     func testGolden_level211Lock() {
-        // python3 -I tools/gen_levels.py --golden  (seed 2011, params(forLevel: 211)); biggest solution move 14 cells
-        guard let lv = Generator.generate(params: Generator.params(forLevel: 211), seed: 2011) else { return XCTFail("nil level") }
+        // python3 -I tools/gen_levels.py --golden  (seed 2011, params_legacy(211), the 500-level build); biggest solution move 14 cells
+        guard let lv = Generator.generate(params: Generator.legacyParams(forLevel: 211), seed: 2011) else { return XCTFail("nil level") }
         XCTAssertEqual(lv.grime, [2,2,2,2,2,4,4,-1,-1,3,2,2,-1,1,-1,-1,3,-1,3,-1,-1,2,-1,1,1,1,1,3,-1,-1,1,1,1,1,1,1,3,1,3,4,2,2,-1,1,3,3,3,1,-1,4,2,3,3,1,4,-1,-1,1,3,4,2,-1,-1,1,4,2,2,1,3,-1,-1,-1,-1,-1,4,3,-1,3,3,3,-1,4,4,-1,3,3,3,3,3,-1,-1,4,4,-1,-1,3,3,3,2,2])
         XCTAssertEqual(lv.layers, [1,1,1,1,1,1,1,0,0,1,1,1,0,1,0,0,1,0,1,0,0,1,0,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,1,2,2,2,1,0,1,1,1,1,1,1,0,0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,0,0,0,1,2,0,1,1,1,0,1,1,0,2,2,2,2,1,0,0,1,1,0,0,2,1,1,2,2])
         XCTAssertEqual(nonNone(lv.special), [31: "crumb", 32: "crumb", 49: "varnish", 68: "sleeper:ant"])
@@ -142,8 +142,8 @@ final class GeneratorTests: XCTestCase {
         assertSolutionReplays(lv)
     }
     func testGolden_level261Resin() {
-        // python3 -I tools/gen_levels.py --golden  (seed 2611, params(forLevel: 261)); biggest solution move 10 cells
-        guard let lv = Generator.generate(params: Generator.params(forLevel: 261), seed: 2611) else { return XCTFail("nil level") }
+        // python3 -I tools/gen_levels.py --golden  (seed 2611, params_legacy(261), the 500-level build); biggest solution move 10 cells
+        guard let lv = Generator.generate(params: Generator.legacyParams(forLevel: 261), seed: 2611) else { return XCTFail("nil level") }
         XCTAssertEqual(lv.grime, [-1,-1,5,5,5,5,-1,-1,-1,-1,-1,-1,4,4,5,5,-1,2,-1,-1,-1,4,2,5,5,5,2,-1,2,2,0,-1,0,2,5,2,1,-1,0,0,-1,0,-1,-1,2,2,1,3,-1,3,0,-1,0,2,2,-1,2,-1,3,-1,-1,2,2,0,-1,2,2,3,-1,3,2,2,2,2,-1,4,4,2,2,-1,-1,-1,0,0,0,4,4,2,-1,-1,-1,-1,0,-1,4,4,3,3,-1,-1])
         XCTAssertEqual(lv.layers, [0,0,1,1,1,1,0,0,0,0,0,0,1,1,1,1,0,1,0,0,0,1,1,1,1,1,1,0,1,1,1,0,1,1,1,1,1,0,1,1,0,1,0,0,1,1,1,1,0,1,1,0,1,1,1,0,1,0,1,0,0,2,1,1,0,1,1,1,0,1,2,2,2,2,0,1,2,1,1,0,0,0,1,1,1,1,2,1,0,0,0,0,1,0,1,1,1,1,0,0])
         XCTAssertEqual(nonNone(lv.special), [0: "frame", 1: "frame", 8: "frame", 9: "frame", 10: "frame", 11: "frame", 15: "sleeper:longhorn", 18: "frame", 19: "frame", 22: "crumb", 55: "frame", 80: "frame", 81: "frame", 88: "frame", 89: "frame", 90: "frame", 91: "frame", 98: "frame", 99: "frame"])
@@ -159,8 +159,8 @@ final class GeneratorTests: XCTestCase {
         assertSolutionReplays(lv)
     }
     func testGolden_level311Arrow() {
-        // python3 -I tools/gen_levels.py --golden  (seed 3111, params(forLevel: 311)); biggest solution move 24 cells
-        guard let lv = Generator.generate(params: Generator.params(forLevel: 311), seed: 3111) else { return XCTFail("nil level") }
+        // python3 -I tools/gen_levels.py --golden  (seed 3111, params_legacy(311), the 500-level build); biggest solution move 24 cells
+        guard let lv = Generator.generate(params: Generator.legacyParams(forLevel: 311), seed: 3111) else { return XCTFail("nil level") }
         XCTAssertEqual(lv.grime, [2,1,1,2,-1,-1,2,-1,1,1,2,1,1,2,2,2,2,2,1,1,1,1,1,2,5,5,2,-1,1,-1,2,2,2,2,2,2,-1,-1,-1,0,-1,-1,-1,2,-1,2,-1,1,1,0,4,-1,4,2,2,2,2,2,-1,0,4,4,4,2,-1,2,0,-1,0,-1,4,4,4,4,4,4,5,0,5,-1,5,5,4,-1,0,-1,0,5,0,2,5,5,4,-1,0,0,5,-1,5,2])
         XCTAssertEqual(lv.layers, [1,1,1,1,0,0,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,0,0,0,1,0,0,0,1,0,1,0,1,1,1,1,0,1,1,1,1,1,1,0,2,1,1,1,1,0,1,2,0,2,0,1,1,1,1,1,1,1,2,1,0,1,1,1,0,1,0,2,1,2,1,1,1,1,0,1,2,1,0,1,1])
         XCTAssertEqual(nonNone(lv.special), [49: "crumb", 99: "sleeper:ant"])
@@ -176,8 +176,8 @@ final class GeneratorTests: XCTestCase {
         assertSolutionReplays(lv)
     }
     func testGolden_level361Mold() {
-        // python3 -I tools/gen_levels.py --golden  (seed 3611, params(forLevel: 361)); biggest solution move 11 cells
-        guard let lv = Generator.generate(params: Generator.params(forLevel: 361), seed: 3611) else { return XCTFail("nil level") }
+        // python3 -I tools/gen_levels.py --golden  (seed 3611, params_legacy(361), the 500-level build); biggest solution move 11 cells
+        guard let lv = Generator.generate(params: Generator.legacyParams(forLevel: 361), seed: 3611) else { return XCTFail("nil level") }
         XCTAssertEqual(lv.grime, [4,-1,0,-1,2,-1,2,-1,1,-1,4,0,0,0,-1,2,1,1,1,1,4,2,0,2,2,1,2,-1,1,2,4,-1,2,2,-1,1,-1,2,1,2,-1,2,-1,2,-1,1,0,0,0,2,2,-1,1,1,1,1,1,1,-1,2,5,5,0,0,0,1,-1,3,3,-1,5,5,-1,4,4,1,-1,-1,1,1,5,5,5,-1,4,4,-1,1,1,1,-1,-1,4,4,-1,4,4,1,1,1])
         XCTAssertEqual(lv.layers, [1,0,1,0,2,0,2,0,1,0,1,1,1,1,0,2,1,1,1,1,1,1,1,1,2,1,2,0,1,1,1,0,1,2,0,1,0,2,1,1,0,1,0,1,0,1,1,1,1,1,1,0,1,1,1,1,1,1,0,1,1,1,1,1,1,1,0,1,1,0,1,1,0,1,1,1,0,0,2,2,1,1,1,0,1,1,0,2,2,2,0,0,1,1,0,1,1,2,2,2])
         XCTAssertEqual(nonNone(lv.special), [0: "crumb", 53: "sleeper:bee"])
@@ -193,8 +193,8 @@ final class GeneratorTests: XCTestCase {
         assertSolutionReplays(lv)
     }
     func testGolden_level411Bridge() {
-        // python3 -I tools/gen_levels.py --golden  (seed 4111, params(forLevel: 411)); biggest solution move 11 cells
-        guard let lv = Generator.generate(params: Generator.params(forLevel: 411), seed: 4111) else { return XCTFail("nil level") }
+        // python3 -I tools/gen_levels.py --golden  (seed 4111, params_legacy(411), the 500-level build); biggest solution move 11 cells
+        guard let lv = Generator.generate(params: Generator.legacyParams(forLevel: 411), seed: 4111) else { return XCTFail("nil level") }
         XCTAssertEqual(lv.grime, [-1,-1,3,-1,5,5,5,5,-1,-1,-1,-1,3,5,4,4,4,4,-1,-1,-1,-1,5,1,-1,0,2,1,2,-1,-1,5,-1,5,1,0,1,2,1,1,5,-1,4,-1,5,1,2,-1,2,-1,4,4,4,4,1,-1,1,0,0,2,0,-1,4,1,3,3,3,1,-1,-1,0,-1,1,5,4,4,0,-1,1,4,-1,-1,-1,5,0,0,0,0,-1,-1,-1,-1,-1,5,-1,-1,0,4,-1,-1])
         XCTAssertEqual(lv.layers, [0,0,1,0,1,1,1,1,0,0,0,0,1,1,1,1,1,1,0,0,0,0,1,1,0,2,1,1,1,0,0,1,0,1,1,2,1,1,1,1,1,0,1,0,1,1,1,0,1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,0,0,1,0,1,2,2,2,1,0,1,1,0,0,0,2,1,1,1,1,0,0,0,0,0,2,0,0,1,1,0,0])
         XCTAssertEqual(nonNone(lv.special), [0: "frame", 1: "frame", 8: "frame", 9: "frame", 10: "frame", 11: "frame", 18: "frame", 19: "frame", 55: "frame", 64: "sleeper:caterpillar", 80: "frame", 81: "frame", 83: "varnish", 86: "crumb", 88: "frame", 89: "frame", 90: "frame", 91: "frame", 98: "frame", 99: "frame"])
@@ -210,8 +210,8 @@ final class GeneratorTests: XCTestCase {
         assertSolutionReplays(lv)
     }
     func testGolden_level461Tunnel() {
-        // python3 -I tools/gen_levels.py --golden  (seed 4611, params(forLevel: 461)); biggest solution move 11 cells
-        guard let lv = Generator.generate(params: Generator.params(forLevel: 461), seed: 4611) else { return XCTFail("nil level") }
+        // python3 -I tools/gen_levels.py --golden  (seed 4611, params_legacy(461), the 500-level build); biggest solution move 11 cells
+        guard let lv = Generator.generate(params: Generator.legacyParams(forLevel: 461), seed: 4611) else { return XCTFail("nil level") }
         XCTAssertEqual(lv.grime, [5,-1,5,2,2,5,5,5,5,5,-1,5,-1,5,5,5,5,5,5,-1,5,-1,5,0,-1,0,0,1,1,1,-1,0,5,5,0,0,5,5,5,5,3,-1,0,0,0,0,-1,0,-1,-1,3,-1,2,0,2,3,3,0,-1,2,3,-1,0,2,0,-1,0,0,0,2,-1,0,2,-1,2,0,-1,0,2,2,4,2,2,2,2,-1,0,0,2,-1,4,-1,2,2,-1,2,2,2,2,2])
         XCTAssertEqual(lv.layers, [1,0,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,0,1,0,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,0,1,0,0,1,0,1,1,1,2,2,1,0,2,1,0,1,1,1,0,1,1,1,2,0,1,1,0,1,1,0,1,2,2,1,1,1,1,1,0,1,1,2,0,1,0,1,1,0,1,1,1,1,1])
         XCTAssertEqual(nonNone(lv.special), [15: "sleeper:caterpillar", 45: "crumb", 50: "varnish", 53: "crumb"])
@@ -227,8 +227,77 @@ final class GeneratorTests: XCTestCase {
         assertSolutionReplays(lv)
     }
 
+    func testGolden_level236Curve() {
+        // python3 -I tools/gen_levels.py --golden  (seed 2361, params(forLevel: 236), curve role normal); biggest solution move 11 cells
+        guard let lv = Generator.generate(params: Generator.params(forLevel: 236), seed: 2361) else { return XCTFail("nil level") }
+        XCTAssertEqual(lv.grime, [5,5,0,0,0,2,2,2,-1,2,5,5,-1,-1,3,1,1,1,2,-1,5,5,-1,3,3,3,3,2,-1,2,5,5,5,-1,3,-1,2,-1,0,2,-1,5,1,-1,1,0,-1,-1,0,2,-1,1,1,1,1,0,4,0,0,0,3,-1,1,-1,-1,0,-1,4,0,4,3,-1,0,0,0,0,0,0,4,-1,4,4,-1,4,4,0,-1,4,-1,4,4,4,4,4,4,0,4,-1,4,4])
+        XCTAssertEqual(lv.layers, [1,1,1,1,1,1,1,1,0,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,1,1,1,1,0,1,1,1,1,0,1,0,1,0,1,1,0,1,1,0,1,1,0,0,1,1,0,1,1,1,1,1,1,1,1,1,2,0,1,0,0,1,0,1,1,1,2,0,1,1,1,1,1,1,1,0,1,1,0,2,2,1,0,1,0,1,1,1,1,2,2,1,1,0,2,2])
+        XCTAssertEqual(nonNone(lv.special), [49: "crumb", 89: "sleeper:longhorn"])
+        XCTAssertEqual(lv.mech?.levelKeys.locks, [[7,9]])
+        XCTAssertNil(lv.mech?.levelKeys.resin)
+        XCTAssertNil(lv.mech?.levelKeys.arrows)
+        XCTAssertNil(lv.mech?.levelKeys.mold)
+        XCTAssertNil(lv.mech?.levelKeys.bridges)
+        XCTAssertNil(lv.mech?.levelKeys.tunnels)
+        XCTAssertEqual(lv.charges, ["ant": 5, "longhorn": 3, "bee": 3, "caterpillar": 5, "scarab": 4])
+        XCTAssertEqual(lv.par, 17)
+        XCTAssertEqual(lv.solution, [[3, 0, 0], [0, 0, 2], [0, 0, 5], [2, 1, 8], [1, 3, 9], [4, 2, 4], [0, 1, 5], [4, 7, 5], [4, 5, 8], [3, 4, 2], [2, 7, 8], [0, 9, 8], [0, 9, 8], [1, 6, 0], [1, 6, 0], [3, 8, 0], [3, 8, 3]])
+        assertSolutionReplays(lv)
+    }
+    func testGolden_level511PairLockArrow() {
+        // python3 -I tools/gen_levels.py --golden  (seed 5111, params(forLevel: 511), curve role normal); biggest solution move 17 cells
+        guard let lv = Generator.generate(params: Generator.params(forLevel: 511), seed: 5111) else { return XCTFail("nil level") }
+        XCTAssertEqual(lv.grime, [-1,-1,0,0,-1,3,-1,0,0,0,0,0,0,-1,5,3,-1,2,-1,0,0,0,2,2,5,3,2,2,2,2,0,-1,2,2,2,2,-1,2,-1,-1,-1,2,2,2,-1,2,-1,1,-1,1,-1,2,2,2,2,2,2,-1,1,-1,-1,4,3,4,3,2,4,1,4,1,-1,-1,4,3,-1,2,1,4,1,1,-1,4,3,4,3,-1,4,-1,4,4,4,4,4,4,4,4,4,4,4,4])
+        XCTAssertEqual(lv.layers, [0,0,1,1,0,2,0,1,1,1,1,1,1,0,1,2,0,1,0,1,1,1,1,1,1,2,1,1,1,1,1,0,1,1,1,2,0,1,0,0,0,1,1,1,0,2,0,1,0,1,0,1,1,2,2,2,2,0,1,0,0,1,1,1,1,2,1,1,1,1,0,0,1,1,0,2,1,1,1,1,0,1,1,1,1,0,1,0,1,1,1,2,2,2,2,1,1,1,1,1])
+        XCTAssertEqual(nonNone(lv.special), [3: "crumb", 25: "sleeper:caterpillar", 98: "crumb"])
+        XCTAssertEqual(lv.mech?.levelKeys.locks, [[21,2],[51,53]])
+        XCTAssertNil(lv.mech?.levelKeys.resin)
+        XCTAssertEqual(lv.mech?.levelKeys.arrows, [[55,3],[99,3]])
+        XCTAssertNil(lv.mech?.levelKeys.mold)
+        XCTAssertNil(lv.mech?.levelKeys.bridges)
+        XCTAssertNil(lv.mech?.levelKeys.tunnels)
+        XCTAssertEqual(lv.charges, ["ant": 5, "longhorn": 4, "bee": 4, "caterpillar": 2, "scarab": 4])
+        XCTAssertEqual(lv.par, 17)
+        XCTAssertEqual(lv.solution, [[3, 1, 0], [0, 0, 2], [1, 0, 5], [1, 0, 5], [4, 0, 9], [1, 1, 4], [3, 2, 2], [4, 5, 5], [4, 2, 7], [0, 5, 3], [2, 5, 8], [0, 7, 8], [2, 7, 7], [2, 7, 2], [0, 8, 9], [0, 9, 1], [2, 7, 3]])
+        assertSolutionReplays(lv)
+    }
+    func testGolden_level611PairBridgeTunnel() {
+        // python3 -I tools/gen_levels.py --golden  (seed 6111, params(forLevel: 611), curve role normal); biggest solution move 12 cells
+        guard let lv = Generator.generate(params: Generator.params(forLevel: 611), seed: 6111) else { return XCTFail("nil level") }
+        XCTAssertEqual(lv.grime, [3,3,1,-1,0,0,1,-1,4,4,-1,2,-1,1,-1,1,-1,-1,4,-1,2,2,2,2,1,4,-1,4,4,-1,-1,2,-1,1,-1,1,4,-1,4,2,-1,2,1,-1,-1,4,1,4,-1,2,3,1,-1,4,4,-1,3,1,4,2,3,4,4,4,4,1,3,0,0,2,3,5,-1,4,-1,1,3,4,4,3,3,5,4,4,1,1,1,1,3,3,3,5,4,4,4,1,-1,3,3,3])
+        XCTAssertEqual(lv.layers, [1,1,1,0,1,1,1,0,1,1,0,1,0,1,0,1,0,0,1,0,1,1,1,1,1,1,0,1,1,0,0,1,0,1,0,1,1,0,1,1,0,1,1,0,0,1,1,1,0,1,1,1,0,1,1,0,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,0,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1])
+        XCTAssertEqual(nonNone(lv.special), [42: "sleeper:longhorn", 46: "crumb", 75: "crumb", 85: "crumb"])
+        XCTAssertNil(lv.mech?.levelKeys.locks)
+        XCTAssertNil(lv.mech?.levelKeys.resin)
+        XCTAssertNil(lv.mech?.levelKeys.arrows)
+        XCTAssertNil(lv.mech?.levelKeys.mold)
+        XCTAssertEqual(lv.mech?.levelKeys.bridges, [[11,3],[94,1]])
+        XCTAssertEqual(lv.mech?.levelKeys.tunnels, [[16,74]])
+        XCTAssertEqual(lv.charges, ["ant": 5, "longhorn": 5, "bee": 3, "caterpillar": 3, "scarab": 2])
+        XCTAssertEqual(lv.par, 16)
+        XCTAssertEqual(lv.solution, [[4, 2, 1], [0, 0, 0], [3, 5, 3], [2, 2, 4], [3, 0, 8], [2, 3, 6], [4, 8, 5], [0, 0, 4], [1, 3, 9], [1, 5, 0], [1, 5, 6], [0, 6, 7], [0, 6, 7], [1, 7, 1], [0, 7, 7], [3, 7, 9]])
+        assertSolutionReplays(lv)
+    }
+    func testGolden_level1011Runtime() {
+        // python3 -I tools/gen_levels.py --golden  (seed 10111, params(forLevel: 1011), curve role normal); biggest solution move 20 cells
+        guard let lv = Generator.generate(params: Generator.params(forLevel: 1011), seed: 10111) else { return XCTFail("nil level") }
+        XCTAssertEqual(lv.grime, [-1,-1,5,-1,2,2,3,4,-1,-1,-1,-1,5,5,2,2,-1,3,-1,-1,5,2,5,2,2,2,2,2,3,4,2,2,2,-1,-1,2,-1,3,-1,3,2,2,2,-1,5,-1,5,-1,5,-1,2,2,2,-1,5,-1,5,5,5,5,2,5,-1,5,5,5,5,-1,5,-1,2,2,5,5,5,5,5,5,5,-1,-1,-1,-1,5,-1,5,1,1,-1,-1,-1,-1,-1,-1,-1,5,4,4,-1,-1])
+        XCTAssertEqual(lv.layers, [0,0,2,0,1,1,1,1,0,0,0,0,2,2,1,1,0,1,0,0,2,1,2,1,1,1,1,1,1,1,1,1,1,0,0,1,0,1,0,1,1,1,1,0,1,0,1,0,2,0,1,1,1,0,1,0,2,2,2,2,1,1,0,1,1,1,1,0,2,0,1,1,1,1,1,1,1,1,2,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,1,1,1,0,0])
+        XCTAssertEqual(nonNone(lv.special), [0: "frame", 1: "frame", 6: "crumb", 8: "frame", 9: "frame", 10: "frame", 11: "frame", 18: "frame", 19: "frame", 40: "sleeper:scarab", 55: "frame", 80: "frame", 81: "frame", 88: "frame", 89: "frame", 90: "frame", 91: "frame", 98: "frame", 99: "frame"])
+        XCTAssertEqual(lv.mech?.levelKeys.locks, [[42,24],[66,73]])
+        XCTAssertNil(lv.mech?.levelKeys.resin)
+        XCTAssertEqual(lv.mech?.levelKeys.arrows, [[14,2],[58,2]])
+        XCTAssertNil(lv.mech?.levelKeys.mold)
+        XCTAssertNil(lv.mech?.levelKeys.bridges)
+        XCTAssertNil(lv.mech?.levelKeys.tunnels)
+        XCTAssertEqual(lv.charges, ["ant": 7, "bee": 2, "caterpillar": 4, "scarab": 4])
+        XCTAssertEqual(lv.par, 15)
+        XCTAssertEqual(lv.solution, [[4, 1, 2], [4, 1, 2], [3, 2, 1], [3, 0, 4], [2, 2, 8], [0, 0, 7], [0, 2, 0], [0, 2, 0], [0, 2, 9], [3, 4, 4], [4, 5, 8], [2, 6, 1], [0, 7, 3], [0, 8, 6], [0, 9, 6]])
+        assertSolutionReplays(lv)
+    }
+
     func testParamsLevels201to500() {
-        XCTAssertEqual(Generator.levelCount, 500)
+        XCTAssertEqual(Generator.levelCount, 1000)
         XCTAssertEqual(Generator.params(forLevel: 200).locksMax, 0)              // levels 1-200: no new mechanic
         XCTAssertFalse(Generator.params(forLevel: 200).hasMechanics)
         XCTAssertEqual(Generator.params(forLevel: 200).varnishMax, 2)
@@ -244,9 +313,55 @@ final class GeneratorTests: XCTestCase {
         XCTAssertEqual(Generator.params(forLevel: 500).width, 10)
         XCTAssertEqual(Generator.params(forLevel: 500).difficulty, 2)
         XCTAssertEqual(Generator.params(forLevel: 455).difficulty, 1)
-        XCTAssertEqual(Generator.params(forLevel: 456).slack, 2)
+        XCTAssertEqual(Generator.params(forLevel: 456).slack, 2)               // 401-500 tier: slack 2, 13-14 pieces
         XCTAssertEqual(Generator.newMechanic[201], "lock")
         XCTAssertEqual(Generator.newMechanic[451], "tunnel")
+    }
+
+    func testCurve201Plus() {
+        // Dec 2026 saw-tooth (tools/gen_levels.py CURVE_TIERS / curve_role)
+        XCTAssertEqual(Generator.curveRole(230), .veryHard)
+        XCTAssertEqual(Generator.curveRole(235), .hard)
+        XCTAssertEqual(Generator.curveRole(250), .boss)
+        XCTAssertEqual(Generator.curveRole(251), .breather)
+        XCTAssertEqual(Generator.curveRole(253), .breather)                  // 3 breather levels after a 50th boss
+        XCTAssertEqual(Generator.curveRole(263), .normal)                    // 2 after the boss 260
+        XCTAssertEqual(Generator.curveRole(249), .ramp)
+        XCTAssertEqual(Generator.curveRole(231), .normal)
+        XCTAssertEqual(Generator.params(forLevel: 231).piecesMin, 11)          // tiers: 11-12 / 12-13 / 13-14 pieces,
+        XCTAssertEqual(Generator.params(forLevel: 231).slack, 3)               // slack 3 / 2 / 2
+        XCTAssertEqual(Generator.params(forLevel: 331).piecesMin, 12)
+        XCTAssertEqual(Generator.params(forLevel: 331).slack, 2)
+        XCTAssertEqual(Generator.params(forLevel: 431).piecesMax, 14)
+        XCTAssertEqual(Generator.params(forLevel: 251).slack, 4)               // breather: +1 spare, -2 pieces
+        XCTAssertEqual(Generator.params(forLevel: 251).piecesMin, 9)
+        XCTAssertEqual(Generator.params(forLevel: 249).piecesMin, 12)          // ramp: +1 piece
+        XCTAssertEqual(Generator.params(forLevel: 235).slack, 2)               // hard: slack - 1, +2 pieces
+        XCTAssertEqual(Generator.params(forLevel: 235).piecesMin, 13)
+        XCTAssertEqual(Generator.params(forLevel: 335).slack, 1)
+        XCTAssertEqual(Generator.params(forLevel: 330).slack, 1)               // very hard: slack 1, +3 pieces
+        XCTAssertEqual(Generator.params(forLevel: 330).piecesMin, 15)
+        XCTAssertEqual(Generator.params(forLevel: 330).difficulty, 2)
+        XCTAssertEqual(Generator.params(forLevel: 335).difficulty, 1)
+        for id in 201...1300 {
+            XCTAssertGreaterThanOrEqual(Generator.params(forLevel: id).slack, 1, "level \(id)")
+        }
+        // 501+: a pair of mechanics per 50-level block, cycling past the bundled 1000
+        XCTAssertEqual(Generator.params(forLevel: 511).locksMin, 1)
+        XCTAssertEqual(Generator.params(forLevel: 511).arrowsMax, 2)
+        XCTAssertEqual(Generator.params(forLevel: 612).tunnelsMax, 1)
+        XCTAssertEqual(Generator.params(forLevel: 612).bridgesMax, 3)
+        XCTAssertEqual(Generator.params(forLevel: 1011).locksMax, 2)           // block 11 = pair 1 again
+        XCTAssertEqual(Generator.params(forLevel: 1011).piecesMin, 12)         // runtime tier past 1000
+        XCTAssertEqual(Generator.params(forLevel: 1011).slack, 2)
+        XCTAssertEqual(Generator.newMechanic[501], "lock+arrow")
+        // levels 1-200 keep the band table
+        XCTAssertEqual(Generator.params(forLevel: 150), Generator.legacyParams(forLevel: 150))
+        // past the bundled 1000: generated at runtime on the curve (python: seed 1001 * 7919 -> 10x10, par 21)
+        let lv = LevelStore.generatedLevel(1001, paintingIds: [])
+        XCTAssertEqual(lv.id, 1001)
+        XCTAssertEqual(lv.width, 10)
+        XCTAssertEqual(lv.par, 21)
     }
 
     // MARK: helpers

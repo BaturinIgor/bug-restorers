@@ -7,7 +7,9 @@ the same seed gives the same level in Python and Swift (golden tests in
 `BugRestorers/Tests/GeneratorTests.swift`).
 
 Usage:
-    python3 -I tools/gen_levels.py              # generate 500 levels (stored seeds), verify, write JSON
+    python3 -I tools/gen_levels.py              # generate 1000 levels (stored seeds), verify, write JSON
+    python3 -I tools/gen_levels.py --tune --curve [--levels 201-1000] [--cache /tmp/curve.json]
+                                                # Dec 2026 curve: seeds of 201-1000 (sim_players.tune_curve)
     python3 -I tools/gen_levels.py --tune       # re-pick seeds with the human-like bot (slow, see sim_players.py)
     python3 -I tools/gen_levels.py --golden     # print golden boards for the Swift tests
     python3 -I tools/gen_levels.py --tune --boss         # docs/09: 26 boss levels (tools/boss_levels.json)
@@ -1018,7 +1020,16 @@ NEW_MECHANIC = {1: 'ant', 4: 'guest_caterpillar', 6: 'ladybug', 11: 'longhorn', 
 
 # Levels 201-500 (spec 02 section 4.1): a new mechanic every 50 levels. The band's own mechanic is on every level
 # of the band; on even levels one earlier 201+ mechanic comes back (rotation), with a smaller count.
-LEVEL_COUNT = 500
+# Levels 501+ (Dec 2026): no new mechanic; every 50 levels a new PAIR of the six mechanics (MECH_PAIRS, cycling
+# past 1000 in the runtime generator), both on every level of the block (first with its own count, second with
+# the "comes back" count).
+LEVEL_COUNT = 1000
+LEGACY_LEVEL_COUNT = 500   # boss levels <= 500 keep the parameters (and so the boards) of the 500-level build
+PAIRS_FROM = 501
+MECH_PAIRS = [('lock', 'arrow'), ('resin', 'mold'), ('bridge', 'tunnel'), ('lock', 'mold'), ('arrow', 'tunnel'),
+              ('resin', 'bridge'), ('mold', 'tunnel'), ('lock', 'bridge'), ('arrow', 'resin'), ('lock', 'tunnel')]
+# 501-951: first level of each mechanic-pair block, key "<a>+<b>" (no tutorial text yet: the UI ignores unknown keys)
+NEW_MECHANIC.update({lid: '+'.join(MECH_PAIRS[(lid - 501) // 50]) for lid in range(501, 1000, 50)})
 MECH_BANDS = [(201, 'lock'), (251, 'resin'), (301, 'arrow'), (351, 'mold'), (401, 'bridge'), (451, 'tunnel')]
 MECH_PARAM = {'lock': 'locks', 'resin': 'resin', 'arrow': 'arrows', 'mold': 'mold', 'bridge': 'bridges',
               'tunnel': 'tunnels'}
@@ -1028,6 +1039,9 @@ MECH_COUNT_BACK = {'lock': (1, 1), 'resin': (1, 2), 'arrow': (1, 2), 'mold': (1,
 
 def mechanics_for_level(level_id):
     """[(mechanic, min, max)] of a campaign level (empty below 201)."""
+    if level_id >= PAIRS_FROM:
+        a, b = mech_pair(level_id)
+        return [(a,) + MECH_COUNT[a], (b,) + MECH_COUNT_BACK[b]]
     own = [k for k, (first, _) in enumerate(MECH_BANDS) if first <= level_id]
     if not own:
         return []
@@ -1040,14 +1054,105 @@ def mechanics_for_level(level_id):
         out.append((back,) + MECH_COUNT_BACK[back])
     return out
 
+
+def mech_pair(level_id):
+    """Levels 501+: the two mechanics of the level's 50-level block."""
+    return MECH_PAIRS[((level_id - PAIRS_FROM) // 50) % len(MECH_PAIRS)]
+
 MAX_COMP = 24          # a touching piece may not grow its same-colour group beyond this many cells
 COMBO_MIN = 10         # "Glutton!" size; levels >= 4 need such a move in the optimal solution
 COMBO_FROM = 4         # first level with a combo piece (levels 1-3 are the tutorial)
 GUEST_LEVELS = (4, 20)  # a "guest" caterpillar lays the combo piece before any combo bug is unlocked
 
 
+# Levels 201+ (Dec 2026 curve): three tiers 201-300 / 301-400 / 401-500 with more pieces and less spare charge
+# (slack 3 / 2 / 2, pieces 11-12 / 12-13 / 13-14), then 501+ (bundled up to LEVEL_COUNT, generated at runtime
+# beyond) where every level carries a pair of mechanics. Saw-tooth inside each tier (curve_role): every 10th level
+# very hard (slack 1, +3 pieces), every other 5th hard (slack - 1, +2 pieces), bosses (docs/09 table), a 2-3 level
+# easier "breather" after each boss (slack + 1, -2 pieces) and a 2-level "ramp" before it (+1 piece). Spare charges
+# never drop below 1 (owner rule: charges >= par + 1). Bundled levels get their seed from the human-like bot
+# (sim_players.tune_curve); levels past LEVEL_COUNT are generated at runtime (Swift Generator) with the plain seed
+# and no tuning, so their tier is a bit milder. Untuned boards (default seed, human-like bot, Dec 2026 survey):
+# normal first try ~80% / ~70% / ~43% (slack 1; now slack 2) / ~55% in 201-300 / 301-400 / 401-500 / 501-1000.
+# (first, last, pieces min, pieces max, slack of a normal level); last None = open end.
+CURVE_TIERS = [
+    (201, 300, 11, 12, 3),
+    (301, 400, 12, 13, 2),
+    (401, 500, 13, 14, 2),
+    (501, 1000, 13, 14, 2),      # + a pair of mechanics on every level (MECH_PAIRS)
+    (1001, None, 12, 13, 2),     # runtime only (Swift Generator, no seed tuning): a bit milder
+]
+BOSS_FIXED = (30, 45)
+BOSS_EVERY = (75, 25)          # every 25th level from 75
+BOSS_EXTRA = (220, 40)         # every 40th level from 220 (levels_v2.BOSS_CFG, Swift BossLevelsConfig.standard)
+
+
+def is_boss_level(level_id):
+    """docs/09 section 3 boss table rule (open-ended; levels_v2.boss_levels lists it up to LEVEL_COUNT)."""
+    if level_id in BOSS_FIXED:
+        return True
+    if level_id >= BOSS_EVERY[0] and (level_id - BOSS_EVERY[0]) % BOSS_EVERY[1] == 0:
+        return True
+    return level_id >= BOSS_EXTRA[0] and (level_id - BOSS_EXTRA[0]) % BOSS_EXTRA[1] == 0
+
+
+def curve_role(level_id):
+    """Saw-tooth role of a level 201+: boss / very_hard / hard / breather / ramp / normal (first match wins)."""
+    if is_boss_level(level_id):
+        return 'boss'
+    if level_id % 10 == 0:
+        return 'very_hard'
+    if level_id % 5 == 0:
+        return 'hard'
+    if (is_boss_level(level_id - 1) or is_boss_level(level_id - 2)
+            or (is_boss_level(level_id - 3) and (level_id - 3) % 50 == 0)):
+        return 'breather'
+    if is_boss_level(level_id + 1) or is_boss_level(level_id + 2):
+        return 'ramp'
+    return 'normal'
+
+
+def curve_tier(level_id):
+    for t in CURVE_TIERS:
+        if t[0] <= level_id and (t[1] is None or level_id <= t[1]):
+            return t
+    return CURVE_TIERS[-1]
+
+
 def params_for_level(level_id):
-    """Generator parameters for campaign level `level_id` (1-based). Levels > 500 reuse the last band."""
+    """Generator parameters for campaign level `level_id` (1-based): levels 1-200 as before (`params_legacy`),
+    201+ from the tier curve (`_params_curve`)."""
+    if level_id <= 200:
+        return params_legacy(level_id)
+    return _params_curve(level_id)
+
+
+def _params_curve(level_id):
+    """Levels 201+: CURVE_TIERS + curve_role (see above). Same board size, species, density and specials as the
+    old 201-500 band."""
+    p = params_legacy(level_id)     # size 10, five species, density 75-90, 6 colours, touch 40, specials
+    _, _, pmin, pmax, slack = curve_tier(level_id)
+    p['piecesMin'], p['piecesMax'], p['slack'], p['difficulty'] = pmin, pmax, slack, 0
+    role = curve_role(level_id)
+    if role in ('boss', 'very_hard'):
+        p['difficulty'] = 2
+        p['piecesMin'] += 3; p['piecesMax'] += 3
+        p['slack'] = 1
+    elif role == 'hard':
+        p['difficulty'] = 1
+        p['piecesMin'] += 2; p['piecesMax'] += 2
+        p['slack'] = max(1, p['slack'] - 1)
+    elif role == 'breather':
+        p['piecesMin'] -= 2; p['piecesMax'] -= 2
+        p['slack'] += 1
+    elif role == 'ramp':
+        p['piecesMin'] += 1; p['piecesMax'] += 1
+    return p
+
+
+def params_legacy(level_id):
+    """Generator parameters of the 500-level build (levels > 500 reuse the last band). Used for levels 1-200 and
+    for the bundled boss levels 201-500 (levels_v2.campaign_params), which stay as they were."""
     band = BANDS[-1]
     for b in BANDS:
         if b[0] <= level_id <= b[1]:
@@ -1105,7 +1210,7 @@ def params_for_level(level_id):
 
 def daily_params():
     """Daily puzzle (spec section 9): 8x8, 4 species, like levels 61-80 without saw-tooth."""
-    p = params_for_level(62)
+    p = params_legacy(62)
     p['difficulty'] = 0
     p['introduce'] = None
     p['guest'] = None
@@ -1742,11 +1847,19 @@ def board_ascii(lv):
 def main(argv):
     if '--golden' in argv:
         cases = [(12345, 35), (20261207, 'daily'), (987654321, 150), (555, 107), (4242, 12),
-                 # levels 201+: one seed per mechanic (odd levels: only the band's own mechanic)
-                 (2011, 211), (2611, 261), (3111, 311), (3611, 361), (4111, 411), (4611, 461)]
+                 # levels 201+: one seed per mechanic (odd levels: only the band's own mechanic), with the
+                 # parameters of the 500-level build (Swift Generator.legacyParams)
+                 (2011, -211), (2611, -261), (3111, -311), (3611, -361), (4111, -411), (4611, -461),
+                 # Dec 2026 curve (Swift Generator.params): 201-300 tier, mechanic pairs, runtime tier past 1000
+                 (2361, 236), (5111, 511), (6111, 611), (10111, 1011)]
         for seed, lid in cases:
-            lv = generate(daily_params() if lid == 'daily' else params_for_level(lid), seed)
-            print('seed', seed, 'level params', lid, 'biggest move', lv['_combo'])
+            if lid == 'daily':
+                p = daily_params()
+            else:
+                p = params_legacy(-lid) if lid < 0 else params_for_level(lid)
+            lv = generate(p, seed)
+            print('seed', seed, 'level params', lid, '(legacy)' if lid != 'daily' and lid < 0 else '',
+                  'biggest move', lv['_combo'])
             print(json.dumps({k: lv[k] for k in ('grime', 'layers', 'special', 'charges', 'par', 'solution', 'mech')}))
         return
     if '--tune' in argv and '--boss' in argv:

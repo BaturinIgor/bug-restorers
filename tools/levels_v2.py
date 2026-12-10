@@ -112,7 +112,8 @@ ONBOARDING_CHANGED = tuple(ONBOARDING_CUSTOM) + ONBOARDING_SEARCH
 def campaign_params(lid, variant=None):
     """params_for_level + doc 10 overrides (levels 13-16) + boss slack 0. params_for_level itself is unchanged,
     so the Swift port (Generator.params(forLevel:)) and its golden tests stay valid."""
-    p = G.params_for_level(lid)
+    # boss levels 201-500 keep the parameters of the 500-level build (their seeds / variants are tuned for them)
+    p = G.params_legacy(lid) if (is_boss(lid) and lid <= G.LEGACY_LEVEL_COUNT) else G.params_for_level(lid)
     if lid == 13:   # first "hard restoration": difficulty 1, +2 pieces, slack 1
         p['difficulty'] = 1
         p['piecesMin'] += 2

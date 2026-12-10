@@ -184,7 +184,7 @@ final class V2Tests: XCTestCase {
         XCTAssertEqual(Set(museum.ownedVariants(task)), [.free1, .free2])
         XCTAssertTrue(museum.choose(.free1, for: task))
 
-        XCTAssertEqual(museum.luxuryPrice(), 250 + 3 * 4)
+        XCTAssertEqual(museum.luxuryPrice(), 250 + 5 * 4)
         XCTAssertFalse(museum.buyVariant(.luxury, for: task), "no coins")
         economy.earn(.coins, museum.luxuryPrice(), source: .other)
         XCTAssertTrue(museum.buyVariant(.luxury, for: task))

@@ -21,6 +21,9 @@ Also measured per level:
 Usage:
   python3 -I tools/sim_players.py                 # report for levels_bugs.json, N=40
   python3 -I tools/sim_players.py --n 10 --levels 1-40
+  python3 -I tools/sim_players.py --curve --n 20  # levels 201+: win per tier x saw-tooth role (Dec 2026 curve)
+  python3 -I tools/gen_levels.py --tune --curve [--levels 201-1000 | --ids ...] [--k 6] [--n 12] [--tol 0.08]
+                  [--bot-base 300000] [--cache /tmp/curve.json]   # Dec 2026 curve seeds (re-tune: other --bot-base)
   python3 -I tools/gen_levels.py --tune [--k 16] [--n 24] [--levels 31-60 | --ids 5,17]  # pick seeds (tools/level_seeds.json)
   python3 -I tools/gen_levels.py --tune --essential [--n 24] [--cache /tmp/ess.json]  # arrow 301-350 / tunnel 451-500:
                                                   # only seeds whose band mechanic is essential (round-3 fix)
@@ -163,8 +166,36 @@ def whole_caps(g, p, key):
 
 
 def _unmatched(units, ch):
-    """units: list of species bitmasks (one per needed move); greedy-augmenting matching against charges.
-    Returns how many units cannot get a charge."""
+    """units: list of species bitmasks (one per needed move); maximum matching against charges.
+    Returns how many units cannot get a charge. Hall's deficiency formula over the 32 species subsets T:
+    max(0, max_T #units with mask within T - charges of T), equal to the size of a maximum matching's
+    deficit (the same number the former augmenting-path matching returned, ~10x faster)."""
+    f = [0] * 32
+    for u in units:
+        f[u] += 1
+    return _deficit(f, ch)
+
+
+def _deficit(f, ch):
+    """`_unmatched` on unit counts per species mask (f: 32 counts; f is copied)."""
+    f = list(f)
+    for sp in range(PLAY_N):          # sum over submasks
+        bit = 1 << sp
+        for t in range(32):
+            if t & bit:
+                f[t] += f[t ^ bit]
+    c0, c1, c2, c3, c4 = (max(0, c) for c in ch[:PLAY_N])
+    worst = 0
+    for t in range(1, 32):
+        d = f[t] - ((c0 if t & 1 else 0) + (c1 if t & 2 else 0) + (c2 if t & 4 else 0) + (c3 if t & 8 else 0) +
+                    (c4 if t & 16 else 0))
+        if d > worst:
+            worst = d
+    return worst
+
+
+def _unmatched_kuhn(units, ch):
+    """Reference implementation of `_unmatched` (augmenting paths), kept for the equivalence check."""
     slots = [sp for sp in range(PLAY_N) for _ in range(max(0, ch[sp]))]
     match = [-1] * len(slots)
 
@@ -190,36 +221,37 @@ def smart_scores(g, moves):
     layers), and do the charges cover them? Groups no bug can eat whole count as 2 moves.
     Score (bigger = better): -1000 per group-move left without a charge, -100 per group that needs
     more than one bite, +50 if the move eats its whole group, + cells eaten."""
+    def unit(p):   # (mask, count, broken) of one part
+        caps = whole_caps(g, p, Solver.key(p))
+        need = max(p.values())
+        return (caps, need, 0) if caps else (31, 2 * need, 1)
+
+    base = [unit(p) for p in g.parts]
+    f0 = [0] * 32
+    broken0 = 0
+    for m, k, br in base:
+        f0[m] += k
+        broken0 += br
     out = []
+    cache = {}
     for pi, sp, i, e in moves:
         sub, freed = g.after(pi, e, sp, i)
         ch = list(g.charges)
         ch[sp] -= 1
         for s in freed:
             ch[s] += 1
-        units = []
-        broken = 0
-        for k, p in enumerate(g.parts):
-            if k == pi:
-                continue
-            key = Solver.key(p)
-            caps = whole_caps(g, p, key)
-            need = max(p.values())
-            if caps:
-                units += [caps] * need
-            else:
-                broken += 1
-                units += [31] * (2 * need)
+        m, k, br = base[pi]
+        f = list(f0)
+        f[m] -= k
+        broken = broken0 - br
         for p in sub:
-            key = Solver.key(p)
-            caps = whole_caps(g, p, key)
-            need = max(p.values())
-            if caps:
-                units += [caps] * need
-            else:
-                broken += 1
-                units += [31] * (2 * need)
-        lost = _unmatched(units, ch)
+            m2, k2, br2 = unit(p)
+            f[m2] += k2
+            broken += br2
+        ck = (tuple(f), tuple(ch))
+        lost = cache.get(ck)
+        if lost is None:
+            lost = cache[ck] = _deficit(f, ch)
         whole = len(e) == len(g.parts[pi])
         out.append(-1000 * lost - 100 * broken + (50 if whole else 0) + len(e))
     return out
@@ -422,20 +454,31 @@ ESSENTIAL_FIRST = 3        # the first 3 levels of each such band: 100%
 ESSENTIAL_SHARE = 0.70     # the rest of the band: >= 70%
 
 
+# Levels 201+ (Dec 2026 curve, gen_levels.CURVE_TIERS / curve_role): human-like first-try aim of a normal level per
+# tier; breather +10, ramp -5 points; hard 48-55%, very hard 45-52%; bosses 501+ 30-38% like the docs/09 table.
+CURVE_AIM = [(201, 300, 0.80), (301, 400, 0.70), (401, 500, 0.62), (501, None, 0.60)]
+
+
+def curve_aim(lid):
+    for a, b, aim in CURVE_AIM:
+        if a <= lid and (b is None or lid <= b):
+            return aim
+    return CURVE_AIM[-1][2]
+
+
 def target_band(lv):
     """(lo, hi, aim) for the human-like bot's first-try win rate."""
     lid, d = lv['id'], lv['difficulty']
     if lid > 200:
-        # levels 201-500 (spec 02 section 6): 201-300 65-80%, 301-500 60-78%, hard 50-62%, very hard 40-52%;
-        # the first level of a new mechanic aims a bit higher
-        lo, hi, aim = (0.65, 0.80, 0.72) if lid <= 300 else (0.60, 0.78, 0.69)
-        if lid in G.NEW_MECHANIC:
-            aim = 0.78 if lid <= 300 else 0.75
-        if d == 1:
-            lo, hi, aim = 0.50, 0.62, 0.56
-        if d == 2:
-            lo, hi, aim = 0.40, 0.52, 0.46
-        return lo, hi, aim
+        role = G.curve_role(lid)
+        if role == 'boss':
+            return 0.30, 0.38, 0.34
+        if role == 'very_hard':
+            return 0.45, 0.52, 0.47
+        if role == 'hard':
+            return 0.48, 0.55, 0.52
+        aim = curve_aim(lid) + {'breather': 0.10, 'ramp': -0.05}.get(role, 0.0)
+        return aim - 0.08, min(1.0, aim + 0.08), aim
     if lid <= 30:
         lo, hi, aim = 0.90, 1.00, 0.97
         if d == 1:
@@ -633,7 +676,134 @@ def tune_essential(ids, n, want=6, jmax=4000, jmax_first=12000, top=2, cache=Non
     return {lid: done[lid] for lid in ids if done.get(lid)}
 
 
+# ---------------------------------------------------------------------------
+# Dec 2026 curve tuner (levels 201+ except the boss levels <= 500, which keep their docs/09 table entries)
+# ---------------------------------------------------------------------------
+CURVE_N = 12          # human-like runs per candidate (6 first: a candidate far off the aim is dropped after them)
+CURVE_K = 6           # candidates measured per level (stops early once within CURVE_TOL of the aim)
+CURVE_K_HARD = 10     # ... on hard / very hard / boss levels, whose untuned boards are further off the aim
+CURVE_TOL = 0.08
+CURVE_BOT_BASE = 300000   # bot seeds of the tuner (--bot-base: a re-tune of chosen levels measures with fresh ones;
+                          # curve_report uses 500000)
+CURVE_DROP = 0.35     # |win - aim| after the first half of the runs that drops a candidate
+ESS_SCAN = 120        # arrow / tunnel bands: seeds scanned for an essential candidate (first 3 levels: 3x)
+
+
+def human_rate(lv, n, base, start=0):
+    """First-try win rate of the human-like bot over n runs (bot seeds base * 1000 + start + k)."""
+    b = Board.from_level(lv)
+    solver = Solver.for_board(b, [SP_INDEX[x] for x in lv['charges']], DEAD_END_NODES)
+    return sum(play_human(lv, random.Random(base * 1000 + start + k), solver)[0] for k in range(n)) / n
+
+
+def curve_penalty(lv):
+    """Soft constraints of a 201+ candidate: combo (+0.5), the level's first mechanic on the board (+0.4),
+    the second one (+0.1), the greedy order loses a move (+0.05 if not)."""
+    lid = lv['id']
+    big, _ = solution_stats(lv)
+    keys = [G.MECH_PARAM[m] for m, _, _ in G.mechanics_for_level(lid)]
+    pen = 0.5 if big < G.COMBO_MIN else 0.0
+    pen += 0.4 if keys and keys[0] not in lv else 0.0
+    pen += 0.1 * sum(1 for k in keys[1:] if k not in lv)
+    pen += 0.05 if not order_matters(lv) else 0.0
+    return pen
+
+
+def _curve_one(args):
+    """Seeds default_seed(lid, j), j = 0..: score = |human-like win - aim| + curve_penalty (candidates with a
+    penalty >= 0.4 only as a last resort). Sequential test: n/2 runs, dropped if more than CURVE_DROP off the
+    aim, else n runs; the first candidate within tol wins, else the best of k measured ones. In the arrow /
+    tunnel bands (ESSENTIAL_BANDS) only candidates whose band mechanic is essential are measured (falls back to
+    any candidate if none of ESS_SCAN seeds is). Returns (lid, [seed, score, win, essential])."""
+    lid, n, k, tol, pids = args
+    ess = next((key for key, (lo, hi) in ESSENTIAL_BANDS.items() if lo <= lid <= hi), None)
+    half = n // 2
+    if G.curve_role(lid) in ('hard', 'very_hard', 'boss'):
+        k = max(k, CURVE_K_HARD)
+    for need_ess, strict in ([(True, True), (False, True), (False, False)] if ess else [(False, True), (False, False)]):
+        first = any(lo <= lid < lo + ESSENTIAL_FIRST for lo, _ in ESSENTIAL_BANDS.values())
+        jmax = ESS_SCAN * (3 if first else 1) if need_ess else 5 * k
+        best, tried = None, 0
+        for j in range(jmax):
+            seed = G.default_seed(lid, j)
+            lv = G.build_level(lid, seed, pids)
+            if lv is None:
+                continue
+            pen = curve_penalty(lv)
+            if strict and pen >= 0.4:
+                continue
+            if best is not None and pen >= best[1]:
+                continue
+            if need_ess and not (ess in lv and mech_essential(lv, ess)):
+                continue
+            aim = target_band(lv)[2]
+            tried += 1
+            w = human_rate(lv, half, lid + CURVE_BOT_BASE)
+            if abs(w - aim) <= CURVE_DROP:
+                w = (w * half + human_rate(lv, n - half, lid + CURVE_BOT_BASE, half) * (n - half)) / n
+            sc = abs(w - aim) + pen
+            if best is None or sc < best[1]:
+                best = [seed, sc, w, bool(need_ess)]
+            if sc <= tol or tried >= k:
+                break
+        if best is not None:
+            return lid, best
+    return lid, None
+
+
+def tune_curve(ids, n=CURVE_N, k=CURVE_K, tol=CURVE_TOL, cache=None, procs=4):
+    """Parallel per-level seed choice for the Dec 2026 curve. Progress in `cache` (JSON) so a run resumes."""
+    pids = G.painting_ids()
+    done = {}
+    if cache and os.path.exists(cache):
+        with open(cache) as f:
+            done = {int(a): b for a, b in json.load(f).items()}
+    todo = [lid for lid in ids if lid not in done]
+    # slow (essential-scan) levels first so they do not finish last on one core
+    todo.sort(key=lambda lid: (not any(lo <= lid <= hi for lo, hi in ESSENTIAL_BANDS.values()), lid))
+    with Pool(procs) as pool:
+        for i, (lid, best) in enumerate(pool.imap_unordered(_curve_one, [(lid, n, k, tol, pids) for lid in todo])):
+            done[lid] = best
+            if best:
+                print('curve level %d: seed %d score %.3f win %.2f%s' % (
+                    lid, best[0], best[1], best[2], ' essential' if best[3] else ''), flush=True)
+            if cache:   # every level: a tuned level costs seconds to minutes, the dump milliseconds
+                with open(cache, 'w') as f:
+                    json.dump({str(a): b for a, b in sorted(done.items())}, f)
+    return {lid: done[lid] for lid in ids if done.get(lid)}
+
+
+def _curve_eval(args):
+    lv, n = args
+    return lv['id'], human_rate(lv, n, lv['id'] + 500000)
+
+
+def curve_report(levels, n=20, procs=4):
+    """Dec 2026 curve: human-like first-try win per tier and role (fresh bot seeds, not the tuner's), fail rate
+    (1 - win) and "stuck" levels (win <= 25%). Prints a markdown table; returns {id: win}."""
+    lvs = [lv for lv in levels if lv['id'] > 200]
+    with Pool(procs) as pool:
+        win = dict(pool.imap_unordered(_curve_eval, [(lv, n) for lv in lvs], chunksize=2))
+    tiers = [(201, 300), (301, 400), (401, 500), (501, 750), (751, 1000)]
+    roles = ['normal', 'breather', 'ramp', 'hard', 'very_hard', 'boss']
+    print('| Levels | ' + ' | '.join(roles) + ' | fail (all) | stuck levels (<=25%) |')
+    print('|---|' + '---|' * (len(roles) + 2))
+    for a, b in tiers:
+        band = [lv for lv in lvs if a <= lv['id'] <= b]
+        if not band:
+            continue
+        cells = []
+        for r in roles:
+            ws = [win[lv['id']] for lv in band if G.curve_role(lv['id']) == r]
+            cells.append('%s (%d)' % (fmt_pct(sum(ws) / len(ws)).strip(), len(ws)) if ws else '-')
+        ws = [win[lv['id']] for lv in band]
+        print('| %d-%d | %s | %s | %d |' % (a, b, ' | '.join(cells), fmt_pct(1 - sum(ws) / len(ws)).strip(),
+                                            sum(1 for w in ws if w <= 0.25)))
+    return win
+
+
 def tune_and_save(argv):
+    global CURVE_BOT_BASE, CURVE_K_HARD
     k = _arg(argv, '--k', 16)
     n = _arg(argv, '--n', 24)
     lo, hi = 1, 200
@@ -644,7 +814,19 @@ def tune_and_save(argv):
         ids = [int(x) for x in argv[argv.index('--ids') + 1].split(',')]
     pids = G.painting_ids()
     seeds = G.load_seeds()
-    if '--essential' in argv:
+    if '--curve' in argv:
+        # Dec 2026: levels 201-LEVEL_COUNT (default), boss levels <= 500 excluded (docs/09 table)
+        if '--levels' not in argv and '--ids' not in argv:
+            ids = list(range(201, G.LEVEL_COUNT + 1))
+        ids = [lid for lid in ids if not (G.is_boss_level(lid) and lid <= G.LEGACY_LEVEL_COUNT)]
+        cache = argv[argv.index('--cache') + 1] if '--cache' in argv else None
+        CURVE_BOT_BASE = _arg(argv, '--bot-base', CURVE_BOT_BASE)
+        CURVE_K_HARD = max(CURVE_K_HARD, _arg(argv, '--k', CURVE_K))
+        k, n = _arg(argv, '--k', CURVE_K), _arg(argv, '--n', CURVE_N)
+        out = tune_curve(ids, n, k, _arg(argv, '--tol', CURVE_TOL), cache)
+        for lid, best in out.items():
+            seeds[lid] = best[0]
+    elif '--essential' in argv:
         # round-3: arrow / tunnel bands with the hard "mechanic is essential" constraint (default: both bands)
         if '--levels' not in argv and '--ids' not in argv:
             ids = [lid for lo, hi in ESSENTIAL_BANDS.values() for lid in range(lo, hi + 1)]
@@ -952,6 +1134,9 @@ def main(argv):
     if '--levels' in argv:
         a, b = map(int, argv[argv.index('--levels') + 1].split('-'))
         levels = [lv for lv in levels if a <= lv['id'] <= b]
+    if '--curve' in argv:   # Dec 2026 curve table for 201+ (human-like bot only), e.g. --curve --n 20
+        curve_report(levels, n)
+        return
     bots = ['random', 'greedy', 'smart', 'human', 'human0', 'optimal']
     results = run_all(levels, n, bots)
     for r, lv in zip(results, levels):

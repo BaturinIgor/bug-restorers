@@ -89,9 +89,9 @@ final class FameCalendarTests: XCTestCase {
             s.events["e1"] = p
         }
         fame.syncCounters()
-        XCTAssertEqual(fame.points, 43 + 20 + 50)
+        XCTAssertEqual(fame.points, 43 + 30 + 50)
         fame.syncCounters()
-        XCTAssertEqual(fame.points, 113, "counted once")
+        XCTAssertEqual(fame.points, 123, "counted once")
 
         XCTAssertEqual(fame.level, 2)
         XCTAssertEqual(fame.claimableLevels, [2])

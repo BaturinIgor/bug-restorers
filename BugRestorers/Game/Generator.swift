@@ -140,10 +140,14 @@ enum Generator {
 
     static let newMechanic: [Int: String] = [1: "ant", 4: "guest_caterpillar", 6: "ladybug", 11: "longhorn", 15: "undo", 21: "bee", 31: "caterpillar",
                                              41: "double", 61: "sleeper", 81: "crumb", 101: "frame", 121: "scarab", 141: "varnish",
-                                             201: "lock", 251: "resin", 301: "arrow", 351: "mold", 401: "bridge", 451: "tunnel"]
+                                             201: "lock", 251: "resin", 301: "arrow", 351: "mold", 401: "bridge", 451: "tunnel",
+                                             // 501-951: first level of each mechanic-pair block (Python NEW_MECHANIC)
+                                             501: "lock+arrow", 551: "resin+mold", 601: "bridge+tunnel", 651: "lock+mold",
+                                             701: "arrow+tunnel", 751: "resin+bridge", 801: "mold+tunnel", 851: "lock+bridge",
+                                             901: "arrow+resin", 951: "lock+tunnel"]
 
     /// Number of campaign levels shipped in levels_bugs.json.
-    static let levelCount = 500
+    static let levelCount = 1000
 
     /// Mechanics of levels 201+, a new one every 50 levels (Python `MECH_BANDS`).
     enum Mechanic: String, CaseIterable {
@@ -151,6 +155,15 @@ enum Generator {
     }
     static let mechanicBands: [(first: Int, mechanic: Mechanic)] =
         [(201, .lock), (251, .resin), (301, .arrow), (351, .mold), (401, .bridge), (451, .tunnel)]
+    /// Levels 501+ (Python `MECH_PAIRS`): every 50 levels a new pair of mechanics, both on every level of the
+    /// block (first with its own count, second with the "back" count); cycles past level 1000.
+    static let pairsFrom = 501
+    static let mechanicPairs: [(Mechanic, Mechanic)] =
+        [(.lock, .arrow), (.resin, .mold), (.bridge, .tunnel), (.lock, .mold), (.arrow, .tunnel),
+         (.resin, .bridge), (.mold, .tunnel), (.lock, .bridge), (.arrow, .resin), (.lock, .tunnel)]
+    static func mechanicPair(forLevel levelId: Int) -> (Mechanic, Mechanic) {
+        mechanicPairs[((levelId - pairsFrom) / 50) % mechanicPairs.count]
+    }
     /// Count (min, max) on the band's own levels / when it comes back on an even level of a later band.
     static func mechanicCount(_ m: Mechanic, back: Bool) -> (Int, Int) {
         switch m {
@@ -166,6 +179,11 @@ enum Generator {
     /// Python `mechanics_for_level`: the band's mechanic on every level, plus on even levels one earlier 201+
     /// mechanic in rotation. Empty below 201.
     static func mechanics(forLevel levelId: Int) -> [(mechanic: Mechanic, min: Int, max: Int)] {
+        if levelId >= pairsFrom {
+            let (a, b) = mechanicPair(forLevel: levelId)
+            let ca = mechanicCount(a, back: false), cb = mechanicCount(b, back: true)
+            return [(mechanic: a, min: ca.0, max: ca.1), (mechanic: b, min: cb.0, max: cb.1)]
+        }
         let own = mechanicBands.indices.filter { mechanicBands[$0].first <= levelId }
         guard let k = own.last else { return [] }
         let m = mechanicBands[k].mechanic
@@ -180,8 +198,67 @@ enum Generator {
         return out
     }
 
-    /// Parameters for campaign level `levelId` (1-based). Ids outside 1...500 use the last band.
+    // MARK: levels 201+ (Dec 2026 curve; Python CURVE_TIERS / curve_role / _params_curve)
+
+    /// (first, last, piecesMin, piecesMax, slack of a normal level); last nil = open end. Levels past `levelCount`
+    /// are generated here without seed tuning, so their tier is a bit milder than the bundled 501-1000 one.
+    private static let curveTiers: [(first: Int, last: Int?, pMin: Int, pMax: Int, slack: Int)] = [
+        (first: 201, last: 300, pMin: 11, pMax: 12, slack: 3),
+        (first: 301, last: 400, pMin: 12, pMax: 13, slack: 2),
+        (first: 401, last: 500, pMin: 13, pMax: 14, slack: 2),
+        (first: 501, last: 1000, pMin: 13, pMax: 14, slack: 2),
+        (first: 1001, last: nil, pMin: 12, pMax: 13, slack: 2),
+    ]
+
+    /// Saw-tooth role of a level 201+ (first match wins).
+    enum CurveRole: String {
+        case boss, veryHard = "very_hard", hard, breather, ramp, normal
+    }
+
+    static func curveRole(_ id: Int) -> CurveRole {
+        if isBossLevel(id) { return .boss }
+        if id % 10 == 0 { return .veryHard }
+        if id % 5 == 0 { return .hard }
+        if isBossLevel(id - 1) || isBossLevel(id - 2) || (isBossLevel(id - 3) && (id - 3) % 50 == 0) { return .breather }
+        if isBossLevel(id + 1) || isBossLevel(id + 2) { return .ramp }
+        return .normal
+    }
+
+    /// Parameters for campaign level `levelId` (1-based): 1-200 from the band table, 201+ from the tier curve with
+    /// the saw-tooth roles (every 10th very hard: slack 1 +3 pieces; every other 5th hard: slack - 1, +2 pieces;
+    /// bosses; breather after a boss: slack + 1, -2 pieces; ramp before it: +1 piece). Spare charges never below 1.
     static func params(forLevel levelId: Int) -> GenParams {
+        guard levelId > 200 else { return legacyParams(forLevel: levelId) }
+        var p = legacyParams(forLevel: levelId)
+        let t = curveTiers.first(where: { $0.first <= levelId && levelId <= ($0.last ?? Int.max) })
+            ?? curveTiers[curveTiers.count - 1]
+        p.piecesMin = t.pMin
+        p.piecesMax = t.pMax
+        p.slack = t.slack
+        p.difficulty = 0
+        switch curveRole(levelId) {
+        case .boss, .veryHard:
+            p.difficulty = 2
+            p.piecesMin += 3; p.piecesMax += 3
+            p.slack = 1
+        case .hard:
+            p.difficulty = 1
+            p.piecesMin += 2; p.piecesMax += 2
+            p.slack = max(1, p.slack - 1)
+        case .breather:
+            p.piecesMin -= 2; p.piecesMax -= 2
+            p.slack += 1
+        case .ramp:
+            p.piecesMin += 1; p.piecesMax += 1
+        case .normal:
+            break
+        }
+        return p
+    }
+
+    /// Parameters of the 500-level build (Python `params_legacy`; ids past 200 use the last band). Levels 1-200
+    /// and the bundled boss levels 201-500 were generated with these.
+    static func legacyParams(forLevel levelId: Int) -> GenParams {
         let b = bands.first(where: { $0.first <= levelId && levelId <= $0.last }) ?? bands[bands.count - 1]
         var p = GenParams(width: b.size, height: b.size, species: b.species, piecesMin: b.pMin, piecesMax: b.pMax,
                           slack: b.slack, densityMin: b.dMin, densityMax: b.dMax, colors: b.colors)
@@ -237,7 +314,7 @@ enum Generator {
 
     /// Daily puzzle (spec 9): 8x8, 4 species, like levels 61-80, no saw-tooth.
     static func dailyParams() -> GenParams {
-        var p = params(forLevel: 62)
+        var p = legacyParams(forLevel: 62)
         p.difficulty = 0
         p.introduce = nil
         p.guest = nil

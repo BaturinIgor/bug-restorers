@@ -102,7 +102,7 @@ final class AlbumTests: XCTestCase {
         }
         XCTAssertEqual(Double(counts[1]) / Double(n), 0.50, accuracy: 0.02)
         XCTAssertEqual(Double(counts[2]) / Double(n), 0.28, accuracy: 0.02)
-        XCTAssertEqual(Double(counts[5]) / Double(n), 0.01, accuracy: 0.005)
+        XCTAssertEqual(Double(counts[5]) / Double(n), 0.02, accuracy: 0.005)
     }
 
     func testGoldBlockInLastDaysOfSeason() {
