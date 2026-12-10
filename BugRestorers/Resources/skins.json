@@ -3999,6 +3999,94 @@
     "event_winter_stamp"
    ],
    "species": "ladybug"
+  },
+  {
+   "all_species": [
+    "scarab"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_archaeologist_scarab",
+   "name_key": "skin.leg_archaeologist_scarab.name",
+   "palette": [
+    "#C8A26B",
+    "#6B4A2B",
+    "#F2D27A"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "legendary",
+   "release_date": "2027-01-18T00:00:00Z",
+   "release_month": 0,
+   "season": "storeroom",
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "pottery_shard",
+    "feast": "solar_barque",
+    "idle": "polish",
+    "look": "archaeologist_scarab",
+    "run": "clay_march",
+    "sfx": "wood",
+    "trail": "clay_dust"
+   },
+   "sources": [
+    "event_dig"
+   ],
+   "species": "scarab"
+  },
+  {
+   "all_species": [
+    "ladybug"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_valentine_ladybug",
+   "name_key": "skin.leg_valentine_ladybug.name",
+   "palette": [
+    "#E0475B",
+    "#FFFFFF",
+    "#F7B6C2"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "legendary",
+   "release_date": "2027-02-01T00:00:00Z",
+   "release_month": 0,
+   "season": "valentine",
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "cameo_jewel",
+    "feast": "rose_window",
+    "idle": "blink",
+    "look": "valentine_ladybug",
+    "run": "hop",
+    "sfx": "harp",
+    "trail": "rose_petals"
+   },
+   "sources": [
+    "event_board_valentine"
+   ],
+   "species": "ladybug"
   }
  ],
  "version": 1

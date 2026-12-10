@@ -1,0 +1,323 @@
+//
+//  DigBoardEventTests.swift
+//  BugRestorersTests
+//
+//  "Storeroom Secrets" (dig) and "Museum Walk" (dice board) events: seeded layouts, brush budget,
+//  golden brush, board movement (wrap, shortcut, step back, trap, double), lap tiers, grand prizes
+//  that are never sold, calendar placement after winter, old saves. In-memory SaveStore.
+//
+
+import XCTest
+@testable import BugRestorers
+
+@MainActor
+final class DigBoardEventTests: XCTestCase {
+    var store: SaveStore!
+    var rc: RemoteConfigService!
+    var economy: Economy!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        store = SaveStore(fileURL: nil, cloudSync: false)
+        rc = RemoteConfigService(useFirebase: false)
+        Analytics.isEnabled = false
+        let s = store!
+        Analytics.stateProvider = { s.state }
+        economy = Economy(store: store, rc: rc)
+    }
+
+    private func date(_ s: String) -> Date { ISODate.parse(s) ?? Date() }
+
+    private func makeEvents(_ json: String, now: String) -> LiveEvents {
+        rc.overrides[RCKey.eventsSchedule.rawValue] = json
+        let events = LiveEvents(store: store, rc: rc, economy: economy, clock: ServerClock(store: store))
+        events.nowOverride = date(now)
+        return events
+    }
+
+    private let digJSON = #"[{"id":"dig_t","type":"dig","start":"2027-01-18T00:00:00Z","end":"2027-02-01T00:00:00Z","params":{"floors":7}}]"#
+    private let boardJSON = #"[{"id":"board_t","type":"board","start":"2027-02-01T00:00:00Z","end":"2027-02-15T00:00:00Z","params":{"laps":15,"theme":"valentine"}}]"#
+
+    // MARK: Dig layout
+
+    func testDigLayoutsAreDeterministicAndValid() {
+        let seed = RaceBots.fnv1a("dig|storeroom")
+        for f in 0..<DigRules.defaultFloors {
+            let a = DigFloorLayout.make(floor: f, seed: seed)
+            XCTAssertEqual(a, DigFloorLayout.make(floor: f, seed: seed), "floor \(f) is seeded")
+            XCTAssertEqual(a.exhibits.count, DigRules.exhibitsPerFloor[f], "every exhibit placed on floor \(f)")
+            XCTAssertEqual(a.depth.count, DigRules.cellCount)
+            XCTAssertTrue(a.depth.allSatisfy { (1...3).contains($0) })
+            var seen = Set<Int>()
+            for ex in a.exhibits {
+                XCTAssertGreaterThanOrEqual(ex.cells.count, 2, "multi-cell exhibits")
+                XCTAssertTrue(ex.x >= 0 && ex.y >= 0 && ex.x + ex.w <= DigRules.width && ex.y + ex.h <= DigRules.height)
+                for c in ex.cells { XCTAssertTrue(seen.insert(c).inserted, "no overlap on floor \(f)") }
+            }
+            for c in a.finds.keys { XCTAssertFalse(seen.contains(c), "finds never sit under an exhibit") }
+            if f > 0 { XCTAssertTrue(a.finds.values.contains(.crate), "a crate from floor 2 on") }
+        }
+        XCTAssertNotEqual(DigFloorLayout.make(floor: 0, seed: seed), DigFloorLayout.make(floor: 1, seed: seed))
+    }
+
+    /// Brushes a naive player needs: random tiles, each brushed clean; an uncovered exhibit part shows its
+    /// outline and the player finishes that exhibit. Tools, shards and the magnifier are ignored (upper bound).
+    private func naiveCost(_ l: DigFloorLayout, seed: UInt64) -> Int {
+        var rng = CoreRNG(seed: seed)
+        var order = Array(0..<DigRules.cellCount)
+        order.shuffle(using: &rng)
+        var s = DigProgress()
+        var cost = 0
+        for c in order {
+            if s.found.count >= l.exhibits.count { break }
+            if DigEngine.isCleared(c, s, l) { continue }
+            cost += l.depth[c] - s.layers(c)
+            _ = DigEngine.brush([c], layers: 3, state: &s, layout: l)
+            for i in s.outlined where !s.found.contains(i) {
+                for d in l.exhibits[i].cells where !DigEngine.isCleared(d, s, l) {
+                    cost += l.depth[d] - s.layers(d)
+                    _ = DigEngine.brush([d], layers: 3, state: &s, layout: l)
+                }
+            }
+        }
+        XCTAssertEqual(s.found.count, l.exhibits.count)
+        return cost
+    }
+
+    func testDigFloorsAreSolvableWithinTheBrushBudget() {
+        let seed = RaceBots.fnv1a("dig|storeroom")
+        var total = 0.0
+        for f in 0..<DigRules.defaultFloors {
+            let l = DigFloorLayout.make(floor: f, seed: seed)
+            let costs = (1...30).map { naiveCost(l, seed: UInt64($0)) }
+            XCTAssertTrue(costs.allSatisfy { $0 <= l.fullClearCost })
+            let mean = Double(costs.reduce(0, +)) / Double(costs.count)
+            XCTAssertLessThanOrEqual(mean, 60, "floor \(f) mean cost")
+            total += mean
+        }
+        // Supply of a typical player (10 wins/day): 2 brushes per win + 5 at the start + floor bonuses.
+        let bonus = (1..<DigRules.defaultFloors).map { DigRules.floorTools($0, floors: DigRules.defaultFloors).brushes }.reduce(0, +)
+        let perDay = 10.0 * 2
+        let days = (total - Double(5 + bonus)) / perDay
+        XCTAssertGreaterThanOrEqual(days, 7, "not finished in the first week (naive play)")
+        XCTAssertLessThanOrEqual(days, 13, "finishable within the 14-day event at 10 wins/day")
+    }
+
+    func testGoldenBrushClearsA3x3BlockCompletely() {
+        let l = DigFloorLayout.make(floor: 2, seed: 42)
+        var s = DigProgress()
+        let center = 2 * DigRules.width + 2
+        let area = DigEngine.area3x3(center)
+        XCTAssertEqual(area.count, 9)
+        _ = DigEngine.brush(area, layers: 3, state: &s, layout: l)
+        XCTAssertTrue(area.allSatisfy { DigEngine.isCleared($0, s, l) })
+        XCTAssertEqual(DigEngine.area3x3(0).count, 4, "clipped in the corner")
+        // One normal stroke removes one layer only.
+        var t = DigProgress()
+        let deep = l.depth.firstIndex { $0 == 3 } ?? 0
+        _ = DigEngine.brush([deep], layers: 1, state: &t, layout: l)
+        XCTAssertEqual(t.layers(deep), 1)
+        XCTAssertEqual(DigEngine.isCleared(deep, t, l), l.depth[deep] == 1)
+    }
+
+    func testDigTapSpendsBrushesFindsExhibitsAndCompletesFloors() {
+        let events = makeEvents(digJSON, now: "2027-01-20T10:00:00Z")
+        guard let e = events.activeEvents.first(where: { $0.kind == .dig }) else { return XCTFail("dig event") }
+        events.startTokenEvent(e)
+        XCTAssertEqual(events.eventTokenCount(e), DigRules.startBrushes(e))
+        events.onDigBoardWin(e)
+        XCTAssertEqual(events.eventTokenCount(e), DigRules.startBrushes(e) + 2, "2 brushes per win")
+        let l = events.digLayout(e)
+        let first = l.exhibits[0].cells[0]
+        XCTAssertNotNil(events.digTap(e, cell: first))
+        XCTAssertEqual(events.eventTokenCount(e), DigRules.startBrushes(e) + 1)
+        store.update { $0.events["dig_t"]?.tokens = 1_000 }
+        let coinsBefore = economy.coins
+        var completed = false
+        dig: for ex in l.exhibits {
+            for c in ex.cells {
+                while let o = events.digTap(e, cell: c) {
+                    if o.floorCompleted { completed = true; break dig }
+                }
+            }
+        }
+        XCTAssertTrue(completed)
+        XCTAssertEqual(events.digState(e).floor, 1, "next floor")
+        XCTAssertEqual(events.progressValue(for: e), 1)
+        XCTAssertTrue(events.progress(for: e).claimedTiers.contains("floor_1"))
+        XCTAssertGreaterThan(economy.coins, coinsBefore)
+        // Bellows and magnifier.
+        store.update { $0.events["dig_t"]?.dig?.bellows = 1 }
+        XCTAssertNotNil(events.digUseBellows(e))
+        XCTAssertEqual(events.digState(e).outlined.count, 1)
+        XCTAssertNotNil(events.digUseMagnifier(e))
+        XCTAssertNil(events.digUseMagnifier(e), "one free magnifier per floor")
+        // No brushes: nothing happens.
+        store.update { $0.events["dig_t"]?.tokens = 0 }
+        XCTAssertNil(events.digTap(e, cell: 0))
+    }
+
+    func testDigGrandPrizeOnTheLastFloorOnly() {
+        let e = LiveEventDef(id: "dig_x", type: "dig", start: Date(), end: Date().addingTimeInterval(86_400), params: [:])
+        let events = LiveEvents(store: store, rc: rc, economy: economy, clock: ServerClock(store: store))
+        let tiers = events.tiers(for: e)
+        XCTAssertEqual(tiers.count, 7)
+        XCTAssertEqual(tiers.last?.reward.skins, [DigRules.grandSkin])
+        XCTAssertEqual(tiers.filter { !$0.reward.skins.isEmpty }.count, 1)
+    }
+
+    // MARK: Board
+
+    func testBoardRingCoversTheBorderOnce() {
+        XCTAssertEqual(BoardRules.path.count, 28)
+        let cells = (0..<28).map { BoardRules.gridPosition($0) }
+        XCTAssertEqual(Set(cells.map { $0.col * 10 + $0.row }).count, 28)
+        let n = BoardRules.ring - 1
+        XCTAssertTrue(cells.allSatisfy { $0.col == 0 || $0.row == 0 || $0.col == n || $0.row == n })
+        for (from, to) in BoardRules.shortcuts { XCTAssertEqual(BoardRules.path[from], .arrow); XCTAssertGreaterThan(to, from) }
+    }
+
+    func testBoardMovementWrapsAndAppliesTiles() {
+        // Wrap: 26 + 4 -> tile 2, one lap.
+        var s = DiceBoardProgress(position: 26)
+        var m = BoardEngine.move(state: &s, roll: 4)
+        XCTAssertEqual(m.to, 2)
+        XCTAssertEqual(m.lapsCompleted, 1)
+        XCTAssertEqual(s.laps, 1)
+        // Shortcut: 2 + 4 -> arrow on 6 -> 10.
+        m = BoardEngine.move(state: &s, roll: 4)
+        XCTAssertEqual(m.landed, 6)
+        XCTAssertEqual(m.to, 10)
+        // Step back: 10 + 3 -> back on 13 -> 10.
+        m = BoardEngine.move(state: &s, roll: 3)
+        XCTAssertEqual(m.tile, .back)
+        XCTAssertEqual(m.to, 10)
+        // Double: 4 + 4 -> double on 8; next roll 3 moves 6 -> 14 (chest).
+        s.position = 4
+        m = BoardEngine.move(state: &s, roll: 4)
+        XCTAssertEqual(m.tile, .double)
+        XCTAssertTrue(s.doubleNext)
+        m = BoardEngine.move(state: &s, roll: 3)
+        XCTAssertTrue(m.doubled)
+        XCTAssertEqual(m.steps, 6)
+        XCTAssertEqual(m.to, 14)
+        XCTAssertFalse(m.reward.isEmpty, "chest tile reward")
+        XCTAssertFalse(s.doubleNext)
+        // Trap on 5: no reward (LiveEvents takes coins).
+        s.position = 0
+        m = BoardEngine.move(state: &s, roll: 5)
+        XCTAssertEqual(m.tile, .trap)
+        XCTAssertTrue(m.reward.isEmpty)
+        // Dice tile: extra roll.
+        s.position = 9
+        m = BoardEngine.move(state: &s, roll: 3)
+        XCTAssertEqual(m.tile, .dice)
+        XCTAssertTrue(m.extraRoll)
+        // Three keys open a rare pack.
+        s = DiceBoardProgress(position: 13, keys: 2)
+        m = BoardEngine.move(state: &s, roll: 3)
+        XCTAssertEqual(m.tile, .key)
+        XCTAssertEqual(m.reward.packCount(.rare), 1)
+        XCTAssertEqual(s.keys, 0)
+        // Shortcut across the start counts a lap: 18 -> 23 does not, wrap does.
+        s = DiceBoardProgress(position: 14)
+        m = BoardEngine.move(state: &s, roll: 4)
+        XCTAssertEqual(m.to, 23)
+        XCTAssertEqual(m.lapsCompleted, 0)
+    }
+
+    func testBoardLapsGrantTiersTrapCostsCoinsAndValentineGrandPrize() {
+        let events = makeEvents(boardJSON, now: "2027-02-03T10:00:00Z")
+        guard let e = events.activeEvents.first(where: { $0.kind == .board }) else { return XCTFail("board event") }
+        let tiers = events.tiers(for: e)
+        XCTAssertEqual(tiers.count, 15)
+        XCTAssertEqual(tiers.last?.reward.skins, [BoardRules.valentineSkin])
+        let plain = LiveEventDef(id: "board_p", type: "board", start: e.start, end: e.end, params: ["laps": .number(15)])
+        XCTAssertTrue(events.tiers(for: plain).allSatisfy { $0.reward.skins.isEmpty }, "no skin outside the Valentine edition")
+        events.startTokenEvent(e)
+        XCTAssertEqual(events.eventTokenCount(e), BoardRules.startRolls(e))
+        events.onDigBoardWin(e)
+        XCTAssertEqual(events.eventTokenCount(e), BoardRules.startRolls(e) + 1, "1 roll per win")
+        economy.earn(.coins, 1_000, source: .other)
+        store.update { $0.events["board_t"]?.tokens = 400 }
+        var rolls = 0
+        var trapped = false
+        while events.boardState(e).laps < 15, rolls < 400, let m = events.rollBoardDice(e) {
+            rolls += 1
+            if m.tile == .trap { trapped = trapped || m.coinsLost > 0 }
+        }
+        XCTAssertGreaterThanOrEqual(events.boardState(e).laps, 15)
+        XCTAssertTrue((70...140).contains(rolls), "about 7 rolls per lap: \(rolls)")
+        XCTAssertEqual(events.progressValue(for: e), 15)
+        XCTAssertTrue(events.progress(for: e).completed)
+        XCTAssertTrue(store.state.ownedSkins.contains(BoardRules.valentineSkin) || SkinCatalog.skin(BoardRules.valentineSkin) == nil)
+        XCTAssertTrue(trapped || rolls < 20, "traps take coins")
+        // The dice are seeded: the same roll index gives the same value.
+        XCTAssertEqual(events.boardDice(e, index: 3), events.boardDice(e, index: 3))
+        store.update { $0.events["board_t"]?.tokens = 0 }
+        XCTAssertNil(events.rollBoardDice(e), "no rolls left")
+    }
+
+    // MARK: Economy guards
+
+    func testGrandPrizesAreNeverSoldAndTokenPacksAreCapped() {
+        for id in [DigRules.grandSkin, BoardRules.valentineSkin] {
+            if let def = SkinCatalog.catalogSkin(id) { XCTAssertFalse(def.sellable, id) }
+            XCTAssertFalse(ProductID.allCases.contains { $0.contents.skins.contains(id) }, "\(id) is not in any product")
+        }
+        XCTAssertFalse(LiveEvents.almostDoneKinds.contains(.dig))
+        XCTAssertFalse(LiveEvents.almostDoneKinds.contains(.board))
+        let events = makeEvents(digJSON, now: "2027-01-20T10:00:00Z")
+        guard let e = events.activeEvents.first(where: { $0.kind == .dig }) else { return XCTFail("dig event") }
+        XCTAssertFalse(events.buyTokenPack(e), "no gems")
+        economy.earn(.gems, 10_000, source: .other)
+        var bought = 0
+        while events.buyTokenPack(e) { bought += 1 }
+        XCTAssertEqual(bought, DigRules.packLimit(e))
+        XCTAssertEqual(events.eventTokenCount(e), DigRules.startBrushes(e) + bought * DigRules.packSize(e))
+    }
+
+    // MARK: Calendar & saves
+
+    func testCalendarRunsDigAfterWinterThenTheValentineBoard() {
+        XCTAssertEqual(EventCalendar.digStart(year: 2027), date("2027-01-18T00:00:00Z"))
+        let winterWeek = EventCalendar.events(forWeekStarting: date("2027-01-11T00:00:00Z"))
+        XCTAssertFalse(winterWeek.contains { $0.kind == .dig }, "the week touching Jan 11 stays winter")
+        XCTAssertTrue(winterWeek.contains { $0.kind == .pass || $0.kind == .stamp || $0.kind == .special || $0.kind == .puzzleEvent })
+        XCTAssertEqual(winterWeek.first?.theme, EventCalendar.winterTheme, "winter main event")
+        let w1 = EventCalendar.events(forWeekStarting: date("2027-01-18T00:00:00Z")).first { $0.kind == .dig }
+        let w2 = EventCalendar.events(forWeekStarting: date("2027-01-25T00:00:00Z")).first { $0.kind == .dig }
+        XCTAssertNotNil(w1)
+        XCTAssertEqual(w1, w2, "one 2-week dig event")
+        XCTAssertEqual(w1?.end, date("2027-02-01T00:00:00Z"))
+        let board = EventCalendar.events(forWeekStarting: date("2027-02-01T00:00:00Z")).first { $0.kind == .board }
+        XCTAssertEqual(board?.start, date("2027-02-01T00:00:00Z"))
+        XCTAssertEqual(board?.end, date("2027-02-15T00:00:00Z"))
+        XCTAssertEqual(board?.theme, BoardRules.valentineTheme)
+        XCTAssertEqual(board?.id.hasPrefix("auto_"), true)
+        let t = date("2027-01-27T12:00:00Z")
+        let active = EventCalendar.merged(rc: [], now: t).filter { $0.isActive(at: t) && $0.kind != .race && $0.kind != .double }
+        XCTAssertEqual(active.map { $0.kind }, [.dig], "exactly one main event")
+        // RC main events (the bundled Feb 1.. pass) run beside the seasonal board; an RC board replaces it.
+        let rcPass = LiveEventDef(id: "pass_rc", type: "pass", start: date("2027-02-01T00:00:00Z"), end: date("2027-02-15T00:00:00Z"))
+        let feb3 = date("2027-02-03T12:00:00Z")
+        let withPass = EventCalendar.merged(rc: [rcPass], now: feb3).filter { $0.isActive(at: feb3) }
+        XCTAssertTrue(withPass.contains { $0.kind == .board } && withPass.contains { $0.id == "pass_rc" })
+        let rcBoard = LiveEventDef(id: "board_rc", type: "board", start: date("2027-02-01T00:00:00Z"), end: date("2027-02-15T00:00:00Z"))
+        let withBoard = EventCalendar.merged(rc: [rcBoard], now: feb3).filter { $0.isActive(at: feb3) && $0.kind == .board }
+        XCTAssertEqual(withBoard.map { $0.id }, ["board_rc"])
+        // The rotation is back after the board.
+        let after = EventCalendar.events(forWeekStarting: date("2027-02-15T00:00:00Z"))
+        XCTAssertFalse(after.contains { $0.kind == .dig || $0.kind == .board })
+    }
+
+    func testOldEventProgressDecodesWithoutTokenFields() throws {
+        let p = try JSONDecoder().decode(EventProgress.self, from: Data(#"{"eventId":"x","type":"dig","progress":2}"#.utf8))
+        XCTAssertEqual(p.tokens, 0)
+        XCTAssertNil(p.dig)
+        XCTAssertNil(p.board)
+        let d = try JSONDecoder().decode(DigProgress.self, from: Data(#"{"floor":3}"#.utf8))
+        XCTAssertEqual(d.floor, 3)
+        XCTAssertEqual(d.goldenBrushes, 0)
+    }
+}

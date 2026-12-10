@@ -17,6 +17,11 @@
 //  running; when RC covers a week, RC events are shown as before.
 //  Holiday override: events touching Dec 15 .. Jan 11 use winter ids ("winter_…"), the "winter" theme
 //  param and the title key `event.theme.winter` (same types, same rules).
+//  Seasonal main events after winter (docs/12 part 12 Б/В), 2 weeks each instead of the rotation:
+//    • "Storeroom Secrets" (`dig`) from the first Monday on/after Jan 12 (the first week not touching winter),
+//    • "Museum Walk" dice board (`board`) the 2 weeks after it (Jan 26..Feb 1 -> Feb 9..15): Valentine edition
+//      (theme "valentine", Valentine ladybug grand prize), as it always overlaps Feb 1..14.
+//  Races and double cards keep running in those weeks; RC passes / puzzles etc. do not replace them (own slot).
 //
 
 import Foundation
@@ -67,6 +72,9 @@ enum EventCalendar {
         switch k {
         case .race: return "race"
         case .double: return "double"
+        // Seasonal dig / board events run beside RC passes / puzzles (the bundled RC calendar from Feb 1 would
+        // otherwise drop the Valentine board); only an RC dig / board event replaces them.
+        case .dig, .board: return "seasonal"
         default: return "main"
         }
     }
@@ -121,7 +129,64 @@ enum EventCalendar {
         let next = monday.addingTimeInterval(week)
         var out: [LiveEventDef] = []
 
-        // 1. Main event (whole week).
+        // 1. Main event (whole week); 2-week seasonal events (dig, board) replace the rotation.
+        if let seasonal = seasonalMain(forWeekStarting: monday) {
+            out.append(seasonal)
+        } else {
+            out.append(rotationMain(monday: monday, key: key, next: next, idx: idx))
+        }
+        out += sideEvents(monday: monday, key: key, next: next, idx: idx)
+        return out
+    }
+
+    // MARK: Seasonal (dig / board)
+
+    /// First Monday (00:00 UTC) on/after Jan 12 of `year`: the dig event start.
+    static func digStart(year: Int) -> Date {
+        var dc = DateComponents()
+        dc.year = year
+        dc.month = 1
+        dc.day = 12
+        let jan12 = utc.date(from: dc) ?? Date(timeIntervalSince1970: anchor)
+        let monday = weekStart(of: jan12)
+        return monday < jan12 ? monday.addingTimeInterval(week) : monday
+    }
+
+    /// The 2-week dig or board event covering the week of `monday`, or nil.
+    static func seasonalMain(forWeekStarting monday: Date) -> LiveEventDef? {
+        let year = utc.component(.year, from: monday.addingTimeInterval(3_600))
+        let dig = digStart(year: year)
+        let board = dig.addingTimeInterval(2 * week)
+        if monday == dig || monday == dig.addingTimeInterval(week) {
+            let params: [String: JSONValue] = ["floors": .number(Double(DigRules.defaultFloors)), "brushes_per_win": .number(2)]
+            return make(type: .dig, key: weekKey(dig), suffix: "", start: dig, end: dig.addingTimeInterval(2 * week),
+                        params: params, idx: weekIndex(of: dig))
+        }
+        if monday == board || monday == board.addingTimeInterval(week) {
+            let end = board.addingTimeInterval(2 * week)
+            var params: [String: JSONValue] = ["laps": .number(Double(BoardRules.defaultLaps)), "rolls_per_win": .number(1)]
+            if isValentineWindow(start: board, end: end, year: year) {
+                params["theme"] = .string(BoardRules.valentineTheme)
+                params["name_key"] = .string(BoardRules.valentineTitleKey)
+            }
+            return make(type: .board, key: weekKey(board), suffix: "", start: board, end: end,
+                        params: params, idx: weekIndex(of: board))
+        }
+        return nil
+    }
+
+    /// True when [start, end) overlaps Feb 1 .. Feb 14 of `year`.
+    static func isValentineWindow(start: Date, end: Date, year: Int) -> Bool {
+        var dc = DateComponents()
+        dc.year = year
+        dc.month = 2
+        dc.day = 1
+        guard let feb1 = utc.date(from: dc) else { return false }
+        let feb15 = feb1.addingTimeInterval(14 * 86_400)
+        return start < feb15 && feb1 < end
+    }
+
+    private static func rotationMain(monday: Date, key: String, next: Date, idx: Int) -> LiveEventDef {
         let main = mainRotation[((idx % mainRotation.count) + mainRotation.count) % mainRotation.count]
         var params: [String: JSONValue]
         switch main {
@@ -137,8 +202,12 @@ enum EventCalendar {
         default:
             params = [:]
         }
-        out.append(make(type: main, key: key, suffix: "", start: monday, end: next, params: params, idx: idx))
+        return make(type: main, key: key, suffix: "", start: monday, end: next, params: params, idx: idx)
+    }
 
+    /// Races and double cards of one week.
+    private static func sideEvents(monday: Date, key: String, next: Date, idx: Int) -> [LiveEventDef] {
+        var out: [LiveEventDef] = []
         // 2. Weekend race: Saturday 10:00 .. Sunday 22:00 UTC.
         let raceStart = monday.addingTimeInterval(5 * 86_400 + 10 * 3_600)
         let raceEnd = monday.addingTimeInterval(6 * 86_400 + 22 * 3_600)

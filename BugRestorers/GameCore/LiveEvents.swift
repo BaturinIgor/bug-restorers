@@ -74,6 +74,10 @@ enum LiveEventType: String, Codable, CaseIterable {
     case pass
     case double
     case special
+    /// "Storeroom Secrets": brush dust off a 6x6 floor to uncover exhibits (LiveEventsDigBoard.swift).
+    case dig
+    /// "Museum Walk": a dice board loop, laps give rewards (LiveEventsDigBoard.swift).
+    case board
 
     /// Screen id of the event screen.
     var screenId: String {
@@ -84,6 +88,8 @@ enum LiveEventType: String, Codable, CaseIterable {
         case .pass: return "event_pass"
         case .double: return "events"
         case .special: return "event_special"
+        case .dig: return "event_dig"
+        case .board: return "event_board"
         }
     }
 
@@ -96,6 +102,8 @@ enum LiveEventType: String, Codable, CaseIterable {
         case .pass: return "ticket.fill"
         case .double: return "rectangle.on.rectangle.angled"
         case .special: return "photo.artframe"
+        case .dig: return "paintbrush.fill"
+        case .board: return "dice.fill"
         }
     }
 
@@ -107,6 +115,8 @@ enum LiveEventType: String, Codable, CaseIterable {
         case .pass: return CoreLocale.text("event.pass", fallback: "Season Pass")
         case .double: return CoreLocale.text("event.double", fallback: "Double Cards")
         case .special: return CoreLocale.text("event.special", fallback: "Masterpiece of the Week")
+        case .dig: return CoreLocale.text("event.dig", fallback: "Storeroom Secrets")
+        case .board: return CoreLocale.text("event.board", fallback: "Museum Walk")
         }
     }
 }
@@ -355,6 +365,8 @@ final class LiveEvents: ObservableObject {
         case .stamp: return e.int("stamps", 10)
         case .pass: return e.int("steps", 30)
         case .special: return e.int("goal", 9)
+        case .dig: return DigRules.floors(e)
+        case .board: return BoardRules.lapsGoal(e)
         case .double, .none: return 0
         }
     }
@@ -497,6 +509,10 @@ final class LiveEvents: ObservableObject {
             out.append(EventTier(id: "place_1", threshold: 1, reward: RewardBundle.pack(.gold) + g(0), track: "main"))
             out.append(EventTier(id: "place_2", threshold: 2, reward: RewardBundle.pack(.rare) + g(1), track: "main"))
             out.append(EventTier(id: "place_3", threshold: 3, reward: RewardBundle.coins(300) + g(2), track: "main"))
+        case .dig:
+            out += digTiers(e)
+        case .board:
+            out += boardTiers(e)
         case .double, .none:
             break
         }
@@ -710,6 +726,8 @@ final class LiveEvents: ObservableObject {
                 if stampEarned, let u = advance(e, by: 1) { updates.append(u) }
             case .pass:
                 if !isJoined(e) { join(e) }
+            case .dig, .board:
+                onDigBoardWin(e)
             case .special, .double:
                 break
             }
@@ -756,7 +774,7 @@ final class LiveEvents: ObservableObject {
     }
 
     /// Adds progress, grants (or holds) newly reached tiers, logs event_progress / event_complete.
-    private func advance(_ e: LiveEventDef, by amount: Int) -> EventUpdate? {
+    func advance(_ e: LiveEventDef, by amount: Int) -> EventUpdate? {
         guard let kind = e.kind, amount > 0 else { return nil }
         let g = goal(for: e)
         let before = progress(for: e).progress
@@ -822,7 +840,7 @@ final class LiveEvents: ObservableObject {
         }
     }
 
-    private func mutate(_ e: LiveEventDef, _ change: (inout EventProgress) -> Void) {
+    func mutate(_ e: LiveEventDef, _ change: (inout EventProgress) -> Void) {
         store.update { s in
             var p = s.events[e.id] ?? EventProgress(eventId: e.id, type: e.type)
             change(&p)

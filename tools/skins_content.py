@@ -122,6 +122,25 @@ for _w in WINTER:
     _w['season'] = 'winter'
     _w['release_date'] = '2026-12-15T00:00:00Z'
 
+# Seasonal event grand prizes after winter (art 291 / 298), never sold. Appended to skins.json by hand
+# (this script is behind the bundled catalog: do not regenerate skins.json from it); kept here for the record.
+#   leg_archaeologist_scarab: last floor of "Storeroom Secrets" (dig, LiveEventsDigBoard.swift).
+#   leg_valentine_ladybug: last lap of the Valentine "Museum Walk" dice board (board, theme "valentine").
+SEASONAL = [
+    skin('leg_archaeologist_scarab', 'scarab', 'legendary', 'archaeologist_scarab', 'clay_march', 'pottery_shard',
+         'clay_dust', 'wood', 'solar_barque', 'polish', ['#C8A26B', '#6B4A2B', '#F2D27A'],
+         {'trail': {'life_ms': 800, 'max_alive': 40}, 'feast': {'particles': 100, 'duration_ms': 1400}},
+         ['event_dig'], release=0, sellable=False),
+    skin('leg_valentine_ladybug', 'ladybug', 'legendary', 'valentine_ladybug', 'hop', 'cameo_jewel', 'rose_petals', 'harp',
+         'rose_window', 'blink', ['#E0475B', '#FFFFFF', '#F7B6C2'],
+         {'trail': {'life_ms': 800, 'max_alive': 40}, 'feast': {'particles': 100, 'duration_ms': 1400}},
+         ['event_board_valentine'], release=0, sellable=False),
+]
+SEASONAL[0]['season'] = 'storeroom'
+SEASONAL[0]['release_date'] = '2027-01-18T00:00:00Z'
+SEASONAL[1]['season'] = 'valentine'
+SEASONAL[1]['release_date'] = '2027-02-01T00:00:00Z'
+
 ROYAL = [
     ('set_royal_guard', 'ant', ['#B22234', '#D4AF37', '#111111'], ('march', 'drumstick', 'fleur_de_lis', 'snare')),
     ('set_royal_chancellor', 'longhorn', ['#5B2A86', '#FFFFFF', '#111111', '#D4AF37'], ('stately', 'wax_seal', 'parchment', 'harpsichord')),
@@ -167,7 +186,7 @@ def build():
     sets = [{'id': 'royal', 'name_key': 'skinset.royal.name', 'skin_ids': [e['id'] for e in EPIC],
              'bonus3': 'visitors_crowns', 'bonus5_feast': 'coronation', 'bonus5_decor': 'pedestal_throne',
              'bonus5_frame': 'profile_royal'}]
-    return {'version': 1, 'skins': LEG + EPIC + RARE + [MYTH] + WINTER, 'sets': sets, 'cosmetics': cos}
+    return {'version': 1, 'skins': LEG + EPIC + RARE + [MYTH] + WINTER + SEASONAL, 'sets': sets, 'cosmetics': cos}
 
 
 def main():

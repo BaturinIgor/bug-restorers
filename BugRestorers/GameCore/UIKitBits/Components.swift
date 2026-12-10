@@ -156,7 +156,7 @@ enum HomeBadgeBudget {
         if events.tutorialRaceStartsAt != nil, events.tutorialRace == nil || events.tutorialRaceReady {
             return events.tutorialRaceReady ? .count(1) : .none
         }
-        let order: [LiveEventType] = [.race, .pass, .special, .puzzleEvent, .stamp]
+        let order: [LiveEventType] = [.race, .pass, .dig, .board, .special, .puzzleEvent, .stamp]
         let list = events.activeEvents.filter { $0.kind != nil && $0.kind != .double }
         guard let e = list.min(by: { a, b in
             (order.firstIndex(of: a.kind ?? .stamp) ?? 9) < (order.firstIndex(of: b.kind ?? .stamp) ?? 9)

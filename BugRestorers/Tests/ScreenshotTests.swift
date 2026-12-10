@@ -34,7 +34,9 @@ final class ScreenshotTests: XCTestCase {
             ("support", AnyView(SupportView(onClose: {}))),
             ("level_start", AnyView(LevelStartPopup(request: .campaign(12), onClose: {}))),
             ("museum", AnyView(MuseumView())),
-            ("album", AnyView(AlbumView(onClose: {})))
+            ("album", AnyView(AlbumView(onClose: {}))),
+            ("event_dig", AnyView(DigEventView(event: Self.digFixture, onClose: {}))),
+            ("event_board", AnyView(BoardEventView(event: Self.boardFixture, onClose: {})))
         ]
         if let c = gameFixture {
             list.append(("game", AnyView(GameScreen(controller: c, session: c.session, bridge: c.bridge))))
@@ -45,6 +47,16 @@ final class ScreenshotTests: XCTestCase {
         }
         return list
     }
+
+    /// Dig / Valentine board events running now (same ids every run, so the saved field / board state is shared
+    /// by all languages).
+    private static let digFixture = LiveEventDef(id: "shot_dig", type: LiveEventType.dig.rawValue,
+                                                 start: Date().addingTimeInterval(-2 * 86_400), end: Date().addingTimeInterval(12 * 86_400),
+                                                 params: ["floors": .number(7)])
+    private static let boardFixture = LiveEventDef(id: "shot_board", type: LiveEventType.board.rawValue,
+                                                   start: Date().addingTimeInterval(-2 * 86_400), end: Date().addingTimeInterval(12 * 86_400),
+                                                   params: ["laps": .number(15), "theme": .string(BoardRules.valentineTheme),
+                                                            "name_key": .string(BoardRules.valentineTitleKey)])
 
     /// Game / fail: level 12 with a few hint moves played, so "Cleared N%" and the mini board agree.
     /// Win: a real first win (3 stars) of a level whose painting is bright (the win screen shows the restored

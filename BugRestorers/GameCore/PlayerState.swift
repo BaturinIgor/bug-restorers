@@ -231,6 +231,16 @@ struct EventProgress: Codable, Equatable {
     var completionLogged: Bool = false
     /// The "almost done" $1.99 finish offer was shown for this event (once per event).
     var almostDoneOffered: Bool = false
+    /// Dig / board events: brushes or dice rolls the player can spend now (event-local tokens, LiveEventsDigBoard.swift).
+    var tokens: Int = 0
+    /// Brushes / rolls earned from wins (analytics, economy checks).
+    var tokensEarned: Int = 0
+    /// Gem packs of brushes / rolls bought in this event (capped per event).
+    var tokenPacksBought: Int = 0
+    /// "Storeroom Secrets" field state (nil until the event is opened or a win is counted).
+    var dig: DigProgress? = nil
+    /// "Museum Walk" dice board state.
+    var board: DiceBoardProgress? = nil
 }
 
 extension EventProgress {
@@ -251,6 +261,11 @@ extension EventProgress {
         completed = c.value(.completed, false)
         completionLogged = c.value(.completionLogged, false)
         almostDoneOffered = c.value(.almostDoneOffered, false)
+        tokens = c.value(.tokens, 0)
+        tokensEarned = c.value(.tokensEarned, 0)
+        tokenPacksBought = c.value(.tokenPacksBought, 0)
+        dig = c.value(.dig, nil)
+        board = c.value(.board, nil)
     }
 }
 

@@ -216,7 +216,7 @@ struct MuseumView: View {
     }
 
     private var urgentEvent: LiveEventDef? {
-        let order: [LiveEventType] = [.race, .pass, .special, .puzzleEvent, .stamp]
+        let order: [LiveEventType] = [.race, .pass, .dig, .board, .special, .puzzleEvent, .stamp]
         let list = events.activeEvents.filter { $0.kind != nil && $0.kind != .double }
         return list.min { a, b in
             (order.firstIndex(of: a.kind ?? .stamp) ?? 9) < (order.firstIndex(of: b.kind ?? .stamp) ?? 9)

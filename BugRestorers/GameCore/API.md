@@ -55,7 +55,7 @@ protocol AnalyticsLogger { func log(_ event: AnalyticsEvent) }   // @MainActor, 
 FirebaseAnalyticsLogger.shared                          // default logger for GameSession
 RecordingAnalyticsLogger()                              // tests: .events
 ```
-Screen ids (use exactly): `splash consent tutorial home level_start game pause level_win level_fail pack_open album album_set card_detail collection events event_race event_puzzle event_stamp event_pass event_special ad_ladder daily_reward daily_tasks daily_puzzle shop offer lives_empty star_chest settings profile painting_complete vip_paywall monthly_pass year_album`.
+Screen ids (use exactly): `splash consent tutorial home level_start game pause level_win level_fail pack_open album album_set card_detail collection events event_race event_puzzle event_stamp event_pass event_special event_dig event_board ad_ladder daily_reward daily_tasks daily_puzzle shop offer lives_empty star_chest settings profile painting_complete vip_paywall monthly_pass year_album`.
 
 `AnalyticsEvent` cases (labels exactly as below; Bool params become 0/1):
 - Lifecycle: `appOpenCustom(coldStart:loadMs:)`, `remoteConfigFetched(status:ms:)`, `consentShown`, `consentResult(status:)`, `attPromptShown`, `attResult(status:)`, `notificationPermission(granted:)`, `screenView(screenName:screenClass:fromScreen:)`, `settingsChanged(setting:value:)`, `errorShown(kind:code:)`
@@ -298,6 +298,10 @@ func progress(for: LiveEventDef) -> EventProgress; func goal(for:) -> Int; func 
 func markSeen(_:); func isJoined(_:) -> Bool; func join(_:)               // race needs an explicit join
 func tiers(for:) -> [EventTier]; func claimableTiers(for:) -> [EventTier]
 func claimPassStep(_ e: LiveEventDef, step: Int, track: String) -> RewardBundle?   // "free" / "gold"
+// dig / board token events (LiveEventsDigBoard.swift): wins give brushes / dice rolls (EventProgress.tokens)
+func startTokenEvent(_:); func eventTokenCount(_:) -> Int; func buyTokenPack(_:) -> Bool   // gems, max 5 per event
+func digTap(_:cell:) -> DigOutcome?; func digGolden(_:cell:) -> DigOutcome?; func digUseBellows(_:) -> Int?; func digUseMagnifier(_:) -> Int?
+func digState(_:) -> DigProgress; func digLayout(_:floor:) -> DigFloorLayout; func rollBoardDice(_:) -> BoardMove?; func boardState(_:) -> DiceBoardProgress
 @discardableResult func claimPending(_ e: LiveEventDef) -> RewardBundle
 @discardableResult func activatePassGold() -> Bool; @discardableResult func activatePassPlatinum() -> Bool
 func hasGoldTrack(_:) -> Bool; func hasPlatinumTrack(_:) -> Bool    // tracks: "free" "gold" "platinum" (tier ids "<track>_<k>")

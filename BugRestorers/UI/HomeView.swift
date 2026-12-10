@@ -457,7 +457,7 @@ struct MapView: View {
             ForEach(events.activeEvents.filter { $0.kind != nil && $0.kind != .double }.prefix(3)) { e in
                 let kind = e.kind ?? .race
                 SideButton(symbol: kind.symbolName, title: TimeFormat.short(Int(events.timeLeft(e))),
-                           badge: events.progress(for: e).seen ? 0 : 1, tint: kind.accent) {
+                           badge: events.progress(for: e).seen ? 0 : 1, tint: kind.accent, badgeArt: EventArt.iconName(e)) {
                     events.markSeen(e)
                     router.push(.event(e.id))
                 }
@@ -487,7 +487,7 @@ struct SideButton: View {
         // Event kinds without their own icon art (the SF symbol in ink read as a black blob on the
         // purple/teal event circle, e.g. the stamp event's "seal.fill").
         "seal.fill": "it_icon_gift", "puzzlepiece.fill": "it_icon_gift", "photo.artframe": "it_frame_gold",
-        "rectangle.on.rectangle.angled": "it_icon_gift"
+        "rectangle.on.rectangle.angled": "it_icon_gift", "paintbrush.fill": "it_icon_gift", "dice.fill": "it_icon_gift"
     ]
 
     var body: some View {

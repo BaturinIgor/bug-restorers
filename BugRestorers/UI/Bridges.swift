@@ -134,6 +134,8 @@ extension LiveEventType {
         case .pass: return Theme.gold
         case .double: return Theme.green
         case .special: return Theme.accent
+        case .dig: return Theme.accentDark
+        case .board: return Theme.red
         }
     }
 }

@@ -3,7 +3,7 @@
 //  UI
 //
 //  events: active live events with timers and progress, upcoming events, and the host that
-//  opens event_race / event_puzzle / event_stamp / event_pass / event_special.
+//  opens event_race / event_puzzle / event_stamp / event_pass / event_special / event_dig / event_board.
 //
 
 import SwiftUI
@@ -29,6 +29,9 @@ struct EventsView: View {
                 let active = events.activeEvents
                 if let winter = active.first(where: { EventArt.isWinter($0) }) {
                     WinterTaleBanner(event: winter)
+                }
+                if let themed = active.first(where: { !EventArt.isWinter($0) && ($0.kind == .dig || $0.kind == .board) }) {
+                    EventThemeBanner(event: themed, title: themed.displayTitle)
                 }
                 if active.isEmpty && events.race == nil {
                     VStack(spacing: 10) {
@@ -63,10 +66,15 @@ struct EventsView: View {
                         .padding(.top, 8)
                     ForEach(upcoming) { e in
                         HStack(spacing: 10) {
-                            Image(systemName: e.kind?.symbolName ?? "calendar")
-                                .font(.system(size: 20, weight: .bold))
-                                .foregroundColor(e.kind?.accent ?? Theme.gold)
-                                .frame(width: 30)
+                            if let icon = EventArt.icon(e) {
+                                Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                                    .frame(width: 30, height: 30)
+                            } else {
+                                Image(systemName: e.kind?.symbolName ?? "calendar")
+                                    .font(.system(size: 20, weight: .bold))
+                                    .foregroundColor(e.kind?.accent ?? Theme.gold)
+                                    .frame(width: 30)
+                            }
                             Text(e.kind?.title ?? e.type)
                                 .font(Theme.font(15, .heavy))
                                 .foregroundColor(Theme.textOnDark)
@@ -105,7 +113,7 @@ struct EventCard: View {
             HStack(spacing: 12) {
                 ZStack {
                     if let icon = EventArt.icon(event) {
-                        // Winter Tale badge (art 271)
+                        // Event badge art: Winter Tale (271), dig (287), board (293)
                         Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
                             .frame(width: 60, height: 60)
                     } else {
@@ -169,6 +177,8 @@ struct EventDetailHost: View {
                 case .stamp: StampView(event: e, onClose: onClose)
                 case .pass: PassView(event: e, onClose: onClose)
                 case .special: MasterpieceView(event: e, onClose: onClose)
+                case .dig: DigEventView(event: e, onClose: onClose)
+                case .board: BoardEventView(event: e, onClose: onClose)
                 case .double, .none: unknown
                 }
             } else {
@@ -261,7 +271,7 @@ struct EventTiersList: View {
             }
         }
         // Winter Tale: the reward list sits on the fireplace scene (art 279).
-        .padding(EventArt.isWinter(event) ? 8 : 0)
+        .padding(EventArt.rewardPanel(event) != nil ? 8 : 0)
         .background(WinterRewardPanelBackground(event: event))
     }
 }
@@ -272,12 +282,77 @@ struct EventTiersList: View {
 /// `event.theme == EventCalendar.winterTheme`, nil (default look) otherwise or when the art is missing.
 enum EventArt {
     static func isWinter(_ e: LiveEventDef) -> Bool { e.theme == EventCalendar.winterTheme }
-    static func banner(_ e: LiveEventDef) -> UIImage? { isWinter(e) ? UIKitArt.image("banner_winter_tale") : nil }
-    static func icon(_ e: LiveEventDef) -> UIImage? { isWinter(e) ? UIKitArt.image("icon_event_winter") : nil }
-    static func iconName(_ e: LiveEventDef) -> String? { isWinter(e) && UIKitArt.has("icon_event_winter") ? "icon_event_winter" : nil }
-    static func background(_ e: LiveEventDef) -> UIImage? { isWinter(e) ? UIKitArt.image("bg_event_winter") : nil }
-    /// Scene behind the winter reward panels (pass tracks, puzzle / stamp rewards).
-    static func rewardPanel(_ e: LiveEventDef) -> UIImage? { isWinter(e) ? UIKitArt.image("card_bg_winter_fireplace") : nil }
+    static func isValentine(_ e: LiveEventDef) -> Bool { e.theme == BoardRules.valentineTheme }
+
+    /// First of `names` that exists in UIArt.
+    private static func first(_ names: [String]) -> String? { names.first { UIKitArt.has($0) } }
+
+    static func bannerName(_ e: LiveEventDef) -> String? {
+        if isWinter(e) { return first(["banner_winter_tale"]) }
+        switch e.kind {
+        case .dig: return first(["banner_dig"])
+        case .board: return first(isValentine(e) ? ["banner_valentine", "banner_board"] : ["banner_board"])
+        default: return nil
+        }
+    }
+
+    /// Round badge (events list, home side buttons): winter (art 271), dig (287), board (293).
+    static func iconName(_ e: LiveEventDef) -> String? {
+        if isWinter(e) { return first(["icon_event_winter"]) }
+        switch e.kind {
+        case .dig: return first(["icon_event_dig"])
+        case .board: return first(["icon_event_board"])
+        default: return nil
+        }
+    }
+
+    static func backgroundName(_ e: LiveEventDef) -> String? {
+        if isWinter(e) { return first(["bg_event_winter"]) }
+        switch e.kind {
+        case .dig: return first(["bg_event_dig"])
+        case .board: return first(["bg_event_board"])
+        default: return nil
+        }
+    }
+
+    static func banner(_ e: LiveEventDef) -> UIImage? { bannerName(e).flatMap { UIKitArt.image($0) } }
+    static func icon(_ e: LiveEventDef) -> UIImage? { iconName(e).flatMap { UIKitArt.image($0) } }
+    static func background(_ e: LiveEventDef) -> UIImage? { backgroundName(e).flatMap { UIKitArt.image($0) } }
+    /// Scene behind reward panels: the winter fireplace, or the Valentine card background (art 297).
+    static func rewardPanel(_ e: LiveEventDef) -> UIImage? {
+        if isWinter(e) { return UIKitArt.image("card_bg_winter_fireplace") }
+        if isValentine(e) { return UIKitArt.image("card_bg_valentine") }
+        return nil
+    }
+}
+
+/// Wide banner of a dig / board event (banner_dig / banner_board / banner_valentine) with the title in its
+/// calm left third; nothing when the art is missing.
+struct EventThemeBanner: View {
+    let event: LiveEventDef
+    var title: String
+
+    var body: some View {
+        if let ui = EventArt.banner(event) {
+            Image(uiImage: ui).resizable().interpolation(.medium).aspectRatio(3, contentMode: .fit)
+                .overlay(alignment: .leading) {
+                    GeometryReader { geo in
+                        Text(title)
+                            .font(Theme.font(20, .heavy))
+                            .foregroundColor(.white)
+                            .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.6)
+                            .multilineTextAlignment(.center)
+                            .frame(width: geo.size.width / 3, height: geo.size.height)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
+                .shadow(color: .black.opacity(0.3), radius: 4, y: 3)
+                .accessibilityHidden(true)
+        }
+    }
 }
 
 /// Wide "Winter Tale" banner (1050x350): the title sits in its calm left third.
