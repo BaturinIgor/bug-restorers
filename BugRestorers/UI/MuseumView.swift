@@ -3,6 +3,9 @@
 //  UI
 //
 //  «Мой музей» — the home screen (doc 09 1.2, 7.1; doc 10 2.2, 2.5 Б/Ж/З).
+//  Home v3 (owner review, Dec 10): one illustrated hall (bg_home), two rails of equal med_* medallions,
+//  the painting being restored in frame_home_big, one task panel above Play, no walking visitors.
+//  (Older notes below describe the v2 layout.)
 //  Five primary elements, no more: "Play · N" (bottom centre; red frame on a boss, "Path" arrow to the map,
 //  "In 1 level: a new bug" line), "Task ★N" (above Play on the left, pulses when affordable), the event slot
 //  (left middle, the most urgent event only), "Today" (right middle) and the offer slot (right, only with an
@@ -22,9 +25,14 @@ struct MuseumView: View {
     @ObservedObject private var events = LiveEvents.shared
     @ObservedObject private var director = OnboardingDirector.shared
     @ObservedObject private var store = StoreService.shared
+    @ObservedObject private var fame = MuseumFame.shared
+    @ObservedObject private var showcase = Showcase.shared
+    @ObservedObject private var golden = GoldenHall.shared
+    @ObservedObject private var parcel = Parcel.shared
     private var router: AppRouter { AppRouter.shared }
 
     @State private var page: String = ""
+    @State private var fameOpen = false
     @State private var exclaimAt: Date?
     @State private var lastTasksDone = -1
     @State private var hallList = false
@@ -33,6 +41,8 @@ struct MuseumView: View {
 
     var body: some View {
         ZStack {
+            // One calm illustrated hall behind everything (the lobby page is transparent over it).
+            MuseumBackground(scene: "bg_home")
             rooms
             controls
         }
@@ -78,52 +88,56 @@ struct MuseumView: View {
         .tabViewStyle(.page(indexDisplayMode: .never))
     }
 
-    // MARK: Controls (the five primary elements)
+    // MARK: Controls (home v3: two equal medallion rails, the framed painting, one task panel, Play)
 
     private var controls: some View {
         VStack(spacing: 0) {
-            // Museum Fame badge (level + progress ring) right next to the hall title, so it reads as part of
-            // the museum header instead of a stray star in the corner.
-            HStack(spacing: 8) {
-                FameBadge()
-                roomTitle
-            }
-            .padding(.top, 6)
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity)
-            Spacer()
-            HStack(alignment: .center) {
-                VStack(spacing: 14) { eventSlot }
-                Spacer()
-                VStack(spacing: 14) {
-                    offerSlot
+            roomTitle
+                .padding(.top, 6)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity)
+            // Rails top-aligned on one grid: every slot is the same medallion size and spacing.
+            HStack(alignment: .top, spacing: 0) {
+                VStack(spacing: HomeLayout.railSpacing) {
                     todaySlot
+                    eventSlot
+                    fameSlot
+                    dreamSlot
                 }
-            }
-            .padding(.horizontal, 10)
-            Spacer()
-            HStack(alignment: .center, spacing: 8) {
-                taskButton
-                if museum.isUnlocked, museum.currentTask != nil, !museum.introTaskPending {
-                    // star balance sits next to the task in the layout (no overlap with Play)
-                    HStack(spacing: 3) {
-                        KitStar(kind: .gold, size: 16)
-                        Text("\(museum.stars)").monospacedDigit()
+                .frame(width: HomeLayout.railWidth)
+                ZStack {
+                    if isLobbyPage {
+                        HomeFeaturedFrame()
+                            .padding(.horizontal, 4)
+                            .transition(.opacity)
                     }
-                    .font(Theme.font(14, .heavy))
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 9)
-                    .frame(height: 28)
-                    .background(Capsule().fill(Color.black.opacity(0.5)))
-                    .accessibilityLabel(Text(LF("museum.stars_balance", museum.stars)))
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: HomeLayout.railSpacing) {
+                    offerSlot
+                    piggySlot
+                    parcelSlot
+                    goldenSlot
+                }
+                .frame(width: HomeLayout.railWidth)
             }
-            .padding(.horizontal, 14)
-            MuseumPlayButton()
-                .padding(.bottom, 18)
-                .padding(.top, 12)
+            .padding(.horizontal, 6)
+            .padding(.top, 6)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .animation(.easeInOut(duration: 0.25), value: isLobbyPage)
+            taskPanel
+                .padding(.horizontal, 14)
+                .padding(.top, 8)
+            MuseumPlayButton(showsHint: false)
+                .padding(.bottom, 14)
+                .padding(.top, 10)
         }
+        .sheet(isPresented: $fameOpen) { FameView() }
+    }
+
+    private var isLobbyPage: Bool {
+        let lobby = museum.roomDefs.first?.id
+        return page.isEmpty || page == lobby
     }
 
     /// Hall name: tap opens the list of all halls (Igor, Dec 9: swiping through 30+ halls is tiring).
@@ -178,50 +192,101 @@ struct MuseumView: View {
         return badges.badge(p)
     }
 
-    // 2. "Task ★N"
-    @ViewBuilder private var taskButton: some View {
-        if museum.isUnlocked, let task = museum.currentTask, !museum.introTaskPending {
-            let can = museum.canPerform(task)
-            Button {
-                SoundEngine.shared.play(.click)
-                Haptics.shared.tap()
-                router.push(.museumTask(task.id))
-                badges.markVisited(.museumTask)
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "hammer.fill")
-                    Text(L("museum.task"))
-                    Image(systemName: "star.fill").foregroundColor(Theme.coin)
-                    Text("\(task.stars)").monospacedDigit()
+    // The single task / progress panel above Play: "Task ★N" + star balance, and the "new bug soon" line.
+    @ViewBuilder private var taskPanel: some View {
+        let task: MuseumTask? = (museum.isUnlocked && !museum.introTaskPending) ? museum.currentTask : nil
+        let hint = nextBugHint
+        if task != nil || hint != nil {
+            VStack(spacing: 4) {
+                if let task {
+                    let can = museum.canPerform(task)
+                    Button {
+                        SoundEngine.shared.play(.click)
+                        Haptics.shared.tap()
+                        router.push(.museumTask(task.id))
+                        badges.markVisited(.museumTask)
+                    } label: {
+                        HStack(spacing: 8) {
+                            HStack(spacing: 5) {
+                                Image(systemName: "hammer.fill")
+                                Text(L("museum.task"))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                                KitStar(kind: .gold, size: 15)
+                                Text("\(task.stars)").monospacedDigit().fixedSize()
+                            }
+                            .font(Theme.font(15, .heavy))
+                            .foregroundColor(can ? Theme.ink : .white)
+                            .padding(.horizontal, 12)
+                            .frame(height: 34)
+                            .background(Capsule().fill(can ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.white.opacity(0.18))))
+                            .overlay(Capsule().strokeBorder(Theme.goldDark.opacity(can ? 1 : 0.5), lineWidth: 1.2))
+                            .juicePulse(can, amount: 0.05, period: 1.0)
+                            Spacer(minLength: 4)
+                            HStack(spacing: 3) {
+                                KitStar(kind: .gold, size: 16)
+                                Text("\(museum.stars)").monospacedDigit()
+                            }
+                            .font(Theme.font(15, .heavy))
+                            .foregroundColor(.white)
+                            .fixedSize()
+                            .accessibilityLabel(Text(LF("museum.stars_balance", museum.stars)))
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 12, weight: .heavy))
+                                .foregroundColor(Theme.goldLight)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .overlay(alignment: .trailing) {
+                        // Hand pointer for the first two tasks (the only hint on screen, doc 10 1.1).
+                        if can && tasksDoneTotal < 2 { HandPointer().offset(x: -40, y: 18).allowsHitTesting(false) }
+                    }
+                    .accessibilityLabel(Text(LF("museum.task_a11y", Museum.shared.taskTitle(task), task.stars)))
                 }
-                .font(Theme.font(16, .heavy))
+                if let hint, let sp = Species(rawValue: hint.species) {
+                    HStack(spacing: 6) {
+                        BugShape(species: sp, art: CardArt(shell: "#1A1210", shell2: "#1A1210", pattern: "none",
+                                                           eyes: "round", accessory: "none", glow: false))
+                            .frame(width: 16, height: 16)
+                            .opacity(0.8)
+                        Text(L("museum.next_bug"))
+                            .font(Theme.font(12, .heavy))
+                            .foregroundColor(Theme.goldLight)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
+                }
             }
-            .buttonStyle(BulgeButtonStyle(kind: can ? .gold : .secondary, fontSize: 16))
-            .juicePulse(can, amount: 0.06, period: 1.0)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .frame(maxWidth: 360)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black.opacity(0.55)))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 1.5))
             .overlay(alignment: .topTrailing) { BadgeMark(value: homeBadge(.museumTask)).offset(x: 6, y: -6) }
-            .overlay(alignment: .trailing) {
-                // Hand pointer for the first two tasks (the only hint on screen, doc 10 1.1).
-                if can && tasksDoneTotal < 2 { HandPointer().offset(x: 44, y: 10) }
-            }
-            .accessibilityLabel(Text(LF("museum.task_a11y", Museum.shared.taskTitle(task), task.stars)))
         }
     }
 
-    // 3. Event slot: one icon, the most urgent active event (tutorial race > race > pass > masterpiece > others).
+    private var nextBugHint: (level: Int, species: String)? {
+        let level = min(economy.maxLevel, max(1, LevelStore.shared.count))
+        guard let h = director.nextBugHint, h.level == level + 1 else { return nil }
+        return (h.level, h.species)
+    }
+
+    // Event slot: one medallion, the most urgent active event (tutorial race > race > pass > masterpiece > others).
     @ViewBuilder private var eventSlot: some View {
         if gate.isRevealed(.events) {
             if let race = events.tutorialRaceStartsAt, events.tutorialRace == nil || events.tutorialRaceReady {
-                SideButton(symbol: "flag.checkered", title: events.tutorialRaceReady ? L("race.ready_short") : TimeFormat.short(Int(max(0, race.timeIntervalSinceNow))),
-                           badge: events.tutorialRaceReady && HomeBadgeBudget.allows(.eventSlot) ? 1 : 0,
-                           tint: Theme.red, wobble: events.tutorialRaceReady) {
+                HomeMedallion(art: "med_events", symbol: "flag.checkered",
+                              caption: events.tutorialRaceReady ? L("race.ready_short") : TimeFormat.short(Int(max(0, race.timeIntervalSinceNow))),
+                              badge: events.tutorialRaceReady && HomeBadgeBudget.allows(.eventSlot) ? .count(1) : .none,
+                              wobble: events.tutorialRaceReady) {
                     if events.tutorialRaceReady { events.startTutorialRace() }
                     router.homeTab = .events
                 }
             } else if let e = urgentEvent {
                 let kind = e.kind ?? .race
-                SideButton(symbol: kind.symbolName, title: TimeFormat.short(Int(events.timeLeft(e))),
-                           badge: events.progress(for: e).seen || !HomeBadgeBudget.allows(.eventSlot) ? 0 : 1,
-                           tint: kind.accent, badgeArt: EventArt.iconName(e)) {
+                HomeMedallion(art: "med_events", symbol: kind.symbolName, caption: TimeFormat.short(Int(events.timeLeft(e))),
+                              badge: events.progress(for: e).seen || !HomeBadgeBudget.allows(.eventSlot) ? .none : .count(1)) {
                     events.markSeen(e)
                     router.push(.event(e.id))
                 }
@@ -237,26 +302,106 @@ struct MuseumView: View {
         }
     }
 
-    // 4. "Today"
+    // "Today"
     @ViewBuilder private var todaySlot: some View {
         // Not on a locked hall: the button sat on top of the "Levels 49-52" slot under the scaffolding.
         if gate.isRevealed(.today), page.isEmpty || museum.isRoomOpen(page) {
             let b = homeBadge(.today)
-            SideButton(symbol: "calendar", title: L("today.title"), badge: 0, tint: Theme.gold,
-                       wobble: b != .none) {
+            HomeMedallion(art: "med_today", symbol: "calendar", caption: L("today.title"), badge: b, wobble: b != .none) {
                 badges.markVisited(.today)
                 router.push(.today)
             }
-            .overlay(alignment: .topTrailing) { BadgeMark(value: b).offset(x: -4, y: -2) }
         }
     }
 
-    // 5. Offer slot: only with an active personal offer (never in session 1).
+    // Museum Fame: level number as the caption, "!" when a reward waits.
+    @ViewBuilder private var fameSlot: some View {
+        if museum.isUnlocked {
+            HomeMedallion(art: "med_fame", symbol: "star.circle.fill", caption: "\(L("fame.title")) \(fame.level)",
+                          badge: fame.hasClaimable && HomeBadgeBudget.allows(.fame) ? .count(1) : .none) {
+                fameOpen = true
+                Analytics.send(name: "fame_open", params: ["fame_level": fame.level])
+            }
+            .accessibilityLabel(Text(LF("fame.badge_a11y", fame.level)))
+        }
+    }
+
+    // "Dream": the dream outfit with its ETA, or the "Dream?" invitation.
+    @ViewBuilder private var dreamSlot: some View {
+        if let dream = showcase.dream, SkinCatalog.skin(dream.id) != nil {
+            HomeMedallion(art: "med_dream", symbol: "sparkles",
+                          caption: showcase.etaDays(dream).map { LF("showcase.eta_days", $0) } ?? L("museum.dream_plaque")) {
+                router.push(.showcaseItem(dream.id))
+            }
+        } else if gate.isRevealed(.skins) || economy.maxLevel >= 8 {
+            HomeMedallion(art: "med_dream", symbol: "sparkles", caption: L("museum.dream_plaque")) {
+                router.showToast(L("museum.dream_tip"))
+                if gate.isRevealed(.skins) {
+                    router.collectionsSegment = .outfits
+                    router.homeTab = .collections
+                }
+            }
+        }
+    }
+
+    // Offer slot: only with an active personal offer (never in session 1).
     @ViewBuilder private var offerSlot: some View {
         if !director.isFirstSession, let offer = activeOffer {
-            SideButton(symbol: "gift.fill", title: L("home.offer"), tint: Theme.accent, wobble: true) {
+            HomeMedallion(art: "med_shop", symbol: "gift.fill", caption: L("home.offer"), wobble: true) {
                 router.push(.offer(offer))
             }
+        }
+    }
+
+    // Cash desk ("Piggy bank"): 1 coin per visitor per hour, capped per day (from level 20).
+    @ViewBuilder private var piggySlot: some View {
+        if museum.cashUnlocked {
+            HomeMedallion(art: "med_piggy", symbol: "banknote.fill", caption: "\(museum.cash)/\(museum.cashCap)",
+                          badge: museum.cash >= museum.cashCap && museum.cashCap > 0 ? .dot : .none) {
+                let n = museum.collectCash()
+                guard n > 0 else {
+                    router.showToast(LF("museum.cash_tip", museum.cashCap))
+                    return
+                }
+                SoundEngine.shared.play(.coin)
+                Haptics.shared.light()
+                router.showToast(LF("museum.cash_collected", n))
+            }
+            .accessibilityLabel(Text(L("museum.cash")))
+            .accessibilityHint(Text(LF("museum.cash_tip", museum.cashCap)))
+        }
+    }
+
+    // Parcel for the museum: timer while waiting, wobble + badge when ready.
+    @ViewBuilder private var parcelSlot: some View {
+        switch parcel.state {
+        case .none, .claimed:
+            EmptyView()
+        case .waiting(let readyAt):
+            HomeMedallion(art: "med_chest", symbol: "shippingbox.fill", caption: nil, timerUntil: readyAt) {
+                router.showToast(L("onb.toast.parcel"))
+            }
+            .accessibilityLabel(Text(L("parcel.title")))
+        case .ready:
+            HomeMedallion(art: "med_chest", symbol: "shippingbox.fill", caption: L("parcel.title"), badge: .count(1), wobble: true) {
+                guard let r = parcel.claim() else { return }
+                SoundEngine.shared.play(.packOpen)
+                Haptics.shared.success()
+                router.showToast(LF("parcel.claimed", r.coins))
+                if r.packs.values.reduce(0, +) > 0 { router.push(.packOpen) }
+            }
+            .accessibilityLabel(Text(L("parcel.title")))
+        }
+    }
+
+    // Golden Hall: progress "N/12" while locked, its name once open.
+    @ViewBuilder private var goldenSlot: some View {
+        if gate.isRevealed(.goldenHallTeaser) || golden.isTeaserVisible {
+            HomeMedallion(art: "med_album", symbol: "building.columns.fill",
+                          caption: golden.isUnlocked ? L("golden.title_short") : "\(golden.progress.have)/\(golden.progress.need)") {
+                router.push(golden.isUnlocked ? .goldenHall : .goldenDoors)
+            }
+            .accessibilityLabel(Text(L("golden.title")))
         }
     }
 
@@ -278,13 +423,16 @@ struct MuseumPlayButton: View {
     @ObservedObject private var director = OnboardingDirector.shared
     private var router: AppRouter { AppRouter.shared }
 
+    /// The "new bug soon" line; home shows it inside the task panel instead.
+    var showsHint: Bool = true
+
     private var level: Int { min(economy.maxLevel, max(1, LevelStore.shared.count)) }
 
     var body: some View {
         let boss = economy.isBossLevel(level)
         let hard = !boss && economy.isHardLevel(level)
         VStack(spacing: 4) {
-            if let hint = director.nextBugHint, hint.level == level + 1, let sp = Species(rawValue: hint.species) {
+            if showsHint, let hint = director.nextBugHint, hint.level == level + 1, let sp = Species(rawValue: hint.species) {
                 HStack(spacing: 6) {
                     BugShape(species: sp, art: CardArt(shell: "#1A1210", shell2: "#1A1210", pattern: "none",
                                                        eyes: "round", accessory: "none", glow: false))
@@ -415,19 +563,18 @@ struct MuseumRoomPage: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
-                stage
+                // The lobby is the home hall: the shared bg_home shows through, the framed painting sits in
+                // the home controls. Other halls keep their own painted room and painting wall.
+                if !(isLobby && UIKitArt.has("bg_home")) {
+                    stage
+                }
                 if !open {
                     // Scaffold bars under the slots, so they never cut through the "Levels 21-24" labels.
                     ScaffoldingOverlay(startsAtLevel: nil)
                 }
-                if isLobby {
-                    // Lobby: the visitors walk *behind* the props, so a bug or its heart bubble never covers
-                    // the "Piggy bank" label or the "Dream?" chip (screenshots: "Piggy♥k", "Копи♥").
-                    visitors
-                    LobbyProps(size: geo.size)
-                } else {
+                // No visitors walking over home any more (owner feedback: "bugs just run around").
+                if !isLobby {
                     wall(size: geo.size)
-                    visitors
                 }
                 if !open {
                     ScaffoldingPlaque(startsAtLevel: def.levels.lowerBound)
@@ -436,14 +583,6 @@ struct MuseumRoomPage: View {
                 }
             }
         }
-    }
-
-    private var visitors: some View {
-        VisitorsLayer(count: open ? museum.visitorsCount(roomId: def.id) : 0,
-                      stops: stops, goldStops: goldStops, benchStop: benchStop,
-                      // Walk lane above the bottom controls (Task / stars / Play sit at ~0.77-1.0):
-                      // bugs and heart bubbles used to walk over the Task button.
-                      exclaimAt: exclaimAt, royal: royalVisitors, floorY: 0.68)
     }
 
     /// Painted hall (art 113-143): the dusty room turns into the restored one task by task.
@@ -499,8 +638,10 @@ struct MuseumRoomPage: View {
     }
 
     private func wall(size: CGSize) -> some View {
-        let cols = 4
-        let frame = min(64, (size.width - 40) / CGFloat(cols) - 18)
+        // 3 columns between the two medallion rails.
+        let cols = 3
+        let side = HomeLayout.railWidth + 12
+        let frame = min(64, (size.width - side * 2) / CGFloat(cols) - 18)
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: cols), spacing: 14) {
             ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
                 if slot.done {
@@ -517,8 +658,8 @@ struct MuseumRoomPage: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, UIKitArt.has("hall_\(def.id)_dusty") ? max(60, size.height * 0.2) : 56)
+        .padding(.horizontal, side)
+        .padding(.top, 60)
     }
 
     private var stops: [CGFloat] { [0.12, 0.3, 0.5, 0.7, 0.88] }
@@ -568,16 +709,81 @@ struct FrameSilhouette: View {
     }
 }
 
-// MARK: - Lobby
+// MARK: - Home layout
 
-/// The lobby's special props: "New restoration" wall, golden doors, parcel, cash desk, Dream pedestal.
-struct LobbyProps: View {
-    let size: CGSize
+/// Shared metrics of the home screen: one medallion size, one spacing, so both rails line up on a grid.
+enum HomeLayout {
+    static let medallion: CGFloat = 52
+    static let railWidth: CGFloat = 68
+    static let railSpacing: CGFloat = 4
+}
+
+/// Round gold-rimmed medallion button (UIArt med_*): same size everywhere, a badge on the rim and one short
+/// caption under it (shrinks, never wraps, so long labels in any language stay inside the rail).
+struct HomeMedallion: View {
+    let art: String
+    /// SF symbol on a gold disc when the medallion PNG is missing.
+    let symbol: String
+    var caption: String?
+    var timerUntil: Date? = nil
+    var badge: BadgeValue = .none
+    var wobble: Bool = false
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            SoundEngine.shared.play(.click)
+            Haptics.shared.tap()
+            action()
+        } label: {
+            VStack(spacing: 1) {
+                Group {
+                    if UIKitArt.has(art) {
+                        KitImage(name: art)
+                    } else {
+                        Image(systemName: symbol)
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(Circle().fill(Theme.goldGradient))
+                            .overlay(Circle().strokeBorder(Theme.goldDark, lineWidth: 2))
+                    }
+                }
+                .frame(width: HomeLayout.medallion, height: HomeLayout.medallion)
+                .shadow(color: .black.opacity(0.35), radius: 2, y: 2)
+                .overlay(alignment: .topTrailing) { BadgeMark(value: badge).offset(x: 3, y: -2) }
+                .juiceWobble(wobble)
+                captionView
+                    .font(Theme.font(10, .heavy))
+                    .foregroundColor(Theme.goldLight)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 5)
+                    .frame(height: 15)
+                    .frame(maxWidth: HomeLayout.railWidth)
+                    .background(Capsule().fill(Color.black.opacity(0.55)))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(width: HomeLayout.railWidth)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var captionView: some View {
+        if let timerUntil {
+            TimerLabel(until: timerUntil, font: Theme.font(10, .heavy), color: Theme.goldLight, systemImage: nil)
+        } else {
+            Text(caption ?? "")
+        }
+    }
+}
+
+/// The painting being restored, in the big gold frame (UIArt frame_home_big; the opening measured from its
+/// alpha channel: 17.6-82.3 % x, 20.6-79.3 % y). Before the intro task the frame is empty with a hand: a tap
+/// floats the first painting in, stamp + sparks, then `performIntro()`.
+struct HomeFeaturedFrame: View {
     @ObservedObject private var museum = Museum.shared
-    @ObservedObject private var gate = FeatureGate.shared
-    @ObservedObject private var golden = GoldenHall.shared
-    @ObservedObject private var parcel = Parcel.shared
-    @ObservedObject private var showcase = Showcase.shared
     @ObservedObject private var economy = Economy.shared
     private var router: AppRouter { AppRouter.shared }
 
@@ -585,68 +791,103 @@ struct LobbyProps: View {
     @State private var hung = false
     @State private var stampBurst = 0
 
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            if gate.isRevealed(.goldenHallTeaser) || golden.isTeaserVisible {
-                goldenDoors
-                    .position(x: size.width * 0.5, y: size.height * 0.2)
-            }
-            featuredWall
-                .position(x: size.width * 0.5, y: size.height * 0.42)
-            dreamPedestal
-                .position(x: size.width * 0.82, y: size.height * 0.68)
-            if museum.cashUnlocked {
-                cashDesk.position(x: size.width * 0.13, y: size.height * 0.6)
-            }
-            parcelCrate
-                .position(x: size.width * 0.36, y: size.height * 0.7)
+    private static let aspect: CGFloat = 870.0 / 739.0
+    private static let opening = CGRect(x: 0.17, y: 0.195, width: 0.66, height: 0.605)
+
+    /// Painting of the current level (with its cleaned fragments); after the last level, the last completed one.
+    private var current: (painting: Painting, revealed: Set<Int>, complete: Bool)? {
+        let count = LevelStore.shared.count
+        if count > 0, economy.maxLevel <= count {
+            let p = PaintingStore.shared.painting(id: LevelStore.shared.level(economy.maxLevel).paintingId)
+            let done = economy.isPaintingComplete(p.id)
+            return (p, done ? Set(0..<4) : Set(economy.fragmentsDone(paintingId: p.id)), done)
         }
-        .frame(width: size.width, height: size.height)
+        if let id = museum.featuredPaintingId {
+            return (PaintingStore.shared.painting(id: id), Set(0..<4), true)
+        }
+        return nil
     }
 
-    // "New restoration": the 1.6x frame with the last completed painting; empty with a hand before the
-    // intro task (tap -> the painting floats in from the bottom in 600 ms, spotlight, stamp, success).
-    @ViewBuilder private var featuredWall: some View {
-        let frame = min(150, size.width * 0.38)
+    var body: some View {
+        GeometryReader { geo in
+            let w = min(geo.size.width, geo.size.height * Self.aspect)
+            let h = w / Self.aspect
+            content(width: w, height: h)
+                .frame(width: w, height: h)
+                .position(x: geo.size.width / 2, y: min(geo.size.height / 2, h / 2 + geo.size.height * 0.08))
+        }
+    }
+
+    @ViewBuilder private func content(width w: CGFloat, height h: CGFloat) -> some View {
+        let o = Self.opening
+        let inner = CGSize(width: w * o.width, height: h * o.height)
+        let innerCenter = CGPoint(x: w * (o.midX), y: h * (o.midY))
         if museum.introTaskPending {
             Button {
                 performIntro()
             } label: {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 6)
-                        .strokeBorder(Theme.goldFrameGradient, lineWidth: 8)
-                        .frame(width: frame * 1.16, height: frame * 1.16)
-                        .background(RoundedRectangle(cornerRadius: 6).fill(Color.black.opacity(0.35)))
+                    Rectangle().fill(Color.black.opacity(0.4))
+                        .frame(width: inner.width, height: inner.height)
+                        .position(innerCenter)
                     if hung, let id = museum.featuredPaintingId ?? PaintingStore.shared.paintings.first?.id {
-                        PaintingThumb(painting: PaintingStore.shared.painting(id: id))
-                            .frame(width: frame, height: frame)
-                            .offset(y: floatIn ? 0 : size.height * 0.6)
-                    } else {
-                        HandPointer().offset(x: 20, y: 30)
+                        paintingView(PaintingStore.shared.painting(id: id), revealed: Set(0..<4), size: inner)
+                            .position(innerCenter)
+                            .offset(y: floatIn ? 0 : h * 1.2)
                     }
+                    frameArt
+                    if !hung { HandPointer().position(x: innerCenter.x + 20, y: innerCenter.y + 20) }
                 }
                 .overlay(SparkBurst(trigger: stampBurst, count: 18, color: Theme.goldLight, speed: 170))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(L("museum.intro_a11y")))
-        } else if let id = museum.featuredPaintingId {
-            let p = PaintingStore.shared.painting(id: id)
-            VStack(spacing: 4) {
-                Button {
-                    router.push(.paintingDetail(id))
-                } label: {
-                    MuseumFrame(painting: p, tier: museum.frameTier(paintingId: id),
-                                legendaryFrame: showcase.frame(for: id), size: frame)
-                        .background(Spotlight().frame(width: frame * 2, height: frame * 2.2).offset(y: -frame * 0.3))
+        } else if let cur = current {
+            let framed = ZStack {
+                paintingView(cur.painting, revealed: cur.revealed, size: inner)
+                    .position(innerCenter)
+                frameArt
+                if !cur.complete {
+                    // Restoration progress on the frame's brass plate.
+                    Text("\(cur.revealed.count)/4")
+                        .font(Theme.font(max(9, h * 0.045), .heavy))
+                        .monospacedDigit()
+                        .foregroundColor(Color(hex: "#4A2A10"))
+                        .lineLimit(1)
+                        .position(x: w * 0.5, y: h * 0.885)
                 }
-                .buttonStyle(.plain)
-                Text(L("museum.new_restoration"))
-                    .font(Theme.font(11, .heavy))
-                    .foregroundColor(Theme.goldLight)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.black.opacity(0.5)))
             }
+            if cur.complete {
+                Button {
+                    SoundEngine.shared.play(.click)
+                    router.push(.paintingDetail(cur.painting.id))
+                } label: { framed }
+                .buttonStyle(.plain)
+            } else {
+                framed.allowsHitTesting(false)
+            }
+        } else {
+            frameArt
+        }
+    }
+
+    /// The painting fills the opening (cropped to it), so any canvas ratio sits cleanly in the frame.
+    private func paintingView(_ p: Painting, revealed: Set<Int>, size: CGSize) -> some View {
+        PaintingThumb(painting: p, revealed: revealed)
+            .aspectRatio(CGFloat(max(1, p.width)) / CGFloat(max(1, p.height)), contentMode: .fill)
+            .frame(width: size.width, height: size.height)
+            .clipped()
+    }
+
+    @ViewBuilder private var frameArt: some View {
+        if UIKitArt.has("frame_home_big") {
+            KitImage(name: "frame_home_big")
+                .shadow(color: .black.opacity(0.45), radius: 8, y: 5)
+                .allowsHitTesting(false)
+        } else {
+            Rectangle()
+                .strokeBorder(Theme.goldFrameGradient, lineWidth: 10)
+                .allowsHitTesting(false)
         }
     }
 
@@ -660,199 +901,6 @@ struct LobbyProps: View {
             Haptics.shared.success()
             stampBurst += 1
             museum.performIntro()
-        }
-    }
-
-    // Golden doors: soft glint once every 6 s, counter "N/12".
-    private var goldenDoors: some View {
-        Button {
-            SoundEngine.shared.play(.click)
-            router.push(golden.isUnlocked ? .goldenHall : .goldenDoors)
-        } label: {
-            VStack(spacing: 3) {
-                HStack(spacing: 2) {
-                    ForEach(0..<2, id: \.self) { _ in
-                        RoundedRectangle(cornerRadius: 3)
-                            .fill(Theme.goldGradient)
-                            .frame(width: 26, height: 52)
-                            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.goldDark, lineWidth: 2))
-                    }
-                }
-                .juiceGlint(true, period: 6, opacity: 0.7)
-                // Arched top + knobs so the doors never read as a pause button; padlock while locked.
-                .overlay(alignment: .top) {
-                    Capsule()
-                        .fill(Theme.goldGradient)
-                        .overlay(Capsule().strokeBorder(Theme.goldDark, lineWidth: 2))
-                        .frame(width: 56, height: 16)
-                        .offset(y: -8)
-                }
-                .overlay {
-                    HStack(spacing: 8) {
-                        Circle().fill(Theme.goldDark).frame(width: 4, height: 4)
-                        Circle().fill(Theme.goldDark).frame(width: 4, height: 4)
-                    }
-                    .offset(y: 6)
-                }
-                .overlay {
-                    if !golden.isUnlocked {
-                        SymbolArt("lock.fill", art: "it_icon_lock", size: 18, color: Theme.ink, weight: .heavy)
-                            .offset(y: 10)
-                    }
-                }
-                Text(golden.isUnlocked ? L("golden.title_short") : "\(golden.progress.have)/\(golden.progress.need)")
-                    .font(Theme.font(11, .heavy))
-                    .foregroundColor(Theme.goldLight)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .fixedSize()
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.black.opacity(0.55)))
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(L("golden.title")))
-    }
-
-    // Parcel for the museum: crate with a ribbon and a timer; ready -> wobble, tap to claim.
-    @ViewBuilder private var parcelCrate: some View {
-        switch parcel.state {
-        case .none, .claimed:
-            EmptyView()
-        case .waiting(let readyAt):
-            VStack(spacing: 2) {
-                crate(ready: false)
-                TimerLabel(until: readyAt, font: Theme.font(11, .heavy), color: Theme.goldLight, systemImage: nil)
-            }
-            .onTapGesture { router.showToast(L("onb.toast.parcel")) }
-        case .ready:
-            Button {
-                guard let r = parcel.claim() else { return }
-                SoundEngine.shared.play(.packOpen)
-                Haptics.shared.success()
-                router.showToast(LF("parcel.claimed", r.coins))
-                if r.packs.values.reduce(0, +) > 0 { router.push(.packOpen) }
-            } label: {
-                crate(ready: true)
-            }
-            .buttonStyle(.plain)
-            .juiceWobble(true)
-        }
-    }
-
-    private func crate(ready: Bool) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 4).fill(Theme.goldDark).frame(width: 44, height: 34)
-            Rectangle().fill(Theme.red).frame(width: 6, height: 34)
-            Rectangle().fill(Theme.red).frame(width: 44, height: 6)
-            Image(systemName: "seal.fill").font(.system(size: 12)).foregroundColor(Theme.red).offset(y: -18)
-        }
-        .overlay(alignment: .topTrailing) { if ready { Badge(count: 1).offset(x: 8, y: -8) } }
-        .accessibilityLabel(Text(L("parcel.title")))
-    }
-
-    // Cash desk: 1 coin per visitor per hour, <= 30 a day (from level 20).
-    private var cashDesk: some View {
-        Button {
-            let n = museum.collectCash()
-            guard n > 0 else {
-                // Nothing to collect: explain what the "0/30" pile is (visitors pay hourly, capped per day).
-                router.showToast(LF("museum.cash_tip", museum.cashCap))
-                return
-            }
-            SoundEngine.shared.play(.coin)
-            Haptics.shared.light()
-            router.showToast(LF("museum.cash_collected", n))
-        } label: {
-            VStack(spacing: 2) {
-                // Painted coin stack; without the PNG a small pile of drawn coins (never a "$" glyph).
-                if UIKitArt.has("it_coins_stack") {
-                    KitImage(name: "it_coins_stack")
-                        .frame(width: 38, height: 38)
-                        .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1.5)
-                } else {
-                    ZStack {
-                        CoinIcon(size: 20).offset(x: -7, y: 5)
-                        CoinIcon(size: 20).offset(x: 7, y: 5)
-                        CoinIcon(size: 20).offset(y: -5)
-                    }
-                    .frame(width: 38, height: 38)
-                }
-                // Named, so the pile explains itself ("Piggy bank" over "12/150").
-                Text(L("museum.cash_pile"))
-                    .font(Theme.font(10, .heavy))
-                    .foregroundColor(Theme.goldLight)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(maxWidth: 76)
-                HStack(spacing: 2) {
-                    CoinIcon(size: 12)
-                    Text("\(museum.cash)/\(museum.cashCap)").monospacedDigit()
-                }
-                .font(Theme.font(11, .heavy))
-                .foregroundColor(Theme.textOnDark)
-                .lineLimit(1)
-                .fixedSize()
-            }
-            .padding(6)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(0.35)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(L("museum.cash")))
-        .accessibilityHint(Text(LF("museum.cash_tip", museum.cashCap)))
-    }
-
-    // "Dream" pedestal: the dream item plays its idle; empty plaque "Dream?" after the first try-on.
-    @ViewBuilder private var dreamPedestal: some View {
-        if let dream = showcase.dream, let skin = SkinCatalog.skin(dream.id) {
-            Button {
-                router.push(.showcaseItem(dream.id))
-            } label: {
-                VStack(spacing: 0) {
-                    SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant, idle: true)
-                        .frame(width: 54, height: 54)
-                    PedestalShape(pedestalId: showcase.pedestalId)
-                        .frame(width: 48, height: 40)
-                    if let eta = showcase.etaDays(dream) {
-                        Text(LF("showcase.eta_days", eta))
-                            .font(Theme.font(10, .heavy))
-                            .foregroundColor(Theme.goldLight)
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-        } else if gate.isRevealed(.skins) || economy.maxLevel >= 8 {
-            Button {
-                // The empty "Dream?" plaque explains itself: pick a dream outfit, it waits here with a countdown.
-                router.showToast(L("museum.dream_tip"))
-                if gate.isRevealed(.skins) {
-                    router.collectionsSegment = .outfits
-                    router.homeTab = .collections
-                }
-            } label: {
-                VStack(spacing: 2) {
-                    // A clear tappable chip (sparkles + "Dream?"), not a bare plaque.
-                    HStack(spacing: 3) {
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 11, weight: .heavy))
-                        Text(L("museum.dream_plaque"))
-                            .font(Theme.font(11, .heavy))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
-                    .foregroundColor(Theme.ink)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .frame(maxWidth: 96)
-                    .background(Capsule().fill(Theme.goldGradient))
-                    .overlay(Capsule().strokeBorder(Theme.goldDark, lineWidth: 1.2))
-                    .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
-                    PedestalShape(pedestalId: nil)
-                        .frame(width: 48, height: 40)
-                }
-            }
-            .buttonStyle(.plain)
         }
     }
 }
