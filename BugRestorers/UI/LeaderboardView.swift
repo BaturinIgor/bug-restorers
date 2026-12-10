@@ -12,6 +12,8 @@ import SwiftUI
 
 struct LeaderboardView: View {
     let onClose: () -> Void
+    /// Inside the Rating tab: the same panel and ribbon without the dimmed popup backdrop / close button.
+    var embedded = false
     @ObservedObject private var lb = Leaderboards.shared
     @ObservedObject private var gc = GameCenterService.shared
     @State private var board: Leaderboard = .weeklyStars
@@ -21,7 +23,30 @@ struct LeaderboardView: View {
     private let boards: [Leaderboard] = [.weeklyStars, .totalStars, .levelsCompleted]
 
     var body: some View {
-        Popup(title: L("lb.title"), onClose: onClose) {
+        Group {
+            if embedded {
+                panel
+                    .padding(.top, 34)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .kitPanel(.popup)
+                    .overlay(alignment: .top) { KitRibbon(title: L("lb.title")).offset(y: -24) }
+            } else {
+                Popup(title: L("lb.title"), onClose: onClose) { panel }
+            }
+        }
+        .task(id: "\(board.rawValue)-\(scope.rawValue)") { await lb.load(board, scope: scope) }
+        .task { await lb.checkWeeklyReward() }
+        .onChange(of: lb.grantedWeekly) { r in
+            if r != nil {
+                burst += 1
+                SoundEngine.shared.play(.fanfare)
+                Haptics.shared.success()
+            }
+        }
+        .onAppear { Analytics.screen(embedded ? "rating_leaderboards" : "leaderboards") }
+    }
+
+    private var panel: some View {
             VStack(spacing: 10) {
                 Picker("", selection: $board) {
                     ForEach(boards, id: \.self) { b in Text(L("lb.board.\(b.rawValue)")).tag(b) }
@@ -41,20 +66,10 @@ struct LeaderboardView: View {
                 }
                 if board == .weeklyStars { weeklyHeader }
                 content
-                    .frame(height: 330)
+                    .frame(height: embedded ? nil : 330)
+                    .frame(maxHeight: embedded ? .infinity : nil)
             }
             .overlay(SparkBurst(trigger: burst, count: 50, speed: 280, confetti: true).allowsHitTesting(false))
-        }
-        .task(id: "\(board.rawValue)-\(scope.rawValue)") { await lb.load(board, scope: scope) }
-        .task { await lb.checkWeeklyReward() }
-        .onChange(of: lb.grantedWeekly) { r in
-            if r != nil {
-                burst += 1
-                SoundEngine.shared.play(.fanfare)
-                Haptics.shared.success()
-            }
-        }
-        .onAppear { Analytics.screen("leaderboards") }
     }
 
     private var weeklyHeader: some View {
@@ -132,6 +147,7 @@ struct LeaderboardView: View {
                 .font(Theme.font(15, e.isMe ? .heavy : .bold))
                 .foregroundColor(Theme.ink)
                 .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Spacer(minLength: 4)
             Text("\(e.score)")
                 .font(Theme.font(16, .heavy))

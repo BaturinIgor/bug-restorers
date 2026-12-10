@@ -122,8 +122,6 @@ struct HomeView: View {
                 tabButton(tab)
                     .offset(y: flying.contains(tab) ? 120 : 0)
                     .opacity(flying.contains(tab) ? 0 : 1)
-                    // The big centre Museum button gets a bit more width than the others.
-                    .layoutPriority(tab == .museum ? 1 : 0)
             }
         }
         .padding(.horizontal, 4)
@@ -205,6 +203,7 @@ struct HomeView: View {
             }
             .foregroundColor(selected ? Theme.ink : Theme.textOnDarkSoft)
             .frame(maxWidth: .infinity, minHeight: 44)
+            // The big centre Museum button is a little wider than the other four.
             .frame(minWidth: big ? 78 : 0)
             .padding(.vertical, 4)
             .background(

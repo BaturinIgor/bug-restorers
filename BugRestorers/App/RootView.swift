@@ -25,7 +25,8 @@ enum Route: Equatable {
 }
 
 enum HomeTab: String, CaseIterable, Identifiable {
-    case museum, collections, events, shop
+    /// Bar order (TF49): Museum in the centre, the biggest (HomeView.tabBar).
+    case shop, collections, museum, events, rating
     var id: String { rawValue }
 
     // Old tab names (round 3 screens still set them).
@@ -39,6 +40,7 @@ enum HomeTab: String, CaseIterable, Identifiable {
         case .collections: return "rectangle.stack.fill"
         case .events: return "flag.checkered"
         case .shop: return "cart.fill"
+        case .rating: return "trophy.fill"
         }
     }
 
@@ -49,6 +51,7 @@ enum HomeTab: String, CaseIterable, Identifiable {
         case .collections: return "ic_album"
         case .events: return "ic_trophy"
         case .shop: return "ic_shop"
+        case .rating: return "tab_rating"
         }
     }
 
@@ -61,6 +64,7 @@ enum HomeTab: String, CaseIterable, Identifiable {
         case .collections: return .collections
         case .events: return .events
         case .shop: return .shop
+        case .rating: return .events
         }
     }
 }
