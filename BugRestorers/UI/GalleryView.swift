@@ -200,8 +200,10 @@ struct GalleryView: View {
                 Text(frags.isEmpty ? L("gallery.unknown") : p.localizedTitle)
                     .font(Theme.font(14, .heavy))
                     .foregroundColor(Theme.textOnDark)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .fixedSize(horizontal: false, vertical: true)
                 if frags.count == 4 {
                     VStack(spacing: 0) {
                         Text(verbatim: p.localizedAuthor).lineLimit(1).minimumScaleFactor(0.65)
@@ -214,6 +216,7 @@ struct GalleryView: View {
                         .font(Theme.font(11, .bold))
                         .foregroundColor(Theme.textOnDarkSoft)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
             }
         }

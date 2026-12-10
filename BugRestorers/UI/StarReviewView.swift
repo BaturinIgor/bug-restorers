@@ -31,7 +31,7 @@ struct StarSlipToast: View {
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.6)
                     .multilineTextAlignment(.leading)
                 Image(systemName: "arrow.uturn.backward.circle.fill")
                     .font(.system(size: 20, weight: .bold))

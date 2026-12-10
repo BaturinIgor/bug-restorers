@@ -90,7 +90,7 @@ struct CollectionsView: View {
                 .font(Theme.font(14, .heavy))
                 .foregroundColor(on ? Theme.ink : Theme.textOnDarkSoft)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
                 .background(Capsule().fill(on ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.clear)))

@@ -83,12 +83,12 @@ struct AchievementsView: View {
                     .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                 Text(L(a.titleKey + ".desc"))
                     .font(Theme.font(12, .bold))
                     .foregroundColor(Theme.inkSoft)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.6)
                 if !unlocked {
                     ProgressBar(value: Double(p) / Double(max(1, a.target)), height: 14, label: "\(p)/\(a.target)")
                 }

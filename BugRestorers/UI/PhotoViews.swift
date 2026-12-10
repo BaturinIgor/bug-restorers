@@ -144,6 +144,7 @@ struct PhotoTile: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 ProgressBar(value: Double(photo.fragmentsDone.count) / Double(max(1, PhotoStudio.shared.fragmentCount(photo))),
                             height: 10, tint: Theme.green,
                             label: "\(photo.fragmentsDone.count)/\(PhotoStudio.shared.fragmentCount(photo))")

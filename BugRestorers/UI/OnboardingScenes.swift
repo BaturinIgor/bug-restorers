@@ -82,7 +82,7 @@ struct SceneTitle: View {
         Text(text)
             .font(Theme.heading(32))
             .lineLimit(2)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.6)
             .fixedSize(horizontal: false, vertical: true)
             .foregroundColor(color)
             .multilineTextAlignment(.center)

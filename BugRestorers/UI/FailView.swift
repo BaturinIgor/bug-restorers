@@ -194,7 +194,7 @@ struct RescuePreviewCard: View {
                             .font(Theme.font(13, .bold))
                             .foregroundColor(Theme.inkSoft)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .minimumScaleFactor(0.6)
                     }
                 }
                 if !ghost.isEmpty {

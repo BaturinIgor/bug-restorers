@@ -169,7 +169,7 @@ struct SettingsView: View {
                     .font(Theme.font(16, .bold))
                     .foregroundColor(Theme.ink)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -187,7 +187,7 @@ struct SettingsView: View {
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(on ? Theme.ink : Theme.inkSoft)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                 Spacer(minLength: 4)
                 if on {
                     Image(systemName: "checkmark")
@@ -246,7 +246,7 @@ struct ChallengesToggle: View {
                     .font(Theme.font(16, .bold))
                     .foregroundColor(Theme.ink)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

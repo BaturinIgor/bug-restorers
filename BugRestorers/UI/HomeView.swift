@@ -3,8 +3,8 @@
 //  UI
 //
 //  Home shell (v2, doc 09 7.1): top bar (from level 3), the tab content and the bottom tab bar with
-//  4 tabs (Museum = home, Collections, Events, Shop) that appear by FeatureGate and "fly in" the first
-//  time. The level map ("Path") is no longer home: `LevelMapScreen` opens it from the museum's Play button.
+//  5 tabs (TF49 order: Shop, Collections, Museum = home in the centre and biggest, Events, Rating) that appear
+//  by FeatureGate and "fly in" the first time. The level map ("Path") is no longer home: `LevelMapScreen` opens it from the museum's Play button.
 //  The map itself (MapView below) is the round-3 winding path of level nodes; boss nodes get a dark red ring.
 //
 
@@ -45,6 +45,7 @@ struct HomeView: View {
                         case .collections: CollectionsView()
                         case .events: EventsView()
                         case .shop: ShopView(source: "tab", onClose: nil)
+                        case .rating: RatingView()
                         }
                     }
                 )
@@ -76,6 +77,8 @@ struct HomeView: View {
                 Analytics.screen("shop")
                 Analytics.log(.shopOpen(source: "tab"))
                 badges.markVisited(.shop)
+            case .rating:
+                Analytics.screen("rating")
             }
         }
     }
@@ -109,18 +112,21 @@ struct HomeView: View {
         case .collections: return gated(.tabCollections, .collections)
         case .events: return gated(.tabEvents, .events)
         case .shop: return gated(.tabShop, .shop)
+        case .rating: return .none
         }
     }
 
     private var tabBar: some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .bottom, spacing: 0) {
             ForEach(visibleTabs) { tab in
                 tabButton(tab)
                     .offset(y: flying.contains(tab) ? 120 : 0)
                     .opacity(flying.contains(tab) ? 0 : 1)
+                    // The big centre Museum button gets a bit more width than the others.
+                    .layoutPriority(tab == .museum ? 1 : 0)
             }
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 4)
         .padding(.top, 6)
         .padding(.bottom, 4)
         .background(
@@ -141,48 +147,74 @@ struct HomeView: View {
 
     private func tabButton(_ tab: HomeTab) -> some View {
         let selected = router.homeTab == tab
+        let big = tab == .museum
+        // Museum (home): a larger socket raised above the shelf, under the thumb in the middle.
+        let socket: CGFloat = big ? 70 : 50
+        let icon: CGFloat = big ? (selected ? 56 : 50) : (selected ? 40 : 32)
+        let hasSocket = UIKitArt.has("ui_tab_socket")
         return Button {
             SoundEngine.shared.play(.click)
             Haptics.shared.selection()
             withAnimation(.easeInOut(duration: 0.2)) { router.homeTab = tab }
         } label: {
             VStack(spacing: 2) {
-                if UIKitArt.has(tab.kitIcon) {
+                if UIKitArt.has(tab.kitIcon) || hasSocket {
                     ZStack {
+                        if big {
+                            // Warm halo behind the big socket (static).
+                            Circle()
+                                .fill(RadialGradient(colors: [Theme.goldLight.opacity(selected ? 0.75 : 0.4), .clear],
+                                                     center: .center, startRadius: 0, endRadius: socket * 0.7))
+                                .frame(width: socket * 1.4, height: socket * 1.4)
+                        }
                         KitImage(name: "ui_tab_socket")
-                            .frame(width: 50, height: 50)
-                        KitImage(name: tab.kitIcon)
-                            .frame(width: selected ? 40 : 32, height: selected ? 40 : 32)
-                            .saturation(selected ? 1 : 0.55)
+                            .frame(width: socket, height: socket)
+                        if UIKitArt.has(tab.kitIcon) {
+                            KitImage(name: tab.kitIcon)
+                                .frame(width: icon, height: icon)
+                                .saturation(selected ? 1 : 0.55)
+                        } else {
+                            // No painted icon (e.g. tab_rating not drawn yet): gold SF Symbol in the socket.
+                            Image(systemName: tab.symbol)
+                                .font(.system(size: icon * 0.62, weight: .heavy))
+                                .foregroundStyle(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom))
+                                .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 1.5)
+                                .saturation(selected ? 1 : 0.55)
+                        }
                     }
+                    .frame(width: socket, height: socket)
                     .scaleEffect(selected ? 1.08 : 1)
                     .shadow(color: selected ? Theme.goldLight.opacity(0.7) : .clear, radius: 6)
+                    .padding(.top, big ? -22 : 0)
                 } else {
                     Image(systemName: tab.symbol)
-                        .font(.system(size: selected ? 24 : 20, weight: .bold))
+                        .font(.system(size: big ? (selected ? 34 : 30) : (selected ? 24 : 20), weight: .bold))
+                        .padding(.top, big ? -10 : 0)
                 }
-                // Short label under the icon: always one line, shrinks instead of truncating (long de/ru names).
+                // Short label under the icon: always one line, shrinks instead of truncating (5 tabs on a 375 pt
+                // iPhone SE in every language).
                 Text(tab.title)
-                    .font(Theme.font(11, .heavy))
+                    .font(Theme.font(big ? 12 : 11, .heavy))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.45)
                     .allowsTightening(true)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 2)
+                    .padding(.horizontal, 1)
                     .foregroundColor(selected ? Theme.goldLight : Theme.cream.opacity(0.85))
                     .shadow(color: .black.opacity(0.6), radius: 0, x: 0, y: 1)
             }
             .foregroundColor(selected ? Theme.ink : Theme.textOnDarkSoft)
             .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(minWidth: big ? 78 : 0)
             .padding(.vertical, 4)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(selected && !UIKitArt.has(tab.kitIcon) ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.clear))
+                    .fill(selected && !UIKitArt.has(tab.kitIcon) && !hasSocket ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.clear))
                     .padding(.horizontal, 3)
             )
             .overlay(alignment: .topTrailing) {
                 BadgeMark(value: badge(for: tab))
-                    .directionalOffset(x: -6, y: -4)
+                    .directionalOffset(x: -6, y: big ? -18 : -4)
             }
         }
         .buttonStyle(.plain)

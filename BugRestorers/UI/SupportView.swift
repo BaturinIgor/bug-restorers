@@ -33,7 +33,7 @@ struct SupportView: View {
                             Image(systemName: t.symbol).frame(width: 26)
                             Text(L(t.titleKey))
                                 .lineLimit(2)
-                                .minimumScaleFactor(0.85)
+                                .minimumScaleFactor(0.6)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 4)

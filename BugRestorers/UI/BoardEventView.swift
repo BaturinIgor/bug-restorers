@@ -35,7 +35,7 @@ struct BoardEventView: View {
                         Text(LF("board.lap", min(state.laps + 1, goal), goal))
                             .font(Theme.display(18))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .minimumScaleFactor(0.6)
                             .foregroundColor(.white)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 4)
@@ -47,7 +47,7 @@ struct BoardEventView: View {
                             Text("\(events.eventTokenCount(event))")
                                 .font(Theme.display(18))
                                 .lineLimit(1)
-                                .minimumScaleFactor(0.7)
+                                .minimumScaleFactor(0.6)
                                 .foregroundColor(Theme.ink)
                                 .monospacedDigit()
                         }

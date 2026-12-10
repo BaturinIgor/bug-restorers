@@ -298,7 +298,7 @@ struct VIPView: View {
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.trailing)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                     .layoutPriority(1)
             }
             .padding(12)
@@ -354,7 +354,7 @@ struct VIPView: View {
                 HStack(spacing: 10) { restoreLinks }
             }
             .lineLimit(2)
-            .minimumScaleFactor(0.8)
+            .minimumScaleFactor(0.6)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)   // takes the 2nd line instead of "…"
         }

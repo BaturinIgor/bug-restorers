@@ -115,7 +115,7 @@ struct TodayRewardCard: View {
                             .font(Theme.font(12, .heavy))
                             .foregroundColor(today ? Theme.ink : Theme.inkSoft)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.6)
                         RewardRow(reward: daily.rewardCycle[i], iconSize: 15)
                     }
                     .padding(.horizontal, 3)

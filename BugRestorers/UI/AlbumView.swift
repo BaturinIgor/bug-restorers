@@ -212,7 +212,7 @@ struct AlbumView: View {
                     .font(Theme.font(13, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                 ProgressBar(value: Double(owned) / Double(total), height: 12, tint: Color(hex: set.color))
                 Text("\(owned)/\(total)")
                     .font(Theme.font(11, .bold))

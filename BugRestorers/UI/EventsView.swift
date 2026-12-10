@@ -132,7 +132,7 @@ struct EventCard: View {
                     HStack {
                         Text(event.displayTitle)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .minimumScaleFactor(0.6)
                             .font(Theme.font(17, .heavy))
                             .foregroundColor(Theme.ink)
                         Spacer()

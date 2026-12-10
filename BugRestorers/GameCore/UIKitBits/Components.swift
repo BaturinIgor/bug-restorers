@@ -918,7 +918,7 @@ struct RewardRow: View {
                     .font(Theme.display(iconSize * 0.8))
                     .foregroundColor(textColor)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
             } else {
                 Text(item.amount)
                     .font(Theme.display(iconSize * 0.8))

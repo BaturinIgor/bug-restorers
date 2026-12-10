@@ -633,8 +633,12 @@ struct ScaffoldingPlaque: View {
                 .font(Theme.font(16, .heavy))
                 .foregroundColor(Theme.textOnDark)
                 .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)
+        .frame(maxWidth: 260)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.black.opacity(0.5)))
         .allowsHitTesting(false)
     }

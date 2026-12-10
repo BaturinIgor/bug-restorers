@@ -1014,7 +1014,7 @@ struct GameScreen: View {
                 .foregroundColor(Theme.textOnDark)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
                 .fixedSize(horizontal: true, vertical: false)
         }
         .padding(.horizontal, 10)
@@ -1065,6 +1065,7 @@ struct GameScreen: View {
                     Text("\u{00D7}\(controller.tierCount)")
                         .font(Theme.display(24))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .foregroundColor(Theme.cream)
                         .shadow(color: .black.opacity(0.6), radius: 4, x: 0, y: 2)
                         .monospacedDigit()
@@ -1122,7 +1123,7 @@ struct DeadEndBanner: View {
                 Text(title)
                     .font(Theme.font(14, .heavy))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                 if free {
                     Text(L("game.free"))
                         .font(Theme.font(11, .heavy))

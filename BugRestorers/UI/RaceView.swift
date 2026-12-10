@@ -115,6 +115,7 @@ struct RaceView: View {
                                 .font(Theme.font(15, .heavy))
                                 .foregroundColor(Theme.ink)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.6)
                             Spacer()
                             if entry.finishedAt != nil {
                                 Image(systemName: "flag.checkered")

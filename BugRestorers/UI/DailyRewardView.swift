@@ -116,7 +116,7 @@ struct DailyRewardView: View {
                         .font(Theme.font(14, .heavy))
                         .foregroundColor(isToday ? .white : Theme.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.6)
                     let items = reward.displayItems
                     HStack(spacing: items.count > 2 ? 4 : 10) {
                         if items.isEmpty {
@@ -135,7 +135,7 @@ struct DailyRewardView: View {
                                     .font(Theme.font(13, .heavy))
                                     .foregroundColor(isToday ? .white : Theme.ink)
                                     .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
+                                    .minimumScaleFactor(0.6)
                             }
                         }
                     }
@@ -147,7 +147,7 @@ struct DailyRewardView: View {
                         .font(Theme.font(12, .heavy))
                         .foregroundColor(isToday ? .white : Theme.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.6)
                     prizeArt(reward, size: 22)
                         .frame(height: 28)
                     Text(reward.displayItems.first?.amount ?? "")

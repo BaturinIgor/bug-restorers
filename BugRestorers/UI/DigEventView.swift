@@ -33,7 +33,7 @@ struct DigEventView: View {
                         Text(finished ? L("dig.all_done") : LF("dig.floor", min(state.floor + 1, floors), floors))
                             .font(Theme.display(18))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .minimumScaleFactor(0.6)
                             .foregroundColor(Theme.textOnDark)
                         Spacer()
                         tokenChip
@@ -77,7 +77,7 @@ struct DigEventView: View {
             Text("\(events.eventTokenCount(event))")
                 .font(Theme.display(18))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
                 .foregroundColor(Theme.ink)
                 .monospacedDigit()
         }
@@ -96,7 +96,7 @@ struct DigEventView: View {
                 .foregroundColor(Theme.textOnDark)
                 .shadow(color: .black.opacity(0.7), radius: 1.5, y: 1)
                 .lineLimit(2)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
             ForEach(Array(layout.exhibits.enumerated()), id: \.offset) { i, ex in
                 let found = state.found.contains(i)
                 DigArt(name: ex.exhibit.art, fallback: "questionmark.circle.fill", tint: Theme.gold)
@@ -289,7 +289,7 @@ struct DigEventView: View {
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)

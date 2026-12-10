@@ -239,7 +239,7 @@ struct InfoPill: View {
                 .foregroundColor(Theme.textOnDark)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
@@ -262,7 +262,7 @@ struct ScreenHeader: View {
                 .font(Theme.heading(24))
                 .foregroundColor(Theme.textOnDark)
                 .lineLimit(2)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.6)
                 .fixedSize(horizontal: false, vertical: true)
                 .shadow(color: .black.opacity(0.75), radius: 2, y: 1)
             Spacer(minLength: 0)

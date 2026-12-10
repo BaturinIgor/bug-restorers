@@ -282,7 +282,7 @@ struct ShowcaseTile: View {
                     .font(Theme.font(11, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                     .multilineTextAlignment(.center)
                 Text(SkinText.rarity(item.rarity))
                     .font(Theme.font(9, .heavy))

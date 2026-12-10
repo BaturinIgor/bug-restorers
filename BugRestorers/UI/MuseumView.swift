@@ -744,7 +744,7 @@ struct FrameSilhouette: View {
                     .font(Theme.font(10, .heavy))
                     .foregroundColor(.white)
                     .shadow(color: .black.opacity(0.6), radius: 1.5)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
@@ -899,6 +899,7 @@ struct HomeFeaturedFrame: View {
                         .monospacedDigit()
                         .foregroundColor(Color(hex: "#4A2A10"))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .position(x: w * 0.5, y: h * 0.885)
                 }
             }
@@ -1143,7 +1144,7 @@ struct MuseumTaskSheet: View {
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                 if opt.variant == .premium {
                     Text(L("decor.premium_note")).font(Theme.captionFont).foregroundColor(Theme.inkSoft)
                 }

@@ -130,7 +130,7 @@ struct ProfileView: View {
                 .font(Theme.font(12, .bold))
                 .foregroundColor(Theme.inkSoft)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)

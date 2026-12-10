@@ -30,6 +30,9 @@ struct MasterpieceView: View {
                     Text(done >= goal ? painting.localizedTitle : LF("masterpiece.progress", done, goal))
                         .font(Theme.font(18, .heavy))
                         .foregroundColor(Theme.textOnDark)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
                     if done < goal {
                         if done < unlocked {
                             PrimaryButton(LF("masterpiece.play", done + 1), systemImage: "play.fill", kind: .green, fullWidth: true) {
