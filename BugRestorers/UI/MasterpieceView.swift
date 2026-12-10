@@ -69,7 +69,7 @@ struct MasterpieceGrid: View {
                         if k >= done {
                             ZStack {
                                 Rectangle()
-                                    .fill(Theme.grimeColors[k % Theme.grimeColors.count])
+                                    .fill(Theme.grimeColors[wrapping: k])
                                 Rectangle()
                                     .fill(LinearGradient(colors: [Color.white.opacity(0.12), Color.black.opacity(0.3)],
                                                          startPoint: .topLeading, endPoint: .bottomTrailing))

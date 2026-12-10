@@ -175,7 +175,7 @@ final class ParticleField: ObservableObject {
     @Published private(set) var active = false
 
     init(capacity: Int = ParticleField.capacity) {
-        items = Array(repeating: Particle(), count: capacity)
+        items = Array(repeating: Particle(), count: max(1, capacity))   // never 0: spawn() takes % count
     }
 
     static var now: Double { Date().timeIntervalSinceReferenceDate }
@@ -679,5 +679,16 @@ struct FlyingSprites: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Safe cyclic indexing
+
+extension Array {
+    /// `self[i mod count]` that never traps: negative `i` wraps around (Swift's `%` keeps the sign, so
+    /// `colors[-1 % n]` was an out-of-range crash). Only for non-empty constant tables (palettes).
+    subscript(wrapping i: Int) -> Element {
+        let n = count
+        return self[((i % n) + n) % n]
     }
 }

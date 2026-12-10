@@ -42,7 +42,7 @@ struct PaintingThumb: View {
                     blurred.addFilter(.saturation(0.25))
                     blurred.draw(Image(decorative: real, scale: 1), in: full.insetBy(dx: -8, dy: -8))
                 }
-                let grime = Theme.grimeColors[(q + 1) % Theme.grimeColors.count]
+                let grime = Theme.grimeColors[wrapping: (q + 1)]
                 dirty.fill(Path(rect), with: .color(grime.opacity(real == nil ? 1 : 0.62)))
                 dirty.fill(Path(rect), with: .linearGradient(Gradient(colors: [Color.white.opacity(0.10), Color.black.opacity(0.30)]),
                                                              startPoint: CGPoint(x: rect.minX, y: rect.minY),

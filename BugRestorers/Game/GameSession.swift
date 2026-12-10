@@ -524,7 +524,7 @@ final class GameSession: ObservableObject {
     /// scarab). Species that cannot eat anything come last.
     func rescueSpeciesOrder() -> [Species] {
         let squad = level.squad.isEmpty ? Species.playable : level.squad
-        let size = Dictionary(uniqueKeysWithValues: squad.map { ($0, bestMoveSize($0)) })
+        let size = Dictionary(squad.map { ($0, bestMoveSize($0)) }, uniquingKeysWith: { a, _ in a })
         return squad.sorted { a, b in
             let sa = size[a] ?? 0, sb = size[b] ?? 0
             return sa != sb ? sa > sb : a.index < b.index

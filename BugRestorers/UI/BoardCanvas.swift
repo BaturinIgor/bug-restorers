@@ -226,7 +226,7 @@ enum BoardRenderer {
                     c.opacity = Double(s)
                     c.fill(Path(roundedRect: r.insetBy(dx: 1, dy: 1), cornerRadius: cell * 0.18),
                            with: tiles.shading(g, layers: anim.before.cells[i].layers)
-                               ?? GraphicsContext.Shading.color(Theme.grimeColors[g % Theme.grimeColors.count]))
+                               ?? GraphicsContext.Shading.color(Theme.grimeColors[wrapping: g]))
                 }
             }
         }
@@ -458,8 +458,8 @@ enum BoardRenderer {
         let tile = rect.insetBy(dx: 0.8, dy: 0.8)
         let radius = rect.width * 0.18
         let path = Path(roundedRect: tile, cornerRadius: radius)
-        let base = Theme.grimeColors[color % Theme.grimeColors.count]
-        let light = Theme.grimeIsLight[color % Theme.grimeIsLight.count]
+        let base = Theme.grimeColors[wrapping: color]
+        let light = Theme.grimeIsLight[wrapping: color]
         let painted = tiles.shading(color, layers: layers)
         var c = ctx
         if let painted {
@@ -654,7 +654,7 @@ enum BoardRenderer {
             guard dt >= 0, dt < 0.3, idx < b.cells.count, let g = b.cells[idx].grime else { continue }
             let c0 = center(p, cell: cell)
             let u = CGFloat(Juice.easeOut(dt / 0.3))
-            let color = Theme.grimeColors[g % Theme.grimeColors.count]
+            let color = Theme.grimeColors[wrapping: g]
             for (sx, sy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
                 var c = ctx
                 c.opacity = 1 - dt / 0.3
@@ -675,7 +675,7 @@ enum BoardRenderer {
             guard dt >= 0, dt < life else { continue }
             let idx = anim.before.index(p)
             guard idx < anim.before.cells.count, let g = anim.before.cells[idx].grime else { continue }
-            let color = Theme.grimeColors[g % Theme.grimeColors.count]
+            let color = Theme.grimeColors[wrapping: g]
             let c0 = center(p, cell: cell)
             let k = CGFloat(dt / life)
             for j in 0..<8 {
@@ -1254,7 +1254,7 @@ extension BoardRenderer {
                                                                 endPoint: CGPoint(x: tile.midX, y: tile.maxY)))
                     if colorBlind {
                         drawPattern(half, rect: tile, index: g2, opacity: 0.62,
-                                    ink: Theme.grimeIsLight[g2 % Theme.grimeIsLight.count])
+                                    ink: Theme.grimeIsLight[wrapping: g2])
                     }
                 } else {
                     half.fill(Path(tile), with: .color(Theme.grimeColors[g2]))
@@ -1262,7 +1262,7 @@ extension BoardRenderer {
                                                                 startPoint: CGPoint(x: tile.midX, y: tile.minY),
                                                                 endPoint: CGPoint(x: tile.midX, y: tile.maxY)))
                     drawPattern(half, rect: tile, index: g2, opacity: colorBlind ? 0.62 : 0.35,
-                                ink: Theme.grimeIsLight[g2 % Theme.grimeIsLight.count])
+                                ink: Theme.grimeIsLight[wrapping: g2])
                     if shown.layers >= 2 { half.fill(Path(tile), with: .color(Color.black.opacity(0.3))) }
                 }
                 var diag = Path()

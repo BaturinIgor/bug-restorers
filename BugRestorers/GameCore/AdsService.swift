@@ -234,10 +234,15 @@ final class AdsService: ObservableObject {
             self?.isShowingAd = true
             SoundEngine.shared.setSuspended(true)
         }
+        let finished = RewardBox()
         rewardedDelegate.onDismiss = { [weak self] in
+            guard !finished.earned else { return }
+            finished.earned = true
             self?.finishRewarded(placement, earned: box.earned, completion: completion)
         }
         rewardedDelegate.onFail = { [weak self] error in
+            guard !finished.earned else { return }
+            finished.earned = true
             Analytics.log(.errorShown(kind: "ad", code: String((error as NSError).code)))
             self?.finishRewarded(placement, earned: false, completion: completion)
         }
@@ -373,10 +378,17 @@ final class AdsService: ObservableObject {
             self?.isShowingAd = true
             SoundEngine.shared.setSuspended(true)
         }
+        // One-shot: the win-screen completion (endGame) must never run twice, even if the SDK reports both a
+        // present failure and a dismiss, or a stale callback of an earlier ad arrives.
+        let done = RewardBox()
         interstitialDelegate.onDismiss = { [weak self] in
+            guard !done.earned else { return }
+            done.earned = true
             self?.finishInterstitial(placement, shown: true, completion: completion)
         }
         interstitialDelegate.onFail = { [weak self] error in
+            guard !done.earned else { return }
+            done.earned = true
             Analytics.log(.errorShown(kind: "ad", code: String((error as NSError).code)))
             self?.finishInterstitial(placement, shown: false, completion: completion)
         }
