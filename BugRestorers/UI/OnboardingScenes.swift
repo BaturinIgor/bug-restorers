@@ -477,37 +477,138 @@ struct NewSpeciesScene: View {
     }
 }
 
-/// "Hard restoration" (6 s): orange frame, the gift flies into the stock.
+/// "Hard restoration" gift: a centred framed popup (panel art + ribbon title) with a red / purple "hard"
+/// accent, the booster gift as item tiles that pop in one by one, and Play. TF49: no more half-empty dark
+/// screen and no breathing edge frame (it read as a stray bar at the screen edge).
 struct FirstHardScene: View {
     let gift: RewardBundle
     let onGo: () -> Void
-    @State private var landed = 0
+    @State private var shown = false
+    @State private var tilesIn = 0
+    @State private var flash = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let hardRed = Color(hex: "#C8323A")
+    private static let hardPurple = Color(hex: "#6E2A8C")
+
+    private var boosterGifts: [(id: BoosterID, n: Int)] {
+        BoosterID.allCases.compactMap { b in
+            let n = gift.boosters[b.rawValue] ?? 0
+            return n > 0 ? (b, n) : nil
+        }
+    }
 
     var body: some View {
-        SceneStage(onSkip: onGo) {
-            VStack(spacing: 18) {
-                SceneTitle(text: L("level.hard_restoration"), color: Theme.hardLabel)
+        ZStack {
+            LinearGradient(colors: [Color(hex: "#2B0F22"), Color(hex: "#170814")], startPoint: .top, endPoint: .bottom)
+                .opacity(0.96)
+                .overlay(RadialGradient(colors: [Self.hardRed.opacity(0.35), .clear], center: .center,
+                                        startRadius: 0, endRadius: 380))
+                .ignoresSafeArea()
+
+            VStack(spacing: 14) {
+                emblem
                 Text(L("onb.hard.text"))
-                    .font(Theme.font(16, .semibold))
-                    .foregroundColor(Theme.textOnDark)
+                    .font(Theme.font(16, .heavy))
+                    .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                RewardRow(reward: gift, iconSize: 26)
-                    .padding(14)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Theme.creamGradient))
-                    .overlay(SparkBurst(trigger: landed, count: 14, color: Theme.goldLight, speed: 160))
-                PrimaryButton(L("common.play"), systemImage: "play.fill", kind: .green, fullWidth: true) { onGo() }
+                if boosterGifts.isEmpty {
+                    RewardRow(reward: gift, iconSize: 26)
+                } else {
+                    HStack(spacing: 12) {
+                        ForEach(Array(boosterGifts.enumerated()), id: \.offset) { k, g in
+                            tile(g.id, g.n)
+                                .scaleEffect(tilesIn > k || reduceMotion ? 1 : 0.2)
+                                .opacity(tilesIn > k || reduceMotion ? 1 : 0)
+                        }
+                    }
+                    .environment(\.layoutDirection, .leftToRight)
+                }
+                PrimaryButton(L("common.play"), systemImage: "play.fill", kind: .green, fullWidth: true, fontSize: 24) { onGo() }
+                    .padding(.top, 4)
             }
+            .padding(.top, 34)
+            .frame(maxWidth: 360)
+            .kitPanel(.popup)
+            .overlay(
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [Self.hardRed, Self.hardPurple], startPoint: .topLeading,
+                                                 endPoint: .bottomTrailing), lineWidth: 3)
+                    .padding(4)
+                    .shadow(color: Self.hardRed.opacity(0.6), radius: 8)
+                    .allowsHitTesting(false)
+            )
+            .overlay(alignment: .top) {
+                KitRibbon(title: L("level.hard_restoration"))
+                    .offset(y: -24)
+            }
+            .padding(.horizontal, 22)
+            .scaleEffect(shown || reduceMotion ? 1 : 0.85)
+            .opacity(shown ? 1 : 0)
         }
-        .overlay(HardLevelFrame(boss: false).allowsHitTesting(false))
         .onAppear {
             SoundEngine.shared.setMusicTheme(.hard)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                landed += 1
-                SoundEngine.shared.play(.coin)
-                Haptics.shared.success()
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { shown = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { flash += 1 }
+            let n = max(1, boosterGifts.count)
+            for k in 0..<n {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55 + 0.2 * Double(k)) {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.5)) { tilesIn = k + 1 }
+                    SoundEngine.shared.play(.coin, volume: 0.7)
+                    Haptics.shared.light()
+                }
             }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6 + 0.2 * Double(n)) { Haptics.shared.success() }
         }
+    }
+
+    /// Red / purple seal with a flame: the "hard" accent.
+    private var emblem: some View {
+        ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [Color(hex: "#FF6A4D"), Self.hardRed, Self.hardPurple],
+                                     center: UnitPoint(x: 0.4, y: 0.35), startRadius: 2, endRadius: 40))
+            Circle().strokeBorder(Theme.goldFrameGradient, lineWidth: 3)
+            Image(systemName: "flame.fill")
+                .font(.system(size: 30, weight: .heavy))
+                .foregroundStyle(LinearGradient(colors: [Color(hex: "#FFF1B8"), Theme.coin], startPoint: .top, endPoint: .bottom))
+                .shadow(color: Self.hardRed, radius: 0, x: 0, y: 2)
+        }
+        .frame(width: 66, height: 66)
+        .background(RingFlash(trigger: flash, color: Self.hardRed).frame(width: 110, height: 110))
+        .overlay(SparkBurst(trigger: flash, count: 14, color: Color(hex: "#FF8A5C"), speed: 150))
+        .shadow(color: Self.hardRed.opacity(0.5), radius: 8)
+        .accessibilityHidden(true)
+    }
+
+    private func tile(_ b: BoosterID, _ n: Int) -> some View {
+        VStack(spacing: 4) {
+            SymbolArt(b.symbolName, art: b.artName, size: 42, color: Self.hardPurple, weight: .heavy)
+                .frame(width: 66, height: 66)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(LinearGradient(colors: [Color(hex: "#FFF6EA"), Color(hex: "#EBD3F2")], startPoint: .top, endPoint: .bottom))
+                )
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Self.hardPurple.opacity(0.55), lineWidth: 2))
+                .overlay(alignment: .bottomTrailing) {
+                    Text("×\(n)")
+                        .font(Theme.display(16))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(Self.hardRed))
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.8), lineWidth: 1.5))
+                        .offset(x: 8, y: 6)
+                }
+            Text(b.displayName)
+                .font(Theme.font(12, .heavy))
+                .foregroundColor(Theme.inkSoft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: 80)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
