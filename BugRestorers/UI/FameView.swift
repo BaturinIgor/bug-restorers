@@ -119,94 +119,115 @@ struct FameMedal: View {
 }
 
 struct FameView: View {
+    /// Closes the screen; nil (the badge's sheet) dismisses the sheet.
+    var onClose: (() -> Void)? = nil
     @ObservedObject private var fame = MuseumFame.shared
+    @Environment(\.dismiss) private var dismiss
     @State private var burst = 0
     @State private var claimed: RewardBundle?
 
+    private func close() {
+        SoundEngine.shared.play(.click)
+        if let onClose { onClose() } else { dismiss() }
+    }
+
     var body: some View {
         let progress = fame.levelProgress
-        ScrollView {
-        VStack(spacing: 14) {
-            KitRibbon(title: L("fame.title"), fontSize: 20)
-                .padding(.top, 18)
+        // Same layout as the other meta screens (Achievements, Settings): header with back button over
+        // the museum background, content on cream panels.
+        VStack(spacing: 10) {
+            ScreenHeader(title: L("fame.title"), onBack: close)
+            ScrollView {
+                VStack(spacing: 14) {
+                    VStack(spacing: 12) {
+                        FamePlaque(size: 110, label: fame.levelLabel)
+                            .overlay(SparkBurst(trigger: burst, count: 18, color: Theme.goldLight, speed: 170))
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(LF("fame.level", fame.level)))
 
-            FamePlaque(size: 110, label: fame.levelLabel)
-                .overlay(SparkBurst(trigger: burst, count: 18, color: Theme.goldLight, speed: 170))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(LF("fame.level", fame.level)))
+                        Text(LF("fame.level", fame.level))
+                            .font(Theme.display(20))
+                            .foregroundColor(Theme.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
 
-            Text(LF("fame.level", fame.level))
-                .font(Theme.font(18, .heavy))
-                .foregroundColor(Theme.ink)
+                        tierRow
 
-            tierRow
+                        if fame.isMaxed {
+                            Text(L("fame.max"))
+                                .font(Theme.font(14, .bold))
+                                .foregroundColor(Theme.inkSoft)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            ProgressBar(value: Double(progress.current) / Double(max(1, progress.needed)), height: 22,
+                                        tint: Theme.gold, label: "\(progress.current) / \(progress.needed)")
+                                .padding(.horizontal, 8)
+                        }
 
-            if fame.isMaxed {
-                Text(L("fame.max"))
-                    .font(Theme.font(14, .bold))
-                    .foregroundColor(Theme.inkSoft)
-            } else {
-                ProgressBar(value: Double(progress.current) / Double(max(1, progress.needed)), height: 22,
-                            tint: Theme.gold, label: "\(progress.current) / \(progress.needed)")
-                    .padding(.horizontal, 28)
-            }
+                        Text(L("fame.how"))
+                            .font(Theme.font(12, .bold))
+                            .foregroundColor(Theme.inkSoft)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .creamPanel()
 
-            Text(L("fame.how"))
-                .font(Theme.font(12, .bold))
-                .foregroundColor(Theme.inkSoft)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 24)
-
-            let next = fame.nextRewards(3)
-            if !next.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(L("fame.next_rewards"))
-                        .font(Theme.font(14, .heavy))
-                        .foregroundColor(Theme.ink)
-                    ForEach(next) { item in
-                        HStack(spacing: 10) {
-                            Text(LF("fame.level", item.level))
-                                .font(Theme.font(13, .heavy))
-                                .foregroundColor(item.level <= fame.level ? Theme.green : Theme.inkSoft)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                                .frame(width: 92, alignment: .leading)
-                            RewardRow(reward: item.reward, iconSize: 20)
-                            Spacer(minLength: 0)
-                            if item.level <= fame.level {
-                                Image(systemName: "checkmark.circle.fill").foregroundColor(Theme.green)
+                    let next = fame.nextRewards(3)
+                    if !next.isEmpty || claimed != nil {
+                        VStack(alignment: .leading, spacing: 8) {
+                            if !next.isEmpty {
+                                Text(L("fame.next_rewards"))
+                                    .font(Theme.display(16))
+                                    .foregroundColor(Theme.ink)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                            }
+                            ForEach(next) { item in
+                                HStack(spacing: 10) {
+                                    Text(LF("fame.level", item.level))
+                                        .font(Theme.font(13, .heavy))
+                                        .foregroundColor(item.level <= fame.level ? Theme.green : Theme.inkSoft)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.6)
+                                        .frame(width: 92, alignment: .leading)
+                                    RewardRow(reward: item.reward, iconSize: 20)
+                                    Spacer(minLength: 0)
+                                    if item.level <= fame.level {
+                                        Image(systemName: "checkmark.circle.fill").foregroundColor(Theme.green)
+                                    }
+                                }
+                                .padding(.horizontal, 12)
+                                .frame(height: 40)
+                                .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.85)))
+                            }
+                            if let claimed {
+                                RewardRow(reward: claimed, iconSize: 22)
+                                    .frame(maxWidth: .infinity)
+                                    .transition(.scale.combined(with: .opacity))
                             }
                         }
-                        .padding(.horizontal, 12)
-                        .frame(height: 40)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.85)))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .creamPanel()
                     }
+
+                    PrimaryButton(L("fame.claim"), kind: fame.hasClaimable ? .green : .secondary, fullWidth: true) {
+                        guard fame.hasClaimable else { Haptics.shared.warning(); return }
+                        let r = fame.claimAll()
+                        Haptics.shared.success()
+                        SoundEngine.shared.play(.sparkle)
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { claimed = r }
+                        burst += 1
+                    }
+                    .disabled(!fame.hasClaimable)
+                    .opacity(fame.hasClaimable ? 1 : 0.6)
+                    .padding(.horizontal, 12)
                 }
-                .padding(.horizontal, 20)
+                .padding(16)
             }
-
-            if let claimed {
-                RewardRow(reward: claimed, iconSize: 22)
-                    .transition(.scale.combined(with: .opacity))
-            }
-
-            PrimaryButton(L("fame.claim"), kind: fame.hasClaimable ? .green : .secondary, fullWidth: true) {
-                guard fame.hasClaimable else { Haptics.shared.warning(); return }
-                let r = fame.claimAll()
-                Haptics.shared.success()
-                SoundEngine.shared.play(.sparkle)
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { claimed = r }
-                burst += 1
-            }
-            .disabled(!fame.hasClaimable)
-            .opacity(fame.hasClaimable ? 1 : 0.6)
-            .padding(.horizontal, 28)
-            .padding(.bottom, 20)
         }
-        .frame(maxWidth: .infinity)
-        }
-        .background(Theme.cream.ignoresSafeArea())
+        .museumBackground()
         .presentationDetents([.large])
         .onAppear { Analytics.screen("fame") }
     }
@@ -235,13 +256,13 @@ struct FameView: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 4)
             if let next = tier.next {
                 Text(LF("fame.next_tier", L(next.titleKey), next.firstLevel))
                     .font(Theme.font(12, .bold))
                     .foregroundColor(Theme.inkSoft)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
