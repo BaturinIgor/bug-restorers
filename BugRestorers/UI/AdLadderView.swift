@@ -108,11 +108,22 @@ struct AdLadderView: View {
     }
 
     /// Same look as `RewardRow`, but the non-obvious items explain themselves on tap.
+    /// One line when it fits, else a grid: a fixed-size HStack wider than the screen stretched the popup.
     private func rewardItems(_ reward: RewardBundle) -> some View {
-        HStack(spacing: 10) {
-            ForEach(reward.displayItems) { item in
-                let tip = tooltip(for: item.id)
-                Button {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                ForEach(reward.displayItems) { item in rewardItem(item) }
+            }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8, alignment: .leading)],
+                      alignment: .leading, spacing: 6) {
+                ForEach(reward.displayItems) { item in rewardItem(item) }
+            }
+        }
+    }
+
+    private func rewardItem(_ item: RewardItem) -> some View {
+        let tip = tooltip(for: item.id)
+        return Button {
                     guard let tip else { return }
                     SoundEngine.shared.play(.click)
                     Haptics.shared.selection()
@@ -143,8 +154,6 @@ struct AdLadderView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(tip == nil)
-            }
-        }
     }
 
     private func tooltip(for itemID: String) -> String? {

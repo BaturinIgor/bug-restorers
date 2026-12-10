@@ -427,6 +427,9 @@ struct StarChestView: View {
                 RewardRow(reward: kind.reward, iconSize: 15)
                 ProgressBar(value: Double(economy.collectionStars) / Double(kind.cost), height: 12, tint: Theme.coin)
             }
+            // Take what is left between the chest and the button; never push the popup wider than the screen.
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .layoutPriority(-1)
             Button {
                 guard let reward = album.openStarChest(kind) else { return }
                 SoundEngine.shared.play(.packOpen)
@@ -443,6 +446,7 @@ struct StarChestView: View {
             }
             .buttonStyle(BulgeButtonStyle(kind: can ? .green : .secondary, fontSize: 15))
             .disabled(!can)
+            .fixedSize()
         }
     }
 }
