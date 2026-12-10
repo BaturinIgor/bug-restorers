@@ -92,7 +92,7 @@ struct WinView: View {
     /// Kit victory banner (art 214): title on the ribbon, gold stars land in the three sockets, sunburst behind.
     private func winBanner(width w: CGFloat) -> some View {
         let h = w * 424 / 768
-        let sockets: [(CGFloat, CGFloat, CGFloat)] = [(0.302, 0.357, 0.19), (0.5, 0.265, 0.25), (0.70, 0.354, 0.19)]
+        let sockets: [(CGFloat, CGFloat, CGFloat)] = [(0.298, 0.346, 0.16), (0.5, 0.252, 0.215), (0.702, 0.346, 0.16)]   // measured socket centres of ui_win_banner
         return ZStack(alignment: .topLeading) {
             // Warm glow + gold rays, added (not dimmed) over the dark backdrop so they read bright gold, not olive.
             sunRays(size: w * 1.15)
