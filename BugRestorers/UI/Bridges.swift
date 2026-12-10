@@ -256,12 +256,16 @@ struct ScreenHeader: View {
     var body: some View {
         HStack(spacing: 10) {
             IconButton("chevron.backward", size: 40, action: onBack)
+            // Long event titles (th "ฤดูใบไม้ผลิ · เวิร์กช็อป…") wrap to two lines instead of shrinking into the
+            // header art; a dark shadow keeps them readable over the painted backdrops.
             Text(title)
                 .font(Theme.display(24))
                 .foregroundColor(Theme.textOnDark)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Spacer()
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+                .fixedSize(horizontal: false, vertical: true)
+                .shadow(color: .black.opacity(0.75), radius: 2, y: 1)
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, 14)
         .padding(.top, 6)

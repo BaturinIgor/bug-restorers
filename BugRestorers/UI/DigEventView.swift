@@ -93,7 +93,8 @@ struct DigEventView: View {
         return HStack(spacing: 8) {
             Text(L("dig.exhibits"))
                 .font(Theme.font(13, .heavy))
-                .foregroundColor(Theme.textOnDarkSoft)
+                .foregroundColor(Theme.textOnDark)
+                .shadow(color: .black.opacity(0.7), radius: 1.5, y: 1)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
             ForEach(Array(layout.exhibits.enumerated()), id: \.offset) { i, ex in
@@ -127,13 +128,17 @@ struct DigEventView: View {
                         .frame(width: cell, height: cell)
                         .position(x: (CGFloat(c % w) + 0.5) * cell, y: (CGFloat(c / w) + 0.5) * cell)
                 }
-                // 2. Exhibits (under the dust: cleared cells show their parts)
+                // 2. Exhibits (under the dust: only cleared cells show their parts). The dust tiles are
+                //    isometric art with transparent corners, so the exhibit is masked to its cleared cells:
+                //    a buried helmet / vase must not peek through the gaps between unrevealed tiles.
                 ForEach(Array(layout.exhibits.enumerated()), id: \.offset) { i, ex in
+                    let found = state.found.contains(i)
                     DigArt(name: ex.exhibit.art, fallback: "shippingbox.fill", tint: Theme.gold)
                         .padding(cell * 0.08)
                         .frame(width: CGFloat(ex.w) * cell, height: CGFloat(ex.h) * cell)
+                        .mask(exhibitMask(ex, found: found, state: state, layout: layout, cell: cell))
                         .position(x: (CGFloat(ex.x) + CGFloat(ex.w) / 2) * cell, y: (CGFloat(ex.y) + CGFloat(ex.h) / 2) * cell)
-                        .scaleEffect(state.found.contains(i) ? 1.0 : 0.96)
+                        .scaleEffect(found ? 1.0 : 0.96)
                 }
                 // 3. Finds on cleared cells (crates stay open)
                 ForEach(Array(layout.finds.keys.sorted()), id: \.self) { c in
@@ -215,6 +220,22 @@ struct DigEventView: View {
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(goldenMode ? Theme.goldLight : Theme.gold, lineWidth: goldenMode ? 4 : 2))
     }
 
+    /// Visible part of an exhibit: the whole piece once found, otherwise only its cleared cells.
+    private func exhibitMask(_ ex: DigPlacedExhibit, found: Bool, state: DigProgress, layout: DigFloorLayout,
+                             cell: CGFloat) -> some View {
+        let w = DigRules.width
+        let open: [Int] = found ? ex.cells : ex.cells.filter { DigEngine.isCleared($0, state, layout) }
+        return ZStack(alignment: .topLeading) {
+            Color.clear
+            ForEach(open, id: \.self) { c in
+                Rectangle()
+                    .frame(width: cell, height: cell)
+                    .position(x: (CGFloat(c % w - ex.x) + 0.5) * cell, y: (CGFloat(c / w - ex.y) + 0.5) * cell)
+            }
+        }
+        .frame(width: CGFloat(ex.w) * cell, height: CGFloat(ex.h) * cell)
+    }
+
     private func tools(state: DigProgress) -> some View {
         HStack(spacing: 10) {
             toolButton(art: "dig_brush_gold", symbol: "wand.and.stars", title: L("dig.golden"), count: state.goldenBrushes,
@@ -252,6 +273,9 @@ struct DigEventView: View {
             VStack(spacing: 2) {
                 DigArt(name: art, fallback: symbol, tint: Theme.accentDark)
                     .frame(width: 40, height: 40)
+                    // Empty tool: only the icon greys out; the title stays full-contrast ink.
+                    .saturation(count > 0 ? 1 : 0.2)
+                    .opacity(count > 0 ? 1 : 0.6)
                     .overlay(alignment: .topTrailing) {
                         Text("\(count)")
                             .font(Theme.font(12, .heavy))
@@ -270,8 +294,7 @@ struct DigEventView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 12).fill(active ? Theme.goldLight : Theme.cream))
-            .opacity(count > 0 ? 1 : 0.55)
+            .background(RoundedRectangle(cornerRadius: 12).fill(active ? Theme.goldLight : (count > 0 ? Theme.cream : Theme.creamDark)))
         }
         .buttonStyle(.plain)
     }

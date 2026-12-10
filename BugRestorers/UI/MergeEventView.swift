@@ -135,7 +135,8 @@ struct MergeEventView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .frame(maxWidth: .infinity)
-                    .background(Capsule().fill(ready ? Theme.green : Theme.inkSoft.opacity(0.6)))
+                    // Locked: solid dark grey so the white label stays readable (was faded grey on cream).
+                    .background(Capsule().fill(ready ? Theme.green : Theme.inkSoft))
             }
             .buttonStyle(.plain)
             .disabled(!ready)

@@ -57,10 +57,15 @@ struct BoardEventView: View {
                         .accessibilityElement(children: .combine)
                     }
                     board(state: state)
+                    // Readable on the light marble floor: light text on a dark plate (was grey on grey).
                     Text(L("board.how"))
-                        .font(Theme.font(13, .semibold))
-                        .foregroundColor(Theme.textOnDarkSoft)
+                        .font(Theme.font(13, .bold))
+                        .foregroundColor(Theme.textOnDark)
                         .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.55)))
                     if event.isActive(at: events.now) && events.tokenPacksLeft(event) > 0 {
                         GemPriceButton(price: events.tokenPackGems(event), kind: .secondary, fontSize: 15, fullWidth: true,
                                        title: LF("board.buy", events.tokenPackSize(event)),
