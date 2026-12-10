@@ -240,7 +240,7 @@ final class Museum: ObservableObject {
         guard let room = currentRoom else { return nil }
         let all = tasks(roomId: room.id)
         let done = state(room.id).tasksDone
-        return done < all.count ? all[done] : nil
+        return all.indices.contains(done) ? all[done] : nil   // never out of range (corrupt / negative count)
     }
 
     func tasks(roomId: String) -> [MuseumTask] {
