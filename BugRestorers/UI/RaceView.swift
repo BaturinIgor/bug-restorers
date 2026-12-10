@@ -101,36 +101,35 @@ struct RaceView: View {
 
     private func standings(goal: Int) -> some View {
         let list = events.raceStandings()
-        return VStack(spacing: 10) {
+        // Rows are glossy panel cards: the player's gold, the rivals' blue (white text on the art; cream + ink
+        // when the panel art is missing). Places 1-3 wear gold / silver / bronze medal discs.
+        let panelArt = UIKitArt.has("panel_blue") && UIKitArt.has("panel_gold")
+        return VStack(spacing: 8) {
             ForEach(list) { entry in
+                let text = entry.isPlayer || !panelArt ? Theme.ink : Color.white
                 HStack(spacing: 10) {
-                    Text("\(entry.place)")
-                        .font(Theme.font(18, .heavy))
-                        .foregroundColor(entry.place == 1 ? Theme.coinDark : Theme.ink)
-                        .frame(width: 24)
+                    RacePlaceBadge(place: entry.place, textColor: text)
                     ProceduralAvatar(params: entry.avatar, size: 40)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack {
                             Text(entry.name)
                                 .font(Theme.font(15, .heavy))
-                                .foregroundColor(Theme.ink)
+                                .foregroundColor(text)
+                                .shadow(color: .black.opacity(entry.isPlayer || !panelArt ? 0 : 0.4), radius: 0, x: 0, y: 1)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                             Spacer()
                             if entry.finishedAt != nil {
                                 Image(systemName: "flag.checkered")
-                                    .foregroundColor(Theme.ink)
+                                    .foregroundColor(text)
                             }
                         }
                         RaceTrack(progress: Double(entry.progress) / Double(max(1, goal)), isPlayer: entry.isPlayer,
                                   label: "\(entry.progress)/\(goal)")
                     }
                 }
-                .padding(10)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(entry.isPlayer ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.creamGradient)))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(entry.isPlayer ? Theme.accentDark : Theme.goldDark.opacity(0.4), lineWidth: entry.isPlayer ? 2.5 : 1))
+                .colorPanel(entry.isPlayer ? "panel_gold" : "panel_blue", padding: 6)
+                .scaleEffect(entry.isPlayer ? 1.02 : 1)
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(Theme.green)
@@ -177,6 +176,42 @@ struct RaceView: View {
     }
 }
 
+/// Place number on a medal disc: gold / silver / bronze for 1-3, plain number otherwise.
+struct RacePlaceBadge: View {
+    let place: Int
+    var textColor: Color = Theme.ink
+
+    private var medal: [Color]? {
+        switch place {
+        case 1: return [Color(hex: "#FFE58A"), Color(hex: "#E0A82E"), Color(hex: "#A8731A")]
+        case 2: return [Color(hex: "#F4F6F8"), Color(hex: "#C3CBD3"), Color(hex: "#8A949E")]
+        case 3: return [Color(hex: "#F2BE8C"), Color(hex: "#C47F43"), Color(hex: "#86512A")]
+        default: return nil
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            if let medal {
+                Circle()
+                    .fill(LinearGradient(colors: medal, startPoint: .top, endPoint: .bottom))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 1.5).padding(2))
+                    .overlay(Circle().strokeBorder(medal[2], lineWidth: 1.5))
+                    .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1)
+                Text("\(place)")
+                    .font(Theme.font(17, .heavy))
+                    .foregroundColor(.white)
+                    .shadow(color: medal[2], radius: 0, x: 0, y: 1.5)
+            } else {
+                Text("\(place)")
+                    .font(Theme.font(17, .heavy))
+                    .foregroundColor(textColor)
+            }
+        }
+        .frame(width: 30, height: 30)
+    }
+}
+
 /// A lane with a small running bug.
 struct RaceTrack: View {
     let progress: Double
@@ -187,9 +222,7 @@ struct RaceTrack: View {
         GeometryReader { geo in
             let p = CGFloat(min(1, max(0, progress)))
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.black.opacity(0.2))
-                Capsule().fill(isPlayer ? Theme.accent : Theme.green)
-                    .frame(width: max(14, geo.size.width * p))
+                KitProgressBar(value: Double(p), fill: isPlayer ? .green : .gold, height: 18)
                 BugShape(species: isPlayer ? .ladybug : .ant)
                     .frame(width: 22, height: 22)
                     .rotationEffect(.degrees(90))

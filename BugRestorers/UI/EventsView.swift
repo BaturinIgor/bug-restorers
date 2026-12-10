@@ -358,6 +358,7 @@ enum EventArt {
     static func backgroundName(_ e: LiveEventDef) -> String? {
         if isWinter(e) { return first(["bg_event_winter"]) }
         switch e.kind {
+        case .race: return first(["bg_race"])
         case .dig: return first(["bg_event_dig"])
         case .board: return first(["bg_event_board"])
         case .merge: return first(["bg_event_merge"])
