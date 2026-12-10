@@ -155,7 +155,7 @@ struct ShowcaseHeroCard: View {
                         } else {
                             Theme.backgroundDeep
                         }
-                        SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant)
+                        SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant, spriteFallback: true)
                             .padding(12)
                     }
                     .frame(width: 130, height: 130)
@@ -222,7 +222,7 @@ struct DreamCard: View {
     var body: some View {
         let price = item.priceBlestki ?? 0
         return HStack(spacing: 12) {
-            SkinBugView(skin: SkinCatalog.skin(item.id), species: Species(rawValue: SkinCatalog.skin(item.id)?.species ?? "ant") ?? .ant)
+            SkinBugView(skin: SkinCatalog.skin(item.id), species: Species(rawValue: SkinCatalog.skin(item.id)?.species ?? "ant") ?? .ant, spriteFallback: true)
                 .frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 4) {
                 Text(LF("showcase.dream_title", SkinText.name(item)))
@@ -312,7 +312,8 @@ struct ShowcaseItemIcon: View {
         switch item.kind {
         case .skin:
             let skin = SkinCatalog.skin(item.id)
-            SkinBugView(skin: skin, species: Species(rawValue: skin?.species ?? "ant") ?? .ant, idle: false)
+            SkinBugView(skin: skin, species: Species(rawValue: skin?.species ?? "ant") ?? .ant, idle: false,
+                        spriteFallback: true)
         case .frame:
             ZStack {
                 RoundedRectangle(cornerRadius: 6).fill(Theme.creamDark)
@@ -366,7 +367,7 @@ struct OwnedSkinTile: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            SkinBugView(skin: skin, species: species)
+            SkinBugView(skin: skin, species: species, spriteFallback: true)
                 .frame(width: 70, height: 70)
             Text(skin.name)
                 .font(Theme.font(11, .heavy))
@@ -557,7 +558,7 @@ struct SkinRevealView: View {
                 Spacer()
                 ZStack {
                     if let skin {
-                        SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant)
+                        SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant, spriteFallback: true)
                             .frame(width: 200, height: 200)
                     } else if let item {
                         ShowcaseItemIcon(item: item)

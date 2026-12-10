@@ -792,6 +792,9 @@ struct SkinBugView: View {
     let skin: SkinDef?
     let species: Species
     var idle = true
+    /// A skin without its own painted art is drawn as the species sprite tinted to the skin's shell
+    /// (showcase / shop tiles, where a vector bug looks off next to the painted ones).
+    var spriteFallback = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -814,6 +817,11 @@ struct SkinBugView: View {
                     BugSprites.draw(c, id: sid, pose: blink > 0.5 ? "idle_1" : "master", in: rect,
                                     stretch: CGSize(width: 1, height: breathe),
                                     hue: skin == nil ? BugSprites.hueShift(species: species, art: art) : .zero)
+                } else if spriteFallback, skin != nil, BugSprites.has(species.rawValue) {
+                    let breathe = reduceMotion ? 1 : 1 + 0.015 * CGFloat(sin(t * 2.4))
+                    BugSprites.draw(c, id: species.rawValue, pose: blink > 0.5 ? "idle_1" : "master", in: rect,
+                                    stretch: CGSize(width: 1, height: breathe),
+                                    hue: BugSprites.hueShift(species: species, art: art))
                 } else {
                     SkinPainter.draw(c, in: rect, species: species, art: art, skin: skin, blink: blink,
                                      antennaSwing: CGFloat(sin(t * 2 * .pi * 0.6)) * 0.1, t: t)
