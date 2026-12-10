@@ -516,7 +516,7 @@ CFG = {
     'daily_puzzle_coins': 50, 'daily_puzzle_prob': 0.7,          # GameSessionBridge (no RC key) / model
     # season pass: tiers of LiveEvents.tiers(.pass) (code, not RC pass_tracks which only sets skin_at)
     'pass_model': 'code',
-    'pass_steps': 30, 'pass_tokens_per_step': 10,                # RC events_schedule passes (2027-02..)
+    'pass_steps': 20, 'pass_tokens_per_step': 6,                 # EventCalendar.swift rotation pass (RC passes match)
     'pass_free': {'coins_per_step': _PASS.get('free', {}).get('coins_per_step', 25),
                   'boosters_every': _PASS.get('free', {}).get('booster_every', 5),
                   'gems_total': sum(_PASS.get('free', {}).get('gems_at', {}).values()) or 15,
@@ -529,7 +529,7 @@ CFG = {
     # every other week.
     'calendar': 'rotation',
     'rotation': ['pass', 'puzzle', 'pass', 'stamp', 'pass', 'special'],
-    'rot_pass_steps': 20, 'rot_pass_tps': 10, 'rot_stamp_wins': 4, 'rot_stamps': 8, 'rot_puzzle_pieces': 25,
+    'rot_pass_steps': 20, 'rot_pass_tps': 6, 'rot_stamp_wins': 4, 'rot_stamps': 8, 'rot_puzzle_pieces': 25,
     'rot_special_goal': 9, 'rot_race_goal': 15,
     'events_level': _rc_value('ui_reveal_levels', {}).get('events', 17),
     'masterpiece_level': _rc_value('ui_reveal_levels', {}).get('masterpiece', 60),

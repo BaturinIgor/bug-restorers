@@ -34,7 +34,7 @@ V2 = {
     'reward_level_coins_base': (N, '10', 'Level coins base (09 9.1)'),
     'reward_level_coins_per_star': (N, '5', 'Level coins per star (09 9.1)'),
     'continue_cost_coins': (N, '600', 'First continue of an attempt for coins (09 1.1; 900 -> 600)'),
-    'gems_continue_prices': (J, '[29,59,99]', 'Gem price of the 1st / 2nd / 3rd continue of an attempt'),
+    'gems_continue_prices': (J, '[39,79,129]', 'Gem price of the 1st / 2nd / 3rd continue of an attempt'),
     'booster_price_ladybug': (N, '450', 'Coin price of one ladybug'),
     'gems_booster_prices': (J, '{"ladybug":29,"magnifier":19,"undo":19,"net":19,"anthill":45,"xray":35,"vacuum":49,"rainbow":79}',
                             'Gem price of one booster'),
@@ -42,7 +42,7 @@ V2 = {
     'lives_regen_min': (N, '40', 'Minutes per regenerated life (5 lives = 2.5 h). VIP uses vip_regen_min'),
     'ads_daily_cap': (N, '15', 'Hard cap of rewarded videos per day (09 4.1)'),
     'ads_inter_cooldown_sec': (N, '300', 'Seconds between interstitials'),
-    'ad_ladder': (J, '[{"step":1,"reward":{"coins":21}},{"step":3,"reward":{"chest":"ad_goal"}},{"step":5,"reward":{"boosters":{"ladybug":1}}},{"step":8,"reward":{"boosters":{"random":1},"packs":{"single":1}}},{"step":12,"reward":{"gems":3,"packs":{"common":1},"week_seal":1}}]',
+    'ad_ladder': (J, '[{"step":1,"reward":{"boosters":{"undo":1}}},{"step":3,"reward":{"chest":"ad_goal"}},{"step":5,"reward":{"boosters":{"ladybug":1}}},{"step":8,"reward":{"boosters":{"random":1},"packs":{"single":1}}},{"step":12,"reward":{"gems":3,"packs":{"common":1},"week_seal":1}}]',
                   'Ad ladder 1/3/5/8/12 (09 4.2; Dec 9: coin steps -30%, 30 -> 21)'),
     'gems_skin_price': (N, '400', 'Legacy (old clients): replaced by skin_prices'),
     'offers': (J, '[{"id":"starter","trigger":"starter","product":"starter_pack","min_level":5,"duration_h":48,"min_session":2},{"id":"boss_gems","trigger":"boss_fail","product":"gems","gems":99,"reward":{"boosters":{"anthill":2,"vacuum":1},"unlimited_lives_min":30},"threshold":2},{"id":"boss_s","trigger":"boss_fail","product":"offer_boss_s","threshold":2,"segments":["nonpayer","minnow","lapsed"]},{"id":"boss_m","trigger":"boss_fail","product":"offer_boss_m","threshold":2,"segments":["dolphin"]},{"id":"boss_l","trigger":"boss_fail","product":"offer_boss_l","threshold":2,"segments":["whale"]},{"id":"set_last_silver","trigger":"set_last_card","product":"gems","gems":150,"reward":{"jokers":{"silver":1}}},{"id":"set_last_gold","trigger":"set_last_card","product":"joker_bundle","max_rarity_missing":5},{"id":"lives_out","trigger":"lives_out","product":"lives_unlimited_1h","threshold":2,"segments":["nonpayer","minnow","lapsed"]},{"id":"pass_mid","trigger":"pass_mid","product":"event_pass","day":7,"min_steps":12},{"id":"lapsed","trigger":"lapsed_return","product":"gems_s","segments":["lapsed"]},{"id":"collector","trigger":"collector_monthly","product":"collector_monthly","segments":["whale"]},{"id":"event_finish","trigger":"event_almost_done","product":"event_finish"}]',
@@ -52,7 +52,7 @@ V2 = {
     # ---- docs/09 9.2 new keys
     'combo_bonus_cap': (N, '20', 'Cap of the combo bonus coins'),
     'level_chest': (J, '{"every":10,"coins":50,"boosters":1,"packs":{"common":1}}', 'Chest of every 10th level'),
-    'daily_reward_cycle': (J, '[{"coins":60},{"boosters":{"ladybug":1}},{"coins":120},{"packs":{"common":1}},{"boosters":{"undo":1}},{"coins":200},{"packs":{"rare":1},"gems":5}]',
+    'daily_reward_cycle': (J, '[{"coins":60},{"boosters":{"ladybug":1}},{"coins":120},{"packs":{"rare":1}},{"boosters":{"undo":1}},{"coins":200},{"packs":{"rare":1},"gems":5}]',
                            '7-day daily reward cycle (Dec 9: coins 100/200/300 -> 60/120/200)'),
     'daily_tasks_reward': (J, '{"tokens_per_task":4,"coins_per_task":30}', 'Reward of one daily task'),
     'pass_unlock_level': (N, '30', 'Season pass from this level'),
@@ -80,9 +80,9 @@ V2 = {
     'boss_bonus_stars': (N, '1', 'Boss: museum stars of the first win'),
     'boss_tokens': (N, '3', 'Boss: event tokens of the first win'),
     'boss_mercy_after_fails': (N, '4', 'Boss mercy: +1 charge after this many fails in a row (once)'),
-    'ads_soft_cap': (N, '12', 'Voluntary rewarded videos per day'),
+    'ads_soft_cap': (N, '10', 'Voluntary rewarded videos per day'),
     'ads_life_daily_cap': (N, '3', 'Lives for video per day'),
-    'ads_double_daily_cap': (N, '2', 'x2 coins for video per day'),
+    'ads_double_daily_cap': (N, '1', 'x2 coins for video per day'),
     'ads_double_rule': (S, '3stars_or_boss', 'x2 coins only on 3 stars or a boss (or "any")'),
     'ads_inter_daily_cap': (N, '0', 'Interstitials per day (Dec 10: off at launch, Igor; RC can turn on for a test group)'),
     'ads_inter_min_level': (N, '40', 'No interstitial before this level (Dec 9: -> 40)'),
@@ -174,11 +174,14 @@ def apply_v2(d):
         if k in p and 'description' not in old:
             entry.pop('description')
         p[k] = entry
-    # pass: 3 -> 10 tokens per step (09 9.1)
+    # pass / stamps: same sizes as the rolling calendar (EventCalendar.swift): pass 20 steps x 6 tokens,
+    # stamps 8 x 4 wins, so a free player can finish them (round-5 review: 30 x 10 and 10 x 10 were out of reach).
     ev = json.loads(p['events_schedule']['defaultValue']['value'])
     for e in ev:
         if e.get('type') == 'pass':
-            e.setdefault('params', {})['tokens_per_step'] = 10
+            e.setdefault('params', {}).update({'steps': 20, 'tokens_per_step': 6})
+        if e.get('type') == 'stamp':
+            e.setdefault('params', {}).update({'stamps': 8, 'wins_per_stamp': 4})
     p['events_schedule']['defaultValue']['value'] = json.dumps(ev, separators=(',', ':'), ensure_ascii=False)
     return d
 

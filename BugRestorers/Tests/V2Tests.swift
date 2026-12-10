@@ -340,7 +340,7 @@ final class V2Tests: XCTestCase {
         XCTAssertEqual(rc.int(.continueCostCoins), 600)
         XCTAssertEqual(rc.int(.rewardLevelCoinsBase), 10)
         XCTAssertEqual(rc.int(.rewardLevelCoinsPerStar), 5)
-        XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [29, 59, 99])
+        XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [39, 79, 129])
         XCTAssertEqual(rc.json(.continuePackages, as: [[Int]].self), [[2, 0], [2, 1], [3, 2]])
         XCTAssertNotNil(rc.json(.dailyRewardCycle, as: [RewardBundle].self))
         XCTAssertEqual(rc.json(.dailyRewardCycle, as: [RewardBundle].self)?.count, 7)
