@@ -211,6 +211,7 @@ final class AdsService: ObservableObject {
     /// `completion(true)` comes after the ad is closed and only if the reward was earned.
     /// Every earned video also counts toward the daily ad ladder.
     func showRewarded(_ placement: AdPlacement, completion: @escaping @MainActor (Bool) -> Void) {
+        ExitWatch.shared.crumb("showRewarded \(placement.rawValue)")
         Analytics.log(.adOfferClick(placement: placement.rawValue))
         // A second tap while an ad is already on screen must not present again.
         guard !isShowingAd else {

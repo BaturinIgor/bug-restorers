@@ -79,6 +79,7 @@ struct WinView: View {
     }
 
     private func goNext() {
+        ExitWatch.shared.crumb("win goNext")
         guard !leaving else { return }
         leaving = true
         controller.next()

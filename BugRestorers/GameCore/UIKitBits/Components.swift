@@ -48,6 +48,7 @@ struct PrimaryButton: View {
 
     var body: some View {
         Button {
+            ExitWatch.shared.crumb("tap \(systemImage ?? title)")
             SoundEngine.shared.play(.click)
             Haptics.shared.tap()
             action()

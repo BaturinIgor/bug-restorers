@@ -90,6 +90,7 @@ final class ExitWatch {
         let mb = Self.footprintMB()
         guard mb >= 0 else { return }
         d.set(mb, forKey: K.last)
+        d.set(Date().timeIntervalSince1970, forKey: K.at)
         if mb > peakMB {
             peakMB = mb
             d.set(mb, forKey: K.peak)
@@ -106,6 +107,7 @@ final class ExitWatch {
         let copy = crumbs
         lock.unlock()
         d.set(copy, forKey: K.crumbs)
+        d.set(Date().timeIntervalSince1970, forKey: "exitwatch.crumbAt")
         if mb > peakMB { peakMB = mb; d.set(mb, forKey: K.peak) }
         d.set(mb, forKey: K.last)
     }
@@ -117,8 +119,11 @@ final class ExitWatch {
         let last = d.integer(forKey: K.last)
         let warn = d.integer(forKey: K.warn)
         let build = d.string(forKey: K.build) ?? "?"
+        let aliveAt = d.double(forKey: K.at)
+        let lastCrumbAt = d.double(forKey: "exitwatch.crumbAt")
+        let quiet = aliveAt > 0 && lastCrumbAt > 0 ? Int(aliveAt - lastCrumbAt) : -1
         let tail = crumbs.suffix(12).joined(separator: " | ")
-        let summary = "build \(build) peak \(peak)MB last \(last)MB memwarn \(warn) :: \(tail)"
+        let summary = "build \(build) peak \(peak)MB last \(last)MB memwarn \(warn) alive \(quiet)s after last crumb :: \(tail)"
         lastExitSummary = String(summary.prefix(1400))
         #if canImport(FirebaseCrashlytics) && canImport(FirebaseCore)
         if FirebaseApp.app() != nil {
