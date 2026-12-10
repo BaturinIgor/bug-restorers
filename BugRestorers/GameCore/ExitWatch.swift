@@ -57,7 +57,7 @@ final class ExitWatch {
         started = true
         reportPreviousIfUnclean()
         d.set(true, forKey: K.running)
-        d.set(Bundle.main.object(forKey: "CFBundleVersion") as? String ?? "?", forKey: K.build)
+        d.set(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?", forKey: K.build)
         crumb("launch")
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification,
                                                object: nil, queue: .main) { [weak self] _ in
