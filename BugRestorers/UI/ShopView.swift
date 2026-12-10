@@ -209,36 +209,42 @@ struct ShopView: View {
         withAnimation(.easeOut(duration: 0.2)) { tab = fallback }
     }
 
+    /// All revealed tabs share the row equally (icon over a short label that shrinks to fit), so the
+    /// 5th tab is never cut off on narrow phones or with long translations.
     private var tabBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(visibleTabs) { t in
-                    Button {
-                        withAnimation(.easeOut(duration: 0.2)) { tab = t }
-                        Haptics.shared.selection()
-                    } label: {
-                        HStack(spacing: 4) {
-                            SymbolArt(t.symbol, art: t.art, size: 15, color: shownTab == t ? Theme.ink : Theme.textOnDark)
-                            Text(t.title).lineLimit(1)
-                        }
-                            .font(Theme.font(14, .heavy))
-                            .foregroundColor(shownTab == t ? Theme.ink : Theme.textOnDark)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(Capsule().fill(shownTab == t ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.black.opacity(0.3))))
-                            .overlay(Capsule().strokeBorder(Theme.gold.opacity(0.7), lineWidth: 1.2))
-                            .overlay(alignment: .topTrailing) {
-                                if t == .passes, passes.monthlyClaimableCount + passes.yearClaimableCount > 0 {
-                                    Circle().fill(Theme.red).frame(width: 10, height: 10).directionalOffset(x: 2, y: -2)
-                                }
-                            }
+        HStack(spacing: 6) {
+            ForEach(visibleTabs) { t in
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { tab = t }
+                    Haptics.shared.selection()
+                } label: {
+                    VStack(spacing: 2) {
+                        SymbolArt(t.symbol, art: t.art, size: 18, color: shownTab == t ? Theme.ink : Theme.textOnDark)
+                        Text(t.title)
+                            .font(Theme.font(13, .heavy))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(shownTab == t ? .isSelected : [])
+                        .foregroundColor(shownTab == t ? Theme.ink : Theme.textOnDark)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 6)
+                        .frame(maxWidth: .infinity)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(shownTab == t ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.black.opacity(0.3))))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Theme.gold.opacity(0.7), lineWidth: 1.2))
+                        .overlay(alignment: .topTrailing) {
+                            if t == .passes, passes.monthlyClaimableCount + passes.yearClaimableCount > 0 {
+                                Circle().fill(Theme.red).frame(width: 10, height: 10).directionalOffset(x: 2, y: -2)
+                            }
+                        }
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(shownTab == t ? .isSelected : [])
             }
-            .padding(.horizontal, 16)
         }
+        .padding(.horizontal, 12)
     }
 
     private var footer: some View {
