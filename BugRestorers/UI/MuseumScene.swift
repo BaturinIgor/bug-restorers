@@ -41,6 +41,32 @@ enum DecorPainter {
         return .plaque
     }
 
+    /// Painted decor item icon (UIArt decor_<kind>, prompts 33x) for a task template; nil = vector fallback.
+    /// Lamps / sconces / lanterns get their own decor_lamp (chandeliers and spots stay decor_light).
+    static func artName(template: String) -> String? {
+        let t = template.lowercased()
+        if ["lamp", "sconce", "lantern"].contains(where: { t.contains($0) }), UIKitArt.has("decor_lamp") { return "decor_lamp" }
+        let name: String
+        switch kind(template) {
+        case .floor: name = "decor_floor"
+        case .wall: name = "decor_wall"
+        case .light: name = "decor_light"
+        case .seating: name = "decor_seating"
+        case .sign: name = "decor_sign"
+        case .desk: name = "decor_desk"
+        case .plant: name = "decor_plant"
+        case .rope: name = "decor_rope"
+        case .statue: name = "decor_statue"
+        case .fountain: name = "decor_fountain"
+        case .window: name = "decor_window"
+        case .ribbon: name = "decor_ribbon"
+        case .column: name = "decor_column"
+        case .rug: name = "decor_rug"
+        case .plaque: name = "decor_plaque"
+        }
+        return UIKitArt.has(name) ? name : nil
+    }
+
     /// SF Symbol for a decor kind: the item icon in the decor choice popup.
     static func symbol(_ kind: Kind) -> String {
         switch kind {

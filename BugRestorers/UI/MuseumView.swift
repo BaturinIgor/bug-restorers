@@ -1052,7 +1052,16 @@ struct MuseumTaskSheet: View {
     private func optionRow(_ t: MuseumTask, _ opt: DecorOption, owned: Bool, chosen: Bool) -> some View {
         HStack(spacing: 10) {
             Group {
-                if UIKitArt.has(Self.variantArt(opt.variant)) {
+                if let decorArt = DecorPainter.artName(template: opt.template) {
+                    // Painted item icon inside the variant's tier frame (wood / bronze / gold / rainbow).
+                    ZStack {
+                        LinearGradient(colors: [Theme.creamDark, Theme.cream], startPoint: .top, endPoint: .bottom)
+                        KitImage(name: decorArt).padding(7)
+                        if UIKitArt.has(Self.variantArt(opt.variant)) {
+                            KitImage(name: Self.variantArt(opt.variant)).padding(2)
+                        }
+                    }
+                } else if UIKitArt.has(Self.variantArt(opt.variant)) {
                     // No per-variant decor art: show what the task places (bench, lamp, rug...) in the
                     // variant's own colours inside the tier frame, not an empty frame on a dark square.
                     ZStack {
