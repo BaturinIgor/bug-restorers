@@ -143,10 +143,10 @@ final class MuseumContent {
         return file?.rooms.first { $0.id == cid }?.palette ?? [:]
     }
 
-    // MARK: Wings past the bundled rooms (docs/10 5.3: every +50 levels a wing of 2 rooms of 65 stars; tuned from 55)
+    // MARK: Wings past the bundled rooms (docs/10 5.3: every +50 levels a wing of 2 rooms of 68 stars; 81 was not finishable on pace)
 
     static let wingLevels = 50
-    static let wingRoomStars = 81
+    static let wingRoomStars = 68
 
     /// "wing<k>_a" / "wing<k>_b" reuse the tasks and palette of a bundled room (the lobby excluded), in turn.
     func contentRoomId(_ roomId: String) -> String {

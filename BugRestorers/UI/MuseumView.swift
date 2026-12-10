@@ -1002,7 +1002,7 @@ struct MuseumTaskSheet: View {
             } label: {
                 switch v {
                 case .free1, .free2:
-                    Text(L("common.free"))
+                    Text(L("common.free")).lineLimit(1).minimumScaleFactor(0.6)
                 case .luxury:
                     HStack(spacing: 3) { CoinIcon(size: 16); Text("\(museum.luxuryPrice())") }
                 case .premium:

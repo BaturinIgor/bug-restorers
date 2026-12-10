@@ -1075,6 +1075,9 @@ struct DeadEndBanner: View {
                 if free {
                     Text(L("game.free"))
                         .font(Theme.font(11, .heavy))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .layoutPriority(1)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
                         .background(Capsule().fill(Theme.green))

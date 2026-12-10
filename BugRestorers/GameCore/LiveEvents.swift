@@ -871,12 +871,15 @@ extension LiveEvents {
         return max(0, g - progressValue(for: e))
     }
 
-    /// Completes the event the finish offer was shown for (bought `event_finish`). Returns false when no such
-    /// event is still running (StoreService then grants a gem fallback).
+    /// Completes the event the finish offer was shown for (bought `event_finish`): exactly `eventId` when the
+    /// offer carried one (another offered event is never finished instead); nil = the first offered event
+    /// (purchases made before the id was recorded). Returns false when that event is no longer running or
+    /// already done (StoreService then grants a gem fallback).
     @discardableResult
-    func finishAlmostDoneEvent() -> Bool {
+    func finishAlmostDoneEvent(eventId: String? = nil) -> Bool {
         let target = activeEvents.first { e in
             guard let k = e.kind, LiveEvents.almostDoneKinds.contains(k) else { return false }
+            if let eventId { guard e.id == eventId else { return false } }
             return progress(for: e).almostDoneOffered && missingToFinish(e) > 0
         }
         guard let e = target else { return false }

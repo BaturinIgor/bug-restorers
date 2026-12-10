@@ -67,6 +67,8 @@ struct PurchaseState: Codable, Equatable {
     var pendingPassPlatinum: Bool = false
     /// Gem pack product ids that already received the first-purchase bonus (x2).
     var gemPackBonusUsed: [String] = []
+    /// Live event id the last shown "almost done" offer was for (`event_finish` finishes exactly that one).
+    var eventFinishTargetId: String? = nil
 }
 
 extension PurchaseState {
@@ -82,6 +84,7 @@ extension PurchaseState {
         pendingPassGold = c.value(.pendingPassGold, false)
         pendingPassPlatinum = c.value(.pendingPassPlatinum, false)
         gemPackBonusUsed = c.value(.gemPackBonusUsed, [])
+        eventFinishTargetId = c.value(.eventFinishTargetId, nil)
     }
 }
 

@@ -250,6 +250,21 @@ final class FameCalendarTests: XCTestCase {
         XCTAssertEqual(pass?.int("tokens_per_step", 0), 6)
     }
 
+    func testCalendarRunsAPassEveryOtherWeekAndA32WinStampCard() {
+        let monday = date("2027-02-15T00:00:00Z")
+        let mains: [LiveEventDef] = (0..<12).compactMap { k in
+            EventCalendar.events(forWeekStarting: monday.addingTimeInterval(Double(k) * EventCalendar.week))
+                .first { $0.kind != .race && $0.kind != .double }
+        }
+        XCTAssertEqual(mains.count, 12)
+        for k in 0..<11 {
+            XCTAssertTrue(mains[k].kind == .pass || mains[k + 1].kind == .pass, "a pass in every 2 weeks (week \(k))")
+        }
+        XCTAssertEqual(mains.filter { $0.kind == .pass }.count, 6)
+        guard let stamp = mains.first(where: { $0.kind == .stamp }) else { return XCTFail("stamp week") }
+        XCTAssertEqual(stamp.int("stamps", 0) * stamp.int("wins_per_stamp", 0), 32)
+    }
+
     // MARK: "Almost done" event finish offer (Dec 9)
 
     func testAlmostDoneEventOfferWindowAndFinish() {
@@ -276,5 +291,30 @@ final class FameCalendarTests: XCTestCase {
         XCTAssertEqual(events.progressValue(for: e), 10)
         XCTAssertTrue(events.progress(for: e).completed)
         XCTAssertFalse(events.finishAlmostDoneEvent(), "nothing left to finish")
+    }
+
+    func testFinishAlmostDoneEventFinishesOnlyTheOfferedEventId() {
+        let json = #"[{"id":"stamp_a","type":"stamp","start":"2027-02-01T00:00:00Z","end":"2027-02-08T00:00:00Z","params":{"stamps":10}},"#
+            + #"{"id":"stamp_b","type":"stamp","start":"2027-02-01T00:00:00Z","end":"2027-02-08T00:00:00Z","params":{"stamps":10}}]"#
+        rc.overrides[RCKey.eventsSchedule.rawValue] = json
+        let events = LiveEvents(store: store, rc: rc, economy: economy, clock: ServerClock(store: store))
+        store.update { s in
+            for id in ["stamp_a", "stamp_b"] {
+                var p = EventProgress(eventId: id, type: "stamp")
+                p.joined = true
+                p.progress = 7
+                p.almostDoneOffered = true
+                s.events[id] = p
+            }
+        }
+        events.nowOverride = date("2027-02-06T12:00:00Z")
+        guard let a = events.activeEvents.first(where: { $0.id == "stamp_a" }),
+              let b = events.activeEvents.first(where: { $0.id == "stamp_b" }) else { return XCTFail("events") }
+        XCTAssertTrue(events.finishAlmostDoneEvent(eventId: "stamp_b"))
+        XCTAssertEqual(events.progressValue(for: b), 10)
+        XCTAssertEqual(events.progressValue(for: a), 7, "the other offered event is untouched")
+        XCTAssertFalse(events.finishAlmostDoneEvent(eventId: "stamp_b"), "already finished")
+        XCTAssertFalse(events.finishAlmostDoneEvent(eventId: "gone"), "unknown id: no fallback to another event")
+        XCTAssertEqual(events.progressValue(for: a), 7)
     }
 }

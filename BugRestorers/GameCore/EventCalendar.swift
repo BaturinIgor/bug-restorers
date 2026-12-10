@@ -6,7 +6,8 @@
 //  calendar starts 2027-02-01 and a fetch can fail, which leaves weeks with no event at all.
 //  `EventCalendar.merged(rc:now:)` fills every ISO week (Monday 00:00 UTC .. next Monday) around `now`
 //  with a deterministic rotation built only from types LiveEvents understands:
-//    • 1 main event for the whole week: puzzle_event -> stamp -> special -> pass (-> repeat),
+//    • 1 main event for the whole week: pass -> puzzle_event -> pass -> stamp -> pass -> special (-> repeat):
+//      a pass every 2nd week, so a free player always has one within 7 days,
 //    • a short weekday race (Tue 10:00 .. Thu 22:00 UTC, id suffix "_mid"),
 //    • a weekend race (Sat 10:00 .. Sun 22:00 UTC, id suffix "_wknd"),
 //    • "double" cards on Fri..Sun every other week.
@@ -26,8 +27,8 @@ enum EventCalendar {
     /// Weeks generated before / after the week of `now` (so "upcoming within 7 days" is always filled).
     static let weeksBack = 1
     static let weeksAhead = 2
-    /// Main-event rotation (LiveEventType raw values).
-    static let mainRotation: [LiveEventType] = [.puzzleEvent, .stamp, .special, .pass]
+    /// Main-event rotation (LiveEventType raw values): a pass every other week (F2P pass reachability).
+    static let mainRotation: [LiveEventType] = [.pass, .puzzleEvent, .pass, .stamp, .pass, .special]
     /// Theme key of the holiday override.
     static let winterTheme = "winter"
     static let winterTitleKey = "event.theme.winter"
@@ -123,7 +124,8 @@ enum EventCalendar {
         case .puzzleEvent:
             params = ["pieces": .number(25)]
         case .stamp:
-            params = ["stamps": .number(10), "wins_per_stamp": .number(5)]
+            // 8 stamps x 4 wins = 32 wins in the week (was 10 x 5 = 50: out of reach for most players).
+            params = ["stamps": .number(8), "wins_per_stamp": .number(4)]
         case .special:
             params = ["goal": .number(9)]
         case .pass:

@@ -330,6 +330,7 @@ struct PackOpenView: View {
                         .onAppear { ads.rewardedOfferShown(.secondPack) }
                     }
                     PrimaryButton(L("pack.to_album"), systemImage: "rectangle.stack.fill", kind: .gold, fullWidth: true) {
+                        AppRouter.shared.collectionsSegment = .album
                         AppRouter.shared.homeTab = .album
                         onClose()
                     }

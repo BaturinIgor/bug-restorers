@@ -525,10 +525,11 @@ CFG = {
                   'boosters_every': _PASS.get('gold', {}).get('booster_every', 2),
                   'gems_total': sum(_PASS.get('gold', {}).get('gems_at', {}).values()) or 60, 'skin': True},
     # live events: rolling calendar of EventCalendar.swift (no RC events before 2027-02-01): every ISO week one
-    # main event (puzzle -> stamp -> special -> pass), a weekend race, double cards Fri-Sun every other week.
+    # main event (pass -> puzzle -> pass -> stamp -> pass -> special), a weekend race, double cards Fri-Sun
+    # every other week.
     'calendar': 'rotation',
-    'rotation': ['puzzle', 'stamp', 'special', 'pass'],
-    'rot_pass_steps': 20, 'rot_pass_tps': 10, 'rot_stamp_wins': 8, 'rot_stamps': 10, 'rot_puzzle_pieces': 25,
+    'rotation': ['pass', 'puzzle', 'pass', 'stamp', 'pass', 'special'],
+    'rot_pass_steps': 20, 'rot_pass_tps': 10, 'rot_stamp_wins': 4, 'rot_stamps': 8, 'rot_puzzle_pieces': 25,
     'rot_special_goal': 9, 'rot_race_goal': 15,
     'events_level': _rc_value('ui_reveal_levels', {}).get('events', 17),
     'masterpiece_level': _rc_value('ui_reveal_levels', {}).get('masterpiece', 60),
@@ -550,7 +551,7 @@ CFG = {
     'decor_luxury_want': 0.3, 'decor_coin_reserve': 200, 'decor_luxury_from_level': 13,   # behaviour model
     'decor_premium_gems': _rc_value('decor_premium_gems', 59),
     'decor_premium_prob': {'minnow': 0.03, 'dolphin': 0.08, 'whale': 0.12},
-    'wing_levels': 50, 'wing_room_stars': 81,                    # Museum.swift MuseumContent (no RC key)
+    'wing_levels': 50, 'wing_room_stars': 68,                    # Museum.swift MuseumContent (no RC key)
     'pass_unlock_level': _rc_value('pass_unlock_level', 30),
     # Museum Fame (MuseumFame.swift, no RC key): points per source
     'fame_on': True,
@@ -652,9 +653,9 @@ def fame_reward(level):
 TREATS = {
     'on': True,
     'streak_thresholds': [3, 6, 10],          # Boosters.swift streakTierThresholds: net / anthill / ladybug
-    # the Net stays on from 3 wins; the Anthill comes at 6 and then every 6th win of the streak (6, 12, 18...),
-    # the Ladybug at 10 and then every 5th (10, 15, 20...): gifts are moments, not a permanent buff.
-    'anthill_every': 6, 'ladybug_every': 5,
+    # the Net stays on from 3 wins; the Anthill comes at 6 and then every 12th win of the streak (6, 18, 30...),
+    # the Ladybug at 10 and then every 10th (10, 20, 30...): gifts are moments, not a permanent buff.
+    'anthill_every': 12, 'ladybug_every': 10,
     'wheel': _rc_value('lucky_wheel', {}),
     'surprise': _rc_value('surprise_chest', {}),
     'foil': _rc_value('foil_cards', {'chance': 0.04, 'min_rarity': 2, 'blestki_bonus': 2}),
@@ -864,7 +865,7 @@ class Player:
         self.sets_total = 0             # sets completed since install (all seasons)
         self.albums_done = 0
         self.week_phase = rnd.randrange(7)          # weekday of install (0 = Monday)
-        self.rot_phase = rnd.randrange(4)           # rotation index of the install week
+        self.rot_phase = rnd.randrange(len(CFG['rotation']))  # rotation index of the install week
         self.pass_tokens = 0            # tokens of the running pass
         self.pass_claimed = 0
         self.pass_key = None
@@ -1964,8 +1965,8 @@ def write_report(M, days, players, notes, compare=None, T=None, long_run=None, c
     L.append('## Museum Fame, album, live events (per player over %d days)\n' % days)
     L.append('Fame (MuseumFame.swift): +stars per counted win, +20 per painting (4 levels), +10 per museum task, '
              '+30 per album set, +50 per completed live event; rewards of every level are claimed at once. Events: '
-             'rolling calendar of EventCalendar.swift (main event of the ISO week: puzzle -> stamps -> masterpiece '
-             '-> pass, a weekend race, double cards Fri-Sun every other week); tokens earned while no pass runs '
+             'rolling calendar of EventCalendar.swift (main event of the ISO week: pass -> puzzle -> pass -> stamps '
+             '-> pass -> masterpiece, a weekend race, double cards Fri-Sun every other week); tokens earned while no pass runs '
              'become %d coins each.\n' % CFG['event_tokens_to_coins'])
     L.append('| Segment | fame level d7 (p25-p75) | d30 (p25-p75) | fame by source (level / painting / task / set / event) '
              '| fame frames | museum rooms done d%d | album sets d7 / d30 (this season) | album completed | events done: '
@@ -2376,7 +2377,7 @@ CHANGES = [
     'milestones of DailySystems.swift: day 14 = 20 gems + rare pack, day 28 = 50 gems + gold pack.',
     'Daily tasks as in DailySystems.makeTasks: 3 tasks (win 5, use 3 boosters, watch 1 video), each 4 tokens + 30 '
     'coins (was: 12 tokens + 30 coins only for 5 wins).',
-    'Museum: rooms from RC `museum_rooms` (stars ~25% higher, wing rooms 81 stars), tasks = stars x '
+    'Museum: rooms from RC `museum_rooms` (stars ~25% higher, wing rooms 68 stars), tasks = stars x '
     '`museum_task_weights`, rooms open with their level range (museum.json), wings past level 500; museum stars '
     'include +1 on a boss win.',
     'New source: Museum Fame levels 1-50 (MuseumFame.swift thresholds and rewards).',

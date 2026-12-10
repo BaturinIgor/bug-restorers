@@ -188,7 +188,7 @@ enum GameLauncher {
             }
             economy.logPreLevelBooster(b, level: key, source: "inv")
         }
-        // Win-streak gifts (Boosters.swift): 3+ first-try wins -> free Net; Anthill at 6, 12, 18...; Ladybug at 10, 15, 20...
+        // Win-streak gifts (Boosters.swift): 3+ first-try wins -> free Net; Anthill at 6, 18, 30...; Ladybug at 10, 20, 30...
         let streak = ctx.isCampaign && economy.streakNetActive
         let streakCount = economy.store.state.firstTryStreak
         let giftAnthill = ctx.isCampaign && Economy.streakGiftsAnthill(for: streakCount)

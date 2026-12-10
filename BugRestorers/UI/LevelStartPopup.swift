@@ -239,7 +239,7 @@ struct StreakTierPanel: View {
     let streak: Int
 
     /// What this launch gets (lit) and at which streak each gift comes next (label).
-    /// Net: always on from 3 wins. Anthill / Ladybug: gift moments (6, 10, 14... / 10, 15, 20...).
+    /// Net: always on from 3 wins. Anthill / Ladybug: gift moments (6, 18, 30... / 10, 20, 30...).
     private var gifts: [(id: BoosterID, on: Bool, at: Int)] {
         let net = Economy.streakTierThresholds[0]
         return [

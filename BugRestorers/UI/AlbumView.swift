@@ -14,8 +14,20 @@ struct AlbumView: View {
     @ObservedObject private var album = Album.shared
     @ObservedObject private var economy = Economy.shared
     private var router: AppRouter { AppRouter.shared }
+    /// Shown on its own (not inside the Collections tab, which has its own header and the tab bar):
+    /// a ScreenHeader with a back button, like the other full screens.
+    var onClose: (() -> Void)? = nil
 
     var body: some View {
+        VStack(spacing: 0) {
+            if let onClose {
+                ScreenHeader(title: CollectionsSegment.album.title, onBack: onClose)
+            }
+            scroll
+        }
+    }
+
+    private var scroll: some View {
         ScrollView {
             VStack(spacing: 14) {
                 header

@@ -224,6 +224,17 @@ struct WinView: View {
     /// The win screen timeline (game feel 4).
     private func runTimeline() {
         let total = flyingCoinTotal
+        // Snapshot mode (contact-sheet screenshots): the end state at once. The timeline runs on asyncAfter, and
+        // under load (ar / th captures) the stars and the step >= 5 rows (gift lines, event bars) were not in yet.
+        if SnapshotMode.isActive {
+            titleIn = true
+            if let r = bridge.winResult { rewardCoins = Double(bridge.doubled ? r.levelCoins * 2 : r.levelCoins) }
+            shownCoins = Double(economy.coins)
+            starsFly = true
+            step = 7
+            settled = true
+            return
+        }
         shownCoins = Double(max(0, economy.coins - total))
         withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) { titleIn = true }
         func at(_ t: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + t, execute: f) }
@@ -444,6 +455,7 @@ struct WinView: View {
                     Text("+").font(Theme.font(26, .heavy)).foregroundColor(Theme.ink)
                     CountingText(value: rewardCoins, font: Theme.font(26, .heavy), color: Theme.ink)
                 }
+                .environment(\.layoutDirection, .leftToRight)   // "+120", not "120+", in RTL too
             }
             if museumStars > 0 {
                 HStack(spacing: 4) {

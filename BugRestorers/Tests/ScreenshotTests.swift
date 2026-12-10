@@ -34,7 +34,7 @@ final class ScreenshotTests: XCTestCase {
             ("support", AnyView(SupportView(onClose: {}))),
             ("level_start", AnyView(LevelStartPopup(request: .campaign(12), onClose: {}))),
             ("museum", AnyView(MuseumView())),
-            ("album", AnyView(AlbumView()))
+            ("album", AnyView(AlbumView(onClose: {})))
         ]
         if let c = gameFixture {
             list.append(("game", AnyView(GameScreen(controller: c, session: c.session, bridge: c.bridge))))

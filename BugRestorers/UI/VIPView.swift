@@ -293,8 +293,9 @@ struct VIPView: View {
     private var cta: some View {
         let trial = storeService.trialDaysIfEligible(selected)
         let title = trial != nil ? LF("vip.cta_trial", trial ?? 0) : L("vip.cta")
-        // Trial: "Try 3 days free" + "3 days free, then $49.99 / year" under it; otherwise the price per period.
-        let subtitle: String? = trial.map { LF("vip.trial_then", $0, priceLine(selected)) }
+        // Trial: "Try 3 days free" + "then $49.99 / year, cancel anytime" under it (the trial is stated once,
+        // no extra note below); otherwise the price per period on the button and the auto-renew note below.
+        let subtitle: String? = trial.map { _ in LF("vip.cta_trial_sub", priceLine(selected)) }
         let canBuy = storeService.canPurchase(selected)
         return VStack(spacing: 6) {
             BuyButton(product: selected, placement: "paywall_\(placement)", title: title,
@@ -303,12 +304,14 @@ struct VIPView: View {
             }
             .disabled(!canBuy)
             .opacity(canBuy ? 1 : 0.5)
-            Text(trial != nil ? LF("vip.cta_note_trial", trial ?? 0, priceLine(selected)) : LF("vip.cta_note", priceLine(selected)))
-                .font(Theme.font(13, .heavy))
-                .foregroundColor(Theme.textOnDark)
-                .multilineTextAlignment(.center)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)   // ru "Отмена в любой момент…" wraps, never "…"
+            if trial == nil {
+                Text(LF("vip.cta_note", priceLine(selected)))
+                    .font(Theme.font(13, .heavy))
+                    .foregroundColor(Theme.textOnDark)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)   // ru "Отмена в любой момент…" wraps, never "…"
+            }
         }
     }
 
@@ -332,6 +335,7 @@ struct VIPView: View {
             .lineLimit(2)
             .minimumScaleFactor(0.8)
             .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)   // takes the 2nd line instead of "…"
         }
         .font(Theme.font(12, .bold))
         .foregroundColor(Theme.goldLight)
@@ -342,9 +346,10 @@ struct VIPView: View {
     private var sep: some View { Text("|").foregroundColor(Theme.textOnDarkSoft) }
 
     @ViewBuilder private var legalLinks: some View {
-        Link(L("settings.terms"), destination: AppLinks.terms)
+        // Short labels (ru "Условия использования (EULA)" was cut to "Условия использования (EU…").
+        Link(L("vip.link.terms"), destination: AppLinks.terms)
         sep
-        Link(L("settings.privacy"), destination: AppLinks.privacyPolicy)
+        Link(L("vip.link.privacy"), destination: AppLinks.privacyPolicy)
     }
 
     @ViewBuilder private var restoreLinks: some View {

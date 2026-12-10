@@ -135,6 +135,8 @@ struct BoosterCircle: View {
             }
         }
         .font(Theme.font(12, .heavy))
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
         .foregroundColor(.white)
         .padding(.horizontal, 6)
         .padding(.vertical, 2)

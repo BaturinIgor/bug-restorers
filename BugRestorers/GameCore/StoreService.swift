@@ -81,9 +81,12 @@ struct OfferDef: Codable, Identifiable, Equatable {
     var minSteps: Int? = nil
     /// starter: from this session number (docs/10: not in the first session).
     var minSession: Int? = nil
+    /// event_almost_done: the live event this offer finishes (set by `offer(for:)`, not by RC).
+    var eventId: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case id, trigger, product, threshold, hours, gems, reward, segments, day
+        case eventId = "event_id"
         case minLevel = "min_level"
         case durationH = "duration_h"
         case maxRarityMissing = "max_rarity_missing"
@@ -471,10 +474,16 @@ final class StoreService: ObservableObject {
     func offer(for trigger: OfferTrigger, now: Date = Date()) -> OfferDef? {
         guard !AppSession.shared.autoOfferShown else { return nil }
         guard coolersAllow(trigger, now: now) else { return nil }
-        return offers.first {
+        guard var def = offers.first(where: {
             $0.trigger == trigger.rawValue && segmentAllows($0) && isEligible($0, trigger: trigger, now: now)
                 && isEligibleV2($0, trigger: trigger, now: now)
+        }) else { return nil }
+        // The finish offer carries the event it was made for, so the purchase finishes exactly that one.
+        if trigger == .eventAlmostDone {
+            guard let e = LiveEvents.shared.almostDoneEvent else { return nil }
+            def.eventId = e.id
         }
+        return def
     }
 
     private func isEligible(_ def: OfferDef, trigger: OfferTrigger, now: Date) -> Bool {
@@ -518,8 +527,14 @@ final class StoreService: ObservableObject {
     /// Call when an offer popup appears. Logs offer_shown and uses the per-session slot.
     func offerShown(_ offer: OfferDef) {
         AppSession.shared.autoOfferShown = true
-        if offer.trigger == OfferTrigger.eventAlmostDone.rawValue, let e = LiveEvents.shared.almostDoneEvent {
-            LiveEvents.shared.markAlmostDoneOffered(e)
+        if offer.trigger == OfferTrigger.eventAlmostDone.rawValue {
+            let events = LiveEvents.shared
+            let target = offer.eventId.flatMap { id in events.activeEvents.first { $0.id == id } } ?? events.almostDoneEvent
+            if let e = target {
+                events.markAlmostDoneOffered(e)
+                // Remembered across launches: the purchase may complete later (Transaction.updates).
+                store.update { $0.purchases.eventFinishTargetId = e.id }
+            }
         }
         if offer.trigger == OfferTrigger.starter.rawValue, store.state.purchases.starterOfferFirstShownAt == nil {
             store.update { $0.purchases.starterOfferFirstShownAt = Date() }
@@ -620,7 +635,9 @@ final class StoreService: ObservableObject {
             Analytics.log(.livesRefill(method: LivesRefillMethod.iap.rawValue))
         case .eventFinish:
             // The event ended while buying: the same value in gems instead (2 x the $0.99 base rate).
-            if !LiveEvents.shared.finishAlmostDoneEvent() {
+            let targetId = store.state.purchases.eventFinishTargetId
+            store.update { $0.purchases.eventFinishTargetId = nil }
+            if !LiveEvents.shared.finishAlmostDoneEvent(eventId: targetId) {
                 let fallback = RewardBundle.gems(ProductID.gemsXS.gemsAmount * 2)
                 economy.grant(fallback, source: .iap)
                 reward = reward + fallback
