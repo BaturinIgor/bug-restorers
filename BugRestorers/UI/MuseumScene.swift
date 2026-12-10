@@ -531,19 +531,29 @@ struct ScaffoldingOverlay: View {
                 }
             }
             if let startsAtLevel {
-                VStack(spacing: 6) {
-                    Image(systemName: "hammer.fill")
-                        .font(.system(size: 28, weight: .bold))
-                        .foregroundColor(Theme.goldLight)
-                    Text(LF("museum.room_starts", startsAtLevel))
-                        .font(Theme.font(16, .heavy))
-                        .foregroundColor(Theme.textOnDark)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 14).fill(Color.black.opacity(0.5)))
+                ScaffoldingPlaque(startsAtLevel: startsAtLevel)
             }
         }
+        .allowsHitTesting(false)
+    }
+}
+
+/// "Repairs start at level N" plaque: drawn on its own above the hall's frame slots.
+struct ScaffoldingPlaque: View {
+    let startsAtLevel: Int
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "hammer.fill")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundColor(Theme.goldLight)
+            Text(LF("museum.room_starts", startsAtLevel))
+                .font(Theme.font(16, .heavy))
+                .foregroundColor(Theme.textOnDark)
+                .multilineTextAlignment(.center)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.black.opacity(0.5)))
         .allowsHitTesting(false)
     }
 }

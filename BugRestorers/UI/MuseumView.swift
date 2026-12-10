@@ -239,7 +239,8 @@ struct MuseumView: View {
 
     // 4. "Today"
     @ViewBuilder private var todaySlot: some View {
-        if gate.isRevealed(.today) {
+        // Not on a locked hall: the button sat on top of the "Levels 49-52" slot under the scaffolding.
+        if gate.isRevealed(.today), page.isEmpty || museum.isRoomOpen(page) {
             let b = homeBadge(.today)
             SideButton(symbol: "calendar", title: L("today.title"), badge: 0, tint: Theme.gold,
                        wobble: b != .none) {
@@ -415,6 +416,10 @@ struct MuseumRoomPage: View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 stage
+                if !open {
+                    // Scaffold bars under the slots, so they never cut through the "Levels 21-24" labels.
+                    ScaffoldingOverlay(startsAtLevel: nil)
+                }
                 if isLobby {
                     // Lobby: the visitors walk *behind* the props, so a bug or its heart bubble never covers
                     // the "Piggy bank" label or the "Dream?" chip (screenshots: "Piggy♥k", "Копи♥").
@@ -425,7 +430,9 @@ struct MuseumRoomPage: View {
                     visitors
                 }
                 if !open {
-                    ScaffoldingOverlay(startsAtLevel: def.levels.lowerBound)
+                    ScaffoldingPlaque(startsAtLevel: def.levels.lowerBound)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .zIndex(2)
                 }
             }
         }
@@ -553,7 +560,10 @@ struct FrameSilhouette: View {
                     .shadow(color: .black.opacity(0.6), radius: 1.5)
                     .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.center)
-                    .padding(4)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Color.black.opacity(0.55)))
+                    .padding(3)
             )
     }
 }
