@@ -36,6 +36,8 @@ struct MuseumView: View {
     @State private var exclaimAt: Date?
     @State private var lastTasksDone = -1
     @State private var hallList = false
+    /// Horizontal finger offset of the hall pager (0 at rest).
+    @State private var dragX: CGFloat = 0
 
     private var tasksDoneTotal: Int { museum.rooms.reduce(0) { $0 + $1.tasksDone } }
 
@@ -64,7 +66,7 @@ struct MuseumView: View {
         .onChange(of: museum.lastRoomDone) { _ in checkRoomDone() }
         .sheet(isPresented: $hallList) {
             HallListSheet(current: page) { id in
-                withAnimation(.easeInOut(duration: 0.35)) { page = id }
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.88)) { page = id }
                 hallList = false
             }
         }
@@ -78,14 +80,56 @@ struct MuseumView: View {
 
     // MARK: Rooms
 
+    /// Own pager instead of a paged TabView (build 49: the UIPageViewController did not clip its pages, so the
+    /// next hall's "Levels 21-24" slots and its scaffolding plate bled over the medallion rail and the frame).
+    /// Only the current page and its two neighbours exist; each is clipped to its own width, and a swipe
+    /// follows the finger, then settles with a spring (no snap).
     private var rooms: some View {
-        TabView(selection: $page) {
-            ForEach(museum.roomDefs, id: \.id) { def in
-                MuseumRoomPage(def: def, exclaimAt: exclaimAt)
-                    .tag(def.id)
+        GeometryReader { geo in
+            let defs = museum.roomDefs
+            let w = max(1, geo.size.width)
+            let idx = defs.firstIndex { $0.id == page } ?? 0
+            ZStack {
+                ForEach(Array(defs.enumerated()), id: \.element.id) { i, def in
+                    if abs(i - idx) <= 1 {
+                        MuseumRoomPage(def: def, exclaimAt: exclaimAt)
+                            .frame(width: w, height: geo.size.height)
+                            .clipped()
+                            .offset(x: CGFloat(i - idx) * w + dragX)
+                    }
+                }
             }
+            .frame(width: w, height: geo.size.height)
+            .clipped()
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 16)
+                    .onChanged { v in
+                        guard abs(v.translation.width) > abs(v.translation.height) || dragX != 0 else { return }
+                        let dx = v.translation.width
+                        // Rubber band past the first / last hall.
+                        let atEdge = (idx == 0 && dx > 0) || (idx >= defs.count - 1 && dx < 0)
+                        dragX = atEdge ? dx * 0.3 : dx
+                    }
+                    .onEnded { v in
+                        let predicted = v.predictedEndTranslation.width
+                        var target = idx
+                        if dragX != 0 {
+                            if predicted < -w * 0.35 || dragX < -w * 0.5 { target = min(defs.count - 1, idx + 1) }
+                            if predicted > w * 0.35 || dragX > w * 0.5 { target = max(0, idx - 1) }
+                        }
+                        // Keep the visual position continuous while the selected page changes under the finger.
+                        let carry = dragX + CGFloat(target - idx) * w
+                        var tx = Transaction()
+                        tx.disablesAnimations = true
+                        withTransaction(tx) {
+                            if target != idx, defs.indices.contains(target) { page = defs[target].id }
+                            dragX = carry
+                        }
+                        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { dragX = 0 }
+                    }
+            )
         }
-        .tabViewStyle(.page(indexDisplayMode: .never))
     }
 
     // MARK: Controls (home v3: two equal medallion rails, the framed painting, one task panel, Play)
@@ -641,7 +685,8 @@ struct MuseumRoomPage: View {
         // 3 columns between the two medallion rails.
         let cols = 3
         let side = HomeLayout.railWidth + 12
-        let frame = min(64, (size.width - side * 2) / CGFloat(cols) - 18)
+        // Clamped: a zero-width first layout pass made this negative (invalid frame size).
+        let frame = max(24, min(64, (size.width - side * 2) / CGFloat(cols) - 18))
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: cols), spacing: 14) {
             ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
                 if slot.done {
@@ -871,12 +916,17 @@ struct HomeFeaturedFrame: View {
         }
     }
 
-    /// The painting fills the opening (cropped to it), so any canvas ratio sits cleanly in the frame.
+    /// The whole painting, fitted inside the opening (never cropped, owner build 49); the rest of the opening is
+    /// the dark frame mat.
     private func paintingView(_ p: Painting, revealed: Set<Int>, size: CGSize) -> some View {
-        PaintingThumb(painting: p, revealed: revealed)
-            .aspectRatio(CGFloat(max(1, p.width)) / CGFloat(max(1, p.height)), contentMode: .fill)
-            .frame(width: size.width, height: size.height)
-            .clipped()
+        ZStack {
+            Theme.backgroundDeep
+            PaintingThumb(painting: p, revealed: revealed)
+                .aspectRatio(CGFloat(max(1, p.width)) / CGFloat(max(1, p.height)), contentMode: .fit)
+                .padding(max(0, min(size.width, size.height) * 0.03))
+        }
+        .frame(width: max(0, size.width), height: max(0, size.height))
+        .clipped()
     }
 
     @ViewBuilder private var frameArt: some View {
@@ -1054,12 +1104,16 @@ struct MuseumTaskSheet: View {
             Group {
                 if let decorArt = DecorPainter.artName(template: opt.template) {
                     // Painted item icon inside the variant's tier frame (wood / bronze / gold / rainbow).
+                    // Frame behind (border only), the item art in front and inset inside the opening, so the
+                    // frame lines never cross the bench / lamp (owner, build 49).
                     ZStack {
                         LinearGradient(colors: [Theme.creamDark, Theme.cream], startPoint: .top, endPoint: .bottom)
-                        KitImage(name: decorArt).padding(7)
                         if UIKitArt.has(Self.variantArt(opt.variant)) {
                             KitImage(name: Self.variantArt(opt.variant)).padding(2)
                         }
+                        KitImage(name: decorArt)
+                            .padding(12)
+                            .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
                     }
                 } else if UIKitArt.has(Self.variantArt(opt.variant)) {
                     // No per-variant decor art: show what the task places (bench, lamp, rug...) in the

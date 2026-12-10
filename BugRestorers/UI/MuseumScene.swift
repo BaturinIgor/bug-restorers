@@ -404,11 +404,16 @@ struct MuseumFrame: View {
             let h = aspect >= 1 ? box / aspect : box
             let o = art.opening
             ZStack {
-                PaintingThumb(painting: painting, revealed: Set(0..<4))
-                    .aspectRatio(CGFloat(max(1, painting.width)) / CGFloat(max(1, painting.height)), contentMode: .fill)
-                    .frame(width: w * o.width, height: h * o.height)
-                    .clipShape(Ellipse())
-                    .position(x: w * o.midX, y: h * o.midY)
+                // Whole painting inside the oval (fitted into the ellipse's inscribed box, mat around it),
+                // not cut to the oval (owner build 49: collected paintings looked cropped).
+                ZStack {
+                    Ellipse().fill(Theme.backgroundDeep)
+                    PaintingThumb(painting: painting, revealed: Set(0..<4))
+                        .aspectRatio(CGFloat(max(1, painting.width)) / CGFloat(max(1, painting.height)), contentMode: .fit)
+                        .frame(width: w * o.width * 0.72, height: h * o.height * 0.72)
+                }
+                .frame(width: w * o.width, height: h * o.height)
+                .position(x: w * o.midX, y: h * o.midY)
                 KitImage(name: art.name)
             }
             .frame(width: w, height: h)
