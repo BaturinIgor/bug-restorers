@@ -28,13 +28,19 @@ struct BoardEventView: View {
             EventHeader(event: event, onClose: onClose)
             ScrollView {
                 VStack(spacing: 14) {
-                    EventThemeBanner(event: event, title: event.displayTitle)
+                    // The header above already names the event: art only, no duplicated title.
+                    EventThemeBanner(event: event)
                     HStack {
+                        // Dark pill so the lap counter reads on any theme backdrop.
                         Text(LF("board.lap", min(state.laps + 1, goal), goal))
                             .font(Theme.display(18))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
-                            .foregroundColor(Theme.textOnDark)
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(Color.black.opacity(0.62)))
+                            .overlay(Capsule().strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1))
                         Spacer()
                         HStack(spacing: 4) {
                             EventTokenIcon(size: 28, event: event)

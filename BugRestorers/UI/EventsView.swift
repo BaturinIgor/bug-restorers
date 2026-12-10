@@ -369,24 +369,28 @@ enum EventArt {
 /// calm left third; nothing when the art is missing.
 struct EventThemeBanner: View {
     let event: LiveEventDef
-    var title: String
+    /// Title drawn over the art's calm left third; nil shows the art alone (event screens whose
+    /// header already names the event).
+    var title: String? = nil
 
     var body: some View {
         if let ui = EventArt.banner(event) {
             Image(uiImage: ui).resizable().interpolation(.medium).aspectRatio(3, contentMode: .fit)
                 .overlay(alignment: .leading) {
-                    GeometryReader { geo in
-                        Text(title)
-                            .font(Theme.display(20))
-                            .foregroundColor(.white)
-                            .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
-                            // Long titles (de "Frühling · Restauratoren-Werkstatt") take a 3rd line and shrink
-                            // further instead of ending in "…".
-                            .lineLimit(3)
-                            .minimumScaleFactor(0.4)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 4)
-                            .frame(width: geo.size.width * 0.36, height: geo.size.height)
+                    if let title {
+                        GeometryReader { geo in
+                            Text(title)
+                                .font(Theme.display(20))
+                                .foregroundColor(.white)
+                                .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+                                // Long titles (de "Frühling · Restauratoren-Werkstatt") take a 3rd line and shrink
+                                // further instead of ending in "…".
+                                .lineLimit(3)
+                                .minimumScaleFactor(0.4)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 4)
+                                .frame(width: geo.size.width * 0.36, height: geo.size.height)
+                        }
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))

@@ -33,7 +33,8 @@ struct MergeEventView: View {
             EventHeader(event: event, onClose: onClose)
             ScrollView {
                 VStack(spacing: 14) {
-                    EventThemeBanner(event: event, title: event.displayTitle)
+                    // The header above already names the event: art only, no duplicated title.
+                    EventThemeBanner(event: event)
                     HStack(spacing: 10) {
                         ProgressBar(value: Double(value) / Double(max(1, goal)), height: 18, tint: Theme.green,
                                     label: LF("merge.points", value, goal))

@@ -27,7 +27,8 @@ struct DigEventView: View {
             EventHeader(event: event, onClose: onClose)
             ScrollView {
                 VStack(spacing: 14) {
-                    EventThemeBanner(event: event, title: event.displayTitle)
+                    // The header above already names the event: art only, no duplicated title.
+                    EventThemeBanner(event: event)
                     HStack {
                         Text(finished ? L("dig.all_done") : LF("dig.floor", min(state.floor + 1, floors), floors))
                             .font(Theme.display(18))
