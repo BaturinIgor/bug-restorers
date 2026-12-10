@@ -2757,3 +2757,10 @@ STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outlin
 ```
 STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, walnut wood) plus rich jewel accents (emerald, sapphire, amethyst), glossy premium casual-game look like a top-grossing puzzle game, light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no numbers, no watermark. One square tab-bar icon: a small golden winners podium with steps 1-2-3 and a shiny trophy cup on the top step, same chunky style as other game tab icons. BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject, no shadow on the background, no gradient, subject does not touch the edges.
 ```
+
+### 342. Иконка без коричневого края → `app_icon_v5.png`
+Новый чат, прикрепи **только `app_icon_v4.png`**.
+
+```
+Edit this app icon. Keep the golden ornate frame, the half-cleaned Starry-Night-style painting and the cute orange beetle with the brush exactly as they are (same pose, same colours, same position). Change ONLY the dark maroon/brown background around the frame: replace it with the night sky of the painting continuing outward — deep saturated blue with soft swirling Van Gogh strokes and a few small glowing yellow stars, slightly lighter near the frame so the gold pops. The background must fill the whole square edge to edge with no border, no vignette, no dark corners, no text. Square 1024x1024, same art style.
+```
