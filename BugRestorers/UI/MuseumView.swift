@@ -89,15 +89,42 @@ struct MuseumView: View {
             let defs = museum.roomDefs
             let w = max(1, geo.size.width)
             let idx = defs.firstIndex { $0.id == page } ?? 0
+            // Build 66 feedback: sliding whole pages showed a hard seam between two hall paintings and the next
+            // hall's frames ran over the medallion rails. Now the painted halls cross-fade with a light parallax
+            // (no seam), and only the wall content slides, masked to the column between the rails with soft edges.
+            let p = min(1, abs(dragX) / w)
+            let toward = dragX < 0 ? idx + 1 : idx - 1
+            let inset = HomeLayout.railWidth + 6
             ZStack {
                 ForEach(Array(defs.enumerated()), id: \.element.id) { i, def in
-                    if abs(i - idx) <= 1 {
-                        MuseumRoomPage(def: def, exclaimAt: exclaimAt)
+                    if i == idx || (i == toward && dragX != 0) {
+                        MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .backdrop)
+                            .frame(width: w * 1.12, height: geo.size.height)
+                            .offset(x: (CGFloat(i - idx) * w + dragX) * 0.12)
                             .frame(width: w, height: geo.size.height)
                             .clipped()
-                            .offset(x: CGFloat(i - idx) * w + dragX)
+                            .opacity(i == idx ? 1 - p : p)
                     }
                 }
+                ZStack {
+                    ForEach(Array(defs.enumerated()), id: \.element.id) { i, def in
+                        if abs(i - idx) <= 1 {
+                            let off = CGFloat(i - idx) * w + dragX
+                            MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .content)
+                                .frame(width: w, height: geo.size.height)
+                                .offset(x: off)
+                                .opacity(max(0, 1 - abs(off) / w * 1.6))
+                        }
+                    }
+                }
+                .mask(
+                    LinearGradient(stops: [.init(color: .clear, location: 0),
+                                           .init(color: .black, location: 0.06),
+                                           .init(color: .black, location: 0.94),
+                                           .init(color: .clear, location: 1)],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .padding(.horizontal, inset - 10)
+                )
             }
             .frame(width: w, height: geo.size.height)
             .clipped()
@@ -579,8 +606,10 @@ struct HandPointer: View {
 // MARK: - Room page
 
 struct MuseumRoomPage: View {
+    enum Part { case all, backdrop, content }
     let def: MuseumRoomDef
     var exclaimAt: Date?
+    var part: Part = .all
     @ObservedObject private var museum = Museum.shared
     @ObservedObject private var showcase = Showcase.shared
     @ObservedObject private var economy = Economy.shared
@@ -610,18 +639,18 @@ struct MuseumRoomPage: View {
             ZStack(alignment: .topLeading) {
                 // The lobby is the home hall: the shared bg_home shows through, the framed painting sits in
                 // the home controls. Other halls keep their own painted room and painting wall.
-                if !(isLobby && UIKitArt.has("bg_home")) {
+                if part != .content && !(isLobby && UIKitArt.has("bg_home")) {
                     stage
                 }
-                if !open {
+                if part != .backdrop && !open {
                     // Scaffold bars under the slots, so they never cut through the "Levels 21-24" labels.
                     ScaffoldingOverlay(startsAtLevel: nil)
                 }
                 // No visitors walking over home any more (owner feedback: "bugs just run around").
-                if !isLobby {
+                if part != .backdrop && !isLobby {
                     wall(size: geo.size)
                 }
-                if !open {
+                if part != .backdrop && !open {
                     ScaffoldingPlaque(startsAtLevel: def.levels.lowerBound)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .zIndex(2)
