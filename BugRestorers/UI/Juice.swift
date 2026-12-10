@@ -274,7 +274,8 @@ struct ParticleLayer: View {
     @ObservedObject var field: ParticleField
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: nil, paused: !field.active)) { timeline in
+        // 60 fps cap: uncapped it ran at 120 Hz on ProMotion iPhones during every burst (win reveal, stars).
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !field.active)) { timeline in
             Canvas { ctx, _ in
                 field.draw(ctx, now: timeline.date.timeIntervalSinceReferenceDate)
             }
@@ -626,7 +627,7 @@ struct FlyingSprites: View {
     static func duration(count: Int) -> Double { Double(max(0, count - 1)) * 0.06 + 0.55 }
 
     var body: some View {
-        TimelineView(.animation) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 60)) { tl in
             Canvas { ctx, _ in
                 let t = tl.date.timeIntervalSince(start)
                 for j in 0..<count {

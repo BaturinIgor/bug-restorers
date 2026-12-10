@@ -138,7 +138,7 @@ struct PackOpenView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .foregroundColor(Theme.goldLight)
-            TimelineView(.animation(minimumInterval: nil, paused: chargeStart == nil)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / 60, paused: chargeStart == nil)) { tl in
                 let k = chargeStart.map { min(1, tl.date.timeIntervalSince($0) / 0.9) } ?? 0
                 let amp = reduceMotion ? 0 : (chargeStart == nil ? 0 : 2 + 8 * k)
                 let wiggle = CGFloat(amp * sin(tl.date.timeIntervalSinceReferenceDate * 70))
