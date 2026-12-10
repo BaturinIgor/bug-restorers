@@ -421,7 +421,7 @@ struct ShopView: View {
             if !gold.isEmpty {
                 sectionTitle(L("shop.gold_for_gems"))
                 ForEach(gold) { p in
-                    spendRow(symbol: "coin", color: Theme.coinDark,
+                    spendRow(symbol: "exchange", color: Theme.coinDark,
                              title: LF("shop.gold_pack", CoinLabel.grouped(p.coins)), subtitle: nil, price: p.gems) {
                         economy.buyGoldPack(p.id)
                     }
@@ -682,7 +682,9 @@ struct ShopView: View {
                           action: @escaping () -> Bool) -> some View {
         HStack(spacing: 12) {
             Group {
-                if symbol == "coin" {
+                if symbol == "exchange", UIKitArt.has("icon_exchange") {
+                    KitImage(name: "icon_exchange")
+                } else if symbol == "coin" || symbol == "exchange" {
                     CoinIcon(size: 30)
                 } else {
                     SymbolArt(symbol, art: symbol == "heart.fill" ? "it_heart" : nil, size: 24, color: color)
@@ -824,6 +826,16 @@ struct GemPackTile: View {
 
     /// Tiers 1-2 one gem (bigger on 2), 3-4 a pile of gems, 5-6 an open chest (wood, then gold) full of gems.
     @ViewBuilder private var tierArt: some View {
+        if UIKitArt.has("gems_\(tier + 1)") {
+            // Painted pack art (prompt 32x), growing with the tier.
+            KitImage(name: "gems_\(tier + 1)")
+                .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1.5)
+        } else {
+            codeTierArt
+        }
+    }
+
+    @ViewBuilder private var codeTierArt: some View {
         switch tier {
         case 0, 1:
             GemIcon(size: tier == 0 ? 32 : 40)
@@ -851,10 +863,25 @@ struct ProductTile: View {
     let product: ProductID
     let placement: String
 
+    /// Coin packs by tier order -> UIArt coins_1...coins_6 (spread over the 6 pictures), nil for other products.
+    static func coinArt(_ product: ProductID) -> String? {
+        let packs: [ProductID] = [.coinsS, .coinsM, .coinsL, .coinsXL]
+        guard let i = packs.firstIndex(of: product) else { return nil }
+        let k = 1 + Int((Double(i) * 5 / Double(max(1, packs.count - 1))).rounded())
+        let name = "coins_\(k)"
+        return UIKitArt.has(name) ? name : nil
+    }
+
     var body: some View {
         VStack(spacing: 8) {
-            SymbolArt(product.symbolName, art: product.artName, size: 34, color: product == .noAds ? Theme.red : (product == .packRare ? Theme.blue : Theme.coinDark), weight: .bold)
-                .frame(height: 40)
+            if let art = Self.coinArt(product) {
+                KitImage(name: art)
+                    .frame(height: 58)
+                    .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1.5)
+            } else {
+                SymbolArt(product.symbolName, art: product.artName, size: 34, color: product == .noAds ? Theme.red : (product == .packRare ? Theme.blue : Theme.coinDark), weight: .bold)
+                    .frame(height: 40)
+            }
             Text(L("product.\(product.rawValue)"))
                 .font(Theme.font(15, .heavy))
                 .foregroundColor(Theme.ink)
