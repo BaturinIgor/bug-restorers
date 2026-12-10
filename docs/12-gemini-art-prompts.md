@@ -2764,3 +2764,10 @@ STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outlin
 ```
 Edit this app icon. Keep the golden ornate frame, the half-cleaned Starry-Night-style painting and the cute orange beetle with the brush exactly as they are (same pose, same colours, same position). Change ONLY the dark maroon/brown background around the frame: replace it with the night sky of the painting continuing outward — deep saturated blue with soft swirling Van Gogh strokes and a few small glowing yellow stars, slightly lighter near the frame so the gold pops. The background must fill the whole square edge to edge with no border, no vignette, no dark corners, no text. Square 1024x1024, same art style.
 ```
+
+### 343. Иконка: рама по форме иконки iOS → `app_icon_v5.png`
+Новый чат, прикрепи **только `app_icon_v4.png`**.
+
+```
+Edit this app icon. Redraw the golden ornate frame so its OUTER edge is a rounded square (a "squircle" with large smoothly rounded corners, like an iPhone app icon shape) that touches all four edges of the image — the frame itself becomes the border of the icon. Keep the half-cleaned Starry-Night-style painting inside and the cute orange beetle with the brush exactly as they are (same pose, colours, position); the beetle may overlap the frame at the bottom right as before. Remove the dark maroon/brown background completely: the only area outside the frame is the four tiny corners, fill them with the same gold as the frame. No border, no vignette, no text. Square 1024x1024, same art style.
+```
