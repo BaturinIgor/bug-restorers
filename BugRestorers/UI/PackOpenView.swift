@@ -107,7 +107,7 @@ struct PackOpenView: View {
         }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .museumBackground()
+        .museumBackground("bg_collections")
         .onAppear {
             Analytics.screen("pack_open")
             if packType == nil { packType = album.nextPendingPack }

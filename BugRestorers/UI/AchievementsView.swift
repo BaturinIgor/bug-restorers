@@ -44,7 +44,7 @@ struct AchievementsView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .museumBackground("bg_office")
         .onAppear {
             Analytics.screen("achievements")
             gameCenter.evaluateAchievements()

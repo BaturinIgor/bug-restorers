@@ -230,7 +230,7 @@ struct FameView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .museumBackground("bg_today")
         .presentationDetents([.large])
         .onAppear { Analytics.screen("fame") }
     }

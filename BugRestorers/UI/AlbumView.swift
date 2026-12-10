@@ -294,7 +294,7 @@ struct AlbumSetView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .museumBackground("bg_collections")
         .confirmationDialog(L("joker.title"), isPresented: Binding(get: { jokerCard != nil }, set: { if !$0 { jokerCard = nil } }),
                             titleVisibility: .visible, presenting: jokerCard) { card in
             if economy.canUseJoker(.silver, cardId: card.id) {

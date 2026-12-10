@@ -45,7 +45,7 @@ struct TodayView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .museumBackground("bg_today")
         .onAppear {
             Analytics.screen("today")
             Badges.shared.markVisited(.today)

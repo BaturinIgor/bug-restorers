@@ -62,7 +62,7 @@ struct MonthlyPassView: View {
                 .onAppear { proxy.scrollTo(max(1, m.loginDays), anchor: .center) }
             }
         }
-        .museumBackground()
+        .museumBackground("bg_shop")
         .onAppear {
             Analytics.screen("monthly_pass")
             passes.registerLogin()
@@ -157,7 +157,7 @@ struct YearAlbumView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .museumBackground("bg_shop")
         .onAppear { Analytics.screen("year_album") }
     }
 

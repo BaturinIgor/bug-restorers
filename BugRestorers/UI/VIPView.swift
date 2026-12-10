@@ -37,7 +37,7 @@ struct VIPView: View {
                     .padding(.top, 6)
                     ScrollView { content.padding(16) }
                 }
-                .museumBackground()
+                .museumBackground("bg_shop")
             } else {
                 // Embedded in the shop: the close X stays at the top of the paywall (44 pt hit area).
                 content

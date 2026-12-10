@@ -289,7 +289,7 @@ struct PaintingDetailView: View {
                 .padding(.bottom, 30)
             }
         }
-        .museumBackground()
+        .museumBackground("bg_collections")
         .onAppear { Analytics.screen("collection") }
     }
 }

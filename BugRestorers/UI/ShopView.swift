@@ -166,12 +166,12 @@ struct ShopView: View {
             if showMonthly {
                 MonthlyPassView(onClose: { withAnimation(.easeOut(duration: 0.2)) { showMonthly = false } })
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .museumBackground()
+                    .museumBackground("bg_shop")
                     .transition(.move(edge: .bottom))
             } else if showYear {
                 YearAlbumView(onClose: { withAnimation(.easeOut(duration: 0.2)) { showYear = false } })
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .museumBackground()
+                    .museumBackground("bg_shop")
                     .transition(.move(edge: .bottom))
             }
         }

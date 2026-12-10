@@ -200,7 +200,7 @@ struct DailyPuzzleView: View {
                 .padding(.bottom, 30)
             }
         }
-        .museumBackground()
+        .museumBackground("bg_today")
         .onAppear { Analytics.screen("daily_puzzle") }
     }
 }

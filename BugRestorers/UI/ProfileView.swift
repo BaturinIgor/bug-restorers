@@ -75,7 +75,7 @@ struct ProfileView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .museumBackground("bg_office")
         .onAppear {
             Analytics.screen("profile")
             name = store.state.settings.playerName

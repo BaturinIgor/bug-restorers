@@ -106,7 +106,7 @@ struct PaintingCompleteView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .museumBackground()
+        .museumBackground("bg_home")
         .onAppear {
             Analytics.screen("painting_complete")
             runTimeline()

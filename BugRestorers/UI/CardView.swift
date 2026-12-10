@@ -241,7 +241,7 @@ struct CardDetailView: View {
                 }
             }
         }
-        .museumBackground()
+        .museumBackground("bg_collections")
         .onAppear {
             Analytics.screen("card_detail")
             album.logCardView(cardId)

@@ -302,7 +302,21 @@ private struct BulgeFace: ViewModifier {
 
 /// Burgundy background with a soft vignette (use as the root of every screen).
 struct MuseumBackground: View {
+    /// Illustrated full-screen scene (UIArt bg_*.jpg, prompts 319-323); nil = damask wallpaper.
+    var scene: String? = nil
     var body: some View {
+        if let scene, let ui = UIKitArt.image(scene) {
+            GeometryReader { geo in
+                Image(uiImage: ui).resizable().scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height).clipped()
+            }
+            .overlay(LinearGradient(colors: [Color.black.opacity(0.10), Color.black.opacity(0.30)], startPoint: .top, endPoint: .bottom))
+            .ignoresSafeArea()
+        } else {
+            wallpaper
+        }
+    }
+    private var wallpaper: some View {
         ZStack {
             Theme.background
             KitWallpaper().opacity(0.55)
@@ -345,8 +359,8 @@ extension View {
     }
 
     /// Puts the museum background behind the view.
-    func museumBackground() -> some View {
-        background(MuseumBackground())
+    func museumBackground(_ scene: String? = nil) -> some View {
+        background(MuseumBackground(scene: scene))
     }
 
     /// Bulging button style shortcut.

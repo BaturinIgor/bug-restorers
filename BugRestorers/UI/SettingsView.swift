@@ -136,7 +136,7 @@ struct SettingsView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .museumBackground("bg_office")
         .onAppear { Analytics.screen("settings") }
         .alert(L("settings.delete_title"), isPresented: $confirmDelete) {
             Button(L("settings.delete_confirm"), role: .destructive) {

@@ -441,7 +441,7 @@ struct ShowcaseItemView: View {
                 Spacer()
             }
         }
-        .museumBackground()
+        .museumBackground("bg_collections")
         .onAppear { showcase.logView(placement: "item") }
     }
 }
