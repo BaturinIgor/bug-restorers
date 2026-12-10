@@ -389,8 +389,14 @@ struct GlintSchedule: TimelineSchedule {
         var t = startDate.timeIntervalSinceReferenceDate
         return AnyIterator {
             let current = t
-            let phase = current.truncatingRemainder(dividingBy: period)
-            t = phase < sweep ? current + 1.0 / 30 : current - phase + period
+            // Cycle index, not truncatingRemainder: at a cycle start the remainder could come out as
+            // period - 1e-7, so "current - phase + period" advanced by 1e-7 s and SwiftUI walked millions of
+            // entries on the main thread: the win screen froze, then iOS killed the app (TF 43-63 "crash").
+            let n = (current / period).rounded(.down)
+            let phase = current - n * period
+            var next = phase < sweep ? current + 1.0 / 30 : (n + 1) * period
+            if next < current + 1.0 / 60 { next = current + 1.0 / 30 }
+            t = next
             return Date(timeIntervalSinceReferenceDate: current)
         }
     }
