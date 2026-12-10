@@ -304,6 +304,7 @@ def cmd_crashes():
     """TestFlight crash reports testers shared (betaFeedbackCrashSubmissions) with the top of each crash log."""
     aid = app_id()
     d = call("GET", f"/apps/{aid}/betaFeedbackCrashSubmissions", params={"limit": 5, "sort": "-createdDate"})
+    say(f"- crash submissions: {len(d.get('data', []))} (app {aid})")
     for c in d.get("data", []):
         a = c["attributes"]
         say(f"== crash {c['id']} {a.get('createdDate')} {a.get('deviceModel')} iOS {a.get('osVersion')} comment: {a.get('comment')}")
