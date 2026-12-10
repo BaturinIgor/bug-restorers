@@ -151,7 +151,7 @@ V2 = {
     'lb_weekly_reward': (J, '{"top_pct":10,"min_players":20,"reward":{"gems":30}}',
                          'Top % of last week on lb.weekly_stars get the reward once (Leaderboards.swift)'),
     'album_season_end': (S, '2027-02-08T00:00:00Z', 'End of the first album season (id stays "spring", shown as Winter; ~8 weeks from 2026-12-14)'),
-    'vip_daily_gems': (N, '12', 'VIP daily gems (15 -> 8 -> 12; VIP also gets 1 free continue a day)'),
+    'vip_daily_gems': (N, '20', 'VIP daily gems (15 -> 8 -> 12 -> 20 round 6; VIP also gets 1 free continue a day)'),
     'pack_odds': (J, '{"rarity_weights":[50,28,14,6,2],"packs":{"single":{"cards":1,"min_rarity":1},"common":{"cards":3,"min_rarity":1},"rare":{"cards":4,"min_rarity":3},"gold":{"cards":6,"min_rarity":4}}}', 'Card pack odds (Dec 10: more cards for F2P album progress)'),
     'event_tokens_to_coins': (N, '2', 'Coins per event token earned while no season pass is running'),
     'story_enabled': (B, 'true', 'Story dialogs: curator / villains before levels (Story.swift, docs/09 14)'),
@@ -182,6 +182,8 @@ def apply_v2(d):
             e.setdefault('params', {}).update({'steps': 20, 'tokens_per_step': 6})
         if e.get('type') == 'stamp':
             e.setdefault('params', {}).update({'stamps': 8, 'wins_per_stamp': 4})
+    # races: the fixed 4-6 h UTC windows fell at night in Asia and hid the calendar's long weekend races (round 6)
+    ev = [e for e in ev if e.get('type') != 'race']
     p['events_schedule']['defaultValue']['value'] = json.dumps(ev, separators=(',', ':'), ensure_ascii=False)
     return d
 

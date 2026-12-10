@@ -368,7 +368,9 @@ struct PauseView: View {
                 PrimaryButton(L("pause.resume"), systemImage: "play.fill", kind: .green, fullWidth: true) {
                     withAnimation { controller.showPause = false }
                 }
-                PrimaryButton(L("pause.restart"), systemImage: "arrow.counterclockwise", kind: .primary, fullWidth: true) {
+                PrimaryButton(controller.bridge.restartCostsLife(controller.session) && !Economy.shared.hasUnlimitedLives
+                              ? L("pause.restart") + "  −1 ♥" : L("pause.restart"),
+                              systemImage: "arrow.counterclockwise", kind: .primary, fullWidth: true) {
                     controller.restart()
                 }
                 if controller.launch.context != .tutorial {

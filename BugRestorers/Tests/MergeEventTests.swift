@@ -247,10 +247,10 @@ final class MergeEventTests: XCTestCase {
 
     func testGoalTakesTenToTwelveDaysAtTenWinsADay() {
         let gears = gearsToGoal()
-        let wins = Int((Double(max(0, gears - 10)) / 3).rounded(.up))
-        // ~320 gears -> ~105 wins with tidy play; a real board wastes a little more (day 10-12 of 14).
-        XCTAssertGreaterThanOrEqual(wins, 90, "not done in a week (\(gears) gears)")
-        XCTAssertLessThanOrEqual(wins, 125, "reachable before the event ends (\(gears) gears)")
+        let wins = Int((Double(max(0, gears - 10)) / 4).rounded(.up))
+        // ~320 gears at 4 a win -> ~80 wins with tidy play (round 6: free players finish in ~9-11 days of 14).
+        XCTAssertGreaterThanOrEqual(wins, 65, "not done in a week (\(gears) gears)")
+        XCTAssertLessThanOrEqual(wins, 100, "reachable before the event ends (\(gears) gears)")
     }
 
     // MARK: Calendar & saves

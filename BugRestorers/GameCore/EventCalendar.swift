@@ -162,7 +162,7 @@ enum EventCalendar {
         let dig = digStart(year: year)
         let board = dig.addingTimeInterval(2 * week)
         if monday == dig || monday == dig.addingTimeInterval(week) {
-            let params: [String: JSONValue] = ["floors": .number(Double(DigRules.defaultFloors)), "brushes_per_win": .number(2)]
+            let params: [String: JSONValue] = ["floors": .number(Double(DigRules.defaultFloors)), "brushes_per_win": .number(3)]   // round 6: 2 -> 3 (~80 wins in 14 days)
             return make(type: .dig, key: weekKey(dig), suffix: "", start: dig, end: dig.addingTimeInterval(2 * week),
                         params: params, idx: weekIndex(of: dig))
         }
@@ -178,7 +178,7 @@ enum EventCalendar {
         }
         let merge = board.addingTimeInterval(2 * week)
         if monday == merge || monday == merge.addingTimeInterval(week) {
-            let params: [String: JSONValue] = ["gears_per_win": .number(Double(3)),
+            let params: [String: JSONValue] = ["gears_per_win": .number(Double(4)),   // round 6: 3 -> 4 (~80 wins)
                                                "theme": .string(MergeRules.springTheme),
                                                "name_key": .string(MergeRules.springTitleKey)]
             return make(type: .merge, key: weekKey(merge), suffix: "", start: merge, end: merge.addingTimeInterval(2 * week),

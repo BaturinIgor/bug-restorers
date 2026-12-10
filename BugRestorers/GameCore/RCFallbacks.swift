@@ -142,7 +142,7 @@ enum RCFallbacks {
         "ui_reveal_levels": #"{"top_bar":3,"museum":4,"today":9,"collections":10,"skins":10,"shop":10,"golden_hall_teaser":18,"museum_cash":20,"ad_ladder":21,"photo":22,"events":17,"gems":25,"pass":30,"level_start_popup":30,"vip":40,"daily_puzzle":60,"masterpiece":60}"#,
         "vip_ad_ladder_multiplier": #"2"#,
         "vip_archive_per_month": #"1"#,
-        "vip_daily_gems": #"12"#,
+        "vip_daily_gems": #"20"#,
         "vip_default_plan": #"vip_yearly"#,
         "vip_enabled": #"true"#,
         "vip_extra_free_undos": #"0"#,

@@ -434,7 +434,7 @@ struct ShopView: View {
 
     private var packsTab: some View {
         var b = ItemBudget(left: budget(.packs))
-        let products = b.take([ProductID.packRare, .livesUnlimited1h, .noAds].filter { !($0 == .noAds && storeService.hasNoAds) })
+        let products = b.take([ProductID.packRare, .livesUnlimited1h, .noAds].filter { !($0 == .noAds && (storeService.hasNoAds || !AdsService.interstitialsEnabled)) })
         // v2: only unlocked boosters (doc 10 change 7); vacuum / rainbow are gems-only.
         let boosters = b.take(BoosterID.allCases.filter { economy.isBoosterUnlocked($0) })
         return VStack(spacing: 14) {

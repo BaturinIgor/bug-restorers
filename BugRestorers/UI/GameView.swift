@@ -684,6 +684,12 @@ final class GameController: ObservableObject {
     // MARK: Flow
 
     func restart() {
+        if bridge.restartCostsLife(session) {
+            let eco = Economy.shared
+            // No life left: the attempt ends like "exit" (the out-of-lives offer shows at home).
+            guard eco.hasUnlimitedLives || eco.lives >= 1 else { quit(); return }
+            eco.loseLife()
+        }
         animTask?.cancel()
         anim = nil
         hintMove = nil

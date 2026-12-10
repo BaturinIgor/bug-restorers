@@ -536,7 +536,7 @@ final class MonetizationTests: XCTestCase {
         // A new day: free again.
         store.update { $0.vip.lastFreeContinueDayKey = "2000-01-01" }
         XCTAssertTrue(economy.vipFreeContinueAvailable)
-        XCTAssertEqual(rc.int(.vipDailyGems), 12)
+        XCTAssertEqual(rc.int(.vipDailyGems), 20)
     }
 
     func testFirstRescueGiftIsUsedBeforeTheVIPFreeContinue() {

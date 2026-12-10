@@ -532,6 +532,12 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
         Economy.shared.loseLives(forFailOf: key)
     }
 
+    /// A restart from pause after a move is a lost attempt: -1 life (round 6: free restarts meant lives never
+    /// ran out). Free attempts, try-ons and the tutorial stay free.
+    func restartCostsLife(_ session: GameSession) -> Bool {
+        launch.context != .tutorial && !launch.freeAttempt && launch.tryOn == nil && session.moves > 0
+    }
+
     func restart(_ session: GameSession) {
         Analytics.log(.levelRestart(level: key, moves: session.moves))
         session.restart()

@@ -440,7 +440,7 @@ final class EconomyTests: XCTestCase {
         XCTAssertEqual(rc.json(.offers, as: [OfferDef].self)?.count, 12)
         XCTAssertEqual(rc.json(.offers, as: [OfferDef].self)?.filter { $0.isGemOffer }.count, 2)
         XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [39, 79, 129])
-        XCTAssertEqual(rc.int(.vipDailyGems), 12)
+        XCTAssertEqual(rc.int(.vipDailyGems), 20)
         XCTAssertEqual(rc.string(.vipDefaultPlan), "vip_yearly")
         XCTAssertEqual(rc.json(.monthlyPassRewards, as: MonthlyPassConfig.self), MonthlyPassConfig.makeDefault(),
                        "RC default table must equal the in-code table")

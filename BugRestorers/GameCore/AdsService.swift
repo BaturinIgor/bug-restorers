@@ -294,6 +294,10 @@ final class AdsService: ObservableObject {
         interstitialBlockReason(level: level, afterFail: afterFail, afterBoss: false, now: now)
     }
 
+    /// Interstitials can run at all (RC ads_inter_daily_cap > 0). Off at launch, so the No Ads product and the
+    /// VIP "no ads" perk are hidden while it is 0 (they would sell nothing: Apple 3.1.1 / refund risk).
+    static var interstitialsEnabled: Bool { RemoteConfigService.shared.int(.adsInterDailyCap) > 0 }
+
     /// v2 rules (docs/09 4.4, docs/10 1.2): + first_session (ads_inter_min_session), min_wins
     /// (ads_inter_min_wins_in_session), after_rewarded (ads_inter_after_rewarded_sec), daily_cap
     /// (ads_inter_daily_cap), after_boss (ads_inter_after_boss), rewarded_viewer (3+ rewarded videos today).

@@ -164,7 +164,11 @@ struct VIPView: View {
 
     private var benefits: some View {
         VStack(alignment: .leading, spacing: 10) {
-            benefit("nosign", L("vip.benefit.no_ads"))
+            // Interstitials are off at launch (RC ads_inter_daily_cap 0): "no ads" would sell nothing then.
+            if AdsService.interstitialsEnabled {
+                benefit("nosign", L("vip.benefit.no_ads"))
+            }
+            benefit("arrow.counterclockwise.circle.fill", L("vip.benefit.free_continue"))
             benefit("diamond.fill", LF("vip.benefit.daily_gems", economy.vipDailyGems))
             benefit("heart.fill", LF("vip.benefit.lives", RemoteConfigService.shared.int(.vipExtraLives),
                                       RemoteConfigService.shared.int(.vipRegenMin)))
