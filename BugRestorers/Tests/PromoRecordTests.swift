@@ -57,6 +57,10 @@ final class PromoRecordTests: XCTestCase {
             .split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }
         let ids = PaintingStore.shared.paintings.map(\.id)
 
+        // Slow animation clock: the GPU-less simulator drops frames at real speed (editor speeds it back up).
+        let scale = Double(env["PROMO_SCALE"] ?? "") ?? 3
+        PromoClock.scale = scale
+        defer { PromoClock.scale = 1 }
         // Clean state: tutorial done, every level open (sounds are re-laid in the edit: the recording has no audio).
         SaveStore.shared.update { s in
             s.tutorialDone = true
@@ -66,7 +70,7 @@ final class PromoRecordTests: XCTestCase {
         // Dark start frame while the recorder spins up.
         show(Color.black)
         await wait(3)
-        emit(["ev": "start"])
+        emit(["ev": "start", "scale": scale])
 
         for pid in wanted {
             // Campaign levels of this painting, in order (painting k holds levels 4k+1...4k+4).
@@ -95,7 +99,7 @@ final class PromoRecordTests: XCTestCase {
                     guard let h = c.session.hint() else { break }
                     c.select(h.species)
                     emit(["ev": "select", "level": n, "species": "\(h.species)"])
-                    await wait(0.45)
+                    await wait(0.45 * scale)
                     c.tap(h.pos)
                     moves += 1
                     if let a = c.anim {
@@ -107,7 +111,7 @@ final class PromoRecordTests: XCTestCase {
                     }
                     // Let the bug finish (no ghost overlap: cleaner for the video).
                     var guardTicks = 0
-                    while c.session.phase == .animating || c.anim != nil, guardTicks < 80 {
+                    while c.session.phase == .animating || c.anim != nil, guardTicks < Int(80 * scale) {
                         await wait(0.1); guardTicks += 1
                     }
                     await wait(0.2)
@@ -118,7 +122,7 @@ final class PromoRecordTests: XCTestCase {
                     emit(["ev": "not_won", "level": n, "phase": "\(c.session.phase)", "moves": moves])
                 }
                 // Win screen with the restored fragment.
-                await wait(4.0)
+                await wait(4.0 * scale)
             }
 
             show(PaintingCompleteView(paintingId: pid, onClose: {}))

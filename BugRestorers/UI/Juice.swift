@@ -178,7 +178,7 @@ final class ParticleField: ObservableObject {
         items = Array(repeating: Particle(), count: max(1, capacity))   // never 0: spawn() takes % count
     }
 
-    static var now: Double { Date().timeIntervalSinceReferenceDate }
+    static var now: Double { Date().timeIntervalSinceReferenceDate / PromoClock.scale }
 
     func spawn(_ p: Particle) {
         items[next] = p
@@ -277,7 +277,7 @@ struct ParticleLayer: View {
         // 60 fps cap: uncapped it ran at 120 Hz on ProMotion iPhones during every burst (win reveal, stars).
         TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !field.active)) { timeline in
             Canvas { ctx, _ in
-                field.draw(ctx, now: timeline.date.timeIntervalSinceReferenceDate)
+                field.draw(ctx, now: timeline.date.timeIntervalSinceReferenceDate / PromoClock.scale)
             }
         }
         .allowsHitTesting(false)

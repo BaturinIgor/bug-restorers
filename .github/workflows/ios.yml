@@ -135,6 +135,7 @@ jobs:
           OUT="$RUNNER_TEMP/promo"; mkdir -p "$OUT"
           export TEST_RUNNER_PROMO_DIR="$OUT"
           export TEST_RUNNER_PROMO_PAINTINGS="${{ inputs.promo_paintings }}"
+          export TEST_RUNNER_PROMO_SCALE=3
           # Build for testing first so the recording is not mostly the build.
           # Optimised build: the debug build renders the board too slowly on the GPU-less runner (dropped frames).
           REL="-configuration Release ENABLE_TESTABILITY=YES"

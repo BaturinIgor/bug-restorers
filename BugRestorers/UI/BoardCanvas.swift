@@ -975,15 +975,15 @@ struct BoardView: View {
                 TimelineView(.animation(minimumInterval: anim == nil && ghosts.isEmpty ? 1.0 / 15 : 1.0 / 60,
                                         paused: anim == nil && ghosts.isEmpty && preview.isEmpty)) { timeline in
                     Canvas { ctx, size in
-                        let t = anim.map { timeline.date.timeIntervalSince($0.start) } ?? 0
+                        let t = anim.map { timeline.date.timeIntervalSince($0.start) / PromoClock.scale } ?? 0
                         BoardRenderer.draw(ctx, size: size, snap: snap, anim: anim, t: t,
-                                           idle: timeline.date.timeIntervalSinceReferenceDate)
+                                           idle: timeline.date.timeIntervalSinceReferenceDate / PromoClock.scale)
                         // earlier bugs still running out (their cells are already eaten)
                         if !ghosts.isEmpty, b.width > 0, b.height > 0 {
                             let cell = min(size.width / CGFloat(b.width), size.height / CGFloat(b.height))
                             let area = CGSize(width: cell * CGFloat(b.width), height: cell * CGFloat(b.height))
                             for g in ghosts {
-                                BoardRenderer.drawBug(ctx, anim: g, t: timeline.date.timeIntervalSince(g.start),
+                                BoardRenderer.drawBug(ctx, anim: g, t: timeline.date.timeIntervalSince(g.start) / PromoClock.scale,
                                                       cell: cell, size: area)
                             }
                         }

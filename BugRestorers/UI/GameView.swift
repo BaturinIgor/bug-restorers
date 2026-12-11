@@ -394,13 +394,13 @@ final class GameController: ObservableObject {
         SoundEngine.shared.play(.sparkle)
         Haptics.shared.play(.win)
         Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 100_000_000)
+            try? await Task.sleep(nanoseconds: PromoClock.seconds(0.1))
             SoundEngine.shared.play(.whoosh, volume: 0.4)
-            try? await Task.sleep(nanoseconds: 50_000_000)
+            try? await Task.sleep(nanoseconds: PromoClock.seconds(0.05))
             SoundEngine.shared.play(.fanfare)
             self?.emit(.reveal, at: p)
             for _ in 0..<2 {
-                try? await Task.sleep(nanoseconds: 220_000_000)
+                try? await Task.sleep(nanoseconds: PromoClock.seconds(0.22))
                 SoundEngine.shared.play(.sparkle, volume: 0.25)
             }
         }
@@ -431,7 +431,7 @@ final class GameController: ObservableObject {
         if tier != .none { withAnimation(.easeOut(duration: 0.15)) { tier = .none } }
         tierCount = 0
         for i in a.cells.indices {
-            await sleep(until: a.start.addingTimeInterval(a.eatTime(i)))
+            await sleep(until: a.start.addingTimeInterval(a.eatTime(i) * PromoClock.scale))
             if Task.isCancelled { return }
             let last = i == a.cells.count - 1
             SoundEngine.shared.playSkinCrunch(sfx: a.skin?.slots.sfx, step: i)
@@ -448,11 +448,11 @@ final class GameController: ObservableObject {
             let reached = MoveTier.reached(atCell: n)
             if reached != .none { hitTier(reached, at: a.cells[i]) }
         }
-        await sleep(until: a.start.addingTimeInterval(a.eatDone))
+        await sleep(until: a.start.addingTimeInterval(a.eatDone * PromoClock.scale))
         if Task.isCancelled { return }
         afterEat(a)
 
-        await sleep(until: a.start.addingTimeInterval(a.total))
+        await sleep(until: a.start.addingTimeInterval(a.total * PromoClock.scale))
         if anim?.id == a.id { anim = nil }
     }
 
@@ -463,7 +463,7 @@ final class GameController: ObservableObject {
         animTask = nil
         afterEat(a)
         anim = nil
-        let end = a.start.addingTimeInterval(a.total)
+        let end = a.start.addingTimeInterval(a.total * PromoClock.scale)
         if end > Date() {
             ghosts.append(a)
             Task { [weak self] in
@@ -483,14 +483,14 @@ final class GameController: ObservableObject {
             SoundEngine.shared.play(.wake)
             bounce = s
             Task { [weak self] in
-                try? await Task.sleep(nanoseconds: 600_000_000)
+                try? await Task.sleep(nanoseconds: PromoClock.seconds(0.6))
                 self?.bounce = nil
             }
         }
         if case .won = session.phase, let p = a.cells.last { reveal(at: p, skin: a.skin) }
         if tier != .none {
             feedbackTask = Task { [weak self] in
-                try? await Task.sleep(nanoseconds: 900_000_000)
+                try? await Task.sleep(nanoseconds: PromoClock.seconds(0.9))
                 guard !Task.isCancelled else { return }
                 withAnimation(.easeOut(duration: 0.3)) { self?.tier = .none }
             }

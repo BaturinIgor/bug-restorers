@@ -113,3 +113,10 @@ extension View {
         modifier(DecorLoop(enabled: enabled, start: start, stop: stop))
     }
 }
+
+/// Promo recording only: stretches the board animation clock (bites, bug walk, particles, reveal timings) so the
+/// GPU-less CI simulator can draw every frame; the editor speeds the video back up. Always 1 in the app.
+enum PromoClock {
+    nonisolated(unsafe) static var scale: Double = 1
+    static func seconds(_ s: Double) -> UInt64 { UInt64(max(0, s * scale) * 1_000_000_000) }
+}
