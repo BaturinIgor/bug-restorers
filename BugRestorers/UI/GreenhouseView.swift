@@ -913,8 +913,9 @@ struct GHActionRow<Icon: View, Price: View>: View {
                 Haptics.shared.tap()
                 action()
             } label: {
+                // One fixed width for every row's price (water / video / nectar / gems), whatever the label.
                 HStack(spacing: 4) { price }
-                    .frame(minWidth: 62)
+                    .frame(width: 84)
             }
             .buttonStyle(BulgeButtonStyle(kind: kind, fullWidth: false, fontSize: 16))
             .saturation(enabled ? 1 : 0)
