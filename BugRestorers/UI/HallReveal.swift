@@ -108,6 +108,9 @@ struct HallRevealStage: View {
     /// Painted object (decor_*) of the task whose patch is being revealed: it pops into the patch centre, then
     /// fades into the restored picture (review round 9: "the player must see the benches appear").
     var objectArt: String? = nil
+    /// Paid finishes (luxury / premium) by patch index: a gold light pool and a twinkling glint stay on those
+    /// patches for good (owner, build 76: "why should a player pay?" - the paid finish must look richer).
+    var paid: [Int: DecorVariant] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var grow: CGFloat = 1
     @State private var popArt: String?
@@ -118,6 +121,10 @@ struct HallRevealStage: View {
     @State private var playing: Int?
     @State private var fxIndex = 0
     @State private var burst = 0
+    /// Camera push-in on the patch being revealed (1 = no zoom) and the dust puff before it.
+    @State private var zoom: CGFloat = 1
+    @State private var dust: CGFloat = 0
+    @State private var dustOpacity: Double = 0
 
     var body: some View {
         GeometryReader { g in
@@ -131,7 +138,14 @@ struct HallRevealStage: View {
                     picture(clean, size: size)
                         .mask(mask(patches, size: size))
                 }
+                ForEach(paidShown(patches), id: \.self) { k in
+                    if let b = patches[k].first {
+                        HallPaidGlint(premium: paid[k] == .premium, radius: b.solid)
+                            .position(b.center)
+                    }
+                }
                 if patches.indices.contains(fxIndex), let b = patches[fxIndex].first {
+                    dustPuff(b)
                     effects(b)
                 }
                 if let popArt, patches.indices.contains(popIndex), let b = patches[popIndex].first {
@@ -139,11 +153,44 @@ struct HallRevealStage: View {
                 }
             }
             .frame(width: size.width, height: size.height)
+            .scaleEffect(zoom, anchor: zoomAnchor(patches, size: size))
             .clipped()
         }
         .onAppear { start(reveal) }
         .onChange(of: reveal) { start($0) }
         .accessibilityHidden(true)
+    }
+
+    /// Done, paid patches whose glint shows (not the one still hidden / growing).
+    private func paidShown(_ patches: [[HallPatch]]) -> [Int] {
+        paid.keys.sorted().filter { k in
+            k >= 0 && k < patches.count && (k < done || completed) && k != hiddenIndex && k != playing
+        }
+    }
+
+    private func zoomAnchor(_ patches: [[HallPatch]], size: CGSize) -> UnitPoint {
+        guard patches.indices.contains(fxIndex), let b = patches[fxIndex].first, size.width > 0, size.height > 0 else {
+            return .center
+        }
+        return UnitPoint(x: min(1, max(0, b.center.x / size.width)), y: min(1, max(0, b.center.y / size.height)))
+    }
+
+    /// Grey-brown dust cloud blown off the patch as the reveal starts.
+    private func dustPuff(_ b: HallPatch) -> some View {
+        let side = max(80, b.solid * 1.6)
+        return Group {
+            if UIKitArt.has("dig_dust_2") {
+                KitImage(name: "dig_dust_2")
+            } else {
+                RadialGradient(colors: [Color(white: 0.75).opacity(0.8), Color(white: 0.6).opacity(0.35), .clear],
+                               center: .center, startRadius: 0, endRadius: side / 2)
+            }
+        }
+        .frame(width: side, height: side)
+        .scaleEffect(0.6 + dust)
+        .opacity(dustOpacity)
+        .position(b.center)
+        .allowsHitTesting(false)
     }
 
     private func picture(_ ui: UIImage, size: CGSize) -> some View {
@@ -244,7 +291,15 @@ struct HallRevealStage: View {
         fxIndex = r.index
         playing = r.index
         grow = 0
+        dust = 0
+        dustOpacity = 0.95
         startPop(r)
+        // The camera leans in on the patch, a dust puff blows off, then the patch wipes clean from its centre.
+        withAnimation(.easeInOut(duration: 0.45)) { zoom = 1.16 }
+        withAnimation(.easeOut(duration: 0.8)) {
+            dust = 1.1
+            dustOpacity = 0
+        }
         // Next run loop: the patch is laid out at 0 first, so the growth animates from there.
         DispatchQueue.main.async {
             burst += 1
@@ -252,6 +307,9 @@ struct HallRevealStage: View {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.35) {
             if playing == r.index { playing = nil }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.9) {
+            withAnimation(.easeInOut(duration: 0.6)) { zoom = 1 }
         }
     }
 }
@@ -318,5 +376,114 @@ struct HallRevealPreview: View {
 
     static func hasArt(_ roomId: String) -> Bool {
         UIKitArt.has("hall_\(roomId)_dusty") && UIKitArt.has("hall_\(roomId)_restored")
+    }
+}
+
+/// A paid finish in the hall: a warm gold light pool on its patch and a glint that twinkles slowly (rainbow-tinted
+/// for premium). One implicit repeat animation per glint; static with Reduce Motion.
+struct HallPaidGlint: View {
+    let premium: Bool
+    let radius: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var on = false
+
+    var body: some View {
+        let r = max(40, min(160, radius))
+        let tint = premium ? Theme.purple : Theme.goldLight
+        ZStack {
+            RadialGradient(colors: [tint.opacity(0.32), tint.opacity(0.10), .clear],
+                           center: .center, startRadius: 0, endRadius: r)
+                .frame(width: r * 2, height: r * 2)
+                .blendMode(.screen)
+                .opacity(on ? 1 : 0.55)
+            glint(size: 30)
+                .offset(x: -r * 0.28, y: -r * 0.22)
+                .scaleEffect(on ? 1 : 0.55)
+                .opacity(on ? 1 : 0.35)
+            glint(size: 20)
+                .offset(x: r * 0.3, y: r * 0.12)
+                .scaleEffect(on ? 0.6 : 1)
+                .opacity(on ? 0.4 : 1)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !reduceMotion else { on = true; return }
+            // Next run loop, so the repeat never catches the first layout (the glint would drift).
+            DispatchQueue.main.async {
+                withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { on = true }
+            }
+        }
+    }
+
+    @ViewBuilder private func glint(size: CGFloat) -> some View {
+        if UIKitArt.has("it_sparkle") {
+            KitImage(name: "it_sparkle").frame(width: size, height: size)
+                .shadow(color: (premium ? Theme.purple : Theme.goldLight).opacity(0.9), radius: 6)
+        } else {
+            Image(systemName: "sparkle").font(.system(size: size * 0.8, weight: .bold))
+                .foregroundColor(premium ? Theme.purple : Theme.goldLight)
+        }
+    }
+}
+
+/// Task popup: the part of the hall this task restores, before (dusty) -> after (restored), as two square crops
+/// centred on the task's patch (same patch layout as the home hall).
+struct HallBeforeAfter: View {
+    let roomId: String
+    let index: Int
+    let total: Int
+    var side: CGFloat = 104
+
+    var body: some View {
+        if let dusty = UIKitArt.image("hall_\(roomId)_dusty"), let clean = UIKitArt.image("hall_\(roomId)_restored") {
+            // The home stage (screen aspect, 12 % wider for the parallax), scaled so a patch fills most of a crop.
+            let h = side * 2.1
+            let stage = CGSize(width: h * HallRevealPreview.stageAspect * 1.12, height: h)
+            let patches = HallPatches.layout(count: max(1, total), in: stage)
+            let c = patches.indices.contains(index) ? (patches[index].first?.center ?? CGPoint(x: stage.width / 2, y: stage.height / 2))
+                : CGPoint(x: stage.width / 2, y: stage.height / 2)
+            // Offset that centres the patch, clamped so the crop never leaves the picture.
+            let ox = min(0, max(side - stage.width, side / 2 - c.x))
+            let oy = min(0, max(side - stage.height, side / 2 - c.y))
+            HStack(spacing: 6) {
+                crop(dusty, stage: stage, ox: ox, oy: oy, restored: false)
+                Group {
+                    if UIKitArt.has("board_arrow") {
+                        KitImage(name: "board_arrow").frame(width: 26, height: 26)
+                    } else {
+                        Image(systemName: "arrow.right").font(.system(size: 20, weight: .black)).foregroundColor(Theme.goldDark)
+                    }
+                }
+                .flipsForRightToLeftLayoutDirection(true)
+                crop(clean, stage: stage, ox: ox, oy: oy, restored: true)
+            }
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func crop(_ ui: UIImage, stage: CGSize, ox: CGFloat, oy: CGFloat, restored: Bool) -> some View {
+        Image(uiImage: ui).resizable().interpolation(.medium).scaledToFill()
+            .frame(width: stage.width, height: stage.height)
+            .clipped()
+            .offset(x: ox, y: oy)
+            .frame(width: side, height: side, alignment: .topLeading)
+            .clipped()
+            .environment(\.layoutDirection, .leftToRight)
+            .overlay(alignment: .bottomTrailing) {
+                if restored {
+                    Group {
+                        if UIKitArt.has("it_sparkle") { KitImage(name: "it_sparkle") }
+                        else { Image(systemName: "sparkle").foregroundColor(Theme.goldLight) }
+                    }
+                    .frame(width: 22, height: 22)
+                    .padding(4)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(restored ? Theme.goldLight : Theme.goldDark, lineWidth: restored ? 3 : 1.5))
+            .shadow(color: restored ? Theme.goldLight.opacity(0.6) : .clear, radius: 6)
+            .saturation(restored ? 1 : 0.75)
     }
 }

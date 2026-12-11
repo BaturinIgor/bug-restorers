@@ -280,3 +280,34 @@ struct HomeBrassPlate: View {
             .frame(width: height * 0.16, height: height * 0.16)
     }
 }
+
+/// What a paid finish gives on top of the free ones (owner, build 76: "I see no reason why a player should pay"):
+/// museum fame (+30 luxury / +60 premium, Museum.fameBonus) and a gold glint that stays on its patch in the hall.
+struct MuseumDecorPerks: View {
+    let variant: DecorVariant
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 3) {
+                icon("med_fame", fallback: "laurel.leading", tint: Theme.goldDark)
+                Text(LF("museum.decor_fame", Museum.fameBonus(variant)))
+            }
+            HStack(spacing: 3) {
+                icon("it_sparkle", fallback: "sparkle", tint: variant == .premium ? Theme.purple : Theme.goldDark)
+                Text(L("museum.decor_glow"))
+            }
+        }
+        .font(Theme.font(12, .heavy))
+        .foregroundColor(variant == .premium ? Theme.purple : Theme.goldDark)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+
+    @ViewBuilder private func icon(_ art: String, fallback: String, tint: Color) -> some View {
+        if UIKitArt.has(art) {
+            KitImage(name: art).frame(width: 16, height: 16)
+        } else {
+            Image(systemName: fallback).font(.system(size: 11, weight: .bold)).foregroundColor(tint)
+        }
+    }
+}

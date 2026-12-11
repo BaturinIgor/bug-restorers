@@ -795,7 +795,7 @@ struct MuseumRoomPage: View {
                 let over = min(240, max(0, g.frame(in: .global).minY))
                 HallRevealStage(dusty: dusty, clean: clean, total: total, done: min(max(0, st.tasksDone), total),
                                 completed: st.completed, hiddenIndex: pending,
-                                reveal: stageReveal, objectArt: objectArt)
+                                reveal: stageReveal, objectArt: objectArt, paid: museum.paidDecor(roomId: def.id))
                 .frame(width: g.size.width, height: g.size.height + over)
                 .clipped()
                 .overlay(LinearGradient(colors: [Color.black.opacity(0.45), .clear, .clear, Color.black.opacity(0.45)],
@@ -1270,7 +1270,9 @@ struct MuseumTaskSheet: View {
     }
 
     var body: some View {
-        Popup(title: task.map { Museum.shared.taskTitle($0) } ?? L("museum.task"), onClose: onClose) {
+        // Owner (build 76): the full task name truncated in the ribbon. The ribbon says "Task"; the full name is
+        // the heading inside, on up to 2 lines.
+        Popup(title: L("museum.task"), onClose: onClose) {
             if let t = task {
                 content(t)
             }
@@ -1278,82 +1280,127 @@ struct MuseumTaskSheet: View {
         .onAppear { Analytics.screen("museum_task") }
     }
 
+    /// Small phones (SE): slightly smaller before/after crops so 4 finishes + Play still fit.
+    private var compact: Bool { HallPatches.screenSize.height < 700 }
+
     private func content(_ t: MuseumTask) -> some View {
         let owned = museum.ownedVariants(t)
         let done = !owned.isEmpty
-        return VStack(spacing: 12) {
+        // Not enough stars yet: the finishes are shown but greyed out and not tappable, and one clear way on: Play.
+        let locked = !done && !museum.canPerform(t)
+        return VStack(spacing: compact ? 8 : 10) {
             if !done {
-                // Name the object the stars buy, with its painted art (review round 8).
-                HStack(spacing: 10) {
-                    MuseumTaskThumb(template: t.template, size: 52)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(museum.taskTitle(t))
-                            .font(Theme.heading(19))
-                            .foregroundColor(Theme.ink)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
-                            .fixedSize(horizontal: false, vertical: true)
-                        HStack(spacing: 5) {
-                            KitStar(kind: .gold, size: 16)
-                            Text(LF("museum.task_cost", t.stars, museum.stars))
-                                .font(Theme.font(14, .heavy))
-                                .foregroundColor(Theme.inkSoft)
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.7)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 4)
-                .accessibilityElement(children: .combine)
-                if !museum.canPerform(t) {
-                    Text(L("museum.need_stars"))
-                        .font(Theme.captionFont)
-                        .foregroundColor(Theme.inkSoft)
-                        .multilineTextAlignment(.center)
-                }
+                header(t)
                 revealPreview(t)
+                if locked { starProgress(t) }
             } else {
                 Text(L("museum.switch_hint"))
                     .font(Theme.captionFont)
                     .foregroundColor(Theme.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            ForEach(museum.options(for: t).filter { $0.variant != .premium || (t.hasPremium && museum.premiumUnlocked) },
-                    id: \.variant) { opt in
-                optionRow(t, opt, owned: owned.contains(opt.variant), chosen: museum.chosenVariant(t) == opt.variant)
+            VStack(spacing: compact ? 6 : 8) {
+                ForEach(museum.options(for: t).filter { $0.variant != .premium || (t.hasPremium && museum.premiumUnlocked) },
+                        id: \.variant) { opt in
+                    optionRow(t, opt, owned: owned.contains(opt.variant), chosen: museum.chosenVariant(t) == opt.variant,
+                              locked: locked)
+                }
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 8)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.creamDark.opacity(0.45)))
+            if locked { playButton }
         }
+        .padding(.horizontal, 10)
+        .padding(.bottom, 8)
         .overlay(SparkBurst(trigger: burst, count: 16, confetti: true))
     }
 
-    /// What the stars buy: the hall now, with the patch this task restores shown restored in a dashed gold ring.
+    /// The object the stars buy (painted art) and its full name; the price line while it is affordable.
+    private func header(_ t: MuseumTask) -> some View {
+        HStack(spacing: 10) {
+            MuseumTaskThumb(template: t.template, size: compact ? 44 : 52)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(museum.taskTitle(t))
+                    .font(Theme.heading(compact ? 18 : 20))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
+                if museum.canPerform(t) {
+                    HStack(spacing: 5) {
+                        KitStar(kind: .gold, size: 16)
+                        Text(LF("museum.task_cost", t.stars, museum.stars))
+                            .font(Theme.font(14, .heavy))
+                            .foregroundColor(Theme.inkSoft)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Stars progress towards the task (1 / 11) as a gold bar, with the hint to play levels.
+    private func starProgress(_ t: MuseumTask) -> some View {
+        let have = min(museum.stars, t.stars)
+        return VStack(spacing: 3) {
+            HStack(spacing: 6) {
+                KitStar(kind: .gold, size: 26)
+                KitProgressBar(value: Double(have) / Double(max(1, t.stars)), fill: .gold, height: 24,
+                               label: "\(have) / \(t.stars)")
+            }
+            Text(L("museum.need_stars"))
+                .font(Theme.font(13, .heavy))
+                .foregroundColor(Theme.inkSoft)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(LF("museum.task_cost", t.stars, museum.stars)))
+    }
+
+    private var playLevel: Int { min(economy.maxLevel, max(1, LevelStore.shared.count)) }
+
+    /// The one primary action while the stars are short: close and start the next level.
+    @ViewBuilder private var playButton: some View {
+        if economy.maxLevel <= LevelStore.shared.count {
+            PrimaryButton(L("common.play"), art: "ic_play", kind: .green, fullWidth: true, fontSize: 22) {
+                let level = playLevel
+                onClose()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { AppRouter.shared.playCampaign(level) }
+            }
+            .accessibilityLabel(Text(LF("museum.play", playLevel)))
+        }
+    }
+
+    /// What the stars buy: that part of the hall now (dusty) -> after the task (restored), with the hall progress.
     @ViewBuilder private func revealPreview(_ t: MuseumTask) -> some View {
         if !t.isIntro, t.index >= 0, HallRevealPreview.hasArt(t.roomId) {
             let total = max(1, museum.tasks(roomId: t.roomId).count)
             let st = museum.state(t.roomId)
-            HStack(spacing: 12) {
-                HallRevealPreview(roomId: t.roomId, index: t.index, total: total, done: min(max(0, st.tasksDone), total))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L("museum.task_reveals"))
-                        .font(Theme.font(14, .heavy))
-                        .foregroundColor(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .minimumScaleFactor(0.7)
-                    Text("\(museum.roomTitle(t.roomId)) · \(LF("museum.hall_progress", min(st.tasksDone + 1, total), total))")
-                        .font(Theme.captionFont)
-                        .foregroundColor(Theme.inkSoft)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: 4) {
+                HallBeforeAfter(roomId: t.roomId, index: t.index, total: total, side: compact ? 88 : 108)
+                Text("\(museum.roomTitle(t.roomId)) · \(LF("museum.hall_progress", min(st.tasksDone + 1, total), total))")
+                    .font(Theme.font(12, .heavy))
+                    .foregroundColor(Theme.inkSoft)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
         }
     }
 
-    private func optionRow(_ t: MuseumTask, _ opt: DecorOption, owned: Bool, chosen: Bool) -> some View {
+    private func optionRow(_ t: MuseumTask, _ opt: DecorOption, owned: Bool, chosen: Bool, locked: Bool = false) -> some View {
         HStack(spacing: 10) {
             Group {
                 if let decorArt = DecorPainter.artName(template: opt.template) {
@@ -1389,7 +1436,7 @@ struct MuseumTaskSheet: View {
                     }
                 }
             }
-            .frame(width: 64, height: 56)
+            .frame(width: compact ? 56 : 62, height: compact ? 48 : 54)
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(chosen ? Theme.green : Theme.goldDark, lineWidth: chosen ? 3 : 1.5))
             VStack(alignment: .leading, spacing: 2) {
@@ -1398,15 +1445,20 @@ struct MuseumTaskSheet: View {
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                if opt.variant == .premium {
-                    Text(L("decor.premium_note")).font(Theme.captionFont).foregroundColor(Theme.inkSoft)
+                if !opt.variant.isFree {
+                    MuseumDecorPerks(variant: opt.variant)
                 }
             }
-            Spacer(minLength: 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
             actionButton(t, opt.variant, owned: owned, chosen: chosen)
                 .fixedSize()
                 .layoutPriority(1)
+                // Greyed and not tappable while the stars are short (owner, build 76).
+                .disabled(locked)
+                .saturation(locked ? 0 : 1)
+                .opacity(locked ? 0.5 : 1)
         }
+        .accessibilityElement(children: .contain)
     }
 
     /// Quality tier of a decor variant shown with the kit frames (art 108-112).

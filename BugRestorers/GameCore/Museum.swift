@@ -322,6 +322,7 @@ final class Museum: ObservableObject {
             }
             s.museum.rooms[t.roomId] = r
         }
+        grantDecorFame(variant)
         lastRevealed = MuseumReveal(roomId: t.roomId, index: t.index, total: taskCount, at: Date())
         Analytics.log(.museumTask(room: t.roomId, task: t.index + 1, stars: t.stars, variant: variant.rawValue,
                                   price: price.coins > 0 ? price.coins : price.gems))
@@ -387,9 +388,37 @@ final class Museum: ObservableObject {
             r.chosen[t.index] = v.rawValue
             s.museum.rooms[t.roomId] = r
         }
+        grantDecorFame(v)
         Analytics.log(.museumTask(room: t.roomId, task: t.index + 1, stars: 0, variant: v.rawValue,
                                   price: price.coins > 0 ? price.coins : price.gems))
         return true
+    }
+
+    /// Owner (build 76): "I see no reason to pay". A paid finish is visibly richer in the hall (gold glint that
+    /// twinkles over its patch, HallReveal) and adds museum fame on top of the task's own 10: luxury +30 (as much
+    /// as a restored painting), premium +60. Fame levels pay coins, packs, boosters and showcase frames.
+    nonisolated static func fameBonus(_ v: DecorVariant) -> Int {
+        switch v {
+        case .free1, .free2: return 0
+        case .luxury: return 30
+        case .premium: return 60
+        }
+    }
+
+    /// Paid finishes chosen in a hall: patch index -> variant (luxury / premium only), for the hall's glints.
+    func paidDecor(roomId: String) -> [Int: DecorVariant] {
+        var out: [Int: DecorVariant] = [:]
+        for (i, raw) in state(roomId).chosen {
+            if let v = DecorVariant(rawValue: raw), !v.isFree { out[i] = v }
+        }
+        return out
+    }
+
+    private func grantDecorFame(_ v: DecorVariant) {
+        let n = Museum.fameBonus(v)
+        // Only the live save (unit tests run on their own stores and check fame on their own).
+        guard n > 0, store === SaveStore.shared else { return }
+        MuseumFame.shared.add(n, source: .task)
     }
 
     private func variantAvailable(_ v: DecorVariant, for t: MuseumTask) -> Bool {
