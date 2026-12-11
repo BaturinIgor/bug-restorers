@@ -677,6 +677,10 @@ struct RootView: View {
                 .zIndex(100)
                 .allowsHitTesting(false)
             }
+
+            // Tap-to-explain bubbles (UI/InfoTip.swift), above every screen and popup.
+            InfoTipHost()
+                .zIndex(20_000)
         }
         // In-app language: layout direction + locale for the whole tree (Arabic = RTL).
         .environment(\.layoutDirection, effectiveLanguage.isRightToLeft ? .rightToLeft : .leftToRight)

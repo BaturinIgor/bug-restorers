@@ -83,6 +83,8 @@ struct GreenhouseView: View {
             .clipped()
             .coordinateSpace(name: "gh")
             .onPreferenceChange(GHFrameKey.self) { frames = $0 }
+            // Shown in a fullScreenCover: the root tip host is under it, so the greenhouse draws its own.
+            .overlay(InfoTipHost())
         }
         .onAppear {
             gh.rollover()
@@ -135,7 +137,9 @@ struct GreenhouseView: View {
             Spacer(minLength: 4)
             HStack(spacing: 6) {
                 counter(.nectar, gh.state.nectar).ghFrame("nectar")
+                    .infoTip(L("tip.nectar"), title: L("gh.nectar"), id: "gh_nectar")
                 counter(.petal, gh.state.petals).ghFrame("petals")
+                    .infoTip(L("tip.petals"), title: L("gh.petals"), id: "gh_petals")
             }
         }
     }

@@ -522,6 +522,9 @@ struct LivesLabel: View {
             .overlay(Capsule().strokeBorder(Theme.gold.opacity(0.7), lineWidth: 1.5))
             .contentShape(Capsule())
             .onTapGesture { onTap?() }
+            // Hold to explain (UI/InfoTip.swift); the tap still opens the lives screen.
+            .infoTip(LF("tip.lives", Int(economy.lifeRegenSeconds / 60), economy.maxLives),
+                     title: L("tip.lives.title"), id: "lives", longPress: true)
         }
     }
 }
@@ -623,9 +626,11 @@ struct TopBar: View {
                 .gemsOpen(maxLevel: economy.maxLevel) {
                 GemLabel(amount: economy.gems, size: 16, onPlus: gemsTap)
                     .onTapGesture { gemsTap() }
+                    .infoTip(L("tip.gems"), title: L("common.gems"), id: "gems", longPress: true)
             }
             CoinLabel(amount: economy.coins, size: 16, onPlus: onCoinsTap)
                 .onTapGesture { onCoinsTap() }
+                .infoTip(L("tip.coins"), title: L("tip.coins.title"), id: "coins", longPress: true)
             if let onSettingsTap {
                 IconButton("gearshape.fill", size: 38, action: onSettingsTap)
             }

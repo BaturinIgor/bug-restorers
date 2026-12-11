@@ -100,6 +100,7 @@ struct LevelStartPopup: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
+                .infoTip(LF("tip.par", preview.level.par), id: "par")
 
                 if preview.context.isCampaign && economy.store.state.firstTryStreak > 0 {
                     StreakTierPanel(streak: economy.store.state.firstTryStreak)
@@ -250,6 +251,16 @@ struct StreakTierPanel: View {
         ]
     }
 
+    /// Tap on a gift: when it comes (real thresholds from Economy, never hard-coded in the text).
+    static func giftTip(_ id: BoosterID) -> String {
+        let t = Economy.streakTierThresholds
+        switch id {
+        case .anthill: return LF("tip.streak.every", t[1], Economy.streakAnthillEvery)
+        case .ladybug: return LF("tip.streak.every", t[2], Economy.streakLadybugEvery)
+        default: return LF("tip.streak.net", t[0])
+        }
+    }
+
     var body: some View {
         let list = gifts
         VStack(spacing: 6) {
@@ -259,6 +270,7 @@ struct StreakTierPanel: View {
             }
             .font(Theme.font(15, .heavy))
             .foregroundColor(Theme.accentDark)
+            .infoTip(L("tip.streak"), title: L("tip.streak.title"), id: "streak")
             HStack(spacing: 10) {
                 ForEach(list, id: \.id) { g in
                     VStack(spacing: 2) {
@@ -275,6 +287,7 @@ struct StreakTierPanel: View {
                             .foregroundColor(g.on ? Theme.accentDark : Theme.inkSoft)
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
+                    .infoTip(Self.giftTip(g.id), title: L("booster.\(g.id.rawValue).name"), id: "streak_\(g.id.rawValue)")
                 }
             }
             Text(L("level.streak_hint"))

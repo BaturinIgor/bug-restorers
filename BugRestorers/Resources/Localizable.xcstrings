@@ -235769,6 +235769,2131 @@
           }
         }
       }
+    },
+    "tip.streak.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серия с первой попытки"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First-try streak"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serie beim ersten Versuch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Racha al primer intento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Série du premier coup"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serie al primo tentativo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sequência de primeira"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reeks in één keer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seria za pierwszym razem"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svit på första försöket"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk denemede seri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серія з першої спроби"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلسلة من المحاولة الأولى"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一発クリア連続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 시도 연승"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次尝试连胜"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次嘗試連勝"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สตรีคชนะในครั้งแรก"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuỗi thắng ngay lần đầu"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beruntun sekali coba"
+          }
+        }
+      }
+    },
+    "tip.streak": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Побеждай с первой попытки подряд — и перед уровнем получишь бесплатные бустеры. Проигрыш или выход сжигают серию."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Win levels on the first try in a row to get free boosters before a level. A loss or a quit burns the streak."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewinne Level nacheinander beim ersten Versuch und erhalte vor dem Level gratis Booster. Eine Niederlage oder ein Abbruch löscht die Serie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gana niveles al primer intento seguidos y recibirás potenciadores gratis antes del nivel. Perder o salir quema la racha."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagne des niveaux du premier coup à la suite pour recevoir des bonus gratuits avant le niveau. Une défaite ou un abandon brûle la série."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinci i livelli al primo tentativo di fila e ricevi potenziamenti gratis prima del livello. Una sconfitta o un abbandono brucia la serie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vença fases de primeira, em sequência, e ganhe impulsos grátis antes da fase. Perder ou sair queima a sequência."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Win levels achter elkaar in één keer en krijg gratis boosters vóór een level. Verlies of stoppen maakt de reeks kapot."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wygrywaj poziomy za pierwszym razem z rzędu, a przed poziomem dostaniesz darmowe wzmocnienia. Porażka lub wyjście spala serię."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinn nivåer på första försöket i rad och få gratis boosters före en nivå. En förlust eller att avbryta bränner sviten."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bölümleri art arda ilk denemede kazan, bölüm öncesi ücretsiz güçlendirici al. Kaybetmek ya da çıkmak seriyi yakar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемагай з першої спроби поспіль — і перед рівнем отримаєш безплатні бустери. Програш або вихід спалюють серію."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افز بالمستويات من المحاولة الأولى على التوالي لتحصل على معززات مجانية قبل المستوى. الخسارة أو الخروج يحرق السلسلة."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連続で一発クリアすると、レベル前に無料ブースターがもらえるよ。失敗や途中でやめると連続記録は消えるよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 시도에 연속으로 이기면 레벨 시작 전에 무료 부스터를 받아요. 지거나 나가면 연승이 사라져요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连续首次尝试就过关，关卡开始前可获得免费道具。失败或退出会让连胜清零。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續首次嘗試就過關，關卡開始前可獲得免費道具。失敗或退出會讓連勝歸零。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชนะด่านในครั้งแรกติดกัน แล้วรับบูสเตอร์ฟรีก่อนเริ่มด่าน แพ้หรือออกกลางคันสตรีคจะหายไป"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thắng liên tiếp ngay lần đầu để nhận vật phẩm hỗ trợ miễn phí trước màn chơi. Thua hoặc bỏ cuộc sẽ mất chuỗi."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menangkan level sekali coba berturut-turut untuk dapat booster gratis sebelum level. Kalah atau keluar akan menghapus beruntun."
+          }
+        }
+      }
+    },
+    "tip.streak.net": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бесплатно на каждом уровне, пока серия не меньше %ld."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free on every level while your streak is %ld or more."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis in jedem Level, solange deine Serie mindestens %ld beträgt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis en cada nivel mientras tu racha sea de %ld o más."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit à chaque niveau tant que ta série est d’au moins %ld."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis in ogni livello finché la tua serie è di almeno %ld."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grátis em toda fase enquanto sua sequência for %ld ou mais."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis in elk level zolang je reeks %ld of meer is."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za darmo na każdym poziomie, dopóki seria wynosi co najmniej %ld."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis på varje nivå så länge din svit är minst %ld."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serin en az %ld olduğu sürece her bölümde ücretsiz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Безплатно на кожному рівні, поки серія не менша за %ld."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجانًا في كل مستوى ما دامت سلسلتك %ld أو أكثر."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連続記録が%ld以上の間、毎レベル無料。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연승이 %ld 이상인 동안 모든 레벨에서 무료예요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连胜达到%ld或以上时，每关免费。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連勝達到%ld或以上時，每關免費。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ฟรีทุกด่าน ตราบใดที่สตรีคของคุณมีอย่างน้อย %ld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miễn phí ở mọi màn khi chuỗi thắng của bạn từ %ld trở lên."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis di setiap level selama beruntunmu %ld atau lebih."
+          }
+        }
+      }
+    },
+    "tip.streak.every": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В подарок при серии %1$ld, а потом каждые %2$ld побед подряд."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A gift at a streak of %1$ld, then every %2$ld wins in a row."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Geschenk bei einer Serie von %1$ld, danach alle %2$ld Siege in Folge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un regalo con una racha de %1$ld y luego cada %2$ld victorias seguidas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cadeau à une série de %1$ld, puis toutes les %2$ld victoires d’affilée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un regalo con una serie di %1$ld, poi ogni %2$ld vittorie di fila."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um presente na sequência de %1$ld e depois a cada %2$ld vitórias seguidas."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een cadeau bij een reeks van %1$ld, daarna elke %2$ld overwinningen op rij."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prezent przy serii %1$ld, a potem co %2$ld zwycięstw z rzędu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En gåva vid en svit på %1$ld, sedan var %2$ld:e vinst i rad."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$ld galibiyetlik seride hediye, sonra art arda her %2$ld galibiyette bir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У подарунок за серії %1$ld, а потім кожні %2$ld перемог поспіль."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدية عند سلسلة %1$ld، ثم كل %2$ld انتصارات متتالية."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連続記録%1$ldでプレゼント、その後は連勝%2$ld回ごと。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$ld연승에 선물, 이후 %2$ld연승마다 받아요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连胜%1$ld时赠送，之后每连胜%2$ld场再送。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連勝%1$ld時贈送，之後每連勝%2$ld場再送。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ได้เป็นของขวัญเมื่อสตรีคถึง %1$ld จากนั้นทุก ๆ %2$ld ชัยชนะติดกัน"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Được tặng khi chuỗi đạt %1$ld, sau đó cứ mỗi %2$ld trận thắng liên tiếp."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hadiah saat beruntun %1$ld, lalu setiap %2$ld kemenangan berturut-turut."
+          }
+        }
+      }
+    },
+    "tip.lives.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жизни"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lives"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vies"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vite"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidas"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levens"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Życia"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liv"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canlar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Життя"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأرواح"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライフ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생명"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生命"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生命"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชีวิต"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mạng"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyawa"
+          }
+        }
+      }
+    },
+    "tip.lives": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проигрыш забирает одну жизнь. Новая приходит каждые %1$ld мин, максимум %2$ld."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A loss takes one life. A new one comes every %1$ld min, up to %2$ld."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Niederlage kostet ein Leben. Alle %1$ld Min. kommt ein neues, höchstens %2$ld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perder te quita una vida. Llega una nueva cada %1$ld min, hasta %2$ld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une défaite coûte une vie. Une nouvelle arrive toutes les %1$ld min, jusqu’à %2$ld."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sconfitta costa una vita. Ne arriva una nuova ogni %1$ld min, fino a %2$ld."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perder tira uma vida. Uma nova chega a cada %1$ld min, até %2$ld."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verliezen kost een leven. Elke %1$ld min komt er een bij, tot %2$ld."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porażka zabiera jedno życie. Nowe przychodzi co %1$ld min, maksymalnie %2$ld."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En förlust kostar ett liv. Ett nytt kommer var %1$ld:e min, upp till %2$ld."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaybetmek bir can götürür. Her %1$ld dakikada yenisi gelir, en fazla %2$ld."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Програш забирає одне життя. Нове приходить кожні %1$ld хв, максимум %2$ld."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخسارة تأخذ روحًا واحدة. تأتي روح جديدة كل %1$ld دقيقة، حتى %2$ld."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗するとライフが1つ減るよ。%1$ld分ごとに1つ回復、最大%2$ld。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지면 생명이 하나 줄어요. %1$ld분마다 하나씩 차고, 최대 %2$ld개예요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失败会扣一条生命。每%1$ld分钟恢复一条，最多%2$ld条。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗會扣一條生命。每%1$ld分鐘恢復一條，最多%2$ld條。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แพ้จะเสียหนึ่งชีวิต ชีวิตใหม่มาทุก %1$ld นาที สูงสุด %2$ld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thua sẽ mất một mạng. Cứ %1$ld phút hồi một mạng, tối đa %2$ld."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalah mengambil satu nyawa. Nyawa baru datang tiap %1$ld menit, maksimal %2$ld."
+          }
+        }
+      }
+    },
+    "tip.coins.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Монеты"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coins"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Münzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monedas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pièces"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monete"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moedas"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Munten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monety"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mynt"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altınlar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Монети"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العملات"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코인"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金币"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金幣"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เหรียญ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xu"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koin"
+          }
+        }
+      }
+    },
+    "tip.coins": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зарабатывай за уровни. Трать на бустеры, жизни и лишние ходы."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earn them on levels. Spend them on boosters, lives and extra moves."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verdiene sie in Levels. Gib sie für Booster, Leben und Extrazüge aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gánalas en los niveles. Gástalas en potenciadores, vidas y movimientos extra."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagne-les dans les niveaux. Dépense-les en bonus, vies et coups en plus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guadagnale nei livelli. Spendile in potenziamenti, vite e mosse extra."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganhe nas fases. Use em impulsos, vidas e jogadas extras."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verdien ze in levels. Geef ze uit aan boosters, levens en extra zetten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdobywaj je na poziomach. Wydawaj na wzmocnienia, życia i dodatkowe ruchy."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tjäna dem på nivåer. Spendera dem på boosters, liv och extra drag."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bölümlerde kazan. Güçlendiricilere, canlara ve ekstra hamlelere harca."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заробляй за рівні. Витрачай на бустери, життя й додаткові ходи."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكسبها في المستويات. أنفقها على المعززات والأرواح والحركات الإضافية."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レベルで手に入るよ。ブースター、ライフ、追加の手に使えるよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "레벨에서 모아요. 부스터, 생명, 추가 이동에 써요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过关卡获得。可用于道具、生命和额外步数。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "透過關卡獲得。可用於道具、生命和額外步數。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ได้จากการเล่นด่าน ใช้ซื้อบูสเตอร์ ชีวิต และตาเดินเพิ่ม"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiếm được qua các màn. Dùng cho vật phẩm hỗ trợ, mạng và lượt đi thêm."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dapatkan di level. Gunakan untuk booster, nyawa, dan langkah tambahan."
+          }
+        }
+      }
+    },
+    "tip.gems": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редкая валюта: премиум-отделка в музее, ускорения и особые покупки."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rare currency: premium finishes in the museum, speed-ups and special buys."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seltene Währung: Premium-Ausstattung im Museum, Beschleunigungen und besondere Käufe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moneda rara: acabados premium en el museo, aceleraciones y compras especiales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monnaie rare : finitions premium au musée, accélérations et achats spéciaux."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valuta rara: finiture premium nel museo, accelerazioni e acquisti speciali."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moeda rara: acabamentos premium no museu, acelerações e compras especiais."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeldzame munteenheid: premium afwerking in het museum, versnellingen en speciale aankopen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rzadka waluta: wykończenia premium w muzeum, przyspieszenia i specjalne zakupy."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En sällsynt valuta: premiumfinish i museet, snabbare väntan och specialköp."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nadir para birimi: müzede premium süsleme, hızlandırmalar ve özel alımlar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рідкісна валюта: преміум-оздоблення в музеї, прискорення та особливі покупки."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عملة نادرة: تشطيبات مميزة في المتحف، وتسريعات، ومشتريات خاصة."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レアな通貨：美術館のプレミアム仕上げ、時短、特別な買い物に。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "희귀 화폐: 박물관 프리미엄 마감, 시간 단축, 특별 구매에 써요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稀有货币：博物馆高级装修、加速和特殊购买。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稀有貨幣：博物館高級裝修、加速和特殊購買。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สกุลเงินหายาก: งานตกแต่งพรีเมียมในพิพิธภัณฑ์ การเร่งเวลา และการซื้อพิเศษ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiền tệ hiếm: hoàn thiện cao cấp trong bảo tàng, tăng tốc và mua đặc biệt."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mata uang langka: hiasan premium di museum, percepatan, dan pembelian khusus."
+          }
+        }
+      }
+    },
+    "tip.par": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не больше %ld ходов — 3 звезды. На ход больше — 2 звезды, иначе 1 звезда."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld moves or fewer: 3 stars. One move more: 2 stars. Otherwise 1 star."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld Züge oder weniger: 3 Sterne. Ein Zug mehr: 2 Sterne. Sonst 1 Stern."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld movimientos o menos: 3 estrellas. Uno más: 2 estrellas. Si no, 1 estrella."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld coups ou moins : 3 étoiles. Un coup de plus : 2 étoiles. Sinon 1 étoile."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld mosse o meno: 3 stelle. Una mossa in più: 2 stelle. Altrimenti 1 stella."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld jogadas ou menos: 3 estrelas. Uma a mais: 2 estrelas. Senão, 1 estrela."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld zetten of minder: 3 sterren. Eén zet meer: 2 sterren. Anders 1 ster."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najwyżej %ld ruchów: 3 gwiazdki. Jeden ruch więcej: 2 gwiazdki. Inaczej 1 gwiazdka."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld drag eller färre: 3 stjärnor. Ett drag till: 2 stjärnor. Annars 1 stjärna."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld hamle veya daha az: 3 yıldız. Bir hamle fazlası: 2 yıldız. Yoksa 1 yıldız."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не більше %ld ходів — 3 зірки. На хід більше — 2 зірки, інакше 1 зірка."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld حركة أو أقل: 3 نجوم. حركة واحدة زيادة: نجمتان. غير ذلك: نجمة واحدة."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld手以内で星3つ。1手多いと星2つ、それ以上は星1つ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld번 이하로 이동하면 별 3개, 한 번 더 쓰면 별 2개, 그 외엔 별 1개예요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld步以内：3颗星。多1步：2颗星。否则1颗星。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld步以內：3顆星。多1步：2顆星。否則1顆星。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่เกิน %ld ตา: 3 ดาว เกินหนึ่งตา: 2 ดาว นอกนั้น 1 ดาว"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tối đa %ld lượt: 3 sao. Hơn một lượt: 2 sao. Còn lại: 1 sao."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld langkah atau kurang: 3 bintang. Lebih satu langkah: 2 bintang. Selain itu 1 bintang."
+          }
+        }
+      }
+    },
+    "tip.moves": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько ходов осталось, пока не уйдёт звезда. 3 звезды — если уложишься в %ld ходов."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moves left before you lose a star. 3 stars if you finish within %ld moves."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Züge, bis ein Stern verloren geht. 3 Sterne, wenn du in %ld Zügen fertig bist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movimientos antes de perder una estrella. 3 estrellas si terminas en %ld movimientos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coups restants avant de perdre une étoile. 3 étoiles si tu finis en %ld coups."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosse rimaste prima di perdere una stella. 3 stelle se finisci entro %ld mosse."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogadas até perder uma estrela. 3 estrelas se terminar em até %ld jogadas."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetten tot je een ster verliest. 3 sterren als je binnen %ld zetten klaar bent."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruchy, zanim stracisz gwiazdkę. 3 gwiazdki, jeśli skończysz w %ld ruchach."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag kvar innan du tappar en stjärna. 3 stjärnor om du klarar det på %ld drag."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir yıldız kaybetmeden önce kalan hamleler. %ld hamlede bitirirsen 3 yıldız."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скільки ходів лишилося, поки не зникне зірка. 3 зірки — якщо вкладешся в %ld ходів."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحركات المتبقية قبل أن تخسر نجمة. 3 نجوم إذا أنهيت خلال %ld حركة."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星が減るまでの残り手数。%ld手以内でクリアすれば星3つ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별이 줄어들기 전까지 남은 이동 수예요. %ld번 안에 끝내면 별 3개예요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失去一颗星前剩余的步数。%ld步内完成可得3颗星。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失去一顆星前剩餘的步數。%ld步內完成可得3顆星。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จำนวนตาที่เหลือก่อนเสียดาว จบภายใน %ld ตาได้ 3 ดาว"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số lượt còn lại trước khi mất một sao. Xong trong %ld lượt được 3 sao."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sisa langkah sebelum bintang berkurang. Selesai dalam %ld langkah dapat 3 bintang."
+          }
+        }
+      }
+    },
+    "tip.nectar": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Собирай урожай в теплице. Нектар ускоряет рост растений и даёт жизни."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harvest it in the greenhouse. Nectar speeds up plants and gives lives."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ernte ihn im Gewächshaus. Nektar lässt Pflanzen schneller wachsen und gibt Leben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coséchalo en el invernadero. El néctar acelera las plantas y da vidas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récolte-le dans la serre. Le nectar accélère les plantes et donne des vies."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccoglilo nella serra. Il nettare fa crescere le piante più in fretta e dà vite."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colha na estufa. O néctar acelera as plantas e dá vidas."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oogst het in de kas. Nectar laat planten sneller groeien en geeft levens."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zbieraj go w szklarni. Nektar przyspiesza rośliny i daje życia."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skörda den i växthuset. Nektar får växterna att växa snabbare och ger liv."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serada hasat et. Nektar bitkileri hızlandırır ve can verir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збирай урожай у теплиці. Нектар пришвидшує ріст рослин і дає життя."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احصده في الدفيئة. الرحيق يسرّع نمو النباتات ويمنح أرواحًا."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "温室で収穫できるよ。蜜は植物の成長を早め、ライフももらえるよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온실에서 수확해요. 꿀은 식물을 빨리 자라게 하고 생명도 줘요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在温室收获。花蜜能加速植物生长，还能换生命。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在溫室收穫。花蜜能加速植物生長，還能換生命。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เก็บเกี่ยวได้ในเรือนกระจก น้ำหวานช่วยเร่งการเติบโตของต้นไม้และให้ชีวิต"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu hoạch trong nhà kính. Mật hoa giúp cây lớn nhanh hơn và cho mạng."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panen di rumah kaca. Nektar mempercepat tanaman dan memberi nyawa."
+          }
+        }
+      }
+    },
+    "tip.petals": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Собирай урожай в теплице и меняй лепестки на наборы карт."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harvest them in the greenhouse and trade petals for card packs."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ernte sie im Gewächshaus und tausche Blütenblätter gegen Kartenpacks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coséchalos en el invernadero y cambia pétalos por sobres de cartas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récolte-les dans la serre et échange les pétales contre des paquets de cartes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccoglili nella serra e scambia i petali con pacchetti di carte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colha na estufa e troque pétalas por pacotes de cartas."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oogst ze in de kas en ruil bloemblaadjes voor kaartpakjes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zbieraj je w szklarni i wymieniaj płatki na paczki kart."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skörda dem i växthuset och byt kronblad mot kortpaket."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serada hasat et, yaprakları kart paketleriyle takas et."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збирай урожай у теплиці й обмінюй пелюстки на набори карт."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احصدها في الدفيئة وبدّل البتلات بحزم بطاقات."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "温室で収穫して、花びらをカードパックと交換できるよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온실에서 수확하고 꽃잎을 카드 팩으로 바꿔요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在温室收获，用花瓣兑换卡包。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在溫室收穫，用花瓣兌換卡包。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เก็บเกี่ยวในเรือนกระจก แล้วแลกกลีบดอกเป็นซองการ์ด"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu hoạch trong nhà kính và đổi cánh hoa lấy gói thẻ."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panen di rumah kaca dan tukar kelopak dengan paket kartu."
+          }
+        }
+      }
+    },
+    "tip.league.up": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будь выше этой линии в конце недели — поднимешься в лигу выше."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Be above this line at the end of the week to move up a league."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sei am Wochenende über dieser Linie, um in eine höhere Liga aufzusteigen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina la semana por encima de esta línea para subir de liga."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sois au-dessus de cette ligne en fin de semaine pour monter de ligue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resta sopra questa linea a fine settimana per salire di lega."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fique acima desta linha no fim da semana para subir de liga."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sta aan het eind van de week boven deze lijn om een divisie te stijgen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bądź nad tą linią na koniec tygodnia, a awansujesz do wyższej ligi."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Var ovanför linjen när veckan slutar för att gå upp en liga."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafta sonunda bu çizginin üstünde ol, bir üst lige çık."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будь вище цієї лінії наприкінці тижня — піднімешся в лігу вище."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كن فوق هذا الخط في نهاية الأسبوع لتصعد إلى دوري أعلى."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週の終わりにこの線より上にいれば、上のリーグに昇格！"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주말에 이 선 위에 있으면 상위 리그로 올라가요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周末时排在这条线以上，就能升入更高联赛。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週末時排在這條線以上，就能升入更高聯賽。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อยู่เหนือเส้นนี้ตอนสิ้นสัปดาห์ เพื่อเลื่อนขึ้นลีกที่สูงขึ้น"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ở trên vạch này vào cuối tuần để lên giải cao hơn."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berada di atas garis ini di akhir minggu untuk naik liga."
+          }
+        }
+      }
+    },
+    "tip.league.down": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Окажешься ниже этой линии в конце недели — опустишься в лигу ниже."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below this line at the end of the week, you drop a league."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter dieser Linie am Wochenende steigst du eine Liga ab."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si terminas la semana por debajo de esta línea, bajas de liga."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous cette ligne en fin de semaine, tu descends d’une ligue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sotto questa linea a fine settimana scendi di lega."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abaixo desta linha no fim da semana, você desce de liga."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onder deze lijn aan het eind van de week zak je een divisie."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pod tą linią na koniec tygodnia spadniesz do niższej ligi."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under linjen när veckan slutar åker du ner en liga."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafta sonunda bu çizginin altındaysan bir alt lige düşersin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Опинишся нижче цієї лінії наприкінці тижня — опустишся в лігу нижче."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا كنت تحت هذا الخط في نهاية الأسبوع، تهبط إلى دوري أدنى."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週の終わりにこの線より下だと、下のリーグに降格。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주말에 이 선 아래에 있으면 하위 리그로 내려가요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周末时排在这条线以下，会降入更低联赛。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週末時排在這條線以下，會降入更低聯賽。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถ้าอยู่ใต้เส้นนี้ตอนสิ้นสัปดาห์ จะตกลงไปลีกที่ต่ำลง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ở dưới vạch này vào cuối tuần, bạn sẽ xuống giải thấp hơn."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di bawah garis ini di akhir minggu, kamu turun liga."
+          }
+        }
+      }
+    },
+    "tip.rarity": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редкость карты: чем больше звёзд, тем реже она выпадает."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card rarity: the more stars, the rarer the card."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartenseltenheit: Je mehr Sterne, desto seltener die Karte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rareza de la carta: cuantas más estrellas, más rara es."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rareté de la carte : plus il y a d’étoiles, plus elle est rare."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rarità della carta: più stelle ha, più è rara."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raridade da carta: quanto mais estrelas, mais rara ela é."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeldzaamheid: hoe meer sterren, hoe zeldzamer de kaart."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rzadkość karty: im więcej gwiazdek, tym rzadziej wypada."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kortets sällsynthet: ju fler stjärnor, desto ovanligare kort."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kart nadirliği: yıldız ne kadar çoksa kart o kadar nadir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рідкісність карти: що більше зірок, то рідше вона випадає."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ندرة البطاقة: كلما زادت النجوم، كانت البطاقة أندر."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードのレア度：星が多いほど出にくいよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드 희귀도: 별이 많을수록 더 희귀해요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡牌稀有度：星越多，越难获得。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡牌稀有度：星越多，越難獲得。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ความหายากของการ์ด: ยิ่งดาวมาก ยิ่งหายาก"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ hiếm của thẻ: càng nhiều sao càng hiếm."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelangkaan kartu: makin banyak bintang, makin langka."
+          }
+        }
+      }
+    },
+    "tip.species_level": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Собирай разные карты этого жука — уровень растёт. Уровень 3: +1 заряд на уровнях, уровень 5: ещё и золотой облик."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collect different cards of this bug to raise its level. Level 3: +1 charge on levels. Level 5: a golden look too."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sammle verschiedene Karten dieses Käfers, um sein Level zu erhöhen. Level 3: +1 Ladung in Levels. Level 5: dazu ein goldenes Aussehen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reúne cartas distintas de este bicho para subir su nivel. Nivel 3: +1 carga en los niveles. Nivel 5: además, aspecto dorado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collectionne des cartes différentes de cet insecte pour monter son niveau. Niveau 3 : +1 charge dans les niveaux. Niveau 5 : en plus, un look doré."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccogli carte diverse di questo insetto per alzarne il livello. Livello 3: +1 carica nei livelli. Livello 5: anche un aspetto dorato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Junte cartas diferentes deste inseto para subir o nível dele. Nível 3: +1 carga nas fases. Nível 5: também visual dourado."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzamel verschillende kaarten van dit beestje om zijn level te verhogen. Level 3: +1 lading in levels. Level 5: ook een gouden look."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zbieraj różne karty tego żuczka, by podnieść jego poziom. Poziom 3: +1 ładunek na poziomach. Poziom 5: do tego złoty wygląd."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samla olika kort av den här insekten för att höja dess nivå. Nivå 3: +1 laddning på nivåer. Nivå 5: även ett gyllene utseende."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu böceğin farklı kartlarını topla, seviyesi artsın. Seviye 3: bölümlerde +1 şarj. Seviye 5: ayrıca altın görünüm."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збирай різні карти цього жука — рівень росте. Рівень 3: +1 заряд на рівнях, рівень 5: ще й золотий вигляд."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اجمع بطاقات مختلفة لهذه الحشرة لرفع مستواها. المستوى 3: شحنة إضافية في المستويات. المستوى 5: ومظهر ذهبي أيضًا."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この虫の違うカードを集めるとレベルが上がるよ。レベル3：ステージでチャージ+1。レベル5：さらに金色の姿に。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 벌레의 다른 카드를 모으면 레벨이 올라요. 레벨 3: 레벨에서 충전 +1. 레벨 5: 황금 외형까지."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收集这只虫子的不同卡牌可提升等级。3级：关卡中+1次充能。5级：还有金色外观。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收集這隻蟲子的不同卡牌可提升等級。3級：關卡中+1次充能。5級：還有金色外觀。"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สะสมการ์ดที่ต่างกันของแมลงตัวนี้เพื่อเพิ่มเลเวล เลเวล 3: ชาร์จ +1 ในด่าน เลเวล 5: ได้ร่างสีทองด้วย"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sưu tầm các thẻ khác nhau của con bọ này để tăng cấp. Cấp 3: +1 lượt sạc trong màn. Cấp 5: thêm diện mạo vàng."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kumpulkan kartu berbeda dari serangga ini untuk menaikkan levelnya. Level 3: +1 muatan di level. Level 5: juga tampilan emas."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

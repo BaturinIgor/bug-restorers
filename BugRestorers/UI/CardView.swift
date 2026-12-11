@@ -256,6 +256,7 @@ struct CardDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     RarityStars(rarity: card.rarity, size: 16)
                         .fixedSize()
+                        .infoTip(L("tip.rarity"), id: "card_rarity")
                 }
                 Text(species.ruleText)
                     .font(Theme.font(14, .semibold))
@@ -275,6 +276,7 @@ struct CardDetailView: View {
                         .foregroundColor(Theme.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                        .infoTip(L("tip.species_level"), id: "species_level")
                         .layoutPriority(1)
                     // two lines rather than "…" in long languages
                     Text(LF("card.unique", album.uniqueCards(ofSpecies: card.species)))

@@ -395,6 +395,7 @@ struct LeagueZoneLine: View {
             Capsule().fill(c.opacity(0.55)).frame(height: 2)
         }
         .frame(height: height)
+        .infoTip(L(up ? "tip.league.up" : "tip.league.down"), title: text, id: up ? "league_up" : "league_down")
         .accessibilityElement(children: .combine)
     }
 }

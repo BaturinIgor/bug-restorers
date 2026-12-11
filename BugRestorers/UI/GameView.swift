@@ -1063,6 +1063,7 @@ struct GameScreen: View {
                     // Audit Dec 11 (3.3): the first-try win streak as a ribbon of 3 tier lights (Net / Anthill / Ladybug).
                     if controller.launch.context.isCampaign && streak > 0 {
                         StreakHUDChip(streak: streak)
+                            .infoTip(L("tip.streak"), title: L("tip.streak.title"), id: "streak_hud")
                     }
                 }
             }
@@ -1070,6 +1071,7 @@ struct GameScreen: View {
             // Review 8: only pause | title | moves in the header (the "Cells left" chip lives under the board),
             // so the row fits a 375 pt screen in all 20 languages and the pause button never shifts.
             movesBox.fixedSize()
+                .infoTip(LF("tip.moves", session.effectivePar), id: "moves")
         }
         .padding(.horizontal, 12)
     }
