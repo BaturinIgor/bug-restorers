@@ -55,6 +55,11 @@ struct RaceView: View {
         .eventBackground(event)
     }
 
+    private static let lobbyAvatars: [AvatarParams] = (0..<5).map { i in
+        AvatarParams(hue: Double(i) * 0.19, accentHue: Double(i) * 0.31, pattern: i, shape: i % 4, initials: "")
+    }
+    private static let lobbySprites: [String?] = ProceduralAvatar.distinctSprites(lobbyAvatars)
+
     private var joinPanel: some View {
         VStack(spacing: 12) {
             ZStack {
@@ -63,10 +68,10 @@ struct RaceView: View {
                         .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
                 }
             }
-            HStack(spacing: -12) {
+            // Review r10: five painted rivals side by side (no overlapping letter discs), all different.
+            HStack(spacing: 4) {
                 ForEach(0..<5, id: \.self) { i in
-                    ProceduralAvatar(params: AvatarParams(hue: Double(i) * 0.19, accentHue: Double(i) * 0.31,
-                                                          pattern: i, shape: i, initials: ""), size: 48)
+                    ProceduralAvatar(params: Self.lobbyAvatars[i], size: 48, sprite: Self.lobbySprites[i])
                 }
             }
             Text(LF("race.description", events.goal(for: event)))
@@ -150,6 +155,7 @@ struct RaceView: View {
         let list = events.raceStandings()
         let top = list.filter { $0.place <= 3 }.sorted { $0.place < $1.place }
         let others = list.filter { $0.place > 3 }
+        let podiumSprites = ProceduralAvatar.distinctSprites(top.map { $0.avatar })
         // Places 1-3 stand on a podium with painted medals; the rest are slim rows (rivals blue, the player gold).
         let panelArt = UIKitArt.has("panel_blue") && UIKitArt.has("panel_gold")
         return VStack(spacing: 8) {
@@ -157,7 +163,8 @@ struct RaceView: View {
                 if let entry = top.first(where: { $0.place == place }) {
                     EvPodiumSlot(place: place, name: entry.name, score: "\(entry.progress)/\(goal)",
                                highlighted: entry.isPlayer) {
-                        ProceduralAvatar(params: entry.avatar, size: place == 1 ? 54 : 44)
+                        ProceduralAvatar(params: entry.avatar, size: place == 1 ? 54 : 44,
+                                         sprite: top.firstIndex(where: { $0.place == place }).flatMap { podiumSprites[$0] })
                     }
                     .overlay(alignment: .top) { if entry.isPlayer { overtakeBadge.offset(y: -14) } }
                     .overlay(

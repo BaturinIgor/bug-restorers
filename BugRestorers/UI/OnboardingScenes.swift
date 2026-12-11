@@ -370,10 +370,14 @@ struct RaceTeaserScene: View {
         SceneStage(onSkip: { finish(remind: false) }) {
             VStack(spacing: 16) {
                 SceneTitle(text: L("onb.race.title"))
+                let teaser = (0..<4).map { i in
+                    AvatarParams(hue: Double(i) * 0.23, accentHue: Double(i) * 0.31 + 0.1,
+                                 pattern: i + 1, shape: i % 4, initials: "")
+                }
+                let teaserSprites = ProceduralAvatar.distinctSprites(teaser)
                 HStack(spacing: 10) {
                     ForEach(0..<4, id: \.self) { i in
-                        ProceduralAvatar(params: AvatarParams(hue: Double(i) * 0.23, accentHue: Double(i) * 0.31 + 0.1,
-                                                              pattern: i + 1, shape: i % 4, initials: ""), size: 52)
+                        ProceduralAvatar(params: teaser[i], size: 52, sprite: teaserSprites[i])
                     }
                 }
                 Text(L("onb.race.text"))

@@ -185,7 +185,7 @@ struct LeagueView: View {
                     VStack(spacing: gap) {
                         ForEach(items) { item in
                             switch item {
-                            case .row(let e): LeagueRow(entry: e, height: rowH)
+                            case .row(let e): LeagueRow(entry: e, height: rowH, ring: LeagueArt.color(league.tier))
                             case .line(let up): LeagueZoneLine(up: up, height: lineHeight)
                             }
                         }
@@ -256,10 +256,13 @@ struct LeagueView: View {
     // MARK: Podium
 
     private func podium(_ top: [LeagueEntry], avatar: CGFloat) -> some View {
-        HStack(alignment: .bottom, spacing: 8) {
+        let sprites = ProceduralAvatar.distinctSprites(top.map { $0.avatar })
+        let ring = LeagueArt.color(league.tier)
+        return HStack(alignment: .bottom, spacing: 8) {
             ForEach([2, 1, 3], id: \.self) { place in
-                if let e = top.first(where: { $0.place == place }) {
-                    LeaguePodiumCard(entry: e, avatar: place == 1 ? avatar : avatar * 0.82)
+                if let i = top.firstIndex(where: { $0.place == place }) {
+                    LeaguePodiumCard(entry: top[i], avatar: place == 1 ? avatar : avatar * 0.82,
+                                     sprite: sprites[i], ring: ring)
                 } else {
                     Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                 }
@@ -309,6 +312,10 @@ struct LeagueView: View {
 struct LeaguePodiumCard: View {
     let entry: LeagueEntry
     var avatar: CGFloat = 60
+    /// Painted portrait picked for the podium (distinct from the other two places); nil = from the params.
+    var sprite: String? = nil
+    /// Avatar frame in the league tier colour.
+    var ring: Color = Theme.gold
 
     private var place: Int { entry.place }
     private var pedestalHeight: CGFloat { avatar * (place == 1 ? 0.62 : (place == 2 ? 0.46 : 0.34)) }
@@ -323,7 +330,7 @@ struct LeaguePodiumCard: View {
     var body: some View {
         let name = entry.isPlayer ? L("lb.you") : entry.name
         VStack(spacing: 4) {
-            ProceduralAvatar(params: entry.avatar, size: avatar)
+            ProceduralAvatar(params: entry.avatar, size: avatar, sprite: sprite, ring: ring)
                 .frame(width: avatar, height: avatar)
                 .background(
                     Circle()
@@ -404,6 +411,8 @@ struct LeagueZoneLine: View {
 struct LeagueRow: View {
     let entry: LeagueEntry
     var height: CGFloat = 42
+    /// Avatar frame in the league tier colour.
+    var ring: Color = Theme.gold
 
     var body: some View {
         let e = entry
@@ -422,7 +431,7 @@ struct LeagueRow: View {
                     .minimumScaleFactor(0.86)
             }
             .frame(width: 30, height: 30)
-            ProceduralAvatar(params: e.avatar, size: avatar)
+            ProceduralAvatar(params: e.avatar, size: avatar, ring: ring)
             Text(name)
                 .font(Theme.font(15, e.isPlayer ? .heavy : .bold))
                 .foregroundColor(Theme.ink)
