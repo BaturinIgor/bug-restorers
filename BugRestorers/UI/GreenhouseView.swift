@@ -299,7 +299,7 @@ struct GreenhouseView: View {
                             .offset(y: -size * 0.42)
                             .juicePulse(i == firstEmpty && !reduceMotion, amount: 0.05, period: 1.4)
                     }
-                    statusPill(i, plot: plot, plant: p, ready: ready, now: now, width: size * 0.9)
+                    statusPill(i, plot: plot, plant: p, ready: ready, now: now, width: size * 0.74)
                         .offset(y: size * 0.04)
                     if watering == i {
                         GHWateringCan(size: size * 0.42)
@@ -451,8 +451,10 @@ struct GreenhouseView: View {
                 Text(title)
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .frame(height: 32)
+                    .padding(.horizontal, 6)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
@@ -614,11 +616,18 @@ struct GHSeedPicker: View {
                 if gh.isTierOpen(tier) {
                     grid(tier)
                 } else {
-                    lockedTier.frame(maxHeight: .infinity)
+                    // Locked: the tier's own seeds greyed out under the lock note, so the popup keeps its height
+                    // (it used to stretch to the whole screen, Igor build 103).
+                    grid(tier)
+                        .saturation(0)
+                        .opacity(0.35)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                        .overlay { lockedTier }
                 }
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 4)
         .padding(.bottom, 20)
     }
 
@@ -627,7 +636,7 @@ struct GHSeedPicker: View {
     }
 
     private func grid(_ t: Int) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
             ForEach(GreenhouseCatalog.plants(tier: t)) { p in seedTile(p) }
         }
     }
@@ -641,7 +650,12 @@ struct GHSeedPicker: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, minHeight: 160)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.cream.opacity(0.95)))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldDark.opacity(0.6), lineWidth: 1.5))
+        .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
+        .padding(.horizontal, 10)
     }
 
     private func seedTile(_ p: GreenhousePlant) -> some View {
@@ -668,11 +682,11 @@ struct GHSeedPicker: View {
                 // A one-word name ("Колокольчик", "Одуванчик") stays on one line and shrinks; it used to
                 // break mid-word ("Колокольч/ик"). Names with a space may take two lines.
                 let name = L(p.nameKey)
+                // Three columns leave room for every name at one size (no tile shrinks its own name).
                 Text(name)
-                    .font(Theme.font(12, .heavy))
+                    .font(Theme.font(13, .heavy))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(name.contains(" ") ? 2 : 1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
                     .allowsTightening(true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -731,18 +745,25 @@ struct GHTierTabs: View {
             SoundEngine.shared.play(.click)
             withAnimation(.easeOut(duration: 0.2)) { tier = t }
         } label: {
-            HStack(spacing: 3) {
-                if !gh.isTierOpen(t) { Image(systemName: "lock.fill").font(.system(size: 10, weight: .bold)) }
-                let name = L("gh.tier.\(t)")
-                Text(name)
-                    .labelLines(name, 1, minScale: 0.6)
-            }
+            Text(L("gh.tier.\(t)"))
+                .lineLimit(1)
+                .allowsTightening(true)
             .font(Theme.font(13, .heavy))
             .foregroundColor(t == tier ? .white : Theme.ink)
             .padding(.horizontal, 6)
             .frame(maxWidth: .infinity, minHeight: 32)
             .background(Capsule().fill(t == tier ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.white.opacity(0.5))))
             .overlay(Capsule().strokeBorder(Theme.goldDark.opacity(t == tier ? 0 : 0.35), lineWidth: 1))
+            .overlay(alignment: .topTrailing) {
+                if !gh.isTierOpen(t) {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundColor(.white)
+                        .frame(width: 18, height: 18)
+                        .background(Circle().fill(Theme.goldDark))
+                        .offset(x: 2, y: -6)
+                }
+            }
         }
         .buttonStyle(.plain)
     }
