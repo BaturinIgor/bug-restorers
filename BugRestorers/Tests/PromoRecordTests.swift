@@ -54,12 +54,10 @@ final class PromoRecordTests: XCTestCase {
             .split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }
         let ids = PaintingStore.shared.paintings.map(\.id)
 
-        // Clean state: tutorial done, every level open, sound on (sounds are re-laid in the edit anyway).
+        // Clean state: tutorial done, every level open (sounds are re-laid in the edit: the recording has no audio).
         SaveStore.shared.update { s in
             s.tutorialDone = true
             s.maxLevel = max(s.maxLevel, 200)
-            s.soundOn = true
-            s.musicOn = false
         }
 
         // Dark start frame while the recorder spins up.

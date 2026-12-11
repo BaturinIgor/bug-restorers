@@ -89,7 +89,7 @@ jobs:
           restore-keys: spm-
 
       - name: Compile (simulator, unsigned)
-        if: inputs.mode == 'compile' || inputs.mode == 'test' || inputs.mode == 'screens' || inputs.mode == 'promo'
+        if: inputs.mode == 'compile' || inputs.mode == 'test' || inputs.mode == 'screens'
         working-directory: BugRestorers
         run: |
           set -o pipefail
