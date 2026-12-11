@@ -311,6 +311,40 @@ final class DigBoardEventTests: XCTestCase {
         XCTAssertFalse(after.contains { $0.kind == .dig || $0.kind == .board })
     }
 
+    func testMiniGamesRunYearRoundStaggeredAndValentineOnlyInFebruary() {
+        // Every 4 weeks from April to November each mini-game runs at least once.
+        var t = date("2027-04-01T00:00:00Z")
+        while t < date("2027-11-01T00:00:00Z") {
+            var kinds = Set<LiveEventType>()
+            var u = t
+            while u < t.addingTimeInterval(28 * 86_400) {
+                for e in EventCalendar.merged(rc: [], now: u) where e.isActive(at: u) { if let k = e.kind { kinds.insert(k) } }
+                u = u.addingTimeInterval(12 * 3_600)
+            }
+            XCTAssertTrue(kinds.isSuperset(of: [.dig, .board, .merge]), "all mini-games in the 4 weeks from \(t)")
+            t = t.addingTimeInterval(7 * 86_400)
+        }
+        // Mid-year: a main event and a mini-game run together and do not end at the same moment.
+        let june = date("2027-06-16T09:00:00Z")
+        let active = EventCalendar.merged(rc: [], now: june).filter { $0.isActive(at: june) && $0.kind != .race && $0.kind != .double }
+        XCTAssertEqual(active.count, 2)
+        XCTAssertEqual(Set(active.map { $0.end }).count, active.count, "staggered end times")
+        XCTAssertTrue(active.contains { $0.kind == .dig || $0.kind == .board || $0.kind == .merge })
+        // Valentine never outside Feb 1..14; December mini-games are winter or neutral.
+        var d = date("2026-11-01T00:00:00Z")
+        while d < date("2027-12-31T00:00:00Z") {
+            for e in EventCalendar.merged(rc: [], now: d) where e.isActive(at: d) && e.theme == BoardRules.valentineTheme {
+                XCTAssertTrue(EventCalendar.isValentineWindow(start: e.start, end: e.end, year: EventCalendar.utc.component(.year, from: d)),
+                              "Valentine only around Feb 14: \(e.id)")
+            }
+            d = d.addingTimeInterval(86_400)
+        }
+        let dec = date("2026-12-11T12:00:00Z")
+        let decGames = EventCalendar.merged(rc: [], now: dec).filter { $0.isActive(at: dec) && ($0.kind == .dig || $0.kind == .board || $0.kind == .merge) }
+        XCTAssertFalse(decGames.isEmpty, "a mini-game runs in December")
+        XCTAssertTrue(decGames.allSatisfy { $0.theme == nil || $0.theme == EventCalendar.winterTheme })
+    }
+
     func testOldEventProgressDecodesWithoutTokenFields() throws {
         let p = try JSONDecoder().decode(EventProgress.self, from: Data(#"{"eventId":"x","type":"dig","progress":2}"#.utf8))
         XCTAssertEqual(p.tokens, 0)

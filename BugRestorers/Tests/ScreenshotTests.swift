@@ -66,19 +66,18 @@ final class ScreenshotTests: XCTestCase {
         })
     }
 
-    /// Dig / Valentine board events running now (same ids every run, so the saved field / board state is shared
-    /// by all languages).
+    /// Dig / board / merge events running now (same ids every run, so the saved field / board state is shared
+    /// by all languages). Neutral year-round editions (EventCalendarFix.swift: no Valentine / spring outside
+    /// Jan..Mar) with staggered end times, like the calendar: 9-day events ending at different hours.
     private static let digFixture = LiveEventDef(id: "shot_dig", type: LiveEventType.dig.rawValue,
-                                                 start: Date().addingTimeInterval(-2 * 86_400), end: Date().addingTimeInterval(12 * 86_400),
-                                                 params: ["floors": .number(7)])
+                                                 start: Date().addingTimeInterval(-6 * 86_400), end: Date().addingTimeInterval(2 * 86_400 + 6 * 3_600),
+                                                 params: ["floors": .number(5)])
     private static let boardFixture = LiveEventDef(id: "shot_board", type: LiveEventType.board.rawValue,
-                                                   start: Date().addingTimeInterval(-2 * 86_400), end: Date().addingTimeInterval(12 * 86_400),
-                                                   params: ["laps": .number(15), "theme": .string(BoardRules.valentineTheme),
-                                                            "name_key": .string(BoardRules.valentineTitleKey)])
+                                                   start: Date().addingTimeInterval(-3 * 86_400), end: Date().addingTimeInterval(5 * 86_400 + 14 * 3_600),
+                                                   params: ["laps": .number(10)])
     private static let mergeFixture = LiveEventDef(id: "shot_merge", type: LiveEventType.merge.rawValue,
-                                                   start: Date().addingTimeInterval(-2 * 86_400), end: Date().addingTimeInterval(12 * 86_400),
-                                                   params: ["theme": .string(MergeRules.springTheme),
-                                                            "name_key": .string(MergeRules.springTitleKey)])
+                                                   start: Date().addingTimeInterval(-1 * 86_400), end: Date().addingTimeInterval(8 * 86_400 + 3 * 3_600),
+                                                   params: ["gears_per_win": .number(5)])
 
     /// A few workshop items (one merged) so the merge board is not empty; same state for every language.
     private func seedMergeFixture() {
@@ -86,9 +85,9 @@ final class ScreenshotTests: XCTestCase {
         let e = Self.mergeFixture
         guard ev.progress(for: e).merge == nil else { return }
         ev.startTokenEvent(e)
-        for c in [MergeChain.paint, .paint, .frame, .glass, .clock, .clock, .paint] { _ = ev.mergeSpawn(e, chain: c) }
+        // The fresh workbench already holds the 9 starter items; two taps + one merge on top of them.
+        for c in [MergeChain.paint, .paint, .glass] { _ = ev.mergeSpawn(e, chain: c) }
         ev.mergeMove(e, from: 0, to: 1)
-        ev.mergeMove(e, from: 4, to: 5)
     }
 
     /// Game / fail: level 12 with a few hint moves played, so "Cleared N%" and the mini board agree.

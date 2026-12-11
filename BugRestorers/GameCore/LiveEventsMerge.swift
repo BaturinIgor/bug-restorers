@@ -8,7 +8,8 @@
 //  finished masterpiece item). Three visible orders ask for specific items; delivering one removes them from the
 //  board and gives coins + event points (`EventProgress.progress`). Point milestones are the tiers
 //  (`merge_k`); the last one gives the spring caterpillar skin (won by play only, never sold).
-//  Everything is deterministic: spawns go to the first empty cell, orders come from a seeded table.
+//  Everything is deterministic: spawns go to the first empty cell, orders come from a seeded table. A fresh
+//  workbench starts with 9 tier-1 items (`MergeEngine.starterItems`, four mergeable pairs).
 //  Numbers: 3 gears per win + 10 at the start; an item of tier t costs 2^(t-1) gears; an order is worth
 //  2 points per gear of its items. The goal (640 points) takes ~320 gears with tidy play (tests: ~105 wins),
 //  i.e. day 10-12 at 10 wins/day of the 14-day event. Orders after the goal keep giving coins.
@@ -190,6 +191,23 @@ enum MergeEngine {
         return out
     }
 
+    /// Tier-1 items already on a fresh workbench (review round 8: an empty 7x9 board looked unfinished): four
+    /// mergeable pairs + one spare paint in the middle rows. Row 0 stays free, so the first generator taps
+    /// fill cells 0, 1, 2 ... as before.
+    static let starterItems: [(cell: Int, chain: MergeChain)] = [
+        (15, .paint), (23, .paint), (19, .frame), (25, .frame),
+        (29, .glass), (37, .glass), (33, .clock), (45, .clock), (47, .paint)
+    ]
+
+    /// A fresh workbench: `normalized` plus the starter items (free: they do not count as spawns).
+    static func fresh(seed: String) -> MergeProgress {
+        var s = normalized(MergeProgress(), seed: seed)
+        for (cell, chain) in starterItems where cell < s.cells.count {
+            s.cells[cell] = MergeItem(chain: chain, tier: 1).code
+        }
+        return s
+    }
+
     static func firstEmpty(_ s: MergeProgress) -> Int? { s.cells.firstIndex(of: 0) }
 
     /// Puts a tier-1 item of `chain` on the first empty cell. Nil when the board is full.
@@ -257,7 +275,9 @@ struct MergeDelivery: Equatable {
 
 extension LiveEvents {
     func mergeState(_ e: LiveEventDef) -> MergeProgress {
-        MergeEngine.normalized(progress(for: e).merge ?? MergeProgress(), seed: MergeRules.seedKey(e))
+        let seed = MergeRules.seedKey(e)
+        guard let saved = progress(for: e).merge else { return MergeEngine.fresh(seed: seed) }
+        return MergeEngine.normalized(saved, seed: seed)
     }
 
     func mergeOrders(_ e: LiveEventDef) -> [MergeOrder] {

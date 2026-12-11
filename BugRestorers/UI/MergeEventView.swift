@@ -3,7 +3,8 @@
 //  UI
 //
 //  event_merge "Restorer's Workshop" (LiveEventsMerge.swift, art 300-309): three orders on the spring card
-//  background, a 7x9 workbench and four generators. Tap a generator -> a tier-1 item (1 gear); drag an item
+//  background, a 7x9 workbench (starts with 9 items; empty cells are dusty recesses / storage crates) and four
+//  generators. Tap a generator -> a tier-1 item (1 gear); drag an item
 //  onto the same item -> next tier (pop + bounce, sparkle on tier 6); tap an item, then a cell, does the same
 //  without dragging. Every image falls back to a drawn shape.
 //
@@ -98,7 +99,7 @@ struct MergeEventView: View {
                 .foregroundColor(.white)
                 .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.7)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 2)
                 .background(Capsule().fill(LinearGradient(colors: [Color(hex: "#B3261E"), Color(hex: "#7A1712")],
@@ -129,7 +130,7 @@ struct MergeEventView: View {
                         .foregroundColor(.white)
                         .shadow(color: .black.opacity(0.35), radius: 0.5, y: 1)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.7)
                 }
                 .padding(.horizontal, 6)
                 .frame(maxWidth: .infinity)
@@ -160,14 +161,12 @@ struct MergeEventView: View {
         let w = MergeRules.width, h = MergeRules.height
         return GeometryReader { geo in
             let cell = min(geo.size.width / CGFloat(w), geo.size.height / CGFloat(h))
+            let crateRow = MergeEmptyCell.crateRow(state)
             ZStack(alignment: .topLeading) {
+                // Sockets: dusty recesses, storage crates in the unused bottom rows (EventMinigamesFix.swift).
                 ForEach(0..<(w * h), id: \.self) { c in
-                    RoundedRectangle(cornerRadius: cell * 0.16)
-                        .fill(Theme.cream.opacity(selected == c ? 0.95 : 0.55))
-                        .overlay(RoundedRectangle(cornerRadius: cell * 0.16)
-                            .strokeBorder(selected == c ? Theme.goldLight : Theme.gold.opacity(0.5), lineWidth: selected == c ? 3 : 1))
-                        .padding(cell * 0.04)
-                        .frame(width: cell, height: cell)
+                    MergeEmptyCell(cell: cell, crate: state.item(at: c) == nil && c / w >= crateRow, selected: selected == c)
+                        .contentShape(Rectangle())
                         .position(center(c, cell))
                         .onTapGesture { tapCell(c) }
                         .accessibilityHidden(state.item(at: c) == nil)
@@ -250,7 +249,7 @@ struct MergeEventView: View {
                             .modifier(PopBounce(trigger: genPop[chain.rawValue] ?? 0))
                             .overlay(alignment: .bottomTrailing) {
                                 HStack(spacing: 1) {
-                                    Text("1").font(Theme.display(11)).foregroundColor(.white)
+                                    Text("1").font(Theme.display(12)).foregroundColor(.white)
                                     EventTokenIcon(size: 13, event: event)
                                 }
                                 .padding(.horizontal, 3)
@@ -259,10 +258,10 @@ struct MergeEventView: View {
                                 .offset(x: 4, y: 2)
                             }
                         Text(L(chain.titleKey))
-                            .font(Theme.font(10, .heavy))
+                            .font(Theme.font(12, .heavy))
                             .foregroundColor(Theme.ink)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .minimumScaleFactor(0.7)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.vertical, 3)

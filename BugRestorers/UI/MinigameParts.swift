@@ -41,7 +41,7 @@ struct MinigamePill: View {
                 .foregroundColor(.white)
                 .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.7)
                 .monospacedDigit()
         }
         .padding(.horizontal, 12)
@@ -107,7 +107,7 @@ struct MinigameTokenChip: View {
                     .foregroundColor(.white)
                     .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.7)
                     .monospacedDigit()
                     .frame(minWidth: 26)
                 if canBuy {
@@ -270,7 +270,7 @@ struct MinigameRewardTrack: View {
                                     .foregroundColor(reached ? Theme.goldLight : .white)
                                     .shadow(color: .black.opacity(0.8), radius: 1, y: 1)
                                     .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
+                                    .minimumScaleFactor(0.7)
                                     .fixedSize()
                             }
                         }

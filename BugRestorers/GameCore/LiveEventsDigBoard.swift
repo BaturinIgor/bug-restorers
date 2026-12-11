@@ -365,12 +365,13 @@ struct BoardMove: Equatable {
 }
 
 enum BoardRules {
-    /// The loop, clockwise from the start (8x8 ring = 28 tiles).
+    /// The loop, clockwise from the start (8x8 ring = 28 tiles). Review round 8: no blank tiles; the three
+    /// `.plain` tiles (2, 10, 22) became heart / coin / coin (+1 life, +30 coins: a small bonus on ~1 in 9 rolls).
     static let path: [BoardTile] = [
-        .start, .coin, .plain, .gem, .mystery, .trap, .arrow, .coin,
-        .double, .pack, .plain, .heart, .dice, .back, .chest,
+        .start, .coin, .heart, .gem, .mystery, .trap, .arrow, .coin,
+        .double, .pack, .coin, .heart, .dice, .back, .chest,
         .coin, .key, .star, .arrow, .trap, .mystery, .gem,
-        .plain, .key, .coin, .dice, .back, .chest
+        .coin, .key, .coin, .dice, .back, .chest
     ]
     /// Arrow tile -> target tile.
     static let shortcuts: [Int: Int] = [6: 10, 18: 23]
@@ -509,7 +510,7 @@ extension LiveEvents {
         } else if k == .merge && p.merge == nil {
             let seed = MergeRules.seedKey(e)
             mutate(e) { q in
-                q.merge = MergeEngine.normalized(MergeProgress(), seed: seed)
+                q.merge = MergeEngine.fresh(seed: seed)
                 q.tokens += MergeRules.startGears(e)
             }
         }

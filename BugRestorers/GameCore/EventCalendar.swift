@@ -26,6 +26,11 @@
 //  Spring: rotation main events of weeks touching March (Mar 1 .. Mar 31) carry the "spring" theme
 //  (title key `event.theme.spring`, card_bg_spring reward panel); same types, same rules.
 //  Races and double cards keep running in those weeks; RC passes / puzzles etc. do not replace them (own slot).
+//  Year-round (review round 8): from 1 week after the seasonal merge until the next seasonal dig, the mini-games
+//  run beside the main rotation in their own slot: dig -> board -> merge, 9 days each (every type returns every
+//  27 days, ~4 weeks), starting / ending at 12:00 UTC so they never end together with the weekly main event.
+//  These editions are neutral (no Valentine / spring theme; winter only when they touch Dec 15 .. Jan 11) and
+//  are paced for 9 days (fewer floors / laps, more tokens per win). See EventCalendarFix.swift.
 //
 
 import Foundation
@@ -46,7 +51,7 @@ enum EventCalendar {
     static let winterPassSkin = "leg_snowflake_ant"
     static let winterEventSkin = "leg_gingerbread_ladybug"
 
-    private static var utc: Calendar {
+    static var utc: Calendar {
         var c = Calendar(identifier: .iso8601)
         c.timeZone = TimeZone(identifier: "UTC") ?? TimeZone(secondsFromGMT: 0)!
         return c
@@ -140,6 +145,9 @@ enum EventCalendar {
             out.append(rotationMain(monday: monday, key: key, next: next, idx: idx))
         }
         out += sideEvents(monday: monday, key: key, next: next, idx: idx)
+        // 4. Year-round mini-game rotation (EventCalendarFix.swift): dig -> board -> merge, 9 days each, beside
+        //    the main event outside the Jan..Mar seasonal slots; ends at 12:00 UTC on changing weekdays.
+        out += minigameRotation(overlappingWeekStarting: monday)
         return out
     }
 
@@ -255,7 +263,7 @@ enum EventCalendar {
         return out
     }
 
-    private static func make(type: LiveEventType, key: String, suffix: String, start: Date, end: Date,
+    static func make(type: LiveEventType, key: String, suffix: String, start: Date, end: Date,
                              params: [String: JSONValue], idx: Int) -> LiveEventDef {
         let winter = isWinter(start: start, end: end)
         var p = params

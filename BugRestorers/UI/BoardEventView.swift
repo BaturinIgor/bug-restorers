@@ -5,7 +5,8 @@
 //  event_board "Museum Walk" (LiveEventsDigBoard.swift, art 292-299): a 28-tile ring on an 8x8 grid, a ladybug
 //  token and a dice in the middle. Roll -> the dice tumbles (dice_tilt / dice_tumble / dice_land, pips drawn
 //  here) -> the token hops tile by tile -> shortcut / step back -> tile effect toast. Valentine edition:
-//  banner_valentine and the card_bg_valentine reward panel. Every image falls back to a drawn shape.
+//  banner_valentine and the card_bg_valentine reward panel. Every ring tile is board_* art (board_finish on the
+//  start tile in the last lap, EventMinigamesFix.swift); every image falls back to a drawn shape.
 //
 
 import SwiftUI
@@ -63,13 +64,13 @@ struct BoardEventView: View {
 
     private func board(state: DiceBoardProgress) -> some View {
         let n = BoardRules.ring
+        let goal = BoardRules.lapsGoal(event)
         return GeometryReader { geo in
             let cell = geo.size.width / CGFloat(n)
             ZStack {
                 ForEach(0..<BoardRules.path.count, id: \.self) { i in
                     let p = BoardRules.gridPosition(i)
-                    let tile = BoardRules.path[i]
-                    DigArt(name: tile.art, fallback: nil, tint: Theme.creamDark)
+                    BoardTileArt(name: BoardTileArtName.name(i, laps: state.laps, goal: goal))
                         .frame(width: cell * 0.94, height: cell * 0.94)
                         .position(x: (CGFloat(p.col) + 0.5) * cell, y: (CGFloat(p.row) + 0.5) * cell)
                         .accessibilityHidden(true)
@@ -101,7 +102,7 @@ struct BoardEventView: View {
                             .foregroundColor(Theme.goldLight)
                             .shadow(color: .black.opacity(0.7), radius: 1.5, y: 1)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .minimumScaleFactor(0.7)
                     }
                     PrimaryButton(L("board.roll"), art: "token_dice_1", kind: .green, fontSize: min(22, cell * 0.5)) { roll() }
                         .disabled(rolling)
@@ -155,7 +156,7 @@ struct BoardEventView: View {
                 .font(Theme.font(12, .heavy))
                 .foregroundColor(EventArt.rewardPanel(event) == nil ? Theme.ink : .white)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.7)
             RewardRow(reward: reward, iconSize: 14, textColor: EventArt.rewardPanel(event) == nil ? Theme.ink : .white)
         }
         .padding(6)

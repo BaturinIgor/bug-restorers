@@ -103,6 +103,12 @@ final class MergeEventTests: XCTestCase {
         XCTAssertEqual(events.eventTokenCount(e), 10, "10 gears at the start")
         events.startTokenEvent(e)
         XCTAssertEqual(events.eventTokenCount(e), 10, "start gears once")
+        // A fresh workbench is not empty: 8-10 free tier-1 starter items, row 0 left free.
+        let starters = events.mergeState(e).cells.filter { $0 != 0 }
+        XCTAssertEqual(starters.count, MergeEngine.starterItems.count)
+        XCTAssertTrue((8...10).contains(starters.count))
+        XCTAssertTrue(starters.allSatisfy { MergeItem(code: $0)?.tier == 1 })
+        XCTAssertEqual(events.mergeState(e).spawns, 0, "starters are free")
         events.onDigBoardWin(e)
         XCTAssertEqual(events.eventTokenCount(e), 13, "3 gears per win")
         XCTAssertEqual(events.mergeSpawn(e, chain: .paint), 0, "first empty cell")
@@ -156,7 +162,8 @@ final class MergeEventTests: XCTestCase {
         XCTAssertEqual(d.points, first.points)
         XCTAssertEqual(economy.coins, coins + first.coins + (first.points >= MergeRules.milestones[0] ? 100 : 0))
         XCTAssertEqual(events.progressValue(for: e), first.points)
-        XCTAssertEqual(events.mergeState(e).cells.filter { $0 != 0 }.count, 0, "items removed")
+        XCTAssertEqual(events.mergeState(e).cells.filter { $0 != 0 }.count, MergeEngine.starterItems.count,
+                       "order items removed, the starter items stay")
         XCTAssertEqual(events.mergeOrders(e).map { $0.index }, [3, 1, 2], "next order in the same slot")
         XCTAssertNil(events.mergeDeliver(e, slot: 0))
         // Points reach milestones; the goal grants the grand prize once.
@@ -267,10 +274,15 @@ final class MergeEventTests: XCTestCase {
         let t = date("2027-02-20T12:00:00Z")
         let active = EventCalendar.merged(rc: [], now: t).filter { $0.isActive(at: t) && $0.kind != .race && $0.kind != .double }
         XCTAssertEqual(active.map { $0.kind }, [.merge], "exactly one main event")
-        // March: the rotation is back, spring-themed.
+        // The week right after the seasonal merge: rotation only (no mini-game).
+        let gap = EventCalendar.events(forWeekStarting: date("2027-03-01T00:00:00Z"))
+        XCTAssertFalse(gap.contains { $0.kind == .merge || $0.kind == .board || $0.kind == .dig })
+        // March: the rotation is back, spring-themed; the year-round mini-games start beside it, neutral.
         let march = EventCalendar.events(forWeekStarting: date("2027-03-08T00:00:00Z"))
-        XCTAssertFalse(march.contains { $0.kind == .merge || $0.kind == .board || $0.kind == .dig })
         XCTAssertEqual(march.first { $0.kind != .race && $0.kind != .double }?.theme, MergeRules.springTheme)
+        let dig = march.first { $0.kind == .dig }
+        XCTAssertEqual(dig?.start, date("2027-03-08T12:00:00Z"))
+        XCTAssertNil(dig?.theme, "neutral edition outside the seasonal slots")
         XCTAssertNil(EventCalendar.events(forWeekStarting: date("2027-04-12T00:00:00Z")).first?.theme, "April is plain")
     }
 

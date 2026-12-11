@@ -158,7 +158,11 @@ final class FameCalendarTests: XCTestCase {
         XCTAssertEqual(events.schedule.map { $0.id }, ["stamp_rc", "race_rc"], "injected stores keep the plain RC schedule")
         events.nowOverride = date("2027-01-06T10:00:00Z")
         events.autoCalendar = true
-        let main = events.activeEvents.filter { $0.kind != .race && $0.kind != .double }
+        // Mini-games (dig / board / merge) run in their own slot beside the main event (EventCalendarFix.swift).
+        let main = events.activeEvents.filter { e in
+            guard let k = e.kind else { return true }
+            return ![LiveEventType.race, .double, .dig, .board, .merge].contains(k)
+        }
         XCTAssertEqual(main.map { $0.id }, ["stamp_rc"], "RC main event replaces the generated one")
         // The RC race (Sat 12-16) overlaps the generated weekend race (Sat 10:00 - Sun 22:00): RC wins.
         XCTAssertFalse(events.schedule.contains { $0.isGenerated && $0.kind == .race && $0.start == date("2027-01-09T10:00:00Z") })
