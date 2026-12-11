@@ -36,6 +36,9 @@ struct PaintingCompleteView: View {
     @State private var landed = 0
     @State private var panelIn = false
     @State private var shareLive = false
+    /// Reward chest (round 10): lid opens with a burst after the buttons come in.
+    @State private var chestOpen = false
+    @State private var chestBurst = 0
     /// Tapped to skip, or the sequence is over: pending steps do nothing.
     @State private var finished = false
 
@@ -44,7 +47,7 @@ struct PaintingCompleteView: View {
         GeometryReader { geo in
             let compact = geo.size.height < 720
             let stageW = min(geo.size.width - 40, compact ? 320 : 360)
-            let stageH = stageW * (compact ? 0.78 : 0.96)
+            let stageH = stageW * (compact ? 0.68 : 0.92)
             ZStack {
                 // Spotlight: the room darkens and a cone of light falls on the painting.
                 Color.black.opacity(spotlight ? 0.45 : 0.25)
@@ -54,7 +57,7 @@ struct PaintingCompleteView: View {
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
 
-                VStack(spacing: compact ? 10 : 14) {
+                VStack(spacing: compact ? 8 : 12) {
                     Spacer(minLength: 4)
                     Text(L("complete.title"))
                         .font(Theme.heading(compact ? 26 : 30))
@@ -72,12 +75,18 @@ struct PaintingCompleteView: View {
                         .offset(y: plaqueIn || reduceMotion ? 0 : 40)
                         .opacity(plaqueIn ? 1 : 0)
 
+                    rewardPanel(p, compact: compact)
+                        .frame(maxWidth: 400)
+                        .padding(.horizontal, 20)
+                        .opacity(panelIn ? 1 : 0)
+                        .offset(y: panelIn || reduceMotion ? 0 : 30)
+
                     Text(p.localizedFact)
-                        .font(Theme.font(compact ? 13 : 14, .bold))
+                        .font(Theme.font(13, .bold))
                         .foregroundColor(Theme.ink)
                         .multilineTextAlignment(.center)
                         .lineLimit(compact ? 3 : 4)
-                        .minimumScaleFactor(0.75)
+                        .minimumScaleFactor(0.93)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: 360)
                         .creamPanel(padding: 10)
@@ -267,7 +276,11 @@ struct PaintingCompleteView: View {
             }
             at(1.6) { withAnimation(.easeOut(duration: 0.3)) { plaqueIn = true } }
             at(2.4) { withAnimation(.easeOut(duration: 0.4)) { hallIn = true; hung = true } }
-            at(3.0) { withAnimation(.easeOut(duration: 0.3)) { panelIn = true }; finished = true }
+            at(3.0) {
+                withAnimation(.easeOut(duration: 0.3)) { panelIn = true; chestOpen = true }
+                SoundEngine.shared.play(.coin)
+                finished = true
+            }
             return
         }
         // 0.0 s: the grimy painting appears.
@@ -317,6 +330,7 @@ struct PaintingCompleteView: View {
         }
         // 5.9 s: fact and buttons.
         at(5.9) { withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { panelIn = true } }
+        at(6.3) { openChest() }
         at(6.4) {
             shareLive = true
             finished = true
@@ -328,7 +342,11 @@ struct PaintingCompleteView: View {
         guard !finished else { return }
         finished = true
         withAnimation(.easeOut(duration: 0.25)) { finalState() }
-        if !reduceMotion { landed += 1 }
+        if !reduceMotion {
+            landed += 1
+            chestBurst += 1
+            SoundEngine.shared.play(.coin)
+        }
     }
 
     private func finalState() {
@@ -343,7 +361,103 @@ struct PaintingCompleteView: View {
         hallIn = true
         hung = true
         panelIn = true
+        chestOpen = true
         shareLive = !SnapshotMode.isActive
+    }
+
+    /// The chest pops open: bounce, ring, sparks, coin sound.
+    private func openChest() {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.45)) { chestOpen = true }
+        chestBurst += 1
+        SoundEngine.shared.play(.coin)
+        Haptics.shared.success()
+    }
+
+    // MARK: Reward
+
+    /// Painting reward chest (granted in `Economy.recordPaintingFragment`), museum fame and the hall progress.
+    private func rewardPanel(_ p: Painting, compact: Bool) -> some View {
+        let reward = Economy.paintingReward(isMasterpiece: p.isMasterpiece)
+        return HStack(spacing: 12) {
+            ZStack {
+                ShopGlow().frame(width: 84, height: 70).opacity(chestOpen ? 1 : 0)
+                chestArt
+                    .frame(width: compact ? 48 : 56, height: compact ? 48 : 56)
+                    .scaleEffect(chestOpen ? 1 : 0.7)
+                RingFlash(trigger: chestBurst, color: Theme.goldLight)
+                    .frame(width: 80, height: 80)
+                SparkBurst(trigger: chestBurst, count: 28, color: Theme.goldLight, speed: 190)
+                    .frame(width: 10, height: 10)
+            }
+            .frame(width: compact ? 52 : 60, height: compact ? 52 : 60)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(L("complete.reward"))
+                    .font(Theme.font(12, .heavy))
+                    .foregroundColor(Theme.inkSoft)
+                    .labelLines(L("complete.reward"), 1, minScale: 1)
+                HStack(spacing: 10) {
+                    ForEach(reward.displayItems) { item in
+                        HStack(spacing: 3) {
+                            RewardIcon(item: item, size: 22)
+                            Text(item.amount)
+                                .font(Theme.display(17))
+                                .foregroundColor(Theme.ink)
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                    }
+                    HStack(spacing: 3) {
+                        if UIKitArt.has("med_fame") {
+                            KitImage(name: "med_fame").frame(width: 24, height: 24)
+                        } else {
+                            Image(systemName: "star.circle.fill")
+                                .font(.system(size: 20, weight: .bold))
+                                .foregroundColor(Theme.goldDark)
+                        }
+                        Text("+\(MuseumFame.pointsPainting)")
+                            .font(Theme.display(17))
+                            .foregroundColor(Theme.ink)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                }
+                .scaleEffect(chestOpen ? 1 : 0.6, anchor: .leading)
+                .opacity(chestOpen ? 1 : 0)
+                if let line = hallProgressLine(p) {
+                    Text(line)
+                        .font(Theme.font(12, .bold))
+                        .foregroundColor(Theme.inkSoft)
+                        .labelLines(line, 2, minScale: 1)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, compact ? 6 : 8)
+        .glossyTile(.gold, cornerRadius: 16, highlight: chestOpen)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var chestArt: some View {
+        let name = chestOpen ? "ui_chest_gold_open" : "ui_chest_gold"
+        if UIKitArt.has(name) {
+            KitImage(name: name)
+        } else {
+            Image(systemName: chestOpen ? "shippingbox" : "shippingbox.fill")
+                .font(.system(size: 30, weight: .bold))
+                .foregroundColor(Theme.goldDark)
+        }
+    }
+
+    /// "Возрождение: 3/6 картин" (campaign halls only).
+    private func hallProgressLine(_ p: Painting) -> String? {
+        guard let hall = p.hallKind else { return nil }
+        let all = PaintingStore.shared.paintings(in: hall)
+        guard !all.isEmpty else { return nil }
+        let done = all.filter { Economy.shared.isPaintingComplete($0.id) }.count
+        if done >= all.count { return LF("complete.hall_done", L(hall.nameKey)) }
+        return LF("complete.hall_progress", L(hall.nameKey), done, all.count)
     }
 }
 

@@ -15,7 +15,7 @@ enum RCFallbacks {
         "ab_group_label": #"control"#,
         "ad_chest": #"{"seals":20,"reward":{"gems":5,"packs":{"rare":1},"boosters":{"vacuum":1}}}"#,
         "ad_goal_chest": #"{"coins":21,"packs":{"single":1},"booster_chance":0.5}"#,
-        "ad_ladder": #"[{"step":1,"reward":{"coins":30}},{"step":3,"reward":{"chest":"ad_goal"}},{"step":5,"reward":{"boosters":{"undo":1}}},{"step":8,"reward":{"coins":50,"packs":{"single":1}}},{"step":12,"reward":{"gems":3,"packs":{"common":1},"week_seal":1}}]"#,
+        "ad_ladder": #"[{"step":1,"reward":{"coins":50}},{"step":3,"reward":{"chest":"ad_goal"}},{"step":5,"reward":{"coins":50,"boosters":{"undo":1}}},{"step":8,"reward":{"coins":80,"packs":{"single":1}}},{"step":12,"reward":{"gems":8,"packs":{"rare":1},"week_seal":1}}]"#,
         "ad_week_seals_for_exclusive": #"3"#,
         "ads_continue_first_attempt_only": #"true"#,
         "ads_continue_per_attempt": #"1"#,

@@ -52,12 +52,14 @@ enum PaintedRewardText {
     }
 }
 
-/// Daily task reward: what the task keys really give. A pass running -> the painted pass ticket with
-/// "+N" pass steps (keys / tokens_per_step), or the pass token with the key count when they don't make
-/// whole steps; no pass -> the coins the keys convert to (LiveEvents.onTokens), so it never shows a
-/// dice / brush token that reads as another event's currency.
+/// Daily task reward: what a claim really gives (round 10: the label showed "12" while the claim gave
+/// 30 coins + 6 keys). The task coins always show with the coin icon; the keys show as the painted pass
+/// ticket with "+N" pass steps (keys / tokens_per_step), or the pass token with the key count when they
+/// don't make whole steps; no pass -> the keys turn into coins (LiveEvents.onTokens) and are added to the
+/// coin amount, so it never shows a dice / brush token that reads as another event's currency.
 struct DailyTaskRewardLabel: View {
     let tokens: Int
+    var coins: Int = 0
     let pass: LiveEventDef?
     var iconSize: CGFloat = 24
     var fontSize: CGFloat = 18
@@ -65,34 +67,48 @@ struct DailyTaskRewardLabel: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            icon
-            Text(text)
-                .font(Theme.display(fontSize))
-                .foregroundColor(color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+            if coinTotal > 0 {
+                CoinIcon(size: iconSize)
+                Text(CoinLabel.grouped(coinTotal))
+                    .font(Theme.display(fontSize))
+                    .foregroundColor(color)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            if pass != nil && tokens > 0 {
+                tokenIcon
+                    .padding(.leading, coinTotal > 0 ? 4 : 0)
+                Text(tokenText)
+                    .font(Theme.display(fontSize))
+                    .foregroundColor(color)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(pass != nil ? L("pass.season.title") + " " + text : text))
+        .accessibilityLabel(Text(accessibilityText))
     }
 
     private var perStep: Int { max(1, pass?.int("tokens_per_step", 3) ?? 1) }
     private var wholeSteps: Bool { pass != nil && tokens > 0 && tokens % perStep == 0 }
-    private var coins: Int { tokens * max(0, RemoteConfigService.shared.int(.eventTokensToCoins)) }
+    /// Keys as coins when no pass runs.
+    private var tokenCoins: Int { pass == nil ? tokens * max(0, RemoteConfigService.shared.int(.eventTokensToCoins)) : 0 }
+    private var coinTotal: Int { max(0, coins) + tokenCoins }
 
-    private var text: String {
-        if wholeSteps { return "+\(tokens / perStep)" }
-        if pass == nil && coins > 0 { return CoinLabel.grouped(coins) }
-        return "\(tokens)"
+    private var tokenText: String { wholeSteps ? "+\(tokens / perStep)" : "\(tokens)" }
+
+    private var accessibilityText: String {
+        var parts: [String] = []
+        if coinTotal > 0 { parts.append(CoinLabel.grouped(coinTotal)) }
+        if pass != nil && tokens > 0 { parts.append(L("pass.season.title") + " " + tokenText) }
+        return parts.joined(separator: ", ")
     }
 
-    @ViewBuilder private var icon: some View {
+    @ViewBuilder private var tokenIcon: some View {
         if wholeSteps, let art = ["med_pass", "ev_pass"].first(where: { UIKitArt.has($0) }) {
             KitImage(name: art)
                 .frame(width: iconSize * 1.1, height: iconSize * 1.1)
                 .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
-        } else if pass == nil && coins > 0 {
-            CoinIcon(size: iconSize)
         } else {
             EventTokenIcon(size: iconSize, event: pass)
         }

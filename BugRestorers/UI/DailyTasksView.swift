@@ -13,6 +13,9 @@ struct DailyTasksView: View {
     let onClose: () -> Void
     @ObservedObject private var daily = DailySystems.shared
     @ObservedObject private var events = LiveEvents.shared
+    /// Bonus chest claim animation: lid opens, sparks, bounce.
+    @State private var chestBurst = 0
+    @State private var chestPop = false
 
     var body: some View {
         Popup(title: L("tasks.title"), onClose: onClose) {
@@ -32,6 +35,7 @@ struct DailyTasksView: View {
                 ForEach(daily.tasks) { task in
                     taskRow(task)
                 }
+                bonusChest
             }
             .padding(.top, -10)
         }
@@ -75,6 +79,85 @@ struct DailyTasksView: View {
             .padding(.vertical, 8)
             .background(TodayTileBackground(art: "panel_gold", fallback: Theme.gold.opacity(0.3)))
             .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Bonus chest for claiming all three tasks: fills 0/3 -> 3/3 with every claim, then opens with a burst.
+    private var bonusChest: some View {
+        let total = max(1, daily.tasks.count)
+        let done = min(total, daily.claimedTasksCount)
+        let opened = daily.tasksBonusClaimed
+        let ready = daily.canClaimTasksBonus
+        let reward = DailySystems.tasksBonusReward
+        return HStack(spacing: 10) {
+            ZStack {
+                if ready || opened {
+                    ShopGlow().frame(width: 76, height: 64).opacity(opened ? 0.5 : 1)
+                }
+                chestArt(open: opened)
+                    .frame(width: 52, height: 52)
+                    .scaleEffect(chestPop ? 1.25 : 1)
+                    .rotationEffect(.degrees(ready ? -4 : 0))
+                    .juicePulse(ready, amount: 0.07, period: 1.1)
+                RingFlash(trigger: chestBurst, color: Theme.goldLight)
+                    .frame(width: 70, height: 70)
+                SparkBurst(trigger: chestBurst, count: 30, color: Theme.goldLight, speed: 170)
+                    .frame(width: 10, height: 10)
+            }
+            .frame(width: 56, height: 56)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(L("tasks.bonus.title"))
+                    .font(Theme.font(14, .heavy))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.86)
+                    .fixedSize(horizontal: false, vertical: true)
+                KitProgressBar(value: Double(done) / Double(total), fill: .gold, height: 18, label: "\(done)/\(total)")
+            }
+            Group {
+                if opened {
+                    TodayCheckBadge(size: 32)
+                } else if ready {
+                    Button {
+                        if daily.claimTasksBonus() != nil {
+                            SoundEngine.shared.play(.coin)
+                            Haptics.shared.success()
+                            chestBurst += 1
+                            withAnimation(.spring(response: 0.25, dampingFraction: 0.45)) { chestPop = true }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { chestPop = false }
+                            }
+                            if reward.packs.values.reduce(0, +) > 0 {
+                                AppRouter.shared.replace(.dailyTasks, with: .packOpen)
+                            }
+                        }
+                    } label: {
+                        RewardRow(reward: reward, iconSize: 18, textColor: .white)
+                    }
+                    .buttonStyle(TodayPillStyle(kind: .green, fontSize: 15, height: 34))
+                    .fixedSize()
+                    .juicePulse(true, amount: 0.05, period: 1.3)
+                } else {
+                    RewardRow(reward: reward, iconSize: 22, textColor: Theme.goldDark)
+                        .fixedSize()
+                }
+            }
+            .frame(minWidth: 56)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(TodayTileBackground(art: "panel_gold", fallback: Theme.gold.opacity(0.3)))
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func chestArt(open: Bool) -> some View {
+        let name = open ? "ui_chest_gold_open" : "ui_chest_gold"
+        if UIKitArt.has(name) {
+            KitImage(name: name)
+        } else {
+            Image(systemName: open ? "shippingbox" : "shippingbox.fill")
+                .font(.system(size: 30, weight: .bold))
+                .foregroundColor(Theme.goldDark)
         }
     }
 
@@ -130,15 +213,16 @@ struct DailyTasksView: View {
                         Haptics.shared.success()
                     }
                 } label: {
-                    DailyTaskRewardLabel(tokens: t.rewardTokens, pass: events.activePass, iconSize: 20, fontSize: 15,
-                                         color: .white)
+                    DailyTaskRewardLabel(tokens: t.rewardTokens, coins: t.rewardCoins, pass: events.activePass,
+                                         iconSize: 18, fontSize: 15, color: .white)
                 }
                 .buttonStyle(TodayPillStyle(kind: .green, fontSize: 15, height: 34))
                 .fixedSize()
                 .juicePulse(true, amount: 0.05, period: 1.3)
             } else {
                 // The pass ticket with "+N" pass steps (not a dice / brush token of another event).
-                DailyTaskRewardLabel(tokens: t.rewardTokens, pass: events.activePass, iconSize: 26, fontSize: 18)
+                DailyTaskRewardLabel(tokens: t.rewardTokens, coins: t.rewardCoins, pass: events.activePass,
+                                     iconSize: 22, fontSize: 16)
                     .frame(minWidth: 56)
             }
         }

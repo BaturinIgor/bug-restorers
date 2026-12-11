@@ -181,6 +181,8 @@ struct DailyState: Codable, Equatable {
     var doubleToday: Int = 0
     var lifeAdsToday: Int = 0
     var interstitialsToday: Int = 0
+    /// Bonus chest of the day for claiming all daily tasks (DailySystems.claimTasksBonus).
+    var tasksBonusClaimed: Bool = false
 }
 
 extension DailyState {
@@ -202,6 +204,7 @@ extension DailyState {
         doubleToday = c.value(.doubleToday, 0)
         lifeAdsToday = c.value(.lifeAdsToday, 0)
         interstitialsToday = c.value(.interstitialsToday, 0)
+        tasksBonusClaimed = c.value(.tasksBonusClaimed, false)
     }
 }
 
