@@ -111,7 +111,7 @@ jobs:
           ls "$RUNNER_TEMP/screens" | wc -l
 
       - name: Push screenshots to branch `screens`
-        if: inputs.mode == 'screens'
+        if: always() && inputs.mode == 'screens'
         run: |
           cd "$RUNNER_TEMP/screens"
           git init -q -b screens && git add -A

@@ -27,7 +27,7 @@ final class ScreenshotTests: XCTestCase {
             ("home", AnyView(HomeView())),
             ("settings", AnyView(SettingsView(onClose: {}))),
             ("shop", AnyView(ShopView(source: "test", onClose: {}))),
-            ("vip", AnyView(VIPView(placement: "test").museumBackground())),
+            ("vip", AnyView(VIPView(placement: "test", onClose: {}).museumBackground())),
             ("profile", AnyView(ProfileView(onClose: {}))),
             onHome("daily_reward", DailyRewardView(onClose: {})),
             onHome("wheel", LuckyWheelView(onClose: {})),
