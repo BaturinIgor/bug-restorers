@@ -659,71 +659,7 @@ struct FirstHardScene: View {
 
 // MARK: - Museum scenes
 
-/// "The lobby is open!" (<= 12 s): ribbon cut, visitors, confetti, fanfare, the room reward.
-struct RoomOpenedScene: View {
-    let roomId: String
-    let onClose: () -> Void
-    @State private var cut = false
-    @State private var burst = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var def: MuseumRoomDef? { Museum.shared.roomDefs.first(where: { $0.id == roomId }) }
-
-    var body: some View {
-        SceneStage(onSkip: finish) {
-            VStack(spacing: 16) {
-                SceneTitle(text: LF("museum.room_open", def.map { Museum.shared.roomTitle($0.id) } ?? ""))
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(Theme.backgroundLift)
-                    VisitorsLayer(count: 8, stops: [0.15, 0.3, 0.45, 0.6, 0.75, 0.9], goldStops: [], benchStop: nil,
-                                  exclaimAt: Date())
-                    ribbon
-                }
-                .frame(height: 200)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(SparkBurst(trigger: burst, count: 30, color: Theme.goldLight, speed: 260, confetti: true))
-                HStack(spacing: 8) {
-                    BlestkiIcon(size: 16)
-                    Text(L("museum.room_reward"))
-                        .font(Theme.font(15, .heavy))
-                        .foregroundColor(Theme.textOnDark)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                PrimaryButton(L("museum.room_hooray"), systemImage: "party.popper.fill", kind: .green, fullWidth: true) {
-                    finish()
-                }
-            }
-        }
-        .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { cut = true }
-                burst += 1
-                SoundEngine.shared.play(.fanfare)
-                Haptics.shared.play(.win)
-            }
-        }
-    }
-
-    private var ribbon: some View {
-        HStack(spacing: 0) {
-            Rectangle().fill(Theme.red).frame(height: 14)
-                .rotationEffect(.degrees(cut && !reduceMotion ? 25 : 0), anchor: .leading)
-            Rectangle().fill(Theme.red).frame(height: 14)
-                .rotationEffect(.degrees(cut && !reduceMotion ? -25 : 0), anchor: .trailing)
-        }
-        .opacity(cut ? 0.4 : 1)
-    }
-
-    private func finish() {
-        OnboardingDirector.shared.markShown(.lobbyOpen)
-        onClose()
-        let isLobby = Museum.shared.roomDefs.first?.id == roomId
-        if isLobby && GoldenHall.shared.isTeaserVisible {
-            AppRouter.shared.enqueue(.goldenDoors)
-        }
-    }
-}
+// RoomOpenedScene ("<Room>: hall open!") lives in MuseumHallFix.swift.
 
 /// Cliffhanger: the golden doors (N/12 gold frames), then the Renaissance hall under scaffolding.
 struct GoldenDoorsTeaserScene: View {

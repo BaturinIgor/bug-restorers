@@ -328,11 +328,16 @@ struct CoinLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             CoinIcon(size: size + 6)
-            Text(CoinLabel.format(amount))
+            // Fixed slot as wide as a 4-digit amount ("8 888"; bigger amounts are "12K" / "1.2M"):
+            // 99 -> 100 -> 1 000 never resizes the pill.
+            ZStack(alignment: .trailing) {
+                Text(CoinLabel.format(8_888)).hidden().accessibilityHidden(true)
+                Text(CoinLabel.format(amount))
+                    .contentTransition(.numericText())
+            }
                 .font(Theme.display(size))
                 .foregroundColor(Theme.textOnDark)
                 .monospacedDigit()
-                .contentTransition(.numericText())
                 .lineLimit(1)
                 .fixedSize()
             if let onPlus {
@@ -462,11 +467,16 @@ struct GemLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             GemIcon(size: size + 6)
-            Text(CoinLabel.format(amount))
+            // Fixed slot as wide as a 4-digit amount ("8 888"; bigger amounts are "12K" / "1.2M"):
+            // 99 -> 100 -> 1 000 never resizes the pill.
+            ZStack(alignment: .trailing) {
+                Text(CoinLabel.format(8_888)).hidden().accessibilityHidden(true)
+                Text(CoinLabel.format(amount))
+                    .contentTransition(.numericText())
+            }
                 .font(Theme.display(size))
                 .foregroundColor(Theme.textOnDark)
                 .monospacedDigit()
-                .contentTransition(.numericText())
                 .lineLimit(1)
                 .fixedSize()
             if let onPlus {
@@ -531,21 +541,29 @@ struct LivesLabel: View {
                             .foregroundColor(.white)
                     }
                 }
-                if let until = economy.unlimitedLivesUntil {
-                    Text(TimeFormat.short(Int(until.timeIntervalSinceNow)))
-                        .font(Theme.font(size * 0.85, .bold))
-                        .foregroundColor(Theme.textOnDark)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .fixedSize()
-                } else if let secs = economy.secondsToNextLife() {
-                    Text(TimeFormat.short(secs))
-                        .font(Theme.font(size * 0.85, .bold))
-                        .foregroundColor(Theme.textOnDark)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .fixedSize()
+                // One fixed slot for the timer and "Full": the pill keeps its width when lives refill or run out.
+                let full = L("lives.full_short")
+                let shown: String = {
+                    if let until = economy.unlimitedLivesUntil { return TimeFormat.short(Int(until.timeIntervalSinceNow)) }
+                    if let secs = economy.secondsToNextLife() { return TimeFormat.short(secs) }
+                    return full
+                }()
+                // Regen timer is under an hour ("29:59"); unlimited lives may show hours / days for their whole run.
+                let tpl: [String] = economy.unlimitedLivesUntil != nil
+                    ? TimeFormat.templates(Int(economy.unlimitedLivesUntil?.timeIntervalSinceNow ?? 0))
+                    : ["88:88"]
+                ZStack(alignment: .leading) {
+                    ForEach(Array(tpl.enumerated()), id: \.offset) { _, t in
+                        Text(t).hidden().accessibilityHidden(true)
+                    }
+                    Text(full).hidden().accessibilityHidden(true)
+                    Text(shown)
                 }
+                    .font(Theme.font(size * 0.85, .bold))
+                    .foregroundColor(Theme.textOnDark)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)

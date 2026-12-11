@@ -16,6 +16,8 @@ struct GoldenHallView: View {
     @ObservedObject private var museum = Museum.shared
     /// Decoration task opened in the popup (by index).
     @State private var openTask: Int? = nil
+    /// Legend picker for the pedestal (game popup, not a system sheet).
+    @State private var choosingLegend = false
 
     var body: some View {
         VStack(spacing: 10) {
@@ -24,7 +26,7 @@ struct GoldenHallView: View {
             if hall.isUnlocked {
                 // One screen: the hall (with the pedestal), 12 wall slots in two rows, six decoration medallions.
                 VStack(spacing: 12) {
-                    GoldenHallStage()
+                    GoldenHallStage(choosingLegend: $choosingLegend)
                         .frame(minHeight: 120, maxHeight: .infinity)
                     GoldenSlotsGrid()
                     GoldenTasksGrid(openTask: $openTask)
@@ -54,7 +56,8 @@ struct GoldenHallView: View {
         )
         .overlay {
             if let i = openTask, let task = hall.tasks.first(where: { $0.index == i }) {
-                Popup(title: GoldenHall.shared.taskTitle(task), onClose: { openTask = nil }) {
+                // Ribbon: the short section name; the full task name wraps inside the body (never "...").
+                Popup(title: L("golden.tasks"), onClose: { openTask = nil }) {
                     GoldenTaskRow(task: task) { openTask = nil }
                         .padding(.horizontal, 4)
                         .padding(.bottom, 6)
@@ -62,7 +65,14 @@ struct GoldenHallView: View {
                 .transition(.opacity.combined(with: .scale(scale: 0.92)))
             }
         }
+        .overlay {
+            if choosingLegend {
+                GoldenLegendPicker(onClose: { choosingLegend = false })
+                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+            }
+        }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: openTask)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: choosingLegend)
         .onAppear {
             SoundEngine.shared.setMusicTheme(.goldenHall)
             let days = OnboardingDirector.shared.secondsSinceInstall / 86_400
@@ -151,6 +161,7 @@ struct GoldenHallLocked: View {
 
 /// The hall itself: gilded walls, special visitors and the pedestal with a legendary skin.
 struct GoldenHallStage: View {
+    @Binding var choosingLegend: Bool
     @ObservedObject private var hall = GoldenHall.shared
 
     var body: some View {
@@ -190,7 +201,7 @@ struct GoldenHallStage: View {
                 .frame(maxHeight: .infinity, alignment: .top)
                 .padding(.top, 10)
             }
-            GoldenPedestalCard()
+            GoldenPedestalCard(choosing: $choosingLegend)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(8)
         }
@@ -286,19 +297,16 @@ struct GoldenSlotsGrid: View {
 struct GoldenPedestalCard: View {
     @ObservedObject private var hall = GoldenHall.shared
     @ObservedObject private var economy = Economy.shared
-    @State private var choosing = false
+    @Binding var choosing: Bool
 
     private var candidates: [SkinDef] { economy.ownedSkinDefs.filter { $0.rarity >= .legendary } }
 
     var body: some View {
         Button {
-            if candidates.isEmpty {
-                Haptics.shared.warning()
-                AppRouter.shared.showToast(L("golden.pedestal_empty"))
-            } else {
-                SoundEngine.shared.play(.click)
-                choosing = true
-            }
+            // Always the game popup: with no legend yet it shows where to get them.
+            SoundEngine.shared.play(.click)
+            Haptics.shared.selection()
+            choosing = true
         } label: {
             VStack(spacing: 2) {
                 ZStack {
@@ -324,16 +332,6 @@ struct GoldenPedestalCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(L("golden.pedestal")))
-        .confirmationDialog(L("golden.pedestal"), isPresented: $choosing, titleVisibility: .visible) {
-            ForEach(candidates) { s in
-                Button(s.name) {
-                    hall.pedestalSkinId = s.id
-                    SoundEngine.shared.play(.stamp)
-                    Haptics.shared.success()
-                }
-            }
-            Button(L("common.cancel"), role: .cancel) {}
-        }
     }
 }
 
@@ -410,77 +408,4 @@ struct GoldenTasksGrid: View {
     }
 }
 
-/// One decoration task (in its popup): the variants and the blestki / gems prices.
-struct GoldenTaskRow: View {
-    /// Variants per task in museum.json `golden_hall` (gold leaf / rose gold).
-    static let variants = 2
-    let task: GoldenTask
-    var onBought: () -> Void = {}
-    @ObservedObject private var hall = GoldenHall.shared
-    @ObservedObject private var showcase = Showcase.shared
-    @State private var variant = 0
-
-    var body: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 8) {
-                ForEach(0..<GoldenTaskRow.variants, id: \.self) { v in
-                    let chosen = (task.done ? (task.variant ?? 0) : variant) == v
-                    Button {
-                        Haptics.shared.selection()
-                        if task.done { hall.setVariant(taskIndex: task.index, variant: v) } else { variant = v }
-                    } label: {
-                        Text(LF("golden.variant", v + 1))
-                            .font(Theme.display(15))
-                            .foregroundColor(chosen ? Theme.ink : Theme.inkSoft)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                            .background(Capsule().fill(chosen ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.creamDark)))
-                            .overlay(Capsule().strokeBorder(chosen ? Theme.goldDark : Color.clear, lineWidth: 1.5))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            if !task.done {
-                HStack(spacing: 8) {
-                    if showcase.showBlestkiPrice {
-                        Button {
-                            pay(.blestki)
-                        } label: {
-                            HStack(spacing: 4) {
-                                BlestkiIcon(size: 16, tint: .white)
-                                Text("\(task.blestki)").monospacedDigit()
-                            }
-                        }
-                        .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 17))
-                    }
-                    if showcase.showGemsPrice {
-                        Button {
-                            pay(.gems)
-                        } label: {
-                            HStack(spacing: 4) {
-                                GemIcon(size: 18)
-                                Text("\(task.gems)").monospacedDigit()
-                            }
-                        }
-                        .buttonStyle(BulgeButtonStyle(kind: .blue, fullWidth: true, fontSize: 17))
-                    }
-                }
-            }
-        }
-    }
-
-    private func pay(_ c: PayCurrency) {
-        if hall.buy(taskIndex: task.index, variant: variant, currency: c) {
-            SoundEngine.shared.play(.stamp)
-            Haptics.shared.success()
-            onBought()
-        } else if c == .gems {
-            GemsFeedback.notEnoughGems(openShop: true)
-        } else {
-            Haptics.shared.warning()
-            AppRouter.shared.showToast(L("showcase.not_enough_blestki"))
-        }
-    }
-}
+// GoldenTaskRow (decoration variants with painted previews) lives in MuseumHallFix.swift.
