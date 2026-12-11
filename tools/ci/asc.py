@@ -4,6 +4,9 @@ Env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, BUNDLE_ID.  Usage: asc.py <command>
 Commands:
   status        - team check: lists bundle ids and apps visible to the key
   bundle        - registers BUNDLE_ID (explicit, iOS) if missing and enables Game Center + iCloud
+  meta_show     - store listing: version state, locales present, text lengths
+  meta_push [locales] - l10n/appstore_metadata.json -> appInfo + version localizations (never submits)
+  shots_push [locales] - $SHOTS_DIR/<locale>/<APP_IPHONE_67|APP_IPAD_PRO_3GEN_129>/*.png -> screenshot sets (replaces)
 Prints a markdown report (also appended to $GITHUB_STEP_SUMMARY)."""
 import os, sys, time, json
 import jwt, requests
@@ -438,11 +441,162 @@ def cmd_age_set():
             say(f"- {st}: PATCH failed: {e}")
     cmd_age_show()
 
+# ---- Store listing (texts + screenshots). Never submits for review. ----
+EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
+# our l10n/appstore_metadata.json codes -> App Store Connect locale codes (identical today, kept explicit)
+ASC_LOCALE = {k: k for k in ["en-US", "ru", "de-DE", "fr-FR", "es-ES", "es-MX", "it", "pt-BR", "ja", "ko", "zh-Hans",
+                             "zh-Hant", "tr", "pl", "nl-NL", "sv", "id", "th", "vi", "uk", "ar-SA"]}
+
+def store_meta():
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "l10n", "appstore_metadata.json")
+    return json.load(open(p, encoding="utf-8"))
+
+def _state(a):
+    return a.get("appVersionState") or a.get("appStoreState") or a.get("state")
+
+def editable_version(create=False):
+    aid = app_id()
+    vs = call("GET", f"/apps/{aid}/appStoreVersions", params={"filter[platform]": "IOS", "limit": 20}).get("data", [])
+    for v in vs:
+        if v["attributes"].get("appStoreState") in EDITABLE or v["attributes"].get("appVersionState") in EDITABLE:
+            return v, vs
+    if not create: return None, vs
+    v = call("POST", "/appStoreVersions", {"data": {"type": "appStoreVersions",
+        "attributes": {"platform": "IOS", "versionString": "1.0.0"},
+        "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
+    say(f"- created appStoreVersion 1.0.0 ({v['id']})")
+    return v, vs
+
+def editable_info():
+    infos = call("GET", f"/apps/{app_id()}/appInfos").get("data", [])
+    for i in infos:
+        if _state(i["attributes"]) in EDITABLE: return i, infos
+    # a never-released app has a single appInfo; use it if nothing else matched
+    return (infos[0] if len(infos) == 1 else None), infos
+
+def cmd_meta_show():
+    aid = app_id()
+    app = call("GET", f"/apps/{aid}")["data"]["attributes"]
+    say(f"- App `{app.get('name')}` primaryLocale {app.get('primaryLocale')}")
+    v, vs = editable_version()
+    for x in vs:
+        say(f"- version {x['attributes'].get('versionString')}: {_state(x['attributes'])} / {x['attributes'].get('appStoreState')} ({x['id']})")
+    info, infos = editable_info()
+    for i in infos: say(f"- appInfo {i['id']}: {_state(i['attributes'])}")
+    if info:
+        locs = paged(f"/v1/appInfos/{info['id']}/appInfoLocalizations")
+        say(f"- appInfo localizations ({len(locs)}): " + ", ".join(
+            f"{l['attributes']['locale']}[n{len(l['attributes'].get('name') or '')}/s{len(l['attributes'].get('subtitle') or '')}"
+            f"{'/pp' if l['attributes'].get('privacyPolicyUrl') else ''}]" for l in locs))
+    if v:
+        locs = paged(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")
+        say(f"- version {v['attributes'].get('versionString')} localizations ({len(locs)}): " + ", ".join(
+            f"{l['attributes']['locale']}[d{len(l['attributes'].get('description') or '')}/k{len((l['attributes'].get('keywords') or '').encode())}"
+            f"/p{len(l['attributes'].get('promotionalText') or '')}{'/su' if l['attributes'].get('supportUrl') else ''}]" for l in locs))
+
+def _upsert(kind, parent_rel, parent_type, parent_id, have, locale, attrs):
+    if locale in have:
+        call("PATCH", f"/{kind}/{have[locale]}", {"data": {"type": kind, "id": have[locale], "attributes": attrs}})
+        return "updated"
+    call("POST", f"/{kind}", {"data": {"type": kind, "attributes": dict(attrs, locale=locale),
+        "relationships": {parent_rel: {"data": {"type": parent_type, "id": parent_id}}}}})
+    return "created"
+
+def cmd_meta_push(only=None):
+    m = store_meta()
+    aid = app_id()
+    primary = call("GET", f"/apps/{aid}")["data"]["attributes"].get("primaryLocale")
+    v, _ = editable_version(create=True)
+    info, _ = editable_info()
+    if not info: raise RuntimeError("no editable appInfo")
+    say(f"- primaryLocale {primary}; version {v['attributes'].get('versionString')} ({_state(v['attributes'])}); appInfo {info['id']}")
+    have_i = {l["attributes"]["locale"]: l["id"] for l in paged(f"/v1/appInfos/{info['id']}/appInfoLocalizations")}
+    have_v = {l["attributes"]["locale"]: l["id"] for l in paged(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")}
+    locs = list(m["locales"])
+    if primary in m["locales"]: locs.remove(primary); locs.insert(0, primary)   # primary first
+    errors = 0
+    for ours in locs:
+        if only and ours not in only: continue
+        L = m["locales"][ours]; loc = ASC_LOCALE.get(ours, ours); res = []
+        try:
+            res.append("info " + _upsert("appInfoLocalizations", "appInfo", "appInfos", info["id"], have_i, loc, {
+                "name": L["name"], "subtitle": L["subtitle"], "privacyPolicyUrl": L.get("privacy_url") or m["privacy_url"]}))
+        except Exception as e:
+            errors += 1; res.append(f"info ERROR {e}")
+        try:
+            attrs = {"description": L["description"], "keywords": L["keywords"], "promotionalText": L["promotional_text"],
+                     "supportUrl": L.get("support_url") or m["support_url"]}
+            if L.get("marketing_url"): attrs["marketingUrl"] = L["marketing_url"]
+            res.append("version " + _upsert("appStoreVersionLocalizations", "appStoreVersion", "appStoreVersions", v["id"], have_v, loc, attrs))
+        except Exception as e:
+            errors += 1; res.append(f"version ERROR {e}")
+        say(f"- {loc}: " + "; ".join(res))
+    say(f"- done, {errors} errors")
+    if errors: raise RuntimeError(f"{errors} locale errors")
+
+SHOT_TYPES = ["APP_IPHONE_67", "APP_IPAD_PRO_3GEN_129"]
+
+def cmd_shots_push(only=None):
+    """Screenshots from $SHOTS_DIR/<locale>/<displayType>/*.png (default store/screens), sorted by name, max 10.
+    Replaces every screenshot in each set it uploads to (they are all ours), so reruns are idempotent."""
+    import hashlib
+    root = os.environ.get("SHOTS_DIR") or "store/screens"
+    v, _ = editable_version()
+    if not v: raise RuntimeError("no editable appStoreVersion")
+    have_v = {l["attributes"]["locale"]: l["id"] for l in paged(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")}
+    if not os.path.isdir(root): raise RuntimeError(f"no screenshots folder {root}")
+    for ours in sorted(os.listdir(root)):
+        if only and ours not in only: continue
+        loc = ASC_LOCALE.get(ours, ours)
+        if loc not in have_v: say(f"- {loc}: no version localization (run meta_push first)"); continue
+        sets = {s["attributes"]["screenshotDisplayType"]: s["id"]
+                for s in paged(f"/v1/appStoreVersionLocalizations/{have_v[loc]}/appScreenshotSets")}
+        for t in SHOT_TYPES:
+            d = os.path.join(root, ours, t)
+            files = sorted(f for f in os.listdir(d) if f.lower().endswith((".png", ".jpg", ".jpeg"))) if os.path.isdir(d) else []
+            if not files: continue
+            files = files[:10]
+            try:
+                sid = sets.get(t) or call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets",
+                    "attributes": {"screenshotDisplayType": t},
+                    "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": have_v[loc]}}}}})["data"]["id"]
+                old = paged(f"/v1/appScreenshotSets/{sid}/appScreenshots")
+                for o in old: call("DELETE", f"/appScreenshots/{o['id']}")
+                ok = 0
+                for fn in files:
+                    data = open(os.path.join(d, fn), "rb").read()
+                    s = call("POST", "/appScreenshots", {"data": {"type": "appScreenshots",
+                        "attributes": {"fileName": fn, "fileSize": len(data)},
+                        "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": sid}}}}})["data"]
+                    for op in s["attributes"].get("uploadOperations") or []:
+                        hdr = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
+                        chunk = data[op["offset"]: op["offset"] + op["length"]]
+                        r = requests.request(op["method"], op["url"], data=chunk, headers=hdr, timeout=120)
+                        if r.status_code >= 400: raise RuntimeError(f"upload {fn} -> {r.status_code}")
+                    call("PATCH", f"/appScreenshots/{s['id']}", {"data": {"type": "appScreenshots", "id": s["id"],
+                        "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+                    ok += 1
+                say(f"- {loc} {t}: removed {len(old)}, uploaded {ok}/{len(files)}")
+            except Exception as e:
+                say(f"- {loc} {t}: ERROR {e}")
+    # processing is async: report states
+    for loc, lid in have_v.items():
+        if only and loc not in only: continue
+        for s in paged(f"/v1/appStoreVersionLocalizations/{lid}/appScreenshotSets"):
+            shots = paged(f"/v1/appScreenshotSets/{s['id']}/appScreenshots")
+            st = [((x["attributes"].get("assetDeliveryState") or {}).get("state")) for x in shots]
+            if shots: say(f"  - {loc} {s['attributes']['screenshotDisplayType']}: {len(shots)} ({', '.join(sorted(set(map(str, st))))})")
+
 if __name__ == "__main__":
-    c = sys.argv[1] if len(sys.argv) > 1 else "status"
+    argv = (" ".join(sys.argv[1:]) or "status").split()
+    c, args = argv[0], argv[1:]
     try:
-        {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
-         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "age_set": cmd_age_set}[c]()
+        if c in ("meta_push", "shots_push"):
+            {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
+        else:
+            {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
+             "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "age_set": cmd_age_set,
+             "meta_show": cmd_meta_show}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
