@@ -213,7 +213,7 @@ struct RoomOpenedScene: View {
                             .offset(y: bug * 0.46)
                     )
                     .offset(y: hop ? -bug * 0.16 : 0)
-                    .animation(hop ? .easeInOut(duration: 0.32).repeatForever(autoreverses: true).delay(Double(k) * 0.09) : .default,
+                    .animation(hop ? Animation.easeInOut(duration: 0.32).repeatForever(autoreverses: true).delay(Double(k) * 0.09) : Animation.default,
                                value: hop)
                     .scaleEffect(squadIn || reduceMotion ? 1 : 0.2, anchor: .bottom)
                     .opacity(squadIn ? 1 : 0)
