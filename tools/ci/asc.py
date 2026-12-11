@@ -400,7 +400,7 @@ def cmd_certs_revoke_api():
 # Age rating (Igor asked me to fill it himself, Dec 12 01:00 MSK). Cartoon puzzle game:
 # no violence/horror/etc., has ads, paid random card packs (loot boxes), no chat/UGC/web.
 AGE_SKIP = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride",
-            "developerAgeRatingInfoUrl", "seventeenPlus"}
+            "developerAgeRatingInfoUrl", "seventeenPlus", "gracRatingClassificationNumber"}
 AGE_YES = {"advertising", "lootBox"}
 
 def _age_decls():
@@ -424,7 +424,8 @@ def cmd_age_set():
             if k in AGE_SKIP: continue
             if k in AGE_YES: attrs[k] = True
             elif isinstance(v, bool) or (v is None and k in ("gambling", "unrestrictedWebAccess", "messagingAndChat",
-                    "userGeneratedContent", "parentalControls", "ageAssurance", "healthOrWellnessTopics")):
+                    "userGeneratedContent", "parentalControls", "ageAssurance", "healthOrWellnessTopics",
+                    "datingAndRelationships", "sharedLocation", "socialMedia", "socialMediaAgeRestricted")):
                 attrs[k] = False
             elif isinstance(v, str) or v is None:
                 attrs[k] = "NONE"
