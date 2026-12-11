@@ -29,13 +29,18 @@ struct GoldenHallView: View {
                 .padding(.horizontal, 16)
             if hall.isUnlocked {
                 // One screen: the hall (with the pedestal), 12 wall slots in two rows, six decoration medallions.
-                VStack(spacing: 12) {
-                    GoldenHallStage(choosingLegend: $choosingLegend)
-                        .frame(minHeight: 120, maxHeight: .infinity)
-                    GoldenSlotsGrid(picking: $pickingSlot, hung: $slotHung)
-                    GoldenTasksGrid(openTask: $openTask)
+                // Pinned to the screen width (Igor, iPhone 16: the hall, the slots and the decor tiles ran
+                // past both edges when one child asked for more than the screen).
+                GeometryReader { geo in
+                    VStack(spacing: 12) {
+                        GoldenHallStage(choosingLegend: $choosingLegend)
+                            .frame(minHeight: 120, maxHeight: .infinity)
+                        GoldenSlotsGrid(picking: $pickingSlot, hung: $slotHung)
+                        GoldenTasksGrid(openTask: $openTask)
+                    }
+                    .frame(width: max(0, geo.size.width - 28), height: geo.size.height)
+                    .frame(width: geo.size.width, height: geo.size.height)
                 }
-                .padding(.horizontal, 14)
                 .padding(.bottom, 10)
             } else {
                 GoldenHallLocked()
@@ -277,8 +282,9 @@ struct GoldenSlotsGrid: View {
             } label: {
                 ZStack {
                     if !id.isEmpty {
+                        // MuseumFrame draws its frame ~1.16x the given size: fit it inside the slot.
                         MuseumFrame(painting: PaintingStore.shared.painting(id: id), tier: .gold,
-                                    legendaryFrame: Showcase.shared.frame(for: id), size: side)
+                                    legendaryFrame: Showcase.shared.frame(for: id), size: max(10, side / 1.16 - 1))
                             .modifier(PopBounce(trigger: hung[i] ?? 0))
                     } else {
                         RoundedRectangle(cornerRadius: 6)
@@ -482,8 +488,9 @@ struct GoldenTasksGrid: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
-                    .labelLines(GoldenHall.shared.taskTitle(task))
-                    .frame(height: 28)
+                    .labelLines(GoldenHall.shared.taskTitle(task), 2, minScale: 0.7)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 30)
             }
             .padding(.vertical, 6)
             .padding(.horizontal, 4)
