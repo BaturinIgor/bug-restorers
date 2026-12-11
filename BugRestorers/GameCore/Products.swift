@@ -80,6 +80,9 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
     /// $4.99 «Мешок бросков»: `boardRollsAmount` dice rolls for the active board event. Sold only while one runs;
     /// bought / restored with no board event active, it grants `boardRollsFallbackGems` gems instead.
     case boardRolls = "board_rolls"
+    /// $2.99 «Копилка кристаллов»: the gems level wins dropped into the piggy (GemPiggy.swift, RC gem_piggy).
+    /// Buyable once it holds `min_open`; StoreService.grant pays `Economy.gemPiggyPayout` and empties it.
+    case gemPiggy = "gem_piggy"
 
     /// The SKUs added by docs/09 (+ event_finish), gated by RC `products_v2_enabled`.
     static let v2Products: [ProductID] = [.offerBossS, .offerBossM, .offerBossL, .jokerBundle, .photoPack, .collectorMonthly,
@@ -212,6 +215,9 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
             var r = RewardBundle()
             r.boardRolls = ProductID.boardRollsAmount
             return r
+        case .gemPiggy:
+            // The gems inside depend on the player's piggy: StoreService.grant sets them (Economy.gemPiggyPayout).
+            return .empty
         case .coinsS: return .coins(1_000)
         case .coinsM: return .coins(6_000)
         case .coinsL: return .coins(14_000)
@@ -260,6 +266,7 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
         case .eventFinish: return 1.99
         case .greenhouseKit: return 2.99
         case .boardRolls: return 4.99
+        case .gemPiggy: return 2.99
         case .offerBossS: return 1.99
         case .offerBossM: return 4.99
         case .offerBossL: return 9.99
@@ -292,6 +299,7 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
         case .eventFinish: return "flag.checkered"
         case .greenhouseKit: return "leaf.fill"
         case .boardRolls: return "die.face.5.fill"
+        case .gemPiggy: return "diamond.fill"
         }
     }
 

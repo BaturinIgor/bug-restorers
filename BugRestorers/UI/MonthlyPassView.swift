@@ -16,45 +16,66 @@ struct MonthlyPassView: View {
 
     var body: some View {
         let m = passes.monthly
-        let days = passes.monthlyDays
-        VStack(spacing: 10) {
-            ScreenHeader(title: L("pass.monthly.title"), onBack: onClose)
-            VStack(spacing: 6) {
-                Text(LF("pass.monthly.day", m.loginDays, days))
-                    .font(Theme.font(16, .heavy))
-                    .foregroundColor(Theme.textOnDark)
-                KitProgressBar(value: Double(m.loginDays) / Double(max(1, days)), fill: .gold, height: 18)
-                Text(L("pass.monthly.rule"))
-                    .font(Theme.font(12, .semibold))
-                    .foregroundColor(Theme.textOnDarkSoft)
-                    .multilineTextAlignment(.center)
-                if !m.premium {
-                    BuyButton(product: .monthlyPass, placement: "monthly_pass", title: L("pass.monthly.buy"))
-                    // The premium track contains card packs: odds before the purchase (loot box rule).
-                    PackOddsButton(types: premiumPackTypes, color: Theme.goldLight)
-                } else if m.premiumCarry == 0 {
-                    Text(L("pass.monthly.premium_active"))
-                        .font(Theme.font(14, .heavy))
-                        .foregroundColor(Theme.goldLight)
+        let days = max(1, passes.monthlyDays)
+        // Pinned to the screen width (round 10: the header ran edge to edge, the back button sat at x = 0).
+        GeometryReader { geo in
+            VStack(spacing: 8) {
+                ScreenHeader(title: L("pass.monthly.title"), onBack: onClose)
+                    .padding(.horizontal, 4)
+                VStack(spacing: 8) {
+                    Text(LF("pass.monthly.day", m.loginDays, days))
+                        .font(Theme.font(16, .heavy))
+                        .foregroundColor(Theme.textOnDark)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    KitProgressBar(value: Double(m.loginDays) / Double(days), fill: .gold, height: 18)
+                    PassPrizeBanner(grandPrize: passes.monthlyConfig.reward(day: days, premium: true),
+                                    caption: LF("pass.banner.grand_day", days),
+                                    headline: m.premium ? L("pass.banner.owned") : L("pass.banner.premium_more"),
+                                    total: premiumTotal)
+                    if !m.premium {
+                        BuyButton(product: .monthlyPass, placement: "monthly_pass", title: L("pass.monthly.buy"))
+                        // The premium track contains card packs: odds before the purchase (loot box rule).
+                        PackOddsButton(types: premiumPackTypes, color: Theme.goldLight)
+                    } else if m.premiumCarry == 0 {
+                        Text(L("pass.monthly.premium_active"))
+                            .font(Theme.font(14, .heavy))
+                            .foregroundColor(Theme.goldLight)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(L("pass.monthly.rule"))
+                        .font(Theme.font(12, .semibold))
+                        .foregroundColor(Theme.textOnDarkSoft)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-            }
-            .padding(.horizontal, 16)
+                .padding(.horizontal, 16)
 
-            // Horizontal track: free row on top, the day rail, premium row below; opens on today.
-            HorizontalRewardTrack(steps: max(1, days), reached: m.loginDays, focus: max(1, m.loginDays),
-                                  rows: [(title: L("pass.free"), tint: ShopTint.cream, art: "it_icon_gift"),
-                                         (title: L("pass.premium"), tint: ShopTint.gold, art: "it_icon_crown")]) { r, d in
-                cell(passes.monthlyConfig.reward(day: d, premium: r == 1), day: d, isPremium: r == 1,
-                     reached: d <= m.loginDays, unlocked: r == 0 || m.premium)
+                // Vertical track over the rest of the screen: free on the left, the day rail, premium on the
+                // right; opens on today.
+                PassTrackList(steps: days, reached: m.loginDays, current: max(1, m.loginDays),
+                              columns: [(title: L("pass.free"), tint: ShopTint.blue, art: "it_icon_gift"),
+                                        (title: L("pass.premium"), tint: ShopTint.gold, art: "it_icon_crown")]) { c, d in
+                    cell(passes.monthlyConfig.reward(day: d, premium: c == 1), day: d, isPremium: c == 1,
+                         reached: d <= m.loginDays, unlocked: c == 0 || m.premium)
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+                .frame(maxHeight: .infinity)
             }
-            .padding(.vertical, 6)
-            Spacer(minLength: 0)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
         }
         .museumBackground("bg_shop")
         .onAppear {
             Analytics.screen("monthly_pass")
             passes.registerLogin()
         }
+    }
+
+    /// Everything the premium track gives over the month.
+    private var premiumTotal: RewardBundle {
+        passes.monthlyConfig.premium.reduce(RewardBundle.empty, +)
     }
 
     /// Pack types on the premium track of the current config.
@@ -67,7 +88,7 @@ struct MonthlyPassView: View {
         let claimed = passes.isMonthlyClaimed(day: day, premium: isPremium)
         let canClaim = passes.canClaimMonthly(day: day, premium: isPremium)
         let state: TrackCellState = claimed ? .claimed : (canClaim ? .claimable : (unlocked ? .pending : .locked))
-        return TrackRewardCell(reward: reward, tint: isPremium ? .gold : .cream, state: state) {
+        return PassRewardTile(reward: reward, tint: isPremium ? .gold : .blue, state: state) {
             if let r = passes.claimMonthly(day: day, premium: isPremium) {
                 SoundEngine.shared.play(.coin)
                 Haptics.shared.success()

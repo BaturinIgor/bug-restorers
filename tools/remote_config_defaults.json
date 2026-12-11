@@ -95,7 +95,7 @@
     },
     "ad_ladder": {
       "defaultValue": {
-        "value": "[{\"step\":1,\"reward\":{\"coins\":30}},{\"step\":3,\"reward\":{\"chest\":\"ad_goal\"}},{\"step\":5,\"reward\":{\"boosters\":{\"undo\":1}}},{\"step\":8,\"reward\":{\"coins\":50,\"packs\":{\"single\":1}}},{\"step\":12,\"reward\":{\"gems\":3,\"packs\":{\"common\":1},\"week_seal\":1}}]"
+        "value": "[{\"step\":1,\"reward\":{\"coins\":50}},{\"step\":3,\"reward\":{\"chest\":\"ad_goal\"}},{\"step\":5,\"reward\":{\"coins\":50,\"boosters\":{\"undo\":1}}},{\"step\":8,\"reward\":{\"coins\":80,\"packs\":{\"single\":1}}},{\"step\":12,\"reward\":{\"gems\":8,\"packs\":{\"rare\":1},\"week_seal\":1}}]"
       },
       "valueType": "JSON"
     },
@@ -361,10 +361,10 @@
     },
     "vip_weekly_enabled": {
       "defaultValue": {
-        "value": "false"
+        "value": "true"
       },
       "valueType": "BOOLEAN",
-      "description": "Round 3: show the weekly VIP plan on the paywall (owners always keep it)"
+      "description": "Show the weekly VIP plan on the paywall (owners always keep it). Dec 11: on by default (owner)"
     },
     "vip_paywall_cooldown_days": {
       "defaultValue": {
@@ -1009,6 +1009,13 @@
       },
       "valueType": "JSON",
       "description": "Weekly league (Rating tab): 30 seats (player + 29 bots), usual week = mean of the last 3 played weeks (base_ref for newcomers), per tier: promote / demote places, bots_above (bots better than a usual week), hi / lo bot strength x usual week, top-3 and promotion rewards"
+    },
+    "gem_piggy": {
+      "defaultValue": {
+        "value": "{\"enabled\":true,\"per_win\":2,\"three_star_bonus\":1,\"cap\":120,\"min_open\":40}"
+      },
+      "valueType": "JSON",
+      "description": "Paid gem piggy bank (gem_piggy $2.99): gems added per level win (+bonus for 3 stars), cap (full), min gems before it can be bought"
     }
   }
 }

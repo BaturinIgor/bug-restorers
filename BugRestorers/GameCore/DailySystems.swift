@@ -157,6 +157,7 @@ final class DailySystems: ObservableObject {
             s.daily.doubleToday = 0
             s.daily.lifeAdsToday = 0
             s.daily.interstitialsToday = 0
+            s.daily.tasksBonusClaimed = false
             if s.daily.lastLoginDayKey == yesterday {
                 s.daily.loginStreak += 1
             } else if s.daily.lastLoginDayKey != today {
@@ -290,6 +291,40 @@ final class DailySystems: ObservableObject {
     }
 
     var unclaimedDoneTasks: Int { tasks.filter { $0.isDone && !$0.claimed }.count }
+
+    // MARK: All-tasks bonus chest
+
+    /// Bonus chest for claiming every task of the day: RC `daily_tasks_reward.all_done_gems` (5) gems and
+    /// `all_done_packs` (0) common packs.
+    static var tasksBonusReward: RewardBundle {
+        let cfg = RemoteConfigService.shared.object(.dailyTasksReward)
+        var r = RewardBundle.gems(max(0, cfg.int("all_done_gems", 5)))
+        let packs = max(0, cfg.int("all_done_packs", 0))
+        if packs > 0 { r = r + .pack(.common, packs) }
+        return r
+    }
+
+    /// Tasks of today already claimed (the chest fills with each claim).
+    var claimedTasksCount: Int { tasks.filter { $0.claimed }.count }
+
+    var tasksBonusClaimed: Bool {
+        store.state.daily.dayKey == todayKey && store.state.daily.tasksBonusClaimed
+    }
+
+    var canClaimTasksBonus: Bool {
+        let t = tasks
+        return !t.isEmpty && t.allSatisfy { $0.claimed } && !tasksBonusClaimed
+    }
+
+    /// Opens the all-tasks chest once a day. Nil until every task is claimed, or when already opened.
+    func claimTasksBonus() -> RewardBundle? {
+        rolloverIfNeeded()
+        guard canClaimTasksBonus else { return nil }
+        let reward = DailySystems.tasksBonusReward
+        store.update { $0.daily.tasksBonusClaimed = true }
+        economy.grant(reward, source: .daily)
+        return reward
+    }
 
     // MARK: Ad ladder
 

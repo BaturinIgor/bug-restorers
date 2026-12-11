@@ -215,23 +215,26 @@ struct LivesEmptyView: View {
                     }
                 }
 
-                Button {
-                    guard !buying else { return }
-                    buying = true
-                    Task { @MainActor in
-                        _ = await storeService.purchase(.livesUnlimited1h, placement: "lives_empty")
-                        buying = false
+                // Review round 10: unlimited lives are not sold on a full heart bar (an hour of nothing).
+                if economy.lives < economy.maxLives && !economy.hasUnlimitedLives {
+                    Button {
+                        guard !buying else { return }
+                        buying = true
+                        Task { @MainActor in
+                            _ = await storeService.purchase(.livesUnlimited1h, placement: "lives_empty")
+                            buying = false
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            SymbolArt("infinity.circle.fill", art: "it_heart_infinite", size: 18, color: Theme.ink)
+                            Text(L("lives.unlimited")).lineLimit(1).minimumScaleFactor(0.7)
+                            Spacer(minLength: 4)
+                            Text(storeService.displayPrice(.livesUnlimited1h))
+                        }
                     }
-                } label: {
-                    HStack(spacing: 6) {
-                        SymbolArt("infinity.circle.fill", art: "it_heart_infinite", size: 18, color: Theme.ink)
-                        Text(L("lives.unlimited")).lineLimit(1).minimumScaleFactor(0.7)
-                        Spacer(minLength: 4)
-                        Text(storeService.displayPrice(.livesUnlimited1h))
-                    }
+                    .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 17))
+                    .disabled(buying)
                 }
-                .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 17))
-                .disabled(buying)
             }
         }
         .onAppear { Analytics.screen("lives_empty") }

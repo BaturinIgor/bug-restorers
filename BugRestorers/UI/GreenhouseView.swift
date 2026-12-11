@@ -46,7 +46,6 @@ struct GreenhouseView: View {
         GeometryReader { geo in
             let compact = geo.size.height < 700
             ZStack {
-                background
                 VStack(spacing: compact ? 8 : 12) {
                     header
                     herbariumBar
@@ -86,6 +85,9 @@ struct GreenhouseView: View {
             // Shown in a fullScreenCover: the root tip host is under it, so the greenhouse draws its own.
             .overlay(InfoTipHost())
         }
+        // Review r10: the backdrop sits outside the GeometryReader's clipped safe-area frame, so it fills the
+        // status bar and home indicator areas too (it was clipped with the content: black bands top and bottom).
+        .background(background)
         .onAppear {
             gh.rollover()
             gh.markIntroSeen()
@@ -128,12 +130,18 @@ struct GreenhouseView: View {
             IconButton("xmark", size: 40, kind: .red) { dismiss() }
                 .accessibilityLabel(Text(L("common.close")))
             Spacer(minLength: 4)
+            // Review r10: white on the light glass roof was hard to read; a dark plate with a gold rim behind it.
             Text(L("gh.title"))
                 .font(Theme.heading(24))
                 .foregroundColor(.white)
-                .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 2)
+                .shadow(color: .black.opacity(0.8), radius: 0, x: 0, y: 2)
+                .shadow(color: .black.opacity(0.6), radius: 3, x: 0, y: 0)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Color.black.opacity(0.5)))
+                .overlay(Capsule().strokeBorder(Theme.goldFrameGradient, lineWidth: 1.2))
             Spacer(minLength: 4)
             HStack(spacing: 6) {
                 counter(.nectar, gh.state.nectar).ghFrame("nectar")

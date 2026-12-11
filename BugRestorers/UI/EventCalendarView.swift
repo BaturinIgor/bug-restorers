@@ -21,8 +21,8 @@ struct EventCalendarView: View {
     static let headerHeight: CGFloat = 38
 
     private var isWide: Bool { sizeClass == .regular }
-    private var leftWidth: CGFloat { isWide ? 190 : 130 }
-    private var dayWidth: CGFloat { isWide ? 52 : 44 }
+    private var leftWidth: CGFloat { isWide ? 200 : 150 }
+    private var dayWidth: CGFloat { isWide ? 48 : 32 }
 
     var body: some View {
         let now = live.now
@@ -225,7 +225,7 @@ struct EventCalendarNameCell: View {
         let running = event.isActive(at: now)
         Button { EventCalendarView.open(event, now: now) } label: {
             HStack(spacing: 6) {
-                EventCalendarMedallion(event: event, size: 36)
+                EventCalendarMedallion(event: event, size: 32)
                     .saturation(running ? 1 : 0.6)
                     .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
                     .overlay(alignment: .bottomTrailing) {
@@ -233,24 +233,21 @@ struct EventCalendarNameCell: View {
                             KitImage(name: "ui_badge_lock").frame(width: 14, height: 14).offset(x: 3, y: 3)
                         }
                     }
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(event.displayTitle)
+                VStack(alignment: .leading, spacing: 2) {
+                    // One size for every row: the season is on the medallion, so only the event name is shown.
+                    Text(event.shortTitle)
                         .font(Theme.font(13, .heavy))
                         .foregroundColor(Theme.ink)
                         .multilineTextAlignment(.leading)
-                        .labelLines(event.displayTitle, 2, minScale: 0.6)
-                    if running {
-                        Text(L("events.running"))
-                            .font(Theme.font(12, .heavy))
-                            .foregroundColor(Theme.greenDark)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    } else {
-                        TimerLabel(until: event.start, prefix: L("events.starts_in"), font: Theme.font(12, .bold),
-                                   color: Theme.inkSoft, systemImage: nil)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.92)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(running ? L("events.running")
+                                 : L("events.starts_in") + " " + TimeFormat.compact(Int(event.start.timeIntervalSince(now))))
+                        .font(Theme.font(12, .heavy))
+                        .foregroundColor(running ? Theme.greenDark : Theme.inkSoft)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.9)
                 }
                 Spacer(minLength: 0)
             }

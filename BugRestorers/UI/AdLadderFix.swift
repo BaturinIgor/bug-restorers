@@ -36,7 +36,9 @@ struct LadderPopup<Content: View>: View {
 
     var body: some View {
         GeometryReader { geo in
-            let panelWidth = min(geo.size.width - 2 * Self.screenMargin, Self.maxPanelWidth)
+            // Clamped to the screen (PopupMetrics): in round 10 the capture laid this popup out over a home screen
+            // wider than the window and the frame ran to both screen edges although it computed width - 2 x 16.
+            let panelWidth = PopupMetrics.panelWidth(geo.size.width, max: Self.maxPanelWidth)
             ZStack {
                 Theme.dim.ignoresSafeArea()
                     .onTapGesture { onClose?() }

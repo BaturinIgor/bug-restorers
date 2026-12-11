@@ -316,6 +316,8 @@ struct LevelWinResult: Equatable {
     /// A replay of an already-won level that did not raise its best stars: 0 coins, 0 tokens,
     /// no event / daily-task progress (`.levelReplayed` is sent instead of `.levelWon`).
     var isReplayNoGain: Bool = false
+    /// Gems this win dropped into the paid gem piggy bank (0 when disabled or full; GemPiggy.swift).
+    var piggyGemsAdded: Int = 0
 }
 
 // MARK: - Economy
@@ -786,7 +788,20 @@ final class Economy: ObservableObject {
         if completedNow && PaintingStore.shared.painting(id: paintingId).isMasterpiece {
             earnBlestki(blestkiSourceAmount("masterpiece_done"), source: "masterpiece_done")
         }
+        // Round 10: the painting's reward chest (shown on painting_complete). Granted here, once: a painting
+        // enters `completedPaintings` only once, so the chest can never be opened twice.
+        if completedNow {
+            grant(Economy.paintingReward(isMasterpiece: PaintingStore.shared.painting(id: paintingId).isMasterpiece),
+                  source: .museum)
+        }
         return completedNow
+    }
+
+    /// Reward chest of a restored painting: coins (4 levels' worth of win coins) and, for a "Masterpiece of
+    /// the week", more coins and a rare card pack. Museum fame (`MuseumFame.pointsPainting`) comes on top
+    /// through `MuseumFame.syncCounters`.
+    nonisolated static func paintingReward(isMasterpiece: Bool) -> RewardBundle {
+        isMasterpiece ? RewardBundle.coins(150) + .pack(.rare) : .coins(100)
     }
 
     func fragmentsDone(paintingId: String) -> [Int] { store.state.paintingFragments[paintingId] ?? [] }

@@ -276,20 +276,12 @@ struct LevelStartSquadRow: View {
             picked = s
             Haptics.shared.selection()
         } label: {
-            VStack(spacing: 1) {
-                SquadBugView(species: s)
-                    .frame(width: 40, height: 40)
-                Text(s.displayName)
-                    .font(Theme.font(12, .heavy))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)   // nl "Lieveheersbeestje" fits the 74 pt tile without "…"
-                    .allowsTightening(true)
-            }
-            .padding(.horizontal, 4)
-            .padding(.top, 8)
-            .padding(.bottom, 6)
-            .frame(maxWidth: 74)
+            // Review round 10: no name on the tile (it shrank to ~7 pt to fit 74 pt). The bug's name opens the
+            // rule line under the row ("Муравей: клетка и ряд..."), and the tile is the bug alone, larger.
+            SquadBugView(species: s)
+                .frame(width: 44, height: 44)
+                .padding(7)
+                .frame(maxWidth: 70, minHeight: 58)
             .background(TodayTileBackground(art: on ? "panel_gold" : "ui_reward_tile", fallback: Theme.cream))
             .overlay(alignment: .topTrailing) {
                 Text("x\(charges[s] ?? 0)")
@@ -364,7 +356,7 @@ struct LevelStartBoosterCards: View {
         let count = economy.boosterCount(b)
         let on = selected.contains(b)
         let recommended = isBoss && b == .anthill
-        return HStack(spacing: 8) {
+        return VStack(spacing: 8) {
             Button {
                 if count > 0 { toggle(b) } else { Haptics.shared.warning() }
             } label: {
@@ -406,8 +398,10 @@ struct LevelStartBoosterCards: View {
             .accessibilityLabel(Text(b.displayName))
             .accessibilityHint(Text(L(b.ruleKey)))
             .accessibilityAddTraits(on ? .isSelected : [])
+            // Review round 10: out of stock -> the coin / gem prices as one row of equal pills under the text
+            // (two big stacked buttons on the right left the text squeezed and the card half empty).
             if count == 0 {
-                buyButtons(b)
+                buyRow(b)
             }
         }
         .padding(.horizontal, 12)
@@ -444,39 +438,36 @@ struct LevelStartBoosterCards: View {
         .frame(width: 30, height: 30)
     }
 
-    private func buyButtons(_ b: BoosterID) -> some View {
-        VStack(spacing: 4) {
+    /// Coin and gem prices side by side, each half the card wide (one price -> centred, at most half width).
+    private func buyRow(_ b: BoosterID) -> some View {
+        HStack(spacing: 10) {
             if economy.canBuyWithCoins(b) {
                 Button {
                     buy(b, gems: false)
                 } label: {
-                    HStack(spacing: 3) {
-                        CoinIcon(size: 15)
-                        Text(CoinLabel.grouped(economy.boosterPrice(b))).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                    HStack(spacing: 4) {
+                        CoinIcon(size: 16)
+                        Text(CoinLabel.grouped(economy.boosterPrice(b))).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    // One width for every price (coins / gems, 90 / 1 200): the column lines up card to card.
-                    .frame(width: Self.priceWidth)
+                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(BulgeButtonStyle(kind: .primary, fontSize: 13))
+                .buttonStyle(BulgeButtonStyle(kind: .primary, fontSize: 15))
             }
             if FeatureGate.shared.isRevealed(.gems) || !economy.canBuyWithCoins(b) {
                 Button {
                     buy(b, gems: true)
                 } label: {
-                    HStack(spacing: 3) {
-                        GemIcon(size: 15)
-                        Text(CoinLabel.grouped(economy.boosterPriceGems(b))).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                    HStack(spacing: 4) {
+                        GemIcon(size: 16)
+                        Text(CoinLabel.grouped(economy.boosterPriceGems(b))).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    // One width for every price (coins / gems, 90 / 1 200): the column lines up card to card.
-                    .frame(width: Self.priceWidth)
+                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(BulgeButtonStyle(kind: .blue, fontSize: 13))
+                .buttonStyle(BulgeButtonStyle(kind: .blue, fontSize: 15))
             }
         }
-        .fixedSize()
+        .frame(maxWidth: 280)
     }
-
-    private static let priceWidth: CGFloat = 62
 }
 
 // MARK: - Review 9: rescue preview frame

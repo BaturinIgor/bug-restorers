@@ -299,4 +299,7 @@ extension LiveEventDef {
         let theme = CoreLocale.text(key, fallback: "Winter")
         return "\(theme) · \(base)"
     }
+
+    /// Event name without the season prefix (the calendar shows the season on the medallion).
+    var shortTitle: String { kind?.title ?? type }
 }

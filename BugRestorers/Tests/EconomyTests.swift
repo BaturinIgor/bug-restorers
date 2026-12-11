@@ -388,8 +388,8 @@ final class EconomyTests: XCTestCase {
         for _ in 0..<3 { daily.registerRewardedView() }
         XCTAssertEqual(daily.adsWatchedToday, 3)
         XCTAssertEqual(daily.claimableLadderSteps.map { $0.step }, [1, 3])
-        XCTAssertEqual(daily.claimLadderStep(1)?.coins, 30, "ad ladder step 1: 30 coins (round 8: free boosters were imba)")
-        XCTAssertEqual(economy.coins, 30)
+        XCTAssertEqual(daily.claimLadderStep(1)?.coins, 50, "ad ladder step 1: 50 coins (round 10: 30 was not worth a video)")
+        XCTAssertEqual(economy.coins, 50)
         XCTAssertNil(daily.claimLadderStep(1))
         XCTAssertNil(daily.claimLadderStep(5), "step 5 is not reached yet")
         // Step 3 is the daily goal chest (docs/09 4.2): 60 coins + a single pack (+50% a booster).
@@ -400,7 +400,7 @@ final class EconomyTests: XCTestCase {
         XCTAssertNil(goal?.chest)
         XCTAssertTrue(daily.adGoal.claimed)
         XCTAssertNil(daily.claimLadderStep(3))
-        XCTAssertEqual(economy.coins, 30 + 21)
+        XCTAssertEqual(economy.coins, 50 + 21)
         XCTAssertEqual(economy.pendingPackCount(.single), 1)
         XCTAssertEqual(daily.adChestSeals, 3, "every rewarded view adds a seal")
     }

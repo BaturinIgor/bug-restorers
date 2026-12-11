@@ -385,7 +385,7 @@ struct MuseumView: View {
             if let race = events.tutorialRaceStartsAt, events.tutorialRace == nil || events.tutorialRaceReady {
                 HomeMedallion(art: EventArt.medallionName(LiveEventType.race) ?? "med_events", symbol: "flag.checkered",
                               caption: events.tutorialRaceReady ? L("race.ready_short") : LiveEventType.race.title,
-                              timerBadge: events.tutorialRaceReady ? nil : TimeFormat.short(Int(max(0, race.timeIntervalSinceNow))),
+                              timerBadge: events.tutorialRaceReady ? nil : TimeFormat.compact(Int(max(0, race.timeIntervalSinceNow))),
                               badge: events.tutorialRaceReady && HomeBadgeBudget.allows(.eventSlot) ? .count(1) : .none,
                               wobble: events.tutorialRaceReady) {
                     if events.tutorialRaceReady { events.startTutorialRace() }
@@ -395,7 +395,7 @@ struct MuseumView: View {
                 let kind = e.kind ?? .race
                 // Review round 9: the caption names the event, the time left is a badge on the rim.
                 HomeMedallion(art: EventArt.medallionName(e) ?? "med_events", symbol: kind.symbolName, caption: kind.title,
-                              timerBadge: TimeFormat.short(Int(events.timeLeft(e))),
+                              timerBadge: TimeFormat.compact(Int(events.timeLeft(e))),
                               badge: events.progress(for: e).seen || !HomeBadgeBudget.allows(.eventSlot) ? .none : .count(1)) {
                     events.markSeen(e)
                     router.push(.event(e.id))
@@ -912,12 +912,20 @@ struct HomeMedallion: View {
                             if UIKitArt.has("ui_badge_clock") {
                                 KitImage(name: "ui_badge_clock").frame(width: 13, height: 13)
                             }
-                            Text(timerBadge)
-                                .font(Theme.display(12))
-                                .monospacedDigit()
-                                .foregroundColor(.white)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
+                            // Compact form ("4д", "37ч", "12:34") on a fixed width (widest form laid out hidden):
+                            // "4д 00ч" did not fit the 68 pt rail and ended in "4д 0…" (review round 10).
+                            let tpl = TimeFormat.compactTemplates
+                            ZStack {
+                                Text(tpl[0]).hidden().accessibilityHidden(true)
+                                Text(tpl[1]).hidden().accessibilityHidden(true)
+                                Text(tpl[2]).hidden().accessibilityHidden(true)
+                                Text(timerBadge)
+                            }
+                            .font(Theme.display(12))
+                            .monospacedDigit()
+                            .foregroundColor(.white)
+                            .lineLimit(1)
+                            .fixedSize()
                         }
                         .padding(.horizontal, 5)
                         .frame(height: 18)

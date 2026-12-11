@@ -21,14 +21,27 @@ import SwiftUI
 /// Dark stage with a vignette, the content, and a "Skip" corner button from 1.5 s.
 struct SceneStage<Content: View>: View {
     var skippable = true
+    /// Optional painted backdrop (UIArt bg_* / hall_*), dimmed under the vignette (review r10: no flat black stage).
+    var backdrop: String? = nil
     let onSkip: () -> Void
     @ViewBuilder let content: () -> Content
     @State private var canSkip = false
 
     var body: some View {
         ZStack {
-            Theme.vignette.ignoresSafeArea()
-            Color.black.opacity(0.35).ignoresSafeArea()
+            if let backdrop, UIKitArt.has(backdrop) {
+                Color.clear
+                    .overlay(KitImage(name: backdrop).scaledToFill())
+                    .clipped()
+                    .ignoresSafeArea()
+                // Darken for legible text but keep the painting visible (no opaque vignette on top).
+                LinearGradient(colors: [Color.black.opacity(0.35), Color.black.opacity(0.55), Color.black.opacity(0.70)],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+            } else {
+                Theme.vignette.ignoresSafeArea()
+                Color.black.opacity(0.35).ignoresSafeArea()
+            }
             content()
                 .padding(.horizontal, 24)
             if skippable && canSkip {
@@ -57,9 +70,7 @@ struct CuratorBubble: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "person.crop.circle.fill")
-                .font(.system(size: 36))
-                .foregroundColor(Theme.goldLight)
+            CuratorPortrait(size: 64)
             Text(text)
                 .font(Theme.font(17, .heavy))
                 .foregroundColor(Theme.ink)
@@ -68,6 +79,33 @@ struct CuratorBubble: View {
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.creamGradient))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
         }
+    }
+}
+
+/// The painted curator bug in a round gold frame (review r10: no SF person avatar).
+struct CuratorPortrait: View {
+    var size: CGFloat = 64
+    var pose: String = "talk"
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [Theme.cream, Theme.goldLight.opacity(0.85)],
+                                     center: .center, startRadius: 2, endRadius: size * 0.6))
+            if let img = BugSprites.image("curator", pose: pose) {
+                img.resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: size * 0.86, height: size * 0.86)
+                    .offset(y: size * 0.04)
+            } else if UIKitArt.has("ic_beetle") {
+                KitImage(name: "ic_beetle").frame(width: size * 0.7, height: size * 0.7)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .overlay(Circle().strokeBorder(Theme.gold, lineWidth: 3))
+        .shadow(color: Color.black.opacity(0.4), radius: 4, x: 0, y: 2)
     }
 }
 
@@ -131,24 +169,24 @@ struct MuseumIntroScene: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        SceneStage(onSkip: finish) {
+        SceneStage(backdrop: "bg_home", onSkip: finish) {
             VStack(spacing: 20) {
                 SceneTitle(text: L("onb.museum.title"))
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(Theme.backgroundLift)
-                        .frame(height: 220)
-                    ScaffoldingOverlay(startsAtLevel: nil)
-                        .frame(height: 220)
-                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    Image(systemName: "building.columns.fill")
-                        .font(.system(size: 90, weight: .bold))
-                        .foregroundColor(Theme.goldLight.opacity(0.8))
-                }
-                .scaleEffect(zoom)
-                .clipped()
+                // Review r10: the painted lobby (dusty, waiting for its first painting) instead of a code placeholder.
+                Color.clear
+                    .frame(height: 230)
+                    .frame(maxWidth: 520)
+                    .overlay(
+                        KitImage(name: "hall_lobby_dusty")
+                            .scaledToFill()
+                            .scaleEffect(zoom)
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.gold, lineWidth: 3))
+                    .shadow(color: Color.black.opacity(0.5), radius: 10, x: 0, y: 5)
                 CuratorBubble(text: L("onb.museum.curator"))
-                PrimaryButton(L("onb.museum.go"), systemImage: "building.columns.fill", kind: .green, fullWidth: true) {
+                    .frame(maxWidth: 520)
+                PrimaryButton(L("onb.museum.go"), art: "ic_museum", kind: .green, fullWidth: true) {
                     finish()
                 }
             }
@@ -332,10 +370,14 @@ struct RaceTeaserScene: View {
         SceneStage(onSkip: { finish(remind: false) }) {
             VStack(spacing: 16) {
                 SceneTitle(text: L("onb.race.title"))
+                let teaser = (0..<4).map { i in
+                    AvatarParams(hue: Double(i) * 0.23, accentHue: Double(i) * 0.31 + 0.1,
+                                 pattern: i + 1, shape: i % 4, initials: "")
+                }
+                let teaserSprites = ProceduralAvatar.distinctSprites(teaser)
                 HStack(spacing: 10) {
                     ForEach(0..<4, id: \.self) { i in
-                        ProceduralAvatar(params: AvatarParams(hue: Double(i) * 0.23, accentHue: Double(i) * 0.31 + 0.1,
-                                                              pattern: i + 1, shape: i % 4, initials: ""), size: 52)
+                        ProceduralAvatar(params: teaser[i], size: 52, sprite: teaserSprites[i])
                     }
                 }
                 Text(L("onb.race.text"))
@@ -385,7 +427,7 @@ struct AttPrePromptScene: View {
     @State private var done = false
 
     var body: some View {
-        SceneStage(skippable: false, onSkip: finish) {
+        SceneStage(skippable: false, backdrop: "bg_home", onSkip: finish) {
             VStack(spacing: 18) {
                 SceneTitle(text: L("att.pre.title"))
                 Group {
@@ -397,12 +439,20 @@ struct AttPrePromptScene: View {
                             .foregroundColor(Theme.goldLight)
                     }
                 }
-                .frame(width: 120, height: 120)
-                Text(L("att.pre.text"))
-                    .font(Theme.font(16, .semibold))
-                    .foregroundColor(Theme.textOnDark)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 140, height: 140)
+                .shadow(color: Color.black.opacity(0.5), radius: 8, x: 0, y: 4)
+                HStack(alignment: .top, spacing: 10) {
+                    CuratorPortrait(size: 64, pose: "happy")
+                    Text(L("att.pre.text"))
+                        .font(Theme.font(16, .semibold))
+                        .foregroundColor(Theme.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.creamGradient))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
+                }
+                .frame(maxWidth: 520)
                 PrimaryButton(L("consent.continue"), kind: .green, fullWidth: true) { finish() }
             }
         }

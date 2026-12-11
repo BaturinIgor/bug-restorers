@@ -33,6 +33,24 @@ enum TimeFormat {
                 String(format: CoreLocale.text("time.h_m", fallback: "%dh %02dm"), 88, 88),
                 "88:88"]
     }
+
+    /// Badge form for a narrow pill (home event medallion, 68 pt rail): "4d" from two days on, "37h" / "5h" under
+    /// that, "12:34" in the last hour. Never wider than `compactTemplate`, so the pill never ends in "…".
+    static func compact(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        let d = s / 86_400
+        let h = s / 3_600
+        if d >= 2 { return String(format: CoreLocale.text("time.d_short", fallback: "%dd"), d) }
+        if h > 0 { return String(format: CoreLocale.text("time.h_short", fallback: "%dh"), h) }
+        return String(format: "%d:%02d", (s % 3_600) / 60, s % 60)
+    }
+
+    /// Widest strings `compact` can show (laid out hidden to fix the badge width).
+    static var compactTemplates: [String] {
+        [String(format: CoreLocale.text("time.d_short", fallback: "%dd"), 88),
+         String(format: CoreLocale.text("time.h_short", fallback: "%dh"), 88),
+         "88:88"]
+    }
 }
 
 // MARK: - Short labels that must not break mid-word
@@ -732,10 +750,15 @@ struct Popup<Content: View>: View {
     }
 
     var body: some View {
-        ZStack {
-            Theme.dim.ignoresSafeArea()
-                .onTapGesture { onClose?() }
-            VStack(spacing: 0) {
+        // docs/15 rule 9: the panel is the window width - 2 x 16 (at most 520 pt on iPad), centred, and the close
+        // button stays >= 10 pt inside the screen. The width comes from PopupMetrics (window clamped to the
+        // screen): a home screen behind the popup that is wider than the window widened the old
+        // `.padding(.horizontal, 24)` layout and the frame ran to the screen edges (round 10).
+        GeometryReader { geo in
+            let panelWidth = PopupMetrics.panelWidth(geo.size.width)
+            ZStack {
+                Theme.dim.ignoresSafeArea()
+                    .onTapGesture { onClose?() }
                 content
                     .padding(.top, 34)
                     .frame(maxWidth: .infinity)
@@ -745,19 +768,42 @@ struct Popup<Content: View>: View {
                             KitFailBanner(title: title).offset(y: -44)
                         } else {
                             KitRibbon(title: title)
+                                .frame(maxWidth: max(200, panelWidth - 88))
                                 .offset(y: -24)
                         }
                     }
                     .overlay(alignment: .topTrailing) {
                         if let onClose {
                             IconButton("xmark", size: 36, kind: .red, action: onClose)
-                                .offset(x: 10, y: -10)
+                                // At most 6 pt past the panel corner: >= 10 pt from the screen edge.
+                                .offset(x: PopupMetrics.closeOverhang, y: -10)
                         }
                     }
+                    .frame(width: panelWidth)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(.horizontal, 24)
-            .transition(.scale(scale: 0.85).combined(with: .opacity))
         }
+        .transition(.scale(scale: 0.85).combined(with: .opacity))
+    }
+}
+
+/// Shared popup geometry (docs/15 rule 9): 16 pt side margin on phones, a 520 pt panel on iPad, close button
+/// 6 pt past the panel corner (so 10 pt inside the screen). The available width is clamped to the screen width,
+/// so a parent laid out wider than the window (an overflowing home screen behind the popup) cannot push the
+/// frame to the screen edges.
+enum PopupMetrics {
+    static let screenMargin: CGFloat = 16
+    static let maxPanelWidth: CGFloat = 520
+    static let closeOverhang: CGFloat = 6
+
+    static func visibleWidth(_ available: CGFloat) -> CGFloat {
+        let screen = UIScreen.main.bounds.width
+        guard available > 0 else { return screen }
+        return screen > 0 ? min(available, screen) : available
+    }
+
+    static func panelWidth(_ available: CGFloat, max cap: CGFloat = maxPanelWidth) -> CGFloat {
+        Swift.max(200, Swift.min(visibleWidth(available) - 2 * screenMargin, cap))
     }
 }
 
@@ -833,12 +879,90 @@ struct RarityStars: View {
 
 // MARK: - Procedural avatar
 
-/// Avatar from AvatarParams (race bots, profile): shape + color + pattern + initials.
+/// Avatar from AvatarParams (race bots, league, profile). Review r10: a painted bug portrait (species / visitor /
+/// legendary sprite picked deterministically from the params) on a hue-tinted round plate in a frame; the old
+/// shape + pattern + initials look stays only as the fallback when no sprite art is bundled.
 struct ProceduralAvatar: View {
     let params: AvatarParams
     var size: CGFloat = 44
+    /// Explicit sprite id (e.g. from `distinctSprites` so a podium never shows two alike); nil = from params.
+    var sprite: String? = nil
+    /// Frame colour (league tier); gold by default.
+    var ring: Color = Theme.gold
+
+    /// Sprite ids that can stand for a rival, in a fixed order (only those with bundled art are used).
+    static let spritePool: [String] = [
+        "ant", "ladybug", "bee", "longhorn", "scarab", "caterpillar",
+        "visitor_beetle", "visitor_grandma", "visitor_kid", "visitor_critic",
+        "leg_golden_ladybug", "leg_clockwork_longhorn", "leg_crystal_dragonfly",
+        "leg_snowflake_ant", "leg_spring_caterpillar", "leg_faberge_scarab"
+    ]
+
+    private static var available: [String] { spritePool.filter { BugSprites.has($0) } }
+
+    private static func baseIndex(_ p: AvatarParams, count: Int) -> Int {
+        guard count > 0 else { return 0 }
+        let h = Int((p.hue * 1000).rounded()) + Int((p.accentHue * 100).rounded()) * 7 + p.pattern * 5 + p.shape * 3
+        return ((h % count) + count) % count
+    }
+
+    /// The deterministic portrait for these params (nil when no sprite art is bundled).
+    static func spriteId(for p: AvatarParams) -> String? {
+        let pool = available
+        guard !pool.isEmpty else { return nil }
+        return pool[baseIndex(p, count: pool.count)]
+    }
+
+    /// Portraits for a group shown together (podium, lobby): same picks as `spriteId`, but a clash moves on to the
+    /// next free portrait in the pool, so no two visible avatars look alike.
+    static func distinctSprites(_ list: [AvatarParams]) -> [String?] {
+        let pool = available
+        guard !pool.isEmpty else { return list.map { _ in nil } }
+        var used = Set<String>()
+        var out: [String?] = []
+        for p in list {
+            var i = baseIndex(p, count: pool.count)
+            var tries = 0
+            while used.contains(pool[i]) && tries < pool.count {
+                i = (i + 1) % pool.count
+                tries += 1
+            }
+            used.insert(pool[i])
+            out.append(pool[i])
+        }
+        return out
+    }
 
     var body: some View {
+        if let id = sprite ?? Self.spriteId(for: params), let img = BugSprites.image(id, pose: "master") {
+            portrait(img)
+        } else {
+            legacy
+        }
+    }
+
+    private func portrait(_ img: Image) -> some View {
+        let light = Theme.hueColor(params.hue, saturation: 0.30, brightness: 0.98)
+        let deep = Theme.hueColor(params.hue, saturation: 0.60, brightness: 0.70)
+        return ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [light, deep], center: UnitPoint(x: 0.5, y: 0.4),
+                                     startRadius: 1, endRadius: size * 0.62))
+            img.resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fit)
+                .frame(width: size * 0.9, height: size * 0.9)
+                .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .overlay(Circle().strokeBorder(ring, lineWidth: max(2, size * 0.07)))
+        .overlay(Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1).padding(max(2, size * 0.07)))
+        .frame(width: size, height: size)
+    }
+
+    @ViewBuilder
+    private var legacy: some View {
         let main = Theme.hueColor(params.hue)
         let accent = Theme.hueColor(params.accentHue, saturation: 0.6, brightness: 0.65)
         ZStack {
@@ -851,7 +975,7 @@ struct ProceduralAvatar: View {
                 .font(Theme.font(size * 0.42, .heavy))
                 .foregroundColor(.white)
                 .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 1)
-            avatarShape.stroke(Theme.gold, lineWidth: max(1.5, size * 0.06))
+            avatarShape.stroke(ring, lineWidth: max(1.5, size * 0.06))
         }
         .frame(width: size, height: size)
     }

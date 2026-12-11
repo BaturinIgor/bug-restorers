@@ -365,7 +365,7 @@ final class LiveEvents: ObservableObject {
     /// Goal of an event (pieces / stamps / pass steps / fragments / race levels).
     func goal(for e: LiveEventDef) -> Int {
         switch e.kind {
-        case .race: return e.int("goal", 20)
+        case .race: return e.int("goal", 15)   // event params (RC) override; 15 = the calendar's weekend race (20 in 20 h was out of reach for F2P)
         case .puzzleEvent: return e.int("pieces", 25)
         case .stamp: return e.int("stamps", 10)
         case .pass: return e.int("steps", 30)

@@ -33,54 +33,78 @@ struct PassView: View {
         let perStep = max(1, event.int("tokens_per_step", 3))
         let gold = events.hasGoldTrack(event)
         let platinum = events.hasPlatinumTrack(event)
-        VStack(spacing: 10) {
-            EventHeader(event: event, onClose: onClose)
-            VStack(spacing: 6) {
-                HStack {
-                    EventTokenIcon(size: 20)
-                    Text(LF("pass.keys", p.progress))
-                        .font(Theme.font(16, .heavy))
-                        .foregroundColor(Theme.textOnDark)
-                    Spacer()
-                    GemLabel(amount: economy.gems, size: 14)
-                    Text(LF("pass.step", reached, steps))
-                        .font(Theme.font(15, .bold))
-                        .foregroundColor(Theme.textOnDarkSoft)
-                }
-                KitProgressBar(value: reached >= steps ? 1 : Double(p.progress % perStep) / Double(perStep), fill: .gold, height: 18,
-                               label: reached >= steps ? L("pass.done") : "\(p.progress % perStep)/\(perStep)")
-                purchaseButtons(gold: gold, platinum: platinum)
-                if reached < steps && event.isActive(at: events.now) {
-                    GemPriceButton(price: events.passSkipCostGems, kind: .secondary, fontSize: 15, fullWidth: true,
-                                   title: L("pass.skip_tier")) {
-                        events.skipPassTierWithGems(event)
-                    } onShort: {
-                        // Opened from the shop overlay: the shop is already in the stack (a second push is
-                        // ignored), so close the pass to reveal it; otherwise open the shop above the pass.
-                        if AppRouter.shared.overlays.contains(where: { $0.id == "shop" }) {
-                            onClose()
-                        } else {
-                            AppRouter.shared.openShop(source: "pass_gems")
+        // Pinned to the screen width: nothing inside can push the header or the track past the edges.
+        GeometryReader { geo in
+            VStack(spacing: 8) {
+                EventHeader(event: event, onClose: onClose)
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) {
+                        EventTokenIcon(size: 20)
+                        Text(LF("pass.keys", p.progress))
+                            .font(Theme.font(16, .heavy))
+                            .foregroundColor(Theme.textOnDark)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Spacer(minLength: 4)
+                        GemLabel(amount: economy.gems, size: 14)
+                        Text(LF("pass.step", reached, steps))
+                            .font(Theme.font(15, .bold))
+                            .foregroundColor(Theme.textOnDarkSoft)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    KitProgressBar(value: reached >= steps ? 1 : Double(p.progress % perStep) / Double(perStep), fill: .gold, height: 18,
+                                   label: reached >= steps ? L("pass.done") : "\(p.progress % perStep)/\(perStep)")
+                    PassPrizeBanner(grandPrize: grandPrize(steps: steps),
+                                    caption: LF("pass.banner.grand_step", steps),
+                                    headline: gold ? L("pass.banner.owned") : L("pass.banner.gold_more"),
+                                    total: goldTotal)
+                    purchaseButtons(gold: gold, platinum: platinum)
+                    if reached < steps && event.isActive(at: events.now) {
+                        GemPriceButton(price: events.passSkipCostGems, kind: .primary, fontSize: 15, fullWidth: true,
+                                       title: L("pass.skip_tier")) {
+                            events.skipPassTierWithGems(event)
+                        } onShort: {
+                            // Opened from the shop overlay: the shop is already in the stack (a second push is
+                            // ignored), so close the pass to reveal it; otherwise open the shop above the pass.
+                            if AppRouter.shared.overlays.contains(where: { $0.id == "shop" }) {
+                                onClose()
+                            } else {
+                                AppRouter.shared.openShop(source: "pass_gems")
+                            }
                         }
                     }
                 }
-            }
-            .padding(.horizontal, 16)
+                .padding(.horizontal, 16)
 
-            // Horizontal reward track: free row on top, the step rail, paid rows below; opens on the current step.
-            HorizontalRewardTrack(steps: steps, reached: reached, focus: max(1, min(steps, reached + 1)),
-                                  rows: trackRows) { r, k in
-                trackCell(track: tracks[r], step: k, reached: reached, progress: p, gold: gold, platinum: platinum)
+                // Vertical track over the rest of the screen: free on the left, the step rail, paid tracks on
+                // the right; opens on the next step to reach.
+                PassTrackList(steps: steps, reached: reached, current: max(1, min(steps, reached + 1)),
+                              columns: trackRows) { c, k in
+                    trackCell(track: tracks[c], step: k, reached: reached, progress: p, gold: gold, platinum: platinum)
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+                .frame(maxHeight: .infinity)
+                // Winter Tale: the tracks scroll over the fireplace scene (art 279).
+                .background(WinterRewardPanelBackground(event: event).padding(.horizontal, 6))
             }
-            .padding(.vertical, 6)
-            // Winter Tale: the tracks scroll over the fireplace scene (art 279).
-            .background(WinterRewardPanelBackground(event: event).padding(.horizontal, 6))
-            Spacer(minLength: 0)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
         }
         .eventBackground(event)
         .onAppear {
             if !events.isJoined(event) { events.join(event) }
         }
+    }
+
+    /// Grand prize: the last step of the gold track.
+    private func grandPrize(steps: Int) -> RewardBundle {
+        events.tiers(for: event).first { $0.id == "gold_\(steps)" }?.reward ?? .empty
+    }
+
+    /// Everything the gold track gives over the whole season.
+    private var goldTotal: RewardBundle {
+        events.tiers(for: event).filter { $0.id.hasPrefix("gold_") }.reduce(RewardBundle.empty) { $0 + $1.reward }
     }
 
     @ViewBuilder
@@ -124,7 +148,7 @@ struct PassView: View {
         switch track {
         case "gold": return .gold
         case "platinum": return .purple
-        default: return .cream
+        default: return .blue
         }
     }
 
@@ -142,7 +166,7 @@ struct PassView: View {
         let unlocked = track == "free" || (track == "gold" ? gold : platinum)
         let claimed = p.claimedTiers.contains("\(track)_\(step)")
         let state: TrackCellState = claimed ? .claimed : (!unlocked ? .locked : (isReached ? .claimable : .pending))
-        return TrackRewardCell(reward: tier?.reward, tint: Self.tint(track), state: state) {
+        return PassRewardTile(reward: tier?.reward, tint: Self.tint(track), state: state) {
             guard state == .claimable else { return }
             if let r = events.claimPassStep(event, step: step, track: track) {
                 SoundEngine.shared.play(.coin)

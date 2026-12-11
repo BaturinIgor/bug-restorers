@@ -22,7 +22,7 @@ PRODUCTS = [("starter_pack", "CONSUMABLE", "1.99"), ("coins_s", "CONSUMABLE", "0
             ("joker_bundle", "CONSUMABLE", "4.99"), ("photo_pack", "CONSUMABLE", "2.99"),
             ("collector_monthly", "CONSUMABLE", "19.99"), ("near_miss", "CONSUMABLE", "0.99"),
             ("greenhouse_kit", "CONSUMABLE", "2.99"), ("board_rolls", "CONSUMABLE", "4.99"),
-            ("event_finish", "CONSUMABLE", "1.99")]
+            ("event_finish", "CONSUMABLE", "1.99"), ("gem_piggy", "CONSUMABLE", "2.99")]
 SUBS = [("vip_yearly", "ONE_YEAR", "49.99", 1, True), ("vip_monthly", "ONE_MONTH", "7.99", 2, False),
         ("vip_weekly", "ONE_WEEK", "2.99", 3, False)]
 SHORT = {  # (name, desc) overrides when the game string is too long or missing

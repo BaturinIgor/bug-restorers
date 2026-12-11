@@ -37,6 +37,8 @@ struct CardView: View {
                 scene(setColor: setColor, size: CGSize(width: innerW, height: sceneH))
                     .frame(width: innerW, height: sceneH)
                     .clipped()
+                    // Foil lives on the picture only, so the name plate always stays readable (Igor, build 103).
+                    .overlay { if isFoil { FoilShine(cornerRadius: 0, animated: width >= 160) } }
                     .contentShape(Rectangle()) // overflow of the .fill art must not catch taps (Igor, build 76)
                 // name plate: stars + the full name (two lines, shrinks instead of clipping)
                 VStack(spacing: width * 0.015) {
@@ -56,11 +58,6 @@ struct CardView: View {
             }
             .frame(width: innerW, height: innerH)
             .clipShape(RoundedRectangle(cornerRadius: width * 0.05, style: .continuous))
-            if isFoil {
-                // Heat audit (Dec 11): a grid of foil cards ran one sweep per card at display rate;
-                // only a large (featured / detail) card animates, small ones show a still shine.
-                FoilShine(cornerRadius: corner, animated: width >= 160)
-            }
             if framed {
                 PaintedFrame(name: frameName, width: width)
             } else {
@@ -152,12 +149,15 @@ struct FoilShine: View {
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                     .opacity(0.22)
                     .blendMode(.overlay)
+                // Small (still) cards get only the rainbow tint: a parked light band read as a smear.
+                if animated && !reduceMotion {
                 LinearGradient(colors: [.white.opacity(0), .white.opacity(0.75), .white.opacity(0)],
                                startPoint: .leading, endPoint: .trailing)
                     .frame(width: w * 0.45, height: h * 1.6)
                     .rotationEffect(.degrees(25))
                     .offset(x: phase * w * 1.2)
                     .blendMode(.plusLighter)
+                }
             }
             .frame(width: w, height: h)
         }

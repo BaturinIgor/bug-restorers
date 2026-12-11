@@ -676,6 +676,10 @@ RewardBundle += seeds: [String: Int] (greenhouse pouch), nectar: Int, boardRolls
   LiveEvents.grantPurchasedBoardRolls, not by Economy.grant)
 StoreService.isOnSale(_:) -> Bool   // loaded from the App Store && enabled && canPurchase (UI gate for the two above)
 Greenhouse.kitSeeds(_:) -> [String: Int]   // locked-tier seeds -> best open tier
+ProductID.gemPiggy 2.99 (gem piggy bank, GemPiggy.swift): RC gem_piggy {enabled, per_win 2, three_star_bonus 1, cap 120,
+  min_open 40}; PurchaseState.gemPiggy; Economy.gemPiggyConfig / gemPiggyGems / gemPiggyIsFull / gemPiggyCanOpen /
+  addWinToGemPiggy(stars:) -> Int (called by the v2 completeLevel, LevelWinResult.piggyGemsAdded) / gemPiggyPayout
+  (StoreService.grant pays it and empties the piggy with the tx id); UI: GemPiggyCard (Gems tab top), win gift tile
 ```
 
 ## Jokers (`Jokers.swift`, an `Economy` extension, not `Album`)

@@ -116,6 +116,8 @@ struct EventsView: View {
         .padding(.top, 12)
         .frame(maxWidth: 640)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // Review r10: a painted hall behind the tab like Shop / Collections (was the flat damask).
+        .background(SceneTabBackground(scene: "hall_baroque_restored"))
         .onChange(of: pages) { n in if page >= n { page = max(0, n - 1) } }
     }
 
@@ -407,6 +409,8 @@ enum EventArt {
         case .dig: return first(["bg_event_dig"])
         case .board: return first(["bg_event_board"])
         case .merge: return first(["bg_event_merge"])
+        // Review r10: the season pass got the flat damask; the clock room (a season, time) instead.
+        case .pass: return first(["hall_clock_room_restored"])
         default: return nil
         }
     }
@@ -540,6 +544,21 @@ struct EventBackground: View {
             .ignoresSafeArea()
         } else {
             MuseumBackground()
+        }
+    }
+}
+
+/// A painted scene (UIArt bg_* / hall_*) dimmed a little more than `MuseumBackground`, so cream titles and
+/// labels drawn straight on it stay readable on the brighter hall paintings (review r10: flat black tabs).
+struct SceneTabBackground: View {
+    let scene: String
+
+    var body: some View {
+        ZStack {
+            MuseumBackground(scene: scene)
+            LinearGradient(colors: [Color.black.opacity(0.35), Color.black.opacity(0.2), Color.black.opacity(0.4)],
+                           startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
         }
     }
 }

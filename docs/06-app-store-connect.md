@@ -305,6 +305,7 @@ Display name ≤ 30, description ≤ 45 символов. Review screenshot: с�
 | Lives 1h | `com.<name>.bugrestorers.lives_unlimited_1h` | Consumable | 0.99 | Unlimited Lives 1h / Безлимит жизней 1 ч | Play without losing lives for 1 hour / Играй 1 час без потери жизней |
 | Greenhouse Kit | `com.<name>.bugrestorers.greenhouse_kit` | Consumable | 2.99 | Gardener's Kit / Набор садовника | 5 rare seeds and 90 nectar for the greenhouse / 5 редких семян и 90 нектара для теплицы (семена закрытых ярусов заменяются семенами лучшего открытого) |
 | Board Rolls | `com.<name>.bugrestorers.board_rolls` | Consumable | 4.99 | Bag of Rolls / Мешок бросков | 100 dice rolls for the board event / 100 бросков кубика для игры на поле (продаётся только во время ивента-поля; без ивента начисляются 440 кристаллов) |
+| Gem Piggy Bank | `com.<name>.bugrestorers.gem_piggy` | Consumable | 2.99 | Gem Piggy Bank / Копилка кристаллов | All the gems your level wins saved up / Все кристаллы, накопленные победами (каждая победа +2, за 3 звезды +3, максимум 120; покупка от 40; RC `gem_piggy`) |
 
 Замечания:
 - `event_pass`, `event_pass_platinum`, `event_pass_upgrade`, `monthly_pass`: **Consumable** «на текущий сезон / цикл» (решение 08.12, `01` раздел 15). Покупка сразу открывает линию в сохранении игрока; сохранение зеркалится в iCloud KVS, поэтому на другом устройстве с тем же Apple ID линия тоже открыта. Restore для consumable Apple не требует. Если сезона нет, покупка ждёт следующего; повторно купить уже открытую линию игра не даёт.

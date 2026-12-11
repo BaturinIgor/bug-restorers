@@ -101,6 +101,8 @@ struct AdLadderView: View {
         // "everything locked" when nothing is watched yet.
         let isNext = daily.nextLadderStep?.step == step.step
         let lit = reached || isNext
+        // The top step is the day's jackpot: always on the gold panel, its rewards on a glow.
+        let isTop = step.step == daily.ladderSteps.last?.step
         return HStack(spacing: 10) {
             // Step number on a glossy blue coin (cream until reached / next), gold rim.
             ZStack {
@@ -118,7 +120,8 @@ struct AdLadderView: View {
             }
             .frame(width: 40, height: 40)
             .juicePulse(isNext && !reached, amount: 0.05, period: 1.6)
-            rewardItems(step.reward)
+            // Amounts as claimed: VIP doubles them (Economy.adLadderMultiplier).
+            rewardItems(step.reward.multiplied(by: Economy.shared.adLadderMultiplier), big: isTop)
             Group {
                 if claimed {
                     TodayCheckBadge(size: 28)
@@ -155,77 +158,98 @@ struct AdLadderView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .frame(minHeight: 60)
-        .background(TodayTileBackground(art: (ready || isNext) ? "panel_gold" : "ui_reward_tile",
-                                        fallback: (ready || isNext) ? Theme.gold.opacity(0.5) : Theme.cream,
+        .background(TodayTileBackground(art: (ready || isNext || isTop) ? "panel_gold" : "ui_reward_tile",
+                                        fallback: (ready || isNext || isTop) ? Theme.gold.opacity(0.5) : Theme.cream,
                                         rewardTileScale: TodayTileBackground.thinRim))
         .opacity(claimed ? 0.75 : 1)
     }
 
-    /// Reward columns shared by every row (the longest step's item count, at most 4), so icons line up
-    /// in fixed columns down the ladder instead of floating per row.
-    private var rewardColumns: Int {
-        min(4, max(1, daily.ladderSteps.map { $0.reward.displayItems.count }.max() ?? 1))
-    }
-
-    /// One centred line of fixed, equal cells (icon over amount); more items than columns -> "+N" in the
-    /// last cell. Flexible cells: never wider than the row, so the popup never stretches past the screen.
-    private func rewardItems(_ reward: RewardBundle) -> some View {
-        let cols = rewardColumns
+    /// Every reward of the row, centred and big (round 10: fixed columns left most rows empty). A single
+    /// reward sits as a big icon with its amount beside it; several share the line, shrinking only when the
+    /// row is too narrow; never wider than the row (the last fallback shows two and "+N").
+    private func rewardItems(_ reward: RewardBundle, big: Bool) -> some View {
         let all = reward.displayItems
-        let shown = all.count > cols ? Array(all.prefix(cols - 1)) : all
-        let extra = all.count - shown.count
-        return HStack(alignment: .top, spacing: 4) {
-            ForEach(0..<cols, id: \.self) { i in
-                Group {
-                    if i < shown.count {
-                        rewardItem(shown[i], in: reward)
-                    } else if i == shown.count && extra > 0 {
-                        Text("+\(extra)")
-                            .font(Theme.display(15))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 8)
-                            .frame(height: 26)
-                            .background(Capsule().fill(Theme.accentDark))
-                    } else {
-                        Color.clear.frame(height: 1)
-                    }
+        return Group {
+            if all.count == 1, let item = all.first {
+                HStack(spacing: 8) {
+                    rewardItem(item, in: reward, size: big ? 40 : 34, font: 20, inline: true)
                 }
-                .frame(maxWidth: .infinity)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    itemsLine(all, extra: 0, in: reward, size: big ? 36 : 30, spacing: 14)
+                    itemsLine(all, extra: 0, in: reward, size: 28, spacing: 8)
+                    itemsLine(Array(all.prefix(2)), extra: max(0, all.count - 2), in: reward, size: 26, spacing: 6)
+                }
             }
         }
+        .background(ShopGlow().frame(width: 150, height: 70).opacity(big ? 0.9 : 0))
         .frame(maxWidth: .infinity)
+    }
+
+    private func itemsLine(_ items: [RewardItem], extra: Int, in reward: RewardBundle, size: CGFloat, spacing: CGFloat) -> some View {
+        HStack(alignment: .center, spacing: spacing) {
+            ForEach(items) { item in
+                rewardItem(item, in: reward, size: size, font: size >= 30 ? 16 : 14, inline: false)
+            }
+            if extra > 0 {
+                Text("+\(extra)")
+                    .font(Theme.display(14))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 8)
+                    .frame(height: 26)
+                    .background(Capsule().fill(Theme.accentDark))
+            }
+        }
     }
 
     /// Painted reward icon + amount. Items with an explanation (random booster, goal chest, week seal) are
     /// buttons; the rest are plain (a disabled button dimmed them, which read as "locked").
     @ViewBuilder
-    private func rewardItem(_ item: RewardItem, in reward: RewardBundle) -> some View {
+    private func rewardItem(_ item: RewardItem, in reward: RewardBundle, size: CGFloat, font: CGFloat, inline: Bool) -> some View {
         if let tip = tooltip(for: item.id) {
             Button {
                 SoundEngine.shared.play(.click)
                 Haptics.shared.selection()
                 AppRouter.shared.showToast(tip)
             } label: {
-                rewardItemLabel(item, in: reward)
+                rewardItemLabel(item, in: reward, size: size, font: font, inline: inline)
             }
             .buttonStyle(.plain)
         } else {
-            rewardItemLabel(item, in: reward)
+            rewardItemLabel(item, in: reward, size: size, font: font, inline: inline)
         }
     }
 
-    /// Icon over its amount, every amount in one format ("x30", "x3", "x1": PaintedRewardText.countAmount).
-    private func rewardItemLabel(_ item: RewardItem, in reward: RewardBundle) -> some View {
-        VStack(spacing: 1) {
-            PaintedRewardIcon(item: item, size: 28)
-                .frame(width: 30, height: 30)
-            Text(PaintedRewardText.countAmount(item, in: reward))
-                .font(Theme.display(14))
-                .foregroundColor(Theme.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+    /// Icon over (or, for a lone reward, beside) its amount, every amount in one format
+    /// ("x30", "x3", "x1": PaintedRewardText.countAmount).
+    @ViewBuilder
+    private func rewardItemLabel(_ item: RewardItem, in reward: RewardBundle, size: CGFloat, font: CGFloat, inline: Bool) -> some View {
+        let amount = PaintedRewardText.countAmount(item, in: reward)
+        if inline {
+            HStack(spacing: 6) {
+                PaintedRewardIcon(item: item, size: size)
+                    .frame(width: size + 2, height: size + 2)
+                Text(amount)
+                    .font(Theme.display(font))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .contentShape(Rectangle())
+        } else {
+            VStack(spacing: 1) {
+                PaintedRewardIcon(item: item, size: size)
+                    .frame(width: size + 2, height: size + 2)
+                Text(amount)
+                    .font(Theme.display(font))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .contentShape(Rectangle())
         }
-        .contentShape(Rectangle())
     }
 
     private func tooltip(for itemID: String) -> String? {
