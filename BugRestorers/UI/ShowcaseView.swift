@@ -8,7 +8,7 @@
 //    then skins, the royal set rest, frames and pedestals. Prices: blestki from level 10, gems from 25
 //    (`Showcase.showBlestkiPrice / showGemsPrice`); before that the item shows "collect it" without a price;
 //  - ShowcaseItemView: one item, every slot described, buy / try on / dream;
-//  - SkinRevealView: the presentation after a purchase (<= 5 s, drumroll, curtain, spotlight, skip from 1.5 s).
+//  - SkinRevealView: the presentation after a purchase (~3 s, curtains, flash, pop, ribbon, badge; tap skips).
 //
 
 import SwiftUI
@@ -659,124 +659,448 @@ struct SkinSlotsList: View {
 
 // MARK: - Reveal
 
-/// The presentation after a purchase / gift (doc 10 4.8.5): <= 5 s, drumroll, curtain, spotlight, the item
-/// spins in, its name; tap to skip from 1.5 s. Reduce Motion: a fade.
+/// The presentation after a purchase / gift (doc 10 4.8.5; redone Dec 11, owner: "dark screen, flat cone, no drama").
+/// ~3 s, a tap anywhere jumps to the final state:
+/// curtains closed with a pulsing light seam (drumroll) -> they open on a dimmed museum hall, a rarity sunburst
+/// starts turning -> white flash, the bug pops onto its cushion with an overshoot + squash, a rarity ring and 12 gold
+/// glints burst out -> the name ribbon slides in -> the rarity badge stamps in -> what the skin gives (live preview,
+/// slot chips, set) + "Take into squad" / "Later". Then the bug bobs and now and then strikes its happy pose.
+/// Repeating animations (seam, sunburst, bob, happy pose) stop off screen, in the background and while
+/// `decorPaused`; Reduce Motion: a plain fade to the final state.
 struct SkinRevealView: View {
     let itemId: String
     let onClose: () -> Void
-    @State private var phase = 0
+
+    /// 0 curtains closed, 1 curtains open, 2 bug in, 3 name ribbon, 4 badge, 5 info + buttons (final).
+    @State private var stage = 0
     @State private var start = Date()
-    @State private var canSkip = false
-    @State private var burst = 0
+    @State private var gen = 0
+    @State private var finished = false
+    @State private var flash: Double = 0
+    @State private var bugScale: CGFloat = 0.2
+    @State private var squash = false
+    @State private var burstOut = false
+    @State private var badgeIn = false
+    @State private var seamPulse = false
+    @State private var spin = false
+    @State private var bob = false
+    @State private var happy = false
+    @State private var happyLoop = false
+    @State private var onScreen = false
+    @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.scenePhase) private var scenePhase
 
     private var item: ShowcaseItem? { Showcase.shared.item(itemId) }
     private var skin: SkinDef? { SkinCatalog.skin(itemId) }
+    private var species: Species { Species(rawValue: skin?.species ?? "ant") ?? .ant }
+    private var rarity: SkinRarity { item?.rarity ?? skin?.rarity ?? .epic }
+    private var tint: Color { SkinText.rarityColor(rarity) }
+    private var title: String { skin?.name ?? item.map { SkinText.name($0) } ?? "" }
+    private var idleOn: Bool { onScreen && !reduceMotion && !decorPaused && scenePhase == .active }
+
+    /// Painted sprite id with a "happy" pose (only skins with their own art: a tinted species sprite would not match).
+    private var happySpriteId: String? {
+        guard let skin, let id = BugSprites.id(species: species, skin: skin), BugSprites.has(id, pose: "happy") else { return nil }
+        return id
+    }
+
+    private var canEquip: Bool {
+        guard let skin else { return false }
+        return Economy.shared.ownsSkin(skin.id) && Album.shared.equippedSkin(for: skin.species)?.id != skin.id
+    }
 
     var body: some View {
         ZStack {
-            Theme.backgroundDeep.ignoresSafeArea()
-            Spotlight()
-                .opacity(phase >= 1 ? 1 : 0)
-            VStack(spacing: 18) {
-                Spacer()
-                ZStack {
-                    if let skin {
-                        SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant, spriteFallback: true)
-                            .frame(width: 200, height: 200)
-                    } else if let item {
-                        ShowcaseItemIcon(item: item)
-                            .frame(width: 180, height: 180)
-                    }
-                }
-                .rotation3DEffect(.degrees(phase >= 2 || reduceMotion ? 0 : 540), axis: (x: 0, y: 1, z: 0))
-                .scaleEffect(phase >= 2 ? 1 : 0.3)
-                .opacity(phase >= 2 ? 1 : 0)
-                .overlay(SparkBurst(trigger: burst, count: 40, color: Theme.goldLight, speed: 260, confetti: true))
-                VStack(spacing: 6) {
-                    Text(skin?.name ?? item.map { SkinText.name($0) } ?? "")
-                        .font(Theme.heading(28))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .foregroundColor(Theme.goldLight)
-                        .multilineTextAlignment(.center)
-                    if let item {
-                        Text(SkinText.rarity(item.rarity))
-                            .font(Theme.font(16, .heavy))
-                            .foregroundColor(SkinText.rarityColor(item.rarity))
-                    }
-                }
-                .opacity(phase >= 3 ? 1 : 0)
-                Spacer()
-                buttons
-                    .opacity(phase >= 3 ? 1 : 0)
-                    .padding(.horizontal, 30)
-                    .padding(.bottom, 30)
+            SkinRevealBackdrop(tint: tint, lit: stage >= 1)
+            if !reduceMotion {
+                SkinRevealCurtains(open: stage >= 1)
             }
-            curtains
+            GeometryReader { geo in
+                content(size: geo.size)
+            }
+            .opacity(reduceMotion ? (shown ? 1 : 0) : 1)
+            if stage == 0 && !reduceMotion {
+                seam
+                    .transition(.opacity)
+            }
+            Color.white
+                .opacity(flash)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            guard canSkip, phase < 3 else { return }
-            finishReveal(skipped: true)
+            guard !finished else { return }
+            complete(skipped: true)
         }
-        .onAppear(perform: run)
+        .onAppear {
+            onScreen = true
+            if stage == 0 && !finished { run() } else { updateLoops(); scheduleHappy() }
+        }
+        .onDisappear {
+            onScreen = false
+            updateLoops()
+        }
+        .onChange(of: idleOn) { _ in
+            updateLoops()
+            scheduleHappy()
+        }
     }
 
-    private var curtains: some View {
-        GeometryReader { geo in
-            HStack(spacing: 0) {
-                Rectangle().fill(LinearGradient(colors: [Theme.redDark, Theme.red], startPoint: .leading, endPoint: .trailing))
-                    .offset(x: phase >= 1 ? -geo.size.width / 2 : 0)
-                Rectangle().fill(LinearGradient(colors: [Theme.red, Theme.redDark], startPoint: .leading, endPoint: .trailing))
-                    .offset(x: phase >= 1 ? geo.size.width / 2 : 0)
+    // MARK: Layout
+
+    @ViewBuilder private func content(size: CGSize) -> some View {
+        let W = size.width
+        let H = size.height
+        let s = min(1.35, max(0.82, min(W / 390, H / 780)))
+        let colW = min(W - 32, 540 * s)
+        let compact = H < 700
+        let perkRows = skin.map { (ShowcasePerk.all(for: $0).count + 1) / 2 } ?? 0
+        let hasSet = setName != nil
+        let ribbonW = min(colW, H * 0.12 * 768 / 234)
+        let ribbonH = ribbonW * 234 / 768
+        // rough heights of everything under the bug (over-estimated), the bug takes what is left
+        let chipsH: CGFloat = CGFloat(perkRows) * 26 * s
+        let previewH: CGFloat = compact ? 0 : 80 * s
+        let setH: CGFloat = hasSet ? 26 * s : 0
+        let infoH: CGFloat = skin == nil ? 0 : 40 * s + max(chipsH, previewH) + setH + 30
+        let buttonsH: CGFloat = 116 * s
+        let fixed: CGFloat = ribbonH + 44 * s + infoH + buttonsH + 40 * s + 30
+        let fit: CGFloat = (H - fixed) / 1.2
+        let bug: CGFloat = max(110, min(fit, W * 0.62, 320))
+        VStack(spacing: 8 * s) {
+            Spacer(minLength: 4)
+            hero(bug: bug)
+            SkinRevealNameRibbon(title: title, width: ribbonW)
+                .scaleEffect(stage >= 3 ? 1 : 0.5)
+                .offset(y: stage >= 3 ? 0 : 50)
+                .opacity(stage >= 3 ? 1 : 0)
+            SkinRevealRarityBadge(rarity: rarity, scale: s)
+                .scaleEffect(badgeIn ? 1 : 2.6)
+                .rotationEffect(.degrees(badgeIn ? 0 : -12))
+                .opacity(stage >= 4 ? 1 : 0)
+            info(width: colW, s: s, compact: compact)
+                .opacity(stage >= 5 ? 1 : 0)
+                .offset(y: stage >= 5 ? 0 : 24)
+            Spacer(minLength: 8)
+            buttons(width: colW, s: s)
+                .opacity(stage >= 5 ? 1 : 0)
+                .offset(y: stage >= 5 ? 0 : 30)
+                .allowsHitTesting(stage >= 5)
+                .padding(.bottom, 16)
+        }
+        .frame(width: W, height: H)
+    }
+
+    /// Sunburst, glow, burst ring, cushion, the bug, gold glints.
+    private func hero(bug: CGFloat) -> some View {
+        let cushionW = bug * 1.05
+        let cushionH = cushionW * 272 / 348
+        return ZStack {
+            if UIKitArt.has("ui_sunburst") {
+                KitImage(name: "ui_sunburst")
+                    .colorMultiply(tint)
+                    .frame(width: bug * 2.2, height: bug * 2.2)
+                    .blendMode(.screen)
+                    .rotationEffect(.degrees(spin ? 360 : 0))
+                    .animation(spin ? Animation.linear(duration: 36).repeatForever(autoreverses: false) : Animation.linear(duration: 0), value: spin)
+                    .opacity(stage >= 1 ? 0.6 : 0)
+                    .scaleEffect(stage >= 2 ? 1 : 0.6)
+            }
+            Circle()
+                .fill(RadialGradient(colors: [tint.opacity(0.75), Theme.goldLight.opacity(0.25), .clear],
+                                     center: .center, startRadius: 0, endRadius: bug * 0.75))
+                .frame(width: bug * 1.5, height: bug * 1.5)
+                .scaleEffect(bob ? 1.08 : 0.94)
+                .animation(bob ? Animation.easeInOut(duration: 1.6).repeatForever(autoreverses: true) : Animation.easeOut(duration: 0.2), value: bob)
+                .opacity(stage >= 2 ? 1 : 0)
+            if stage >= 2 {
+                Circle()
+                    .strokeBorder(LinearGradient(colors: [Theme.goldLight, tint], startPoint: .top, endPoint: .bottom),
+                                  lineWidth: 8)
+                    .frame(width: bug * 1.1, height: bug * 1.1)
+                    .scaleEffect(burstOut ? 2 : 0.4)
+                    .opacity(burstOut ? 0 : 1)
+                    .allowsHitTesting(false)
+            }
+            if UIKitArt.has("sc_cushion") {
+                KitImage(name: "sc_cushion")
+                    .frame(width: cushionW, height: cushionH)
+                    .offset(y: bug * 0.34 + cushionH * 0.2)
+                    .opacity(stage >= 1 ? 1 : 0)
+            }
+            bugView(bug: bug)
+                .offset(y: -bug * 0.04)
+            if stage >= 2 {
+                SkinRevealGlints(out: burstOut, radius: bug * 0.95)
             }
         }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
+        .frame(width: bug * 1.6, height: bug * 1.2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
     }
 
-    @ViewBuilder private var buttons: some View {
-        VStack(spacing: 10) {
-            if let skin, Economy.shared.ownsSkin(skin.id), Album.shared.equippedSkin(for: skin.species)?.id != skin.id {
-                PrimaryButton(L("outfits.equip"), systemImage: "tshirt.fill", kind: .green, fullWidth: true) {
+    private func bugView(bug: CGFloat) -> some View {
+        ZStack {
+            if let skin {
+                SkinBugView(skin: skin, species: species, spriteFallback: true)
+                    .opacity(happy ? 0 : 1)
+                if let id = happySpriteId, let img = BugSprites.image(id, pose: "happy") {
+                    img.resizable().scaledToFit()
+                        .padding(bug * 0.06)
+                        .opacity(happy ? 1 : 0)
+                }
+            } else if let item {
+                ShowcaseItemIcon(item: item)
+                    .padding(bug * 0.08)
+            }
+        }
+        .frame(width: bug, height: bug)
+        .shadow(color: tint.opacity(0.8), radius: 16)
+        .scaleEffect(x: squash ? 1.14 : 1, y: squash ? 0.86 : 1, anchor: .bottom)
+        .scaleEffect(bugScale)
+        .offset(y: happy ? -bug * 0.06 : 0)
+        .offset(y: bob ? -7 : 0)
+        .animation(bob ? Animation.easeInOut(duration: 1.6).repeatForever(autoreverses: true) : Animation.easeOut(duration: 0.2), value: bob)
+        .opacity(stage >= 2 ? 1 : 0)
+    }
+
+    private var setName: String? {
+        guard let id = skin?.setId, let set = SkinCatalog.sets.first(where: { $0.id == id }) else { return nil }
+        return CoreLocale.text(set.nameKey, fallback: set.id)
+    }
+
+    /// What the skin really gives: its live run/bite/trail preview, one chip per slot it changes, its set.
+    @ViewBuilder private func info(width: CGFloat, s: CGFloat, compact: Bool) -> some View {
+        if let skin {
+            let perks = ShowcasePerk.all(for: skin)
+            let chipFont = max(13, 13.5 * s)
+            VStack(alignment: .leading, spacing: 6 * s) {
+                Text(L("reveal.gives"))
+                    .font(Theme.heading(max(15, 17 * s)))
+                    .foregroundColor(Theme.goldLight)
+                    .shadow(color: .black.opacity(0.5), radius: 0, y: 1)
+                    .labelLines(L("reveal.gives"), 1, minScale: 0.85)
+                HStack(alignment: .center, spacing: 10 * s) {
+                    if !compact {
+                        Group {
+                            if stage >= 5 {
+                                SkinPreviewField(skin: skin)
+                            } else {
+                                Color.clear
+                            }
+                        }
+                        .frame(width: 80 * s, height: 80 * s)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.backgroundDeep))
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)],
+                              alignment: .leading, spacing: 5 * s) {
+                        ForEach(perks) { p in
+                            HStack(spacing: 5) {
+                                if UIKitArt.has(p.art) {
+                                    KitImage(name: p.art).frame(width: 20 * s, height: 20 * s)
+                                } else {
+                                    KitStar(kind: .gold, size: 16 * s)
+                                }
+                                Text(L(p.key))
+                                    .font(Theme.font(chipFont, .heavy))
+                                    .foregroundColor(.white)
+                                    .shadow(color: .black.opacity(0.4), radius: 0, y: 1)
+                                    .labelLines(L(p.key), 2, minScale: 0.92)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
+                if let setName {
+                    HStack(spacing: 6) {
+                        if UIKitArt.has("medal_stars") {
+                            KitImage(name: "medal_stars").frame(width: 20 * s, height: 20 * s)
+                        }
+                        Text(LF("reveal.set", setName))
+                            .font(Theme.font(chipFont, .heavy))
+                            .foregroundColor(Theme.goldLight)
+                            .labelLines(LF("reveal.set", setName), 2, minScale: 0.92)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .colorPanel("panel_purple", padding: 8)
+            .frame(width: width)
+        }
+    }
+
+    private func buttons(width: CGFloat, s: CGFloat) -> some View {
+        VStack(spacing: 6 * s) {
+            if canEquip, let skin {
+                PrimaryButton(L("outfits.equip"), systemImage: "tshirt.fill", kind: .green, fullWidth: true, fontSize: 22 * s) {
                     Album.shared.equipSkin(skin.id)
                     onClose()
                 }
+                Button {
+                    SoundEngine.shared.play(.click)
+                    onClose()
+                } label: {
+                    Text(L("common.later"))
+                        .font(Theme.font(max(15, 17 * s), .heavy))
+                        .foregroundColor(Theme.textOnDarkSoft)
+                        .labelLines(L("common.later"), 1, minScale: 0.85)
+                        .frame(maxWidth: .infinity, minHeight: 40 * s)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } else {
+                PrimaryButton(L("common.great"), kind: .gold, fullWidth: true, fontSize: 22 * s, action: onClose)
             }
-            Button(L("common.close"), action: onClose)
-                .font(Theme.font(16, .bold))
-                .foregroundColor(Theme.textOnDarkSoft)
         }
+        .frame(width: min(width, 420 * s))
     }
+
+    /// Light seam between the closed curtains, pulsing during the drumroll.
+    private var seam: some View {
+        ZStack {
+            RadialGradient(colors: [tint.opacity(0.85), Theme.goldLight.opacity(0.25), .clear],
+                           center: .center, startRadius: 0, endRadius: 170)
+                .frame(width: 340, height: 340)
+                .scaleEffect(seamPulse ? 1.2 : 0.8)
+                .opacity(seamPulse ? 1 : 0.55)
+            Capsule()
+                .fill(LinearGradient(colors: [.clear, Theme.goldLight, .white, Theme.goldLight, .clear],
+                                     startPoint: .top, endPoint: .bottom))
+                .frame(width: seamPulse ? 12 : 4)
+                .padding(.vertical, 40)
+        }
+        .animation(Animation.easeInOut(duration: 0.28).repeatForever(autoreverses: true), value: seamPulse)
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Sequence
 
     private func run() {
         start = Date()
         if reduceMotion {
-            phase = 3
-            SoundEngine.shared.play(.fanfare)
+            stage = 5
+            bugScale = 1
+            badgeIn = true
+            burstOut = true
+            withAnimation(.easeIn(duration: 0.35)) { shown = true }
+            complete(skipped: false)
             return
         }
+        let g = gen
         SoundEngine.shared.play(.drumroll)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { canSkip = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
-            withAnimation(.easeInOut(duration: 0.8)) { phase = max(phase, 1) }
+        Haptics.shared.light()
+        DispatchQueue.main.async { if stage == 0 { seamPulse = true } }
+        step(0.85, g) {
+            SoundEngine.shared.play(.whoosh)
+            Haptics.shared.medium()
+            withAnimation(.easeInOut(duration: 0.55)) { stage = 1 }
+            updateLoops()
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-            guard phase < 2 else { return }
-            withAnimation(.spring(response: 0.9, dampingFraction: 0.7)) { phase = 2 }
+        step(1.25, g) { pop() }
+        step(1.95, g) {
+            SoundEngine.shared.play(.whoosh, volume: 0.6)
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.68)) { stage = 3 }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) {
-            guard phase < 3 else { return }
-            finishReveal(skipped: false)
+        step(2.45, g) {
+            SoundEngine.shared.play(.stamp)
+            Haptics.shared.play(.stamp)
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) {
+                stage = 4
+                badgeIn = true
+            }
+        }
+        step(2.95, g) { complete(skipped: false) }
+    }
+
+    /// Runs `action` after `delay` unless the reveal was skipped / finished meanwhile.
+    private func step(_ delay: Double, _ g: Int, _ action: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            guard g == gen, !finished else { return }
+            action()
         }
     }
 
-    private func finishReveal(skipped: Bool) {
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { phase = 3 }
-        burst += 1
+    /// Flash, the bug pops in (overshoot, then a squash on landing), ring + glints burst out.
+    private func pop() {
+        stage = 2
+        SoundEngine.shared.play(.sparkle)
+        Haptics.shared.heavy()
+        withAnimation(.easeOut(duration: 0.07)) { flash = 0.85 }
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.5)) { bugScale = 1 }
+        // next run loop, so the ring and the glints start gathered in the middle
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: 0.8)) { burstOut = true }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+            withAnimation(.easeOut(duration: 0.45)) { flash = 0 }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.26) {
+            guard !finished else { return }
+            withAnimation(.easeOut(duration: 0.09)) { squash = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.4)) { squash = false }
+            }
+        }
+    }
+
+    /// Final state (end of the sequence, or a tap that skips to it).
+    private func complete(skipped: Bool) {
+        guard !finished else { return }
+        finished = true
+        gen += 1
+        if skipped {
+            withAnimation(.easeOut(duration: 0.25)) {
+                stage = 5
+                bugScale = 1
+                squash = false
+                badgeIn = true
+                burstOut = true
+                flash = 0
+            }
+        } else if !reduceMotion {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { stage = 5 }
+        }
         SoundEngine.shared.play(.fanfare)
-        Haptics.shared.play(.win)
+        Haptics.shared.success()
+        updateLoops()
+        scheduleHappy()
         let ms = Int(Date().timeIntervalSince(start) * 1000)
-        Analytics.log(.revealSeen(item: itemId, rarity: item?.rarity.rawValue ?? "", skipped: skipped, durationMs: ms))
+        Analytics.log(.revealSeen(item: itemId, rarity: rarity.rawValue, skipped: skipped, durationMs: ms))
+    }
+
+    /// Sunburst turn + idle bob run only while visible, active and not throttled.
+    private func updateLoops() {
+        let wantSpin = idleOn && stage >= 1
+        if spin != wantSpin { spin = wantSpin }
+        let wantBob = idleOn && finished
+        if bob != wantBob { bob = wantBob }
+    }
+
+    /// Every ~5 s the bug hops into its painted happy pose for a moment (one pending call at a time).
+    private func scheduleHappy() {
+        guard !happyLoop, finished, idleOn, happySpriteId != nil else { return }
+        happyLoop = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { happyTick() }
+    }
+
+    private func happyTick() {
+        guard idleOn, finished else {
+            happyLoop = false
+            if happy { happy = false }
+            return
+        }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { happy = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { happy = false }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { happyTick() }
     }
 }

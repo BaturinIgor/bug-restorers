@@ -428,3 +428,182 @@ struct MyOutfitsPaged: View {
         }
     }
 }
+
+// MARK: - Skin reveal pieces (Igor, Dec 11: the reveal was a dark screen with a flat cone, "no drama")
+
+extension ShowcasePerk {
+    /// Every slot the skin really changes, as painted chips (look first).
+    static func all(for skin: SkinDef) -> [ShowcasePerk] {
+        var out: [ShowcasePerk] = [ShowcasePerk(art: "medal_frame", key: "skin.slot.look")]
+        if skin.slots.run != nil { out.append(ShowcasePerk(art: "medal_flag", key: "skin.slot.run")) }
+        if skin.slots.bite != nil { out.append(ShowcasePerk(art: "medal_brush", key: "skin.slot.bite")) }
+        if skin.slots.trail != nil { out.append(ShowcasePerk(art: "it_sparkle", key: "skin.slot.trail")) }
+        if skin.slots.feast != nil { out.append(ShowcasePerk(art: "medal_stars", key: "skin.slot.feast")) }
+        if skin.slots.sfx != nil { out.append(ShowcasePerk(art: "ic_music", key: "skin.slot.sfx")) }
+        if skin.slots.idle != nil { out.append(ShowcasePerk(art: "medal_heart", key: "skin.slot.idle")) }
+        return out
+    }
+}
+
+/// Painted museum hall, dimmed, with a rarity-tinted glow in the middle (full screen, behind everything).
+struct SkinRevealBackdrop: View {
+    let tint: Color
+    var lit: Bool
+
+    var body: some View {
+        ZStack {
+            Theme.backgroundDeep
+            if UIKitArt.has("hall_masterpieces_restored") {
+                Color.clear
+                    .overlay(KitImage(name: "hall_masterpieces_restored").scaledToFill())
+                    .clipped()
+                    .opacity(lit ? 0.55 : 0.25)
+            } else if UIKitArt.has("bg_collections") {
+                Color.clear
+                    .overlay(KitImage(name: "bg_collections").scaledToFill())
+                    .clipped()
+                    .opacity(lit ? 0.5 : 0.22)
+            }
+            RadialGradient(colors: [tint.opacity(lit ? 0.45 : 0.15), Color.black.opacity(0.35), Color.black.opacity(0.85)],
+                           center: UnitPoint(x: 0.5, y: 0.36), startRadius: 0, endRadius: 520)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Theatre curtains: closed (overlapping in the middle) or open (a narrow frame at the screen edges).
+/// Painted halves `win_curtains_left/right` when present, else red gradients.
+struct SkinRevealCurtains: View {
+    var open: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let W = geo.size.width
+            let H = geo.size.height
+            let aspect = UIKitArt.pixelSize("win_curtains_left").map { $0.width / max(1, $0.height) } ?? 0.5
+            let w = max(W / 2 + 2, H * aspect)
+            let keep = W * 0.1
+            ZStack {
+                half("win_curtains_left", leading: true)
+                    .frame(width: w, height: H, alignment: .leading)
+                    .clipped()
+                    .offset(x: open ? -(w - keep) : 0)
+                    .frame(width: W, alignment: .leading)
+                half("win_curtains_right", leading: false)
+                    .frame(width: w, height: H, alignment: .trailing)
+                    .clipped()
+                    .offset(x: open ? w - keep : 0)
+                    .frame(width: W, alignment: .trailing)
+            }
+            .frame(width: W, height: H)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    @ViewBuilder private func half(_ name: String, leading: Bool) -> some View {
+        if let ui = UIKitArt.image(name) {
+            Image(uiImage: ui).resizable().interpolation(.medium).scaledToFill()
+        } else {
+            Rectangle().fill(LinearGradient(colors: leading ? [Theme.redDark, Theme.red] : [Theme.red, Theme.redDark],
+                                            startPoint: .leading, endPoint: .trailing))
+        }
+    }
+}
+
+/// One-shot burst of ~12 painted gold glints flying out of the bug (plain views, no particle loop).
+struct SkinRevealGlints: View {
+    /// false = gathered in the middle, true = flown out and faded.
+    var out: Bool
+    var radius: CGFloat
+    private static let count = 12
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<SkinRevealGlints.count, id: \.self) { i in
+                let a = Double(i) / Double(SkinRevealGlints.count) * 2 * .pi + (i % 2 == 0 ? 0.12 : -0.1)
+                let r = radius * (i % 3 == 0 ? 1.0 : i % 3 == 1 ? 0.78 : 0.9)
+                let size: CGFloat = i % 2 == 0 ? 30 : 20
+                glint
+                    .frame(width: size, height: size)
+                    .rotationEffect(.degrees(out ? Double(i % 2 == 0 ? 160 : -140) : 0))
+                    .scaleEffect(out ? 0.45 : 1.15)
+                    .offset(x: out ? CGFloat(cos(a)) * r : 0, y: out ? CGFloat(sin(a)) * r : 0)
+                    .opacity(out ? 0 : 1)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var glint: some View {
+        if UIKitArt.has("hall_glint_gold") {
+            KitImage(name: "hall_glint_gold")
+        } else if UIKitArt.has("it_sparkle") {
+            KitImage(name: "it_sparkle")
+        } else {
+            Image(systemName: "sparkle").resizable().scaledToFit().foregroundColor(Theme.goldLight)
+        }
+    }
+}
+
+/// Rarity stamp: tinted capsule, one gold star per rarity step, rarity name.
+struct SkinRevealRarityBadge: View {
+    let rarity: SkinRarity
+    var scale: CGFloat = 1
+
+    private var stars: Int { (SkinRarity.allCases.firstIndex(of: rarity) ?? 0) + 1 }
+
+    var body: some View {
+        let tint = SkinText.rarityColor(rarity)
+        HStack(spacing: 6 * scale) {
+            HStack(spacing: 1) {
+                ForEach(0..<stars, id: \.self) { _ in KitStar(kind: .gold, size: 17 * scale) }
+            }
+            Text(SkinText.rarity(rarity))
+                .font(Theme.heading(max(14, 17 * scale)))
+                .foregroundColor(.white)
+                .shadow(color: .black.opacity(0.5), radius: 0, y: 1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .fixedSize(horizontal: true, vertical: false)
+        }
+        .padding(.horizontal, 14 * scale)
+        .padding(.vertical, 6 * scale)
+        .background(Capsule().fill(LinearGradient(colors: [tint, tint.opacity(0.72)], startPoint: .top, endPoint: .bottom)))
+        .overlay(Capsule().strokeBorder(Theme.goldLight, lineWidth: 2))
+        .shadow(color: tint.opacity(0.7), radius: 8)
+        .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
+    }
+}
+
+/// Name on the painted arched ribbon (board_reward_ribbon), or the sliced title ribbon as a fallback.
+struct SkinRevealNameRibbon: View {
+    let title: String
+    let width: CGFloat
+
+    var body: some View {
+        if UIKitArt.has("board_reward_ribbon") {
+            ZStack {
+                KitImage(name: "board_reward_ribbon")
+                Text(title)
+                    .font(Theme.heading(max(19, width * 0.08)))
+                    .foregroundColor(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 1.5, y: 1.5)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                    .allowsTightening(true)
+                    .padding(.horizontal, width * 0.2)
+                    .offset(y: -width * 0.035)
+            }
+            .frame(width: width, height: width * 234 / 768)
+        } else {
+            KitRibbon(title: title, fontSize: 24)
+                .frame(maxWidth: width)
+        }
+    }
+}
