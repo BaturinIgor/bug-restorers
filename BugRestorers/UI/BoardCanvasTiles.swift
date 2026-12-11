@@ -30,6 +30,9 @@ enum GrimeTiles {
         let double: [GraphicsContext.Shading?]
         let varnish: GraphicsContext.Shading?
         let resin: GraphicsContext.Shading?
+        /// Audit Dec 11 (BoardLookFix): extra single-layer variants per grime (mirrored / rotated texture with a
+        /// shifted origin), so a big patch of one grime is not one repeating wallpaper. Empty -> variant 0 only.
+        var variants: [[GraphicsContext.Shading]] = []
 
         /// Painted shading for a grime colour and layer count (double falls back to the single tile).
         func shading(_ color: Int, layers: Int) -> GraphicsContext.Shading? {
@@ -39,17 +42,41 @@ enum GrimeTiles {
             return grime[k]
         }
 
+        /// Same, with a texture variant (0...2) for single-layer cells.
+        func shading(_ color: Int, layers: Int, variant: Int) -> GraphicsContext.Shading? {
+            guard variant > 0, layers < 2, !variants.isEmpty else { return shading(color, layers: layers) }
+            let k = ((color % variants.count) + variants.count) % variants.count
+            let list = variants[k]
+            guard variant - 1 < list.count else { return shading(color, layers: layers) }
+            return list[variant - 1]
+        }
+
         static let empty = TileSet(grime: [], double: [], varnish: nil, resin: nil)
     }
 
     private static let lock = NSLock()
     private static var sets: [Int: TileSet] = [:]
+    private static var cooled: [String: CGImage] = [:]
+
+    /// Source tile; the dust tiles come re-tinted to slate blue (BoardLook.cooledDust, computed once).
+    private static func source(_ name: String) -> CGImage? {
+        guard let src = UIKitArt.image(name)?.cgImage else { return nil }
+        guard name.hasPrefix("tile_dust") else { return src }
+        lock.lock()
+        if let c = cooled[name] { lock.unlock(); return c }
+        lock.unlock()
+        guard let made = BoardLook.cooledDust(src, double: name.hasSuffix("_double")) else { return src }
+        lock.lock()
+        cooled[name] = made
+        lock.unlock()
+        return made
+    }
 
     /// Decodes the tile PNGs (call off the main thread before a level shows; the per-size resample stays lazy).
     static func prewarmSources() {
         for n in names {
-            _ = UIKitArt.image("tile_\(n)")
-            _ = UIKitArt.image("tile_\(n)_double")
+            _ = source("tile_\(n)")
+            _ = source("tile_\(n)_double")
         }
         _ = UIKitArt.image("tile_varnish")
         _ = UIKitArt.image("tile_resin")
@@ -66,15 +93,26 @@ enum GrimeTiles {
         lock.unlock()
 
         func make(_ name: String) -> GraphicsContext.Shading? {
-            guard let src = UIKitArt.image(name)?.cgImage, let cg = resample(src, px: px) else { return nil }
+            guard let src = source(name), let cg = resample(src, px: px) else { return nil }
             return .tiledImage(Image(decorative: cg, scale: s), origin: .zero, scale: 1)
         }
-        let made = TileSet(grime: names.map { make("tile_\($0)") },
+        let period = cell * periodCells
+        // Variants 1 (mirrored) and 2 (rotated 180 deg), each with its own origin shift in the 2x2-cell period.
+        let shifts = [CGPoint(x: period * 0.37, y: period * 0.11), CGPoint(x: period * 0.71, y: period * 0.53)]
+        func variants(_ name: String) -> [GraphicsContext.Shading] {
+            guard let src = source(name), let cg = resample(src, px: px) else { return [] }
+            return (1...2).compactMap { v -> GraphicsContext.Shading? in
+                guard let t = BoardLook.transformed(cg, variant: v) else { return nil }
+                return .tiledImage(Image(decorative: t, scale: s), origin: shifts[v - 1], scale: 1)
+            }
+        }
+        var made = TileSet(grime: names.map { make("tile_\($0)") },
                        double: names.map { make("tile_\($0)_double") },
                        varnish: make("tile_varnish"),
                        resin: make("tile_resin"))
+        made.variants = names.map { variants("tile_\($0)") }
         lock.lock()
-        if sets.count > 12 { sets.removeAll() }   // board sizes change rarely; keep the cache small
+        if sets.count > 4 { sets.removeAll() }   // board sizes change rarely; keep the cache small (3 variants each)
         sets[px] = made
         lock.unlock()
         return made

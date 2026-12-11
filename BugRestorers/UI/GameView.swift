@@ -1027,6 +1027,9 @@ struct GameScreen: View {
         }
     }
 
+    /// First-try win streak at this launch (changes only on win / fail, after the game screen).
+    private var streak: Int { Economy.shared.store.state.firstTryStreak }
+
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
             IconButton("pause.fill", size: 42) {
@@ -1051,11 +1054,17 @@ struct GameScreen: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(controller.launch.subtitle)
-                    .font(Theme.font(13, .bold))
-                    .foregroundColor(Theme.textOnDarkSoft)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                HStack(spacing: 6) {
+                    Text(controller.launch.subtitle)
+                        .font(Theme.font(13, .bold))
+                        .foregroundColor(Theme.textOnDarkSoft)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    // Audit Dec 11 (3.3): the first-try win streak as a ribbon of 3 tier lights (Net / Anthill / Ladybug).
+                    if controller.launch.context.isCampaign && streak > 0 {
+                        StreakHUDChip(streak: streak)
+                    }
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // Review 8: only pause | title | moves in the header (the "Cells left" chip lives under the board),
@@ -1066,22 +1075,9 @@ struct GameScreen: View {
     }
 
     private var movesBox: some View {
-        let stars = session.currentStars
-        return VStack(spacing: 2) {
-            HStack(spacing: 2) {
-                ForEach(0..<3, id: \.self) { i in
-                    // Painted kit stars (SF fallback inside KitStar), like the win screen.
-                    KitStar(kind: i < stars ? .gold : .empty, size: 16)
-                }
-            }
-            // One line on a 390 pt screen (round 3: "Moves 0 / 17" wrapped on level 201).
-            Text(LF("game.moves", session.moves, session.effectivePar))
-                .font(Theme.font(15, .heavy))
-                .foregroundColor(Theme.textOnDark)
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-        }
+        // Audit Dec 11 (2.2): moves LEFT in the current star tier, large, over the 3 stars that dim as the
+        // thresholds pass ("Moves 0 / 11" read as "0 done"). BoardLookFix.MovesLeftBox; same Rules.stars thresholds.
+        MovesLeftBox(moves: session.moves, par: session.effectivePar, stars: session.currentStars)
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.35)))

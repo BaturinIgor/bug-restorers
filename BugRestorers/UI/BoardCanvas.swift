@@ -174,13 +174,14 @@ enum BoardRenderer {
             }
         }
 
-        // 1b. Real picture on clean cells (the flat pixel stays under it as a fallback)
+        // 1b. Real picture on clean cells (the flat pixel stays under it as a fallback). Audit Dec 11: also under the
+        // grime, which is drawn slightly translucent on top (BoardLookFix), so the painting shows through the gaps.
         if let art = snap.art, snap.artRegion.width > 0, snap.artRegion.height > 0 {
             var clip = Path()
             for i in 0..<(b.width * b.height) {
                 let p = b.pos(i)
                 let shown = displayCell(i, p: p, board: b, anim: anim, t: t)
-                guard shown.special != .frame, shown.grime == nil,
+                guard shown.special != .frame,
                       pixelPop(i, board: b, anim: anim, t: t) == nil else { continue }
                 clip.addRect(cellRect(p, cell: cell).insetBy(dx: -0.3, dy: -0.3))
             }
@@ -225,8 +226,8 @@ enum BoardRenderer {
                     var c = ctx
                     c.opacity = Double(s)
                     c.fill(Path(roundedRect: r.insetBy(dx: 1, dy: 1), cornerRadius: cell * 0.18),
-                           with: tiles.shading(g, layers: anim.before.cells[i].layers)
-                               ?? GraphicsContext.Shading.color(Theme.grimeColors[wrapping: g]))
+                           with: tiles.shading(g, layers: anim.before.cells[i].layers, variant: BoardLook.variant(p))
+                               ?? GraphicsContext.Shading.color(BoardLook.grimeColor(g)))
                 }
             }
         }
@@ -299,6 +300,8 @@ enum BoardRenderer {
                 c.opacity = 0.7 * (1 - dt / 0.18)
                 c.fill(Path(rect), with: .color(Color.white))
             }
+            // Audit Dec 11: the cleaned cell gets a fresh coat of varnish (warm glaze + shine sweep, 0.3 s).
+            BoardLook.drawVarnishFlash(ctx, rect: rect, dt: dt)
             let u = dt / 0.32
             let sz = cell * 0.32 * CGFloat(sin(u * .pi))
             var c = ctx
@@ -458,21 +461,25 @@ enum BoardRenderer {
         let tile = rect.insetBy(dx: 0.8, dy: 0.8)
         let radius = rect.width * 0.18
         let path = Path(roundedRect: tile, cornerRadius: radius)
-        let base = Theme.grimeColors[wrapping: color]
+        let base = BoardLook.grimeColor(color)
         let light = Theme.grimeIsLight[wrapping: color]
-        let painted = tiles.shading(color, layers: layers)
+        let painted = tiles.shading(color, layers: layers, variant: BoardLook.variant(p))
         var c = ctx
         if let painted {
             // Painted tile in world space (texture continues across neighbours), raised over the painting.
             // The `_double` tile is already darker; the pattern only shows in colour-blind mode.
             GrimeTiles.drawContactShadow(ctx, tile: tile, radius: radius)
-            ctx.fill(path, with: painted)
+            // Audit Dec 11: a raised, slightly translucent growth (the painting shows through a little).
+            var growth = ctx
+            growth.opacity = BoardLook.grimeOpacity(layers: layers)
+            growth.fill(path, with: painted)
             if special == .varnish, let glaze = tiles.varnish {
                 var g = ctx
                 g.opacity = 0.4
                 g.fill(path, with: glaze)
             }
             GrimeTiles.drawRelief(ctx, path: path, tile: tile, color: color)
+            BoardLook.drawGrowthGloss(ctx, path: path, tile: tile, p: p, layers: layers)
             c.clip(to: path)
             if colorBlind { drawPattern(c, rect: tile, index: color, opacity: 0.62, ink: light) }
         } else {
@@ -654,7 +661,7 @@ enum BoardRenderer {
             guard dt >= 0, dt < 0.3, idx < b.cells.count, let g = b.cells[idx].grime else { continue }
             let c0 = center(p, cell: cell)
             let u = CGFloat(Juice.easeOut(dt / 0.3))
-            let color = Theme.grimeColors[wrapping: g]
+            let color = BoardLook.grimeColor(g)
             for (sx, sy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
                 var c = ctx
                 c.opacity = 1 - dt / 0.3
@@ -675,7 +682,7 @@ enum BoardRenderer {
             guard dt >= 0, dt < life else { continue }
             let idx = anim.before.index(p)
             guard idx < anim.before.cells.count, let g = anim.before.cells[idx].grime else { continue }
-            let color = Theme.grimeColors[wrapping: g]
+            let color = BoardLook.grimeColor(g)
             let c0 = center(p, cell: cell)
             let k = CGFloat(dt / life)
             for j in 0..<8 {
@@ -942,7 +949,8 @@ struct BoardView: View {
             let idleLife = !reduceMotion && session.phase == .playing
             // Pre-cropped, pre-decoded piece of the picture (GameController.prepareArt); dusty variant baked in.
             let piece = controller.artPiece
-            let dusty = controller.showDustyGlass
+            // Audit Dec 11: the painting under the board at full saturation (no dusty-glass veil on the board).
+            let dusty = controller.showDustyGlass && !BoardLook.fullSaturationUnderlay
             let snap = BoardSnapshot(board: b, pixels: controller.launch.pixels,
                                      colorBlind: store.state.settings.colorBlindMode, preview: preview,
                                      pressed: pressed.map { b.index($0) }, idleLife: idleLife,
@@ -1259,7 +1267,7 @@ extension BoardRenderer {
                                     ink: Theme.grimeIsLight[wrapping: g2])
                     }
                 } else {
-                    half.fill(Path(tile), with: .color(Theme.grimeColors[g2]))
+                    half.fill(Path(tile), with: .color(BoardLook.grimeColor(g2)))
                     half.fill(Path(tile), with: .linearGradient(Gradient(colors: [Color.white.opacity(0.18), Color.clear, Color.black.opacity(0.22)]),
                                                                 startPoint: CGPoint(x: tile.midX, y: tile.minY),
                                                                 endPoint: CGPoint(x: tile.midX, y: tile.maxY)))

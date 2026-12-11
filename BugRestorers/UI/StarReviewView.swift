@@ -215,7 +215,7 @@ struct ColorChips: View {
                     Canvas { ctx, size in
                         let r = CGRect(origin: .zero, size: size)
                         let path = Path(roundedRect: r, cornerRadius: 3)
-                        ctx.fill(path, with: .color(Theme.grimeColors[wrapping: e.color]))
+                        ctx.fill(path, with: .color(BoardLook.grimeColor(e.color)))
                         var c = ctx
                         c.clip(to: path)
                         BoardRenderer.drawPattern(c, rect: r, index: e.color, opacity: colorBlind ? 0.62 : 0.35,

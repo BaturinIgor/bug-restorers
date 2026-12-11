@@ -148,14 +148,10 @@ struct RescueHeader: View {
                     .transition(.scale.combined(with: .opacity))
                 }
             }
-            if Economy.shared.streakTier > 0 {
-                HStack(spacing: 6) {
-                    Image(systemName: "flame.fill").foregroundColor(Theme.accent)
-                    Text(LF("rescue.streak_burn", Economy.shared.store.state.firstTryStreak))
-                }
-                .font(Theme.font(15, .heavy))
-                .foregroundColor(Theme.accentDark)
-                .juicePulse(true, amount: 0.04, period: 0.8)
+            // Audit Dec 11 (4.6): what a give-up costs - the streak and its tier lights / gifts (BoardLookFix), shown
+            // for any streak (a fail or give-up burns it from 1 up; a rescue keeps it).
+            if level > 0 && Economy.shared.store.state.firstTryStreak > 0 {
+                StreakLossLine(streak: Economy.shared.store.state.firstTryStreak)
             }
             // Review 8: one concept with the game screen — "Cells left N" + the cleaned bar (was "Cleared 36%"
             // here while the level showed "Cells left 21").

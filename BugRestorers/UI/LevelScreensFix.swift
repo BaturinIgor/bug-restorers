@@ -71,18 +71,9 @@ struct CellsLeftStrip: View {
         .accessibilityValue(Text("\(left)"))
     }
 
-    @ViewBuilder private var icon: some View {
-        if UIKitArt.has("tile_soot") {
-            KitImage(name: "tile_soot")
-                .frame(width: 26, height: 26)
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Theme.gold.opacity(0.8), lineWidth: 1.5))
-        } else {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(Color(hex: "#3A3436"))
-                .frame(width: 26, height: 26)
-                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Theme.gold.opacity(0.8), lineWidth: 1.5))
-        }
+    /// Audit Dec 11 (2.3): painted grime mosaic + brush (BoardLookFix) instead of the dark soot square.
+    private var icon: some View {
+        GrimeBadgeIcon(size: 26)
     }
 }
 
@@ -145,8 +136,9 @@ struct WinCoinTileKey: PreferenceKey {
 
 // MARK: - Review 9: game screen backdrop
 
-/// Game screen background: the current painting's hall (`hall_<id>_restored`, else `bg_office` / `bg_home`),
-/// downscaled + blurred + darkened once off the main thread, with a vignette. Flat museum brown until it is ready.
+/// Game screen background: the restorer's workshop (`bg_office`: bookcases, lamps, window; audit Dec 11 2.4), else the
+/// current painting's hall (`hall_<id>_restored`) / `bg_home`; downscaled + lightly softened once off the main
+/// thread, with a vignette. Flat museum brown until it is ready.
 struct GameBackdrop: View {
     let hall: String
     @State private var image: UIImage?
@@ -160,9 +152,9 @@ struct GameBackdrop: View {
                     .clipped()
                     .transition(.opacity)
             }
-            Color.black.opacity(0.22)
-            RadialGradient(colors: [Color.clear, Color.black.opacity(0.72)], center: .center,
-                           startRadius: 140, endRadius: 560)
+            Color.black.opacity(0.12)
+            RadialGradient(colors: [Color.clear, Color.black.opacity(0.6)], center: .center,
+                           startRadius: 160, endRadius: 600)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
@@ -201,21 +193,24 @@ enum GameBackdropRenderer {
     }
 
     static func render(hall: String) -> CGImage? {
-        for name in ["hall_\(hall)_restored", "bg_office", "bg_home"] where UIKitArt.has(name) {
+        // The workshop is a portrait scene with a calm centre (the board sits there), so it stays readable with a
+        // light softening; a hall picture is busy and landscape, so it keeps the strong blur.
+        for name in ["bg_office", "hall_\(hall)_restored", "bg_home"] where UIKitArt.has(name) {
             guard let cg = UIKitArt.image(name)?.cgImage else { continue }
-            if let out = soften(cg) { return out }
+            if let out = soften(cg, workshop: name == "bg_office") { return out }
         }
         return nil
     }
 
-    private static func soften(_ cg: CGImage) -> CGImage? {
+    private static func soften(_ cg: CGImage, workshop: Bool = false) -> CGImage? {
         let src = CIImage(cgImage: cg)
-        let s = min(1, 420 / CGFloat(max(1, cg.width)))
+        let s = min(1, (workshop ? 640 : 420) / CGFloat(max(1, cg.width)))
         let small = src.transformed(by: CGAffineTransform(scaleX: s, y: s))
         let rect = small.extent.integral
         let out = small.clampedToExtent()
-            .applyingGaussianBlur(sigma: 6)
-            .applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 0.9, kCIInputBrightnessKey: -0.1])
+            .applyingGaussianBlur(sigma: workshop ? 1.2 : 6)
+            .applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: workshop ? 1.0 : 0.9,
+                                                            kCIInputBrightnessKey: workshop ? -0.06 : -0.1])
             .cropped(to: rect)
         return context.createCGImage(out, from: rect)
     }
