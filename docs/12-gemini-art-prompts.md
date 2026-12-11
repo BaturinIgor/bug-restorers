@@ -2771,3 +2771,60 @@ Edit this app icon. Keep the golden ornate frame, the half-cleaned Starry-Night-
 ```
 Edit this app icon. Redraw the golden ornate frame so its OUTER edge is a rounded square (a "squircle" with large smoothly rounded corners, like an iPhone app icon shape) that touches all four edges of the image — the frame itself becomes the border of the icon. Keep the half-cleaned Starry-Night-style painting inside and the cute orange beetle with the brush exactly as they are (same pose, colours, position); the beetle may overlap the frame at the bottom right as before. Remove the dark maroon/brown background completely: the only area outside the frame is the four tiny corners, fill them with the same gold as the frame. No border, no vignette, no text. Square 1024x1024, same art style.
 ```
+
+## Часть 15. Доделки после раунда 8 (11 дек)
+
+Общий стиль для всех: warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, centered, no text, solid flat magenta #FF00FF background. Новый чат на каждую картинку (или один чат на 344–348, если держит стиль).
+
+### 344. Клетка поля «стрелка вперёд» → `board_arrow.png`
+```
+A round carved stone medallion tile for a board game, top view, with a glossy 3D golden arrow pointing forward in sculpted relief, gem-like sheen, brass rim. Warm antique museum casual game art, glossy, soft rim light, centered, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 345. Клетка «назад» → `board_back.png`
+```
+A round carved stone medallion tile for a board game, top view, with a curved glossy bronze arrow looping backwards, slightly cracked stone, warning tone, brass rim. Warm antique museum casual game art, glossy, soft rim light, centered, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 346. Клетка «сюрприз» → `board_mystery.png`
+```
+A round carved stone medallion tile for a board game, top view, with a glowing purple-and-gold question-mark gem resting on a small velvet cushion, sparkles, brass rim. Warm antique museum casual game art, glossy, soft rim light, centered, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 347. Клетка «x2» → `board_double.png`
+```
+A round carved stone medallion tile for a board game, top view, with two stacked glossy ivory dice and a small golden ribbon, lightning sparkles, brass rim. Warm antique museum casual game art, glossy, soft rim light, centered, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 348. Клетка «ловушка» → `board_trap.png`
+```
+A round carved stone medallion tile for a board game, top view, with a cracked floor and a little puff of museum dust over a spilled coin pouch, clearly a hazard, brass rim. Warm antique museum casual game art, glossy, soft rim light, centered, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 349. Ячейка верстака → `merge_cell_socket.png`
+```
+A single square recessed dark-walnut workbench socket seen from the top, dusty corners, soft inner shadow, seamless edges, game UI cell. Warm antique museum casual game art, glossy, soft rim light, centered, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 350. Набор «помощь» для магазина → `ui_bundle_rescue.png`
+```
+A small open treasure satchel spilling a glossy ladybug in a glass jar, a magnifying glass and a glowing red heart with an infinity sign. Warm antique museum casual game art, glossy, soft rim light, centered, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 351. Набор «альбом» для магазина → `ui_bundle_album.png`
+```
+A fan of three sealed purple card packs with a golden joker card on top, sparkles. Warm antique museum casual game art, glossy, soft rim light, centered, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 352. Печать «?» на грязном фрагменте → `seal_unknown.png`
+```
+A round red wax seal with a gold embossed question mark. Warm antique museum casual game art, glossy, soft rim light, centered, no text other than the question mark, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 353. Лента «Восстановлено» → `ribbon_restored.png`
+```
+A short horizontal gold-and-burgundy ribbon banner with small sparkle stars at both ends, empty (no text), game UI. Warm antique museum casual game art, glossy, soft rim light, centered, solid flat magenta #FF00FF background. Wide 1536x256.
+```
+### 354. Значок «грязь» для полосы клеток → `ui_icon_grime.png`
+```
+A round gold-framed medallion showing a small square tile of dark sooty grime with a tiny sparkle of clean canvas peeking at one corner. Warm antique museum casual game art, glossy, soft rim light, centered, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 355. Иконки для настроек: копировать, удалить, письмо → `ui_icons_misc_sheet.png`
+```
+A sheet of 3 game UI icons in one row with wide magenta gaps: 1) two overlapping cream parchment cards with a gold corner clip, 2) a small antique brass waste bin with the lid ajar and a crumpled paper ball, 3) a parchment envelope with a red wax seal stamped with a beetle. Warm antique museum casual game art, glossy, soft rim light, no text, solid flat magenta #FF00FF background. Wide 1536x512.
+```
+### 356. Ещё 4 медали достижений → `medals_extra_sheet.png` (прикрепи medal_trophy.png как образец)
+```
+Using the attached medal as the exact style reference (same gold medal shape and burgundy ribbon), draw a sheet of 4 medals in one row with wide magenta gaps, centred on: 1) a quill pen, 2) a sun, 3) a key, 4) a bell. Same size and style, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
