@@ -227,7 +227,6 @@ struct ShowcaseLegendStage: View {
     let skin: SkinDef?
     @ObservedObject private var showcase = Showcase.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var spin = false
 
     private var species: Species { Species(rawValue: skin?.species ?? "ant") ?? .ant }
     private var tint: Color { SkinText.rarityColor(item.rarity) }
@@ -242,13 +241,13 @@ struct ShowcaseLegendStage: View {
                 scene
                     .frame(width: w, height: h)
                     .clipped()
-                // rarity sunburst behind the bug, turning slowly
+                // rarity glow behind the bug (round, so it no longer turns: the 40 s spin of the old sunburst was
+                // invisible on SoftGlow and only kept a loop running)
                 if UIKitArt.has("ui_sunburst") {
                     SoftGlow()
                         .colorMultiply(tint.opacity(0.9))
                         .frame(width: bug * 1.7, height: bug * 1.7)
                         .opacity(0.45)
-                        .rotationEffect(.degrees(spin ? 360 : 0))
                         .position(x: w / 2, y: h * 0.5)
                         .blendMode(.screen)
                 }
@@ -291,9 +290,6 @@ struct ShowcaseLegendStage: View {
             SoundEngine.shared.play(.click)
             AppRouter.shared.push(.showcaseItem(item.id))
         }
-        .decorLoop(start: {
-            withAnimation(.linear(duration: 40).repeatForever(autoreverses: false)) { spin = true }
-        }, stop: { spin = false })
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

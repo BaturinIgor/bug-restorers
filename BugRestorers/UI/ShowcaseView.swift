@@ -804,8 +804,6 @@ struct SkinRevealView: View {
                     .colorMultiply(tint)
                     .frame(width: bug * 2.2, height: bug * 2.2)
                     .blendMode(.screen)
-                    .rotationEffect(.degrees(spin ? 360 : 0))
-                    .animation(spin ? Animation.linear(duration: 36).repeatForever(autoreverses: false) : Animation.linear(duration: 0), value: spin)
                     .opacity(stage >= 1 ? 0.6 : 0)
                     .scaleEffect(stage >= 2 ? 1 : 0.6)
             }
