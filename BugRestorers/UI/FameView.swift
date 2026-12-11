@@ -258,25 +258,35 @@ struct FameView: View {
                 GeometryReader { geo in
                     let step = geo.size.width / CGFloat(all.count)
                     let reachedW = step * (CGFloat(currentIndex) + 0.5)
-                    Capsule().fill(Color.black.opacity(0.2))
-                        .frame(width: geo.size.width - step, height: 6)
+                    Capsule().fill(Color(hex: "#E3D3B2"))
+                        .overlay(Capsule().strokeBorder(Color.black.opacity(0.08), lineWidth: 1))
+                        .frame(width: geo.size.width - step, height: 8)
                         .position(x: geo.size.width / 2, y: geo.size.height / 2)
                     Capsule().fill(Theme.goldFrameGradient)
-                        .frame(width: max(0, reachedW - step / 2), height: 6)
+                        .frame(width: max(0, reachedW - step / 2), height: 8)
                         .position(x: step / 2 + max(0, reachedW - step / 2) / 2, y: geo.size.height / 2)
                 }
                 HStack(spacing: 0) {
                     ForEach(FameTier.allCases, id: \.self) { t in
                         let current = t == tier
-                        FameMedal(tier: t, size: current ? 46 : 32, dimmed: fame.level < t.firstLevel)
+                        let reached = fame.level >= t.firstLevel
+                        FameMedal(tier: t, size: current ? 46 : 32, dimmed: !reached)
+                            // Opaque socket under every medal: the rail runs BETWEEN medals, never through them
+                            // (Igor: the grey line crossed the dimmed medals).
                             .background(
-                                Circle().fill(Theme.goldLight).opacity(current ? 0.7 : 0).blur(radius: 8).scaleEffect(1.2)
+                                Circle()
+                                    .fill(Color(hex: "#F7EEDC"))
+                                    .overlay(Circle().strokeBorder(reached ? Theme.gold : Color.black.opacity(0.15), lineWidth: 2))
+                                    .frame(width: (current ? 46 : 32) + 12, height: (current ? 46 : 32) + 12)
+                            )
+                            .background(
+                                Circle().fill(Theme.goldLight).opacity(current ? 0.7 : 0).blur(radius: 8).scaleEffect(1.5)
                             )
                             .frame(maxWidth: .infinity)
                     }
                 }
             }
-            .frame(height: 50)
+            .frame(height: 62)
             HStack(spacing: 0) {
                 ForEach(FameTier.allCases, id: \.self) { t in
                     Text("\(t.firstLevel)")
