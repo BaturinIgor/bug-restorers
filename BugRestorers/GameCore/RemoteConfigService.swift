@@ -183,6 +183,8 @@ enum RCKey: String, CaseIterable {
     case goldenHall = "golden_hall"
     case productsV2Enabled = "products_v2_enabled"
     case eventTokensToCoins = "event_tokens_to_coins"
+    /// Paid gem piggy bank (gem_piggy IAP): per_win, three_star_bonus, cap, min_open, enabled.
+    case gemPiggy = "gem_piggy"
 
     /// In-code fallback, identical to RemoteConfigDefaults.plist (except events_schedule,
     /// whose full calendar lives only in the plist / JSON defaults).
@@ -258,7 +260,7 @@ enum RCKey: String, CaseIterable {
             return #"{"days":30,"free":[{"coins":100},{"coins":100},{"boosters":{"magnifier":1}},{"coins":100},{"packs":{"common":1}},{"boosters":{"undo":1}},{"gems":5},{"coins":100},{"boosters":{"ladybug":1}},{"packs":{"common":1}},{"coins":100},{"boosters":{"magnifier":1}},{"coins":100},{"gems":5},{"packs":{"common":1}},{"coins":100},{"coins":100},{"boosters":{"ladybug":1}},{"coins":100},{"packs":{"common":1}},{"gems":5},{"coins":100},{"coins":100},{"boosters":{"undo":1}},{"packs":{"common":1}},{"coins":100},{"boosters":{"ladybug":1}},{"gems":5},{"coins":100},{"packs":{"rare":1}}],"premium":[{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"packs":{"gold":1}},{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"packs":{"gold":1}},{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"gems":100,"packs":{"gold":1}}]}"#
         case .starSlipHintEnabled: return "true"
         case .dustyGlassEnabled: return "true"
-        case .vipWeeklyEnabled: return "false"
+        case .vipWeeklyEnabled: return "true"
         case .vipPaywallCooldownDays: return "3"
         case .shopRevealLevels: return #"{"packs":10,"gems":25,"vip_passes":40}"#
         case .shopTabMaxItems: return "8"

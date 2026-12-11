@@ -125,4 +125,86 @@ final class IAPBundleTests: XCTestCase {
         economy.grant(.gems(ProductID.boardRollsFallbackGems), source: .iap)
         XCTAssertEqual(economy.gems, gemsBefore + 440)
     }
+
+    // MARK: Gem piggy bank (gem_piggy $2.99)
+
+    func testGemPiggyProductAndConfig() {
+        XCTAssertEqual(ProductID.gemPiggy.storeId, "com.dawnwell.bugrestorers.gem_piggy")
+        XCTAssertEqual(ProductID(storeId: "com.dawnwell.bugrestorers.gem_piggy"), .gemPiggy)
+        XCTAssertEqual(ProductID.gemPiggy.kind, .consumable)
+        XCTAssertEqual(ProductID.gemPiggy.fallbackPriceUSD, 2.99)
+        XCTAssertEqual(ProductID.gemPiggy.contents, .empty, "the gems inside are set at grant time")
+        XCTAssertFalse(ProductID.gemPiggy.isGemPack, "no first-purchase x2")
+        XCTAssertEqual(economy.gemPiggyConfig, GemPiggyConfig(enabled: true, perWin: 2, threeStarBonus: 1, cap: 120, minOpen: 40))
+        XCTAssertNotNil(RCFallbacks.values[RCKey.gemPiggy.rawValue])
+        // Partial / odd RC: missing keys keep defaults, min_open never above the cap.
+        rc.overrides[RCKey.gemPiggy.rawValue] = #"{"per_win":5,"cap":30}"#
+        XCTAssertEqual(economy.gemPiggyConfig, GemPiggyConfig(enabled: true, perWin: 5, threeStarBonus: 1, cap: 30, minOpen: 30))
+    }
+
+    func testGemPiggyAccruesPerWinUpToTheCap() {
+        XCTAssertEqual(economy.gemPiggyGems, 0)
+        XCTAssertEqual(economy.addWinToGemPiggy(stars: 1), 2)
+        XCTAssertEqual(economy.addWinToGemPiggy(stars: 2), 2)
+        XCTAssertEqual(economy.addWinToGemPiggy(stars: 3), 3, "+1 for 3 stars")
+        XCTAssertEqual(economy.gemPiggyGems, 7)
+        XCTAssertFalse(economy.gemPiggyCanOpen)
+
+        store.update { $0.purchases.gemPiggy = 119 }
+        XCTAssertFalse(economy.gemPiggyIsFull)
+        XCTAssertEqual(economy.addWinToGemPiggy(stars: 3), 1, "capped at 120")
+        XCTAssertTrue(economy.gemPiggyIsFull)
+        XCTAssertEqual(economy.addWinToGemPiggy(stars: 3), 0, "full: nothing more")
+        XCTAssertEqual(economy.gemPiggyGems, 120)
+
+        rc.overrides[RCKey.gemPiggy.rawValue] = #"{"enabled":false}"#
+        store.update { $0.purchases.gemPiggy = 50 }
+        XCTAssertEqual(economy.addWinToGemPiggy(stars: 3), 0, "disabled: no accrual")
+        XCTAssertFalse(economy.gemPiggyCanOpen, "disabled: not for sale")
+    }
+
+    func testGemPiggyFillsOnLevelWins() {
+        let r1 = economy.completeLevel(level: 1, stars: 2, attempt: 1, durationSec: 60, hardness: 0)
+        XCTAssertEqual(r1.piggyGemsAdded, 2)
+        let r2 = economy.completeLevel(level: 2, stars: 3, attempt: 1, durationSec: 60, hardness: 0)
+        XCTAssertEqual(r2.piggyGemsAdded, 3)
+        XCTAssertEqual(economy.gemPiggyGems, 5)
+        XCTAssertEqual(r1.reward.gems, 0, "the piggy gems are not paid with the win")
+    }
+
+    func testGemPiggyMinimumAndPurchaseReset() {
+        store.update { $0.purchases.gemPiggy = 39 }
+        XCTAssertFalse(economy.gemPiggyCanOpen, "below min_open 40")
+        economy.addWinToGemPiggy(stars: 1)
+        XCTAssertEqual(economy.gemPiggyGems, 41)
+        XCTAssertTrue(economy.gemPiggyCanOpen)
+
+        // The StoreService.grant steps for gem_piggy: payout = the gems inside, the piggy emptied with the tx id.
+        let gemsBefore = economy.gems
+        var reward = ProductID.gemPiggy.contents
+        reward.gems = economy.gemPiggyPayout
+        XCTAssertEqual(reward.gems, 41)
+        store.update { s in
+            s.purchases.processedTransactionIds.append("piggy_tx_1")
+            s.purchases.gemPiggy = 0
+        }
+        economy.grant(reward, source: .iap)
+        XCTAssertEqual(economy.gems, gemsBefore + 41)
+        XCTAssertEqual(economy.gemPiggyGems, 0)
+        XCTAssertFalse(economy.gemPiggyCanOpen)
+        // A late / restored transaction with an empty piggy still pays the minimum it was sold at.
+        XCTAssertEqual(economy.gemPiggyPayout, 40)
+        // A full piggy pays the cap.
+        store.update { $0.purchases.gemPiggy = 500 }
+        XCTAssertEqual(economy.gemPiggyPayout, 120)
+    }
+
+    func testGemPiggyStateDecodesWithDefault() throws {
+        let old = try JSONDecoder().decode(PurchaseState.self, from: Data(#"{"noAds":true}"#.utf8))
+        XCTAssertEqual(old.gemPiggy, 0)
+        var s = PurchaseState()
+        s.gemPiggy = 77
+        let back = try JSONDecoder().decode(PurchaseState.self, from: JSONEncoder().encode(s))
+        XCTAssertEqual(back.gemPiggy, 77)
+    }
 }

@@ -475,6 +475,10 @@ struct ShopView: View {
     private var gemsGrid: some View {
         let packs = gemsItems.packs
         return VStack(spacing: 12) {
+            // Paid gem piggy bank (gem_piggy): first thing in the Gems tab once the product is in the App Store.
+            if GemPiggyCard.isShown {
+                GemPiggyCard(placement: "shop_\(source)")
+            }
             if economy.isVIP && economy.canClaimVIPDaily {
                 vipDailyCard
             }

@@ -259,11 +259,14 @@ struct VIPView: View {
     }
 
     private var plans: some View {
-        HStack(alignment: .top, spacing: 10) {
+        // Equal widths (every card is 0...infinity wide, so the HStack splits evenly) and equal heights
+        // (fixedSize vertical + maxHeight .infinity): 2 or 3 plans (vip_weekly_enabled) look the same on SE.
+        HStack(alignment: .top, spacing: visiblePlans.count > 2 ? 8 : 10) {
             ForEach(visiblePlans) { pid in
                 planCard(pid)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 10)   // room for the badge riding on the top edge
     }
 
@@ -282,19 +285,21 @@ struct VIPView: View {
                     .font(Theme.heading(20))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                 Text(priceLine(pid))
                     .font(Theme.display(20))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.6)
                 if let perWeek = storeService.pricePerWeek(pid), pid != .vipWeekly {
+                    // Three cards on SE are ~100 pt wide: wraps to 2 lines at 12 pt instead of shrinking below 12.
                     Text(LF("vip.per_week", perWeek))
                         .font(Theme.font(12, .heavy))
                         .foregroundColor(Theme.accentDark)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .padding(.horizontal, 8)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(Color.white.opacity(0.55)))
                 }
@@ -308,10 +313,10 @@ struct VIPView: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 6)
             .padding(.top, 16)
             .padding(.bottom, 10)
-            .frame(maxWidth: .infinity, minHeight: 132, alignment: .top)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 132, maxHeight: .infinity, alignment: .top)
             .glossyTile(isSelected ? .gold : .cream, cornerRadius: 18, highlight: isSelected)
             .scaleEffect(isSelected ? 1.0 : 0.96)
             .overlay(alignment: .topTrailing) {

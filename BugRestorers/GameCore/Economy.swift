@@ -316,6 +316,8 @@ struct LevelWinResult: Equatable {
     /// A replay of an already-won level that did not raise its best stars: 0 coins, 0 tokens,
     /// no event / daily-task progress (`.levelReplayed` is sent instead of `.levelWon`).
     var isReplayNoGain: Bool = false
+    /// Gems this win dropped into the paid gem piggy bank (0 when disabled or full; GemPiggy.swift).
+    var piggyGemsAdded: Int = 0
 }
 
 // MARK: - Economy

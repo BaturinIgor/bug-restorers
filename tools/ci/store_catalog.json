@@ -1952,6 +1952,94 @@
      "description": "剩餘活動進度與全部獎勵"
     }
    }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.gem_piggy",
+   "ref": "gem_piggy",
+   "type": "CONSUMABLE",
+   "usd": "2.99",
+   "locs": {
+    "ar-SA": {
+     "name": "حصالة الجواهر",
+     "description": "كل الجواهر التي جمعتها انتصاراتك"
+    },
+    "de-DE": {
+     "name": "Edelstein-Sparschwein",
+     "description": "Alle Edelsteine, die deine Siege sparten"
+    },
+    "en-US": {
+     "name": "Gem Piggy Bank",
+     "description": "All the gems your level wins saved up"
+    },
+    "es-ES": {
+     "name": "Hucha de gemas",
+     "description": "Todas las gemas que ahorraron tus victorias"
+    },
+    "fr-FR": {
+     "name": "Tirelire à gemmes",
+     "description": "Toutes les gemmes gagnées en niveaux"
+    },
+    "id": {
+     "name": "Celengan permata",
+     "description": "Semua permata dari kemenanganmu"
+    },
+    "it": {
+     "name": "Salvadanaio di gemme",
+     "description": "Tutte le gemme messe da parte vincendo"
+    },
+    "ja": {
+     "name": "ジェム貯金箱",
+     "description": "勝利でたまったジェムをすべて"
+    },
+    "ko": {
+     "name": "보석 저금통",
+     "description": "승리로 모은 보석을 모두"
+    },
+    "nl-NL": {
+     "name": "Edelsteen-spaarvarken",
+     "description": "Alle edelstenen die je overwinningen spaarden"
+    },
+    "pl": {
+     "name": "Skarbonka klejnotów",
+     "description": "Wszystkie klejnoty zebrane za wygrane"
+    },
+    "pt-BR": {
+     "name": "Cofrinho de gemas",
+     "description": "Todas as gemas guardadas nas vitórias"
+    },
+    "ru": {
+     "name": "Копилка кристаллов",
+     "description": "Все кристаллы, накопленные победами"
+    },
+    "sv": {
+     "name": "Ädelstensspargris",
+     "description": "Alla ädelstenar dina vinster har sparat"
+    },
+    "th": {
+     "name": "กระปุกอัญมณี",
+     "description": "อัญมณีทั้งหมดที่สะสมจากการชนะ"
+    },
+    "tr": {
+     "name": "Mücevher kumbarası",
+     "description": "Zaferlerinle biriken tüm mücevherler"
+    },
+    "uk": {
+     "name": "Скарбничка кристалів",
+     "description": "Усі кристали, накопичені перемогами"
+    },
+    "vi": {
+     "name": "Heo đất đá quý",
+     "description": "Toàn bộ đá quý tích từ các lần thắng"
+    },
+    "zh-Hans": {
+     "name": "宝石存钱罐",
+     "description": "过关攒下的全部宝石"
+    },
+    "zh-Hant": {
+     "name": "寶石存錢筒",
+     "description": "過關攢下的全部寶石"
+    }
+   }
   }
  ],
  "subscriptions": [

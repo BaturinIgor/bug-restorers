@@ -148,6 +148,8 @@ extension Economy {
                                    mercy: options.bossMercy || store.state.attempt.bossMercy))
         }
         result.boosterGifts = grantBoosterUnlockGifts()
+        // Paid gem piggy bank: every real win (not a try-on) adds gems until it is full (RC gem_piggy).
+        if !result.isTryOn { result.piggyGemsAdded = addWinToGemPiggy(stars: result.stars) }
         // Nothing to double on a replay without a star gain (0 level coins).
         result.canDoubleForAd = !result.isReplayNoGain && doubleAvailable(stars: result.stars, isBoss: isBoss)
         return result

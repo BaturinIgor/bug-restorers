@@ -252,6 +252,9 @@ final class StoreService: ObservableObject {
             return FeatureGate.shared.isRevealed(.events) && LiveEvents.shared.activeBoardEvent != nil
         case .greenhouseKit:
             return Greenhouse.shared.isUnlocked
+        case .gemPiggy:
+            // Gem piggy bank: only once it holds RC gem_piggy.min_open gems.
+            return economy.gemPiggyCanOpen
         default:
             return true
         }
@@ -619,8 +622,14 @@ final class StoreService: ObservableObject {
             // Seeds of tiers that are still locked become seeds of the best open tier (plantable now).
             reward.seeds = Greenhouse.shared.kitSeeds(reward.seeds)
         }
+        if id == .gemPiggy {
+            // Gem piggy bank: the gems inside (at least min_open), emptied below together with the tx id record,
+            // so a repeated transaction (dedupe above) never pays or empties twice.
+            reward.gems = economy.gemPiggyPayout
+        }
         store.update { s in
             s.purchases.processedTransactionIds.append(txId)
+            if id == .gemPiggy { s.purchases.gemPiggy = 0 }
             if s.purchases.processedTransactionIds.count > Self.maxProcessedTransactionIds {
                 s.purchases.processedTransactionIds.removeFirst(s.purchases.processedTransactionIds.count - Self.maxProcessedTransactionIds)
             }

@@ -1000,6 +1000,7 @@ struct WinMetaRows: View {
     @MainActor static func hasRows(controller: GameController, bridge: GameSessionBridge) -> Bool {
         guard let r = bridge.winResult else { return false }
         return (r.blestkiGained > 0 && FeatureGate.shared.isRevealed(.collections))
+            || (r.piggyGemsAdded > 0 && GemPiggyCard.isShown)
             || !r.boosterGifts.isEmpty
             || (r.isTryOn && controller.launch.tryOn != nil)
     }
@@ -1010,13 +1011,19 @@ struct WinMetaRows: View {
                 // Review 9: gifts as painted reward tiles (bow badge), like the reward row above, instead of
                 // "Gift: Net x2" text lines.
                 let blestki = r.blestkiGained > 0 && FeatureGate.shared.isRevealed(.collections)
-                if blestki || !r.boosterGifts.isEmpty {
-                    let n = (blestki ? 1 : 0) + r.boosterGifts.count
+                // Paid gem piggy bank: "+2" on the piggy (only where the shop card is shown too).
+                let piggy = r.piggyGemsAdded > 0 && GemPiggyCard.isShown
+                if blestki || piggy || !r.boosterGifts.isEmpty {
+                    let n = (blestki ? 1 : 0) + (piggy ? 1 : 0) + r.boosterGifts.count
                     let t = card?.tileWidth(count: n) ?? 72
                     HStack(spacing: card?.tileGap ?? 8) {
                         if blestki {
                             WinFitGiftTile(width: t, art: BlestkiIcon.artName, symbol: "sparkles", value: "+\(r.blestkiGained)",
                                            a11y: LF("win.blestki", r.blestkiGained))
+                        }
+                        if piggy {
+                            WinFitGiftTile(width: t, art: GemPiggyCard.art, symbol: "diamond.fill",
+                                           value: "+\(r.piggyGemsAdded)", a11y: LF("win.piggy", r.piggyGemsAdded))
                         }
                         ForEach(Array(r.boosterGifts.enumerated()), id: \.offset) { _, b in
                             WinFitGiftTile(width: t, art: b.artName, symbol: b.symbolName, value: "x2",

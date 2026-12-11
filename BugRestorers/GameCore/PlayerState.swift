@@ -69,6 +69,8 @@ struct PurchaseState: Codable, Equatable {
     var gemPackBonusUsed: [String] = []
     /// Live event id the last shown "almost done" offer was for (`event_finish` finishes exactly that one).
     var eventFinishTargetId: String? = nil
+    /// Gems inside the paid gem piggy bank (GemPiggy.swift, IAP gem_piggy): + per level win, emptied on purchase.
+    var gemPiggy: Int = 0
 }
 
 extension PurchaseState {
@@ -85,6 +87,7 @@ extension PurchaseState {
         pendingPassPlatinum = c.value(.pendingPassPlatinum, false)
         gemPackBonusUsed = c.value(.gemPackBonusUsed, [])
         eventFinishTargetId = c.value(.eventFinishTargetId, nil)
+        gemPiggy = c.value(.gemPiggy, 0)
     }
 }
 

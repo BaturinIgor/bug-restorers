@@ -120,6 +120,8 @@
 	<string>{"chance":0.04,"min_rarity":2,"blestki_bonus":2}</string>
 	<key>force_update_message</key>
 	<string></string>
+	<key>gem_piggy</key>
+	<string>{"enabled":true,"per_win":2,"three_star_bonus":1,"cap":120,"min_open":40}</string>
 	<key>gems_achievement</key>
 	<integer>2</integer>
 	<key>gems_album_complete</key>
@@ -289,7 +291,7 @@
 	<key>vip_regen_min</key>
 	<integer>20</integer>
 	<key>vip_weekly_enabled</key>
-	<false/>
+	<true/>
 	<key>xray_moves</key>
 	<integer>2</integer>
 	<key>xray_node_limit</key>

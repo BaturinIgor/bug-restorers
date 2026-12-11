@@ -489,7 +489,7 @@ final class MonetizationTests: XCTestCase {
     }
 
     func testPaywallPlansAndCooldown() {
-        XCTAssertFalse(rc.bool(.vipWeeklyEnabled))
+        XCTAssertTrue(rc.bool(.vipWeeklyEnabled), "Dec 11: weekly plan on by default (owner)")
         XCTAssertEqual(ProductID.paywallPlans(weeklyEnabled: false), [.vipYearly, .vipMonthly])
         XCTAssertEqual(ProductID.paywallPlans(weeklyEnabled: true), [.vipYearly, .vipMonthly, .vipWeekly])
         XCTAssertEqual(ProductID.paywallPlans(weeklyEnabled: false, currentPlan: .vipWeekly),
