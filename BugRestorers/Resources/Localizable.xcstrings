@@ -33632,121 +33632,121 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dream?"
+            "value": "Dream showcase"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мечта?"
+            "value": "Витрина мечты"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حلم؟"
+            "value": "واجهة الحلم"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traum?"
+            "value": "Traumvitrine"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Un sueño?"
+            "value": "Vitrina del sueño"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un rêve ?"
+            "value": "Vitrine du rêve"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impian?"
+            "value": "Etalase impian"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sogno?"
+            "value": "Vetrina dei sogni"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "夢にする？"
+            "value": "夢のショーケース"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "꿈?"
+            "value": "꿈의 진열장"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Droom?"
+            "value": "Droomvitrine"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marzenie?"
+            "value": "Gablota marzeń"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sonho?"
+            "value": "Vitrine dos sonhos"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dröm?"
+            "value": "Drömmonter"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ความฝัน?"
+            "value": "ตู้โชว์ความฝัน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hayal mi?"
+            "value": "Hayal vitrini"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мрія?"
+            "value": "Вітрина мрії"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ước mơ?"
+            "value": "Tủ ước mơ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "心愿？"
+            "value": "心愿橱窗"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "夢想？"
+            "value": "夢想櫥窗"
           }
         }
       }
@@ -243891,6 +243891,506 @@
           "stringUnit": {
             "state": "translated",
             "value": "勝利或任意購買即可獲得"
+          }
+        }
+      }
+    },
+    "shop.piggy.min_gems": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can be broken from %lld gems"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можно разбить от %lld кристаллов"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можна розбити від %lld кристалів"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufbrechen ab %lld Edelsteinen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À casser dès %lld gemmes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se puede romper desde %lld gemas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si può rompere da %lld gemme"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pode quebrar a partir de %lld gemas"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stukslaan vanaf %lld edelstenen"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan slås sönder från %lld ädelstenar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Możesz rozbić od %lld klejnotów"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mücevherden itibaren kırılabilir"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن كسرها من %lld جوهرة"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジェム%lld個から割れる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보석 %lld개부터 깰 수 있어요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "满%lld宝石可砸开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滿%lld寶石可砸開"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทุบได้เมื่อมีอัญมณี %lld เม็ด"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đập được từ %lld đá quý"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisa dipecah mulai %lld permata"
+          }
+        }
+      }
+    },
+    "shop.piggy.value": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ better value"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ выгоднее"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ вигідніше"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ günstiger"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ plus avantageux"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ más rentable"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ più conveniente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ mais vantajoso"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ voordeliger"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ mer värde"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ korzystniej"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ daha avantajlı"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوفر ×%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ お得"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ 이득"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "超值×%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "超值×%@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุ้มกว่า ×%@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lợi hơn ×%@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "×%@ lebih hemat"
+          }
+        }
+      }
+    },
+    "complete.fame_plus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld fame"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld славы"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld слави"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld Ruhm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld renommée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld fama"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld fama"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld fama"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld roem"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld berömmelse"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld sławy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld şöhret"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld شهرة"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名声+%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "명성 +%lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声望+%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聲望+%lld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชื่อเสียง +%lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld danh tiếng"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld ketenaran"
+          }
+        }
+      }
+    },
+    "museum.cash_caption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash desk %lld/%lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Касса %lld/%lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каса %lld/%lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasse %lld/%lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caisse %lld/%lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taquilla %lld/%lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cassa %lld/%lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilheteria %lld/%lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kassa %lld/%lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kassa %lld/%lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasa %lld/%lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gişe %lld/%lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشباك %lld/%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "売り場 %lld/%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매표소 %lld/%lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "售票处 %lld/%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "售票處 %lld/%lld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เคาน์เตอร์ %lld/%lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quầy %lld/%lld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loket %lld/%lld"
           }
         }
       }

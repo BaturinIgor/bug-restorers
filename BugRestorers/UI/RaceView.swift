@@ -124,6 +124,10 @@ struct RaceView: View {
         .creamPanel(padding: 12)
     }
 
+    /// Taller than an iPhone SE / 8 (Pro, Pro Max, iPad): the prize row grows into the empty bottom third
+    /// (F2P review r11); on SE it keeps the compact size so the screen still fits without scrolling.
+    private static var largePrizes: Bool { UIScreen.main.bounds.height >= 800 }
+
     /// Chest per rewarded place (gold / silver / wood) with the reward under it; the player's current place glows.
     private func rewardChests(race: RaceState?) -> some View {
         let p = events.progress(for: event)
@@ -145,7 +149,8 @@ struct RaceView: View {
                 ForEach(places) { tier in
                     PlaceChestTile(place: tier.threshold, reward: tier.reward,
                                    highlighted: myPlace == tier.threshold,
-                                   claimed: p.claimedTiers.contains(tier.id))
+                                   claimed: p.claimedTiers.contains(tier.id),
+                                   large: Self.largePrizes)
                 }
             }
         }

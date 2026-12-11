@@ -191,28 +191,33 @@ struct PlaceChestTile: View {
     let reward: RewardBundle
     var highlighted = false
     var claimed = false
+    /// Bigger chest and reward numbers (race screen on taller phones / iPad, where the bottom was empty).
+    var large = false
 
     var body: some View {
-        VStack(spacing: 2) {
+        let chestW: CGFloat = large ? 88 : 64
+        let chestH: CGFloat = large ? 76 : 55
+        VStack(spacing: large ? 4 : 2) {
             ZStack(alignment: .topLeading) {
                 let art = PlaceChest.art(place) + (claimed ? "_open" : "")
                 if UIKitArt.has(art) {
-                    KitImage(name: art).frame(width: 58, height: 50)
+                    KitImage(name: art).frame(width: chestW, height: chestH)
                 } else {
                     Image(systemName: "gift.fill")
-                        .font(.system(size: 30, weight: .bold))
+                        .font(.system(size: large ? 44 : 32, weight: .bold))
                         .foregroundColor(Theme.gold)
-                        .frame(width: 58, height: 50)
+                        .frame(width: chestW, height: chestH)
                 }
-                EvPlaceMedal(place: place, size: 22).offset(x: -8, y: -6)
+                EvPlaceMedal(place: place, size: large ? 30 : 24).offset(x: -8, y: -6)
             }
             .juicePulse(highlighted && !claimed, amount: 0.05)
-            RewardRow(reward: reward, iconSize: 13)
+            // Icon 16 -> amount 12.8 pt (review r11: the 13 pt icon gave 10 pt numbers).
+            RewardRow(reward: reward, iconSize: large ? 21 : 16)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(minHeight: 20)
+                .minimumScaleFactor(0.95)
+                .frame(minHeight: large ? 28 : 22)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, large ? 10 : 6)
         .padding(.horizontal, 4)
         .frame(maxWidth: .infinity)
         .background(
@@ -386,6 +391,9 @@ struct EventTile: View {
                         VStack(alignment: .leading, spacing: 6) {
                             title(alignment: .leading)
                             timer
+                            // Review 11: the stamps card was an empty beige box right of the bar; it shows
+                            // the mini album (inked stamps in colour, missing ones faint).
+                            if kind == .stamp { stampStrip }
                             bar
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -452,6 +460,29 @@ struct EventTile: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
+    }
+
+    /// One row of the stamp album: collected stamps inked, the rest faint (at most 10 slots).
+    private var stampStrip: some View {
+        let goal = min(10, max(1, events.goal(for: event)))
+        let value = events.progressValue(for: event)
+        return HStack(spacing: 3) {
+            ForEach(1...goal, id: \.self) { k in
+                Group {
+                    if let art = StampArt.name(for: k) {
+                        KitImage(name: art)
+                    } else {
+                        Circle().strokeBorder(StampArt.burgundy, lineWidth: 1.5)
+                    }
+                }
+                .frame(minWidth: 0, maxWidth: 22)
+                .aspectRatio(1, contentMode: .fit)
+                .saturation(k <= value ? 1 : 0)
+                .opacity(k <= value ? 1 : 0.3)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: 22, alignment: .leading)
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder

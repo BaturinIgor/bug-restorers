@@ -509,8 +509,8 @@ final class LiveEvents: ObservableObject {
             doneReward.exclusiveCard = true
             out.append(EventTier(id: "done", threshold: g, reward: doneReward, track: "main"))
         case .race:
-            // Top places also give gems (RC `gems_race_places`, e.g. [10, 5, 0]).
-            let placeGems = rc.json(.gemsRacePlaces, as: [Int].self) ?? [10, 5, 0]
+            // Top places also give gems (RC `gems_race_places`, default [30, 10, 0]: gold pack + 30 for the winner, F2P review r11).
+            let placeGems = rc.json(.gemsRacePlaces, as: [Int].self) ?? [30, 10, 0]
             func g(_ i: Int) -> RewardBundle { i < placeGems.count && placeGems[i] > 0 ? .gems(placeGems[i]) : .empty }
             out.append(EventTier(id: "place_1", threshold: 1, reward: RewardBundle.pack(.gold) + g(0), track: "main"))
             out.append(EventTier(id: "place_2", threshold: 2, reward: RewardBundle.pack(.rare) + g(1), track: "main"))

@@ -469,7 +469,7 @@ struct MuseumView: View {
     // Cash desk ("Piggy bank"): 1 coin per visitor per hour, capped per day (from level 20).
     @ViewBuilder private var piggySlot: some View {
         if museum.cashUnlocked {
-            HomeMedallion(art: "med_piggy", symbol: "banknote.fill", caption: "\(museum.cash)/\(museum.cashCap)",
+            HomeMedallion(art: "med_piggy", symbol: "banknote.fill", caption: LF("museum.cash_caption", museum.cash, museum.cashCap),
                           badge: museum.cash >= museum.cashCap && museum.cashCap > 0 ? .dot : .none) {
                 let n = museum.collectCash()
                 guard n > 0 else {

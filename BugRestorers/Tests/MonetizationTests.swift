@@ -335,8 +335,8 @@ final class MonetizationTests: XCTestCase {
         let (events, _) = makePassEvents()
         let race = LiveEventDef(id: "race_x", type: "race", start: Date(), end: Date().addingTimeInterval(3_600))
         let tiers = events.tiers(for: race)
-        XCTAssertEqual(tiers.first { $0.id == "place_1" }?.reward.gems, 10)
-        XCTAssertEqual(tiers.first { $0.id == "place_2" }?.reward.gems, 5)
+        XCTAssertEqual(tiers.first { $0.id == "place_1" }?.reward.gems, 30)
+        XCTAssertEqual(tiers.first { $0.id == "place_2" }?.reward.gems, 10)
         XCTAssertEqual(tiers.first { $0.id == "place_3" }?.reward.gems, 0)
     }
 

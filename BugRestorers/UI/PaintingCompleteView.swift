@@ -375,6 +375,37 @@ struct PaintingCompleteView: View {
 
     // MARK: Reward
 
+    @ViewBuilder private func rewardItems(_ reward: RewardBundle) -> some View {
+        ForEach(reward.displayItems) { item in
+            HStack(spacing: 3) {
+                RewardIcon(item: item, size: 22)
+                Text(item.amount)
+                    .font(Theme.display(17))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+    }
+
+    /// Museum fame of the painting, signed: "+30 славы".
+    private var fameChip: some View {
+        HStack(spacing: 3) {
+            if UIKitArt.has("med_fame") {
+                KitImage(name: "med_fame").frame(width: 24, height: 24)
+            } else {
+                Image(systemName: "star.circle.fill")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(Theme.goldDark)
+            }
+            Text(LF("complete.fame_plus", MuseumFame.pointsPainting))
+                .font(Theme.display(17))
+                .foregroundColor(Theme.ink)
+                .lineLimit(1)
+                .fixedSize()
+        }
+    }
+
     /// Painting reward chest (granted in `Economy.recordPaintingFragment`), museum fame and the hall progress.
     private func rewardPanel(_ p: Painting, compact: Bool) -> some View {
         let reward = Economy.paintingReward(isMasterpiece: p.isMasterpiece)
@@ -395,30 +426,16 @@ struct PaintingCompleteView: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.inkSoft)
                     .labelLines(L("complete.reward"), 1, minScale: 1)
-                HStack(spacing: 10) {
-                    ForEach(reward.displayItems) { item in
-                        HStack(spacing: 3) {
-                            RewardIcon(item: item, size: 22)
-                            Text(item.amount)
-                                .font(Theme.display(17))
-                                .foregroundColor(Theme.ink)
-                                .lineLimit(1)
-                                .fixedSize()
-                        }
+                // Coins, booster (and the masterpiece pack) with the signed fame chip ("+30 славы", review r11);
+                // on a narrow phone the fame chip drops to its own line instead of overflowing.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        rewardItems(reward)
+                        fameChip
                     }
-                    HStack(spacing: 3) {
-                        if UIKitArt.has("med_fame") {
-                            KitImage(name: "med_fame").frame(width: 24, height: 24)
-                        } else {
-                            Image(systemName: "star.circle.fill")
-                                .font(.system(size: 20, weight: .bold))
-                                .foregroundColor(Theme.goldDark)
-                        }
-                        Text("+\(MuseumFame.pointsPainting)")
-                            .font(Theme.display(17))
-                            .foregroundColor(Theme.ink)
-                            .lineLimit(1)
-                            .fixedSize()
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 10) { rewardItems(reward) }
+                        fameChip
                     }
                 }
                 .scaleEffect(chestOpen ? 1 : 0.6, anchor: .leading)

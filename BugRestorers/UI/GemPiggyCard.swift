@@ -3,7 +3,8 @@
 //  UI
 //
 //  Shop card of the paid gem piggy bank (IAP gem_piggy, GameCore/GemPiggy.swift): the painted piggy with a gem,
-//  a fill bar "N / cap", and the price button - grey with "Opens at 40" until it holds RC gem_piggy.min_open.
+//  a fill bar "N / cap", a "x1.2 better value" ribbon (full piggy vs the best gem pack per dollar), and a
+//  fixed-width price button - greyed with "Can be broken from 150 [gem]" until it holds RC gem_piggy.min_open.
 //  Top of the Gems tab.
 //
 
@@ -58,22 +59,47 @@ struct GemPiggyCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             BuyButton(product: .gemPiggy, placement: placement, title: L("shop.piggy.open"))
+                .frame(maxWidth: 260)
                 .disabled(!canOpen)
                 .grayscale(canOpen ? 0 : 1)
                 .opacity(canOpen ? 1 : 0.6)
             if !canOpen {
-                Text(LF("shop.piggy.min", cfg.minOpen))
-                    .font(Theme.font(13, .heavy))
-                    .foregroundColor(.white)
-                    .shadow(color: .black.opacity(0.45), radius: 0, y: 1)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 5) {
+                    Text(LF("shop.piggy.min_gems", cfg.minOpen))
+                        .font(Theme.font(13, .heavy))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.45), radius: 0, y: 1)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    GemIcon(size: 16)
+                }
+                .accessibilityElement(children: .combine)
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .glossyTile(.purple, cornerRadius: 18, highlight: canOpen)
+        .overlay(alignment: .topTrailing) { valueRibbon(cfg.valueVsBestPack) }
         .accessibilityElement(children: .contain)
+    }
+
+    /// "x1.2 better value" corner ribbon: a full piggy vs the best gem pack, gems per dollar (list prices).
+    @ViewBuilder private func valueRibbon(_ ratio: Double) -> some View {
+        if ratio > 1.05 {
+            let shown = (ratio * 10).rounded(.down) / 10
+            Text(LF("shop.piggy.value", String(format: "%.1f", shown)))
+                .font(Theme.font(12, .heavy))
+                .foregroundColor(.white)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(Color(hex: "#D8342C")))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.2))
+                .rotationEffect(.degrees(6))
+                .offset(x: 4, y: -8)
+                .accessibilityLabel(Text(LF("shop.piggy.value", String(format: "%.1f", shown))))
+        }
     }
 
     private var piggyIcon: some View {

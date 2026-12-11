@@ -797,11 +797,13 @@ final class Economy: ObservableObject {
         return completedNow
     }
 
-    /// Reward chest of a restored painting: coins (4 levels' worth of win coins) and, for a "Masterpiece of
-    /// the week", more coins and a rare card pack. Museum fame (`MuseumFame.pointsPainting`) comes on top
-    /// through `MuseumFame.syncCounters`.
+    /// Reward chest of a restored painting (the climax, F2P review round 11): 400 coins (~ half a save) and a
+    /// booster; a "Masterpiece of the week" gives 600 coins, a booster and a rare card pack. Museum fame
+    /// (`MuseumFame.pointsPainting`) comes on top through `MuseumFame.syncCounters`.
     nonisolated static func paintingReward(isMasterpiece: Bool) -> RewardBundle {
-        isMasterpiece ? RewardBundle.coins(150) + .pack(.rare) : .coins(100)
+        isMasterpiece
+            ? RewardBundle.coins(600) + .booster(.magnifier, 1) + .pack(.rare)
+            : RewardBundle.coins(400) + .booster(.magnifier, 1)
     }
 
     func fragmentsDone(paintingId: String) -> [Int] { store.state.paintingFragments[paintingId] ?? [] }

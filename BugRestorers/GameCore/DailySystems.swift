@@ -294,11 +294,11 @@ final class DailySystems: ObservableObject {
 
     // MARK: All-tasks bonus chest
 
-    /// Bonus chest for claiming every task of the day: RC `daily_tasks_reward.all_done_gems` (5) gems and
+    /// Bonus chest for claiming every task of the day: RC `daily_tasks_reward.all_done_gems` (15; was 5, F2P review r11) gems and
     /// `all_done_packs` (0) common packs.
     static var tasksBonusReward: RewardBundle {
         let cfg = RemoteConfigService.shared.object(.dailyTasksReward)
-        var r = RewardBundle.gems(max(0, cfg.int("all_done_gems", 5)))
+        var r = RewardBundle.gems(max(0, cfg.int("all_done_gems", 15)))
         let packs = max(0, cfg.int("all_done_packs", 0))
         if packs > 0 { r = r + .pack(.common, packs) }
         return r

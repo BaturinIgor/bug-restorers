@@ -246,7 +246,7 @@ enum RCKey: String, CaseIterable {
         case .gemsAlbumComplete: return "100"
         case .gemsAchievement: return "5"
         case .gemsRacePlaces:
-            return #"[10,5,0]"#
+            return #"[30,10,0]"#
         case .vipEnabled: return "true"
         case .vipDailyGems: return "8"
         case .vipExtraLives: return "2"

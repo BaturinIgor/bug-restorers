@@ -6,7 +6,7 @@
 //  glass piggy (`per_win`, + `three_star_bonus` for 3 stars) up to `cap` ("full"). It can be bought once it
 //  holds `min_open` gems; the purchase grants what is inside and empties it (StoreService.grant, once per
 //  transaction id). All numbers: RC `gem_piggy`
-//  ({"enabled":true,"per_win":2,"three_star_bonus":1,"cap":120,"min_open":40}).
+//  ({"enabled":true,"per_win":5,"three_star_bonus":2,"cap":360,"min_open":150}).
 //  State: `PurchaseState.gemPiggy` (gems inside, decoded with default 0).
 //
 
@@ -15,14 +15,14 @@ import Foundation
 /// RC `gem_piggy`.
 struct GemPiggyConfig: Equatable {
     var enabled: Bool = true
-    var perWin: Int = 2
-    var threeStarBonus: Int = 1
-    var cap: Int = 120
-    var minOpen: Int = 40
+    var perWin: Int = 5
+    var threeStarBonus: Int = 2
+    var cap: Int = 360
+    var minOpen: Int = 150
 
     static let standard = GemPiggyConfig()
 
-    init(enabled: Bool = true, perWin: Int = 2, threeStarBonus: Int = 1, cap: Int = 120, minOpen: Int = 40) {
+    init(enabled: Bool = true, perWin: Int = 5, threeStarBonus: Int = 2, cap: Int = 360, minOpen: Int = 150) {
         self.enabled = enabled
         self.perWin = perWin
         self.threeStarBonus = threeStarBonus
@@ -43,6 +43,14 @@ struct GemPiggyConfig: Equatable {
     /// Gems one win adds (before the cap).
     func gemsPerWin(stars: Int) -> Int {
         perWin + (stars >= 3 ? threeStarBonus : 0)
+    }
+
+    /// How many times more gems per dollar a full piggy gives than the best gem pack (list prices, no first-
+    /// purchase x2). The shop card shows it as a "x1.2 better value" ribbon when it is above 1.05.
+    var valueVsBestPack: Double {
+        let piggyRate = Double(cap) / max(0.01, ProductID.gemPiggy.fallbackPriceUSD)
+        let best = ProductID.gemPacks.map { Double($0.gemsAmount) / max(0.01, $0.fallbackPriceUSD) }.max() ?? 0
+        return best > 0 ? piggyRate / best : 0
     }
 }
 

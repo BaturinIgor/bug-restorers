@@ -121,7 +121,7 @@
 	<key>force_update_message</key>
 	<string></string>
 	<key>gem_piggy</key>
-	<string>{"enabled":true,"per_win":2,"three_star_bonus":1,"cap":120,"min_open":40}</string>
+	<string>{"enabled":true,"per_win":5,"three_star_bonus":2,"cap":360,"min_open":150}</string>
 	<key>gems_achievement</key>
 	<integer>2</integer>
 	<key>gems_album_complete</key>
@@ -141,7 +141,7 @@
 	<key>gems_pass_skip_tier</key>
 	<integer>30</integer>
 	<key>gems_race_places</key>
-	<string>[10,5,0]</string>
+	<string>[30,10,0]</string>
 	<key>gems_skin_price</key>
 	<integer>400</integer>
 	<key>gems_star_chest_skip_per_hour</key>
