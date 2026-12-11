@@ -670,33 +670,45 @@ struct TopBar: View {
     }
 
     var body: some View {
-        let gemsTap = onGemsTap ?? onCoinsTap
-        HStack(spacing: 8) {
-            LivesLabel(size: 16, onTap: onLivesTap)
+        // The counters keep fixed-width slots (no jumping digits), so on narrow phones the whole row steps
+        // down a size instead of growing past the screen edge (iPhone 16: lives pill and gear were cut).
+        ViewThatFits(in: .horizontal) {
+            bar(16, gear: 38, spacing: 8)
+            bar(14, gear: 34, spacing: 6)
+            bar(12, gear: 30, spacing: 4)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .overlay(alignment: .bottom) {
             if economy.isVIP {
-                VIPBadge(size: 13)
+                Rectangle().fill(Theme.goldGradient).frame(height: 2).padding(.horizontal, 12)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func bar(_ size: CGFloat, gear: CGFloat, spacing: CGFloat) -> some View {
+        let gemsTap = onGemsTap ?? onCoinsTap
+        HStack(spacing: spacing) {
+            LivesLabel(size: size, onTap: onLivesTap)
+            if economy.isVIP {
+                VIPBadge(size: size - 3)
                     .onTapGesture { onVIPTap?() }
             }
             Spacer(minLength: 2)
             // Round 3 (progressive shop): the gem counter appears with the Gems tab (or once the player has gems).
             if economy.gems > 0 || (RemoteConfigService.shared.json(.shopRevealLevels, as: ShopReveal.self) ?? ShopReveal())
                 .gemsOpen(maxLevel: economy.maxLevel) {
-                GemLabel(amount: economy.gems, size: 16, onPlus: gemsTap)
+                GemLabel(amount: economy.gems, size: size, onPlus: gemsTap)
                     .onTapGesture { gemsTap() }
                     .infoTip(L("tip.gems"), title: L("common.gems"), id: "gems", longPress: true)
             }
-            CoinLabel(amount: economy.coins, size: 16, onPlus: onCoinsTap)
+            CoinLabel(amount: economy.coins, size: size, onPlus: onCoinsTap)
                 .onTapGesture { onCoinsTap() }
                 .infoTip(L("tip.coins"), title: L("tip.coins.title"), id: "coins", longPress: true)
             if let onSettingsTap {
-                IconButton("gearshape.fill", size: 38, action: onSettingsTap)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .overlay(alignment: .bottom) {
-            if economy.isVIP {
-                Rectangle().fill(Theme.goldGradient).frame(height: 2).padding(.horizontal, 12)
+                IconButton("gearshape.fill", size: gear, action: onSettingsTap)
             }
         }
     }
