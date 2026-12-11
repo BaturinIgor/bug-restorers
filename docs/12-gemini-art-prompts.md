@@ -3124,3 +3124,21 @@ Vertical game background for a puzzle board screen: a cosy restorer's workshop i
 ```
 Wide event banner: an open antique stamp album on a burgundy velvet table, pages filled with colourful round museum postage stamps featuring cute beetles, paintings and vases, a brass rubber stamp with a wooden handle and a red ink pad beside it, a few loose stamps flying with sparkles, warm golden light. Glossy warm antique museum casual game art, rich colours, no text, no frame. Landscape 1536x640.
 ```
+
+## Часть 22. Недостающие иконки вместо системных (Dec 11)
+
+Порядок в сетке = порядок имён. Прикрепляй к чату `ui_sheet_boosters.png` (107) как образец стиля.
+
+### 424. Иконки действий → `ui_sheet_actions.png` → ic_retry, ic_share, ic_exit, ui_round_pause, ui_round_plus, gh_icon_water, ic_hammer, ui_hand_pointer, ic_info, ic_combo, ic_warning, ic_outfit, ic_joker, ic_party, ic_magic, ic_camera
+```
+STYLE: exactly the same style as the attached icon sheet: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 16 separate game UI icons on a 4x4 grid with wide magenta gaps, each icon centered in its cell, same size and same light: 1) a golden circular "retry" arrow, 2) a parchment envelope with a golden arrow going out (share), 3) a small wooden museum door half open (exit), 4) a round gold button with a pause sign, 5) a round green button with a plus sign, 6) a single blue water drop, 7) a small wooden restorer's hammer, 8) a cartoon white-gloved hand with the index finger pointing up, 9) a round blue medallion with a white "i" shape, 10) a yellow lightning bolt, 11) a yellow warning sign plate with an exclamation mark, 12) a tiny beetle costume (a little coat on a hanger), 13) two theatre masks, 14) a party popper with confetti, 15) a magic paintbrush with golden sparkles, 16) a vintage brass camera.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the icons. No gradient, no floor, no shadow on the background. NO frames, NO circles around the icons (except icons 4, 5, 9 which are round buttons themselves).
+```
+
+### 425. Звёзды и награды → `ui_sheet_stars.png` → ic_tap, ic_mercy, it_pack_empty, ui_star_half, ui_star_gone, ui_star_rarity_1, ui_star_rarity_2, ui_star_rarity_3, ui_star_rarity_4, ui_star_rarity_5, it_booster_random, it_card, gh_icon_seed
+```
+STYLE: exactly the same style as the attached icon sheet: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. Objects are plain objects: NO faces, no eyes, no mouths. No text, no letters, no watermark.
+A sheet of 13 separate game UI icons on a 4x4 grid with wide magenta gaps (last row has one icon), each icon centered in its cell, same size and same light: 1) a white-gloved cartoon finger tapping with small tap rings, 2) a white-gloved open palm raised (stop), 3) an empty open card pack wrapper, 4) a star half gold and half grey, 5) a grey cracked star, 6) a grey-silver star, 7) a green star, 8) a blue star, 9) a purple star, 10) a gold star with a sparkle, 11) a gift box with a big question mark shape made of ribbon, 12) one face-down collectible card with a gold back pattern, 13) a single big seed sprouting a tiny green leaf.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the icons. No gradient, no floor, no shadow on the background. NO frames, NO circles around the icons.
+```
