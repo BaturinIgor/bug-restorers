@@ -78,6 +78,8 @@ struct GreenhouseView: View {
                 }
                 popup
             }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .clipped()
             .coordinateSpace(name: "gh")
             .onPreferenceChange(GHFrameKey.self) { frames = $0 }
         }
@@ -93,8 +95,10 @@ struct GreenhouseView: View {
         ZStack {
             LinearGradient(colors: [Color(hex: "#1E3B2A"), Color(hex: "#2F5A3A"), Color(hex: "#203A2B")], startPoint: .top, endPoint: .bottom)
             if let bg = ["bg_greenhouse", "hall_greenhouse_restored"].first(where: { UIKitArt.has($0) }) {
-                KitImage(name: bg)
-                    .scaledToFill()
+                // Overlay on a zero-size-preference Color.clear: a scaledToFill image must never set the layout width.
+                Color.clear
+                    .overlay(KitImage(name: bg).scaledToFill())
+                    .clipped()
                     .overlay(Color.black.opacity(bg == "bg_greenhouse" ? 0.1 : 0.35))
             } else {
                 // glass panes of the greenhouse roof
