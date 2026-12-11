@@ -148,21 +148,25 @@ struct YearAlbumView: View {
                 KitProgressBar(value: min(1, Double(done) / Double(max(1, sets))), fill: .green, height: 12)
             }
             Spacer(minLength: 4)
-            if claimed {
-                TrackRewardCell.badgeArt("ui_badge_check", fallback: "checkmark.circle.fill", color: Theme.green)
-                    .scaleEffect(1.3)
-            } else {
-                Button(L("common.claim")) {
-                    if let r = claim() {
-                        SoundEngine.shared.play(.coin)
-                        Haptics.shared.success()
-                        if r.packs.values.reduce(0, +) > 0 { AppRouter.shared.push(.packOpen) }
+            // Fixed action column: "Claim" and the check after it take the same width, the row does not reflow.
+            Group {
+                if claimed {
+                    TrackRewardCell.badgeArt("ui_badge_check", fallback: "checkmark.circle.fill", color: Theme.green)
+                        .scaleEffect(1.3)
+                } else {
+                    Button(L("common.claim")) {
+                        if let r = claim() {
+                            SoundEngine.shared.play(.coin)
+                            Haptics.shared.success()
+                            if r.packs.values.reduce(0, +) > 0 { AppRouter.shared.push(.packOpen) }
+                        }
                     }
+                    .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 14))
+                    .disabled(!canClaim)
+                    .opacity(canClaim ? 1 : 0.5)
                 }
-                .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 14))
-                .disabled(!canClaim)
-                .opacity(canClaim ? 1 : 0.5)
             }
+            .frame(width: 96)
         }
         .padding(10)
         .glossyTile(legendary ? .gold : .cream, cornerRadius: 16, highlight: canClaim && !claimed)
