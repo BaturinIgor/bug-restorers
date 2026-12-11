@@ -177,6 +177,43 @@ final class DigBoardEventTests: XCTestCase {
         for (from, to) in BoardRules.shortcuts { XCTAssertEqual(BoardRules.path[from], .arrow); XCTAssertGreaterThan(to, from) }
     }
 
+    /// Board presentation (review 9): the tile tooltip / rims read exactly the engine's rewards, every tile has a
+    /// rarity, and the dice pip layouts are centred and symmetric.
+    func testBoardTilePreviewMatchesTheEngineAndDicePipsAreSymmetric() {
+        for tile in BoardTile.allCases {
+            _ = BoardTileTier.of(tile)
+            let preview = BoardTilePreview.reward(tile)
+            XCTAssertEqual(preview ?? .empty, BoardRules.tileReward(tile), "\(tile)")
+        }
+        XCTAssertEqual(BoardTileTier.of(.coin), .common)
+        XCTAssertEqual(BoardTileTier.of(.gem), .rare)
+        XCTAssertEqual(BoardTileTier.of(.pack), .rare)
+        XCTAssertEqual(BoardTileTier.of(.chest), .epic)
+        XCTAssertEqual(BoardTileTier.of(.mystery), .epic)
+        // A mystery tile gives one of the previewed rewards or an extra roll, for every roll index.
+        for rolls in 0..<8 {
+            var s = DiceBoardProgress(position: 0, rolls: rolls)
+            let m = BoardEngine.move(state: &s, roll: 4)
+            XCTAssertEqual(m.tile, .mystery)
+            XCTAssertTrue(m.extraRoll || BoardTilePreview.mysteryRewards.contains(m.reward), "rolls \(rolls)")
+        }
+        // The third key opens exactly the previewed chest.
+        var k = DiceBoardProgress(position: 13, keys: 2)
+        XCTAssertEqual(BoardEngine.move(state: &k, roll: 3).reward, BoardTilePreview.keyChestReward)
+        for v in 1...6 {
+            let spots = DicePips.spots(v)
+            XCTAssertEqual(spots.count, v)
+            let cx = spots.map(\.x).reduce(0, +) / CGFloat(v)
+            let cy = spots.map(\.y).reduce(0, +) / CGFloat(v)
+            XCTAssertEqual(cx, 0.5, accuracy: 0.001, "pips of \(v) centred horizontally")
+            XCTAssertEqual(cy, 0.5, accuracy: 0.001, "pips of \(v) centred vertically")
+            for p in spots {
+                XCTAssertTrue(spots.contains { abs($0.x - (1 - p.x)) < 0.001 && abs($0.y - (1 - p.y)) < 0.001 },
+                              "pips of \(v) symmetric about the centre")
+            }
+        }
+    }
+
     func testBoardMovementWrapsAndAppliesTiles() {
         // Wrap: 26 + 4 -> tile 2, one lap.
         var s = DiceBoardProgress(position: 26)

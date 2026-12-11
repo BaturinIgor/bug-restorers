@@ -223,9 +223,13 @@ struct MinigameChest: View {
 struct MinigameRewardTrack: View {
     let event: LiveEventDef
     @Binding var popup: MinigamePopup?
+    /// Bumped by the screen when the progress grows (board lap): the track bounces and its rim flashes gold.
+    var pulse: Int = 0
     @ObservedObject private var events = LiveEvents.shared
     @State private var page: Int? = nil
     @State private var claimBurst = 0
+    @State private var pulseGlow: Double = 0
+    @State private var pulseScale: CGFloat = 1
     static let perPage = 5
 
     var body: some View {
@@ -310,9 +314,30 @@ struct MinigameRewardTrack: View {
                                          startPoint: .top, endPoint: .bottom))
                 WinterRewardPanelBackground(event: event, cornerRadius: 18)
             }
+            // The winter panel art is aspect-filled and only visually clipped: its overflow must not steal taps
+            // from the views around the track (device: the board's Roll button only reacted on its icon).
+            .allowsHitTesting(false)
         )
+        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 2))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(Theme.goldLight, lineWidth: 4)
+                .shadow(color: Theme.goldLight, radius: 8)
+                .opacity(pulseGlow)
+                .allowsHitTesting(false)
+        )
         .shadow(color: .black.opacity(0.35), radius: 5, y: 3)
+        .scaleEffect(pulseScale)
+        .onChange(of: pulse) { _ in
+            guard !SnapshotMode.isActive else { return }
+            pulseGlow = 1
+            withAnimation(.easeOut(duration: 0.9)) { pulseGlow = 0 }
+            withAnimation(.spring(response: 0.18, dampingFraction: 0.45)) { pulseScale = 1.05 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { pulseScale = 1 }
+            }
+        }
     }
 
     /// Bar fill so that chest i sits exactly at the point its threshold is reached.
