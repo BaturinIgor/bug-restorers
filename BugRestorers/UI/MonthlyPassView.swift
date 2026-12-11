@@ -40,27 +40,15 @@ struct MonthlyPassView: View {
             }
             .padding(.horizontal, 16)
 
-            HStack(spacing: 6) {
-                Text("").frame(width: 34)
-                Text(L("pass.free")).frame(maxWidth: .infinity)
-                Text(L("pass.premium")).frame(maxWidth: .infinity)
+            // Horizontal track: free row on top, the day rail, premium row below; opens on today.
+            HorizontalRewardTrack(steps: max(1, days), reached: m.loginDays, focus: max(1, m.loginDays),
+                                  rows: [(title: L("pass.free"), tint: ShopTint.cream, art: "it_icon_gift"),
+                                         (title: L("pass.premium"), tint: ShopTint.gold, art: "it_icon_crown")]) { r, d in
+                cell(passes.monthlyConfig.reward(day: d, premium: r == 1), day: d, isPremium: r == 1,
+                     reached: d <= m.loginDays, unlocked: r == 0 || m.premium)
             }
-            .font(Theme.font(13, .heavy))
-            .foregroundColor(Theme.goldLight)
-            .padding(.horizontal, 12)
-
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 6) {
-                        ForEach(1...max(1, days), id: \.self) { d in
-                            dayRow(d, reached: d <= m.loginDays, premium: m.premium).id(d)
-                        }
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 30)
-                }
-                .onAppear { proxy.scrollTo(max(1, m.loginDays), anchor: .center) }
-            }
+            .padding(.vertical, 6)
+            Spacer(minLength: 0)
         }
         .museumBackground("bg_shop")
         .onAppear {
@@ -75,48 +63,17 @@ struct MonthlyPassView: View {
         return PackType.allCases.filter { t in premium.contains { $0.packCount(t) > 0 } }
     }
 
-    private func dayRow(_ d: Int, reached: Bool, premium: Bool) -> some View {
-        let cfg = passes.monthlyConfig
-        return HStack(spacing: 6) {
-            Text("\(d)")
-                .font(Theme.font(14, .heavy))
-                .foregroundColor(reached ? .white : Theme.textOnDarkSoft)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(reached ? Theme.green : Theme.backgroundLift))
-                .overlay(Circle().strokeBorder(Theme.gold, lineWidth: 2))
-            cell(cfg.reward(day: d, premium: false), day: d, isPremium: false, reached: reached, unlocked: true)
-            cell(cfg.reward(day: d, premium: true), day: d, isPremium: true, reached: reached, unlocked: premium)
-        }
-    }
-
     private func cell(_ reward: RewardBundle, day: Int, isPremium: Bool, reached: Bool, unlocked: Bool) -> some View {
         let claimed = passes.isMonthlyClaimed(day: day, premium: isPremium)
         let canClaim = passes.canClaimMonthly(day: day, premium: isPremium)
-        return Button {
+        let state: TrackCellState = claimed ? .claimed : (canClaim ? .claimable : (unlocked ? .pending : .locked))
+        return TrackRewardCell(reward: reward, tint: isPremium ? .gold : .cream, state: state) {
             if let r = passes.claimMonthly(day: day, premium: isPremium) {
                 SoundEngine.shared.play(.coin)
                 Haptics.shared.success()
                 if r.packs.values.reduce(0, +) > 0 { AppRouter.shared.push(.packOpen) }
             }
-        } label: {
-            HStack(spacing: 6) {
-                RewardRow(reward: reward, iconSize: 15)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Spacer(minLength: 0)
-                Image(systemName: claimed ? "checkmark.circle.fill" : (unlocked ? (reached ? "gift.fill" : "lock.open") : "lock.fill"))
-                    .foregroundColor(claimed ? Theme.green : (canClaim ? Theme.accentDark : Theme.inkSoft))
-            }
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isPremium ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.creamGradient)))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(canClaim ? Theme.green : Color.clear, lineWidth: 3))
-            .opacity(unlocked ? 1 : 0.6)
         }
-        .buttonStyle(.plain)
-        .disabled(!canClaim)
     }
 }
 
@@ -129,9 +86,15 @@ struct YearAlbumView: View {
         let done = passes.yearSetsDone
         VStack(spacing: 10) {
             ScreenHeader(title: L("pass.year.title"), onBack: onClose)
-            ScrollView {
-                VStack(spacing: 12) {
+            // Fits the screen; scrolls only when a long milestone list truly cannot fit.
+            FitOrScroll {
+                VStack(spacing: 10) {
                     VStack(spacing: 6) {
+                        if UIKitArt.has("medal_album") {
+                            KitImage(name: "medal_album")
+                                .frame(width: 72, height: 72)
+                                .background(ShopGlow().frame(width: 150, height: 110))
+                        }
                         Text(LF("pass.year.sets", done, cfg.totalSets))
                             .font(Theme.font(18, .heavy))
                             .foregroundColor(Theme.textOnDark)
@@ -165,11 +128,11 @@ struct YearAlbumView: View {
                               legendary: Bool, claim: @escaping () -> RewardBundle?) -> some View {
         HStack(spacing: 12) {
             VStack(spacing: 2) {
-                Image(systemName: legendary ? "crown.fill" : "books.vertical.fill")
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(legendary ? Theme.goldDark : Theme.accentDark)
+                SymbolArt(legendary ? "crown.fill" : "books.vertical.fill",
+                          art: legendary ? "it_icon_crown" : "ic_album", size: 22,
+                          color: legendary ? Theme.goldDark : Theme.accentDark)
                 Text("\(sets)")
-                    .font(Theme.font(14, .heavy))
+                    .font(Theme.display(15))
                     .foregroundColor(Theme.ink)
             }
             .frame(width: 48)
@@ -182,13 +145,12 @@ struct YearAlbumView: View {
                 RewardRow(reward: reward, iconSize: 16)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                ProgressBar(value: min(1, Double(done) / Double(max(1, sets))), height: 8, tint: Theme.green, label: nil)
+                KitProgressBar(value: min(1, Double(done) / Double(max(1, sets))), fill: .green, height: 12)
             }
             Spacer(minLength: 4)
             if claimed {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundColor(Theme.green)
+                TrackRewardCell.badgeArt("ui_badge_check", fallback: "checkmark.circle.fill", color: Theme.green)
+                    .scaleEffect(1.3)
             } else {
                 Button(L("common.claim")) {
                     if let r = claim() {
@@ -203,8 +165,6 @@ struct YearAlbumView: View {
             }
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .fill(legendary ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.creamGradient)))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.gold, lineWidth: 1.5))
+        .glossyTile(legendary ? .gold : .cream, cornerRadius: 16, highlight: canClaim && !claimed)
     }
 }

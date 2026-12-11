@@ -67,31 +67,15 @@ struct PassView: View {
             }
             .padding(.horizontal, 16)
 
-            HStack(spacing: 6) {
-                Text("").frame(width: 34)
-                ForEach(tracks, id: \.self) { t in
-                    Text(L("pass.\(t)")).frame(maxWidth: .infinity)
-                }
+            // Horizontal reward track: free row on top, the step rail, paid rows below; opens on the current step.
+            HorizontalRewardTrack(steps: steps, reached: reached, focus: max(1, min(steps, reached + 1)),
+                                  rows: trackRows) { r, k in
+                trackCell(track: tracks[r], step: k, reached: reached, progress: p, gold: gold, platinum: platinum)
             }
-            .font(Theme.font(13, .heavy))
-            .foregroundColor(Theme.goldLight)
-            .padding(.horizontal, 12)
-
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 6) {
-                        ForEach(1...steps, id: \.self) { k in
-                            stepRow(k, reached: reached, progress: p, gold: gold, platinum: platinum)
-                                .id(k)
-                        }
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 30)
-                }
-                .onAppear { proxy.scrollTo(max(1, min(steps, reached)), anchor: .center) }
-            }
+            .padding(.vertical, 6)
             // Winter Tale: the tracks scroll over the fireplace scene (art 279).
             .background(WinterRewardPanelBackground(event: event).padding(.horizontal, 6))
+            Spacer(minLength: 0)
         }
         .eventBackground(event)
         .onAppear {
@@ -129,75 +113,43 @@ struct PassView: View {
         return PackType.allCases.filter { t in paid.contains { $0.reward.packCount(t) > 0 } }
     }
 
-    private func stepRow(_ k: Int, reached: Int, progress p: EventProgress, gold: Bool, platinum: Bool) -> some View {
-        let tiers = events.tiers(for: event)
-        let isReached = reached >= k
-        return HStack(spacing: 6) {
-            Text("\(k)")
-                .font(Theme.font(14, .heavy))
-                .foregroundColor(isReached ? .white : Theme.textOnDarkSoft)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(isReached ? Theme.green : Theme.backgroundLift))
-                .overlay(Circle().strokeBorder(Theme.gold, lineWidth: 2))
-            ForEach(tracks, id: \.self) { track in
-                let unlocked = track == "free" || (track == "gold" ? gold : platinum)
-                rewardCell(tiers.first { $0.id == "\(track)_\(k)" }, step: k, track: track, reached: isReached,
-                           unlocked: unlocked, claimed: p.claimedTiers.contains("\(track)_\(k)"))
-            }
+    /// Track rows of the horizontal track (labels, tints, painted icons).
+    private var trackRows: [(title: String, tint: ShopTint, art: String?)] {
+        tracks.map { t -> (title: String, tint: ShopTint, art: String?) in
+            (title: L("pass.\(t)"), tint: Self.tint(t), art: Self.rowArt(t))
         }
     }
 
-    private func rewardCell(_ tier: EventTier?, step: Int, track: String, reached: Bool, unlocked: Bool, claimed: Bool) -> some View {
-        let canClaim = reached && unlocked && !claimed
-        let fill: AnyShapeStyle
+    static func tint(_ track: String) -> ShopTint {
         switch track {
-        case "gold": fill = AnyShapeStyle(Theme.goldGradient)
-        case "platinum": fill = AnyShapeStyle(LinearGradient(colors: [Color(hex: "#F4F6FA"), Color(hex: "#C9D3E0"), Color(hex: "#8E9BB0")],
-                                                             startPoint: .top, endPoint: .bottom))
-        default: fill = AnyShapeStyle(Theme.creamGradient)
+        case "gold": return .gold
+        case "platinum": return .purple
+        default: return .cream
         }
-        return Button {
-            guard canClaim else { return }
+    }
+
+    static func rowArt(_ track: String) -> String? {
+        switch track {
+        case "gold": return "it_icon_crown"
+        case "platinum": return "ui_star_silver"
+        default: return "it_icon_gift"
+        }
+    }
+
+    private func trackCell(track: String, step: Int, reached: Int, progress p: EventProgress, gold: Bool, platinum: Bool) -> some View {
+        let tier = events.tiers(for: event).first { $0.id == "\(track)_\(step)" }
+        let isReached = reached >= step
+        let unlocked = track == "free" || (track == "gold" ? gold : platinum)
+        let claimed = p.claimedTiers.contains("\(track)_\(step)")
+        let state: TrackCellState = claimed ? .claimed : (!unlocked ? .locked : (isReached ? .claimable : .pending))
+        return TrackRewardCell(reward: tier?.reward, tint: Self.tint(track), state: state) {
+            guard state == .claimable else { return }
             if let r = events.claimPassStep(event, step: step, track: track) {
                 SoundEngine.shared.play(.coin)
                 Haptics.shared.success()
                 if r.packs.values.reduce(0, +) > 0 { AppRouter.shared.push(.packOpen) }
             }
-        } label: {
-            VStack(spacing: 2) {
-                if let tier {
-                    ForEach(tier.reward.displayItems.prefix(2)) { item in
-                        HStack(spacing: 3) {
-                            if item.id == "coins" {
-                                CoinIcon(size: 13)
-                            } else if item.id == "gems" {
-                                GemIcon(size: 13)
-                            } else {
-                                SymbolArt(item.systemImage, art: item.art, size: 13, color: item.color)
-                            }
-                            Text(item.amount)
-                                .font(Theme.font(11, .heavy))
-                                .foregroundColor(Theme.ink)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                        }
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(fill))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(canClaim ? Theme.green : Color.clear, lineWidth: 3))
-            .overlay(alignment: .topTrailing) {
-                Image(systemName: claimed ? "checkmark.circle.fill" : (unlocked ? (reached ? "gift.fill" : "lock.open") : "lock.fill"))
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundColor(claimed ? Theme.green : (canClaim ? Theme.accentDark : Theme.inkSoft))
-                    .padding(3)
-            }
-            .opacity(unlocked ? 1 : 0.6)
         }
-        .buttonStyle(.plain)
-        .disabled(!canClaim)
         .accessibilityLabel(Text("\(L("pass.\(track)")) \(step)"))
     }
 }

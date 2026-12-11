@@ -35,15 +35,19 @@ struct VIPView: View {
                     }
                     .padding(.horizontal, 14)
                     .padding(.top, 6)
-                    ScrollView { content.padding(16) }
+                    // Fits the screen; scrolls only when it truly cannot (iPhone SE + long languages).
+                    FitOrScroll { content.padding(16) }
                 }
                 .museumBackground("bg_shop")
             } else {
                 // Embedded in the shop: the close X stays at the top of the paywall (44 pt hit area).
-                content
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .overlay(alignment: .topTrailing) { closeButton(dismissEmbedded) }
+                FitOrScroll {
+                    content
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                        .padding(.bottom, 8)
+                }
+                .overlay(alignment: .topTrailing) { closeButton(dismissEmbedded).padding(.trailing, 8) }
             }
         }
         .onAppear {
@@ -77,7 +81,7 @@ struct VIPView: View {
     }
 
     private var content: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 10) {
             hero
             if economy.isVIP { memberCard }
             benefits
@@ -93,11 +97,12 @@ struct VIPView: View {
     // MARK: Sections
 
     private var hero: some View {
-        VStack(spacing: 6) {
-            if UIKitArt.has("it_icon_crown") {
-                KitImage(name: "it_icon_crown")
-                    .frame(width: 64, height: 64)
-                    .shadow(color: Theme.goldLight.opacity(0.6), radius: 10)
+        VStack(spacing: 4) {
+            if let art = ["med_vip", "it_icon_crown"].first(where: { UIKitArt.has($0) }) {
+                KitImage(name: art)
+                    .frame(width: 84, height: 84)
+                    .shadow(color: Theme.goldLight.opacity(0.7), radius: 12)
+                    .background(ShopGlow().frame(width: 170, height: 130))
             } else {
                 Image(systemName: "crown.fill")
                     .font(.system(size: 44, weight: .heavy))
@@ -111,7 +116,7 @@ struct VIPView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
             Text(L("vip.subtitle"))
-                .font(Theme.font(14, .semibold))
+                .font(Theme.font(13, .semibold))
                 .foregroundColor(Theme.textOnDarkSoft)
                 .multilineTextAlignment(.center)
         }
@@ -162,36 +167,44 @@ struct VIPView: View {
         .creamPanel()
     }
 
+    /// Perks as a two-column grid of painted icons with short captions (no long list to scroll).
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // Interstitials are off at launch (RC ads_inter_daily_cap 0): "no ads" would sell nothing then.
-            if AdsService.interstitialsEnabled {
-                benefit("nosign", L("vip.benefit.no_ads"))
-            }
-            benefit("arrow.counterclockwise.circle.fill", L("vip.benefit.free_continue"))
-            benefit("diamond.fill", LF("vip.benefit.daily_gems", economy.vipDailyGems))
-            benefit("heart.fill", LF("vip.benefit.lives", RemoteConfigService.shared.int(.vipExtraLives),
-                                      RemoteConfigService.shared.int(.vipRegenMin)))
-            // Round 3: no paid undo by default (puzzle players read it as a paid hint); RC can bring it back.
-            if RemoteConfigService.shared.int(.vipExtraFreeUndos) > 0 {
-                benefit("arrow.uturn.backward", LF("vip.benefit.undo", RemoteConfigService.shared.int(.vipExtraFreeUndos)))
-            }
-            benefit("paintbrush.pointed.fill", L("vip.benefit.skin"))
-            benefit("crown.fill", L("vip.benefit.frame"))
-            benefit("play.rectangle.fill", LF("vip.benefit.ladder", RemoteConfigService.shared.int(.vipAdLadderMultiplier)))
+        var perks: [(String, String)] = []
+        // Interstitials are off at launch (RC ads_inter_daily_cap 0): "no ads" would sell nothing then.
+        if AdsService.interstitialsEnabled {
+            perks.append(("nosign", L("vip.benefit.no_ads")))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .creamPanel()
+        perks.append(("arrow.counterclockwise.circle.fill", L("vip.benefit.free_continue")))
+        perks.append(("diamond.fill", LF("vip.benefit.daily_gems", economy.vipDailyGems)))
+        perks.append(("heart.fill", LF("vip.benefit.lives", RemoteConfigService.shared.int(.vipExtraLives),
+                                       RemoteConfigService.shared.int(.vipRegenMin))))
+        // Round 3: no paid undo by default (puzzle players read it as a paid hint); RC can bring it back.
+        if RemoteConfigService.shared.int(.vipExtraFreeUndos) > 0 {
+            perks.append(("arrow.uturn.backward", LF("vip.benefit.undo", RemoteConfigService.shared.int(.vipExtraFreeUndos))))
+        }
+        perks.append(("paintbrush.pointed.fill", L("vip.benefit.skin")))
+        perks.append(("crown.fill", L("vip.benefit.frame")))
+        perks.append(("play.rectangle.fill", LF("vip.benefit.ladder", RemoteConfigService.shared.int(.vipAdLadderMultiplier))))
+        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 8, alignment: .leading),
+                                   GridItem(.flexible(), spacing: 8, alignment: .leading)],
+                         alignment: .leading, spacing: 6) {
+            ForEach(Array(perks.enumerated()), id: \.offset) { _, perk in benefit(perk.0, perk.1) }
+        }
+        .padding(10)
+        .glossyTile(.cream, cornerRadius: 16)
     }
 
     private func benefit(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: 10) {
-            SymbolArt(symbol, art: Self.perkArt(symbol), size: 17, color: Theme.accentDark)
-                .frame(width: 26)
+        HStack(spacing: 6) {
+            SymbolArt(symbol, art: Self.perkArt(symbol), size: 18, color: Theme.accentDark)
+                .frame(width: 28, height: 28)
             Text(text)
-                .font(Theme.font(15, .semibold))
+                .font(Theme.font(12, .bold))
                 .foregroundColor(Theme.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
                 .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
     }
 
@@ -200,8 +213,11 @@ struct VIPView: View {
         switch symbol {
         case "diamond.fill": return "it_gem"
         case "heart.fill": return "it_heart"
-        case "crown.fill": return "it_icon_crown"
+        case "crown.fill": return "it_frame_gold"
         case "play.rectangle.fill": return "it_icon_ad_clapper"
+        case "nosign": return "ui_badge_lock"
+        case "arrow.counterclockwise.circle.fill": return "ui_round_play"
+        case "paintbrush.pointed.fill": return "medal_brush"
         case "arrow.uturn.backward": return BoosterID.undo.artName
         default: return nil
         }
@@ -215,7 +231,7 @@ struct VIPView: View {
     }
 
     private var plans: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             ForEach(visiblePlans) { pid in
                 planRow(pid)
             }
@@ -263,9 +279,16 @@ struct VIPView: View {
             Haptics.shared.selection()
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(isSelected ? Theme.green : Theme.inkSoft)
+                Group {
+                    if isSelected, UIKitArt.has("ui_badge_check") {
+                        KitImage(name: "ui_badge_check")
+                    } else {
+                        Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundColor(isSelected ? Theme.green : Theme.inkSoft)
+                    }
+                }
+                .frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     // Plan name and its badges on one row when they fit, else the badges go under the name
                     // (pt-BR "Anual" was squeezed to "A…" by "Melhor custo-benefício").
@@ -301,11 +324,10 @@ struct VIPView: View {
                     .minimumScaleFactor(0.6)
                     .layoutPriority(1)
             }
-            .padding(12)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.creamGradient))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(isSelected ? Theme.green : Theme.gold, lineWidth: isSelected ? 3 : 1.5))
+            .glossyTile(isSelected ? .gold : .cream, cornerRadius: 16, highlight: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
