@@ -25,44 +25,45 @@ struct MergeEventView: View {
     @State private var sparkle = 0
     @State private var orderBurst = 0
 
+    @State private var popup: MinigamePopup? = nil
+    /// Generator that just made an item (bounce).
+    @State private var genPop: [Int: Int] = [:]
+    /// Ring flash per order slot on delivery.
+    @State private var deliverFlash: [Int: Int] = [:]
+    /// Small sparks on the cell that just merged.
+    @State private var mergeBurst = 0
+
+    private var canBuy: Bool { event.isActive(at: events.now) && events.tokenPacksLeft(event) > 0 }
+
     var body: some View {
         let state = events.mergeState(event)
         let goal = MergeRules.goal
         let value = events.progressValue(for: event)
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             EventHeader(event: event, onClose: onClose)
-            ScrollView {
-                VStack(spacing: 14) {
-                    // The header above already names the event: art only, no duplicated title.
-                    EventThemeBanner(event: event)
-                    HStack(spacing: 10) {
-                        ProgressBar(value: Double(value) / Double(max(1, goal)), height: 18, tint: Theme.green,
-                                    label: LF("merge.points", value, goal))
-                        tokenChip
-                    }
-                    orders(state: state)
-                    board(state: state)
-                    generators
-                    Text(L("merge.how"))
-                        .font(Theme.font(13, .semibold))
-                        .foregroundColor(Theme.textOnDarkSoft)
-                        .multilineTextAlignment(.center)
-                    if event.isActive(at: events.now) && events.tokenPacksLeft(event) > 0 {
-                        GemPriceButton(price: events.tokenPackGems(event), kind: .secondary, fontSize: 15, fullWidth: true,
-                                       title: LF("merge.buy", events.tokenPackSize(event)),
-                                       leadingArt: EventArt.tokenName(event, amount: EventArt.packTokenAmount(events.tokenPackSize(event)))) {
-                            events.buyTokenPack(event)
-                        } onShort: {
-                            AppRouter.shared.openShop(source: "merge_gems")
-                        }
-                    }
-                    grandPrize
-                    EventTiersList(event: event)
+            // One screen: HUD, orders, the workbench as big as it fits with the generators beside it, chests.
+            VStack(spacing: 8) {
+                MinigameHUD(event: event, canBuy: canBuy, tokenA11y: LF("merge.gears_a11y", events.eventTokenCount(event)), popup: $popup) {
+                    MinigamePill(text: LF("merge.points", value, goal), art: "merge_gen_paint")
                 }
-                .padding(16)
+                .accessibilityElement(children: .contain)
+                orders(state: state)
+                HStack(alignment: .center, spacing: 8) {
+                    board(state: state)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    generators
+                        .frame(width: 66)
+                }
+                MinigameRewardTrack(event: event, popup: $popup)
             }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
         }
         .eventBackground(event)
+        .minigamePopups(event: event, popup: $popup, howKey: "merge.how",
+                        buyTitle: LF("merge.buy", events.tokenPackSize(event)), canBuy: canBuy, shopSource: "merge_gems",
+                        tierTitle: { LF("merge.points", $0.threshold, goal) },
+                        grand: { MinigameGrandSkin(skin: MergeRules.grandSkin, hint: L("merge.grand_hint")) })
         .onAppear {
             SoundEngine.shared.playEventMusic(theme: "merge")
             events.startTokenEvent(event)
@@ -70,81 +71,85 @@ struct MergeEventView: View {
         .onDisappear { SoundEngine.shared.playEventMusic(theme: nil) }
     }
 
-    private var tokenChip: some View {
-        HStack(spacing: 4) {
-            EventTokenIcon(size: 28, event: event)
-            Text("\(events.eventTokenCount(event))")
-                .font(Theme.display(18))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundColor(Theme.ink)
-                .monospacedDigit()
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(Capsule().fill(Theme.cream))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(LF("merge.gears_a11y", events.eventTokenCount(event))))
-    }
-
     // MARK: Orders
 
     private func orders(state: MergeProgress) -> some View {
         let list = events.mergeOrders(event)
-        let onScene = EventArt.rewardPanel(event) != nil
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(L("merge.orders"))
-                .font(Theme.font(14, .heavy))
-                .foregroundColor(onScene ? .white : Theme.textOnDark)
-                .shadow(color: .black.opacity(onScene ? 0.6 : 0), radius: 1, y: 1)
-            HStack(spacing: 8) {
-                ForEach(Array(list.enumerated()), id: \.offset) { slot, order in
-                    orderCard(order, slot: slot)
-                }
+        return HStack(spacing: 6) {
+            ForEach(Array(list.enumerated()), id: \.offset) { slot, order in
+                orderCard(order, slot: slot)
             }
         }
-        .padding(8)
-        .background(WinterRewardPanelBackground(event: event, cornerRadius: 16))
+        .padding(.horizontal, 6)
+        .padding(.top, 14)
+        .padding(.bottom, 6)
+        .background(
+            ZStack {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(hex: "#3B2A1E").opacity(0.88), Color(hex: "#1E140D").opacity(0.88)],
+                                         startPoint: .top, endPoint: .bottom))
+                WinterRewardPanelBackground(event: event, cornerRadius: 16)
+            }
+        )
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 2))
+        .overlay(alignment: .top) {
+            Text(L("merge.orders"))
+                .font(Theme.heading(14))
+                .foregroundColor(.white)
+                .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(LinearGradient(colors: [Color(hex: "#B3261E"), Color(hex: "#7A1712")],
+                                                          startPoint: .top, endPoint: .bottom)))
+                .overlay(Capsule().strokeBorder(Theme.goldLight, lineWidth: 1.5))
+                .offset(y: -9)
+        }
         .overlay(SparkBurst(trigger: orderBurst, count: 22, color: Theme.goldLight, speed: 170, confetti: true)
             .allowsHitTesting(false))
     }
 
     private func orderCard(_ order: MergeOrder, slot: Int) -> some View {
         let ready = events.mergeCanDeliver(event, slot: slot)
-        return VStack(spacing: 4) {
+        return VStack(spacing: 3) {
             HStack(spacing: 2) {
                 ForEach(Array(order.items.enumerated()), id: \.offset) { _, item in
                     MergeItemArt(item: item)
-                        .frame(width: 38, height: 38)
+                        .frame(width: 34, height: 34)
                 }
             }
-            .frame(height: 40)
-            Text(LF("merge.order_points", order.points))
-                .font(Theme.font(11, .heavy))
-                .foregroundColor(Theme.inkSoft)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            .frame(height: 36)
             Button {
                 deliver(slot)
             } label: {
-                Text(L("merge.deliver"))
-                    .font(Theme.font(12, .heavy))
-                    .foregroundColor(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .frame(maxWidth: .infinity)
-                    // Locked: solid dark grey so the white label stays readable (was faded grey on cream).
-                    .background(Capsule().fill(ready ? Theme.green : Theme.inkSoft))
+                VStack(spacing: 0) {
+                    Text(ready ? L("merge.deliver") : LF("merge.order_points", order.points))
+                        .font(Theme.display(13))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.35), radius: 0.5, y: 1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity)
+                .frame(height: 24)
+                // Locked: solid dark grey so the white label stays readable (was faded grey on cream).
+                .background(Capsule().fill(LinearGradient(colors: ready ? [Color(hex: "#8EE05A"), Theme.green]
+                                                                       : [Theme.inkSoft, Theme.inkSoft],
+                                                          startPoint: .top, endPoint: .bottom)))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(ready ? 0.7 : 0.2), lineWidth: 1))
             }
             .buttonStyle(.plain)
             .disabled(!ready)
+            .accessibilityLabel(Text(L("merge.deliver") + ", " + LF("merge.order_points", order.points)))
         }
-        .padding(6)
+        .padding(5)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream.opacity(0.95)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream.opacity(0.96)))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(ready ? Theme.green : Theme.gold, lineWidth: ready ? 3 : 1.5))
+        .overlay(RingFlash(trigger: deliverFlash[slot] ?? 0, color: Theme.goldLight))
+        .shadow(color: ready ? Theme.green.opacity(0.6) : .clear, radius: 6)
         .juicePulse(ready, amount: 0.04)
         .accessibilityElement(children: .combine)
     }
@@ -197,6 +202,10 @@ struct MergeEventView: View {
                             .accessibilityAddTraits(.isButton)
                     }
                 }
+                SparkBurst(trigger: mergeBurst, count: 12, color: Theme.goldLight, speed: 110)
+                    .frame(width: cell, height: cell)
+                    .position(center(popCell ?? 0, cell))
+                    .allowsHitTesting(false)
                 SparkBurst(trigger: sparkle, count: 30, color: Theme.goldLight, speed: 200, confetti: true)
                     .allowsHitTesting(false)
             }
@@ -205,9 +214,14 @@ struct MergeEventView: View {
             .frame(maxWidth: .infinity)
         }
         .aspectRatio(CGFloat(w) / CGFloat(h), contentMode: .fit)
-        .padding(6)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.black.opacity(0.3)))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.gold, lineWidth: 2))
+        .padding(5)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(LinearGradient(colors: [Color(hex: "#5A3B22").opacity(0.9), Color(hex: "#3B2A1E").opacity(0.9)],
+                                     startPoint: .top, endPoint: .bottom))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 2.5))
+        .shadow(color: .black.opacity(0.35), radius: 6, y: 4)
     }
 
     private func center(_ c: Int, _ cell: CGFloat) -> CGPoint {
@@ -224,67 +238,46 @@ struct MergeEventView: View {
     // MARK: Generators
 
     private var generators: some View {
-        HStack(spacing: 8) {
+        VStack(spacing: 6) {
             ForEach(MergeChain.allCases, id: \.rawValue) { chain in
                 Button {
                     spawn(chain)
                 } label: {
-                    VStack(spacing: 2) {
+                    VStack(spacing: 0) {
                         DigArt(name: chain.generatorArt, fallback: "shippingbox.fill", tint: Theme.accentDark)
-                            .frame(width: 52, height: 52)
+                            .frame(width: 50, height: 50)
+                            .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1.5)
+                            .modifier(PopBounce(trigger: genPop[chain.rawValue] ?? 0))
                             .overlay(alignment: .bottomTrailing) {
                                 HStack(spacing: 1) {
-                                    Text("1").font(Theme.font(11, .heavy)).foregroundColor(.white)
+                                    Text("1").font(Theme.display(11)).foregroundColor(.white)
                                     EventTokenIcon(size: 13, event: event)
                                 }
-                                .padding(.horizontal, 4)
+                                .padding(.horizontal, 3)
                                 .background(Capsule().fill(Theme.accentDark))
+                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.6), lineWidth: 1))
                                 .offset(x: 4, y: 2)
                             }
                         Text(L(chain.titleKey))
-                            .font(Theme.font(11, .heavy))
+                            .font(Theme.font(10, .heavy))
                             .foregroundColor(Theme.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.vertical, 3)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(LinearGradient(colors: [Theme.cream, Theme.creamDark], startPoint: .top, endPoint: .bottom))
+                    )
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.gold, lineWidth: 1.5))
+                    .shadow(color: .black.opacity(0.25), radius: 2, y: 2)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(LF("merge.generator_a11y", L(chain.titleKey))))
             }
         }
-    }
-
-    /// The grand prize (spring caterpillar) on the spring card background.
-    private var grandPrize: some View {
-        HStack(spacing: 10) {
-            if BugSprites.has(MergeRules.grandSkin), let img = BugSprites.image(MergeRules.grandSkin, pose: "master") {
-                img.resizable().aspectRatio(contentMode: .fit).frame(width: 64, height: 64)
-            } else {
-                Image(systemName: "crown.fill").font(.system(size: 30, weight: .bold)).foregroundColor(Theme.gold)
-                    .frame(width: 64, height: 64)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L("board.grand_prize"))
-                    .font(Theme.font(14, .heavy))
-                    .foregroundColor(EventArt.rewardPanel(event) == nil ? Theme.ink : .white)
-                Text(L("merge.grand_hint"))
-                    .font(Theme.font(12, .bold))
-                    .foregroundColor(EventArt.rewardPanel(event) == nil ? Theme.inkSoft : .white)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(10)
-        .background(
-            ZStack {
-                RoundedRectangle(cornerRadius: 14).fill(Theme.cream.opacity(EventArt.rewardPanel(event) == nil ? 0.9 : 0))
-                WinterRewardPanelBackground(event: event, cornerRadius: 14)
-            }
-        )
-        .accessibilityElement(children: .combine)
+        .frame(maxHeight: 340)
     }
 
     // MARK: Actions
@@ -302,6 +295,7 @@ struct MergeEventView: View {
         }
         SoundEngine.shared.play(.click)
         Haptics.shared.light()
+        genPop[chain.rawValue, default: 0] += 1
         popCell = cell
         pop += 1
     }
@@ -322,6 +316,7 @@ struct MergeEventView: View {
         case .merged(let item):
             popCell = to
             pop += 1
+            mergeBurst += 1
             if item.tier >= MergeRules.maxTier {
                 sparkle += 1
                 SoundEngine.shared.play(.fanfare)
@@ -343,6 +338,7 @@ struct MergeEventView: View {
             Haptics.shared.warning()
             return
         }
+        deliverFlash[slot, default: 0] += 1
         orderBurst += 1
         SoundEngine.shared.play(.coin)
         Haptics.shared.success()

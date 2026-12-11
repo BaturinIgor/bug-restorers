@@ -19,51 +19,46 @@ struct DigEventView: View {
     @State private var sparkle = 0
     @State private var floorBanner = false
 
+    @State private var popup: MinigamePopup? = nil
+    /// Sparks / ring where an exhibit or a find was uncovered (cell index).
+    @State private var burstCell = 0
+    @State private var findBurst = 0
+
+    private var canBuy: Bool {
+        event.isActive(at: events.now) && !events.digFinished(event) && events.tokenPacksLeft(event) > 0
+    }
+
     var body: some View {
         let floors = DigRules.floors(event)
         let state = events.digState(event)
         let finished = events.digFinished(event)
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             EventHeader(event: event, onClose: onClose)
-            ScrollView {
-                VStack(spacing: 14) {
-                    // The header above already names the event: art only, no duplicated title.
-                    EventThemeBanner(event: event)
-                    HStack {
-                        Text(finished ? L("dig.all_done") : LF("dig.floor", min(state.floor + 1, floors), floors))
-                            .font(Theme.display(18))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .foregroundColor(Theme.textOnDark)
-                        Spacer()
-                        tokenChip
-                    }
-                    if !finished {
-                        exhibitStrip(state: state)
-                        field(state: state)
-                        tools(state: state)
-                    } else {
-                        finishedPanel
-                    }
-                    Text(L("dig.how"))
-                        .font(Theme.font(13, .semibold))
-                        .foregroundColor(Theme.textOnDarkSoft)
-                        .multilineTextAlignment(.center)
-                    if event.isActive(at: events.now) && !finished && events.tokenPacksLeft(event) > 0 {
-                        GemPriceButton(price: events.tokenPackGems(event), kind: .secondary, fontSize: 15, fullWidth: true,
-                                       title: LF("dig.buy", events.tokenPackSize(event)),
-                                       leadingArt: EventArt.tokenName(event, amount: EventArt.packTokenAmount(events.tokenPackSize(event)))) {
-                            events.buyTokenPack(event)
-                        } onShort: {
-                            AppRouter.shared.openShop(source: "dig_gems")
-                        }
-                    }
-                    EventTiersList(event: event)
+            // One screen: HUD, exhibits to find, the dusty floor as big as it fits, tools, floor chests.
+            VStack(spacing: 10) {
+                MinigameHUD(event: event, canBuy: canBuy, popup: $popup) {
+                    MinigamePill(text: finished ? L("dig.all_done") : LF("dig.floor", min(state.floor + 1, floors), floors),
+                                 art: "dig_crate")
                 }
-                .padding(16)
+                if !finished {
+                    exhibitStrip(state: state)
+                    field(state: state)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    tools(state: state)
+                } else {
+                    finishedPanel
+                        .frame(maxHeight: .infinity)
+                }
+                MinigameRewardTrack(event: event, popup: $popup)
             }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
         }
         .eventBackground(event)
+        .minigamePopups(event: event, popup: $popup, howKey: "dig.how",
+                        buyTitle: LF("dig.buy", events.tokenPackSize(event)), canBuy: canBuy, shopSource: "dig_gems",
+                        tierTitle: { LF("dig.floor", $0.threshold, floors) },
+                        grand: { MinigameGrandSkin(skin: DigRules.grandSkin) })
         .onAppear {
             SoundEngine.shared.playEventMusic(theme: "dig")
             events.startTokenEvent(event)
@@ -71,47 +66,48 @@ struct DigEventView: View {
         .onDisappear { SoundEngine.shared.playEventMusic(theme: nil) }
     }
 
-    private var tokenChip: some View {
-        HStack(spacing: 4) {
-            EventTokenIcon(size: 28, event: event)
-            Text("\(events.eventTokenCount(event))")
-                .font(Theme.display(18))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundColor(Theme.ink)
-                .monospacedDigit()
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(Capsule().fill(Theme.cream))
-        .accessibilityElement(children: .combine)
-    }
-
     /// The exhibits of this floor: silhouettes until found.
     private func exhibitStrip(state: DigProgress) -> some View {
         let layout = events.digLayout(event)
         return HStack(spacing: 8) {
             Text(L("dig.exhibits"))
-                .font(Theme.font(13, .heavy))
-                .foregroundColor(Theme.textOnDark)
+                .font(Theme.heading(15))
+                .foregroundColor(Theme.goldLight)
                 .shadow(color: .black.opacity(0.7), radius: 1.5, y: 1)
-                .lineLimit(2)
+                .lineLimit(1)
                 .minimumScaleFactor(0.6)
+            Spacer(minLength: 0)
             ForEach(Array(layout.exhibits.enumerated()), id: \.offset) { i, ex in
                 let found = state.found.contains(i)
-                DigArt(name: ex.exhibit.art, fallback: "questionmark.circle.fill", tint: Theme.gold)
-                    .frame(width: 40, height: 40)
-                    .colorMultiply(found ? .white : Color(white: 0.12))
-                    .opacity(found ? 1 : 0.7)
-                    .shadow(color: found ? .clear : Theme.gold.opacity(0.55), radius: 2)
-                    .overlay(alignment: .bottomTrailing) {
-                        if found {
-                            Image(systemName: "checkmark.circle.fill").font(.system(size: 13, weight: .bold)).foregroundColor(Theme.green)
+                ZStack {
+                    Circle()
+                        .fill(RadialGradient(colors: [found ? Theme.goldLight.opacity(0.9) : Color.white.opacity(0.18), .clear],
+                                             center: .center, startRadius: 2, endRadius: 24))
+                    DigArt(name: ex.exhibit.art, fallback: "questionmark.circle.fill", tint: Theme.gold)
+                        .frame(width: 40, height: 40)
+                        .colorMultiply(found ? .white : Color(white: 0.12))
+                        .opacity(found ? 1 : 0.75)
+                        .shadow(color: found ? .clear : Theme.gold.opacity(0.55), radius: 2)
+                }
+                .frame(width: 46, height: 46)
+                .overlay(alignment: .bottomTrailing) {
+                    if found {
+                        if UIKitArt.has("ui_badge_check") {
+                            KitImage(name: "ui_badge_check").frame(width: 18, height: 18)
+                        } else {
+                            Circle().fill(Theme.green).frame(width: 14, height: 14)
+                                .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
                         }
                     }
+                }
+                .modifier(PopBounce(trigger: found ? 1 : 0))
             }
             Spacer(minLength: 0)
         }
+        .padding(.horizontal, 12)
+        .frame(height: 52)
+        .background(Capsule().fill(Color.black.opacity(0.5)))
+        .overlay(Capsule().strokeBorder(Theme.goldFrameGradient, lineWidth: 1.5))
     }
 
     // MARK: Field
@@ -201,7 +197,16 @@ struct DigEventView: View {
                 .allowsHitTesting(false)
                 // Exhibit found: sparkle burst (+ dig_sparkle flash when a floor is cleared)
                 Group {
-                    SparkBurst(trigger: sparkle, count: 24, color: Theme.goldLight, speed: 180)
+                    let bx = (CGFloat(burstCell % w) + 0.5) * cell, by = (CGFloat(burstCell / w) + 0.5) * cell
+                    SparkBurst(trigger: sparkle, count: 28, color: Theme.goldLight, speed: 190, confetti: true)
+                        .frame(width: cell * 2, height: cell * 2)
+                        .position(x: bx, y: by)
+                    RingFlash(trigger: sparkle, color: Theme.goldLight)
+                        .frame(width: cell * 2.6, height: cell * 2.6)
+                        .position(x: bx, y: by)
+                    SparkBurst(trigger: findBurst, count: 10, color: Theme.coin, speed: 110)
+                        .frame(width: cell, height: cell)
+                        .position(x: bx, y: by)
                     if sparkle > 0 {
                         DigArt(name: "dig_sparkle", fallback: "sparkles", tint: Theme.goldLight)
                             .frame(width: cell * 2, height: cell * 2)
@@ -216,8 +221,15 @@ struct DigEventView: View {
         }
         .aspectRatio(CGFloat(w) / CGFloat(h), contentMode: .fit)
         .padding(6)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.black.opacity(0.35)))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(goldenMode ? Theme.goldLight : Theme.gold, lineWidth: goldenMode ? 4 : 2))
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(LinearGradient(colors: [Color(hex: "#3B2A1E").opacity(0.85), Color(hex: "#1E140D").opacity(0.85)],
+                                     startPoint: .top, endPoint: .bottom))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(goldenMode ? AnyShapeStyle(Theme.goldLight) : AnyShapeStyle(Theme.goldFrameGradient),
+                          lineWidth: goldenMode ? 4 : 2.5))
+        .shadow(color: goldenMode ? Theme.goldLight.opacity(0.7) : .black.opacity(0.35), radius: goldenMode ? 10 : 6, y: 3)
     }
 
     /// Visible part of an exhibit: the whole piece once found, otherwise only its cleared cells.
@@ -270,31 +282,46 @@ struct DigEventView: View {
             SoundEngine.shared.play(.click)
             action()
         } label: {
-            VStack(spacing: 2) {
+            HStack(spacing: 6) {
                 DigArt(name: art, fallback: symbol, tint: Theme.accentDark)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     // Empty tool: only the icon greys out; the title stays full-contrast ink.
                     .saturation(count > 0 ? 1 : 0.2)
                     .opacity(count > 0 ? 1 : 0.6)
+                    .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1.5)
                     .overlay(alignment: .topTrailing) {
                         Text("\(count)")
-                            .font(Theme.font(12, .heavy))
+                            .font(Theme.display(12))
                             .foregroundColor(.white)
-                            .padding(.horizontal, 5)
-                            .background(Capsule().fill(count > 0 ? Theme.red : Theme.inkSoft))
+                            .monospacedDigit()
+                            .frame(minWidth: 18, minHeight: 18)
+                            .background(Circle().fill(count > 0 ? Theme.red : Theme.inkSoft))
+                            .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.5))
                             .offset(x: 6, y: -4)
                     }
                 Text(title)
-                    .font(Theme.font(11, .heavy))
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
-                    .multilineTextAlignment(.center)
+                    .multilineTextAlignment(.leading)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
+            .padding(.leading, 6)
+            .padding(.trailing, 4)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 12).fill(active ? Theme.goldLight : (count > 0 ? Theme.cream : Theme.creamDark)))
+            .frame(height: 56)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(LinearGradient(colors: active ? [Theme.goldLight, Theme.gold]
+                                                        : (count > 0 ? [Theme.cream, Theme.creamDark] : [Theme.creamDark, Theme.creamDark]),
+                                         startPoint: .top, endPoint: .bottom))
+            )
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(active ? Color.white : Theme.gold, lineWidth: active ? 3 : 1.5))
+            .shadow(color: active ? Theme.goldLight.opacity(0.8) : .black.opacity(0.25), radius: active ? 8 : 2, y: 2)
+            .juicePulse(active, amount: 0.04)
         }
         .buttonStyle(.plain)
     }
@@ -302,7 +329,13 @@ struct DigEventView: View {
     private var finishedPanel: some View {
         VStack(spacing: 8) {
             if BugSprites.has(DigRules.grandSkin), let img = BugSprites.image(DigRules.grandSkin, pose: "master") {
-                img.resizable().aspectRatio(contentMode: .fit).frame(height: 120)
+                ZStack {
+                    if UIKitArt.has("ui_sunburst") {
+                        KitImage(name: "ui_sunburst").frame(width: 220, height: 220).opacity(0.7)
+                    }
+                    img.resizable().aspectRatio(contentMode: .fit).frame(height: 150)
+                }
+                .frame(height: 170)
             }
             Text(L("dig.all_done"))
                 .font(Theme.font(18, .heavy))
@@ -339,8 +372,11 @@ struct DigEventView: View {
             }
         }
         guard let o = outcome else { return }
+        burstCell = cell
         if !o.finds.isEmpty {
+            findBurst += 1
             SoundEngine.shared.play(.coin)
+            Haptics.shared.medium()
         }
         if !o.exhibitsFound.isEmpty {
             sparkle += 1

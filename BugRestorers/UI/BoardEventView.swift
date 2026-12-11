@@ -21,66 +21,36 @@ struct BoardEventView: View {
     @State private var rolling = false
     @State private var lapBurst = 0
 
+    @State private var popup: MinigamePopup? = nil
+    /// Dice landed: ring flash around the dice.
+    @State private var landFlash = 0
+    /// Token landed on a reward tile: sparks at the token.
+    @State private var tileBurst = 0
+
+    private var canBuy: Bool { event.isActive(at: events.now) && events.tokenPacksLeft(event) > 0 }
+
     var body: some View {
         let state = events.boardState(event)
         let goal = BoardRules.lapsGoal(event)
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             EventHeader(event: event, onClose: onClose)
-            ScrollView {
-                VStack(spacing: 14) {
-                    // The header above already names the event: art only, no duplicated title.
-                    EventThemeBanner(event: event)
-                    HStack {
-                        // Dark pill so the lap counter reads on any theme backdrop.
-                        Text(LF("board.lap", min(state.laps + 1, goal), goal))
-                            .font(Theme.display(18))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(Color.black.opacity(0.62)))
-                            .overlay(Capsule().strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1))
-                        Spacer()
-                        HStack(spacing: 4) {
-                            EventTokenIcon(size: 28, event: event)
-                            Text("\(events.eventTokenCount(event))")
-                                .font(Theme.display(18))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                                .foregroundColor(Theme.ink)
-                                .monospacedDigit()
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(Theme.cream))
-                        .accessibilityElement(children: .combine)
-                    }
-                    board(state: state)
-                    // Readable on the light marble floor: light text on a dark plate (was grey on grey).
-                    Text(L("board.how"))
-                        .font(Theme.font(13, .bold))
-                        .foregroundColor(Theme.textOnDark)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.55)))
-                    if event.isActive(at: events.now) && events.tokenPacksLeft(event) > 0 {
-                        GemPriceButton(price: events.tokenPackGems(event), kind: .secondary, fontSize: 15, fullWidth: true,
-                                       title: LF("board.buy", events.tokenPackSize(event)),
-                                       leadingArt: EventArt.tokenName(event, amount: EventArt.packTokenAmount(events.tokenPackSize(event)))) {
-                            events.buyTokenPack(event)
-                        } onShort: {
-                            AppRouter.shared.openShop(source: "board_gems")
-                        }
-                    }
-                    EventTiersList(event: event)
+            // One screen: HUD, the board as big as it fits, the lap chests. How-to and the roll pack live in popups.
+            VStack(spacing: 10) {
+                MinigameHUD(event: event, canBuy: canBuy, popup: $popup) {
+                    MinigamePill(text: LF("board.lap", min(state.laps + 1, goal), goal), art: "board_start")
                 }
-                .padding(16)
+                board(state: state)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                MinigameRewardTrack(event: event, popup: $popup)
             }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
         }
         .eventBackground(event)
+        .minigamePopups(event: event, popup: $popup, howKey: "board.how",
+                        buyTitle: LF("board.buy", events.tokenPackSize(event)), canBuy: canBuy, shopSource: "board_gems",
+                        tierTitle: { LF("board.lap_reward", $0.threshold) },
+                        grand: { EmptyView() })
         .onDisappear { SoundEngine.shared.playEventMusic(theme: nil) }
         .onAppear {
             SoundEngine.shared.playEventMusic(theme: "board")
@@ -112,16 +82,31 @@ struct BoardEventView: View {
                     .position(x: (CGFloat(at.col) + 0.5) * cell, y: (CGFloat(at.row) + 0.3) * cell)
                     .animation(.spring(response: 0.22, dampingFraction: 0.6), value: shownTile)
                     .allowsHitTesting(false)
-                // Centre: dice, roll button, lap reward.
-                VStack(spacing: 8) {
-                    dice(size: cell * 1.6)
+                // Sparks where the token lands on a reward tile.
+                SparkBurst(trigger: tileBurst, count: 16, color: Theme.goldLight, speed: 130)
+                    .frame(width: cell, height: cell)
+                    .position(x: (CGFloat(at.col) + 0.5) * cell, y: (CGFloat(at.row) + 0.5) * cell)
+                // Centre: dice (tap it to roll too), roll button, lap reward.
+                VStack(spacing: cell * 0.16) {
+                    ZStack {
+                        RingFlash(trigger: landFlash, color: Theme.goldLight)
+                            .frame(width: cell * 2.4, height: cell * 2.4)
+                        dice(size: cell * 1.8)
+                            .onTapGesture { roll() }
+                    }
+                    .frame(height: cell * 1.9)
                     if state.doubleNext {
                         Text(L("board.tile.double"))
-                            .font(Theme.font(13, .heavy))
+                            .font(Theme.display(14))
                             .foregroundColor(Theme.goldLight)
+                            .shadow(color: .black.opacity(0.7), radius: 1.5, y: 1)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                     }
-                    PrimaryButton(L("board.roll"), systemImage: "dice.fill", kind: .green, fontSize: 18) { roll() }
+                    PrimaryButton(L("board.roll"), art: "token_dice_1", kind: .green, fontSize: min(22, cell * 0.5)) { roll() }
                         .disabled(rolling)
+                        .opacity(rolling ? 0.75 : 1)
+                        .juicePulse(!rolling && events.eventTokenCount(event) > 0, amount: 0.04)
                     nextLapReward(state: state)
                         .frame(maxWidth: cell * 5.4)
                 }
@@ -133,7 +118,12 @@ struct BoardEventView: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .padding(6)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.black.opacity(0.25)))
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(LinearGradient(colors: [Color.black.opacity(0.35), Color.black.opacity(0.2)], startPoint: .top, endPoint: .bottom))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 2.5))
+        .shadow(color: .black.opacity(0.35), radius: 6, y: 4)
     }
 
     private func dice(size: CGFloat) -> some View {
@@ -205,6 +195,7 @@ struct BoardEventView: View {
             }
             diceFrame = "dice_land"
             diceValue = move.roll
+            landFlash += 1
             Haptics.shared.medium()
             SoundEngine.shared.play(event: .diceLand)
             try? await Task.sleep(nanoseconds: 220_000_000)
@@ -250,6 +241,7 @@ struct BoardEventView: View {
         default: text = nil
         }
         if !move.reward.isEmpty {
+            tileBurst += 1
             SoundEngine.shared.play(.coin)
             Haptics.shared.success()
         } else if move.tile == .trap {
