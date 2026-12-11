@@ -223,10 +223,11 @@ struct GHVisitorBug: View {
 struct GHWateringCan: View {
     var size: CGFloat
     @State private var tilt = false
-    @State private var drops = false
+    @State private var pour = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
+        ZStack(alignment: .topLeading) {
             Group {
                 if UIKitArt.has("gh_watering_can") {
                     KitImage(name: "gh_watering_can")
@@ -237,21 +238,31 @@ struct GHWateringCan: View {
                 }
             }
             .frame(width: size, height: size)
-            .rotationEffect(.degrees(tilt ? -35 : 0), anchor: .bottomTrailing)
-            ForEach(0..<5, id: \.self) { i in
-                Capsule()
-                    .fill(Color(hex: "#9FD8FF"))
-                    .frame(width: 4, height: 9)
-                    .offset(x: CGFloat(i) * 5 - 6, y: drops ? size * 0.9 : 0)
-                    .opacity(drops ? 0 : 0.95)
-                    .animation(.easeIn(duration: 0.6).delay(0.35 + Double(i) * 0.06), value: drops)
+            .rotationEffect(.degrees(tilt ? -30 : 0), anchor: .bottomTrailing)
+            // Water falls from the rose of the tilted can (painted spout tip, about (-0.08, 0.97) x size)
+            // down onto the plant as a loose stream of drops (build 103: a row of blue bars read as code art).
+            if tilt {
+                ForEach(0..<7, id: \.self) { i in
+                    let dx = CGFloat([0, -3, 3, -1, 2, -4, 1][i])
+                    Image(systemName: "drop.fill")
+                        .font(.system(size: 7 + CGFloat(i % 3), weight: .bold))
+                        .foregroundStyle(LinearGradient(colors: [Color(hex: "#DFF3FF"), Color(hex: "#5BB3EE")],
+                                                        startPoint: .top, endPoint: .bottom))
+                        .shadow(color: Color(hex: "#2B6CB0").opacity(0.35), radius: 0, y: 1)
+                        .offset(x: -size * 0.08 + dx - 4, y: size * 0.9 + (pour ? size * 0.75 : 0))
+                        .opacity(pour ? 0 : 1)
+                        .animation(reduceMotion ? nil :
+                                   .easeIn(duration: 0.55).delay(Double(i) * 0.08).repeatForever(autoreverses: false),
+                                   value: pour)
+                }
             }
         }
+        .frame(width: size, height: size, alignment: .topLeading)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onAppear {
             withAnimation(.easeOut(duration: 0.3)) { tilt = true }
-            drops = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) { pour = true }
         }
     }
 }
