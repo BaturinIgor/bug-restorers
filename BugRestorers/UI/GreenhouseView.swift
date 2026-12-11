@@ -690,6 +690,9 @@ struct GHSeedPicker: View {
                     .font(Theme.font(13, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(2)
+                    // 13 -> 12 pt at most: two 13 pt lines are ~31 pt, over the 30 pt slot, which cut the name to
+                    // one line with "..." (and a long one-word name had no way to fit).
+                    .minimumScaleFactor(0.93)
                     .allowsTightening(true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -750,6 +753,7 @@ struct GHTierTabs: View {
         } label: {
             Text(L("gh.tier.\(t)"))
                 .lineLimit(1)
+                .minimumScaleFactor(0.93)   // 12 pt floor; was "..." in long languages on SE
                 .allowsTightening(true)
             .font(Theme.font(13, .heavy))
             .foregroundColor(t == tier ? .white : Theme.ink)
