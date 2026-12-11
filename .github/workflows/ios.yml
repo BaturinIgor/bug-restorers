@@ -2,6 +2,8 @@
 #   mode=compile    : builds for the simulator, no signing, no secrets needed (checks that the code compiles)
 #   mode=test       : compile + unit tests on a simulator
 #   mode=testflight : signed Release archive, uploaded to App Store Connect / TestFlight
+#   mode=promo      : plays real levels with the hint solver on an iPhone Pro Max simulator and records the screen
+#                     (PromoRecordTests) -> artifact `promo-raw` (screen.mp4 + events.jsonl) for the promo videos
 # Secrets (Settings -> Secrets and variables -> Actions): see docs/13-ci-secrets-appstore.md
 name: iOS build
 
@@ -9,11 +11,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "compile | test | screens | testflight"
+        description: "compile | test | screens | testflight | promo"
         required: true
         default: compile
         type: choice
-        options: [compile, test, screens, testflight]
+        options: [compile, test, screens, testflight, promo]
       marketing_version:
         description: "Version shown in the store (e.g. 1.0.0)"
         required: false
@@ -24,6 +26,10 @@ on:
         default: ""
       sizes:
         description: "screens: devices, comma-separated: phone,se,promax,ipad (empty = phone)"
+        required: false
+        default: ""
+      promo_paintings:
+        description: "promo: painting ids, comma-separated (empty = starry_night,great_wave,the_scream)"
         required: false
         default: ""
 
@@ -83,7 +89,7 @@ jobs:
           restore-keys: spm-
 
       - name: Compile (simulator, unsigned)
-        if: inputs.mode == 'compile' || inputs.mode == 'test' || inputs.mode == 'screens'
+        if: inputs.mode == 'compile' || inputs.mode == 'test' || inputs.mode == 'screens' || inputs.mode == 'promo'
         working-directory: BugRestorers
         run: |
           set -o pipefail
@@ -114,6 +120,41 @@ jobs:
             -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/ScreenshotTests \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions
           ls "$RUNNER_TEMP/screens" | wc -l
+
+      - name: Promo gameplay recording
+        if: inputs.mode == 'promo'
+        working-directory: BugRestorers
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; xs=[x for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; pm=[x for x in xs if 'Pro Max' in x['name']]; print((pm or xs)[0]['udid'])")
+          xcrun simctl list devices | grep "$SIM"
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl ui "$SIM" appearance dark || true
+          OUT="$RUNNER_TEMP/promo"; mkdir -p "$OUT"
+          export TEST_RUNNER_PROMO_DIR="$OUT"
+          export TEST_RUNNER_PROMO_PAINTINGS="${{ inputs.promo_paintings }}"
+          # Build for testing first so the recording is not mostly the build.
+          xcodebuild build-for-testing -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
+            -clonedSourcePackagesDirPath ~/spm CODE_SIGNING_ALLOWED=NO 2>&1 | xcbeautify --renderer github-actions
+          xcrun simctl io "$SIM" recordVideo --codec h264 --force "$OUT/screen.mp4" &
+          REC=$!
+          sleep 2
+          python3 -c "import time; print(time.time())" > "$OUT/record_start.txt"
+          xcodebuild test-without-building -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
+            -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/PromoRecordTests \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/promo.log" | xcbeautify --renderer github-actions || true
+          kill -INT $REC; wait $REC || true
+          ls -la "$OUT"; wc -l "$OUT/events.jsonl" || true
+
+      - name: Upload promo recording
+        if: always() && inputs.mode == 'promo'
+        uses: actions/upload-artifact@v4
+        with:
+          name: promo-raw
+          path: ${{ runner.temp }}/promo
+          retention-days: 14
 
       - name: Push screenshots to branch `screens`
         if: always() && inputs.mode == 'screens'
