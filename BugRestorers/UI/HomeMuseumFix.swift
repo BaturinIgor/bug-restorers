@@ -227,20 +227,27 @@ struct MuseumDecorPerks: View {
     let variant: DecorVariant
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 3) {
-                icon("med_fame", fallback: "laurel.leading", tint: Theme.goldDark)
-                Text(LF("museum.decor_fame", Museum.fameBonus(variant)))
-            }
-            HStack(spacing: 3) {
-                icon("it_sparkle", fallback: "sparkle", tint: variant == .premium ? Theme.purple : Theme.goldDark)
-                Text(L("museum.decor_glow"))
-            }
+        // Full-width chips under the variant row: never cut («+30 сла…» in build 93).
+        let tint = variant == .premium ? Theme.purple : Theme.goldDark
+        HStack(spacing: 8) {
+            chip(icon("med_fame", fallback: "laurel.leading", tint: tint), LF("museum.decor_fame", Museum.fameBonus(variant)), tint)
+            chip(icon("it_sparkle", fallback: "sparkle", tint: tint), L("museum.decor_glow"), tint)
+            Spacer(minLength: 0)
         }
-        .font(Theme.font(12, .heavy))
-        .foregroundColor(variant == .premium ? Theme.purple : Theme.goldDark)
-        .lineLimit(2)
-        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func chip<I: View>(_ icon: I, _ text: String, _ tint: Color) -> some View {
+        HStack(spacing: 4) {
+            icon
+            Text(text)
+                .font(Theme.font(12, .heavy))
+                .foregroundColor(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .padding(.horizontal, 8).padding(.vertical, 4)
+        .background(Capsule().fill(tint.opacity(0.12)))
+        .overlay(Capsule().strokeBorder(tint.opacity(0.35), lineWidth: 1))
     }
 
     @ViewBuilder private func icon(_ art: String, fallback: String, tint: Color) -> some View {

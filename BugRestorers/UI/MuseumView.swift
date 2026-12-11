@@ -1322,7 +1322,7 @@ struct MuseumTaskSheet: View {
             let st = museum.state(t.roomId)
             VStack(spacing: 4) {
                 HallBeforeAfter(roomId: t.roomId, index: t.index, total: total, side: compact ? 88 : 108)
-                Text("\(museum.roomTitle(t.roomId)) · \(LF("museum.hall_progress", min(st.tasksDone + 1, total), total))")
+                Text("\(museum.roomTitle(t.roomId)) · \(LF("museum.hall_progress", min(st.tasksDone, total), total))")
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.inkSoft)
                     .lineLimit(2)
@@ -1336,6 +1336,9 @@ struct MuseumTaskSheet: View {
     }
 
     private func optionRow(_ t: MuseumTask, _ opt: DecorOption, owned: Bool, chosen: Bool, locked: Bool = false) -> some View {
+        // Build 93 feedback: names broke mid-word («Классик|а», «Премиу|м») and perks cut to «+30 сла…».
+        // Now: thumbnail · one-line name · narrow button, perks as a full-width line of chips under the row.
+        VStack(alignment: .leading, spacing: 6) {
         HStack(spacing: 10) {
             Group {
                 if let decorArt = DecorPainter.artName(template: opt.template) {
@@ -1376,25 +1379,24 @@ struct MuseumTaskSheet: View {
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(chosen ? Theme.green : Theme.goldDark, lineWidth: chosen ? 3 : 1.5))
             VStack(alignment: .leading, spacing: 2) {
                 Text(L("decor.\(opt.variant.rawValue)"))
-                    .font(Theme.font(15, .heavy))
+                    .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !opt.variant.isFree {
-                    MuseumDecorPerks(variant: opt.variant)
-                }
+                    .labelLines(L("decor.\(opt.variant.rawValue)"), 2, minScale: 0.6)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // One fixed, narrow button column: "Free" used to take half the row and squeeze the names to "Класс…".
             actionButton(t, opt.variant, owned: owned, chosen: chosen)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(width: compact ? 96 : 108)
+                .frame(width: compact ? 92 : 104)
                 // Greyed and not tappable while the stars are short (owner, build 76).
                 .disabled(locked)
                 .saturation(locked ? 0 : 1)
                 .opacity(locked ? 0.5 : 1)
+        }
+        if !opt.variant.isFree {
+            MuseumDecorPerks(variant: opt.variant)
+        }
         }
         .accessibilityElement(children: .contain)
     }
