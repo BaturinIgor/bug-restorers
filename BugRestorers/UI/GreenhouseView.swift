@@ -291,7 +291,7 @@ struct GreenhouseView: View {
                             .offset(y: -size * 0.42)
                             .juicePulse(i == firstEmpty && !reduceMotion, amount: 0.05, period: 1.4)
                     }
-                    statusPill(i, plot: plot, plant: p, ready: ready, now: now)
+                    statusPill(i, plot: plot, plant: p, ready: ready, now: now, width: size * 0.9)
                         .offset(y: size * 0.04)
                     if watering == i {
                         GHWateringCan(size: size * 0.42)
@@ -312,18 +312,20 @@ struct GreenhouseView: View {
 
     private var firstEmpty: Int? { gh.plots.firstIndex { $0.isEmpty } }
 
-    @ViewBuilder private func statusPill(_ i: Int, plot: GreenhousePlot, plant: GreenhousePlant?, ready: Bool, now: Date) -> some View {
+    /// One fixed width for every state (time ticking, "Harvest", "Plant"): the pill never resizes under the pot.
+    @ViewBuilder private func statusPill(_ i: Int, plot: GreenhousePlot, plant: GreenhousePlant?, ready: Bool, now: Date,
+                                         width: CGFloat) -> some View {
         if ready {
-            pill(L("gh.harvest"), fill: Theme.green)
+            pill(L("gh.harvest"), fill: Theme.green, width: width)
         } else if plant != nil, let r = plot.readyAt {
             pill(TimeFormat.short(Int(max(0, r.timeIntervalSince(now)).rounded(.up))), fill: Color.black.opacity(0.6),
-                 drop: !plot.watered)
+                 drop: !plot.watered, width: width)
         } else {
-            pill(L("gh.plant_action"), fill: Color(hex: "#8C5A2B"))
+            pill(L("gh.plant_action"), fill: Color(hex: "#8C5A2B"), width: width)
         }
     }
 
-    private func pill(_ text: String, fill: Color, drop: Bool = false) -> some View {
+    private func pill(_ text: String, fill: Color, drop: Bool = false, width: CGFloat) -> some View {
         HStack(spacing: 3) {
             if drop { Image(systemName: "drop.fill").font(.system(size: 10, weight: .bold)).foregroundColor(Color(hex: "#9FD8FF")) }
             Text(text)
@@ -331,10 +333,11 @@ struct GreenhouseView: View {
                 .monospacedDigit()
                 .foregroundColor(.white)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
+                .allowsTightening(true)
         }
-        .padding(.horizontal, 8)
-        .frame(height: 22)
+        .padding(.horizontal, 6)
+        .frame(width: width, height: 22)
         .background(Capsule().fill(fill))
         .overlay(Capsule().strokeBorder(Theme.goldLight.opacity(0.8), lineWidth: 1))
     }

@@ -41,10 +41,13 @@ struct MinigamePill: View {
                 .foregroundColor(.white)
                 .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
+                .allowsTightening(true)
                 .monospacedDigit()
         }
         .padding(.horizontal, 12)
+        // Fills its HUD slot: the capsule keeps one width while "Lap 9/10" -> "Lap 10/10" or "All done!" changes.
+        .frame(maxWidth: .infinity)
         .frame(height: 36)
         .background(Capsule().fill(LinearGradient(colors: [Color.black.opacity(0.72), Color.black.opacity(0.55)],
                                                   startPoint: .top, endPoint: .bottom)))
@@ -107,25 +110,27 @@ struct MinigameTokenChip: View {
                     .foregroundColor(.white)
                     .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                     .monospacedDigit()
-                    .frame(minWidth: 26)
-                if canBuy {
-                    ZStack {
-                        Circle().fill(LinearGradient(colors: [Color(hex: "#8EE05A"), Theme.green],
-                                                     startPoint: .top, endPoint: .bottom))
-                        Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 1.5)
-                        Text("+")
-                            .font(Theme.display(19))
-                            .foregroundColor(.white)
-                            .shadow(color: .black.opacity(0.35), radius: 0.5, y: 1)
-                            .offset(y: -1)
-                    }
-                    .frame(width: 26, height: 26)
+                    // Fixed slot: 9 -> 10 -> 100 shrinks the digits instead of widening the chip.
+                    .frame(width: 40)
+                // The "+" is always in place (greyed when there is nothing to buy), so the chip keeps one width.
+                ZStack {
+                    Circle().fill(LinearGradient(colors: [Color(hex: "#8EE05A"), Theme.green],
+                                                 startPoint: .top, endPoint: .bottom))
+                    Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 1.5)
+                    Text("+")
+                        .font(Theme.display(19))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.35), radius: 0.5, y: 1)
+                        .offset(y: -1)
                 }
+                .frame(width: 26, height: 26)
+                .saturation(canBuy ? 1 : 0)
+                .opacity(canBuy ? 1 : 0.45)
             }
             .padding(.leading, 40)
-            .padding(.trailing, canBuy ? 5 : 12)
+            .padding(.trailing, 5)
             .frame(height: 36)
             .background(Capsule().fill(LinearGradient(colors: [Color.black.opacity(0.72), Color.black.opacity(0.55)],
                                                       startPoint: .top, endPoint: .bottom)))

@@ -559,6 +559,7 @@ struct SideButton: View {
                 }
                 Text(title)
                     .font(Theme.font(12, .heavy))
+                    .monospacedDigit()
                     .foregroundColor(Theme.textOnDark)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

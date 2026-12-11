@@ -23,6 +23,16 @@ enum TimeFormat {
         if h > 0 { return String(format: CoreLocale.text("time.h_m", fallback: "%dh %02dm"), h, m) }
         return String(format: "%d:%02d", m, sec)
     }
+
+    /// The widest strings `short` can show for a timer that has `seconds` left (digits as 8, the widest figure):
+    /// a ticking label reserves their width so it never jumps as "4d 01h" -> "23h 59m" -> "59:59".
+    static func templates(_ seconds: Int) -> [String] {
+        let days = max(0, seconds) / 86_400
+        let dd = days >= 10 ? 88 : 8
+        return [String(format: CoreLocale.text("time.d_h", fallback: "%dd %02dh"), dd, 88),
+                String(format: CoreLocale.text("time.h_m", fallback: "%dh %02dm"), 88, 88),
+                "88:88"]
+    }
 }
 
 // MARK: - Short labels that must not break mid-word
@@ -555,7 +565,15 @@ struct TimerLabel: View {
             HStack(spacing: 4) {
                 if let systemImage { Image(systemName: systemImage) }
                 if let prefix { Text(prefix) }
-                Text(TimeFormat.short(left)).monospacedDigit()
+                // Fixed width: the widest form of the timer is laid out hidden underneath.
+                let tpl = TimeFormat.templates(left)
+                ZStack(alignment: .leading) {
+                    Text(tpl[0]).hidden().accessibilityHidden(true)
+                    Text(tpl[1]).hidden().accessibilityHidden(true)
+                    Text(tpl[2]).hidden().accessibilityHidden(true)
+                    Text(TimeFormat.short(left))
+                }
+                .monospacedDigit()
             }
             .font(font)
             .foregroundColor(color)
