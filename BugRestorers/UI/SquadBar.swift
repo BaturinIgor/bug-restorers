@@ -261,7 +261,9 @@ struct IdleSquadBug: View {
                 // painted side-view sprites of the other bugs. A skin with painted art now shows its sprite.
                 Canvas { ctx, size in
                     BugSprites.draw(ctx, id: sid, pose: blink > 0.5 ? "idle_1" : "master",
-                                    in: CGRect(origin: .zero, size: size), golden: species.isGolden)
+                                    // 8% inset: tall skin antennae (starry ant) stayed inside the slot (Igor, build 103)
+                                    in: CGRect(origin: .zero, size: size).insetBy(dx: size.width * 0.08, dy: size.height * 0.08),
+                                    golden: species.isGolden)
                 }
                 .aspectRatio(1, contentMode: .fit)
             } else {

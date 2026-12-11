@@ -893,8 +893,15 @@ enum BoardRenderer {
             let rise: CGFloat = 2.6 * u - 1.6 * u * u + 0.6 * arc
             let y: CGFloat = c0.y - cell * rise
             let s: CGFloat = cell * (0.9 + 0.3 * arc)
-            BugPainter.draw(ctx, in: CGRect(x: c0.x - s / 2, y: y - s / 2, width: s, height: s),
-                            species: sl.species, art: sl.species.defaultArt, legPhase: dt * 30,
+            // Woken sleepers fly off as their painted sprite (the vector bug read as "code art", Igor build 103).
+            let r = CGRect(x: c0.x - s / 2, y: y - s / 2, width: s, height: s)
+            let w = BugSprites.walkPose(dt, fps: 12)
+            if let sid = BugSprites.id(species: sl.species, skin: nil),
+               BugSprites.draw(ctx, id: sid, pose: w.pose, in: r, flip: c0.x > cell * 3, lift: w.lift,
+                               opacity: Double(1 - u * u)) {
+                continue
+            }
+            BugPainter.draw(ctx, in: r, species: sl.species, art: sl.species.defaultArt, legPhase: dt * 30,
                             golden: false, opacity: Double(1 - u * u))
         }
         for p in anim.crumbs {
