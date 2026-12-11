@@ -245,18 +245,30 @@ struct LevelStartSquadRow: View {
                 }
             }
             if let shown {
-                Text(L(shown.ruleKey))
-                    .font(Theme.font(13, .bold))
-                    .foregroundColor(Theme.inkSoft)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.9)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .id(shown)
-                    .transition(.opacity)
+                // The squad's longest rule reserves the height (hidden copies), so the popup does not jump
+                // when a bug with a one-line rule is tapped after a two-line one.
+                ZStack(alignment: .top) {
+                    ForEach(squad) { s in
+                        rule(s).hidden().accessibilityHidden(true)
+                    }
+                    rule(shown)
+                        .id(shown)
+                        .transition(.opacity)
+                }
             }
         }
         .animation(.easeOut(duration: 0.2), value: picked)
+    }
+
+    private func rule(_ s: Species) -> some View {
+        Text(L(s.ruleKey))
+            .font(Theme.font(13, .bold))
+            .foregroundColor(Theme.inkSoft)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
     }
 
     private func tile(_ s: Species, on: Bool) -> some View {
@@ -271,7 +283,8 @@ struct LevelStartSquadRow: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.5)   // nl "Lieveheersbeestje" fits the 74 pt tile without "…"
+                    .allowsTightening(true)
             }
             .padding(.horizontal, 4)
             .padding(.top, 8)

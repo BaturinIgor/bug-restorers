@@ -67,7 +67,13 @@ struct LeaderboardView: View {
                         chip(L(s.titleKey), on: scope == s, big: false) { scope = s }
                     }
                 }
-                if board == .weeklyStars { weeklyHeader }
+                if board == .weeklyStars {
+                    weeklyHeader
+                } else if !embedded {
+                    // Popup: the other boards keep the weekly header's height, so the popup does not jump
+                    // when the board tabs switch.
+                    weeklyHeader.hidden().accessibilityHidden(true)
+                }
                 // Centred, not top-pinned: sign-in / error / empty states sit in the middle of the panel
                 // (owner build 76: "почему место пустует?"); the list itself fills the height anyway.
                 content
