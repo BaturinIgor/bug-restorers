@@ -145,21 +145,31 @@ struct GameBackdrop: View {
 
     var body: some View {
         ZStack {
-            Color(hex: "#1C1310")
-            if let image {
+            // Review 11: no flat brown. A painted "bg_game" wins when present; otherwise a warm lamp-lit gradient
+            // (amber centre, umber walls) sits under the softened hall render.
+            LinearGradient(colors: [Color(hex: "#5A3A22"), Color(hex: "#3E2716"), Color(hex: "#2A1A10")],
+                           startPoint: .top, endPoint: .bottom)
+            RadialGradient(colors: [Color(hex: "#B07A3C").opacity(0.55), Color(hex: "#7A4E28").opacity(0.25), Color.clear],
+                           center: UnitPoint(x: 0.5, y: 0.42), startRadius: 20, endRadius: 420)
+            if UIKitArt.has("bg_game") {
+                Color.clear
+                    .overlay(KitImage(name: "bg_game").scaledToFill())
+                    .clipped()
+            } else if let image {
                 Color.clear
                     .overlay(Image(uiImage: image).resizable().interpolation(.medium).scaledToFill())
                     .clipped()
                     .transition(.opacity)
             }
             Color.black.opacity(0.12)
-            RadialGradient(colors: [Color.clear, Color.black.opacity(0.6)], center: .center,
+            RadialGradient(colors: [Color.clear, Color.black.opacity(0.55)], center: .center,
                            startRadius: 160, endRadius: 600)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .task(id: hall) {
+            if UIKitArt.has("bg_game") { return }
             if let cached = GameBackdropRenderer.cached(hall) {
                 image = cached
                 return

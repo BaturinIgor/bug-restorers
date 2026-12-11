@@ -80,7 +80,9 @@ struct OfferPopup: View {
         } else {
             // 4 + 3 grid as in the shop; the card pack (the one random item) carries its own "%" odds chip, so
             // no separate "Odds" link under a fixed bundle.
-            ShopContentsGrid(reward: pid.contents, columns: 4, iconSize: 30)
+            // Review 11: icon above its number, every number the same 16 pt (was "2 000" at ~11 pt next to
+            // "x3" at 16); second row centred under the first.
+            OfferContentsRows(reward: pid.contents)
         }
         if StoreService.shared.firstPurchaseBonusAvailable(pid) {
             Text(LF("shop.gems.first_bonus", StoreService.shared.gemsFirstPurchaseMultiplier))
@@ -91,9 +93,10 @@ struct OfferPopup: View {
             TimerLabel(until: exp, color: Theme.red)
         }
         // Price anchor: the contents' worth at base prices, crossed out, at a store price point ($5.99).
-        HStack(spacing: 10) {
+        // Review 11: the crossed-out worth centred above the button (it was pressed against the frame).
+        VStack(spacing: 6) {
             if let worth = ShopValue.worthPrice(pid) {
-                ShopWorthPrice(worth: worth, fontSize: 18)
+                ShopWorthPrice(worth: worth, fontSize: 16)
             }
             BuyButton(product: pid, placement: "offer_\(offer.trigger)", onSuccess: onClose)
                 .simultaneousGesture(TapGesture().onEnded { StoreService.shared.offerClicked(offer) })
@@ -134,5 +137,44 @@ struct OfferPopup: View {
             onClose()
             return true
         }
+    }
+}
+
+/// Offer contents in rows of 4 (the last row centred): painted icon above its amount, one number style for all.
+private struct OfferContentsRows: View {
+    let reward: RewardBundle
+    private let perRow = 4
+
+    var body: some View {
+        let items = reward.displayItems
+        let rows = stride(from: 0, to: items.count, by: perRow).map { Array(items[$0..<min($0 + perRow, items.count)]) }
+        VStack(spacing: 8) {
+            ForEach(rows.indices, id: \.self) { r in
+                HStack(spacing: 6) {
+                    ForEach(rows[r]) { item in cell(item) }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func cell(_ item: RewardItem) -> some View {
+        VStack(spacing: 2) {
+            RewardItemIcon(item: item, size: 30)
+                .frame(width: 34, height: 34)
+                // The random card pack keeps its "%" odds stamp (the only random item of the bundle).
+                .overlay(alignment: .bottomTrailing) {
+                    if item.id.hasPrefix("pack_"), let p = PackType(rawValue: String(item.id.dropFirst(5))) {
+                        PackOddsChip(type: p).offset(x: 6, y: 6)
+                    }
+                }
+            Text(item.amount)
+                .font(Theme.display(16))
+                .foregroundColor(Theme.ink)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(minWidth: 48, maxWidth: 72)
     }
 }

@@ -405,32 +405,13 @@ struct WinView: View {
         }
     }
 
-    /// Gold rays turning slowly (one turn in 30 s) while the screen is on; removed on disappear.
+    /// Review 11: a still soft golden halo (SoftGlow, as everywhere else) instead of the rotating full-size
+    /// ui_sunburst rays: cheaper on the GPU and no "cheap rays" look.
     @ViewBuilder private func sunRays(size: CGFloat) -> some View {
         if raysOn && stars > 0 {
-            ZStack {
-                RadialGradient(colors: [Color(hex: "#FFC94A").opacity(0.55), Color(hex: "#FF9F1C").opacity(0.18), .clear],
-                               center: .center, startRadius: 0, endRadius: size * 0.48)
-                Group {
-                    if UIKitArt.has("ui_sunburst") {
-                        KitImage(name: "ui_sunburst")
-                            .saturation(0)
-                            .colorMultiply(Color(hex: "#FFC94A"))
-                    } else {
-                        SunRayFan(rays: 14)
-                            .fill(RadialGradient(colors: [Color(hex: "#FFD36B").opacity(0.7), .clear],
-                                                 center: .center, startRadius: 0, endRadius: size / 2))
-                    }
-                }
-                .rotationEffect(.degrees(sunTurn ? 360 : 0))
-                .opacity(0.8)
-            }
-            .frame(width: size, height: size)
-            .blendMode(.plusLighter)
-            .opacity(titleIn ? 1 : 0)
-            .decorLoop(start: {
-                withAnimation(.linear(duration: 30).repeatForever(autoreverses: false)) { sunTurn = true }
-            }, stop: { sunTurn = false })
+            SoftGlow(color: Color(hex: "#FFC94A"))
+                .frame(width: size, height: size)
+                .opacity(titleIn ? 0.9 : 0)
         }
     }
 

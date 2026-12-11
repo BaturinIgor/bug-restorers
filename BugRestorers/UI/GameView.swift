@@ -904,34 +904,38 @@ struct GameScreen: View {
                         .frame(height: 22)
                         .padding(.horizontal, 12)
                 }
-                // 10x10 uses the full width (no side padding, 3 pt frame): cells >= 36 pt on a 375 pt iPhone (spec 2).
-                // Other boards: 12 pt side margins. The board yields height first (layoutPriority -1), so the
+                // The board yields height first (layoutPriority -1), so the
                 // squad and booster bars below always keep their full size above the bottom safe area.
                 // Device report (board resized on bug taps): nothing transient may change the column's height.
                 // The rule tip, dead-end banner and booster-mode bar are overlays; the squad + booster bars
                 // always keep their space (hidden while a booster mode bar covers them).
-                BoardView(controller: controller, session: session)
-                    // The grid is the real board ("left/right" in tutorials): never mirror it in RTL.
-                    .environment(\.layoutDirection, .leftToRight)
-                    .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                    // Review 8: the gilded frame kept off the screen edges; review 9: margins 8 pt (10x10: 4 pt) so the
-                    // board takes the freed width, taller boards also grow into the freed height (slot is flexible).
-                    .padding(.horizontal, session.board.width >= 10 ? 4 : 8)
-                    .background(GameBoardStageGlow())
-                    .layoutPriority(-1)
-                    .overlay(alignment: .bottom) {
-                        if session.isDeadEnd && session.phase == .playing && controller.anim == nil {
-                            DeadEndBanner(controller: controller, session: session)
-                                .padding(.horizontal, 12)
-                                .padding(.bottom, 4)
-                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                // Review 11: the gilded frame >= 16 pt from the screen edges on every board size. The board keeps its
+                // own aspect (no empty bands inside its slot); "Cells left" hugs it (8 pt) and the board + strip
+                // block is centred in the spare height, so the leftover splits evenly instead of two dead bands.
+                VStack(spacing: 8) {
+                    BoardView(controller: controller, session: session)
+                        // The grid is the real board ("left/right" in tutorials): never mirror it in RTL.
+                        .environment(\.layoutDirection, .leftToRight)
+                        .aspectRatio(CGFloat(max(1, session.board.width)) / CGFloat(max(1, session.board.height)),
+                                     contentMode: .fit)
+                        .padding(.horizontal, 16)
+                        .background(GameBoardStageGlow())
+                        .overlay(alignment: .bottom) {
+                            if session.isDeadEnd && session.phase == .playing && controller.anim == nil {
+                                DeadEndBanner(controller: controller, session: session)
+                                    .padding(.horizontal, 12)
+                                    .padding(.bottom, 4)
+                                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                            }
                         }
-                    }
-                // Review 8: "Cells left" + the cleaned bar moved from the crowded header to the free strip under
-                // the board (the header overflowed in ru / uk / ar); same concept as the rescue screen.
-                CellsLeftStrip(left: session.board.grimeLeft, total: session.totalCells)
-                    .padding(.horizontal, 16)
-                    .fixedSize(horizontal: false, vertical: true)
+                        .layoutPriority(-1)
+                    // Review 8: "Cells left" + the cleaned bar under the board (the header overflowed in ru / uk / ar).
+                    CellsLeftStrip(left: session.board.grimeLeft, total: session.totalCells)
+                        .padding(.horizontal, 16)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                .layoutPriority(-1)
                 VStack(spacing: 10) {
                     SquadBar(controller: controller, session: session)
                         .padding(.horizontal, 8)

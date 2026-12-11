@@ -57,19 +57,11 @@ struct LuckyWheelView: View {
 
     private var wheelStage: some View {
         ZStack(alignment: .top) {
-            // Static golden rays behind the wheel (fade out at the edges, no animation): fill the panel
-            // around and above the disc instead of a flat cream area.
-            if UIKitArt.has("ui_sunburst") {
-                KitImage(name: "ui_sunburst")
-                    .frame(width: 360, height: 360)
-                    .opacity(0.55)
-                    .mask(RadialGradient(colors: [.black, .black.opacity(0.6), .clear],
-                                         center: .center, startRadius: 40, endRadius: 178))
-                    .frame(width: 290, height: 290)
-                    .offset(y: -4)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
+            // Review 11: soft golden halo (SoftGlow) behind the wheel instead of the ui_sunburst rays.
+            SoftGlow()
+                .frame(width: 290, height: 290)
+                .opacity(0.6)
+                .offset(y: -4)
             // ui_wheel_stand is 469 x 512 px: at 230 pt wide it was 251 pt tall and, 150 pt down, ran 71 pt past
             // the 330 pt stage under the Spin button (review round 10). 200 pt wide (218 tall) 124 pt down ends
             // at 342 pt, inside the stage.

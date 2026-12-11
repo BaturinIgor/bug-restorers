@@ -36,16 +36,16 @@ struct VIPView: View {
                     .padding(.horizontal, 14)
                     .padding(.top, 6)
                     // Fits the screen; scrolls only when it truly cannot (iPhone SE + long languages).
-                    FitOrScroll { content.padding(16) }
+                    VIPPageScroll { content.padding(16) }
                 }
                 .museumBackground("bg_shop")
             } else {
                 // Embedded in the shop: the close X stays at the top of the paywall (44 pt hit area).
-                FitOrScroll {
+                VIPPageScroll {
                     content
                         .padding(.horizontal, 16)
                         .padding(.top, 8)
-                        .padding(.bottom, 8)
+                        .padding(.bottom, 16)
                 }
                 .overlay(alignment: .topTrailing) { closeButton(dismissEmbedded).padding(.trailing, 8) }
             }
@@ -293,15 +293,30 @@ struct VIPView: View {
                     .minimumScaleFactor(0.6)
                 if let perWeek = storeService.pricePerWeek(pid), pid != .vipWeekly {
                     // Three cards on SE are ~100 pt wide: wraps to 2 lines at 12 pt instead of shrinking below 12.
+                    // Review 11: one line ("$0.96 в неделю" broke in two inside the pill).
                     Text(LF("vip.per_week", perWeek))
                         .font(Theme.font(12, .heavy))
                         .foregroundColor(Theme.accentDark)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 6)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.9)
+                        .padding(.horizontal, 4)
                         .padding(.vertical, 2)
+                        .frame(maxWidth: .infinity)
                         .background(Capsule().fill(Color.white.opacity(0.55)))
+                }
+                if pid == .vipWeekly {
+                    // Review 11: the weekly card was half empty. It shows the club perks at a glance (the same for
+                    // every plan) under a "flexible" pill.
+                    Text(L("vip.weekly_flex"))
+                        .font(Theme.font(12, .heavy))
+                        .foregroundColor(Theme.accentDark)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.9)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 2)
+                        .frame(maxWidth: .infinity)
+                        .background(Capsule().fill(Color.white.opacity(0.55)))
+                    weeklyPerks
                 }
                 if let trial {
                     Text(LF("vip.trial_days", trial))
@@ -320,8 +335,9 @@ struct VIPView: View {
             .glossyTile(isSelected ? .gold : .cream, cornerRadius: 18, highlight: isSelected)
             .scaleEffect(isSelected ? 1.0 : 0.96)
             .overlay(alignment: .topTrailing) {
+                // Review 11: inside the card (it rode over the "best value" ribbon).
                 if isSelected, UIKitArt.has("ui_badge_check") {
-                    KitImage(name: "ui_badge_check").frame(width: 26, height: 26).offset(x: 6, y: -6)
+                    KitImage(name: "ui_badge_check").frame(width: 22, height: 22).offset(x: -4, y: 4)
                 }
             }
             .overlay(alignment: .top) {
@@ -332,6 +348,28 @@ struct VIPView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// Gems a day, extra lives and the VIP frame as three small painted icons with numbers (no text to wrap).
+    private var weeklyPerks: some View {
+        HStack(spacing: 4) {
+            HStack(spacing: 1) {
+                GemIcon(size: 16)
+                Text("+\(economy.vipDailyGems)")
+            }
+            HStack(spacing: 1) {
+                SymbolArt("heart.fill", art: Self.perkArt("heart.fill"), size: 14, color: Theme.red)
+                    .frame(width: 16, height: 16)
+                Text("+\(RemoteConfigService.shared.int(.vipExtraLives))")
+            }
+            SymbolArt("crown.fill", art: Self.perkArt("crown.fill"), size: 14, color: Theme.accentDark)
+                .frame(width: 16, height: 16)
+        }
+        .font(Theme.font(12, .heavy))
+        .foregroundColor(Theme.ink)
+        .lineLimit(1)
+        .minimumScaleFactor(0.9)
+        .accessibilityElement(children: .combine)
     }
 
     private func planName(_ pid: ProductID) -> some View {
@@ -392,8 +430,9 @@ struct VIPView: View {
     }
 
     private var terms: some View {
+        // Review 11: 12 pt regular, inside the page scroll (it ran under the bottom edge before).
         Text(LF("vip.terms", L("vip.group_name")))
-            .font(Theme.font(12, .medium))
+            .font(Theme.font(12, .regular))
             .foregroundColor(Theme.textOnDarkSoft)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -461,5 +500,23 @@ struct VIPView: View {
         f.dateStyle = .medium
         f.timeStyle = .none
         return f.string(from: d)
+    }
+}
+
+/// The paywall page: content at least as tall as the viewport (so it lays out like a fixed page when it fits) and
+/// scrollable with a visible indicator when it does not, so the legal text below the CTA is always reachable
+/// (review 11: ViewThatFits kept the unscrolled layout and the terms ran past the bottom edge).
+private struct VIPPageScroll<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView(.vertical, showsIndicators: true) {
+                content
+                    .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .top)
+            }
+        }
     }
 }

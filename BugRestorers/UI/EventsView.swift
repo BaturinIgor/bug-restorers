@@ -365,6 +365,8 @@ enum EventArt {
         case .dig: return first(["banner_dig"])
         case .board: return first(isValentine(e) ? ["banner_valentine", "banner_board"] : ["banner_board"])
         case .merge: return first(["banner_merge"])
+        // Review 11: painted stamps banner when it ships (else the tile draws the mini stamp album).
+        case .stamp: return first(["banner_stamps"])
         default: return nil
         }
     }

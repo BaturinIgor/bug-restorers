@@ -252,7 +252,7 @@ struct PackOpenView: View {
         let sealed: Bool = chargeStart == nil && !packTorn
         let now: Double = date.timeIntervalSinceReferenceDate
         let charging: Bool = chargeStart != nil
-        let k: Double = chargeStart.map { min(1, max(0, date.timeIntervalSince($0) / 0.35)) } ?? 0
+        let k: Double = chargeStart.map { min(1, max(0, date.timeIntervalSince($0) / Self.chargeSeconds)) } ?? 0
         let still: Bool = reduceMotion || charging
         let floatY: CGFloat = still ? 0 : CGFloat(sin(now * 2 * Double.pi / 2.6) * 7)
         let tilt: Double = still ? 0 : sin(now * 2 * Double.pi / 3.4) * 3
@@ -351,7 +351,9 @@ struct PackOpenView: View {
         .frame(width: packW, height: packH)
         .background(
             ZStack {
-                BurstRays(color: glowColor, rays: 14)
+                // Review 11: soft glow in the pack's colour, turning the best rarity's colour while it shakes
+                // (was the BurstRays fan).
+                SoftGlow(color: glowColor)
                     .frame(width: raysSize, height: raysSize)
                     .opacity(raysOpacity)
                     .scaleEffect(raysScale)
@@ -373,9 +375,11 @@ struct PackOpenView: View {
             let rare = item.card.rarity >= 4
             let rarityColor = Theme.rarityColor(item.card.rarity)
             ZStack {
-                if item.card.rarity >= 5 && flipped {
-                    BurstRays(color: rarityColor, rays: 16)
-                        .frame(width: 420, height: 420)
+                // Review 11: rarity glow behind the revealed card (SoftGlow tinted by rarity, stronger for 4-5 stars).
+                if flipped {
+                    SoftGlow(color: rarityColor)
+                        .frame(width: item.card.rarity >= 4 ? 400 : 320, height: item.card.rarity >= 4 ? 400 : 320)
+                        .opacity(item.card.rarity >= 4 ? 0.95 : (item.card.rarity >= 3 ? 0.6 : 0.35))
                         .transition(.opacity)
                 }
                 CardBack(width: 220)
@@ -628,7 +632,10 @@ struct PackOpenView: View {
 
     // MARK: Actions
 
-    /// Anticipation shake (350 ms, haptic ticks), burst (flash, sparks, confetti), the torn pack pops and
+    /// Length of the anticipation shake before the pack bursts.
+    private static let chargeSeconds: Double = 0.6
+
+    /// Anticipation shake (600 ms, haptic ticks), burst (flash, sparks, confetti), the torn pack pops and
     /// fades (450 ms), then the first card.
     private func open(_ type: PackType) {
         guard result == nil, chargeStart == nil, !packTorn, let r = album.openPendingPack(type) else { return }
@@ -637,12 +644,13 @@ struct PackOpenView: View {
         shownStars = Double(max(0, economy.balance(.stars) - r.cards.reduce(0) { $0 + $1.starsGained }))
         SoundEngine.shared.play(.charge)
         chargeStart = Date()
-        for i in 0..<5 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.07 * Double(i)) {
-                if i < 3 { Haptics.shared.light() } else { Haptics.shared.medium() }
+        // Review 11: a longer, readable shake before the pack bursts (0.6 s, haptic ticks building up).
+        for i in 0..<8 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.chargeSeconds / 8 * Double(i)) {
+                if i < 5 { Haptics.shared.light() } else { Haptics.shared.medium() }
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.chargeSeconds) {
             SoundEngine.shared.play(.packOpen)
             Haptics.shared.heavy()
             flash = reduceMotion ? 0.4 : 0.85

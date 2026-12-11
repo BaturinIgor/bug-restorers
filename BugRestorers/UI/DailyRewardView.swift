@@ -101,61 +101,51 @@ struct DailyRewardView: View {
         }
     }
 
-    /// Day 7: one painted chest (the big prize) and its items as a compact 2x2 grid of small icons + amounts;
-    /// more than 4 items -> 3 icons and a "+N" chip. Fits half the row on iPhone SE in every language.
+    /// Day 7 (review 11): one big painted chest instead of 4 tiny icons; a tap on it lists what is inside
+    /// (InfoTip), so nothing is drawn below 12 pt and nothing overlaps the chest.
     private func bigPrize(_ reward: RewardBundle, isToday: Bool) -> some View {
-        let all = reward.displayItems
-        let shown = all.count > 4 ? Array(all.prefix(3)) : all
-        let extra = all.count - shown.count
-        let ink = isToday ? Color.white : Theme.ink
-        return HStack(spacing: 4) {
-            Group {
-                if UIKitArt.has("ui_chest_gold") {
-                    KitImage(name: "ui_chest_gold")
-                } else {
-                    prizeArt(reward, size: 30)
-                }
+        Group {
+            if UIKitArt.has("ui_chest_gold") {
+                KitImage(name: "ui_chest_gold")
+            } else {
+                prizeArt(reward, size: 44)
             }
-            .frame(width: 42, height: 42)
-            .background(
-                RadialGradient(colors: [Color(hex: "#FFF3B0").opacity(0.95), Color(hex: "#FFC94A").opacity(0.5), .clear],
-                               center: .center, startRadius: 2, endRadius: 26)
-            )
-            .juicePulse(true, amount: 0.05, period: 1.6)
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(0..<2, id: \.self) { r in
-                    HStack(spacing: 2) {
-                        ForEach(0..<2, id: \.self) { c in
-                            let i = r * 2 + c
-                            Group {
-                                if i < shown.count {
-                                    HStack(spacing: 1) {
-                                        itemArt(shown[i], size: 15)
-                                            .frame(width: 18, height: 18)
-                                        Text(PaintedRewardText.amount(shown[i], in: reward))
-                                            .font(Theme.display(12))
-                                            .foregroundColor(ink)
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.7)
-                                    }
-                                } else if i == shown.count && extra > 0 {
-                                    Text("+\(extra)")
-                                        .font(Theme.display(12))
-                                        .foregroundColor(.white)
-                                        .padding(.horizontal, 5)
-                                        .frame(height: 18)
-                                        .background(Capsule().fill(Theme.accentDark))
-                                } else {
-                                    Color.clear.frame(height: 18)
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity)
         }
+        .frame(width: 58, height: 52)
+        .background(SoftGlow().frame(width: 84, height: 84))
+        .juicePulse(true, amount: 0.05, period: 1.6)
+        .overlay(alignment: .bottomTrailing) {
+            Image(systemName: "info.circle.fill")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundColor(Theme.accentDark)
+                .background(Circle().fill(Color.white))
+                .offset(x: 6, y: 2)
+                .accessibilityHidden(true)
+        }
+        .infoTip(Self.contentsText(reward), title: LF("daily_reward.day", 7), id: "daily_day7")
+    }
+
+    /// "300 монет · Редкий набор x1 · Сеть x1 · 5 кристаллов": every prize of the bundle, one per part.
+    private static func contentsText(_ reward: RewardBundle) -> String {
+        var parts: [String] = []
+        if reward.coins > 0 { parts.append("\(CoinLabel.grouped(reward.coins)) \(L("gh.coins_short"))") }
+        for p in PackType.allCases where reward.packCount(p) > 0 {
+            parts.append("\(p.displayName) x\(reward.packCount(p))")
+        }
+        for b in BoosterID.allCases where reward.boosterCount(b) > 0 {
+            parts.append("\(b.displayName) x\(reward.boosterCount(b))")
+        }
+        if reward.gems > 0 { parts.append("\(CoinLabel.grouped(reward.gems)) \(L("gh.gems_short"))") }
+        if reward.stars + reward.blestki > 0 {
+            parts.append("\(reward.stars + reward.blestki) \(L("gh.blestki_short"))")
+        }
+        // Anything else (lives, jars, cards...) by its shown amount, so the list is never shorter than the bundle.
+        let named: Set<String> = ["coins", "gems", "stars"]
+        for item in reward.displayItems where !named.contains(item.id)
+            && !item.id.hasPrefix("pack_") && !(item.id.hasPrefix("booster_") && item.id != "booster_random") {
+            parts.append(PaintedRewardText.amount(item, in: reward))
+        }
+        return parts.joined(separator: " · ")
     }
 
     private func dayTile(_ d: Int) -> some View {
