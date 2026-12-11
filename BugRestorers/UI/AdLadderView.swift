@@ -118,32 +118,35 @@ struct AdLadderView: View {
             .frame(width: 42, height: 42)
             .juicePulse(isNext && !reached, amount: 0.05, period: 1.6)
             rewardItems(step.reward)
-            Spacer(minLength: 4)
-            if claimed {
-                TodayCheckBadge(size: 28)
-            } else if reached {
-                Button(L("common.claim")) {
-                    if let r = daily.claimLadderStep(step.step) {
-                        SoundEngine.shared.play(.coin)
-                        if r.packs.values.reduce(0, +) > 0 {
-                            AppRouter.shared.replace(.adLadder, with: .packOpen)
+            Group {
+                if claimed {
+                    TodayCheckBadge(size: 28)
+                } else if reached {
+                    Button(L("common.claim")) {
+                        if let r = daily.claimLadderStep(step.step) {
+                            SoundEngine.shared.play(.coin)
+                            if r.packs.values.reduce(0, +) > 0 {
+                                AppRouter.shared.replace(.adLadder, with: .packOpen)
+                            }
                         }
                     }
+                    .buttonStyle(TodayPillStyle(kind: .green, fontSize: 14, height: 32))
+                    .fixedSize()
+                    .juicePulse(true, amount: 0.05, period: 1.3)
+                } else if isNext, UIKitArt.has("it_icon_ad_clapper") {
+                    // The goal row shows the clapper (watch to unlock) instead of a lock.
+                    KitImage(name: "it_icon_ad_clapper")
+                        .frame(width: 30, height: 30)
+                } else if UIKitArt.has("ui_badge_lock") {
+                    KitImage(name: "ui_badge_lock")
+                        .frame(width: 26, height: 26)
+                        .opacity(0.85)
+                } else {
+                    Image(systemName: "lock.fill").foregroundColor(Theme.inkSoft)
                 }
-                .buttonStyle(TodayPillStyle(kind: .green, fontSize: 14, height: 32))
-                .fixedSize()
-                .juicePulse(true, amount: 0.05, period: 1.3)
-            } else if isNext, UIKitArt.has("it_icon_ad_clapper") {
-                // The goal row shows the clapper (watch to unlock) instead of a lock.
-                KitImage(name: "it_icon_ad_clapper")
-                    .frame(width: 30, height: 30)
-            } else if UIKitArt.has("ui_badge_lock") {
-                KitImage(name: "ui_badge_lock")
-                    .frame(width: 26, height: 26)
-                    .opacity(0.85)
-            } else {
-                Image(systemName: "lock.fill").foregroundColor(Theme.inkSoft)
             }
+            // Same trailing slot in every row, so the reward columns line up from row to row.
+            .frame(minWidth: 52)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
@@ -152,46 +155,68 @@ struct AdLadderView: View {
         .opacity(claimed ? 0.75 : 1)
     }
 
-    /// Same look as `RewardRow`, but the non-obvious items explain themselves on tap.
-    /// One line when it fits, else a grid: a fixed-size HStack wider than the screen stretched the popup.
+    /// Reward columns shared by every row (the longest step's item count, at most 4), so icons line up
+    /// in fixed columns down the ladder instead of floating per row.
+    private var rewardColumns: Int {
+        min(4, max(1, daily.ladderSteps.map { $0.reward.displayItems.count }.max() ?? 1))
+    }
+
+    /// One centred line of fixed, equal cells (icon over amount); more items than columns -> "+N" in the
+    /// last cell. Flexible cells: never wider than the row, so the popup never stretches past the screen.
     private func rewardItems(_ reward: RewardBundle) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
-                ForEach(reward.displayItems) { item in rewardItem(item) }
-            }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8, alignment: .leading)],
-                      alignment: .leading, spacing: 6) {
-                ForEach(reward.displayItems) { item in rewardItem(item) }
+        let cols = rewardColumns
+        let all = reward.displayItems
+        let shown = all.count > cols ? Array(all.prefix(cols - 1)) : all
+        let extra = all.count - shown.count
+        return HStack(spacing: 4) {
+            ForEach(0..<cols, id: \.self) { i in
+                Group {
+                    if i < shown.count {
+                        rewardItem(shown[i], in: reward)
+                    } else if i == shown.count && extra > 0 {
+                        Text("+\(extra)")
+                            .font(Theme.display(15))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 8)
+                            .frame(height: 26)
+                            .background(Capsule().fill(Theme.accentDark))
+                    } else {
+                        Color.clear.frame(height: 1)
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
         }
+        .frame(maxWidth: .infinity)
     }
 
     /// Painted reward icon + amount. Items with an explanation (random booster, goal chest, week seal) are
     /// buttons; the rest are plain (a disabled button dimmed them, which read as "locked").
     @ViewBuilder
-    private func rewardItem(_ item: RewardItem) -> some View {
+    private func rewardItem(_ item: RewardItem, in reward: RewardBundle) -> some View {
         if let tip = tooltip(for: item.id) {
             Button {
                 SoundEngine.shared.play(.click)
                 Haptics.shared.selection()
                 AppRouter.shared.showToast(tip)
             } label: {
-                rewardItemLabel(item)
+                rewardItemLabel(item, in: reward)
             }
             .buttonStyle(.plain)
         } else {
-            rewardItemLabel(item)
+            rewardItemLabel(item, in: reward)
         }
     }
 
-    private func rewardItemLabel(_ item: RewardItem) -> some View {
-        HStack(spacing: 4) {
-            PaintedRewardIcon(item: item, size: 30)
-            Text(item.amount)
-                .font(Theme.display(16))
+    /// Icon over its amount, every amount in one format ("x30", "x3", "x1": PaintedRewardText.countAmount).
+    private func rewardItemLabel(_ item: RewardItem, in reward: RewardBundle) -> some View {
+        VStack(spacing: 1) {
+            PaintedRewardIcon(item: item, size: 28)
+            Text(PaintedRewardText.countAmount(item, in: reward))
+                .font(Theme.display(14))
                 .foregroundColor(Theme.ink)
                 .lineLimit(1)
-                .fixedSize()
+                .minimumScaleFactor(0.75)
         }
         .contentShape(Rectangle())
     }

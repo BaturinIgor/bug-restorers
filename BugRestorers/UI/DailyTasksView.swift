@@ -2,7 +2,8 @@
 //  DailyTasksView.swift
 //  UI
 //
-//  daily_tasks: 3 tasks per day (win levels, use boosters, watch a video); reward: event keys.
+//  daily_tasks: 3 tasks per day (win levels, use boosters, watch a video); reward: pass keys, shown as
+//  "+N" pass steps on the pass ticket (coins when no pass runs: the keys convert, LiveEvents.onTokens).
 //  Also daily_puzzle: one generated 8x8 level per day for everyone, result shared as a grid.
 //
 
@@ -129,22 +130,16 @@ struct DailyTasksView: View {
                         Haptics.shared.success()
                     }
                 } label: {
-                    HStack(spacing: 3) {
-                        EventTokenIcon(size: 18)
-                        Text("\(t.rewardTokens)")
-                    }
+                    DailyTaskRewardLabel(tokens: t.rewardTokens, pass: events.activePass, iconSize: 20, fontSize: 15,
+                                         color: .white)
                 }
                 .buttonStyle(TodayPillStyle(kind: .green, fontSize: 15, height: 34))
                 .fixedSize()
                 .juicePulse(true, amount: 0.05, period: 1.3)
             } else {
-                HStack(spacing: 3) {
-                    EventTokenIcon(size: 24)
-                    Text("\(t.rewardTokens)")
-                }
-                .font(Theme.display(18))
-                .foregroundColor(Theme.goldDark)
-                .frame(minWidth: 56)
+                // The pass ticket with "+N" pass steps (not a dice / brush token of another event).
+                DailyTaskRewardLabel(tokens: t.rewardTokens, pass: events.activePass, iconSize: 26, fontSize: 18)
+                    .frame(minWidth: 56)
             }
         }
         .padding(.horizontal, 10)

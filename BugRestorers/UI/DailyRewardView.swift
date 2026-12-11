@@ -20,16 +20,22 @@ struct DailyRewardView: View {
     var body: some View {
         Popup(title: L("daily_reward.title"), onClose: onClose) {
             VStack(spacing: 14) {
-                // 4 + 3: day 7 spans two cells, so the second row is full (no empty 8th slot).
-                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                    GridRow {
+                // 4 + 3: day 7 spans two columns, so the second row is full (no empty 8th slot).
+                // Nested HStacks of flexible tiles instead of a Grid: every column has the same width
+                // ((W - 3 * 8) / 4 in both rows) and no tile can push the popup wider than the screen.
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) {
                         ForEach(0..<4, id: \.self) { d in dayTile(d) }
                     }
-                    GridRow {
-                        ForEach(4..<6, id: \.self) { d in dayTile(d) }
-                        dayTile(6).gridCellColumns(2)
+                    HStack(spacing: 8) {
+                        HStack(spacing: 8) {
+                            ForEach(4..<6, id: \.self) { d in dayTile(d) }
+                        }
+                        .frame(maxWidth: .infinity)
+                        dayTile(6)
                     }
                 }
+                .frame(maxWidth: .infinity)
                 if claimed == nil && daily.canFreezeStreak {
                     // Missed exactly one day: keep the streak for gems (gem sink, docs/09).
                     VStack(spacing: 6) {
@@ -101,6 +107,63 @@ struct DailyRewardView: View {
         }
     }
 
+    /// Day 7: one painted chest (the big prize) and its items as a compact 2x2 grid of small icons + amounts;
+    /// more than 4 items -> 3 icons and a "+N" chip. Fits half the row on iPhone SE in every language.
+    private func bigPrize(_ reward: RewardBundle, isToday: Bool) -> some View {
+        let all = reward.displayItems
+        let shown = all.count > 4 ? Array(all.prefix(3)) : all
+        let extra = all.count - shown.count
+        let ink = isToday ? Color.white : Theme.ink
+        return HStack(spacing: 4) {
+            Group {
+                if UIKitArt.has("ui_chest_gold") {
+                    KitImage(name: "ui_chest_gold")
+                } else {
+                    prizeArt(reward, size: 30)
+                }
+            }
+            .frame(width: 42, height: 42)
+            .background(
+                RadialGradient(colors: [Color(hex: "#FFF3B0").opacity(0.95), Color(hex: "#FFC94A").opacity(0.5), .clear],
+                               center: .center, startRadius: 2, endRadius: 26)
+            )
+            .juicePulse(true, amount: 0.05, period: 1.6)
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(0..<2, id: \.self) { r in
+                    HStack(spacing: 2) {
+                        ForEach(0..<2, id: \.self) { c in
+                            let i = r * 2 + c
+                            Group {
+                                if i < shown.count {
+                                    HStack(spacing: 1) {
+                                        itemArt(shown[i], size: 15)
+                                            .frame(width: 18, height: 18)
+                                        Text(PaintedRewardText.amount(shown[i], in: reward))
+                                            .font(Theme.display(12))
+                                            .foregroundColor(ink)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.7)
+                                    }
+                                } else if i == shown.count && extra > 0 {
+                                    Text("+\(extra)")
+                                        .font(Theme.display(12))
+                                        .foregroundColor(.white)
+                                        .padding(.horizontal, 5)
+                                        .frame(height: 18)
+                                        .background(Capsule().fill(Theme.accentDark))
+                                } else {
+                                    Color.clear.frame(height: 18)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
     private func dayTile(_ d: Int) -> some View {
         let today = daily.rewardCycleDay
         let reward = daily.rewardCycle[d]
@@ -109,51 +172,37 @@ struct DailyRewardView: View {
         let big = d == 6
         return Group {
             if big {
-                // Day 7: the big prize, wide tile; every prize of the bundle is shown (e.g. rare pack + 5 gems),
-                // not just the first one.
+                // Day 7: the big prize, wide tile; every prize of the bundle is listed next to the chest
+                // (e.g. coins + jar + rare pack + gems), not just the first one.
                 VStack(spacing: 4) {
                     Text(LF("daily_reward.day", d + 1))
                         .font(Theme.font(14, .heavy))
                         .foregroundColor(isToday ? .white : Theme.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    let items = reward.displayItems
-                    HStack(spacing: items.count > 2 ? 4 : 10) {
-                        if items.isEmpty {
-                            prizeArt(reward, size: 30).frame(width: 44, height: 44)
-                        }
-                        ForEach(items) { item in
-                            VStack(spacing: 1) {
-                                itemArt(item, size: items.count > 2 ? 22 : 28)
-                                    .frame(width: 44, height: 40)
-                                    .background(
-                                        RadialGradient(colors: [Color(hex: "#FFF3B0").opacity(0.95), Color(hex: "#FFC94A").opacity(0.5), .clear],
-                                                       center: .center, startRadius: 2, endRadius: 26)
-                                    )
-                                    .juicePulse(true, amount: 0.05, period: 1.6)
-                                Text(item.amount)
-                                    .font(Theme.font(13, .heavy))
-                                    .foregroundColor(isToday ? .white : Theme.ink)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
-                            }
-                        }
-                    }
+                        .minimumScaleFactor(0.7)
+                    bigPrize(reward, isToday: isToday)
                 }
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 5)
             } else {
                 VStack(spacing: 4) {
                     Text(LF("daily_reward.day", d + 1))
                         .font(Theme.font(12, .heavy))
                         .foregroundColor(isToday ? .white : Theme.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    prizeArt(reward, size: 22)
-                        .frame(height: 28)
-                    Text(reward.displayItems.first?.amount ?? "")
+                        .minimumScaleFactor(0.7)
+                    // Past days: the prize stays visible but dimmed; the tick sits in the tile's corner.
+                    prizeArt(reward, size: 24)
+                        .frame(height: 30)
+                        .saturation(isPast ? 0.25 : 1)
+                        .opacity(isPast ? 0.55 : 1)
+                    Text(reward.displayItems.first.map { PaintedRewardText.amount($0, in: reward) } ?? "")
                         .font(Theme.font(12, .heavy))
                         .foregroundColor(isToday ? .white : Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .opacity(isPast ? 0.6 : 1)
                 }
+                .padding(.horizontal, 3)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 82)
@@ -167,14 +216,11 @@ struct DailyRewardView: View {
             .allowsHitTesting(false))
         .overlay(SparkBurst(trigger: d == claimedDay ? burst : 0, count: 30, speed: 260, confetti: true))
         .zIndex(d == claimedDay ? 1 : 0)
-        .overlay {
+        .overlay(alignment: .topTrailing) {
             if isPast {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.35))
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 26, weight: .bold))
-                        .foregroundColor(Theme.green)
-                }
+                TodayCheckBadge(size: 22)
+                    .offset(x: 5, y: -5)
+                    .allowsHitTesting(false)
             }
         }
     }

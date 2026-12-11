@@ -3,6 +3,8 @@
 //  Renders the main screens in all 20 languages with ImageRenderer (CI mode `screens`) so text that
 //  truncates ("...") or wraps can be spotted on contact sheets. Writes JPEGs to $SCREENSHOT_DIR
 //  (set via TEST_RUNNER_SCREENSHOT_DIR); skipped when the variable is absent.
+//  Also fails (after all captures are written, list in _too_wide.txt) when a screen or popup asks for more
+//  width than the window, naming the screen and language.
 //
 
 import XCTest
@@ -27,14 +29,14 @@ final class ScreenshotTests: XCTestCase {
             ("shop", AnyView(ShopView(source: "test", onClose: {}))),
             ("vip", AnyView(VIPView(placement: "test").museumBackground())),
             ("profile", AnyView(ProfileView(onClose: {}))),
-            ("daily_reward", onHome(DailyRewardView(onClose: {}))),
-            ("wheel", onHome(LuckyWheelView(onClose: {}))),
+            onHome("daily_reward", DailyRewardView(onClose: {})),
+            onHome("wheel", LuckyWheelView(onClose: {})),
             ("achievements", AnyView(AchievementsView(onClose: {}))),
-            ("daily_tasks", onHome(DailyTasksView(onClose: {}))),
-            ("ad_ladder", onHome(AdLadderView(onClose: {}))),
-            ("support", onHome(SupportView(onClose: {}))),
+            onHome("daily_tasks", DailyTasksView(onClose: {})),
+            onHome("ad_ladder", AdLadderView(onClose: {})),
+            onHome("support", SupportView(onClose: {})),
             // Same level as the home "Play · N" button behind it (was a hard-coded 12 under "Play 40").
-            ("level_start", onHome(LevelStartPopup(request: .campaign(CampaignCursor.current), onClose: {}))),
+            onHome("level_start", LevelStartPopup(request: .campaign(CampaignCursor.current), onClose: {})),
             ("museum", AnyView(MuseumView())),
             ("album", AnyView(AlbumView(onClose: {}))),
             ("event_dig", AnyView(DigEventView(event: Self.digFixture, onClose: {}))),
@@ -58,12 +60,27 @@ final class ScreenshotTests: XCTestCase {
 
     /// Popup-type overlays: in the app they are stacked above Home (RootView `OverlayHost`) and draw their
     /// own `Theme.dim` scrim (`Popup`), so the capture shows the dimmed home screen behind them, not black.
-    private func onHome<V: View>(_ popup: V) -> AnyView {
-        AnyView(ZStack {
+    /// The popup alone is kept as the width probe of that capture (`popupProbes`).
+    private func onHome<V: View>(_ name: String, _ popup: V) -> (String, AnyView) {
+        popupProbes[name] = AnyView(popup)
+        return (name, AnyView(ZStack {
             HomeView()
                 .allowsHitTesting(false)
             popup
-        })
+        }))
+    }
+
+    /// Popup views by capture name: their own width is checked, not the home screen behind them.
+    private var popupProbes: [String: AnyView] = [:]
+
+    /// Width the content asks for when offered the window (393 x 852). A row or grid whose fixed-size
+    /// children do not fit reports more than the window, which in the capture shows up as a popup cut at
+    /// both screen edges (the round-9 daily reward). The capture itself is framed to the window, so the
+    /// overflow is measured on a separate, unframed hosting controller.
+    private func contentWidth<V: View>(_ view: V) -> CGFloat {
+        let host = UIHostingController(rootView: view)
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
+        return host.sizeThatFits(in: Self.size).width
     }
 
     /// Dig / board / merge events running now (same ids every run, so the saved field / board state is shared
@@ -237,8 +254,10 @@ final class ScreenshotTests: XCTestCase {
         let cards = Album.shared.albumCards.prefix(34).map(\.id)
         SaveStore.shared.update { s in
             s.maxLevel = max(s.maxLevel, won + 1)
-            s.coins = max(s.coins, 12_345)
-            s.gems = max(s.gems, 678)
+            // Mid-economy wallet for a level-40 player (~1.5K coins, ~120 gems), not a rich 12.3K / 678 one,
+            // so the shop / continue / booster prices on the captures show the real pressure.
+            s.coins = 1_520
+            s.gems = 124
             for lv in levels {
                 // 2 stars on a few levels (every 7th from 3, every 11th from 5), 3 stars elsewhere.
                 let stars = (lv.id % 7 == 3 || lv.id % 11 == 5) ? 2 : 3
@@ -300,6 +319,7 @@ final class ScreenshotTests: XCTestCase {
         let saved = CoreLocale.languageOverride
         defer { CoreLocale.languageOverride = saved }
         var written = 0
+        var tooWide: [String] = []
         // SCREENSHOT_LANGS="ar,uk" limits a run to some languages (quick re-checks).
         let only = Set((ProcessInfo.processInfo.environment["SCREENSHOT_LANGS"] ?? "")
             .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
@@ -309,6 +329,14 @@ final class ScreenshotTests: XCTestCase {
                 let content = view
                     .environment(\.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
                     .environment(\.locale, Locale(identifier: lang.rawValue))
+                // Nothing may be wider than the window: measured on the popup alone for popups.
+                let probe = (popupProbes[name] ?? view)
+                    .environment(\.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
+                    .environment(\.locale, Locale(identifier: lang.rawValue))
+                let width = contentWidth(probe)
+                if width > Self.size.width + 0.5 {
+                    tooWide.append("\(name) [\(lang.rawValue)]: \(Int(width.rounded())) pt > \(Int(Self.size.width)) pt")
+                }
                 guard let img = snapshot(content, settle: Self.settleTime(name)), let data = img.jpegData(compressionQuality: 0.72) else { return }
                 let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang.rawValue).jpg")
                 try data.write(to: url)
@@ -316,5 +344,11 @@ final class ScreenshotTests: XCTestCase {
             } }
         }
         XCTAssertGreaterThan(written, 0)
+        // Reported after every capture is written, so one overflow does not cost the other screenshots.
+        if !tooWide.isEmpty {
+            let report = tooWide.joined(separator: "\n")
+            try? report.write(to: URL(fileURLWithPath: dir).appendingPathComponent("_too_wide.txt"), atomically: true, encoding: .utf8)
+            XCTFail("Content wider than the window (\(tooWide.count)):\n" + report)
+        }
     }
 }

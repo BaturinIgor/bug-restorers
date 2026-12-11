@@ -2,7 +2,7 @@
 //  MetaScreensFix.swift
 //  UI
 //
-//  Shared bits for the meta screens (ad ladder, fame, achievements, settings, support):
+//  Shared bits for the meta screens (ad ladder, daily tasks, fame, achievements, settings, support):
 //  painted reward icons (never the orange SF "?" / seal / photo glyphs), HUD-style amounts,
 //  a compact reward tile, painted icons for support topics and the medal art per achievement.
 //
@@ -43,6 +43,66 @@ enum PaintedRewardText {
         case "coins": return CoinLabel.format(reward.coins)
         case "gems": return CoinLabel.format(reward.gems)
         default: return item.amount
+        }
+    }
+
+    /// Ad ladder: one amount format for every item of a row ("x30" coins, "x3" gems, "x1" pack), coins and
+    /// gems in the HUD's number format; durations ("1h") stay as they are.
+    static func countAmount(_ item: RewardItem, in reward: RewardBundle) -> String {
+        switch item.id {
+        case "coins": return "x" + CoinLabel.format(reward.coins)
+        case "gems": return "x" + CoinLabel.format(reward.gems)
+        default:
+            var raw = item.amount
+            if raw.hasPrefix("x") || raw.hasPrefix("+") { raw.removeFirst() }
+            return !raw.isEmpty && raw.allSatisfy(\.isNumber) ? "x" + raw : item.amount
+        }
+    }
+}
+
+/// Daily task reward: what the task keys really give. A pass running -> the painted pass ticket with
+/// "+N" pass steps (keys / tokens_per_step), or the pass token with the key count when they don't make
+/// whole steps; no pass -> the coins the keys convert to (LiveEvents.onTokens), so it never shows a
+/// dice / brush token that reads as another event's currency.
+struct DailyTaskRewardLabel: View {
+    let tokens: Int
+    let pass: LiveEventDef?
+    var iconSize: CGFloat = 24
+    var fontSize: CGFloat = 18
+    var color: Color = Theme.goldDark
+
+    var body: some View {
+        HStack(spacing: 3) {
+            icon
+            Text(text)
+                .font(Theme.display(fontSize))
+                .foregroundColor(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(pass != nil ? L("pass.season.title") + " " + text : text))
+    }
+
+    private var perStep: Int { max(1, pass?.int("tokens_per_step", 3) ?? 1) }
+    private var wholeSteps: Bool { pass != nil && tokens > 0 && tokens % perStep == 0 }
+    private var coins: Int { tokens * max(0, RemoteConfigService.shared.int(.eventTokensToCoins)) }
+
+    private var text: String {
+        if wholeSteps { return "+\(tokens / perStep)" }
+        if pass == nil && coins > 0 { return CoinLabel.format(coins) }
+        return "\(tokens)"
+    }
+
+    @ViewBuilder private var icon: some View {
+        if wholeSteps, let art = ["med_pass", "ev_pass"].first(where: { UIKitArt.has($0) }) {
+            KitImage(name: art)
+                .frame(width: iconSize * 1.1, height: iconSize * 1.1)
+                .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+        } else if pass == nil && coins > 0 {
+            CoinIcon(size: iconSize)
+        } else {
+            EventTokenIcon(size: iconSize, event: pass)
         }
     }
 }
