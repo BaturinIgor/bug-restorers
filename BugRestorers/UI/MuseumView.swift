@@ -36,8 +36,6 @@ struct MuseumView: View {
     @State private var exclaimAt: Date?
     @State private var lastTasksDone = -1
     @State private var hallList = false
-    /// Horizontal finger offset of the hall pager (0 at rest).
-    @State private var dragX: CGFloat = 0
     /// Top of the task panel in the home coordinate space: the hall's painting wall sits right above it.
     @State private var panelTop: CGFloat = 0
     /// Hall patch growing now (restamped when it starts playing), passed to the hall backdrop.
@@ -119,7 +117,6 @@ struct MuseumView: View {
             tx.disablesAnimations = true
             withTransaction(tx) {
                 page = r.roomId
-                dragX = 0
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 0.95 : 0.3)) {
@@ -174,80 +171,9 @@ struct MuseumView: View {
     /// Only the current page and its two neighbours exist; each is clipped to its own width, and a swipe
     /// follows the finger, then settles with a spring (no snap).
     private var rooms: some View {
-        GeometryReader { geo in
-            let defs = museum.roomDefs
-            let w = max(1, geo.size.width)
-            let idx = defs.firstIndex { $0.id == page } ?? 0
-            let wallBottom: CGFloat? = panelTop > 0 ? panelTop - geo.frame(in: .named("home")).minY : nil
-            // Build 66 feedback: sliding whole pages showed a hard seam between two hall paintings and the next
-            // hall's frames ran over the medallion rails. Now the painted halls cross-fade with a light parallax
-            // (no seam), and only the wall content slides, masked to the column between the rails with soft edges.
-            let p = min(1, abs(dragX) / w)
-            let toward = dragX < 0 ? idx + 1 : idx - 1
-            let inset = HomeLayout.railWidth + 6
-            ZStack {
-                ForEach(Array(defs.enumerated()), id: \.element.id) { i, def in
-                    if i == idx || (i == toward && dragX != 0) {
-                        MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .backdrop, reveal: reveal)
-                            .frame(width: w * 1.12, height: geo.size.height)
-                            .offset(x: (CGFloat(i - idx) * w + dragX) * 0.12)
-                            .frame(width: w, height: geo.size.height)
-                            // Open at the top: the hall art runs on under the top bar / status bar.
-                            .clipShape(OpenTopClip())
-                            .opacity(i == idx ? 1 - p : p)
-                    }
-                }
-                ZStack {
-                    ForEach(Array(defs.enumerated()), id: \.element.id) { i, def in
-                        if abs(i - idx) <= 1 {
-                            let off = CGFloat(i - idx) * w + dragX
-                            MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .content, wallBottom: wallBottom)
-                                .frame(width: w, height: geo.size.height)
-                                .offset(x: off)
-                                .opacity(max(0, 1 - abs(off) / w * 1.6))
-                        }
-                    }
-                }
-                .mask(
-                    LinearGradient(stops: [.init(color: .clear, location: 0),
-                                           .init(color: .black, location: 0.06),
-                                           .init(color: .black, location: 0.94),
-                                           .init(color: .clear, location: 1)],
-                                   startPoint: .leading, endPoint: .trailing)
-                        .padding(.horizontal, inset - 10)
-                )
-            }
-            .frame(width: w, height: geo.size.height)
-            .clipShape(OpenTopClip())
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 16)
-                    .onChanged { v in
-                        guard abs(v.translation.width) > abs(v.translation.height) || dragX != 0 else { return }
-                        let dx = v.translation.width
-                        // Rubber band past the first / last hall.
-                        let atEdge = (idx == 0 && dx > 0) || (idx >= defs.count - 1 && dx < 0)
-                        dragX = atEdge ? dx * 0.3 : dx
-                    }
-                    .onEnded { v in
-                        let predicted = v.predictedEndTranslation.width
-                        var target = idx
-                        if dragX != 0 {
-                            if predicted < -w * 0.35 || dragX < -w * 0.5 { target = min(defs.count - 1, idx + 1) }
-                            if predicted > w * 0.35 || dragX > w * 0.5 { target = max(0, idx - 1) }
-                        }
-                        // Keep the visual position continuous while the selected page changes under the finger.
-                        let carry = dragX + CGFloat(target - idx) * w
-                        var tx = Transaction()
-                        tx.disablesAnimations = true
-                        withTransaction(tx) {
-                            if target != idx, defs.indices.contains(target) { page = defs[target].id }
-                            dragX = carry
-                        }
-                        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { dragX = 0 }
-                    }
-            )
-        }
+        // Own view with its own drag state: a drag tick re-renders only the pager, not the whole home
+        // (Igor: the hall swipe stuttered while every finger move rebuilt the panels, rails and HUD).
+        HallPager(page: $page, exclaimAt: exclaimAt, reveal: reveal, panelTop: panelTop)
     }
 
     // MARK: Controls (home v3: two equal medallion rails, the framed painting, one task panel, Play)
@@ -1666,5 +1592,93 @@ struct HallListSheet: View {
         .accessibilityLabel(Text(museum.roomTitle(def.id)))
         .accessibilityValue(Text(open ? LF("museum.hall_progress", min(st.tasksDone, total), total)
                                       : LF("museum.hall_opens_at", def.levels.lowerBound)))
+    }
+}
+
+/// The hall pager of the museum home: painted halls cross-fade with a light parallax, the wall content slides.
+struct HallPager: View {
+    @Binding var page: String
+    let exclaimAt: Date?
+    let reveal: MuseumReveal?
+    let panelTop: CGFloat
+    @ObservedObject private var museum = Museum.shared
+    /// Horizontal finger offset (0 at rest).
+    @State private var dragX: CGFloat = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            let defs = museum.roomDefs
+            let w = max(1, geo.size.width)
+            let idx = defs.firstIndex { $0.id == page } ?? 0
+            let wallBottom: CGFloat? = panelTop > 0 ? panelTop - geo.frame(in: .named("home")).minY : nil
+            // Build 66 feedback: sliding whole pages showed a hard seam between two hall paintings and the next
+            // hall's frames ran over the medallion rails. Now the painted halls cross-fade with a light parallax
+            // (no seam), and only the wall content slides, masked to the column between the rails with soft edges.
+            let p = min(1, abs(dragX) / w)
+            let toward = dragX < 0 ? idx + 1 : idx - 1
+            let inset = HomeLayout.railWidth + 6
+            ZStack {
+                ForEach(Array(defs.enumerated()), id: \.element.id) { i, def in
+                    if i == idx || (i == toward && dragX != 0) {
+                        MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .backdrop, reveal: reveal)
+                            .frame(width: w * 1.12, height: geo.size.height)
+                            .offset(x: (CGFloat(i - idx) * w + dragX) * 0.12)
+                            .frame(width: w, height: geo.size.height)
+                            // Open at the top: the hall art runs on under the top bar / status bar.
+                            .clipShape(OpenTopClip())
+                            .opacity(i == idx ? 1 - p : p)
+                    }
+                }
+                ZStack {
+                    ForEach(Array(defs.enumerated()), id: \.element.id) { i, def in
+                        if abs(i - idx) <= 1 {
+                            let off = CGFloat(i - idx) * w + dragX
+                            MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .content, wallBottom: wallBottom)
+                                .frame(width: w, height: geo.size.height)
+                                .offset(x: off)
+                                .opacity(max(0, 1 - abs(off) / w * 1.6))
+                        }
+                    }
+                }
+                .mask(
+                    LinearGradient(stops: [.init(color: .clear, location: 0),
+                                           .init(color: .black, location: 0.06),
+                                           .init(color: .black, location: 0.94),
+                                           .init(color: .clear, location: 1)],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .padding(.horizontal, inset - 10)
+                )
+            }
+            .frame(width: w, height: geo.size.height)
+            .clipShape(OpenTopClip())
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 16)
+                    .onChanged { v in
+                        guard abs(v.translation.width) > abs(v.translation.height) || dragX != 0 else { return }
+                        let dx = v.translation.width
+                        // Rubber band past the first / last hall.
+                        let atEdge = (idx == 0 && dx > 0) || (idx >= defs.count - 1 && dx < 0)
+                        dragX = atEdge ? dx * 0.3 : dx
+                    }
+                    .onEnded { v in
+                        let predicted = v.predictedEndTranslation.width
+                        var target = idx
+                        if dragX != 0 {
+                            if predicted < -w * 0.35 || dragX < -w * 0.5 { target = min(defs.count - 1, idx + 1) }
+                            if predicted > w * 0.35 || dragX > w * 0.5 { target = max(0, idx - 1) }
+                        }
+                        // Keep the visual position continuous while the selected page changes under the finger.
+                        let carry = dragX + CGFloat(target - idx) * w
+                        var tx = Transaction()
+                        tx.disablesAnimations = true
+                        withTransaction(tx) {
+                            if target != idx, defs.indices.contains(target) { page = defs[target].id }
+                            dragX = carry
+                        }
+                        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { dragX = 0 }
+                    }
+            )
+        }
     }
 }
