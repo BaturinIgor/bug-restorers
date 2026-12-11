@@ -203,9 +203,10 @@ struct FameView: View {
                                 HStack(spacing: 8) {
                                     ForEach(next) { item in rewardTile(item) }
                                 }
+                                .fixedSize(horizontal: false, vertical: true)
                             }
                             if let claimed {
-                                RewardRow(reward: claimed, iconSize: 22)
+                                RewardRow(reward: claimed, iconSize: 26)
                                     .frame(maxWidth: .infinity)
                                     .transition(.scale.combined(with: .opacity))
                             }
@@ -239,24 +240,11 @@ struct FameView: View {
         .onAppear { Analytics.screen("fame") }
     }
 
-    /// One coming fame level: the level on a small plaque over its reward.
+    /// One coming fame level: a compact painted tile, the level on top, big reward art under it
+    /// (all amounts in one size, HUD number format, never cut to "5…").
     private func rewardTile(_ item: FameRewardStep) -> some View {
-        VStack(spacing: 4) {
-            Text(LF("fame.level", item.level))
-                .font(Theme.font(12, .heavy))
-                .foregroundColor(Theme.inkSoft)
-                .lineLimit(1)
-                .minimumScaleFactor(0.55)
-            RewardRow(reward: item.reward, iconSize: 18)
-                .lineLimit(1)
-                .minimumScaleFactor(0.55)
-                .frame(maxHeight: .infinity)
-        }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 66)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.85)))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1))
+        CompactRewardTile(caption: LF("fame.level", item.level), reward: item.reward,
+                          highlighted: item.level == fame.level + 1)
     }
 
     /// Medal track: the six bands left to right on a gold rail, reached ones in colour, the current one bigger
@@ -292,7 +280,7 @@ struct FameView: View {
             HStack(spacing: 0) {
                 ForEach(FameTier.allCases, id: \.self) { t in
                     Text("\(t.firstLevel)")
-                        .font(Theme.display(11))
+                        .font(Theme.display(12))
                         .foregroundColor(t == tier ? Theme.accentDark : Theme.inkSoft)
                         .monospacedDigit()
                         .frame(maxWidth: .infinity)

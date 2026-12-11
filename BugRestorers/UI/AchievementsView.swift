@@ -37,7 +37,7 @@ struct AchievementsView: View {
                 EvFitOrScroll {
                     VStack(spacing: 12) {
                         HStack(spacing: 8) {
-                            SymbolArt("rosette", art: "medal_trophy", size: 26, color: Theme.gold)
+                            SymbolArt("rosette", art: "fame_trophy", size: 28, color: Theme.gold)
                             KitProgressBar(value: Double(doneCount) / Double(max(1, all.count)), fill: .gold, height: 24,
                                            label: "\(doneCount)/\(all.count)")
                         }
@@ -87,11 +87,13 @@ struct AchievementsView: View {
 
     @ViewBuilder
     private func medal(_ a: Achievement, unlocked: Bool, size: CGFloat) -> some View {
-        if UIKitArt.has(a.medalArt) {
-            KitImage(name: a.medalArt)
+        if UIKitArt.has(a.distinctMedalArt) {
+            // Each achievement has its own painted medal; locked ones are the same art, dimmed and
+            // half-desaturated (fully grey medals all looked the same).
+            KitImage(name: a.distinctMedalArt)
                 .frame(width: size, height: size)
-                .saturation(unlocked ? 1 : 0)
-                .opacity(unlocked ? 1 : 0.55)
+                .saturation(unlocked ? 1 : 0.35)
+                .opacity(unlocked ? 1 : 0.78)
                 .shadow(color: unlocked ? Theme.gold.opacity(0.6) : .clear, radius: 6)
         } else {
             ZStack {
@@ -128,30 +130,29 @@ struct AchievementsView: View {
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .frame(height: 30)
+                    .minimumScaleFactor(0.75)
+                    .frame(height: 32)
                 if unlocked {
-                    Color.clear.frame(height: 14)
+                    Color.clear.frame(height: 17)
                 } else {
-                    KitProgressBar(value: Double(p) / Double(max(1, a.target)), fill: .green, height: 14, label: "\(p)/\(a.target)")
+                    KitProgressBar(value: Double(p) / Double(max(1, a.target)), fill: .green, height: 17, label: "\(p)/\(a.target)")
                 }
                 if reward > 0 && !unlocked {
                     HStack(spacing: 3) {
-                        GemIcon(size: 13)
-                        Text("+\(reward)").font(Theme.display(13)).foregroundColor(Theme.ink)
+                        GemIcon(size: 16)
+                        Text("+\(reward)").font(Theme.display(15)).foregroundColor(Theme.ink)
                     }
-                    .frame(height: 16)
+                    .frame(height: 18)
                 } else {
-                    Color.clear.frame(height: 16)
+                    Color.clear.frame(height: 18)
                 }
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(unlocked ? AnyShapeStyle(LinearGradient(colors: [Theme.goldLight, Theme.cream], startPoint: .top, endPoint: .bottom))
-                               : AnyShapeStyle(Theme.creamGradient)))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.gold, lineWidth: unlocked ? 2.5 : 1.5))
+            // Painted tiles (gold panel when earned) instead of flat cream cards.
+            .background(TodayTileBackground(art: unlocked ? "panel_gold" : "ui_reward_tile",
+                                            fallback: unlocked ? Theme.goldLight : Theme.cream))
             .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
         }
         .buttonStyle(.plain)

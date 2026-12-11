@@ -15,23 +15,24 @@ struct DailyTasksView: View {
 
     var body: some View {
         Popup(title: L("tasks.title"), onClose: onClose) {
-            VStack(spacing: 12) {
+            VStack(spacing: 10) {
+                // Compact header: the reset timer chip sits right under the ribbon (the space there was empty).
+                TodayChip {
+                    if UIKitArt.has("ui_badge_clock") {
+                        KitImage(name: "ui_badge_clock").frame(width: 22, height: 22)
+                    }
+                    TimerLabel(until: daily.nextResetDate, prefix: L("tasks.reset"), font: Theme.display(13), color: .white,
+                               systemImage: UIKitArt.has("ui_badge_clock") ? nil : "clock.fill")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
                 // Only while a Season Pass runs (empty otherwise): the old "…while a season is running" confused.
                 keysInfo
                 ForEach(daily.tasks) { task in
                     taskRow(task)
                 }
-                // Reset timer as a dark chip with the painted clock (was plain grey text).
-                TodayChip {
-                    if UIKitArt.has("ui_badge_clock") {
-                        KitImage(name: "ui_badge_clock").frame(width: 20, height: 20)
-                    }
-                    TimerLabel(until: daily.nextResetDate, prefix: L("tasks.reset"), font: Theme.display(12), color: .white,
-                               systemImage: UIKitArt.has("ui_badge_clock") ? nil : "clock.fill")
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
             }
+            .padding(.top, -10)
         }
         .onAppear { Analytics.screen("daily_tasks") }
     }
@@ -105,14 +106,16 @@ struct DailyTasksView: View {
 
     private func taskRow(_ t: DailyTaskProgress) -> some View {
         HStack(spacing: 10) {
-            TodayArtIcon(art: [taskArt(t)].compactMap { $0 }, symbol: symbol(t), size: 46)
+            TodayArtIcon(art: [taskArt(t)].compactMap { $0 }, symbol: symbol(t), size: 50)
                 .grayscale(t.claimed ? 0.6 : 0)
             VStack(alignment: .leading, spacing: 5) {
+                // Nunito 15 (the 16 pt serif shrank to ~11 pt in the narrow column).
                 Text(title(t))
-                    .font(Theme.heading(16))
+                    .font(Theme.display(15))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
                 KitProgressBar(value: Double(min(t.progress, t.target)) / Double(max(1, t.target)), fill: .green,
                                height: 18, label: "\(min(t.progress, t.target))/\(t.target)")
             }
@@ -127,7 +130,7 @@ struct DailyTasksView: View {
                     }
                 } label: {
                     HStack(spacing: 3) {
-                        EventTokenIcon(size: 16)
+                        EventTokenIcon(size: 18)
                         Text("\(t.rewardTokens)")
                     }
                 }
@@ -136,10 +139,10 @@ struct DailyTasksView: View {
                 .juicePulse(true, amount: 0.05, period: 1.3)
             } else {
                 HStack(spacing: 3) {
-                    EventTokenIcon(size: 18)
+                    EventTokenIcon(size: 24)
                     Text("\(t.rewardTokens)")
                 }
-                .font(Theme.display(16))
+                .font(Theme.display(18))
                 .foregroundColor(Theme.goldDark)
                 .frame(minWidth: 56)
             }

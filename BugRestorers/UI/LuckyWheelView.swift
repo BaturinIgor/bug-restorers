@@ -40,12 +40,14 @@ struct LuckyWheelView: View {
 
     var body: some View {
         Popup(title: L("wheel.title"), onClose: spinning ? nil : onClose) {
-            VStack(spacing: 14) {
+            VStack(spacing: 12) {
                 wheelStage
                     .frame(width: 290, height: 330)
                 resultArea
                     .frame(minHeight: 96)
             }
+            // The stage starts right under the ribbon (the cream strip above the pointer read as empty).
+            .padding(.top, -14)
         }
         .onAppear { Analytics.screen("lucky_wheel") }
         .onDisappear { tickWork.forEach { $0.cancel() } }
@@ -55,6 +57,19 @@ struct LuckyWheelView: View {
 
     private var wheelStage: some View {
         ZStack(alignment: .top) {
+            // Static golden rays behind the wheel (fade out at the edges, no animation): fill the panel
+            // around and above the disc instead of a flat cream area.
+            if UIKitArt.has("ui_sunburst") {
+                KitImage(name: "ui_sunburst")
+                    .frame(width: 360, height: 360)
+                    .opacity(0.55)
+                    .mask(RadialGradient(colors: [.black, .black.opacity(0.6), .clear],
+                                         center: .center, startRadius: 40, endRadius: 178))
+                    .frame(width: 290, height: 290)
+                    .offset(y: -4)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             UIArtImage(name: "ui_wheel_stand")
                 .frame(width: 230)
                 .offset(y: 150)
@@ -103,7 +118,7 @@ struct LuckyWheelView: View {
                 else if item?.id == "gems" { GemIcon(size: 26) }
                 else {
                     // Painted item art (boosters, packs, hearts, chest...) with the SF Symbol as fallback.
-                    SymbolArt(item?.systemImage ?? "gift.fill", art: item?.art ?? (item == nil ? "it_icon_gift" : nil),
+                    SymbolArt(item?.systemImage ?? "gift.fill", art: item.flatMap { PaintedRewardIcon.art(for: $0) } ?? "it_icon_gift",
                               size: 19, color: item?.color ?? Theme.accent, weight: .heavy)
                 }
             }
@@ -147,11 +162,13 @@ struct LuckyWheelView: View {
                 .font(Theme.font(15, .bold))
                 .foregroundColor(Theme.inkSoft)
         } else if wheel.freeSpinAvailable {
-            PrimaryButton(L("wheel.spin_free"), systemImage: "arrow.clockwise.circle.fill", kind: .green, fullWidth: true) {
+            PrimaryButton(L("wheel.spin_free"), systemImage: "arrow.clockwise.circle.fill", art: "med_wheel", kind: .green,
+                          fullWidth: true) {
                 start(.free)
             }
         } else if wheel.adSpinsLeft > 0 {
-            PrimaryButton(LF("wheel.spin_ad", wheel.adSpinsLeft), systemImage: "play.rectangle.fill", kind: .primary, fullWidth: true) {
+            PrimaryButton(LF("wheel.spin_ad", wheel.adSpinsLeft), systemImage: "play.rectangle.fill", art: "it_icon_ad_clapper",
+                          kind: .primary, fullWidth: true) {
                 AdsService.shared.showRewarded(.wheelSpin) { ok in
                     if ok { start(.ad) }
                 }
@@ -159,7 +176,7 @@ struct LuckyWheelView: View {
         } else {
             VStack(spacing: 8) {
                 TimerLabel(until: DailySystems.shared.nextResetDate, prefix: L("wheel.next"), color: Theme.ink)
-                PrimaryButton(L("common.great"), kind: .green, fullWidth: true) { onClose() }
+                PrimaryButton(L("common.great"), art: "ui_badge_check", kind: .green, fullWidth: true) { onClose() }
             }
         }
     }

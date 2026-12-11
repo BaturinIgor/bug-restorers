@@ -30,10 +30,12 @@ struct SupportView: View {
                         }
                     } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: t.symbol).frame(width: 26)
+                            // Painted topic icon (coins, beetle, puzzle, clapper, sparkle, clipboard); SF fallback.
+                            SymbolArt(t.symbol, art: t.art, size: 24, color: Theme.accentDark)
+                                .frame(width: 34, height: 34)
                             Text(L(t.titleKey))
                                 .lineLimit(2)
-                                .minimumScaleFactor(0.6)
+                                .minimumScaleFactor(0.8)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 4)
@@ -109,7 +111,7 @@ struct PurchaseFailBanner: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundColor(Theme.accent)
+            SymbolArt("exclamationmark.triangle.fill", art: "it_coins_stack", size: 18, color: Theme.accent)
             Text(L("support.purchase_failed"))
                 .font(Theme.font(14, .bold))
                 .foregroundColor(Theme.ink)

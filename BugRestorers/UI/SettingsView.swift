@@ -42,7 +42,7 @@ struct SettingsView: View {
                                 }
                             }
                             Text(L("settings.color_blind_note"))
-                                .font(Theme.font(11, .semibold))
+                                .font(Theme.font(12, .semibold))
                                 .foregroundColor(Theme.inkSoft)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -80,12 +80,15 @@ struct SettingsView: View {
                                     }
                                 }
                             }
-                            // Legal links and credits: one quiet line of text links.
-                            HStack(spacing: 6) {
-                                Link(destination: AppLinks.privacyPolicy) { legalText(L("settings.privacy")) }
-                                dot
-                                Link(destination: AppLinks.terms) { legalText(L("settings.terms")) }
-                                dot
+                            // Legal links and credits: privacy | terms side by side (each may take two lines, never
+                            // cut with "…" as the old single line was in ru/de/uk), credits on its own row.
+                            VStack(spacing: 6) {
+                                HStack(alignment: .top, spacing: 8) {
+                                    Link(destination: AppLinks.privacyPolicy) { legalText(L("settings.privacy")) }
+                                        .frame(maxWidth: .infinity)
+                                    Link(destination: AppLinks.terms) { legalText(L("settings.terms")) }
+                                        .frame(maxWidth: .infinity)
+                                }
                                 Button { showCredits = true } label: { legalText(L("settings.credits")) }
                                     .buttonStyle(.plain)
                             }
@@ -135,17 +138,15 @@ struct SettingsView: View {
         return lang == .system ? L("settings.lang_system") : lang.nativeName
     }
 
-    private var dot: some View {
-        Text("·").font(Theme.font(12, .heavy)).foregroundColor(Theme.inkSoft)
-    }
-
     private func legalText(_ title: String) -> some View {
         Text(title)
-            .font(Theme.font(12, .bold))
+            .font(Theme.font(13, .bold))
             .foregroundColor(Theme.accentDark)
             .underline()
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func section<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
@@ -160,18 +161,21 @@ struct SettingsView: View {
             showLanguages = true
         } label: {
             HStack(spacing: 8) {
-                SettingsIcon(symbol: "globe")
+                SettingsIcon(symbol: "globe", size: 34)
+                // Full size, never shrunk (it was scaled under 11 pt next to the greedy spacer).
                 Text(L("settings.language"))
-                    .font(Theme.font(15, .bold))
+                    .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .fixedSize()
+                    .layoutPriority(2)
                 Spacer(minLength: 6)
                 Text(currentLanguageTitle)
-                    .font(Theme.display(14))
+                    .font(Theme.display(15))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.75)
+                    .layoutPriority(1)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(Theme.goldGradient))
@@ -209,32 +213,31 @@ struct SettingsView: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(L("settings.player_id"))
-                    .font(Theme.font(11, .bold))
+                    .font(Theme.font(12, .bold))
                     .foregroundColor(Theme.inkSoft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Text(store.state.playerId)
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .font(.system(size: 12, weight: .medium, design: .monospaced))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.7)
                     .textSelection(.enabled)
                 Text(appVersion)
-                    .font(Theme.font(10, .semibold))
+                    .font(Theme.font(12, .semibold))
                     .foregroundColor(Theme.inkSoft)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 4)
             Button {
                 UIPasteboard.general.string = store.state.playerId
                 AppRouter.shared.showToast(L("settings.copied"))
             } label: {
-                Image(systemName: "doc.on.doc.fill")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(Theme.accentDark)
-                    .frame(width: 40, height: 40)
-                    .background(Circle().fill(Color.white.opacity(0.6)))
+                SettingsCopyGlyph()
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(Text(L("settings.player_id")))
         }
     }
 
@@ -254,7 +257,7 @@ struct SettingsView: View {
                     .font(Theme.font(14, .heavy))
                     .foregroundColor(on ? Theme.ink : Theme.inkSoft)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.75)
                 Spacer(minLength: 2)
                 if on {
                     SymbolArt("checkmark", art: "ic_check", size: 12, color: Theme.ink)
@@ -276,12 +279,12 @@ struct SettingsView: View {
             action()
         } label: {
             HStack(spacing: 6) {
-                SettingsIcon(symbol: symbol, size: 28)
+                SettingsIcon(symbol: symbol, size: 32)
                 Text(title)
                     .font(Theme.font(13, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.8)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
@@ -313,23 +316,16 @@ struct SettingsToggleTile: View {
                     .saturation(isOn ? 1 : 0)
                     .opacity(isOn ? 1 : 0.6)
                     .overlay(alignment: .bottomTrailing) {
-                        ZStack {
-                            Circle().fill(isOn ? Theme.green : Color(white: 0.6))
-                            Image(systemName: isOn ? "checkmark" : "xmark")
-                                .font(.system(size: 9, weight: .heavy))
-                                .foregroundColor(.white)
-                        }
-                        .frame(width: 18, height: 18)
-                        .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.5))
-                        .offset(x: 6, y: 4)
+                        SettingsStateBadge(isOn: isOn)
+                            .offset(x: 6, y: 4)
                     }
                 Text(title)
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(isOn ? Theme.ink : Theme.inkSoft)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .frame(height: 30)
+                    .minimumScaleFactor(0.8)
+                    .frame(height: 32)
             }
             .padding(.vertical, 6)
             .padding(.horizontal, 4)
@@ -374,7 +370,9 @@ struct SettingsIcon: View {
         case "globe": return "ic_language"
         case "gearshape.fill": return "ic_settings"
         case "crown.fill": return "it_icon_crown"
-        case "gamecontroller.fill", "trophy.fill": return "it_icon_trophy"
+        case "gamecontroller.fill", "trophy.fill": return "ic_trophy"
+        case "arrow.clockwise": return "icon_exchange"
+        case "envelope.fill": return "ic_beetle"
         case "lock.shield.fill", "lock.fill": return "it_icon_lock"
         case "key.fill": return "it_icon_key"
         case "calendar": return "it_icon_calendar"

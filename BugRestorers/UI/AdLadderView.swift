@@ -49,14 +49,27 @@ struct AdLadderView: View {
                     .onAppear { ads.rewardedOfferShown(.adLadder) }
                     if let next = daily.nextLadderStep {
                         Text(LF("ladder.more", next.step - daily.adsWatchedToday))
-                            .font(Theme.captionFont)
+                            .font(Theme.font(13, .bold))
                             .foregroundColor(Theme.inkSoft)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } else if ads.rewardedOfferState(.adLadder) == .notLoaded {
-                    Text(L("ladder.no_video"))
-                        .font(Theme.font(14, .bold))
-                        .foregroundColor(Theme.inkSoft)
-                        .multilineTextAlignment(.center)
+                    // No fill right now: the same Watch button, greyed out, with the "try later" line under it
+                    // (instead of a bare footnote), so the screen still reads as "watch a video here".
+                    VStack(spacing: 6) {
+                        PrimaryButton(L("ladder.watch"), systemImage: "play.rectangle.fill", art: "it_icon_ad_clapper", kind: .blue,
+                                      fullWidth: true) {}
+                            .disabled(true)
+                            .saturation(0)
+                            .opacity(0.7)
+                            .accessibilityHint(Text(L("ladder.no_video")))
+                        Text(L("ladder.no_video"))
+                            .font(Theme.font(13, .bold))
+                            .foregroundColor(Theme.inkSoft)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } else if ads.rewardedOfferState(.adLadder) == .capReached {
                     Text(L("ladder.cap"))
                         .font(Theme.font(14, .bold))
@@ -83,20 +96,27 @@ struct AdLadderView: View {
         let reached = daily.isLadderStepReached(step.step)
         let claimed = daily.isLadderStepClaimed(step.step)
         let ready = reached && !claimed
+        // The next step to reach is the goal: gold panel + pulsing coin, so the ladder never reads as
+        // "everything locked" when nothing is watched yet.
+        let isNext = daily.nextLadderStep?.step == step.step
+        let lit = reached || isNext
         return HStack(spacing: 10) {
-            // Step number on a glossy blue coin (grey until reached), gold rim.
+            // Step number on a glossy blue coin (cream until reached / next), gold rim.
             ZStack {
                 Circle()
-                    .fill(LinearGradient(colors: reached ? [Color(hex: "#6FC3FF"), Theme.blueDark] : [Theme.cream, Theme.creamDark],
+                    .fill(LinearGradient(colors: lit ? [Color(hex: "#6FC3FF"), Theme.blueDark] : [Theme.cream, Theme.creamDark],
                                          startPoint: .top, endPoint: .bottom))
                     .overlay(Circle().strokeBorder(Theme.goldFrameGradient, lineWidth: 2.5))
                     .shadow(color: .black.opacity(0.25), radius: 1.5, x: 0, y: 1.5)
                 Text("\(step.step)")
-                    .font(Theme.display(16))
-                    .foregroundColor(reached ? .white : Theme.inkSoft)
-                    .shadow(color: reached ? Theme.blueDark : .clear, radius: 0, x: 0, y: 1)
+                    .font(Theme.display(17))
+                    .foregroundColor(lit ? .white : Theme.ink)
+                    .shadow(color: lit ? Theme.blueDark : .clear, radius: 0, x: 0, y: 1)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
-            .frame(width: 40, height: 40)
+            .frame(width: 42, height: 42)
+            .juicePulse(isNext && !reached, amount: 0.05, period: 1.6)
             rewardItems(step.reward)
             Spacer(minLength: 4)
             if claimed {
@@ -113,6 +133,10 @@ struct AdLadderView: View {
                 .buttonStyle(TodayPillStyle(kind: .green, fontSize: 14, height: 32))
                 .fixedSize()
                 .juicePulse(true, amount: 0.05, period: 1.3)
+            } else if isNext, UIKitArt.has("it_icon_ad_clapper") {
+                // The goal row shows the clapper (watch to unlock) instead of a lock.
+                KitImage(name: "it_icon_ad_clapper")
+                    .frame(width: 30, height: 30)
             } else if UIKitArt.has("ui_badge_lock") {
                 KitImage(name: "ui_badge_lock")
                     .frame(width: 26, height: 26)
@@ -123,8 +147,8 @@ struct AdLadderView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(TodayTileBackground(art: ready ? "panel_gold" : "ui_reward_tile",
-                                        fallback: ready ? Theme.gold.opacity(0.5) : Theme.cream))
+        .background(TodayTileBackground(art: (ready || isNext) ? "panel_gold" : "ui_reward_tile",
+                                        fallback: (ready || isNext) ? Theme.gold.opacity(0.5) : Theme.cream))
         .opacity(claimed ? 0.75 : 1)
     }
 
@@ -142,31 +166,34 @@ struct AdLadderView: View {
         }
     }
 
+    /// Painted reward icon + amount. Items with an explanation (random booster, goal chest, week seal) are
+    /// buttons; the rest are plain (a disabled button dimmed them, which read as "locked").
+    @ViewBuilder
     private func rewardItem(_ item: RewardItem) -> some View {
-        let tip = tooltip(for: item.id)
-        return Button {
-                    guard let tip else { return }
-                    SoundEngine.shared.play(.click)
-                    Haptics.shared.selection()
-                    AppRouter.shared.showToast(tip)
-                } label: {
-                    HStack(spacing: 4) {
-                        TodayRewardIcon(item: item, size: 22)
-                        Text(item.amount)
-                            .font(Theme.display(15))
-                            .foregroundColor(Theme.ink)
-                            .lineLimit(1)
-                            .fixedSize()
-                        if tip != nil {
-                            Image(systemName: "info.circle.fill")
-                                .font(.system(size: 11, weight: .bold))
-                                .foregroundColor(Theme.inkSoft.opacity(0.7))
-                        }
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(tip == nil)
+        if let tip = tooltip(for: item.id) {
+            Button {
+                SoundEngine.shared.play(.click)
+                Haptics.shared.selection()
+                AppRouter.shared.showToast(tip)
+            } label: {
+                rewardItemLabel(item)
+            }
+            .buttonStyle(.plain)
+        } else {
+            rewardItemLabel(item)
+        }
+    }
+
+    private func rewardItemLabel(_ item: RewardItem) -> some View {
+        HStack(spacing: 4) {
+            PaintedRewardIcon(item: item, size: 30)
+            Text(item.amount)
+                .font(Theme.display(16))
+                .foregroundColor(Theme.ink)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .contentShape(Rectangle())
     }
 
     private func tooltip(for itemID: String) -> String? {
