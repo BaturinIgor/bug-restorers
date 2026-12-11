@@ -265,7 +265,7 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
 
     /// Products listed in the "Coins" tab (starter pack is offer-only).
     /// No Ads only while interstitials can run at all (audit 9.2: RC ads_inter_daily_cap 0 at launch).
-    static var shopItems: [ProductID] {
+    @MainActor static var shopItems: [ProductID] {
         [.coinsS, .coinsM, .coinsL, .coinsXL, .packRare, .livesUnlimited1h, .noAds]
             .filter { $0 != .noAds || AdsService.interstitialsEnabled }
     }
