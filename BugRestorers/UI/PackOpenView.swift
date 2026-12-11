@@ -179,7 +179,7 @@ struct PackOpenView: View {
                 .resizable()
                 .interpolation(.high)
                 .aspectRatio(contentMode: .fit)
-                .frame(width: torn ? width * 1.15 : width)
+                .frame(width: width)  // HD art (Dec 11): the torn pack is drawn at the same width
                 .hueRotation(.degrees(isBlue ? 180 : 0))
                 .saturation(isBlue ? 1.5 : 1)
                 .brightness(isBlue ? -0.06 : 0)
@@ -194,8 +194,8 @@ struct PackOpenView: View {
     private func closedPack(_ type: PackType, size: CGSize) -> some View {
         let color = packColor(type)
         // ~60 % of the width, but never so tall that the buttons get pushed off a 667-pt phone.
-        let packW = max(120, min(size.width * 0.6, (size.height - 340) * 0.69, 300))
-        let packH = packW * 212 / 148
+        let packW = max(110, min(size.width * 0.55, (size.height - 340) * 0.58, 280))
+        let packH = packW * 502 / 290
         let remaining = economy.totalPendingPacks
         let queueAll = max(queueTotal, remaining)
         let queuePos = queueAll - remaining + 1
