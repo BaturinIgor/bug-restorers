@@ -385,7 +385,7 @@ struct MuseumView: View {
             if let race = events.tutorialRaceStartsAt, events.tutorialRace == nil || events.tutorialRaceReady {
                 HomeMedallion(art: EventArt.medallionName(LiveEventType.race) ?? "med_events", symbol: "flag.checkered",
                               caption: events.tutorialRaceReady ? L("race.ready_short") : LiveEventType.race.title,
-                              timerBadge: events.tutorialRaceReady ? nil : TimeFormat.compact(Int(max(0, race.timeIntervalSinceNow))),
+                              timerBadgeUntil: events.tutorialRaceReady ? nil : race,
                               badge: events.tutorialRaceReady && HomeBadgeBudget.allows(.eventSlot) ? .count(1) : .none,
                               wobble: events.tutorialRaceReady) {
                     if events.tutorialRaceReady { events.startTutorialRace() }
@@ -395,7 +395,9 @@ struct MuseumView: View {
                 let kind = e.kind ?? .race
                 // Review round 9: the caption names the event, the time left is a badge on the rim.
                 HomeMedallion(art: EventArt.medallionName(e) ?? "med_events", symbol: kind.symbolName, caption: kind.title,
-                              timerBadge: TimeFormat.compact(Int(events.timeLeft(e))),
+                              // Ticks in its own leaf timeline (was frozen between the 30 s LiveEvents refreshes,
+                              // so "12:34" in the last hour stood still); local clock + trusted time left.
+                              timerBadgeUntil: Date().addingTimeInterval(events.timeLeft(e)),
                               badge: events.progress(for: e).seen || !HomeBadgeBudget.allows(.eventSlot) ? .none : .count(1)) {
                     events.markSeen(e)
                     router.push(.event(e.id))
@@ -617,6 +619,10 @@ struct MuseumPlayButton: View {
                 }
             }
         }
+        // One flattened layer under one shadow (build 103 lag on home): without it the radius-8 shadow was drawn
+        // for every piece of the plaque (sliced art, labels, badge, streak chip) and recomposited on every frame
+        // the hall behind it animates.
+        .compositingGroup()
         .shadow(color: .black.opacity(0.35), radius: 8, x: 0, y: 4)
     }
 }
@@ -862,6 +868,8 @@ struct HomeMedallion: View {
     var timerUntil: Date? = nil
     /// Time left ("4d 08h") as a small badge on the medallion's lower rim, so the caption can name the event.
     var timerBadge: String? = nil
+    /// Same badge, counting down by itself (a 1 s leaf timeline, so the home body is not re-rendered for it).
+    var timerBadgeUntil: Date? = nil
     var badge: BadgeValue = .none
     var wobble: Bool = false
     let action: () -> Void
@@ -907,7 +915,7 @@ struct HomeMedallion: View {
                     }
                 }
                 .overlay(alignment: .bottom) {
-                    if let timerBadge {
+                    if hasTimerBadge {
                         HStack(spacing: 2) {
                             if UIKitArt.has("ui_badge_clock") {
                                 KitImage(name: "ui_badge_clock").frame(width: 13, height: 13)
@@ -919,7 +927,13 @@ struct HomeMedallion: View {
                                 Text(tpl[0]).hidden().accessibilityHidden(true)
                                 Text(tpl[1]).hidden().accessibilityHidden(true)
                                 Text(tpl[2]).hidden().accessibilityHidden(true)
-                                Text(timerBadge)
+                                if let until = timerBadgeUntil {
+                                    TimelineView(.periodic(from: .now, by: 1)) { tl in
+                                        Text(TimeFormat.compact(Int(max(0, until.timeIntervalSince(tl.date)))))
+                                    }
+                                } else {
+                                    Text(timerBadge ?? "")
+                                }
                             }
                             .font(Theme.display(12))
                             .monospacedDigit()
@@ -943,7 +957,7 @@ struct HomeMedallion: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.goldLight)
                     // An event name ("Laboratorio del restauratore") may take a third line rather than "…".
-                    .lineLimit(timerBadge == nil ? 2 : 3)
+                    .lineLimit(hasTimerBadge ? 3 : 2)
                     .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 5)
@@ -952,7 +966,7 @@ struct HomeMedallion: View {
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black.opacity(0.55)))
                     .frame(maxWidth: HomeLayout.railWidth)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, timerBadge == nil ? 0 : 8)
+                    .padding(.top, hasTimerBadge ? 8 : 0)
                 }
             }
             .frame(width: HomeLayout.railWidth)
@@ -960,6 +974,8 @@ struct HomeMedallion: View {
         }
         .buttonStyle(.plain)
     }
+
+    private var hasTimerBadge: Bool { timerBadge != nil || timerBadgeUntil != nil }
 
     /// A pure counter caption ("4/12"): digits and separators only, no timer.
     private var isCounter: Bool {
