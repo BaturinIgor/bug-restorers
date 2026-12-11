@@ -291,10 +291,9 @@ struct ShowcaseLegendStage: View {
             SoundEngine.shared.play(.click)
             AppRouter.shared.push(.showcaseItem(item.id))
         }
-        .onAppear {
-            guard !reduceMotion, !spin else { return }
+        .decorLoop(start: {
             withAnimation(.linear(duration: 40).repeatForever(autoreverses: false)) { spin = true }
-        }
+        }, stop: { spin = false })
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

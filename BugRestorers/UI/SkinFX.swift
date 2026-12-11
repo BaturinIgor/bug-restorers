@@ -790,6 +790,7 @@ extension SkinFX {
 /// A live skin bug (showcase, pedestals, reveal): look animation + idle preset. 20 fps; static with Reduce Motion.
 struct SkinBugView: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
     let skin: SkinDef?
     let species: Species
     var idle = true
@@ -802,7 +803,7 @@ struct SkinBugView: View {
     @State private var onScreen = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / (20 * decorFPSScale), paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                 let rect = CGRect(origin: .zero, size: size).insetBy(dx: size.width * 0.06, dy: size.height * 0.06)
@@ -846,6 +847,7 @@ struct SkinBugView: View {
 /// `run`, bites 3 cells with its `bite`, leaves its `trail`; `feast` closes the loop for legendaries.
 struct SkinPreviewField: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
     let skin: SkinDef
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -853,7 +855,7 @@ struct SkinPreviewField: View {
     private static let loop: Double = 2.6
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / (30 * decorFPSScale), paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 1.2 : tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: SkinPreviewField.loop)
                 draw(ctx, size: size, t: t)

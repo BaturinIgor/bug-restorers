@@ -30,6 +30,8 @@ struct PackOpenView: View {
     @State private var showOdds = false
     @State private var secondPackUsed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
     @State private var chargeStart: Date?
     @State private var chargeColor: Color = Theme.goldLight
     @State private var flash: Double = 0
@@ -209,7 +211,9 @@ struct PackOpenView: View {
                 .shadow(color: color.opacity(0.7), radius: 10)
                 .padding(.horizontal, 24)
 
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || packTorn)) { tl in
+            // idle float (pack waiting for a tap): eco rate, paused when hot / covered; the tear charge always runs
+            TimelineView(.animation(minimumInterval: chargeStart == nil ? 1.0 / (30 * decorFPSScale) : 1.0 / 30,
+                                    paused: reduceMotion || packTorn || (decorPaused && chargeStart == nil))) { tl in
                 sealedPackScene(type, date: tl.date, size: size, packW: packW, packH: packH,
                                 remaining: remaining, queuePos: queuePos, queueAll: queueAll)
             }

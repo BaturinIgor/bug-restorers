@@ -635,10 +635,9 @@ struct HandPointer: View {
             .offset(x: tap ? -6 : 0, y: tap ? -6 : 0)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onAppear {
-                guard !reduceMotion else { return }
+            .decorLoop(start: {
                 withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) { tap = true }
-            }
+            }, stop: { tap = false })
     }
 }
 
@@ -646,6 +645,7 @@ struct HandPointer: View {
 
 struct MuseumRoomPage: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
     enum Part { case all, backdrop, content }
     let def: MuseumRoomDef
     var exclaimAt: Date?
@@ -745,7 +745,7 @@ struct MuseumRoomPage: View {
             guard let v = museum.chosenVariant(t), let opt = museum.options(for: t).first(where: { $0.variant == v }) else { return nil }
             return (opt, i, v == .premium)
         }
-        return TimelineView(.animation(minimumInterval: 1.0 / 10, paused: reduceMotion || !decor.contains(where: { $0.2 }) || decorPaused)) { tl in
+        return TimelineView(.animation(minimumInterval: 1.0 / (10 * decorFPSScale), paused: reduceMotion || !decor.contains(where: { $0.2 }) || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 // Bare room: dusty walls and floor.
@@ -1119,6 +1119,7 @@ struct Spotlight: View {
 /// Pedestals (doc 10 4.4.7): malachite, music box, crystal cube, cloud, throne; plain marble by default.
 struct PedestalShape: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
     let pedestalId: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -1131,7 +1132,7 @@ struct PedestalShape: View {
     }
 
     private var codePedestal: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || decorPaused)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / (15 * decorFPSScale), paused: reduceMotion || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                 let id = pedestalId ?? ""
@@ -1605,6 +1606,7 @@ struct HallPager: View {
     let reveal: MuseumReveal?
     let panelTop: CGFloat
     @ObservedObject private var museum = Museum.shared
+    @Environment(\.decorPaused) private var decorPaused
     /// Horizontal finger offset (0 at rest).
     @State private var dragX: CGFloat = 0
 
@@ -1637,6 +1639,9 @@ struct HallPager: View {
                         if abs(i - idx) <= 1 {
                             let off = CGFloat(i - idx) * w + dragX
                             MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .content, wallBottom: wallBottom)
+                                // Heat audit (Dec 11): the neighbour halls stay alive off screen (opacity 0) so a
+                                // swipe can slide them in; their decor timelines only run while a finger drags.
+                                .environment(\.decorPaused, decorPaused || (i != idx && dragX == 0))
                                 .frame(width: w, height: geo.size.height)
                                 .offset(x: off)
                                 .opacity(max(0, 1 - abs(off) / w * 1.6))

@@ -742,10 +742,9 @@ struct LevelNode: View {
             }
         }
         .buttonStyle(.plain)
-        .onAppear {
-            guard isCurrent else { return }
+        .decorLoop(enabled: isCurrent, start: {
             withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
-        }
+        }, stop: { pulse = false })
         .onChange(of: unlockPop) { _ in
             // unlock: 0.5 -> 1.15 -> 1
             pop = 0.5
@@ -799,13 +798,14 @@ struct MapPaintingNode: View {
 /// 20 fps and only while on screen with the app active (review round 8).
 struct HaloRing: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var onScreen = false
 
     var body: some View {
         if !reduceMotion {
-            TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !onScreen || scenePhase != .active || decorPaused)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / (20 * decorFPSScale), paused: !onScreen || scenePhase != .active || decorPaused)) { tl in
                 let k = (tl.date.timeIntervalSinceReferenceDate / 1.6).truncatingRemainder(dividingBy: 1)
                 Circle()
                     .strokeBorder(Theme.goldLight, lineWidth: 3)

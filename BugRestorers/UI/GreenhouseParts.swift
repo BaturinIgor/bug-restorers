@@ -147,20 +147,15 @@ struct GHSway: ViewModifier {
     var active: Bool
     var seed: Int
     @State private var on = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
             .rotationEffect(.degrees(on ? 3 : -3), anchor: .bottom)
-            .onAppear { start() }
-            .onChange(of: active) { _ in start() }
+            // stops off screen, under popups and when hot (heat audit, Dec 11)
+            .decorLoop(enabled: active, start: start, stop: { on = false })
     }
 
     private func start() {
-        guard active, !reduceMotion else {
-            withAnimation(.easeOut(duration: 0.2)) { on = false }
-            return
-        }
         let period = 2.2 + Double(seed % 5) * 0.25
         withAnimation(.easeInOut(duration: period).repeatForever(autoreverses: true).delay(Double(seed % 3) * 0.3)) { on = true }
     }
@@ -186,10 +181,9 @@ struct GHReadySparkle: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onAppear {
-            guard !reduceMotion else { on = true; return }
+        .decorLoop(start: {
             withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { on = true }
-        }
+        }, stop: { on = true })
     }
 }
 
@@ -219,10 +213,9 @@ struct GHVisitorBug: View {
         .offset(x: on ? size * 0.5 : -size * 0.4, y: on ? -size * 0.25 : size * 0.1)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onAppear {
-            guard !reduceMotion else { return }
+        .decorLoop(start: {
             withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { on = true }
-        }
+        }, stop: { on = false })
     }
 }
 

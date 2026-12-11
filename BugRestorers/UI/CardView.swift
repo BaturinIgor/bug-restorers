@@ -57,7 +57,9 @@ struct CardView: View {
             .frame(width: innerW, height: innerH)
             .clipShape(RoundedRectangle(cornerRadius: width * 0.05, style: .continuous))
             if isFoil {
-                FoilShine(cornerRadius: corner)
+                // Heat audit (Dec 11): a grid of foil cards ran one sweep per card at display rate;
+                // only a large (featured / detail) card animates, small ones show a still shine.
+                FoilShine(cornerRadius: corner, animated: width >= 160)
             }
             if framed {
                 PaintedFrame(name: frameName, width: width)
@@ -137,6 +139,7 @@ struct CardView: View {
 /// Core Animation drives the sweep (repeatForever), no per-frame SwiftUI work; static under Reduce Motion.
 struct FoilShine: View {
     let cornerRadius: CGFloat
+    var animated: Bool = true
     @State private var phase: CGFloat = -1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -160,10 +163,11 @@ struct FoilShine: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .allowsHitTesting(false)
-        .onAppear {
-            guard !reduceMotion else { phase = 0.1; return }
+        .decorLoop(enabled: animated, start: {
+            phase = -1
             withAnimation(.easeInOut(duration: 1.3).delay(0.4).repeatForever(autoreverses: false)) { phase = 1 }
-        }
+        }, stop: { phase = 0.1 })
+        .onAppear { if !animated || reduceMotion { phase = 0.1 } }
     }
 }
 

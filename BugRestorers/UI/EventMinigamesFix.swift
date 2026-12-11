@@ -176,10 +176,9 @@ struct BoardTileRim: View {
                                                                .white.opacity(0), .white.opacity(0)],
                                                       center: .center), lineWidth: size * 0.07)
                         .rotationEffect(.degrees(spin ? 360 : 0))
-                        .onAppear {
-                            guard !reduceMotion, !SnapshotMode.isActive else { return }
+                        .decorLoop(start: {
                             withAnimation(.linear(duration: 2.6).repeatForever(autoreverses: false)) { spin = true }
-                        }
+                        }, stop: { spin = false })
                 }
             case .hazard:
                 Circle().strokeBorder(LinearGradient(colors: [Color(hex: "#E2735E"), Color(hex: "#7A1E14")],
@@ -329,10 +328,10 @@ struct BoardRollButton: View {
                 .allowsHitTesting(false)
         )
         .opacity(enabled ? 1 : 0.8)
-        .onAppear {
-            guard !reduceMotion, !SnapshotMode.isActive else { return }
+        // the blurred halo breathes only while it is lit, visible and the phone is cool (heat audit, Dec 11)
+        .decorLoop(enabled: glowing, start: {
             withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { breathe = true }
-        }
+        }, stop: { breathe = true })
         .accessibilityLabel(Text(title))
     }
 }

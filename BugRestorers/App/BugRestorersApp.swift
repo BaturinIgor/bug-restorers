@@ -31,6 +31,7 @@ struct BugRestorersApp: App {
         WindowGroup {
             RootView()
                 .environment(\.decorPaused, perf.hot)
+                .environment(\.decorFPSScale, perf.fpsScale)
         }
     }
 }

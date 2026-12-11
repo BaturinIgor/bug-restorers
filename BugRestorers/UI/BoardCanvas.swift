@@ -1005,10 +1005,11 @@ struct BoardView: View {
                         .scaleEffect(hintPulse ? 1.12 : 0.95)
                         .position(x: (CGFloat(hint.pos.c) + 0.5) * cell, y: (CGFloat(hint.pos.r) + 0.5) * cell)
                         .allowsHitTesting(false)
-                        .onAppear {
+                        // the hint frame may stay up for a long idle time: pulse only while visible and cool
+                        .decorLoop(start: {
                             hintPulse = false
                             withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) { hintPulse = true }
-                        }
+                        }, stop: { hintPulse = true })
                 }
 
                 if let x = controller.xray, x.moves.count > 1 {
@@ -1160,12 +1161,13 @@ struct BoardView: View {
 /// not missed on a big board. Static highlight with Reduce Motion.
 struct SmallGroupPulse: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
     let cells: [Pos]
     let cell: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || decorPaused)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / (30 * decorFPSScale), paused: reduceMotion || decorPaused)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             let k: Double = reduceMotion ? 0.6 : 0.5 + 0.5 * sin(t * 2 * Double.pi / 1.2)
             ZStack(alignment: .topLeading) {

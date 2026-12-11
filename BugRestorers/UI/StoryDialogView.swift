@@ -49,13 +49,13 @@ struct StoryDialogView: View {
         .onAppear {
             Analytics.screen("story_\(beat.id)")
             withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) { appear = true }
-            if !reduceMotion {
-                withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { breathe = true }
-            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { withAnimation { canSkip = true } }
             startTyping()
         }
         .onDisappear { typing?.cancel() }
+        .decorLoop(start: {
+            withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { breathe = true }
+        }, stop: { breathe = false })
     }
 
     // MARK: Pieces

@@ -407,13 +407,13 @@ struct HallPaidGlint: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onAppear {
-            guard !reduceMotion else { on = true; return }
+        .onAppear { if reduceMotion { on = true } }
+        .decorLoop(start: {
             // Next run loop, so the repeat never catches the first layout (the glint would drift).
             DispatchQueue.main.async {
                 withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { on = true }
             }
-        }
+        }, stop: { on = true })
     }
 
     @ViewBuilder private func glint(size: CGFloat) -> some View {

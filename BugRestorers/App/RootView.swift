@@ -618,6 +618,7 @@ struct RootView: View {
     @ObservedObject private var store = SaveStore.shared
     @ObservedObject private var economy = Economy.shared
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.decorPaused) private var decorPaused
 
     /// Effective language; reads the saved setting so the root re-renders when Settings changes it.
     private var effectiveLanguage: AppLanguage {
@@ -641,18 +642,24 @@ struct RootView: View {
             case .home:
                 HomeView()
                     .id(store.state.settings.language)
+                    // Heat audit (Dec 11): home stays alive under the game and under popups / full-screen
+                    // screens (no onDisappear fires), so its museum / glint timelines kept running unseen.
+                    .environment(\.decorPaused, decorPaused || router.game != nil || !router.overlays.isEmpty)
                     .transition(.opacity)
             }
 
             if let launch = router.game {
                 GameView(launch: launch)
                     .id(launch.id)
+                    .environment(\.decorPaused, decorPaused || !router.overlays.isEmpty)
                     .transition(.opacity)
                     .zIndex(5)
             }
 
             ForEach(Array(router.overlays.enumerated()), id: \.element.id) { index, overlay in
                 OverlayHost(overlay: overlay)
+                    // only the top overlay animates its decor; the ones under it are covered
+                    .environment(\.decorPaused, decorPaused || index < router.overlays.count - 1)
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
                     .zIndex(Double(10 + index))
             }

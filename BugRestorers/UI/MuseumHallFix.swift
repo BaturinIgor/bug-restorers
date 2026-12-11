@@ -28,6 +28,7 @@ struct RoomOpenedScene: View {
     @State private var burst = 0
     @State private var introDone = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.decorPaused) private var decorPaused
 
     private var def: MuseumRoomDef? { Museum.shared.roomDefs.first(where: { $0.id == roomId }) }
     private var title: String { LF("museum.room_open", def.map { Museum.shared.roomTitle($0.id) } ?? "") }
@@ -62,6 +63,11 @@ struct RoomOpenedScene: View {
         .contentShape(Rectangle())
         .onTapGesture { skipIntro() }
         .onAppear { runIntro() }
+        // heat audit (Dec 11): the squad hop / twinkle loops stop when covered or hot, and on close
+        .onChange(of: decorPaused) { paused in
+            if paused { stopLoops() } else if introDone { startLoops() }
+        }
+        .onDisappear { stopLoops() }
     }
 
     // MARK: Layers
@@ -309,8 +315,17 @@ struct RoomOpenedScene: View {
         startLoops()
     }
 
+    private func stopLoops() {
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) {
+            hop = false
+            twinkle = false
+        }
+    }
+
     private func startLoops() {
-        guard !reduceMotion, !hop else { return }
+        guard !reduceMotion, !decorPaused, !hop else { return }
         hop = true
         withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { twinkle = true }
     }

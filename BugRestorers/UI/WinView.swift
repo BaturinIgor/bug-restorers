@@ -428,10 +428,9 @@ struct WinView: View {
             .frame(width: size, height: size)
             .blendMode(.plusLighter)
             .opacity(titleIn ? 1 : 0)
-            .onAppear {
-                guard !reduceMotion, !SnapshotMode.isActive else { return }
+            .decorLoop(start: {
                 withAnimation(.linear(duration: 30).repeatForever(autoreverses: false)) { sunTurn = true }
-            }
+            }, stop: { sunTurn = false })
         }
     }
 

@@ -287,6 +287,7 @@ struct VisitorModel {
 /// Visitors layer of a room (15 fps; static with Reduce Motion).
 struct VisitorsLayer: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
     let count: Int
     let stops: [CGFloat]
     let goldStops: Set<Int>
@@ -303,7 +304,7 @@ struct VisitorsLayer: View {
 
     var body: some View {
         // 15 fps is plenty for strolling visitors (was 30 fps on the home screen all the time).
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / (15 * decorFPSScale), paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 3.0 : tl.date.timeIntervalSinceReferenceDate
                 draw(ctx, size: size, t: t, now: tl.date)
@@ -481,6 +482,7 @@ enum ShowcaseArt {
 /// Legendary frame looks (doc 10 4.4.7), drawn over the frame border.
 struct LegendaryFrameOverlay: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
     let frameId: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -488,7 +490,7 @@ struct LegendaryFrameOverlay: View {
 
     var body: some View {
         if let id = frameId {
-            TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / (15 * decorFPSScale), paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
                 Canvas { ctx, size in
                     let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                     // cosmetics carry no palette: the painter uses its own colours per frame id

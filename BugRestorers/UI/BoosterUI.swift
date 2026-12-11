@@ -295,6 +295,7 @@ struct BoosterModeBar: View {
 /// Cells the pending Vacuum / Rainbow would clear; the vacuum's 3x3 frame.
 struct BoosterModeHighlight: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
     let mode: GameController.BoosterMode
     let cells: [Pos]
     let cell: CGFloat
@@ -302,7 +303,7 @@ struct BoosterModeHighlight: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion || decorPaused)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / (20 * decorFPSScale), paused: reduceMotion || decorPaused)) { tl in
             Canvas { ctx, _ in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 let glow = reduceMotion ? 0.3 : 0.22 + 0.12 * sin(t * 2 * .pi / 0.8)
@@ -356,13 +357,14 @@ struct HardLevelFrame: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 28, style: .continuous)
             .strokeBorder(boss ? Theme.red : Theme.hardLabel, lineWidth: boss ? 6 : 4)
-            .opacity(reduceMotion ? 0.8 : (on ? 0.95 : 0.5))
+            // shadow first, opacity last: the breathing only fades the finished layer instead of
+            // re-rendering a full-screen blurred shadow every frame (heat audit, Dec 11)
             .shadow(color: (boss ? Theme.red : Theme.hardLabel).opacity(0.6), radius: 10)
+            .opacity(reduceMotion ? 0.8 : (on ? 0.95 : 0.5))
             .ignoresSafeArea()
-            .onAppear {
-                guard !reduceMotion else { return }
+            .decorLoop(start: {
                 withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { on = true }
-            }
+            }, stop: { on = false })
     }
 }
 

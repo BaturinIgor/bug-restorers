@@ -693,9 +693,10 @@ struct GoldenDoorsTeaserScene: View {
         .onAppear {
             Analytics.log(.cliffhangerShown(kind: "golden_doors", level: Economy.shared.maxLevel,
                                             tSec: OnboardingDirector.shared.sessionSeconds, byTime: false))
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { glint = true }
         }
+        .decorLoop(start: {
+            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { glint = true }
+        }, stop: { glint = false })
     }
 
     private var doors: some View {

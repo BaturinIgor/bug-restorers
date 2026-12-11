@@ -150,8 +150,8 @@ struct WinStarGleam: View {
         .frame(width: size, height: size)
         .allowsHitTesting(false)
         .opacity(active ? 1 : 0)
-        .onChange(of: active) { on in if on { start() } }
-        .onAppear { if active { start() } }
+        // stops while covered / hot / off screen (heat audit, Dec 11)
+        .decorLoop(enabled: active, start: start, stop: { sweep = false; twinkle = false })
     }
 
     private func start() {
