@@ -434,7 +434,9 @@ struct PackOpenView: View {
             }
             .frame(height: 34)
 
-            PrimaryButton(flipped ? L("common.next") : L("pack.flip"), kind: .primary) { advance(r) }
+            // One width for "Flip" and "Next": the button does not jump between the two.
+            PrimaryButton(flipped ? L("common.next") : L("pack.flip"), kind: .primary, fullWidth: true) { advance(r) }
+                .frame(width: 240)
             Button(L("pack.skip")) {
                 withAnimation { index = r.cards.count }
             }

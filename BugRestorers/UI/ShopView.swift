@@ -411,10 +411,13 @@ struct ShopView: View {
                     AppRouter.shared.showToast(n > 0 ? LF("shop.restored", n) : L("shop.restored_none"))
                 }
             } label: {
-                Text(restoring ? L("common.wait") : L("shop.restore"))
+                // Both strings laid out, one shown: the link keeps one width while restoring.
+                ZStack {
+                    Text(L("common.wait")).underline().opacity(restoring ? 1 : 0)
+                    Text(L("shop.restore")).underline().opacity(restoring ? 0 : 1)
+                }
                     .font(Theme.font(13, .heavy))
                     .foregroundColor(Theme.goldLight)
-                    .underline()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(minHeight: 30)
@@ -592,14 +595,18 @@ struct ShopView: View {
                     .minimumScaleFactor(0.7)
             }
             Spacer(minLength: 4)
-            if owned {
-                Button(L("shop.skins.equip")) {
-                    if Album.shared.equipSkin(skin.id) { AppRouter.shared.showToast(L("shop.skins.equipped")) }
+            // One column width for "Equip" and the gem price: rows line up and the button never resizes on purchase.
+            Group {
+                if owned {
+                    Button(L("shop.skins.equip")) {
+                        if Album.shared.equipSkin(skin.id) { AppRouter.shared.showToast(L("shop.skins.equipped")) }
+                    }
+                    .buttonStyle(BulgeButtonStyle(kind: .secondary, fullWidth: true, fontSize: 14))
+                } else {
+                    GemPriceButton(price: economy.skinPriceGems, fullWidth: true) { economy.buySkinWithGems(skin.id) }
                 }
-                .buttonStyle(BulgeButtonStyle(kind: .secondary, fontSize: 14))
-            } else {
-                GemPriceButton(price: economy.skinPriceGems) { economy.buySkinWithGems(skin.id) }
             }
+            .frame(width: ShopPriceColumn.width)
         }
         .modifier(ShopRowStyle())
     }
@@ -822,19 +829,21 @@ struct ShopView: View {
                     } label: {
                         HStack(spacing: 4) {
                             CoinIcon(size: 16)
-                            Text(CoinLabel.grouped(b.priceCoins))
+                            Text(CoinLabel.grouped(b.priceCoins)).monospacedDigit()
                         }
                     }
-                    .buttonStyle(BulgeButtonStyle(kind: .primary, fontSize: 14))
+                    .buttonStyle(BulgeButtonStyle(kind: .primary, fullWidth: true, fontSize: 14))
                 }
                 if gemsRevealed || !economy.canBuyWithCoins(b) {
-                    GemPriceButton(price: economy.boosterPriceGems(b), fontSize: 14) {
+                    GemPriceButton(price: economy.boosterPriceGems(b), fontSize: 14, fullWidth: true) {
                         economy.buyBoosterWithGems(b)
                     } onShort: {
                         tab = .gems
                     }
                 }
             }
+            // Fixed price column: coins and gems buttons share one width, the same on every booster row.
+            .frame(width: ShopPriceColumn.width)
         }
         .modifier(ShopRowStyle())
     }
@@ -979,7 +988,8 @@ struct ShopView: View {
                 }
             }
             Spacer(minLength: 4)
-            GemPriceButton(price: price, action: action, onShort: { tab = .gems })
+            GemPriceButton(price: price, fullWidth: true, action: action, onShort: { tab = .gems })
+                .frame(width: ShopPriceColumn.width)
         }
         .modifier(ShopRowStyle())
     }
@@ -1574,4 +1584,10 @@ struct LegendOfWeekRow: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+/// Width of the price / action column on the shop's list rows (skins, boosters, spend rows): every row's
+/// button is the same size whatever the price or state ("Equip", 25, 1 200).
+enum ShopPriceColumn {
+    static let width: CGFloat = 104
 }

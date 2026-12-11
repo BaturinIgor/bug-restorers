@@ -69,6 +69,27 @@ extension View {
     }
 }
 
+/// A label that switches between a few strings ("Restore" / "Wait...", "Flip" / "Next") and keeps the width of
+/// the widest one, so the button around it never resizes. Font, colour, lineLimit and scale come from outside.
+struct StableText: View {
+    let text: String
+    let variants: [String]
+
+    init(_ text: String, variants: [String]) {
+        self.text = text
+        self.variants = variants
+    }
+
+    var body: some View {
+        ZStack {
+            ForEach(Array(variants.enumerated()), id: \.offset) { _, v in
+                Text(v).hidden().accessibilityHidden(true)
+            }
+            Text(text)
+        }
+    }
+}
+
 // MARK: - Buttons
 
 /// Main call-to-action button (bulging, SF Rounded). Plays a click and a light haptic.

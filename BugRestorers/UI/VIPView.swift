@@ -425,7 +425,7 @@ struct VIPView: View {
     }
 
     @ViewBuilder private var restoreLinks: some View {
-        Button(restoring ? L("common.wait") : L("shop.restore")) {
+        Button {
             guard !restoring else { return }
             restoring = true
             Task { @MainActor in
@@ -433,6 +433,9 @@ struct VIPView: View {
                 restoring = false
                 AppRouter.shared.showToast(n > 0 ? LF("shop.restored", n) : L("shop.restored_none"))
             }
+        } label: {
+            // Keeps the width of the wider label so the links next to it do not shift while restoring.
+            StableText(restoring ? L("common.wait") : L("shop.restore"), variants: [L("common.wait"), L("shop.restore")])
         }
         if economy.vipState.product != nil {
             sep

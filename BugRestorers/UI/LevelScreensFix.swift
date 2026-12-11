@@ -452,8 +452,10 @@ struct LevelStartBoosterCards: View {
                 } label: {
                     HStack(spacing: 3) {
                         CoinIcon(size: 15)
-                        Text(CoinLabel.grouped(economy.boosterPrice(b))).monospacedDigit().lineLimit(1).fixedSize()
+                        Text(CoinLabel.grouped(economy.boosterPrice(b))).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                     }
+                    // One width for every price (coins / gems, 90 / 1 200): the column lines up card to card.
+                    .frame(width: Self.priceWidth)
                 }
                 .buttonStyle(BulgeButtonStyle(kind: .primary, fontSize: 13))
             }
@@ -463,14 +465,18 @@ struct LevelStartBoosterCards: View {
                 } label: {
                     HStack(spacing: 3) {
                         GemIcon(size: 15)
-                        Text(CoinLabel.grouped(economy.boosterPriceGems(b))).monospacedDigit().lineLimit(1).fixedSize()
+                        Text(CoinLabel.grouped(economy.boosterPriceGems(b))).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                     }
+                    // One width for every price (coins / gems, 90 / 1 200): the column lines up card to card.
+                    .frame(width: Self.priceWidth)
                 }
                 .buttonStyle(BulgeButtonStyle(kind: .blue, fontSize: 13))
             }
         }
         .fixedSize()
     }
+
+    private static let priceWidth: CGFloat = 62
 }
 
 // MARK: - Review 9: rescue preview frame
