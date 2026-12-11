@@ -357,19 +357,25 @@ struct WobbleModifier: ViewModifier {
 }
 
 /// Soft breathing scale 1 ... 1 + amount (CTA buttons, near-miss text). Static under Reduce Motion.
+/// Ticks at most 20 fps, and only while on screen and the app is active (review round 8: it ran at 30 fps forever,
+/// also behind sheets, on hidden tabs and in the background).
 struct PulseModifier: ViewModifier {
     var active: Bool
     var amount: CGFloat = 0.04
     var period: Double = 1.2
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var onScreen = false
 
     func body(content: Content) -> some View {
         if active && !reduceMotion {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !onScreen || scenePhase != .active)) { tl in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 let k = 0.5 - 0.5 * cos(t / period * 2 * .pi)
                 content.scaleEffect(1 + amount * CGFloat(k))
             }
+            .onAppear { onScreen = true }
+            .onDisappear { onScreen = false }
         } else {
             content
         }

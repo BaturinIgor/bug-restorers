@@ -44,6 +44,8 @@ struct MuseumView: View {
     @State private var reveal: MuseumReveal?
     /// "Hall open!" scene held back until the last patch's reveal has played.
     @State private var deferredRoomDone: String?
+    /// "Hooray! <object>" banner of the patch being revealed (names what the stars bought).
+    @State private var restored: MuseumRestoredInfo?
 
     private var tasksDoneTotal: Int { museum.rooms.reduce(0) { $0 + $1.tasksDone } }
 
@@ -53,6 +55,16 @@ struct MuseumView: View {
             MuseumBackground(scene: "bg_home")
             rooms
             controls
+            if let restored {
+                MuseumRestoredBanner(info: restored)
+                    .id(restored.stamp)
+                    .padding(.horizontal, 24)
+                    // Over the task panel, clear of the hall's centre where the patch grows.
+                    .padding(.bottom, 130)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .transition(.opacity)
+                    .zIndex(3)
+            }
         }
         .coordinateSpace(name: "home")
         .onPreferenceChange(HomePanelTopKey.self) { v in
@@ -134,7 +146,17 @@ struct MuseumView: View {
         let st = museum.state(r.roomId)
         let total = max(1, r.total)
         let done = st.completed ? total : min(st.tasksDone, total)
-        router.showToast("\(museum.roomTitle(r.roomId)): \(LF("museum.hall_progress", done, total))")
+        let progress = "\(museum.roomTitle(r.roomId)): \(LF("museum.hall_progress", done, total))"
+        if let task = museum.tasks(roomId: r.roomId).first(where: { $0.index == r.index }) {
+            // Name the restored object in a big ribbon banner instead of a plain toast.
+            let info = MuseumRestoredInfo(title: museum.taskTitle(task), template: task.template, progress: progress, stamp: Date())
+            withAnimation(.easeOut(duration: 0.2)) { restored = info }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) {
+                if restored == info { withAnimation(.easeIn(duration: 0.3)) { restored = nil } }
+            }
+        } else {
+            router.showToast(progress)
+        }
         let held = deferredRoomDone
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             if reveal == playing { reveal = nil }
@@ -170,7 +192,8 @@ struct MuseumView: View {
                             .frame(width: w * 1.12, height: geo.size.height)
                             .offset(x: (CGFloat(i - idx) * w + dragX) * 0.12)
                             .frame(width: w, height: geo.size.height)
-                            .clipped()
+                            // Open at the top: the hall art runs on under the top bar / status bar.
+                            .clipShape(OpenTopClip())
                             .opacity(i == idx ? 1 - p : p)
                     }
                 }
@@ -195,7 +218,7 @@ struct MuseumView: View {
                 )
             }
             .frame(width: w, height: geo.size.height)
-            .clipped()
+            .clipShape(OpenTopClip())
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 16)
@@ -350,21 +373,35 @@ struct MuseumView: View {
                         badges.markVisited(.museumTask)
                     } label: {
                         HStack(spacing: 8) {
-                            HStack(spacing: 5) {
-                                Image(systemName: "hammer.fill")
-                                Text(L("museum.task"))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
-                                KitStar(kind: .gold, size: 15)
-                                Text("\(task.stars)").monospacedDigit().fixedSize()
+                            // Review round 8: name what the stars buy (painted item + the task's own title), not
+                            // just "Task ★10".
+                            HStack(spacing: 6) {
+                                MuseumTaskThumb(template: task.template, size: 30)
+                                Text(Museum.shared.taskTitle(task))
+                                    .font(Theme.font(14, .heavy))
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.7)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                HStack(spacing: 2) {
+                                    KitStar(kind: .gold, size: 16)
+                                    Text("\(task.stars)").monospacedDigit()
+                                }
+                                .font(Theme.font(15, .heavy))
+                                .fixedSize()
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Color.black.opacity(can ? 0.12 : 0.25)))
                             }
-                            .font(Theme.font(15, .heavy))
                             .foregroundColor(can ? Theme.ink : .white)
-                            .padding(.horizontal, 12)
-                            .frame(height: 34)
-                            .background(Capsule().fill(can ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.white.opacity(0.18))))
-                            .overlay(Capsule().strokeBorder(Theme.goldDark.opacity(can ? 1 : 0.5), lineWidth: 1.2))
-                            .juicePulse(can, amount: 0.05, period: 1.0)
+                            .padding(.leading, 6)
+                            .padding(.trailing, 8)
+                            .frame(minHeight: 40)
+                            .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .fill(can ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.white.opacity(0.18))))
+                            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .strokeBorder(Theme.goldDark.opacity(can ? 1 : 0.5), lineWidth: 1.2))
+                            .juicePulse(can, amount: 0.04, period: 1.0)
                             Spacer(minLength: 4)
                             HStack(spacing: 3) {
                                 KitStar(kind: .gold, size: 16)
@@ -632,7 +669,7 @@ struct MuseumPlayButton: View {
                                 }
                                 Text(LF("win.streak", st)).lineLimit(1).fixedSize()
                             }
-                            .font(Theme.font(11, .heavy))
+                            .font(Theme.font(12, .heavy))
                             .foregroundColor(.white)
                             .padding(.horizontal, 8)
                             .frame(height: 22)
@@ -745,13 +782,17 @@ struct MuseumRoomPage: View {
             let st = museum.state(def.id)
             let pending = museum.lastRevealed.flatMap { $0.roomId == def.id ? $0.index : nil }
             GeometryReader { g in
+                // Review round 8: the stage reaches up to the screen top (under the top bar and the status bar,
+                // the home clips are open at the top), so there is no black band above the HUD.
+                let over = min(240, max(0, g.frame(in: .global).minY))
                 HallRevealStage(dusty: dusty, clean: clean, total: total, done: min(max(0, st.tasksDone), total),
                                 completed: st.completed, hiddenIndex: pending,
                                 reveal: reveal?.roomId == def.id ? reveal : nil)
-                .frame(width: g.size.width, height: g.size.height)
+                .frame(width: g.size.width, height: g.size.height + over)
                 .clipped()
-                .overlay(LinearGradient(colors: [Color.black.opacity(0.35), .clear, .clear, Color.black.opacity(0.45)],
+                .overlay(LinearGradient(colors: [Color.black.opacity(0.45), .clear, .clear, Color.black.opacity(0.45)],
                                         startPoint: .top, endPoint: .bottom))
+                .offset(y: -over)
             }
             .ignoresSafeArea(edges: .top)
             .allowsHitTesting(false)
@@ -851,10 +892,10 @@ struct FrameSilhouette: View {
             .frame(width: size * 1.16, height: size * 1.16)
             .overlay(
                 Text(LF("museum.frame_levels", firstLevel, firstLevel + 3))
-                    .font(Theme.font(10, .heavy))
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(.white)
                     .shadow(color: .black.opacity(0.6), radius: 1.5)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
@@ -915,7 +956,7 @@ struct HomeMedallion: View {
                     if isCounter, let caption {
                         // Counters ("4/12", "120/500") sit on the medallion's top-right corner like a badge.
                         Text(caption)
-                            .font(Theme.display(11))
+                            .font(Theme.display(12))
                             .foregroundColor(.white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
@@ -933,14 +974,16 @@ struct HomeMedallion: View {
                 .juiceWobble(wobble)
                 if !isCounter {
                     captionView
-                    .font(Theme.font(10, .heavy))
+                    // Review round 8: 12 pt minimum; a long caption ("Слава музея 8") takes two lines, never "…".
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.goldLight)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
                     .padding(.horizontal, 5)
-                    .frame(height: 15)
-                    // The pill hugs its text (centred under the medallion); long captions shrink to the rail width.
-                    .background(Capsule().fill(Color.black.opacity(0.55)))
+                    .padding(.vertical, 1)
+                    // The pill hugs its text (centred under the medallion).
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black.opacity(0.55)))
                     .frame(maxWidth: HomeLayout.railWidth)
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -959,7 +1002,7 @@ struct HomeMedallion: View {
 
     @ViewBuilder private var captionView: some View {
         if let timerUntil {
-            TimerLabel(until: timerUntil, font: Theme.font(10, .heavy), color: Theme.goldLight, systemImage: nil)
+            TimerLabel(until: timerUntil, font: Theme.font(12, .heavy), color: Theme.goldLight, systemImage: nil)
         } else {
             Text(caption ?? "")
         }
@@ -1037,7 +1080,7 @@ struct HomeFeaturedFrame: View {
                 if !cur.complete {
                     // Restoration progress on the frame's brass plate.
                     Text("\(cur.revealed.count)/4")
-                        .font(Theme.font(max(9, h * 0.045), .heavy))
+                        .font(Theme.font(max(12, h * 0.045), .heavy))
                         .monospacedDigit()
                         .foregroundColor(Color(hex: "#4A2A10"))
                         .lineLimit(1)
@@ -1059,17 +1102,10 @@ struct HomeFeaturedFrame: View {
         }
     }
 
-    /// The whole painting, fitted inside the opening (never cropped, owner build 49); the rest of the opening is
-    /// the dark frame mat.
+    /// The painting filling the opening (review round 8: the fitted painting left black bands in the frame); the
+    /// fragments still to restore are the same picture under grime with a lock seal (HomeGrimyPainting).
     private func paintingView(_ p: Painting, revealed: Set<Int>, size: CGSize) -> some View {
-        ZStack {
-            Theme.backgroundDeep
-            PaintingThumb(painting: p, revealed: revealed)
-                .aspectRatio(CGFloat(max(1, p.width)) / CGFloat(max(1, p.height)), contentMode: .fit)
-                .padding(max(0, min(size.width, size.height) * 0.03))
-        }
-        .frame(width: max(0, size.width), height: max(0, size.height))
-        .clipped()
+        HomeGrimyPainting(painting: p, revealed: revealed, size: CGSize(width: max(0, size.width), height: max(0, size.height)))
     }
 
     @ViewBuilder private var frameArt: some View {
@@ -1217,12 +1253,30 @@ struct MuseumTaskSheet: View {
         let done = !owned.isEmpty
         return VStack(spacing: 12) {
             if !done {
-                HStack(spacing: 6) {
-                    Image(systemName: "star.fill").foregroundColor(Theme.coin)
-                    Text(LF("museum.task_cost", t.stars, museum.stars))
-                        .font(Theme.font(15, .heavy))
-                        .foregroundColor(Theme.ink)
+                // Name the object the stars buy, with its painted art (review round 8).
+                HStack(spacing: 10) {
+                    MuseumTaskThumb(template: t.template, size: 52)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(museum.taskTitle(t))
+                            .font(Theme.heading(19))
+                            .foregroundColor(Theme.ink)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 5) {
+                            KitStar(kind: .gold, size: 16)
+                            Text(LF("museum.task_cost", t.stars, museum.stars))
+                                .font(Theme.font(14, .heavy))
+                                .foregroundColor(Theme.inkSoft)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.7)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .padding(.horizontal, 4)
+                .accessibilityElement(children: .combine)
                 if !museum.canPerform(t) {
                     Text(L("museum.need_stars"))
                         .font(Theme.captionFont)
@@ -1420,71 +1474,104 @@ struct HallListSheet: View {
     let current: String
     let onPick: (String) -> Void
     @ObservedObject private var museum = Museum.shared
+    @State private var pageIndex = 0
 
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(L("museum.halls"))
-                .font(Theme.display(20))
-                .foregroundColor(Theme.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(height: 52)
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 10) {
-                        ForEach(museum.roomDefs, id: \.id) { def in
-                            row(def).id(def.id)
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 24)
-                }
-                .onAppear { proxy.scrollTo(current, anchor: .center) }
-            }
-        }
-        .background(Theme.cream.ignoresSafeArea())
-        .presentationDetents([.medium, .large])
+    /// Review round 8: a paged grid of painted hall cards (6 per page, page dots) instead of a scrolling list.
+    private static let perPage = 6
+
+    private var pages: [[MuseumRoomDef]] {
+        let defs = museum.roomDefs
+        return stride(from: 0, to: defs.count, by: Self.perPage).map { Array(defs[$0..<min(defs.count, $0 + Self.perPage)]) }
     }
 
-    private func row(_ def: MuseumRoomDef) -> some View {
+    var body: some View {
+        let pages = self.pages
+        VStack(spacing: 6) {
+            KitRibbon(title: L("museum.halls"), fontSize: 20)
+                .padding(.top, 18)
+            TabView(selection: $pageIndex) {
+                ForEach(Array(pages.enumerated()), id: \.offset) { i, defs in
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                        ForEach(defs, id: \.id) { def in card(def) }
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .tag(i)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: pages.count > 1 ? .always : .never))
+            .indexViewStyle(.page(backgroundDisplayMode: .always))
+        }
+        .background(MuseumBackground(scene: UIKitArt.has("bg_collections") ? "bg_collections" : nil))
+        .presentationDetents([.large])
+        .onAppear {
+            if let i = museum.roomDefs.firstIndex(where: { $0.id == current }) { pageIndex = i / Self.perPage }
+        }
+    }
+
+    private func card(_ def: MuseumRoomDef) -> some View {
         let open = museum.isRoomOpen(def.id)
         let st = museum.state(def.id)
         let total = max(1, def.taskCosts.count)
+        let art = UIKitArt.image("hall_\(def.id)_\(st.completed ? "restored" : "dusty")")
+        let isCurrent = def.id == current
         return Button {
             guard open else { Haptics.shared.warning(); return }
             SoundEngine.shared.play(.click)
             onPick(def.id)
         } label: {
-            HStack(spacing: 12) {
+            VStack(spacing: 0) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10).fill(open ? Theme.gold : Color.black.opacity(0.15))
-                    Image(systemName: open ? (st.completed ? "checkmark.seal.fill" : "building.columns.fill") : "lock.fill")
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundColor(.white)
+                    if let art {
+                        Image(uiImage: art).resizable().interpolation(.medium).scaledToFill()
+                    } else {
+                        LinearGradient(colors: [Theme.backgroundLift, Theme.backgroundDeep], startPoint: .top, endPoint: .bottom)
+                    }
+                    if !open {
+                        Color.black.opacity(0.5)
+                        if UIKitArt.has("it_icon_lock") {
+                            KitImage(name: "it_icon_lock").frame(width: 34, height: 34)
+                        }
+                    } else if st.completed, UIKitArt.has("ui_badge_check") {
+                        KitImage(name: "ui_badge_check")
+                            .frame(width: 28, height: 28)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                            .padding(6)
+                    }
                 }
-                .frame(width: 48, height: 48)
-                VStack(alignment: .leading, spacing: 4) {
+                .frame(height: 86)
+                .frame(maxWidth: .infinity)
+                .clipped()
+                VStack(spacing: 2) {
                     Text(museum.roomTitle(def.id))
-                        .font(Theme.font(16, .heavy))
-                        .foregroundColor(Theme.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text(open ? LF("museum.hall_progress", min(st.tasksDone, total), total)
+                        .font(Theme.font(14, .heavy))
+                        .foregroundColor(Theme.goldLight)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.center)
+                    Text(open ? "\(st.completed ? total : min(st.tasksDone, total))/\(total)"
                               : LF("museum.hall_opens_at", def.levels.lowerBound))
-                        .font(Theme.font(12, .bold))
-                        .foregroundColor(Theme.inkSoft)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .font(Theme.font(12, .heavy))
+                        .monospacedDigit()
+                        .foregroundColor(Theme.cream)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.center)
                 }
-                Spacer(minLength: 4)
-                if def.id == current {
-                    Image(systemName: "eye.fill").foregroundColor(Theme.accent)
-                }
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(LinearGradient(colors: [Color(hex: "#5A3A22"), Color(hex: "#2E1C10")], startPoint: .top, endPoint: .bottom))
             }
-            .padding(.horizontal, 12)
-            .frame(height: 68)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(open ? 0.9 : 0.5)))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(isCurrent ? AnyShapeStyle(Theme.goldLight) : AnyShapeStyle(Theme.goldFrameGradient),
+                              lineWidth: isCurrent ? 3.5 : 1.5))
+            .shadow(color: isCurrent ? Theme.goldLight.opacity(0.6) : .black.opacity(0.35), radius: isCurrent ? 8 : 4, y: 2)
+            .saturation(open ? 1 : 0.5)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(museum.roomTitle(def.id)))
+        .accessibilityValue(Text(open ? LF("museum.hall_progress", min(st.tasksDone, total), total)
+                                      : LF("museum.hall_opens_at", def.levels.lowerBound)))
     }
 }

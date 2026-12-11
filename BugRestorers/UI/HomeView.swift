@@ -49,7 +49,11 @@ struct HomeView: View {
                         }
                     }
                 )
-                .clipped()
+                // Clipped at the sides and the bottom; on the museum tab open at the top so the painted hall runs on
+                // under the top bar and the status bar (review round 8: black band above the HUD). Drawn below the
+                // top bar (zIndex) so the counters stay on top.
+                .clipShape(OpenTopClip(open: router.homeTab == .museum))
+                .zIndex(-1)
 
             if visibleTabs.count > 1 {
                 tabBar
@@ -780,13 +784,16 @@ struct MapPaintingNode: View {
     }
 }
 
-/// Ring expanding from the current node every 1.6 s (1 -> 1.8, fading). Hidden with Reduce Motion.
+/// Ring expanding from the current node every 1.6 s (1 -> 1.8, fading). Hidden with Reduce Motion; ticks at most
+/// 20 fps and only while on screen with the app active (review round 8).
 struct HaloRing: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var onScreen = false
 
     var body: some View {
         if !reduceMotion {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !onScreen || scenePhase != .active)) { tl in
                 let k = (tl.date.timeIntervalSinceReferenceDate / 1.6).truncatingRemainder(dividingBy: 1)
                 Circle()
                     .strokeBorder(Theme.goldLight, lineWidth: 3)
@@ -794,6 +801,8 @@ struct HaloRing: View {
                     .opacity(0.7 * (1 - k))
             }
             .allowsHitTesting(false)
+            .onAppear { onScreen = true }
+            .onDisappear { onScreen = false }
         }
     }
 }
