@@ -55,8 +55,11 @@ struct SquadBar: View {
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(Capsule().fill(Theme.creamGradient))
-                    .overlay(Capsule().strokeBorder(Theme.gold, lineWidth: 1.5))
+                    // Full squad width: a narrower bubble left the ends of the strip under it peeking out (build 103).
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Theme.creamGradient))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.gold, lineWidth: 1.5))
+                    .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .allowsHitTesting(false)
                 }
