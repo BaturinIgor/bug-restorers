@@ -72,6 +72,7 @@ def main(raw, spec_path, out):
     for e in ev:
         e['vt'] = e['t'] - rec0 + off
     moves = [e for e in ev if e['ev'] == 'move']
+    TS = spec.get('time_scale', 1.0)  # PromoClock scale of the recording (eat offsets are in game time)
 
     tmp = os.path.splitext(out)[0] + '_parts'; os.makedirs(tmp, exist_ok=True)
     files, timeline, t = [], [], 0.0
@@ -119,13 +120,13 @@ def main(raw, spec_path, out):
                     continue
                 put(wh, at(m['vt']), 0.22)
                 for i, e in enumerate(m.get('eat', [])):
-                    tt = at(m['vt'] + e)
+                    tt = at(m['vt'] + e * TS)
                     if tt > seg['start'] + seg['dur']: break
                     put(crunch[min(i, 15)], tt, 0.55)
                     if i % 2 == 0: put(ch, tt, 0.28)
                     if i % 3 == 2: put(sp, tt, 0.18)
                 if m.get('final'):
-                    tt = at(m['vt'] + m.get('eat_done', 1.0))
+                    tt = at(m['vt'] + m.get('eat_done', 1.0) * TS)
                     if tt < seg['start'] + seg['dur']: put(sfx.win(), tt, 0.6)
         for name, rel, vol in seg.get('stingers', []):
             put(getattr(sfx, name)(), seg['start'] + rel, vol)
