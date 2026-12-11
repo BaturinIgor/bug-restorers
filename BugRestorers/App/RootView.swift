@@ -329,7 +329,10 @@ final class AppRouter: ObservableObject {
 
     /// A game launch whose assets are being decoded (LevelPrep): the screen is inserted once they are ready.
     /// Further level starts are ignored meanwhile (a double tap on Play must not take two attempts).
-    private var launching = false
+    /// Published (villain lag fix): a story beat that goes straight to the level (intro, defeat beat) leaves the
+    /// overlay stack empty while LevelPrep decodes, which un-paused every home timeline for that window just to be
+    /// covered by the game a moment later; RootView keeps the home decor paused while a launch is pending.
+    @Published private(set) var launching = false
 
     /// Decodes the level's art off the main thread, then runs `show` (which inserts the game screen), so the
     /// first frame of the game is already the final one.
@@ -644,7 +647,7 @@ struct RootView: View {
                     .id(store.state.settings.language)
                     // Heat audit (Dec 11): home stays alive under the game and under popups / full-screen
                     // screens (no onDisappear fires), so its museum / glint timelines kept running unseen.
-                    .environment(\.decorPaused, decorPaused || router.game != nil || !router.overlays.isEmpty)
+                    .environment(\.decorPaused, decorPaused || router.game != nil || !router.overlays.isEmpty || router.launching)
                     .transition(.opacity)
             }
 

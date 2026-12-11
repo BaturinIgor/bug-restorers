@@ -53,9 +53,7 @@ struct StoryDialogView: View {
             startTyping()
         }
         .onDisappear { typing?.cancel() }
-        .decorLoop(start: {
-            withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { breathe = true }
-        }, stop: { breathe = false })
+        .decorLoop(enabled: !finished, start: { breathe = true }, stop: { breathe = false })
     }
 
     // MARK: Pieces
@@ -71,6 +69,11 @@ struct StoryDialogView: View {
                         .frame(width: 136, height: 136)
                         .scaleEffect(x: line.isVillain ? -1 : 1, y: 1)
                         .scaleEffect(y: breathe ? 1.025 : 1, anchor: .bottom)
+                        // Villain lag fix: the endless breathing is scoped to this one sprite (was a root-level
+                        // withAnimation(repeatForever) whose transaction could catch the slide-in, the line swap and
+                        // the overlay removal + level_start insert that follow the dialog).
+                        .animation(breathe ? .easeInOut(duration: 1.4).repeatForever(autoreverses: true) : nil,
+                                   value: breathe)
                 } else if UIKitArt.has("ui_avatar_unknown") {
                     KitImage(name: "ui_avatar_unknown")
                         .frame(width: 120, height: 120)
@@ -159,6 +162,11 @@ struct StoryDialogView: View {
         guard !finished else { return }
         finished = true
         typing?.cancel()
+        // Villain lag fix: stop the endless breathing before the fade-out, so no repeatForever animation is
+        // still alive when the overlay is removed and the next screen (level_start / the level) comes in.
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { breathe = false }
         Story.markSeen(beat)
         withAnimation(.easeIn(duration: 0.2)) { appear = false }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { onDone() }
