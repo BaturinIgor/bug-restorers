@@ -3109,3 +3109,18 @@ Game art asset, cozy hand-painted storybook style, warm museum palette. A wide o
 ```
 Game art asset, cozy hand-painted storybook style, warm museum palette. A pair of elegant baroque museum benches with tufted burgundy velvet seats and gilded carved legs, plus two brass stanchions with a red velvet rope between them, arranged in one row on an invisible ground line, front view, same scale. No floor, no walls, no text. Solid flat magenta #FF00FF background. Wide 1536x768.
 ```
+
+## Часть 21. Раунд 11: паки, фон уровня, баннер штампов (Dec 11)
+
+### 421. Паки карт в высоком разрешении → `ui_packs_hd.png` → `ui_pack_purple`, `ui_pack_purple_open`, `ui_pack_gold`, `ui_pack_gold_open`
+```
+A sheet of 4 collectible card packs in one row with wide magenta gaps, same size and angle, front view, tall foil booster packs with a cute beetle restorer emblem and ornate museum filigree: 1) a sealed purple-violet foil pack, 2) the same purple pack torn open at the top with golden light and sparkles bursting out, 3) a sealed rich gold foil pack, 4) the same gold pack torn open with bright light bursting out. Glossy, crisp edges, soft rim light, warm antique museum casual game art. NO frames, NO circles, NO borders, no text, solid flat magenta #FF00FF background. Very high resolution, 2048x768.
+```
+### 422. Фон уровня (мастерская реставратора) → `bg_game.png`
+```
+Vertical game background for a puzzle board screen: a cosy restorer's workshop inside an old museum, seen from above at a slight angle: a big warm wooden workbench filling the middle (empty centre area where the puzzle board will sit), around the edges brushes in jars, paint tubes, a magnifying glass, a small oil lamp glowing, rolled canvases, tiny tools, soft warm lamp light in the centre and a gentle dark vignette at the edges. Rich but calm colours (warm wood, cream, muted burgundy, gold), low detail in the centre so the board stays readable. No characters, no text. Warm antique museum casual game art. Portrait 1290x2796.
+```
+### 423. Баннер карточки «Штампы» → `banner_stamps.png`
+```
+Wide event banner: an open antique stamp album on a burgundy velvet table, pages filled with colourful round museum postage stamps featuring cute beetles, paintings and vases, a brass rubber stamp with a wooden handle and a red ink pad beside it, a few loose stamps flying with sparkles, warm golden light. Glossy warm antique museum casual game art, rich colours, no text, no frame. Landscape 1536x640.
+```
