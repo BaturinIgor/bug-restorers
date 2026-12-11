@@ -91,6 +91,7 @@ enum RCFallbacks {
         "joker_min_set_cards": #"7"#,
         "joker_silver_gems": #"150"#,
         "lb_weekly_reward": #"{"top_pct":10,"min_players":20,"reward":{"gems":30}}"#,
+        "league": #"{"enabled":true,"group_size":30,"base_ref":45,"ref_min":20,"ref_max":400,"ref_weeks":3,"late_join_min":0.3,"tiers":[{"id":"bronze","promote":10,"demote":0,"bots_above":3,"hi":1.5,"lo":0.05,"top":[{"coins":150,"gems":10},{"coins":100,"gems":6},{"coins":80,"gems":4}],"promo":{"coins":60}},{"id":"silver","promote":7,"demote":5,"bots_above":6,"hi":1.7,"lo":0.05,"top":[{"gems":15,"packs":{"common":1}},{"coins":150,"gems":10},{"coins":120,"gems":6}],"promo":{"coins":100}},{"id":"gold","promote":5,"demote":5,"bots_above":6,"hi":1.9,"lo":0.08,"top":[{"gems":20,"packs":{"rare":1}},{"coins":200,"gems":15},{"coins":150,"gems":10}],"promo":{"coins":150,"packs":{"common":1}}},{"id":"ruby","promote":3,"demote":6,"bots_above":5,"hi":2.0,"lo":0.1,"top":[{"gems":30,"packs":{"rare":1}},{"gems":20,"packs":{"common":1}},{"coins":250,"gems":15}],"promo":{"coins":200,"packs":{"common":1}}},{"id":"diamond","promote":0,"demote":7,"bots_above":6,"hi":2.4,"lo":0.12,"top":[{"gems":40,"packs":{"rare":2}},{"gems":30,"packs":{"rare":1}},{"gems":20,"packs":{"rare":1}}],"promo":{}}]}"#,
         "level_chest": #"{"every":10,"coins":50,"boosters":0,"packs":{"common":1}}"#,
         "level_overrides": #"{}"#,
         "level_start_max_boosters": #"2"#,

@@ -450,6 +450,8 @@ struct PlayerState: Codable, Equatable {
     var fame: FameState = FameState()
     /// «Теплица»: plots, herbarium, nectar and petals (Greenhouse.swift).
     var greenhouse: GreenhouseState = GreenhouseState()
+    /// Weekly bot league of the Rating tab (LeagueModel.swift).
+    var league: LeagueState = LeagueState()
 }
 
 /// One purchase for the 30-day payer segment.
@@ -536,6 +538,7 @@ extension PlayerState {
         pendingAttemptLevel = c.value(.pendingAttemptLevel, nil)
         fame = c.value(.fame, FameState())
         greenhouse = c.value(.greenhouse, GreenhouseState())
+        league = c.value(.league, LeagueState())
     }
 
     /// Whole days since first install (for days_since_install params).

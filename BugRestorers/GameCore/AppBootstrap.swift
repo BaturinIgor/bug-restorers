@@ -121,6 +121,7 @@ final class AppBootstrap: ObservableObject {
         Jokers.burnIfSeasonEnded()
         Museum.shared.accrueCash()
         _ = GameCenterService.shared
+        League.shared.ensureWeek()
         SoundEngine.shared.start()
         Haptics.shared.prepare()
         progress = 0.9
