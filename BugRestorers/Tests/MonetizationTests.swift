@@ -496,7 +496,7 @@ final class MonetizationTests: XCTestCase {
                        [.vipYearly, .vipMonthly, .vipWeekly], "a weekly subscriber still sees the plan")
         XCTAssertEqual(rc.int(.vipPaywallMinLevel), 40)
         XCTAssertEqual(rc.int(.vipPaywallCooldownDays), 3)
-        XCTAssertEqual(rc.int(.continueCostCoins), 600)
+        XCTAssertEqual(rc.int(.continueCostCoins), 900)
         XCTAssertEqual(rc.int(.vipExtraFreeUndos), 0)
         XCTAssertFalse(rc.bool(.passPlatinumEnabled))
         XCTAssertFalse(rc.bool(.monthlyPassEnabled))

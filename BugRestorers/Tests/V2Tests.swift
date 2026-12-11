@@ -72,7 +72,7 @@ final class V2Tests: XCTestCase {
         guard let first = economy.continueOffer(level: 50) else { return XCTFail("offer expected") }
         XCTAssertEqual(first.k, 1)
         XCTAssertEqual(first.package, RescuePackage(charges: 2, ladybugs: 0))
-        XCTAssertEqual(first.coinsPrice, 600)
+        XCTAssertEqual(first.coinsPrice, 900)
         XCTAssertEqual(first.gemsPrice, 29)
         XCTAssertTrue(first.adAllowed)
         economy.continueWithAd(level: 50)

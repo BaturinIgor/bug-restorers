@@ -378,7 +378,7 @@ final class EconomyTests: XCTestCase {
         XCTAssertEqual(win?.isDone, true)
         let tokensBefore = economy.eventTokens
         XCTAssertNotNil(daily.claimTask(DailyTaskKind.winLevels.rawValue))
-        XCTAssertEqual(economy.eventTokens, tokensBefore + 4, "docs/09 9.1: 4 tokens + 30 coins per task")
+        XCTAssertEqual(economy.eventTokens, tokensBefore + 6, "RC round 8: 6 tokens + 30 coins per task")
         XCTAssertNil(daily.claimTask(DailyTaskKind.winLevels.rawValue))
     }
 
