@@ -1680,5 +1680,20 @@ struct HallPager: View {
                     }
             )
         }
+        .onAppear { prewarmNeighbours() }
+        .onChange(of: page) { _ in prewarmNeighbours() }
+    }
+
+    /// Decodes the halls on both sides off the main thread, so the first frame of a swipe never waits on a PNG.
+    private func prewarmNeighbours() {
+        let defs = museum.roomDefs
+        guard let idx = defs.firstIndex(where: { $0.id == page }) else { return }
+        let ids = [idx - 1, idx + 1].filter { defs.indices.contains($0) }.map { defs[$0].id }
+        DispatchQueue.global(qos: .utility).async {
+            for id in ids {
+                _ = UIKitArt.image("hall_\(id)_dusty")
+                _ = UIKitArt.image("hall_\(id)_restored")
+            }
+        }
     }
 }
