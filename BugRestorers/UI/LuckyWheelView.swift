@@ -42,7 +42,7 @@ struct LuckyWheelView: View {
         Popup(title: L("wheel.title"), onClose: spinning ? nil : onClose) {
             VStack(spacing: 12) {
                 wheelStage
-                    .frame(width: 290, height: 330)
+                    .frame(width: 290, height: 342)
                 resultArea
                     .frame(minHeight: 96)
             }
@@ -70,9 +70,12 @@ struct LuckyWheelView: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
+            // ui_wheel_stand is 469 x 512 px: at 230 pt wide it was 251 pt tall and, 150 pt down, ran 71 pt past
+            // the 330 pt stage under the Spin button (review round 10). 200 pt wide (218 tall) 124 pt down ends
+            // at 342 pt, inside the stage.
             UIArtImage(name: "ui_wheel_stand")
-                .frame(width: 230)
-                .offset(y: 150)
+                .frame(width: 200, height: 218)
+                .offset(y: 124)
             ZStack {
                 // glow behind the disc
                 Circle()

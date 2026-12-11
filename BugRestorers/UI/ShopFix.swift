@@ -104,6 +104,12 @@ enum ShopValue {
         for p in PackType.allCases where r.packCount(p) > 0 {
             v += Double(r.packCount(p)) * usdPerPack(p)
         }
+        // Unlimited lives at the shop's own rate (lives_unlimited_1h: $0.99 for 60 min); the starter's 2 h of
+        // them counted as $0 before (review round 10).
+        if r.unlimitedLivesMinutes > 0 {
+            let base = ProductID.livesUnlimited1h
+            v += Double(r.unlimitedLivesMinutes) * base.fallbackPriceUSD / Double(max(1, base.contents.unlimitedLivesMinutes))
+        }
         return v
     }
 
@@ -126,9 +132,23 @@ enum ShopValue {
     /// (rounded down). Nil before StoreKit prices load (never a hard-coded USD price) or without a saving.
     static func worthPrice(_ p: ProductID) -> String? {
         guard valuePercent(p) != nil, let product = StoreService.shared.products[p] else { return nil }
-        let v = NSDecimalNumber(decimal: product.price).doubleValue * ratio(p)
+        let price = NSDecimalNumber(decimal: product.price).doubleValue
+        let v = price * ratio(p)
         guard v > 0 else { return nil }
-        return product.priceFormatStyle.format(Decimal((v * 100).rounded(.down) / 100))
+        // A store price point, never "$6.08" (review round 10): the highest x.99 at or below the worth
+        // ($6.08 -> $5.99); in a currency without cents (599 RUB, 980 JPY) the highest ...9 / ...90 below it.
+        let point: Double
+        if price.rounded(.down) != price {
+            point = (v + 0.01).rounded(.down) - 0.01
+        } else if v >= 1_000 {
+            point = (v / 100).rounded(.down) * 100 - 10
+        } else if v >= 100 {
+            point = (v / 10).rounded(.down) * 10 - 1
+        } else {
+            point = v.rounded(.down)
+        }
+        guard point > price else { return nil }
+        return product.priceFormatStyle.format(Decimal(point))
     }
 
     /// "+25%" (gem packs: their own bonus), "x3" when the contents are worth 2x or more of the price,
@@ -584,12 +604,13 @@ struct ShopOfferBanner: View {
                 }
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 6) {
+                    // Review round 10: was ~10 pt after shrinking; two lines at >= 12 pt (16 x 0.75) instead.
                     Text(ribbon)
                         .font(Theme.heading(16))
                         .foregroundColor(Theme.goldLight)
                         .shadow(color: .black.opacity(0.5), radius: 0, y: 1.5)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .labelLines(ribbon, 2, minScale: 0.75)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     if let ends { ShopCountdownPill(until: ends, fontSize: 13) }
                 }

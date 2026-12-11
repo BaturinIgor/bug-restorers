@@ -399,23 +399,27 @@ struct BoardEventView: View {
                 KitImage(name: "board_start").frame(width: cell * 0.62, height: cell * 0.62)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(lapTitle(state: state))
+                // Review round 10: "Награда за круг 1" ran into the painted rim (12 pt padding on a 15 pt rim).
+                // Thin-rim tile (11 pt) + 16 pt sides, and the title wraps to a second line instead of touching it.
+                let title = lapTitle(state: state)
+                Text(title)
                     .font(Theme.font(13, .heavy))
                     .foregroundColor(themed ? .white : Theme.ink)
                     .shadow(color: .black.opacity(themed ? 0.6 : 0), radius: 1, y: 1)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .labelLines(title, 2, minScale: 0.93)
+                    .fixedSize(horizontal: false, vertical: true)
                 RewardRow(reward: lapReward(state: state), iconSize: 16, textColor: themed ? .white : Theme.ink)
             }
+            .layoutPriority(1)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
         .background(
             ZStack {
                 if themed {
                     WinterRewardPanelBackground(event: event, cornerRadius: 12)
                 } else {
-                    TodayTileBackground(art: "ui_reward_tile", fallback: Theme.cream)
+                    TodayTileBackground(art: "ui_reward_tile", fallback: Theme.cream, rewardTileScale: TodayTileBackground.thinRim)
                 }
             }
         )

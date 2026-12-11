@@ -92,18 +92,15 @@ struct FailView: View {
 
     private var giveUpButton: some View {
         VStack(spacing: 2) {
-            Button(L("rescue.give_up")) {
+            // Review round 10: one "Give up" (the red link and "Giving up costs 1 life" under it read as two).
+            let costsLife = !economy.hasUnlimitedLives && !controller.launch.freeAttempt
+            Button(costsLife ? L("rescue.give_up") + "  −1 ♥" : L("rescue.give_up")) {
                 SoundEngine.shared.play(.click)
                 controller.giveUp()
             }
             .font(Theme.font(16, .heavy))
             .foregroundColor(Theme.red)
             .padding(.top, 2)
-            if !economy.hasUnlimitedLives && !controller.launch.freeAttempt {
-                Text(L("fail.life_note"))
-                    .font(Theme.captionFont)
-                    .foregroundColor(Theme.inkSoft)
-            }
         }
     }
 }
@@ -262,12 +259,23 @@ struct RescueButtons: View {
                     Haptics.shared.tap()
                     controller.rescueWithGift()
                 } label: {
+                    // Review round 10: "Free gift" did not say what it does. "Continue for free" + why it is free
+                    // (first rescue ever / VIP daily continue).
                     HStack(spacing: 8) {
-                        SymbolArt("gift.fill", art: "it_icon_gift", size: 20, color: .white)
-                        Text(L("rescue.gift"))
+                        SymbolArt("gift.fill", art: "it_icon_gift", size: 24, color: .white)
+                        VStack(spacing: 0) {
+                            Text(L("rescue.free_continue"))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            Text(offer.vipFree ? L("rescue.vip_free") : L("rescue.free_first"))
+                                .font(Theme.font(12, .heavy))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                                .opacity(0.9)
+                        }
                     }
                 }
-                .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 20))
+                .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 19))
                 .shadow(color: Theme.goldLight.opacity(0.9), radius: 10)
             } else {
                 if offer.adAllowed && !bridge.adContinueUsed && ads.canOfferRewarded(.continueAttempt) {

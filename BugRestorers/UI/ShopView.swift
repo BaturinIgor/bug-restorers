@@ -167,7 +167,11 @@ struct ShopView: View {
         var b = ItemBudget(left: budget(.packs))
         // The bag of rolls only during a board event, the gardener's kit once the greenhouse is open (isOnSale).
         let timed = [ProductID.boardRolls, .greenhouseKit].filter { storeService.isOnSale($0) }
-        let products = b.take(timed + [ProductID.packRare, .livesUnlimited1h, .noAds].filter { !($0 == .noAds && (storeService.hasNoAds || !AdsService.interstitialsEnabled)) })
+        // Unlimited lives only while a life is missing (review round 10: sold an hour of nothing on full lives).
+        let livesFull = economy.lives >= economy.maxLives || economy.hasUnlimitedLives
+        let products = b.take(timed + [ProductID.packRare, .livesUnlimited1h, .noAds].filter {
+            !($0 == .noAds && (storeService.hasNoAds || !AdsService.interstitialsEnabled)) && !($0 == .livesUnlimited1h && livesFull)
+        })
         // v2: only unlocked boosters (doc 10 change 7); vacuum / rainbow are gems-only.
         let boosters = b.take(BoosterID.allCases.filter { economy.isBoosterUnlocked($0) })
         return PacksItems(products: products, boosters: boosters, hidden: b.hidden)

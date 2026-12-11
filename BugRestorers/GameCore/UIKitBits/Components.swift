@@ -33,6 +33,24 @@ enum TimeFormat {
                 String(format: CoreLocale.text("time.h_m", fallback: "%dh %02dm"), 88, 88),
                 "88:88"]
     }
+
+    /// Badge form for a narrow pill (home event medallion, 68 pt rail): "4d" from two days on, "37h" / "5h" under
+    /// that, "12:34" in the last hour. Never wider than `compactTemplate`, so the pill never ends in "…".
+    static func compact(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        let d = s / 86_400
+        let h = s / 3_600
+        if d >= 2 { return String(format: CoreLocale.text("time.d_short", fallback: "%dd"), d) }
+        if h > 0 { return String(format: CoreLocale.text("time.h_short", fallback: "%dh"), h) }
+        return String(format: "%d:%02d", (s % 3_600) / 60, s % 60)
+    }
+
+    /// Widest strings `compact` can show (laid out hidden to fix the badge width).
+    static var compactTemplates: [String] {
+        [String(format: CoreLocale.text("time.d_short", fallback: "%dd"), 88),
+         String(format: CoreLocale.text("time.h_short", fallback: "%dh"), 88),
+         "88:88"]
+    }
 }
 
 // MARK: - Short labels that must not break mid-word
