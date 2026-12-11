@@ -129,7 +129,7 @@ final class EconomyTests: XCTestCase {
         XCTAssertTrue(r.isFirstCompletion)
         XCTAssertNotNil(r.chest)
         XCTAssertEqual(r.levelCoins, 20)
-        XCTAssertEqual(economy.coins, 20 + 50, "level_chest: 50 coins + 1 booster + 1 common pack")
+        XCTAssertEqual(economy.coins, 20 + 50, "level_chest: 50 coins + 1 common pack (round 8: no booster)")
         XCTAssertEqual(economy.pendingPackCount(.common), 1)
         XCTAssertEqual(economy.eventTokens, 1)
 
@@ -154,7 +154,7 @@ final class EconomyTests: XCTestCase {
     func testContinueWithCoins() {
         economy.earn(.coins, 1_000, source: .other)
         XCTAssertTrue(economy.continueWithCoins(level: 5))
-        XCTAssertEqual(economy.coins, 400, "continue_cost_coins 600")
+        XCTAssertEqual(economy.coins, 100, "continue_cost_coins 900")
         XCTAssertFalse(economy.continueWithCoins(level: 5))
     }
 
@@ -304,7 +304,7 @@ final class EconomyTests: XCTestCase {
         let daily = DailySystems(store: store, rc: rc, economy: economy)
         let cal = Calendar.current
         let day1 = cal.date(bySettingHour: 12, minute: 0, second: 0, of: Date()) ?? Date()
-        XCTAssertEqual(daily.rewardCycle.first?.coins, 60, "daily_reward_cycle coins 60 / 120 / 200")
+        XCTAssertEqual(daily.rewardCycle.first?.coins, 100, "daily_reward_cycle coins 100 / 150 / 200 / day-7 chest 300")
         for i in 0..<28 {
             daily.nowOverride = cal.date(byAdding: .day, value: i, to: day1)
             guard let r = daily.claimDailyReward() else { return XCTFail("claim on day \(i + 1)") }
@@ -388,8 +388,8 @@ final class EconomyTests: XCTestCase {
         for _ in 0..<3 { daily.registerRewardedView() }
         XCTAssertEqual(daily.adsWatchedToday, 3)
         XCTAssertEqual(daily.claimableLadderSteps.map { $0.step }, [1, 3])
-        XCTAssertEqual(daily.claimLadderStep(1)?.boosters["undo"], 1, "ad ladder step 1: an undo booster (round 5: coins made ad watchers too rich)")
-        XCTAssertEqual(economy.coins, 0)
+        XCTAssertEqual(daily.claimLadderStep(1)?.coins, 30, "ad ladder step 1: 30 coins (round 8: free boosters were imba)")
+        XCTAssertEqual(economy.coins, 30)
         XCTAssertNil(daily.claimLadderStep(1))
         XCTAssertNil(daily.claimLadderStep(5), "step 5 is not reached yet")
         // Step 3 is the daily goal chest (docs/09 4.2): 60 coins + a single pack (+50% a booster).
@@ -400,7 +400,7 @@ final class EconomyTests: XCTestCase {
         XCTAssertNil(goal?.chest)
         XCTAssertTrue(daily.adGoal.claimed)
         XCTAssertNil(daily.claimLadderStep(3))
-        XCTAssertEqual(economy.coins, 21)
+        XCTAssertEqual(economy.coins, 30 + 21)
         XCTAssertEqual(economy.pendingPackCount(.single), 1)
         XCTAssertEqual(daily.adChestSeals, 3, "every rewarded view adds a seal")
     }
@@ -439,7 +439,7 @@ final class EconomyTests: XCTestCase {
         XCTAssertEqual(rc.json(.packOdds, as: PackOdds.self)?.rule(.gold).minRarity, 4)
         XCTAssertEqual(rc.json(.offers, as: [OfferDef].self)?.count, 12)
         XCTAssertEqual(rc.json(.offers, as: [OfferDef].self)?.filter { $0.isGemOffer }.count, 2)
-        XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [39, 79, 129])
+        XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [45, 89, 139])
         XCTAssertEqual(rc.int(.vipDailyGems), 20)
         XCTAssertEqual(rc.string(.vipDefaultPlan), "vip_yearly")
         XCTAssertEqual(rc.json(.monthlyPassRewards, as: MonthlyPassConfig.self), MonthlyPassConfig.makeDefault(),

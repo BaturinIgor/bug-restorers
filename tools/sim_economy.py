@@ -558,6 +558,11 @@ CFG = {
     'fame_points': {'painting': 20, 'task': 10, 'set': 30, 'event': 50},
     # VIP
     'vip_daily_gems': _rc_value('vip_daily_gems', 8),
+    # Game Center achievements (GameCenterService.swift): gems = RC gems_achievement x tier (1 / 3 / 8 / 20)
+    'gems_achievement': _rc_value('gems_achievement', 5),
+    # model: a non-payer spends gems he already has on a booster when the level asks for one (gem prices of RC
+    # gems_booster_prices; the shop and the level-start popup sell boosters for gems to everybody)
+    'f2p_gem_booster_prob': 0.35, 'f2p_gem_reserve': 40,
     # photo restore
     'photo_free_per_week': _rc_value('photo_free_per_week', 1), 'photo_extra_gems': _rc_value('photo_extra_gems', 90),
     'skin_price_gems': {k: v for k, v in _rc_value('skin_prices', {'rare': 150, 'epic': 400, 'legendary': 900}).items()
@@ -869,6 +874,10 @@ class Player:
         self.pass_tokens = 0            # tokens of the running pass
         self.pass_claimed = 0
         self.pass_key = None
+        self.ach = set()                # Game Center achievements reached
+        self.three_stars = 0
+        self.race_wins = 0
+        self.puzzle_days = 0
         for pk, n in st.get('packs', {}).items():
             for _ in range(n):
                 self.open_pack(pk)
@@ -1080,6 +1089,7 @@ def run_player(seg, rnd, T, days):
         # daily puzzle (from level 60): 50 coins for the first solve of the day
         if p.level >= CFG['daily_puzzle_level'] and rnd.random() < CFG['daily_puzzle_prob']:
             p.earn({'coins': CFG['daily_puzzle_coins']}, 'daily_puzzle')
+            p.puzzle_days += 1
         # daily tasks (DailySystems.makeTasks, shown from the "today" reveal level 9): win 5 levels, use 3
         # boosters, watch 1 rewarded video; each pays tokens_per_task tokens + coins_per_task coins
         if p.level >= 9:
@@ -1093,6 +1103,7 @@ def run_player(seg, rnd, T, days):
         album_check(p, day)
         museum(p, day)
         blestki_day(p, day)
+        achievements(p, day, d)
         d['levels'] = p.level - start_level
         d['wins'] = wins_today
         d['coins'] = p.coins
@@ -1308,6 +1319,7 @@ def _race_reward(p, place):
     g = gems[place - 1] if place - 1 < len(gems) else 0
     rew = {1: {'packs': {'gold': 1}}, 2: {'packs': {'rare': 1}}, 3: {'coins': 300}}.get(place, {})
     rew = dict(rew)
+    p.race_wins += place == 1
     if g:
         rew['gems'] = g
     p.earn(rew, 'race')
@@ -1446,6 +1458,41 @@ def album_check(p, day):
                 p.cards[miss] += 1
 
 
+# ---- Game Center achievements (GameCenterService.Achievement: target, gemMultiplier); one-time gems
+ACHIEVEMENTS = [
+    # (id, tier multiplier, test(p, day, d))
+    ('first_win', 1, lambda p, day, d: p.level > 1),
+    ('levels_10', 1, lambda p, day, d: p.level > 10),
+    ('levels_50', 3, lambda p, day, d: p.level > 50),
+    ('levels_100', 8, lambda p, day, d: p.level > 100),
+    ('levels_200', 20, lambda p, day, d: p.level > 200),
+    ('first_painting', 1, lambda p, day, d: (p.level - 1) // 4 >= 1),
+    ('paintings_10', 3, lambda p, day, d: (p.level - 1) // 4 >= 10),
+    ('paintings_25', 8, lambda p, day, d: (p.level - 1) // 4 >= 25),
+    ('paintings_50', 20, lambda p, day, d: (p.level - 1) // 4 >= 50),
+    ('login_7_days', 3, lambda p, day, d: p.login_streak >= 7),
+    ('stars3_10', 3, lambda p, day, d: p.three_stars >= 10),
+    ('stars3_50', 8, lambda p, day, d: p.three_stars >= 50),
+    ('first_set', 1, lambda p, day, d: p.sets_total >= 1),
+    ('album_complete', 20, lambda p, day, d: p.albums_done >= 1),
+    ('race_win_first', 3, lambda p, day, d: p.race_wins >= 1),
+    ('race_win_10', 8, lambda p, day, d: p.race_wins >= 10),
+    ('ads_25_day', 3, lambda p, day, d: p.ads_today >= 10),
+    ('unique_cards_50', 8, lambda p, day, d: len(p.cards) >= 50),
+    ('star_chest_first', 1, lambda p, day, d: bool(p.chests)),
+    ('daily_puzzle_7', 3, lambda p, day, d: p.puzzle_days >= 7),
+]
+
+
+def achievements(p, day, d):
+    for aid, mult, test in ACHIEVEMENTS:
+        if aid not in p.ach and test(p, day, d):
+            p.ach.add(aid)
+            g = CFG['gems_achievement'] * mult
+            if g:
+                p.earn({'gems': g}, 'achievements')
+
+
 def watch_ad(p, placement, day, d, voluntary=False):
     """One rewarded view if the caps allow. Ladder / daily goal / ad chest rewards are granted here."""
     if p.ads_today >= CFG['ads_daily_cap']:
@@ -1576,6 +1623,12 @@ def use_or_buy(p, b, day, buy_coin_prob, buy_gem_prob):
         if p.spend_gems(CFG['booster_price_gems'][b], 'booster', day, p.S['buy_gems']):
             p.boost_use[b] += 1
             return 'gems'
+    gp = CFG['booster_price_gems'].get(b)
+    if (not p.S['pay'] and buy_coin_prob > 0 and gp and p.gems >= gp + CFG['f2p_gem_reserve']
+            and p.rnd.random() < CFG['f2p_gem_booster_prob']):
+        p.spend_gems(gp, 'booster', day, 0)
+        p.boost_use[b] += 1
+        return 'gems'
     return None
 
 
@@ -1746,6 +1799,7 @@ def level_win(p, row, stars, day, d):
         p.earn(CFG['boss_first_win'], 'boss')
         p.earn_blestki(CFG['blestki_sources']['boss_first_win'], 'boss_first_win')
     p.best[lid] = stars
+    p.three_stars += stars == 3
     if lid % 4 == 0:
         share = CFG.get('gold_frame_share')
         gold = (sum(p.best.get(lid - k, 0) for k in range(4)) >= 11) if share is None else p.rnd.random() < share
@@ -2372,24 +2426,23 @@ def _old_tables(text):
 
 
 CHANGES = [
-    '`continue_cost_coins` 900 -> 600, `vip_daily_gems` 15 -> 8 (both now read from RC); `lives_regen_min` 30.',
-    'Daily login reward = RC `daily_reward_cycle` (coin days 100 / 200 / 300, were 50 / 100 / 150) + claim-streak '
-    'milestones of DailySystems.swift: day 14 = 20 gems + rare pack, day 28 = 50 gems + gold pack.',
-    'Daily tasks as in DailySystems.makeTasks: 3 tasks (win 5, use 3 boosters, watch 1 video), each 4 tokens + 30 '
-    'coins (was: 12 tokens + 30 coins only for 5 wins).',
-    'Museum: rooms from RC `museum_rooms` (stars ~25% higher, wing rooms 68 stars), tasks = stars x '
-    '`museum_task_weights`, rooms open with their level range (museum.json), wings past level 500; museum stars '
-    'include +1 on a boss win.',
-    'New source: Museum Fame levels 1-50 (MuseumFame.swift thresholds and rewards).',
-    'Live events: averaged "events" coins replaced by the rolling calendar of EventCalendar.swift (an event is always '
-    'running): weekly puzzle / stamps / masterpiece / pass (20 steps, LiveEvents.swift tiers) + weekend race (RC '
-    '`gems_race_places`) + double cards; tokens earned with no pass running convert at RC `event_tokens_to_coins` = 5.',
-    'Replays that do not raise stars pay nothing and count for nothing: the model has no replays, so no source.',
-    'Bug fixed in the sim: `_rc_value` read the top level of remote_config_defaults.json (the values sit under '
-    '`parameters`), so every RC lookup silently fell back to its default. The lucky wheel and the surprise chest '
-    'were therefore OFF in the previous run, and museum rooms used a fallback of 55 stars. Both now come from RC.',
-    'All economy constants now come from `tools/remote_config_defaults.json`; the explicit ones left have no RC key '
-    '(Swift source named next to each in `CFG`).',
+    'Round 8 review ("economy too loose"): RC changes, all in `tools/rc_sync.py` V2 -> JSON / plist / RCFallbacks.swift:',
+    'RC: `continue_cost_coins` 600 -> 900; `gems_continue_prices` 39/79/129 -> 45/89/139 (the gem rescue is the #1 '
+    'IAP driver and the main visible gem sink for everybody).',
+    'RC: `decor_luxury_coins` 250 + 5/level -> 600 + 6/level (the museum coin goal; the 2 free decor variants stay).',
+    'RC: `museum_cash` 5/h cap 150 -> 2/h cap 50 (passive coins were 14% of F2P income).',
+    'RC: `level_chest` keeps 50 coins + a common pack every 10 levels, no booster; `ad_ladder` steps 1 and 8 give '
+    'coins instead of a booster (2 boosters -> 1 per day); `lucky_wheel` booster sectors 12 / 9 -> 4 / 2 and gems 5 -> 3 '
+    '(coins 80 and the card pack take the weight); `surprise_chest` vacuum / rainbow 15 / 8 -> 5 / 5, gems 12 -> 8.',
+    'RC: `daily_reward_cycle`: fewer, bigger moments: 100 / pack / 150 / rare pack / 200 / pack / day-7 chest (300 coins + '
+    'rare pack + 5 gems + ladybug); was 60 / ladybug / 120 / rare / undo / 200 / rare + 5 gems.',
+    'RC: `daily_tasks_reward` 4 -> 6 tokens per task (= exactly one pass step, so a task reads as "+1 pass step"), 30 coins.',
+    'RC: `gems_achievement` 5 -> 2 (Game Center tiers x1 / x3 / x8 / x20 = 2 / 6 / 16 / 40 gems).',
+    'Model: Game Center achievements (GameCenterService.swift) are a gem source now: at 5 gems per tier step they paid '
+    'a F2P ~490 gems in 30 days and were missing from the sim (that is where the reviewer\'s ~730 gems came from).',
+    'F2P fairness after the change: level on day 30 -3% (no ads 269 -> 260, ads 333 -> 326), stuck on any day <= 2%, hard stuck 0%, passes finished by a non-payer 1.4 -> 1.7 per 30 days (tasks pay a whole pass step), weekend races / puzzle / stamps unchanged; a non-payer now spends his gems (achievements, wheel, streak) on rescues and boosters: F2P (ads) gems day 30 ~300, day 90 ~110 instead of ~700 piling up.',
+    'Model: a non-payer with gems spends them on a booster the level asks for (RC `gems_booster_prices`, '
+    '35% when he has the price + 40), as the shop and the level-start popup allow.',
 ]
 
 
@@ -2415,7 +2468,25 @@ def changes_section(old_text, M):
                 s, pair(prog, 2, m['level'][7]), pair(prog, 4, m['level'][30]), pair(coins, 2, m['coins'][7]),
                 pair(coins, 4, m['coins'][30]), pair(gems, 2, m['gems'][7]), pair(gems, 4, m['gems'][30])))
         L.append('')
+    # targets: previous report -> this run
+    prev = {}
+    if old_text and '## Targets of docs/09' in old_text:
+        for line in old_text.split('## Targets of docs/09', 1)[1].split('\n## ', 1)[0].splitlines():
+            c = [x.strip() for x in line.strip().strip('|').split('|')]
+            if len(c) == 3 and c[0] not in ('Target', '---'):
+                prev[c[0]] = (c[1], c[2])
+    if prev and TARGETS_NOW:
+        L.append('Targets, previous run -> this run:\n')
+        L.append('| Target | previous | this run |')
+        L.append('|---|---|---|')
+        for t, v, st in TARGETS_NOW:
+            pv, ps = prev.get(t, ('-', ''))
+            L.append('| %s | %s %s | %s %s |' % (t, pv, '' if ps == 'ok' else ps, v, '' if st == 'ok' else st))
+        L.append('')
     return L
+
+
+TARGETS_NOW = []
 
 
 def main(argv):
@@ -2441,6 +2512,7 @@ def main(argv):
             res = simulate(lp, ld, seed + 100, LevelTable())
             long_run = (analyse_long(res, ld), ld)
         notes = targets(M, T)
+        TARGETS_NOW[:] = notes
         write_report(M, days, players, notes, compare_rows(Mb, M), T, long_run, changes_section(old_text, M))
         for r in notes:
             print(' | '.join(r))

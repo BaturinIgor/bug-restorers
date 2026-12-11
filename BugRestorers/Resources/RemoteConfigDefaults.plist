@@ -9,7 +9,7 @@
 	<key>ad_goal_chest</key>
 	<string>{"coins":21,"packs":{"single":1},"booster_chance":0.5}</string>
 	<key>ad_ladder</key>
-	<string>[{"step":1,"reward":{"boosters":{"undo":1}}},{"step":3,"reward":{"chest":"ad_goal"}},{"step":5,"reward":{"boosters":{"ladybug":1}}},{"step":8,"reward":{"boosters":{"random":1},"packs":{"single":1}}},{"step":12,"reward":{"gems":3,"packs":{"common":1},"week_seal":1}}]</string>
+	<string>[{"step":1,"reward":{"coins":30}},{"step":3,"reward":{"chest":"ad_goal"}},{"step":5,"reward":{"boosters":{"undo":1}}},{"step":8,"reward":{"coins":50,"packs":{"single":1}}},{"step":12,"reward":{"gems":3,"packs":{"common":1},"week_seal":1}}]</string>
 	<key>ad_week_seals_for_exclusive</key>
 	<integer>3</integer>
 	<key>ads_continue_per_attempt</key>
@@ -91,17 +91,17 @@
 	<key>continue_coins_max_per_attempt</key>
 	<integer>1</integer>
 	<key>continue_cost_coins</key>
-	<integer>600</integer>
+	<integer>900</integer>
 	<key>continue_packages</key>
 	<string>[[2,0],[2,1],[3,2]]</string>
 	<key>daily_reward_cycle</key>
-	<string>[{"coins":60},{"boosters":{"ladybug":1}},{"coins":120},{"packs":{"rare":1}},{"boosters":{"undo":1}},{"coins":200},{"packs":{"rare":1},"gems":5}]</string>
+	<string>[{"coins":100},{"packs":{"common":1}},{"coins":150},{"packs":{"rare":1}},{"coins":200},{"packs":{"common":1}},{"coins":300,"packs":{"rare":1},"gems":5,"boosters":{"ladybug":1}}]</string>
 	<key>daily_tasks_reward</key>
-	<string>{"tokens_per_task":4,"coins_per_task":30}</string>
+	<string>{"tokens_per_task":6,"coins_per_task":30}</string>
 	<key>day2_gift</key>
 	<string>{"reward":{"packs":{"rare":1},"coins":150,"decor":"poster_starry_night"},"min_hours":8,"ready_hour":6}</string>
 	<key>decor_luxury_coins</key>
-	<string>{"base":250,"per_level":5}</string>
+	<string>{"base":600,"per_level":6}</string>
 	<key>decor_premium_gems</key>
 	<integer>59</integer>
 	<key>dusty_glass_enabled</key>
@@ -117,7 +117,7 @@
 	<key>force_update_message</key>
 	<string></string>
 	<key>gems_achievement</key>
-	<integer>5</integer>
+	<integer>2</integer>
 	<key>gems_album_complete</key>
 	<integer>100</integer>
 	<key>gems_album_set</key>
@@ -125,7 +125,7 @@
 	<key>gems_booster_prices</key>
 	<string>{"ladybug":29,"magnifier":19,"undo":19,"net":19,"anthill":45,"xray":35,"vacuum":49,"rainbow":79}</string>
 	<key>gems_continue_prices</key>
-	<string>[39,79,129]</string>
+	<string>[45,89,139]</string>
 	<key>gems_first_purchase_multiplier</key>
 	<integer>2</integer>
 	<key>gems_gold_packs</key>
@@ -155,7 +155,7 @@
 	<key>lb_weekly_reward</key>
 	<string>{"top_pct":10,"min_players":20,"reward":{"gems":30}}</string>
 	<key>level_chest</key>
-	<string>{"every":10,"coins":50,"boosters":1,"packs":{"common":1}}</string>
+	<string>{"every":10,"coins":50,"boosters":0,"packs":{"common":1}}</string>
 	<key>level_overrides</key>
 	<string>{}</string>
 	<key>level_start_max_boosters</key>
@@ -167,7 +167,7 @@
 	<key>lives_regen_min</key>
 	<integer>40</integer>
 	<key>lucky_wheel</key>
-	<string>{"min_level":6,"ad_spins":2,"pity":12,"sectors":[{"reward":{"coins":40},"weight":24},{"reward":{"boosters":{"magnifier":1}},"weight":12},{"reward":{"coins":80},"weight":18},{"reward":{"boosters":{"net":1}},"weight":10},{"reward":{"packs":{"single":1}},"weight":12},{"reward":{"coins":150},"weight":10},{"reward":{"boosters":{"ladybug":1}},"weight":9},{"reward":{"gems":10},"weight":5,"big":true}]}</string>
+	<string>{"min_level":6,"ad_spins":2,"pity":12,"sectors":[{"reward":{"coins":40},"weight":24},{"reward":{"boosters":{"magnifier":1}},"weight":4},{"reward":{"coins":80},"weight":20},{"reward":{"boosters":{"net":1}},"weight":10},{"reward":{"packs":{"single":1}},"weight":20},{"reward":{"coins":150},"weight":10},{"reward":{"boosters":{"ladybug":1}},"weight":2},{"reward":{"gems":10},"weight":3,"big":true}]}</string>
 	<key>masterpiece_archive_after_days</key>
 	<integer>60</integer>
 	<key>masterpiece_archive_gems</key>
@@ -179,7 +179,7 @@
 	<key>monthly_pass_rewards</key>
 	<string>{"days":30,"free":[{"coins":100},{"coins":100},{"boosters":{"magnifier":1}},{"coins":100},{"packs":{"common":1}},{"boosters":{"undo":1}},{"gems":5},{"coins":100},{"boosters":{"ladybug":1}},{"packs":{"common":1}},{"coins":100},{"boosters":{"magnifier":1}},{"coins":100},{"gems":5},{"packs":{"common":1}},{"coins":100},{"coins":100},{"boosters":{"ladybug":1}},{"coins":100},{"packs":{"common":1}},{"gems":5},{"coins":100},{"coins":100},{"boosters":{"undo":1}},{"packs":{"common":1}},{"coins":100},{"boosters":{"ladybug":1}},{"gems":5},{"coins":100},{"packs":{"rare":1}}],"premium":[{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"packs":{"gold":1}},{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"packs":{"gold":1}},{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"gems":100,"packs":{"gold":1}}]}</string>
 	<key>museum_cash</key>
-	<string>{"per_visitor_hour":5,"cap":150,"from_level":20,"vip_mult":2}</string>
+	<string>{"per_visitor_hour":2,"cap":50,"from_level":20,"vip_mult":2}</string>
 	<key>museum_enabled</key>
 	<true/>
 	<key>museum_room_done_reward</key>
@@ -255,7 +255,7 @@
 	<key>story_enabled</key>
 	<true/>
 	<key>surprise_chest</key>
-	<string>{"every":10,"offset":5,"min_level":15,"rolls":1,"pool":[{"reward":{"coins":120},"weight":40},{"reward":{"packs":{"common":1}},"weight":25},{"reward":{"boosters":{"vacuum":1}},"weight":15},{"reward":{"gems":8},"weight":12,"big":true},{"reward":{"boosters":{"rainbow":1}},"weight":8,"big":true}]}</string>
+	<string>{"every":10,"offset":5,"min_level":15,"rolls":1,"pool":[{"reward":{"coins":120},"weight":40},{"reward":{"packs":{"common":1}},"weight":25},{"reward":{"boosters":{"vacuum":1}},"weight":5},{"reward":{"gems":8},"weight":8,"big":true},{"reward":{"boosters":{"rainbow":1}},"weight":5,"big":true}]}</string>
 	<key>ui_reveal_levels</key>
 	<string>{"top_bar":3,"museum":4,"today":9,"collections":10,"skins":10,"shop":10,"golden_hall_teaser":18,"museum_cash":20,"ad_ladder":21,"photo":22,"events":17,"gems":25,"pass":30,"level_start_popup":30,"vip":40,"daily_puzzle":60,"masterpiece":60}</string>
 	<key>vip_ad_ladder_multiplier</key>

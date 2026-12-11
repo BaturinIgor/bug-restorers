@@ -38,7 +38,7 @@
     },
     "continue_cost_coins": {
       "defaultValue": {
-        "value": "600"
+        "value": "900"
       },
       "valueType": "NUMBER"
     },
@@ -95,7 +95,7 @@
     },
     "ad_ladder": {
       "defaultValue": {
-        "value": "[{\"step\":1,\"reward\":{\"boosters\":{\"undo\":1}}},{\"step\":3,\"reward\":{\"chest\":\"ad_goal\"}},{\"step\":5,\"reward\":{\"boosters\":{\"ladybug\":1}}},{\"step\":8,\"reward\":{\"boosters\":{\"random\":1},\"packs\":{\"single\":1}}},{\"step\":12,\"reward\":{\"gems\":3,\"packs\":{\"common\":1},\"week_seal\":1}}]"
+        "value": "[{\"step\":1,\"reward\":{\"coins\":30}},{\"step\":3,\"reward\":{\"chest\":\"ad_goal\"}},{\"step\":5,\"reward\":{\"boosters\":{\"undo\":1}}},{\"step\":8,\"reward\":{\"coins\":50,\"packs\":{\"single\":1}}},{\"step\":12,\"reward\":{\"gems\":3,\"packs\":{\"common\":1},\"week_seal\":1}}]"
       },
       "valueType": "JSON"
     },
@@ -193,7 +193,7 @@
     },
     "gems_continue_prices": {
       "defaultValue": {
-        "value": "[39,79,129]"
+        "value": "[45,89,139]"
       },
       "valueType": "JSON",
       "description": "Gem price of the 1st/2nd/3rd+ continue in one level attempt"
@@ -256,7 +256,7 @@
     },
     "gems_achievement": {
       "defaultValue": {
-        "value": "5"
+        "value": "2"
       },
       "valueType": "NUMBER",
       "description": "Gems per Game Center achievement unlocked"
@@ -417,21 +417,21 @@
     },
     "level_chest": {
       "defaultValue": {
-        "value": "{\"every\":10,\"coins\":50,\"boosters\":1,\"packs\":{\"common\":1}}"
+        "value": "{\"every\":10,\"coins\":50,\"boosters\":0,\"packs\":{\"common\":1}}"
       },
       "valueType": "JSON",
       "description": "Chest of every 10th level"
     },
     "daily_reward_cycle": {
       "defaultValue": {
-        "value": "[{\"coins\":60},{\"boosters\":{\"ladybug\":1}},{\"coins\":120},{\"packs\":{\"rare\":1}},{\"boosters\":{\"undo\":1}},{\"coins\":200},{\"packs\":{\"rare\":1},\"gems\":5}]"
+        "value": "[{\"coins\":100},{\"packs\":{\"common\":1}},{\"coins\":150},{\"packs\":{\"rare\":1}},{\"coins\":200},{\"packs\":{\"common\":1}},{\"coins\":300,\"packs\":{\"rare\":1},\"gems\":5,\"boosters\":{\"ladybug\":1}}]"
       },
       "valueType": "JSON",
       "description": "7-day daily reward cycle"
     },
     "daily_tasks_reward": {
       "defaultValue": {
-        "value": "{\"tokens_per_task\":4,\"coins_per_task\":30}"
+        "value": "{\"tokens_per_task\":6,\"coins_per_task\":30}"
       },
       "valueType": "JSON",
       "description": "Reward of one daily task"
@@ -704,7 +704,7 @@
     },
     "decor_luxury_coins": {
       "defaultValue": {
-        "value": "{\"base\":250,\"per_level\":5}"
+        "value": "{\"base\":600,\"per_level\":6}"
       },
       "valueType": "JSON",
       "description": "Luxury decor price"
@@ -718,7 +718,7 @@
     },
     "museum_cash": {
       "defaultValue": {
-        "value": "{\"per_visitor_hour\":5,\"cap\":150,\"from_level\":20,\"vip_mult\":2}"
+        "value": "{\"per_visitor_hour\":2,\"cap\":50,\"from_level\":20,\"vip_mult\":2}"
       },
       "valueType": "JSON",
       "description": "Museum cash desk"
@@ -928,14 +928,14 @@
     },
     "lucky_wheel": {
       "defaultValue": {
-        "value": "{\"min_level\":6,\"ad_spins\":2,\"pity\":12,\"sectors\":[{\"reward\":{\"coins\":40},\"weight\":24},{\"reward\":{\"boosters\":{\"magnifier\":1}},\"weight\":12},{\"reward\":{\"coins\":80},\"weight\":18},{\"reward\":{\"boosters\":{\"net\":1}},\"weight\":10},{\"reward\":{\"packs\":{\"single\":1}},\"weight\":12},{\"reward\":{\"coins\":150},\"weight\":10},{\"reward\":{\"boosters\":{\"ladybug\":1}},\"weight\":9},{\"reward\":{\"gems\":10},\"weight\":5,\"big\":true}]}"
+        "value": "{\"min_level\":6,\"ad_spins\":2,\"pity\":12,\"sectors\":[{\"reward\":{\"coins\":40},\"weight\":24},{\"reward\":{\"boosters\":{\"magnifier\":1}},\"weight\":4},{\"reward\":{\"coins\":80},\"weight\":20},{\"reward\":{\"boosters\":{\"net\":1}},\"weight\":10},{\"reward\":{\"packs\":{\"single\":1}},\"weight\":20},{\"reward\":{\"coins\":150},\"weight\":10},{\"reward\":{\"boosters\":{\"ladybug\":1}},\"weight\":2},{\"reward\":{\"gems\":10},\"weight\":3,\"big\":true}]}"
       },
       "valueType": "JSON",
       "description": "Lucky wheel: 1 free spin/day + ad_spins; 8 sectors clockwise from the top; pity = spins until the big sector is forced"
     },
     "surprise_chest": {
       "defaultValue": {
-        "value": "{\"every\":10,\"offset\":5,\"min_level\":15,\"rolls\":1,\"pool\":[{\"reward\":{\"coins\":120},\"weight\":40},{\"reward\":{\"packs\":{\"common\":1}},\"weight\":25},{\"reward\":{\"boosters\":{\"vacuum\":1}},\"weight\":15},{\"reward\":{\"gems\":8},\"weight\":12,\"big\":true},{\"reward\":{\"boosters\":{\"rainbow\":1}},\"weight\":8,\"big\":true}]}"
+        "value": "{\"every\":10,\"offset\":5,\"min_level\":15,\"rolls\":1,\"pool\":[{\"reward\":{\"coins\":120},\"weight\":40},{\"reward\":{\"packs\":{\"common\":1}},\"weight\":25},{\"reward\":{\"boosters\":{\"vacuum\":1}},\"weight\":5},{\"reward\":{\"gems\":8},\"weight\":8,\"big\":true},{\"reward\":{\"boosters\":{\"rainbow\":1}},\"weight\":5,\"big\":true}]}"
       },
       "valueType": "JSON",
       "description": "Surprise chest every N first wins from min_level; rolls distinct prizes from the pool"

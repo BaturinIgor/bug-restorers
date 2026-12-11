@@ -185,7 +185,7 @@ final class V2Tests: XCTestCase {
         XCTAssertEqual(Set(museum.ownedVariants(task)), [.free1, .free2])
         XCTAssertTrue(museum.choose(.free1, for: task))
 
-        XCTAssertEqual(museum.luxuryPrice(), 250 + 5 * 4)
+        XCTAssertEqual(museum.luxuryPrice(), 600 + 6 * 4)
         XCTAssertFalse(museum.buyVariant(.luxury, for: task), "no coins")
         economy.earn(.coins, museum.luxuryPrice(), source: .other)
         XCTAssertTrue(museum.buyVariant(.luxury, for: task))
@@ -338,10 +338,10 @@ final class V2Tests: XCTestCase {
         for key in RCKey.allCases where key != .eventsSchedule {
             XCTAssertNotNil(RCFallbacks.values[key.rawValue], "no fallback for \(key.rawValue)")
         }
-        XCTAssertEqual(rc.int(.continueCostCoins), 600)
+        XCTAssertEqual(rc.int(.continueCostCoins), 900)
         XCTAssertEqual(rc.int(.rewardLevelCoinsBase), 10)
         XCTAssertEqual(rc.int(.rewardLevelCoinsPerStar), 5)
-        XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [39, 79, 129])
+        XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [45, 89, 139])
         XCTAssertEqual(rc.json(.continuePackages, as: [[Int]].self), [[2, 0], [2, 1], [3, 2]])
         XCTAssertNotNil(rc.json(.dailyRewardCycle, as: [RewardBundle].self))
         XCTAssertEqual(rc.json(.dailyRewardCycle, as: [RewardBundle].self)?.count, 7)
