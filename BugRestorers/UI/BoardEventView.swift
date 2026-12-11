@@ -10,6 +10,9 @@
 //  "last rewards" ticker under the board. Passing START: confetti, "Lap complete!" ribbon, the lap pill and the
 //  chest track pulse.
 //  Ring tiles keep their board_* art with a rarity rim (EventMinigamesFix.swift); tap a tile to see what it holds.
+//  Under the board: the reward road (BoardMilestonesView.swift): next stop with a progress bar, the current segment
+//  and the lap-100 grand prize medallion; reaching a lap milestone plays confetti + its ribbon, then its reward popup.
+//  The first visit of a UTC day grants the free daily rolls (BoardMilestones.swift).
 //  Economy and rules are untouched: everything here is presentation of `rollBoardDice`'s BoardMove.
 //  Animations are withAnimation steps sequenced by one cancellable Task (cancelled on disappear).
 //
@@ -70,6 +73,12 @@ struct BoardEventView: View {
 
     /// Tapped ring tile (tooltip).
     @State private var tipTile: Int? = nil
+    /// Reward road stop shown in a popup (tap on the road, or a milestone just reached).
+    @State private var stopPopup: BoardStop? = nil
+    /// Ribbon text: "Lap complete!" by default, the milestone title when one is reached.
+    @State private var ribbonText: String? = nil
+    /// Milestone celebrated last (its packs open when its popup closes).
+    @State private var celebratedLap: Int? = nil
 
     private var canBuy: Bool { event.isActive(at: events.now) && events.tokenPacksLeft(event) > 0 }
 
@@ -101,8 +110,11 @@ struct BoardEventView: View {
                             .frame(width: side)
                             .boardFrame("ticker", space: Self.space)
                         Spacer(minLength: 6)
-                        MinigameRewardTrack(event: event, popup: $popup, pulse: trackPulse)
-                            .frame(width: side)
+                        // Lap tiers + lap milestones up to the lap-100 grand prize (BoardMilestonesView.swift).
+                        BoardMilestoneTrack(event: event, pulse: trackPulse) { stop in
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { stopPopup = stop }
+                        }
+                        .frame(width: side)
                     }
                     .frame(width: geo.size.width, height: geo.size.height)
                 }
@@ -116,6 +128,13 @@ struct BoardEventView: View {
                     .position(flightPos)
                     .allowsHitTesting(false)
                     .zIndex(30)
+            }
+            if let stop = stopPopup {
+                BoardStopPopup(event: event, stop: stop, reached: events.boardState(event).laps >= stop.lap) {
+                    closeStopPopup()
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                .zIndex(40)
             }
         }
         .coordinateSpace(name: Self.space)
@@ -144,12 +163,17 @@ struct BoardEventView: View {
             SoundEngine.shared.playEventMusic(theme: "board")
             events.startTokenEvent(event)
             diceValue = max(1, events.boardState(event).lastRoll)
+            // Free rolls of the first visit of the day (RC board_milestones.daily_rolls): the chip bounces, a card says how many.
+            let daily = events.claimBoardDailyRolls(event)
+            if daily > 0 && !SnapshotMode.isActive {
+                present(entry: nil, card: BoardCardInfo(tileArt: "board_dice", title: LF("board.buy", daily), reward: nil, negative: false))
+            }
         }
     }
 
     private static let hudHeight: CGFloat = 44
     private static let tickerHeight: CGFloat = 46
-    private static let trackHeight: CGFloat = 74
+    private static let trackHeight: CGFloat = BoardMilestoneTrack.height
 
     /// Board side: the full width, unless the screen is too short for HUD + board + ticker + track.
     private func boardSide(_ size: CGSize) -> CGFloat {
@@ -320,12 +344,20 @@ struct BoardEventView: View {
         .accessibilityLabel(Text("\(diceValue)"))
     }
 
+    /// Next stop of the reward road (lap tier or lap milestone); the last one once everything is reached.
+    private func nextStop(state: DiceBoardProgress) -> BoardStop? {
+        let stops = BoardLadder.stops(events, event)
+        return stops.first { $0.lap > state.laps } ?? stops.last
+    }
+
     private func lapReward(state: DiceBoardProgress) -> RewardBundle {
+        if let stop = nextStop(state: state) { return stop.reward }
         let goal = BoardRules.lapsGoal(event)
         return BoardRules.lapReward(min(goal, state.laps + 1), goal: goal, valentine: BoardRules.isValentine(event))
     }
 
     private func lapTitle(state: DiceBoardProgress) -> String {
+        if let stop = nextStop(state: state) { return stop.title }
         let goal = BoardRules.lapsGoal(event)
         let next = min(goal, state.laps + 1)
         return next >= goal ? L("board.grand_prize") : LF("board.lap_reward", next)
@@ -364,7 +396,7 @@ struct BoardEventView: View {
     }
 
     private func lapRibbon(cell: CGFloat) -> some View {
-        Text(L("board.lap_done"))
+        Text(ribbonText ?? L("board.lap_done"))
             .font(Theme.heading(max(18, cell * 0.45)))
             .foregroundColor(.white)
             .shadow(color: .black.opacity(0.6), radius: 1.5, y: 1.5)
@@ -400,6 +432,8 @@ struct BoardEventView: View {
         guard !rolling else { return }
         tipTile = nil
         finishPresentation()
+        let before = events.boardState(event)
+        let reachedBefore = Set(before.milestones + before.pendingMilestones)
         guard let move = events.rollBoardDice(event) else {
             Haptics.shared.warning()
             AppRouter.shared.showToast(L("board.no_rolls"))
@@ -410,6 +444,9 @@ struct BoardEventView: View {
             shownTile = nil
             return
         }
+        let after = events.boardState(event)
+        let newLaps = Set(after.milestones + after.pendingMilestones).subtracting(reachedBefore)
+        let reachedStop = BoardLadder.stops(events, event).last { newLaps.contains($0.lap) }
         rolling = true
         shownTile = move.from
         rollTask = Task { @MainActor in
@@ -419,6 +456,8 @@ struct BoardEventView: View {
             if Task.isCancelled { return }
             land(move)
             shownTile = nil
+            // A milestone keeps the dice locked for its short celebration (then its reward popup opens).
+            if let reachedStop { await celebrate(reachedStop) }
             rolling = false
         }
     }
@@ -508,8 +547,39 @@ struct BoardEventView: View {
         return true
     }
 
+    /// A lap milestone reached: big confetti, the milestone ribbon, fanfare, then its reward popup.
+    private func celebrate(_ stop: BoardStop) async {
+        guard await pause(0.5) else { return }
+        lapBurst += 1
+        trackPulse += 1
+        SoundEngine.shared.play(.fanfare)
+        Haptics.shared.play(.win)
+        lapBannerID += 1
+        let id = lapBannerID
+        ribbonText = stop.title
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { lapBanner = true }
+        guard await pause(0.35) else { return }
+        lapBurst += 1
+        guard await pause(1.1) else { return }
+        if id == lapBannerID { withAnimation(.easeIn(duration: 0.2)) { lapBanner = false } }
+        celebratedLap = stop.lap
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { stopPopup = stop }
+    }
+
+    /// Closes the stop popup; packs of a milestone just reached open after it (as tile packs do).
+    private func closeStopPopup() {
+        let stop = stopPopup
+        withAnimation(.easeOut(duration: 0.18)) { stopPopup = nil }
+        guard let stop, stop.lap == celebratedLap else { return }
+        celebratedLap = nil
+        if stop.reward.packs.values.reduce(0, +) > 0 && !events.boardState(event).pendingMilestones.contains(stop.lap) {
+            AppRouter.shared.push(.packOpen)
+        }
+    }
+
     /// Passing START: confetti, "Lap complete!" ribbon, lap pill and chest track pulse.
     private func passStart() {
+        ribbonText = nil
         lapBurst += 1
         lapPop += 1
         trackPulse += 1

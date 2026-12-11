@@ -22,8 +22,10 @@
 //  key (3 keys = rare pack), mystery. Each lap is a tier `lap_k` (escalating); lap 15 is the grand prize:
 //  the Valentine ladybug skin for the "valentine" theme, gems + gold pack otherwise. ~7 rolls per lap:
 //  15 laps ~ 105 rolls ~ day 10-11. Laps after the goal give 100 coins each.
+//  Beyond the lap tiers: milestone chests at laps 10, 15 ... 50, 75 and 100 (lap 100 = the exclusive Golden Ladybug),
+//  free daily rolls and bigger roll packs, all from RC `board_milestones` (BoardMilestones.swift, tools/sim_board.py).
 //
-//  Gem packs (15 brushes / 60 gems, 5 rolls / 40 gems, max 5 per event) speed things up; there is no App Store
+//  Gem packs (15 brushes / 60 gems, max 5; board: 10 rolls / 60 gems, max 25 from RC `board_milestones`) speed things up; there is no App Store
 //  product and no "finish" offer for these events (not in `almostDoneKinds`).
 //
 
@@ -77,6 +79,12 @@ struct DiceBoardProgress: Codable, Equatable {
     var doubleNext: Bool = false
     var keys: Int = 0
     var lastRoll: Int = 0
+    /// Lap milestones granted (BoardMilestones.swift): saved, so a milestone is granted once.
+    var milestones: [Int] = []
+    /// Lap milestones reached while the clock guard blocked rewards (granted by `claimBoardMilestones`).
+    var pendingMilestones: [Int] = []
+    /// UTC day number (days since 1970) of the last free daily rolls.
+    var dailyRollDay: Int? = nil
 }
 
 extension DiceBoardProgress {
@@ -88,6 +96,9 @@ extension DiceBoardProgress {
         doubleNext = c.value(.doubleNext, false)
         keys = c.value(.keys, 0)
         lastRoll = c.value(.lastRoll, 0)
+        milestones = c.value(.milestones, [])
+        pendingMilestones = c.value(.pendingMilestones, [])
+        dailyRollDay = c.value(.dailyRollDay, nil)
     }
 }
 
@@ -544,14 +555,14 @@ extension LiveEvents {
         switch e.kind {
         case .dig: return DigRules.packGems(e)
         case .merge: return MergeRules.packGems(e)
-        default: return BoardRules.packGems(e)
+        default: return boardPackGems(e)
         }
     }
     func tokenPackSize(_ e: LiveEventDef) -> Int {
         switch e.kind {
         case .dig: return DigRules.packSize(e)
         case .merge: return MergeRules.packSize(e)
-        default: return BoardRules.packSize(e)
+        default: return boardPackRolls(e)
         }
     }
     func tokenPacksLeft(_ e: LiveEventDef) -> Int {
@@ -559,7 +570,7 @@ extension LiveEvents {
         switch e.kind {
         case .dig: limit = DigRules.packLimit(e)
         case .merge: limit = MergeRules.packLimit(e)
-        default: limit = BoardRules.packLimit(e)
+        default: limit = boardPackLimit(e)
         }
         return max(0, limit - progress(for: e).tokenPacksBought)
     }
@@ -744,6 +755,7 @@ extension LiveEvents {
             if tierLaps > 0 { _ = advance(e, by: tierLaps) }
             let extraLaps = updated.laps - max(lapsBefore, goal)
             if extraLaps > 0 { economy.earn(.coins, extraLaps * BoardRules.extraLapCoins, source: .event) }
+            grantBoardMilestones(e)
         }
         return move
     }

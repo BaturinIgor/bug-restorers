@@ -4090,6 +4090,50 @@
   },
   {
    "all_species": [
+    "ladybug"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_golden_ladybug",
+   "name_key": "skin.leg_golden_ladybug.name",
+   "palette": [
+    "#E3B341",
+    "#7A4E12",
+    "#FFF1B8"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "legendary",
+   "release_date": "2026-12-01T00:00:00Z",
+   "release_month": 0,
+   "season": "board",
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "jeweler",
+    "feast": "surprise",
+    "idle": "shimmer",
+    "look": "golden_ladybug",
+    "run": "hop",
+    "sfx": "music_box",
+    "trail": "gold_leaf"
+   },
+   "sources": [
+    "event_board_milestone"
+   ],
+   "species": "ladybug"
+  },
+  {
+   "all_species": [
     "caterpillar"
    ],
    "fx": {

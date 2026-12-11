@@ -157,6 +157,9 @@ V2 = {
     'pack_odds': (J, '{"rarity_weights":[50,28,14,6,2],"packs":{"single":{"cards":1,"min_rarity":1},"common":{"cards":3,"min_rarity":1},"rare":{"cards":4,"min_rarity":3},"gold":{"cards":6,"min_rarity":4}}}', 'Card pack odds (Dec 10: more cards for F2P album progress)'),
     'event_tokens_to_coins': (N, '2', 'Coins per event token earned while no season pass is running'),
     'story_enabled': (B, 'true', 'Story dialogs: curator / villains before levels (Story.swift, docs/09 14)'),
+    # ---- "Museum Walk" lap milestones beyond the lap tiers (BoardMilestones.swift, tools/sim_board.py)
+    'board_milestones': (J, '{"daily_rolls":4,"daily_rolls_long":0,"long_event_days":10,"pack_rolls":10,"pack_gems":60,"pack_limit":25,"grand_skin":"leg_golden_ladybug","milestones":[{"lap":10,"rolls":5,"reward":{"coins":200}},{"lap":15,"rolls":5,"reward":{"gems":5,"packs":{"common":1}}},{"lap":20,"rolls":8,"reward":{"coins":300,"packs":{"rare":1}}},{"lap":25,"rolls":8,"reward":{"gems":10,"boosters":{"ladybug":1}}},{"lap":30,"rolls":10,"reward":{"coins":500,"packs":{"rare":1}}},{"lap":35,"rolls":15,"reward":{"gems":15,"boosters":{"magnifier":2}}},{"lap":40,"rolls":20,"reward":{"packs":{"gold":1}}},{"lap":45,"rolls":25,"reward":{"gems":20,"packs":{"rare":1}}},{"lap":50,"rolls":30,"reward":{"coins":1000,"gems":30,"packs":{"gold":1}}},{"lap":75,"rolls":40,"reward":{"gems":50,"packs":{"gold":2}}},{"lap":100,"rolls":0,"reward":{"gems":100,"packs":{"gold":2},"skins":["leg_golden_ladybug"]}}]}',
+                         'Dice board: milestone laps (rewards + bonus rolls; lap 100 = exclusive skin, never sold), free daily rolls (events <= long_event_days), roll packs for gems'),
 }
 
 

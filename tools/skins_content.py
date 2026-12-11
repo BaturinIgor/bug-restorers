@@ -126,6 +126,7 @@ for _w in WINTER:
 # (this script is behind the bundled catalog: do not regenerate skins.json from it); kept here for the record.
 #   leg_archaeologist_scarab: last floor of "Storeroom Secrets" (dig, LiveEventsDigBoard.swift).
 #   leg_valentine_ladybug: last lap of the Valentine "Museum Walk" dice board (board, theme "valentine").
+#   leg_golden_ladybug: lap 100 of any "Museum Walk" board (the super-rare milestone grand prize).
 SEASONAL = [
     skin('leg_archaeologist_scarab', 'scarab', 'legendary', 'archaeologist_scarab', 'clay_march', 'pottery_shard',
          'clay_dust', 'wood', 'solar_barque', 'polish', ['#C8A26B', '#6B4A2B', '#F2D27A'],
@@ -135,6 +136,11 @@ SEASONAL = [
          'rose_window', 'blink', ['#E0475B', '#FFFFFF', '#F7B6C2'],
          {'trail': {'life_ms': 800, 'max_alive': 40}, 'feast': {'particles': 100, 'duration_ms': 1400}},
          ['event_board_valentine'], release=0, sellable=False),
+    # leg_golden_ladybug: lap-100 milestone of every "Museum Walk" board (BoardMilestones.swift, RC board_milestones).
+    skin('leg_golden_ladybug', 'ladybug', 'legendary', 'golden_ladybug', 'hop', 'jeweler', 'gold_leaf', 'music_box',
+         'surprise', 'shimmer', ['#E3B341', '#7A4E12', '#FFF1B8'],
+         {'trail': {'life_ms': 800, 'max_alive': 40}, 'feast': {'particles': 100, 'duration_ms': 1400}},
+         ['event_board_milestone'], release=0, sellable=False),
     skin('leg_spring_caterpillar', 'caterpillar', 'legendary', 'spring_caterpillar', 'blossom_crawl', 'leaf_nibble',
          'blossom_petals', 'flute', 'cherry_blossom_storm', 'blink', ['#8FD9A8', '#FFFFFF', '#F6D55C'],
          {'trail': {'life_ms': 800, 'max_alive': 40}, 'feast': {'particles': 100, 'duration_ms': 1400}},

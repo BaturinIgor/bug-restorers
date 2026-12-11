@@ -295,6 +295,108 @@ final class DigBoardEventTests: XCTestCase {
         XCTAssertNil(events.rollBoardDice(e), "no rolls left")
     }
 
+    // MARK: Board lap milestones (BoardMilestones.swift)
+
+    func testBoardMilestoneLadderAndGrandPrizeIsNeverSold() {
+        let events = makeEvents(boardJSON, now: "2027-02-03T10:00:00Z")
+        guard let e = events.activeEvents.first(where: { $0.kind == .board }) else { return XCTFail("board event") }
+        let ladder = events.boardMilestones(e)
+        XCTAssertEqual(ladder.map { $0.lap }, [10, 15, 20, 25, 30, 35, 40, 45, 50, 75, 100])
+        XCTAssertEqual(events.boardGrandMilestone(e)?.reward.skins, [BoardMilestones.grandSkin])
+        XCTAssertTrue(ladder.dropLast().allSatisfy { $0.reward.skins.isEmpty }, "the skin is the lap-100 prize only")
+        XCTAssertTrue(ladder.dropLast().allSatisfy { $0.rolls > 0 }, "every milestone but the last gives rolls")
+        let grandGems = ladder.last?.reward.gems ?? 0
+        XCTAssertTrue(ladder.dropLast().allSatisfy { $0.reward.gems < grandGems }, "the grand prize has the most gems")
+        XCTAssertEqual(ladder.last?.reward.packCount(.gold), 2)
+        if let def = SkinCatalog.catalogSkin(BoardMilestones.grandSkin) { XCTAssertFalse(def.sellable) }
+        XCTAssertFalse(ProductID.allCases.contains { $0.contents.skins.contains(BoardMilestones.grandSkin) }, "never sold")
+        XCTAssertEqual(BoardMilestoneConfig.fallback, events.boardMilestoneConfig(), "RC default = generated fallback")
+        // Road stops merge the lap tiers (1...15) with the milestones (10...100); lap 10 / 15 show both.
+        let stops = BoardLadder.stops(events, e)
+        XCTAssertEqual(stops.count, 15 + 9)
+        XCTAssertEqual(stops.last?.grand, true)
+        let ten = stops.first { $0.lap == 10 }
+        XCTAssertEqual(ten?.tierId, "lap_10")
+        XCTAssertEqual(ten?.milestone, true)
+        // Roll packs: 10 rolls for 60 gems, at most 25 per event.
+        XCTAssertEqual(events.tokenPackSize(e), 10)
+        XCTAssertEqual(events.tokenPackGems(e), 60)
+        XCTAssertEqual(events.tokenPacksLeft(e), 25)
+    }
+
+    func testBoardMilestonesAreGrantedOnceAndSavedAcrossLaunches() throws {
+        let events = makeEvents(boardJSON, now: "2027-02-03T10:00:00Z")
+        guard let e = events.activeEvents.first(where: { $0.kind == .board }) else { return XCTFail("board event") }
+        events.startTokenEvent(e)
+        store.update { q in
+            q.events["board_t"]?.board?.laps = 9
+            q.events["board_t"]?.board?.position = 0
+            q.events["board_t"]?.tokens = 40
+        }
+        let gems0 = economy.balance(.gems)
+        while events.boardState(e).laps < 10, let _ = events.rollBoardDice(e) {}
+        XCTAssertGreaterThanOrEqual(events.boardState(e).laps, 10)
+        XCTAssertEqual(events.boardState(e).milestones, [10], "lap 10 milestone granted")
+        guard let m10 = events.boardMilestones(e).first else { return XCTFail("ladder") }
+        // Calling again (another roll, the screen reopening) never grants twice.
+        let gems1 = economy.balance(.gems)
+        let tokens1 = events.eventTokenCount(e)
+        XCTAssertTrue(events.grantBoardMilestones(e).isEmpty)
+        XCTAssertEqual(economy.balance(.gems), gems1)
+        XCTAssertEqual(events.eventTokenCount(e), tokens1)
+        XCTAssertGreaterThanOrEqual(gems1, gems0 + m10.reward.gems)
+
+        // Saved: the progress round-trips through the save format, and a new LiveEvents (relaunch) grants nothing.
+        let saved = try JSONEncoder().encode(store.state.events["board_t"])
+        let decoded = try JSONDecoder().decode(EventProgress.self, from: saved)
+        XCTAssertEqual(decoded.board?.milestones, [10])
+        let relaunched = LiveEvents(store: store, rc: rc, economy: economy, clock: ServerClock(store: store))
+        relaunched.nowOverride = date("2027-02-03T11:00:00Z")
+        XCTAssertTrue(relaunched.grantBoardMilestones(e).isEmpty)
+        XCTAssertEqual(economy.balance(.gems), gems1)
+
+        // A big jump grants every milestone passed, each once, with its bonus rolls.
+        store.update { $0.events["board_t"]?.board?.laps = 52 }
+        let tokens2 = events.eventTokenCount(e)
+        let granted = events.grantBoardMilestones(e)
+        XCTAssertEqual(granted.map { $0.lap }, [15, 20, 25, 30, 35, 40, 45, 50])
+        XCTAssertEqual(events.eventTokenCount(e), tokens2 + granted.reduce(0) { $0 + $1.rolls })
+        XCTAssertTrue(events.grantBoardMilestones(e).isEmpty)
+        XCTAssertFalse(store.state.ownedSkins.contains(BoardMilestones.grandSkin), "no grand prize before lap 100")
+
+        // Lap 100: the exclusive skin.
+        store.update { $0.events["board_t"]?.board?.laps = 100 }
+        XCTAssertEqual(events.grantBoardMilestones(e).map { $0.lap }, [75, 100])
+        XCTAssertTrue(store.state.ownedSkins.contains(BoardMilestones.grandSkin) || SkinCatalog.skin(BoardMilestones.grandSkin) == nil)
+        XCTAssertEqual(events.boardState(e).milestones, [10, 15, 20, 25, 30, 35, 40, 45, 50, 75, 100])
+    }
+
+    func testBoardDailyRollsOncePerDayOnShortEventsOnly() {
+        let shortJSON = #"[{"id":"board_r","type":"board","start":"2027-06-01T12:00:00Z","end":"2027-06-10T12:00:00Z","params":{"laps":10}}]"#
+        let events = makeEvents(shortJSON, now: "2027-06-02T10:00:00Z")
+        guard let e = events.activeEvents.first(where: { $0.kind == .board }) else { return XCTFail("board event") }
+        let start = BoardRules.startRolls(e)
+        XCTAssertEqual(events.claimBoardDailyRolls(e), 4)
+        XCTAssertEqual(events.eventTokenCount(e), start + 4)
+        XCTAssertEqual(events.claimBoardDailyRolls(e), 0, "once per UTC day")
+        events.nowOverride = date("2027-06-02T23:30:00Z")
+        XCTAssertEqual(events.claimBoardDailyRolls(e), 0)
+        events.nowOverride = date("2027-06-03T00:10:00Z")
+        XCTAssertEqual(events.claimBoardDailyRolls(e), 4, "the next UTC day")
+        // The 14-day (Valentine) board has no daily rolls by default.
+        let long = makeEvents(boardJSON, now: "2027-02-03T10:00:00Z")
+        guard let v = long.activeEvents.first(where: { $0.kind == .board }) else { return XCTFail("valentine board") }
+        XCTAssertEqual(long.claimBoardDailyRolls(v), 0)
+    }
+
+    func testOldBoardSavesDecodeWithoutMilestones() throws {
+        let b = try JSONDecoder().decode(DiceBoardProgress.self, from: Data(#"{"position":5,"laps":12}"#.utf8))
+        XCTAssertEqual(b.laps, 12)
+        XCTAssertEqual(b.milestones, [])
+        XCTAssertEqual(b.pendingMilestones, [])
+        XCTAssertNil(b.dailyRollDay)
+    }
+
     // MARK: Economy guards
 
     func testGrandPrizesAreNeverSoldAndTokenPacksAreCapped() {
