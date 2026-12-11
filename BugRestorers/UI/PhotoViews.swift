@@ -384,6 +384,8 @@ struct PhotoDetailView: View {
                         .foregroundColor(Theme.textOnDarkSoft)
                     }
                     .padding(16)
+                    // Room above the raised Museum tab button (it covered «Скрыть фото»).
+                    .padding(.bottom, 36)
                 }
             } else {
                 Spacer()
@@ -425,13 +427,17 @@ struct PhotoFragmentsGrid: View {
                 if done && mine > 0 {
                     Text(LF("photo.moves", mine)).font(Theme.font(12, .bold))
                 }
-                if let theirs, theirs > 0 {
+                    if let theirs, theirs > 0 {
                     Text(LF("photo.sender_moves", theirs)).font(Theme.font(12, .bold))
                 }
             }
             .foregroundColor(done ? Theme.greenDark : Theme.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 6)
+            // One height for every tile, done or not (Igor: sizes differed).
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
+            .frame(height: 62)
             .background(RoundedRectangle(cornerRadius: 12).fill(done ? AnyShapeStyle(Theme.creamDark) : AnyShapeStyle(Theme.goldGradient)))
         }
         .buttonStyle(.plain)
