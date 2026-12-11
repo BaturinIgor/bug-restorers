@@ -17,59 +17,64 @@ struct AlbumView: View {
     /// Shown on its own (not inside the Collections tab, which has its own header and the tab bar):
     /// a ScreenHeader with a back button, like the other full screens.
     var onClose: (() -> Void)? = nil
+    @State private var page = 0
 
     var body: some View {
         VStack(spacing: 0) {
             if let onClose {
                 ScreenHeader(title: CollectionsSegment.album.title, onBack: onClose)
             }
-            scroll
-        }
-    }
-
-    private var scroll: some View {
-        ScrollView {
-            VStack(spacing: 14) {
+            VStack(spacing: 10) {
                 header
                 actions
-                winterTale
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
-                    ForEach(album.sets) { set in
-                        setTile(set)
-                    }
+                // The sets as a paged carousel of big painted covers (2x2 on iPhone SE, 2x3 on tall phones,
+                // more columns on iPad): no endless scroll.
+                GeometryReader { geo in
+                    pager(size: geo.size)
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.top, 6)
+            .padding(.bottom, 8)
         }
     }
 
+    // MARK: Header
+
     private var header: some View {
-        VStack(spacing: 8) {
-            HStack {
-                Text(LF("album.season", album.seasonName))
-                    .font(Theme.heading(24))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .foregroundColor(Theme.textOnDark)
-                Spacer()
-                if let end = album.seasonEnd, end > Date() {
-                    TimerLabel(until: end, font: Theme.font(14, .bold), color: Theme.goldLight)
+        HStack(spacing: 10) {
+            SymbolArt("book.fill", art: "medal_album", size: 30, color: Theme.goldLight)
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 8) {
+                    Text(LF("album.season", album.seasonName))
+                        .font(Theme.heading(21))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.55)
+                        .foregroundColor(Theme.textOnDark)
+                        .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
+                    Spacer(minLength: 4)
+                    if album.isAlbumComplete {
+                        SymbolArt("crown.fill", art: "it_icon_crown", size: 18, color: Theme.goldLight)
+                            .accessibilityLabel(Text(L("album.complete")))
+                    }
+                    if let end = album.seasonEnd, end > Date() {
+                        TimerLabel(until: end, font: Theme.font(13, .bold), color: Theme.goldLight)
+                            .fixedSize()
+                    }
                 }
-            }
-            ProgressBar(value: album.progress, height: 20, tint: Theme.green,
-                        label: "\(album.uniqueOwnedCount)/\(album.totalCards)")
-            if album.isAlbumComplete {
-                Label(L("album.complete"), systemImage: "crown.fill")
-                    .font(Theme.font(15, .heavy))
-                    .foregroundColor(Theme.goldLight)
+                KitProgressBar(value: album.progress, fill: .green, height: 22,
+                               label: "\(album.uniqueOwnedCount)/\(album.totalCards)")
+                    .frame(height: 22)
             }
         }
-        .padding(album.seasonBackgroundName.flatMap { UIKitArt.image($0) } != nil ? 10 : 0)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
         .background(seasonScene)
     }
 
-    /// Spring season: the blooming garden card scene behind the header (darkened for the light text).
+    /// Season scene (spring garden etc.) behind the header, darkened for the light text; dark glass otherwise.
     @ViewBuilder private var seasonScene: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         if let name = album.seasonBackgroundName, let bg = UIKitArt.image(name) {
             GeometryReader { geo in
                 Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
@@ -77,8 +82,12 @@ struct AlbumView: View {
                     .clipped()
                     .overlay(Color.black.opacity(0.4))
             }
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Theme.gold.opacity(0.8), lineWidth: 1.5))
             .accessibilityHidden(true)
+        } else {
+            shape.fill(Color.black.opacity(0.38))
+                .overlay(shape.strokeBorder(Theme.gold.opacity(0.7), lineWidth: 1.5))
         }
     }
 
@@ -90,18 +99,24 @@ struct AlbumView: View {
                 HStack(spacing: 6) {
                     SymbolArt("rectangle.stack.fill", art: "it_pack_blue", size: 17, color: .white)
                     Text(LF("album.open_packs", economy.totalPendingPacks))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
             }
             .buttonStyle(BulgeButtonStyle(kind: .primary, fullWidth: true, fontSize: 16))
             .disabled(economy.totalPendingPacks == 0)
             .opacity(economy.totalPendingPacks == 0 ? 0.6 : 1)
+            .juicePulse(economy.totalPendingPacks > 0, amount: 0.03, period: 1.6)
 
             Button {
                 router.push(.starChest)
             } label: {
                 HStack(spacing: 6) {
-                    SymbolArt("sparkles", art: BlestkiIcon.artName, size: 17, color: Theme.ink)
+                    SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: 17, color: Theme.ink)
+                    SymbolArt("sparkles", art: BlestkiIcon.artName, size: 13, color: Theme.ink)
                     Text("\(economy.blestki)")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
             }
             .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 16))
@@ -109,122 +124,210 @@ struct AlbumView: View {
         }
     }
 
-    /// Winter Tale exclusives (art 270-284): won in winter-themed events, shown during the holidays or once owned.
-    @ViewBuilder private var winterTale: some View {
+    // MARK: Pager
+
+    private var showsWinter: Bool {
         let cards = album.winterExclusives
-        let ownedCount = cards.filter { album.isOwned($0.id) }.count
-        if !cards.isEmpty, EventCalendar.isWinterDay(Date()) || ownedCount > 0 {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(CoreLocale.text("event.winter_tale.title", fallback: "Winter Tale"))
-                        .font(Theme.font(17, .heavy))
-                        .foregroundColor(.white)
-                        .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
-                    Spacer()
-                    Text("\(ownedCount)/\(cards.count)")
-                        .font(Theme.font(14, .heavy))
-                        .foregroundColor(Theme.goldLight)
-                        .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+        return !cards.isEmpty && (EventCalendar.isWinterDay(Date()) || cards.contains { album.isOwned($0.id) })
+    }
+
+    private func pager(size: CGSize) -> some View {
+        let spacing: CGFloat = 12
+        let controlsH: CGFloat = 44
+        let cols = size.width > 700 ? 4 : (size.width > 520 ? 3 : 2)
+        let areaH = max(120, size.height - controlsH)
+        let rows = max(1, min(3, Int((areaH + spacing) / (135 + spacing))))
+        let perPage = cols * rows
+        let setPages = album.sets.collectionPages(of: perPage)
+        let winter = showsWinter
+        let count = setPages.count + (winter ? 1 : 0)
+        let tileW = (size.width - CGFloat(cols - 1) * spacing) / CGFloat(cols)
+        let tileH = (areaH - CGFloat(rows - 1) * spacing) / CGFloat(rows)
+        let current = min(page, max(0, count - 1))
+        return VStack(spacing: 6) {
+            TabView(selection: Binding(get: { current }, set: { page = $0 })) {
+                if winter {
+                    winterTale(size: CGSize(width: size.width, height: areaH))
+                        .tag(0)
                 }
-                HStack(spacing: 8) {
-                    ForEach(cards) { card in
-                        let owned = album.isOwned(card.id)
-                        Button {
-                            guard owned else { AppRouter.shared.showToast(L("album.winter_tale.hint")); return }
-                            SoundEngine.shared.play(.cardFlip)
-                            AppRouter.shared.push(.cardDetail(card.id))
-                        } label: {
-                            CardView(card: card, owned: owned, isNew: album.isUnseen(card.id), width: 70)
+                ForEach(Array(setPages.enumerated()), id: \.offset) { idx, sets in
+                    VStack(spacing: spacing) {
+                        ForEach(Array(sets.collectionPages(of: cols).enumerated()), id: \.offset) { _, row in
+                            HStack(spacing: spacing) {
+                                ForEach(row) { set in
+                                    setTile(set, size: CGSize(width: tileW, height: tileH))
+                                }
+                                if row.count < cols {
+                                    ForEach(0..<(cols - row.count), id: \.self) { _ in
+                                        Color.clear.frame(width: tileW, height: tileH)
+                                    }
+                                }
+                            }
                         }
-                        .buttonStyle(.plain)
-                        .frame(maxWidth: .infinity)
+                        Spacer(minLength: 0)
                     }
+                    .frame(width: size.width, height: areaH, alignment: .top)
+                    .tag(idx + (winter ? 1 : 0))
                 }
             }
-            .padding(10)
-            .background {
-                // second winter scene (art 281) behind the strip; snowy gradient when the art is missing
-                if let bg = UIKitArt.image("card_bg_winter_rink") {
-                    GeometryReader { geo in
-                        Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
-                            .frame(width: geo.size.width, height: geo.size.height)
-                            .clipped()
-                            .overlay(Color.black.opacity(0.3))
-                    }
-                } else {
-                    LinearGradient(colors: [Color(hex: "#2E5D9A"), Color(hex: "#BFE6FF")], startPoint: .top, endPoint: .bottom)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldLight, lineWidth: 2))
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: areaH)
+            CollectionPageControl(page: Binding(get: { current }, set: { page = $0 }), count: count)
+                .frame(height: controlsH - 6)
         }
     }
 
-    /// Set scene (art 226-237) with its best hand-painted portrait (238-269); circle + symbol fallback.
-    @ViewBuilder private func setEmblem(_ set: CardSetDef) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+    /// Winter Tale exclusives (art 270-284): won in winter-themed events, shown during the holidays or once owned.
+    private func winterTale(size: CGSize) -> some View {
+        let cards = album.winterExclusives
+        let ownedCount = cards.filter { album.isOwned($0.id) }.count
+        let n = CGFloat(max(1, cards.count))
+        let cardW = max(60, min(130, (size.width - 20 - (n - 1) * 8) / n, (size.height - 70) / 1.36))
+        return VStack(spacing: 10) {
+            HStack {
+                Text(CoreLocale.text("event.winter_tale.title", fallback: "Winter Tale"))
+                    .font(Theme.heading(22))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+                Spacer()
+                CollectionRing(value: Double(ownedCount) / Double(max(1, cards.count)), color: Color(hex: "#7FC8FF"),
+                               size: 46, label: "\(ownedCount)/\(cards.count)")
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                ForEach(cards) { card in
+                    let owned = album.isOwned(card.id)
+                    Button {
+                        guard owned else { AppRouter.shared.showToast(L("album.winter_tale.hint")); return }
+                        SoundEngine.shared.play(.cardFlip)
+                        AppRouter.shared.push(.cardDetail(card.id))
+                    } label: {
+                        CardView(card: card, owned: owned, isNew: album.isUnseen(card.id), width: cardW)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(width: size.width, height: size.height)
+        .background {
+            // second winter scene (art 281) behind the page; snowy gradient when the art is missing
+            if let bg = UIKitArt.image("card_bg_winter_rink") {
+                Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                    .frame(width: size.width, height: size.height)
+                    .clipped()
+                    .overlay(Color.black.opacity(0.25))
+            } else {
+                LinearGradient(colors: [Color(hex: "#2E5D9A"), Color(hex: "#BFE6FF")], startPoint: .top, endPoint: .bottom)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            if UIKitArt.has("it_frame_silver") {
+                PaintedFrame(name: "it_frame_silver", width: min(size.width, size.height) * 0.55)
+            } else {
+                RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.goldLight, lineWidth: 2)
+            }
+        }
+    }
+
+    // MARK: Set cover
+
+    /// Set scene (art 226-237) with its best hand-painted portrait (238-269); colour + symbol fallback.
+    @ViewBuilder private func setScene(_ set: CardSetDef, size: CGSize) -> some View {
         if let bg = UIKitArt.image("card_bg_\(set.id)") {
             let star = album.cards(inSet: set.id).sorted { $0.rarity > $1.rarity }
                 .first { UIKitArt.has("card_\($0.id)") }
             ZStack {
                 Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                    .frame(width: size.width, height: size.height)
+                    .clipped()
                 if let star, let ui = UIKitArt.image("card_\(star.id)") {
-                    Image(uiImage: ui).resizable().interpolation(.high).aspectRatio(contentMode: .fit).padding(4)
+                    Image(uiImage: ui).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                        .padding(.horizontal, size.width * 0.12)
+                        .padding(.top, size.height * 0.1)
+                        .padding(.bottom, size.height * 0.3)
+                        .shadow(color: .black.opacity(0.35), radius: 3, y: 3)
                 }
             }
-            .frame(width: 72, height: 72)
-            .clipShape(shape)
-            .overlay(shape.strokeBorder(Color(hex: set.color), lineWidth: 2.5))
-            .shadow(color: .black.opacity(0.25), radius: 2, y: 2)
         } else {
             ZStack {
-                Circle()
-                    .fill(LinearGradient(colors: [Color(hex: set.color).opacity(0.7), Color(hex: set.color)],
-                                         startPoint: .top, endPoint: .bottom))
+                LinearGradient(colors: [Color(hex: set.color).opacity(0.7), Color(hex: set.color)],
+                               startPoint: .top, endPoint: .bottom)
                 Image(systemName: set.symbol)
-                    .font(.system(size: 26, weight: .bold))
+                    .font(.system(size: min(size.width, size.height) * 0.3, weight: .bold))
                     .foregroundColor(.white)
+                    .padding(.bottom, size.height * 0.2)
             }
-            .frame(width: 58, height: 58)
         }
     }
 
-    private func setTile(_ set: CardSetDef) -> some View {
+    private func setTile(_ set: CardSetDef, size: CGSize) -> some View {
         let owned = album.ownedCount(inSet: set.id)
         let total = max(1, album.cards(inSet: set.id).count)
         let complete = album.isSetComplete(set.id)
         let unseen = album.cards(inSet: set.id).filter { album.isUnseen($0.id) }.count
+        let frameName = complete ? "it_frame_gold" : "it_frame_bronze"
+        let frameW = min(size.width, size.height) * 0.7
+        let border = UIKitArt.has(frameName) ? CardFrameArt.border(width: frameW) : 3
+        let ring = min(52, max(38, size.height * 0.3))
         return Button {
             SoundEngine.shared.play(.click)
             router.push(.albumSet(set.id))
         } label: {
-            VStack(spacing: 6) {
-                ZStack {
-                    setEmblem(set)
+            ZStack(alignment: .bottom) {
+                setScene(set, size: size)
+                    .frame(width: size.width, height: size.height)
+                // name plate across the bottom: the full set name, two lines and shrinking rather than clipped
+                Text(set.name)
+                    .font(Theme.heading(min(18, size.width * 0.11)))
+                    .foregroundColor(.white)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .allowsTightening(true)
+                    .shadow(color: .black.opacity(0.85), radius: 0, x: 0, y: 1.5)
+                    .padding(.horizontal, border + 4)
+                    .padding(.top, 14)
+                    .padding(.bottom, border + 2)
+                    .frame(width: size.width)
+                    .background(LinearGradient(colors: [Color.black.opacity(0), Color.black.opacity(0.75)],
+                                               startPoint: .top, endPoint: .bottom))
+            }
+            .frame(width: size.width, height: size.height)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay {
+                if UIKitArt.has(frameName) {
+                    PaintedFrame(name: frameName, width: frameW)
+                } else {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(complete ? Theme.gold : Color(hex: set.color), lineWidth: 3)
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                CollectionRing(value: Double(owned) / Double(total), color: Color(hex: set.color), size: ring,
+                               label: "\(owned)/\(total)")
+                    .padding(border * 0.6)
+            }
+            .overlay(alignment: .topLeading) {
+                Group {
                     if complete {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundColor(Theme.coin)
-                            .offset(x: 30, y: -28)
+                        TodayCheckBadge(size: ring * 0.62)
+                    } else {
+                        SetChestArt(open: false, size: ring * 0.75, rays: false)
                     }
                 }
-                Text(set.name)
-                    .font(Theme.font(13, .heavy))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                ProgressBar(value: Double(owned) / Double(total), height: 12, tint: Color(hex: set.color))
-                Text("\(owned)/\(total)")
-                    .font(Theme.font(11, .bold))
-                    .foregroundColor(Theme.inkSoft)
+                .padding(border * 0.7)
             }
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.creamGradient))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(complete ? Theme.gold : Theme.goldDark.opacity(0.5), lineWidth: complete ? 3 : 1.5))
-            .overlay(alignment: .topTrailing) { Badge(count: unseen).offset(x: 4, y: -4) }
+            .overlay(alignment: .topTrailing) { Badge(count: unseen).offset(x: 6, y: -6) }
+            .shadow(color: complete ? Theme.gold.opacity(0.6) : .black.opacity(0.35), radius: complete ? 7 : 4, x: 0, y: 3)
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: "\(set.name), \(owned)/\(total)"))
     }
 }
 
@@ -235,63 +338,42 @@ struct AlbumSetView: View {
     @ObservedObject private var economy = Economy.shared
     @State private var jokerCard: CardDef?
 
+    private var showsJokers: Bool {
+        economy.jokerCount(.silver) + economy.jokerCount(.gold) > 0 && !album.isSetComplete(setId)
+    }
+
     var body: some View {
         let set = album.sets.first(where: { $0.id == setId })
         let cards = album.cards(inSet: setId)
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
             ScreenHeader(title: set?.name ?? "", onBack: onClose)
-            ScrollView {
-                VStack(spacing: 14) {
-                    if economy.jokerCount(.silver) + economy.jokerCount(.gold) > 0 && !album.isSetComplete(setId) {
-                        JokerPanel(setId: setId)
-                    }
-                    if let set {
-                        VStack(spacing: 6) {
-                            Text(LF("album.set_progress", album.ownedCount(inSet: setId), cards.count))
-                                .font(Theme.font(16, .heavy))
-                                .foregroundColor(Theme.ink)
-                            VStack(spacing: 4) {
-                                Text(L("album.set_reward"))
-                                    .font(Theme.font(13, .bold))
-                                    .foregroundColor(Theme.inkSoft)
-                                RewardRow(reward: set.reward, iconSize: 20)
-                            }
-                            if album.isSetComplete(setId) {
-                                Label(L("album.set_done"), systemImage: "checkmark.seal.fill")
-                                    .font(Theme.font(14, .heavy))
-                                    .foregroundColor(Theme.greenDark)
-                            }
+            GeometryReader { geo in
+                // The whole set as one illustrated album page: the hero band (progress ring, big reward chest),
+                // jokers, then the 3x3 card slots sized to fit what is left, so nothing scrolls.
+                let heroH: CGFloat = 128
+                let jokerH: CGFloat = showsJokers ? 70 : 0
+                let gap: CGFloat = 10
+                let rows = CGFloat(max(1, (cards.count + 2) / 3))
+                let gridH = geo.size.height - heroH - jokerH - gap * 2 - 12
+                let byW = (min(geo.size.width, 560) - 32 - gap * 2) / 3
+                let byH = (gridH - gap * (rows - 1)) / rows / 1.36
+                let cw = max(72, min(150, byW, byH))
+                CollectionsFit {
+                    VStack(spacing: gap) {
+                        if let set {
+                            hero(set, cards: cards)
+                                .frame(height: heroH)
                         }
-                        .creamPanel()
-                    }
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 14) {
-                        ForEach(cards) { card in
-                            let owned = album.isOwned(card.id)
-                            Button {
-                                guard owned else {
-                                    if economy.canUseJoker(.silver, cardId: card.id) || economy.canUseJoker(.gold, cardId: card.id) {
-                                        jokerCard = card
-                                    } else {
-                                        Haptics.shared.warning()
-                                    }
-                                    return
-                                }
-                                SoundEngine.shared.play(.cardFlip)
-                                AppRouter.shared.push(.cardDetail(card.id))
-                            } label: {
-                                CardView(card: card, owned: owned, isNew: album.isUnseen(card.id), width: 100)
-                                    .overlay(alignment: .bottomTrailing) {
-                                        if !owned && (economy.canUseJoker(.silver, cardId: card.id) || economy.canUseJoker(.gold, cardId: card.id)) {
-                                            JokerMark()
-                                                .offset(x: 4, y: 4)
-                                        }
-                                    }
-                            }
-                            .buttonStyle(.plain)
+                        if showsJokers {
+                            JokerPanel(setId: setId)
                         }
+                        grid(cards, cardWidth: cw, gap: gap)
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+                    .frame(maxWidth: 560)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(16)
             }
         }
         .museumBackground("bg_collections")
@@ -311,6 +393,102 @@ struct AlbumSetView: View {
             Analytics.screen("album_set")
             album.logAlbumOpen(setId: setId)
         }
+    }
+
+    /// Set scene with the progress ring, the reward and the big set chest (open once the set is done).
+    private func hero(_ set: CardSetDef, cards: [CardDef]) -> some View {
+        let owned = album.ownedCount(inSet: setId)
+        let complete = album.isSetComplete(setId)
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        return HStack(spacing: 10) {
+            CollectionRing(value: Double(owned) / Double(max(1, cards.count)), color: Color(hex: set.color), size: 70,
+                           label: "\(owned)/\(cards.count)")
+                .accessibilityLabel(Text(LF("album.set_progress", owned, cards.count)))
+            VStack(alignment: .leading, spacing: 5) {
+                Text(complete ? L("album.set_done") : L("album.set_reward"))
+                    .font(Theme.heading(18))
+                    .foregroundColor(complete ? Theme.goldLight : .white)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .shadow(color: .black.opacity(0.8), radius: 0, x: 0, y: 1.5)
+                RewardRow(reward: set.reward, iconSize: 18)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(Theme.cream.opacity(0.92)))
+                    .overlay(Capsule().strokeBorder(Theme.gold, lineWidth: 1.5))
+                    .opacity(complete ? 0.7 : 1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            SetChestArt(open: complete, size: 86)
+                .juicePulse(!complete && owned >= cards.count - 1, amount: 0.05, period: 1.4)
+                .overlay(alignment: .bottomTrailing) {
+                    if complete { TodayCheckBadge(size: 28) }
+                }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background {
+            GeometryReader { geo in
+                ZStack {
+                    if let bg = UIKitArt.image("card_bg_\(set.id)") {
+                        Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .clipped()
+                    } else {
+                        Color(hex: set.color)
+                    }
+                    LinearGradient(colors: [Color.black.opacity(0.55), Color.black.opacity(0.15)],
+                                   startPoint: .leading, endPoint: .trailing)
+                }
+            }
+            .clipShape(shape)
+        }
+        .overlay {
+            if UIKitArt.has("it_frame_gold") {
+                PaintedFrame(name: "it_frame_gold", width: 96)
+            } else {
+                shape.strokeBorder(Theme.gold, lineWidth: 2.5)
+            }
+        }
+        .shadow(color: .black.opacity(0.35), radius: 6, x: 0, y: 3)
+    }
+
+    private func grid(_ cards: [CardDef], cardWidth: CGFloat, gap: CGFloat) -> some View {
+        VStack(spacing: gap) {
+            ForEach(Array(cards.collectionPages(of: 3).enumerated()), id: \.offset) { _, row in
+                HStack(spacing: gap) {
+                    ForEach(row) { card in
+                        cardSlot(card, width: cardWidth)
+                    }
+                }
+            }
+        }
+    }
+
+    private func cardSlot(_ card: CardDef, width: CGFloat) -> some View {
+        let owned = album.isOwned(card.id)
+        let jokerable = !owned && (economy.canUseJoker(.silver, cardId: card.id) || economy.canUseJoker(.gold, cardId: card.id))
+        return Button {
+            guard owned else {
+                if jokerable {
+                    jokerCard = card
+                } else {
+                    Haptics.shared.warning()
+                }
+                return
+            }
+            SoundEngine.shared.play(.cardFlip)
+            AppRouter.shared.push(.cardDetail(card.id))
+        } label: {
+            CardView(card: card, owned: owned, isNew: album.isUnseen(card.id), width: width)
+                .overlay(alignment: .bottomTrailing) {
+                    if jokerable {
+                        JokerMark()
+                            .offset(x: 4, y: 4)
+                    }
+                }
+        }
+        .buttonStyle(.plain)
     }
 
     private func useJoker(_ kind: JokerKind, _ card: CardDef) {

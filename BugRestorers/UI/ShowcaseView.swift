@@ -98,30 +98,131 @@ struct ShowcasePriceButtons: View {
 struct OutfitsView: View {
     @ObservedObject private var showcase = Showcase.shared
     @ObservedObject private var economy = Economy.shared
+    @State private var tab: OutfitsTab = .hero
 
+    enum OutfitsTab: Hashable {
+        case hero, mine, legends, sets, frames
+        var title: String {
+            switch self {
+            case .hero: return L("showcase.hero")
+            case .mine: return L("outfits.mine")
+            case .legends: return L("showcase.legends")
+            case .sets: return L("showcase.sets")
+            case .frames: return L("showcase.frames")
+            }
+        }
+    }
+
+    private var hasHero: Bool {
+        showcase.hero != nil || (showcase.dream.map { !$0.isOwned } ?? false)
+    }
+
+    private var tabs: [OutfitsTab] {
+        var t: [OutfitsTab] = []
+        if hasHero { t.append(.hero) }
+        t.append(.mine)
+        t.append(.legends)
+        if !showcase.items(kind: .setRest).isEmpty { t.append(.sets) }
+        if !(showcase.items(kind: .frame) + showcase.items(kind: .pedestal)).isEmpty { t.append(.frames) }
+        return t
+    }
+
+    // Sections as tabs (legend of the week, mine, legends, sets, frames) with paged grids instead of one
+    // long scrolling page.
     var body: some View {
-        ScrollView {
-            VStack(spacing: 14) {
-                if let hero = showcase.hero {
-                    ShowcaseHeroCard(item: hero)
-                }
-                if let dream = showcase.dream, !dream.isOwned {
-                    DreamCard(item: dream)
-                }
-                MyOutfitsSection()
-                ShowcaseGrid(title: L("showcase.legends"), items: showcase.items(kind: .skin))
-                let rest = showcase.items(kind: .setRest)
-                if !rest.isEmpty {
-                    ShowcaseGrid(title: L("showcase.sets"), items: rest)
-                }
-                let frames = showcase.items(kind: .frame) + showcase.items(kind: .pedestal)
-                if !frames.isEmpty {
-                    ShowcaseGrid(title: L("showcase.frames"), items: frames)
+        let list = tabs
+        let current = list.contains(tab) ? tab : (list.first ?? .mine)
+        VStack(spacing: 10) {
+            HStack(spacing: 4) {
+                ForEach(list, id: \.self) { t in
+                    tabButton(t, on: t == current)
                 }
             }
-            .padding(16)
+            .padding(4)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.35)))
+            GeometryReader { geo in
+                switch current {
+                case .hero:
+                    CollectionsFit {
+                        VStack(spacing: 14) {
+                            if let hero = showcase.hero {
+                                ShowcaseHeroCard(item: hero)
+                            }
+                            if let dream = showcase.dream, !dream.isOwned {
+                                DreamCard(item: dream)
+                            }
+                        }
+                    }
+                case .mine:
+                    CollectionsFit { MyOutfitsSection() }
+                case .legends:
+                    ShowcasePagedGrid(items: showcase.items(kind: .skin), size: geo.size)
+                case .sets:
+                    ShowcasePagedGrid(items: showcase.items(kind: .setRest), size: geo.size)
+                case .frames:
+                    ShowcasePagedGrid(items: showcase.items(kind: .frame) + showcase.items(kind: .pedestal), size: geo.size)
+                }
+            }
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
         .onAppear { showcase.logView(placement: "collections") }
+    }
+
+    private func tabButton(_ t: OutfitsTab, on: Bool) -> some View {
+        Button {
+            Haptics.shared.selection()
+            withAnimation(.easeInOut(duration: 0.2)) { tab = t }
+        } label: {
+            Text(t.title)
+                .font(Theme.font(12, .heavy))
+                .foregroundColor(on ? Theme.ink : Theme.textOnDarkSoft)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .allowsTightening(true)
+                .frame(maxWidth: .infinity, minHeight: 34)
+                .padding(.vertical, 3)
+                .padding(.horizontal, 2)
+                .background(RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(on ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.clear)))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Showcase items as pages of 3-column tiles with page dots (no endless scroll).
+struct ShowcasePagedGrid: View {
+    let items: [ShowcaseItem]
+    let size: CGSize
+    @State private var page = 0
+
+    var body: some View {
+        let spacing: CGFloat = 10
+        let controlsH: CGFloat = 44
+        let cols = size.width > 600 ? 5 : 3
+        let areaH = max(140, size.height - controlsH)
+        let rows = max(1, Int((areaH + spacing) / (132 + spacing)))
+        let pages = items.collectionPages(of: cols * rows)
+        let current = min(page, max(0, pages.count - 1))
+        VStack(spacing: 6) {
+            TabView(selection: Binding(get: { current }, set: { page = $0 })) {
+                ForEach(Array(pages.enumerated()), id: \.offset) { idx, pageItems in
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: cols), spacing: spacing) {
+                        ForEach(pageItems) { item in
+                            ShowcaseTile(item: item)
+                        }
+                    }
+                    .frame(width: size.width, height: areaH, alignment: .top)
+                    .tag(idx)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: areaH)
+            CollectionPageControl(page: Binding(get: { current }, set: { page = $0 }), count: pages.count)
+                .frame(height: controlsH - 6)
+        }
     }
 }
 
@@ -297,8 +398,7 @@ struct ShowcaseTile: View {
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(SkinText.rarityColor(item.rarity), lineWidth: 2))
             .overlay(alignment: .topTrailing) {
                 if item.isOwned {
-                    Image(systemName: "checkmark.seal.fill")
-                        .foregroundColor(Theme.green)
+                    TodayCheckBadge(size: 22)
                         .padding(4)
                 }
             }
@@ -352,11 +452,10 @@ struct MyOutfitsSection: View {
                     .font(Theme.font(13, .semibold))
                     .foregroundColor(Theme.textOnDarkSoft)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(owned) { skin in
-                            OwnedSkinTile(skin: skin)
-                        }
+                // a wrapped grid of tiles (it used to be a thin sideways-scrolling strip)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], spacing: 10) {
+                    ForEach(owned) { skin in
+                        OwnedSkinTile(skin: skin)
                     }
                 }
             }
@@ -379,7 +478,8 @@ struct OwnedSkinTile: View {
             Text(skin.name)
                 .font(Theme.font(11, .heavy))
                 .foregroundColor(Theme.ink)
-                .lineLimit(1)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
                 .minimumScaleFactor(0.6)
                 .frame(width: 92)
             if equipped {
@@ -436,7 +536,7 @@ struct ShowcaseItemView: View {
             ScreenHeader(title: showcase.item(itemId).map { SkinText.name($0) } ?? "", onBack: onClose)
                 .padding(.horizontal, 16)
             if let item = showcase.item(itemId) {
-                ScrollView {
+                CollectionsFit {
                     ShowcaseItemBody(item: item, onClose: onClose)
                         .padding(16)
                 }

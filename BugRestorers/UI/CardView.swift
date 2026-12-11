@@ -22,77 +22,55 @@ struct CardView: View {
     var body: some View {
         let rc = Theme.rarityColor(card.rarity)
         let setColor = Album.shared.sets.first(where: { $0.id == card.setId }).map { Color(hex: $0.color) } ?? Theme.gold
-        VStack(spacing: width * 0.03) {
-            ZStack {
-                if let bg = UIKitArt.image(card.bgImageName) {
-                    // set scene (art 226-237); the portrait sits in the calm centre
-                    Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
-                        .frame(width: width * 0.86, height: width * 0.86)
-                        .clipShape(RoundedRectangle(cornerRadius: width * 0.1, style: .continuous))
-                        .saturation(owned ? 1 : 0.2)
-                } else {
-                    RoundedRectangle(cornerRadius: width * 0.1, style: .continuous)
-                        .fill(LinearGradient(colors: [setColor.opacity(0.35), setColor.opacity(0.75)], startPoint: .top, endPoint: .bottom))
+        let frameName = CardFrameArt.name(rarity: card.rarity)
+        let framed = UIKitArt.has(frameName)
+        let height = width * 1.36
+        // Content sits inside the painted frame's border (slightly under it so no gap shows).
+        let inset = framed ? CardFrameArt.border(width: width) * 0.82 : width * 0.05
+        let innerW = width - inset * 2
+        let innerH = height - inset * 2
+        let sceneH = innerH * 0.66
+        let corner = width * 0.12
+        ZStack {
+            RoundedRectangle(cornerRadius: corner, style: .continuous).fill(Theme.creamGradient)
+            VStack(spacing: 0) {
+                scene(setColor: setColor, size: CGSize(width: innerW, height: sceneH))
+                    .frame(width: innerW, height: sceneH)
+                    .clipped()
+                // name plate: stars + the full name (two lines, shrinks instead of clipping)
+                VStack(spacing: width * 0.015) {
+                    RarityStars(rarity: card.rarity, size: max(7, width * 0.075))
+                    Text(owned ? card.name : "? ? ?")
+                        .font(Theme.font(max(9, width * 0.105), .heavy))
+                        .foregroundColor(Theme.ink)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.4)
+                        .allowsTightening(true)
+                        .padding(.horizontal, width * 0.03)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                if owned, let portrait = UIKitArt.image("card_\(card.id)") {
-                    // hand-made portrait for rare cards (art 238-269)
-                    Image(uiImage: portrait).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                        .padding(width * 0.04)
-                } else if owned {
-                    BugShape(species: species, art: card.art)
-                        .padding(width * 0.06)
-                } else {
-                    // Locked: the bug's dark silhouette over the set scene (sets look different, not nine
-                    // identical "?" boxes); a small "?" badge in the corner.
-                    Group {
-                        if let sprite = BugSprites.image(species.rawValue, pose: "master") {
-                            sprite.resizable().interpolation(.medium).aspectRatio(contentMode: .fit)
-                                .padding(width * 0.05)
-                        } else {
-                            BugShape(species: species, art: card.art)
-                                .padding(width * 0.06)
-                        }
-                    }
-                    .colorMultiply(.black)
-                    .opacity(0.72)
-                    .shadow(color: Theme.cream.opacity(0.35), radius: 2)
-                    Image(systemName: "questionmark")
-                        .font(.system(size: width * 0.13, weight: .heavy))
-                        .foregroundColor(Theme.cream)
-                        .frame(width: width * 0.22, height: width * 0.22)
-                        .background(Circle().fill(Color.black.opacity(0.55)))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                        .padding(width * 0.05)
-                }
+                .padding(.top, width * 0.02)
+                .padding(.bottom, framed ? width * 0.025 : width * 0.04)
+                .frame(width: innerW, height: innerH - sceneH)
+                .background(LinearGradient(colors: [Theme.cream, Color(hex: "#F3DFB4")], startPoint: .top, endPoint: .bottom))
             }
-            .frame(width: width * 0.86, height: width * 0.86)
-            // Long names ("Дубовая божья коровка") wrap to 2 lines and shrink, inset from the rarity border
-            // (they ran under both card edges in the pack reveal).
-            Text(owned ? card.name : "? ? ?")
-                .font(Theme.font(max(9, width * 0.11), .heavy))
-                .foregroundColor(Theme.ink)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.5)
-                .padding(.horizontal, max(4, width * 0.08))
-                .frame(maxWidth: .infinity)
-            RarityStars(rarity: card.rarity, size: max(7, width * 0.08))
-        }
-        .padding(.vertical, width * 0.06)
-        .frame(width: width, height: width * 1.36)
-        .background(RoundedRectangle(cornerRadius: width * 0.12, style: .continuous).fill(Theme.creamGradient))
-        .overlay {
+            .frame(width: innerW, height: innerH)
+            .clipShape(RoundedRectangle(cornerRadius: width * 0.05, style: .continuous))
             if isFoil {
-                FoilShine(cornerRadius: width * 0.12)
+                FoilShine(cornerRadius: corner)
+            }
+            if framed {
+                PaintedFrame(name: frameName, width: width)
+            } else {
+                RoundedRectangle(cornerRadius: corner, style: .continuous).strokeBorder(rc, lineWidth: max(2, width * 0.04))
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: width * 0.12, style: .continuous).strokeBorder(rc, lineWidth: max(2, width * 0.04)))
+        .frame(width: width, height: height)
         .overlay(alignment: .topLeading) {
             if card.exclusive {
-                Image(systemName: "crown.fill")
-                    .font(.system(size: max(10, width * 0.14), weight: .bold))
-                    .foregroundColor(Theme.gold)
-                    .padding(width * 0.06)
+                SymbolArt("crown.fill", art: "it_icon_crown", size: max(10, width * 0.14), color: Theme.gold)
+                    .offset(x: -width * 0.03, y: -width * 0.04)
             }
         }
         .overlay(alignment: .topTrailing) {
@@ -100,13 +78,61 @@ struct CardView: View {
                 Text(L("card.new"))
                     .font(Theme.font(max(8, width * 0.1), .heavy))
                     .foregroundColor(.white)
+                    .lineLimit(1)
+                    .fixedSize()
                     .padding(.horizontal, 5)
                     .padding(.vertical, 2)
                     .background(Capsule().fill(Theme.red))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.8), lineWidth: 1))
                     .offset(x: 4, y: -4)
             }
         }
         .shadow(color: card.rarity >= 4 && owned ? rc.opacity(0.7) : .black.opacity(0.3), radius: card.rarity >= 4 ? 8 : 4, x: 0, y: 3)
+    }
+
+    /// Set scene (art 226-237) with the portrait, or the locked silhouette.
+    @ViewBuilder private func scene(setColor: Color, size: CGSize) -> some View {
+        ZStack {
+            if let bg = UIKitArt.image(card.bgImageName) {
+                Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
+                    .frame(width: size.width, height: size.height)
+                    .clipped()
+                    .saturation(owned ? 1 : 0.2)
+            } else {
+                LinearGradient(colors: [setColor.opacity(0.35), setColor.opacity(0.75)], startPoint: .top, endPoint: .bottom)
+            }
+            if owned, let portrait = UIKitArt.image("card_\(card.id)") {
+                // hand-made portrait for rare cards (art 238-269)
+                Image(uiImage: portrait).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    .padding(width * 0.03)
+                    .shadow(color: .black.opacity(0.3), radius: 2, y: 2)
+            } else if owned {
+                BugShape(species: species, art: card.art)
+                    .padding(width * 0.06)
+            } else {
+                // Locked: the bug's dark silhouette over the set scene (sets look different, not nine
+                // identical "?" boxes); a small "?" badge in the corner.
+                Group {
+                    if let sprite = BugSprites.image(species.rawValue, pose: "master") {
+                        sprite.resizable().interpolation(.medium).aspectRatio(contentMode: .fit)
+                            .padding(width * 0.05)
+                    } else {
+                        BugShape(species: species, art: card.art)
+                            .padding(width * 0.06)
+                    }
+                }
+                .colorMultiply(.black)
+                .opacity(0.72)
+                .shadow(color: Theme.cream.opacity(0.35), radius: 2)
+                Text(verbatim: "?")
+                    .font(Theme.display(width * 0.14))
+                    .foregroundColor(Theme.cream)
+                    .frame(width: width * 0.22, height: width * 0.22)
+                    .background(Circle().fill(Color.black.opacity(0.55)))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(width * 0.04)
+            }
+        }
     }
 }
 
@@ -171,73 +197,18 @@ struct CardDetailView: View {
 
     var body: some View {
         let card = album.card(id: cardId)
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
             ScreenHeader(title: card?.name ?? "", onBack: onClose)
             if let card {
-                let species = Species(rawValue: card.species) ?? .ant
-                let level = album.speciesLevel(card.species)
-                let equipped = album.equippedCard(for: card.species)?.id == card.id
-                ScrollView {
-                    VStack(spacing: 16) {
-                        CardView(card: card, owned: album.isOwned(card.id), width: 210)
-                        VStack(spacing: 8) {
-                            HStack {
-                                Text(species.displayName)
-                                    .font(Theme.display(20))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
-                                    .foregroundColor(Theme.ink)
-                                Spacer()
-                                RarityStars(rarity: card.rarity, size: 16)
-                            }
-                            Text(species.ruleText)
-                                .font(Theme.font(14, .semibold))
-                                .foregroundColor(Theme.inkSoft)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Divider()
-                            Text(card.fact)
-                                .font(Theme.bodyFont)
-                                .foregroundColor(Theme.ink)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Divider()
-                            HStack {
-                                Text(LF("card.species_level", level))
-                                    .font(Theme.font(16, .heavy))
-                                    .foregroundColor(Theme.ink)
-                                Spacer()
-                                Text(LF("card.unique", album.uniqueCards(ofSpecies: card.species)))
-                                    .font(Theme.font(13, .bold))
-                                    .foregroundColor(Theme.inkSoft)
-                            }
-                            ProgressBar(value: Double(level) / 5, height: 14, tint: Theme.accent)
-                            Text(level >= 5 ? L("card.bonus_gold") : (level >= 3 ? L("card.bonus_charge") : L("card.bonus_next")))
-                                .font(Theme.font(14, .bold))
-                                .foregroundColor(Theme.accentDark)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Text(LF("card.copies", album.copies(of: card.id)))
-                                .font(Theme.captionFont)
-                                .foregroundColor(Theme.inkSoft)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .creamPanel()
-
-                        if album.isOwned(card.id) {
-                            if equipped {
-                                PrimaryButton(L("card.in_squad"), systemImage: "checkmark.circle.fill", kind: .secondary, fullWidth: true) {}
-                                    .disabled(true)
-                            } else {
-                                PrimaryButton(L("card.equip"), systemImage: "person.crop.circle.badge.plus", kind: .green, fullWidth: true) {
-                                    if album.equip(card.id) {
-                                        Haptics.shared.success()
-                                        AppRouter.shared.showToast(L("card.equipped_toast"))
-                                    }
-                                }
-                            }
-                        }
+                GeometryReader { geo in
+                    // The card takes what the info panel and the button leave (~330 pt), so the whole page fits
+                    // from iPhone SE up without a scroll; a scroll appears only for huge Dynamic Type.
+                    let cw = max(120, min(240, geo.size.width * 0.62, (geo.size.height - 330) / 1.36))
+                    CollectionsFit {
+                        content(card, cardWidth: cw)
+                            .frame(maxWidth: 520)
+                            .frame(maxWidth: .infinity)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 30)
                 }
             }
         }
@@ -247,5 +218,95 @@ struct CardDetailView: View {
             album.logCardView(cardId)
             album.markSeen(cardId)
         }
+    }
+
+    @ViewBuilder private func content(_ card: CardDef, cardWidth: CGFloat) -> some View {
+        let species = Species(rawValue: card.species) ?? .ant
+        let level = album.speciesLevel(card.species)
+        let equipped = album.equippedCard(for: card.species)?.id == card.id
+        let owned = album.isOwned(card.id)
+        let foil = owned && Foil.owns(card.id)
+        VStack(spacing: 12) {
+            ZStack {
+                // painted sunburst behind an owned card, brighter for the rare ones
+                if owned, UIKitArt.has("ui_sunburst") {
+                    KitImage(name: "ui_sunburst")
+                        .frame(width: cardWidth * 1.7, height: cardWidth * 1.7)
+                        .opacity(card.rarity >= 4 ? 0.9 : 0.5)
+                        .accessibilityHidden(true)
+                }
+                CardView(card: card, owned: owned, width: cardWidth)
+                    // foil copies sweep their rainbow shine (CardView); every other owned card gets a gloss glint
+                    .juiceGlint(owned && !foil, period: 3.2, opacity: 0.45)
+            }
+            .frame(height: cardWidth * 1.36 + 8)
+
+            VStack(spacing: 7) {
+                HStack {
+                    Text(species.displayName)
+                        .font(Theme.display(20))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .foregroundColor(Theme.ink)
+                    Spacer()
+                    RarityStars(rarity: card.rarity, size: 16)
+                }
+                Text(species.ruleText)
+                    .font(Theme.font(14, .semibold))
+                    .foregroundColor(Theme.inkSoft)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(card.fact)
+                    .font(Theme.font(14, .semibold))
+                    .foregroundColor(Theme.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(8)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.55)))
+                HStack {
+                    Text(LF("card.species_level", level))
+                        .font(Theme.font(16, .heavy))
+                        .foregroundColor(Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Spacer()
+                    Text(LF("card.unique", album.uniqueCards(ofSpecies: card.species)))
+                        .font(Theme.font(13, .bold))
+                        .foregroundColor(Theme.inkSoft)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                ProgressBar(value: Double(level) / 5, height: 14, tint: Theme.accent)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(level >= 5 ? L("card.bonus_gold") : (level >= 3 ? L("card.bonus_charge") : L("card.bonus_next")))
+                        .font(Theme.font(14, .bold))
+                        .foregroundColor(Theme.accentDark)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(LF("card.copies", album.copies(of: card.id)))
+                        .font(Theme.captionFont)
+                        .foregroundColor(Theme.inkSoft)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+            .creamPanel()
+
+            if owned {
+                if equipped {
+                    PrimaryButton(L("card.in_squad"), systemImage: "checkmark.circle.fill", art: "ic_check", kind: .secondary, fullWidth: true) {}
+                        .disabled(true)
+                } else {
+                    PrimaryButton(L("card.equip"), systemImage: "person.crop.circle.badge.plus", art: "ic_beetle", kind: .green, fullWidth: true) {
+                        if album.equip(card.id) {
+                            Haptics.shared.success()
+                            AppRouter.shared.showToast(L("card.equipped_toast"))
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 16)
     }
 }

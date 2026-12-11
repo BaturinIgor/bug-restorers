@@ -23,10 +23,13 @@ struct MasterpieceView: View {
         let unlocked = min(goal, day + 1 + 2)
         VStack(spacing: 12) {
             EventHeader(event: event, onClose: onClose)
-            ScrollView {
-                VStack(spacing: 16) {
+            // Fits the screen when it can (grid sized to the space left); scrolls only when the tiers list
+            // is longer than the screen.
+            GeometryReader { geo in
+                CollectionsFit {
+                VStack(spacing: 14) {
                     MasterpieceGrid(painting: painting, done: done, unlocked: unlocked)
-                        .frame(maxWidth: 320)
+                        .frame(maxWidth: 320, maxHeight: max(200, geo.size.height * 0.48))
                     Text(done >= goal ? painting.localizedTitle : LF("masterpiece.progress", done, goal))
                         .font(Theme.font(18, .heavy))
                         .foregroundColor(Theme.textOnDark)
@@ -35,7 +38,7 @@ struct MasterpieceView: View {
                         .minimumScaleFactor(0.6)
                     if done < goal {
                         if done < unlocked {
-                            PrimaryButton(LF("masterpiece.play", done + 1), systemImage: "play.fill", kind: .green, fullWidth: true) {
+                            PrimaryButton(LF("masterpiece.play", done + 1), systemImage: "play.fill", art: "ic_play", kind: .green, fullWidth: true) {
                                 AppRouter.shared.requestLevel(.masterpiece(eventId: event.id, fragment: done))
                             }
                             .disabled(!event.isActive(at: events.now))
@@ -51,6 +54,9 @@ struct MasterpieceView: View {
                     EventTiersList(event: event)
                 }
                 .padding(16)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+                }
             }
         }
         .eventBackground(event)
@@ -76,9 +82,10 @@ struct MasterpieceGrid: View {
                                 Rectangle()
                                     .fill(LinearGradient(colors: [Color.white.opacity(0.12), Color.black.opacity(0.3)],
                                                          startPoint: .topLeading, endPoint: .bottomTrailing))
-                                Image(systemName: k < unlocked ? "paintbrush.pointed.fill" : "lock.fill")
-                                    .font(.system(size: min(w, h) * 0.3, weight: .bold))
-                                    .foregroundColor(Theme.cream.opacity(k < unlocked ? 0.9 : 0.5))
+                                SymbolArt(k < unlocked ? "paintbrush.pointed.fill" : "lock.fill",
+                                          art: k < unlocked ? "dig_brush" : "ic_lock",
+                                          size: min(w, h) * 0.3, color: Theme.cream.opacity(k < unlocked ? 0.9 : 0.5))
+                                    .opacity(k < unlocked ? 1 : 0.7)
                             }
                             .frame(width: w - 1, height: h - 1)
                             .position(x: (CGFloat(k % 3) + 0.5) * w, y: (CGFloat(k / 3) + 0.5) * h)
@@ -86,8 +93,13 @@ struct MasterpieceGrid: View {
                     }
                 }
             )
-            .padding(12)
-            .background(Theme.goldFrameGradient)
+            .padding(UIKitArt.has("it_frame_gold") ? 18 : 12)
+            .background(UIKitArt.has("it_frame_gold") ? AnyShapeStyle(Theme.backgroundDeep) : AnyShapeStyle(Theme.goldFrameGradient))
+            .overlay {
+                if UIKitArt.has("it_frame_gold") {
+                    PaintedFrame(name: "it_frame_gold", width: 156)
+                }
+            }
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .shadow(color: .black.opacity(0.45), radius: 10, x: 0, y: 5)
     }

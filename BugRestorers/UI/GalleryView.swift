@@ -99,6 +99,7 @@ struct GalleryView: View {
     @ObservedObject private var economy = Economy.shared
     @ObservedObject private var store = SaveStore.shared
     @State private var selected: GalleryHall = .hall(.renaissance)
+    @State private var page = 0
 
     private var halls: [GalleryHall] { Hall.allCases.map { GalleryHall.hall($0) } + [.masterpieces] }
 
@@ -120,73 +121,184 @@ struct GalleryView: View {
         VStack(spacing: 10) {
             HStack {
                 Text(L("gallery.title"))
-                    .font(Theme.heading(26))
+                    .font(Theme.heading(24))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.textOnDark)
+                    .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
                 Spacer()
                 InfoPill(systemImage: "photo.artframe",
-                         text: "\(store.state.completedPaintings.count)/\(PaintingStore.shared.paintings.count)")
+                         text: "\(store.state.completedPaintings.count)/\(PaintingStore.shared.paintings.count)",
+                         art: "medal_frame")
             }
             .padding(.horizontal, 16)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(halls) { h in
-                        let isOn = h == selected
-                        let total = paintings(h).count
-                        Button {
-                            Haptics.shared.selection()
-                            withAnimation(.easeInOut(duration: 0.2)) { selected = h }
-                        } label: {
-                            VStack(spacing: 1) {
-                                Text(h.title)
-                                    .font(Theme.font(14, .heavy))
-                                Text(total > 0 ? "\(done(h))/\(total)" : "-")
-                                    .font(Theme.font(11, .bold))
-                                    .opacity(0.8)
-                            }
-                            .foregroundColor(isOn ? Theme.ink : Theme.textOnDark)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
-                            .background(Capsule().fill(isOn ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.black.opacity(0.35))))
-                            .overlay(Capsule().strokeBorder(Theme.gold.opacity(0.7), lineWidth: 1.5))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+            hallPicker
                 .padding(.horizontal, 16)
-            }
 
-            ScrollView {
-                let list = paintings(selected)
-                if list.isEmpty {
-                    VStack(spacing: 10) {
-                        Image(systemName: "photo.on.rectangle.angled")
-                            .font(.system(size: 44, weight: .bold))
-                            .foregroundColor(Theme.gold)
-                        Text(L("gallery.empty"))
-                            .font(Theme.bodyFont)
-                            .foregroundColor(Theme.textOnDarkSoft)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(40)
-                } else {
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 18) {
-                        ForEach(list) { p in
-                            paintingCell(p, masterpiece: selected == .masterpieces)
-                        }
-                    }
-                    .padding(16)
-                }
+            // The hall's paintings as a paged wall of framed pictures (2x2 on iPhone SE, more on bigger
+            // screens): no endless scroll.
+            GeometryReader { geo in
+                wall(size: geo.size)
             }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
         }
         .padding(.top, 6)
         .onAppear(perform: claimHalls)
     }
 
-    private func paintingCell(_ p: Painting, masterpiece: Bool) -> some View {
+    // MARK: Hall picker (arrows + menu instead of a sideways-scrolling chip strip)
+
+    private var hallIndex: Int { halls.firstIndex(of: selected) ?? 0 }
+
+    private func select(_ h: GalleryHall) {
+        Haptics.shared.selection()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            selected = h
+            page = 0
+        }
+    }
+
+    private var hallPicker: some View {
+        let total = paintings(selected).count
+        return HStack(spacing: 8) {
+            hallArrow(back: true)
+            Menu {
+                ForEach(halls) { h in
+                    let t = paintings(h).count
+                    Button {
+                        select(h)
+                    } label: {
+                        Text(verbatim: t > 0 ? "\(h.title)  \(done(h))/\(t)" : h.title)
+                    }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    VStack(spacing: 0) {
+                        Text(selected.title)
+                            .font(Theme.heading(19))
+                            .foregroundColor(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.55)
+                            .shadow(color: Color(hex: "#5A1420"), radius: 0, x: 0, y: 1.5)
+                        Text(verbatim: total > 0 ? "\(done(selected))/\(total)" : "-")
+                            .font(Theme.display(13))
+                            .foregroundColor(Theme.goldLight)
+                    }
+                    .frame(maxWidth: .infinity)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 12, weight: .heavy))
+                        .foregroundColor(Theme.goldLight)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .background(Capsule().fill(LinearGradient(colors: [Color(hex: "#9C2C3A"), Color(hex: "#6A1724")],
+                                                          startPoint: .top, endPoint: .bottom)))
+                .overlay(Capsule().strokeBorder(Theme.goldLight, lineWidth: 2))
+                .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 2)
+            }
+            hallArrow(back: false)
+        }
+    }
+
+    private func hallArrow(back: Bool) -> some View {
+        let i = hallIndex
+        let target = back ? i - 1 : i + 1
+        let enabled = halls.indices.contains(target)
+        return Button {
+            guard enabled else { return }
+            select(halls[target])
+        } label: {
+            ZStack {
+                if UIKitArt.has("ui_round_back") {
+                    KitImage(name: "ui_round_back")
+                        .scaleEffect(x: back ? 1 : -1, y: 1)
+                } else {
+                    Circle().fill(Theme.goldGradient)
+                    Image(systemName: back ? "chevron.left" : "chevron.right")
+                        .font(.system(size: 15, weight: .heavy))
+                        .foregroundColor(Theme.ink)
+                }
+            }
+            .frame(width: 40, height: 40)
+        }
+        .buttonStyle(.plain)
+        .opacity(enabled ? 1 : 0.35)
+        .disabled(!enabled)
+    }
+
+    // MARK: Wall
+
+    @ViewBuilder private func wall(size: CGSize) -> some View {
+        let list = paintings(selected)
+        if list.isEmpty {
+            VStack(spacing: 12) {
+                SymbolArt("photo.on.rectangle.angled", art: "medal_frame", size: 50, color: Theme.gold)
+                Text(L("gallery.empty"))
+                    .font(Theme.bodyFont)
+                    .foregroundColor(Theme.textOnDark)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(24)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.black.opacity(0.35)))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            let spacing: CGFloat = 12
+            let controlsH: CGFloat = 44
+            let cols = size.width > 700 ? 4 : (size.width > 500 ? 3 : 2)
+            let areaH = max(160, size.height - controlsH)
+            let rows = max(1, min(3, Int((areaH + spacing) / (175 + spacing))))
+            let pages = list.collectionPages(of: cols * rows)
+            let cellW = (size.width - CGFloat(cols - 1) * spacing) / CGFloat(cols)
+            let cellH = (areaH - CGFloat(rows - 1) * spacing) / CGFloat(rows)
+            let current = min(page, max(0, pages.count - 1))
+            let masterpiece = selected == .masterpieces
+            VStack(spacing: 6) {
+                TabView(selection: Binding(get: { current }, set: { page = $0 })) {
+                    ForEach(Array(pages.enumerated()), id: \.offset) { idx, items in
+                        VStack(spacing: spacing) {
+                            ForEach(Array(items.collectionPages(of: cols).enumerated()), id: \.offset) { _, row in
+                                HStack(spacing: spacing) {
+                                    ForEach(row) { p in
+                                        paintingCell(p, masterpiece: masterpiece, size: CGSize(width: cellW, height: cellH))
+                                    }
+                                    if row.count < cols {
+                                        ForEach(0..<(cols - row.count), id: \.self) { _ in
+                                            Color.clear.frame(width: cellW, height: cellH)
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .frame(width: size.width, height: areaH, alignment: .top)
+                        .tag(idx)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .frame(height: areaH)
+                .id(selected.id)
+                CollectionPageControl(page: Binding(get: { current }, set: { page = $0 }), count: pages.count)
+                    .frame(height: controlsH - 6)
+            }
+        }
+    }
+
+    private func paintingCell(_ p: Painting, masterpiece: Bool, size: CGSize) -> some View {
         let frags = masterpiece ? Set([0, 1, 2, 3]) : Set(economy.fragmentsDone(paintingId: p.id))
+        let textH: CGFloat = 40
+        let boxW = size.width, boxH = max(60, size.height - textH - 4)
+        let frameName = masterpiece ? "it_frame_rainbow" : (frags.count == 4 ? "it_frame_gold" : (frags.isEmpty ? "it_frame_wood" : "it_frame_bronze"))
+        let frameRef = min(boxW, boxH) * 0.62
+        let border = UIKitArt.has(frameName) ? CardFrameArt.border(width: frameRef) * 0.85 : 6
+        let innerW = max(1, boxW - border * 2), innerH = max(1, boxH - border * 2)
+        // fill the frame's opening with the painting (cropped, centred), whatever its proportions
+        let r = CGFloat(max(1, p.width)) / CGFloat(max(1, p.height))
+        let fillW = innerW / innerH > r ? innerW : innerH * r
+        let fillH = innerW / innerH > r ? innerW / r : innerH
         return Button {
             guard !frags.isEmpty else {
                 AppRouter.shared.showToast(L("map.painting_hidden"))
@@ -195,30 +307,55 @@ struct GalleryView: View {
             SoundEngine.shared.play(.click)
             AppRouter.shared.push(.paintingDetail(p.id))
         } label: {
-            VStack(spacing: 6) {
-                FramedPainting(painting: p, revealed: frags, frame: 7)
-                Text(frags.isEmpty ? L("gallery.unknown") : p.localizedTitle)
-                    .font(Theme.font(14, .heavy))
-                    .foregroundColor(Theme.textOnDark)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .fixedSize(horizontal: false, vertical: true)
-                if frags.count == 4 {
-                    VStack(spacing: 0) {
-                        Text(verbatim: p.localizedAuthor).lineLimit(1).minimumScaleFactor(0.65)
-                        Text(verbatim: String(p.year)).opacity(0.8)
+            VStack(spacing: 4) {
+                PaintingThumb(painting: p, revealed: frags)
+                    .frame(width: fillW, height: fillH)
+                    .frame(width: innerW, height: innerH)
+                    .clipped()
+                    .overlay {
+                        if frags.isEmpty {
+                            SymbolArt("lock.fill", art: "ic_lock", size: min(innerW, innerH) * 0.22, color: Theme.cream)
+                        }
+                    }
+                    .padding(border)
+                    .background(Theme.backgroundDeep)
+                    .overlay {
+                        if UIKitArt.has(frameName) {
+                            PaintedFrame(name: frameName, width: frameRef)
+                        } else {
+                            Rectangle().strokeBorder(Theme.goldFrameGradient, lineWidth: 6)
+                        }
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        if frags.count == 4 && !masterpiece {
+                            TodayCheckBadge(size: 24).offset(x: 6, y: -6)
+                        }
+                    }
+                    .shadow(color: .black.opacity(0.5), radius: 6, x: 0, y: 4)
+                VStack(spacing: 1) {
+                    Text(frags.isEmpty ? L("gallery.unknown") : p.localizedTitle)
+                        .font(Theme.font(13, .heavy))
+                        .foregroundColor(Theme.textOnDark)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+                        .allowsTightening(true)
+                    Group {
+                        if frags.count == 4 {
+                            Text(verbatim: "\(p.localizedAuthor), \(String(p.year))")
+                        } else {
+                            Text(LF("map.painting_progress", frags.count, 4))
+                        }
                     }
                     .font(Theme.font(11, .bold))
                     .foregroundColor(Theme.textOnDarkSoft)
-                } else {
-                    Text(LF("map.painting_progress", frags.count, 4))
-                        .font(Theme.font(11, .bold))
-                        .foregroundColor(Theme.textOnDarkSoft)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 }
+                .shadow(color: .black.opacity(0.8), radius: 1.5, y: 1)
+                .frame(width: boxW, height: textH, alignment: .top)
             }
+            .frame(width: size.width, height: size.height, alignment: .top)
         }
         .buttonStyle(.plain)
     }
@@ -251,10 +388,12 @@ struct PaintingDetailView: View {
         let shown = complete ? Set([0, 1, 2, 3]) : frags
         VStack(spacing: 14) {
             ScreenHeader(title: p.hallName, onBack: onClose)
-            ScrollView {
-                VStack(spacing: 16) {
+            GeometryReader { geo in
+              // Fits without a scroll: the framed painting takes what the text panel leaves.
+              CollectionsFit {
+                VStack(spacing: 14) {
                     FramedPainting(painting: p, revealed: shown, frame: 14)
-                        .frame(maxWidth: 300)
+                        .frame(maxWidth: 300, maxHeight: max(180, geo.size.height - (complete ? 330 : 220)))
                     VStack(spacing: 6) {
                         Text(p.localizedTitle)
                             .font(Theme.heading(24))
@@ -289,7 +428,10 @@ struct PaintingDetailView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 30)
+                .padding(.bottom, 20)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+              }
             }
         }
         .museumBackground("bg_collections")

@@ -91,42 +91,78 @@ struct PhotoStudioView: View {
 
     private var photos: [SavedPhoto] { studio.photos.filter { !$0.hidden }.sorted { $0.createdAt > $1.createdAt } }
 
+    @State private var page = 0
+
+    // Studio panel on top, the photos below as a paged grid (no endless scroll).
     var body: some View {
-        ScrollView {
-            VStack(spacing: 14) {
-                VStack(spacing: 8) {
-                    Text(L("photo.studio_text"))
-                        .font(Theme.font(14, .semibold))
-                        .foregroundColor(Theme.ink)
-                        .multilineTextAlignment(.center)
-                    PrimaryButton(L("photo.new"), systemImage: "photo.on.rectangle.angled", kind: .green, fullWidth: true) {
-                        AppRouter.shared.push(.photoNew)
-                    }
-                    Text(studio.freeLeftThisWeek > 0 ? LF("photo.free_left", studio.freeLeftThisWeek)
-                                                     : LF("photo.extra_price", studio.extraPriceGems))
-                        .font(Theme.font(12, .bold))
-                        .foregroundColor(Theme.inkSoft)
+        VStack(spacing: 12) {
+            VStack(spacing: 8) {
+                Text(L("photo.studio_text"))
+                    .font(Theme.font(14, .semibold))
+                    .foregroundColor(Theme.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                PrimaryButton(L("photo.new"), systemImage: "photo.on.rectangle.angled", art: "medal_frame", kind: .green, fullWidth: true) {
+                    AppRouter.shared.push(.photoNew)
                 }
-                .creamPanel()
-                if photos.isEmpty {
-                    Text(L("photo.none"))
-                        .font(Theme.font(14, .semibold))
-                        .foregroundColor(Theme.textOnDarkSoft)
-                } else {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
-                        ForEach(photos) { p in
-                            PhotoTile(photo: p)
-                        }
-                    }
+                Text(studio.freeLeftThisWeek > 0 ? LF("photo.free_left", studio.freeLeftThisWeek)
+                                                 : LF("photo.extra_price", studio.extraPriceGems))
+                    .font(Theme.font(12, .bold))
+                    .foregroundColor(Theme.inkSoft)
+            }
+            .creamPanel()
+            if photos.isEmpty {
+                Text(L("photo.none"))
+                    .font(Theme.font(14, .semibold))
+                    .foregroundColor(Theme.textOnDarkSoft)
+                    .multilineTextAlignment(.center)
+                Spacer(minLength: 0)
+            } else {
+                GeometryReader { geo in
+                    grid(size: geo.size)
                 }
             }
-            .padding(16)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
+        .padding(.bottom, 8)
+    }
+
+    private func grid(size: CGSize) -> some View {
+        let spacing: CGFloat = 12
+        let controlsH: CGFloat = 44
+        let cols = size.width > 600 ? 3 : 2
+        let areaH = max(160, size.height - controlsH)
+        let cellW = (size.width - CGFloat(cols - 1) * spacing) / CGFloat(cols)
+        // a tile is about its picture (square-ish) plus the title and the bar
+        let rows = max(1, Int((areaH + spacing) / (min(cellW, 150) + 70 + spacing)))
+        let pages = photos.collectionPages(of: cols * rows)
+        let current = min(page, max(0, pages.count - 1))
+        let cellH = (areaH - CGFloat(rows - 1) * spacing) / CGFloat(rows)
+        return VStack(spacing: 6) {
+            TabView(selection: Binding(get: { current }, set: { page = $0 })) {
+                ForEach(Array(pages.enumerated()), id: \.offset) { idx, items in
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: cols), spacing: spacing) {
+                        ForEach(items) { p in
+                            PhotoTile(photo: p, maxPicture: max(60, cellH - 70))
+                        }
+                    }
+                    .frame(width: size.width, height: areaH, alignment: .top)
+                    .tag(idx)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: areaH)
+            CollectionPageControl(page: Binding(get: { current }, set: { page = $0 }), count: pages.count)
+                .frame(height: controlsH - 6)
         }
     }
 }
 
 struct PhotoTile: View {
     let photo: SavedPhoto
+    /// Caps the picture's height so a page of tiles fits the screen (nil = natural size).
+    var maxPicture: CGFloat? = nil
 
     var body: some View {
         Button {
@@ -139,6 +175,7 @@ struct PhotoTile: View {
                         .padding(4)
                         .background(Theme.goldFrameGradient)
                         .clipShape(RoundedRectangle(cornerRadius: 6))
+                        .frame(maxHeight: maxPicture)
                 }
                 Text(PhotoBridge.title(photo))
                     .font(Theme.font(12, .heavy))
@@ -405,7 +442,7 @@ struct PhotoDetailView: View {
             ScreenHeader(title: photo.map { PhotoBridge.title($0) } ?? L("photo.title"), onBack: onClose)
                 .padding(.horizontal, 16)
             if let photo, let painting = PhotoBridge.painting(photo) {
-                ScrollView {
+                CollectionsFit {
                     VStack(spacing: 14) {
                         PhotoPixelsView(painting: painting, revealed: Set(photo.fragmentsDone), image: ArtImages.photo(photo.id))
                             .frame(width: 240, height: 240)
