@@ -50,7 +50,8 @@ struct RatingView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .museumBackground()
+        // Review r10: the trophy hall painting instead of the flat damask.
+        .background(SceneTabBackground(scene: "hall_masterpieces_restored"))
         .overlay {
             if let result = league.pendingResult {
                 LeagueResultPopup(result: result, onDone: {})
