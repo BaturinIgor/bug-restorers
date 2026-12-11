@@ -14,6 +14,7 @@ Usage:
     python3 -I tools/gen_levels.py --golden     # print golden boards for the Swift tests
     python3 -I tools/gen_levels.py --tune --boss         # docs/09: 26 boss levels (tools/boss_levels.json)
     python3 -I tools/gen_levels.py --tune --onboarding   # docs/10 2.7: levels 1-20 (tools/levels_v2.py)
+    python3 -I tools/curve_1_200.py --tune / --apply     # 25-200 brain-teaser saw-tooth (tools/curve_1_200.json)
 
 Only the Python standard library is used.
 
@@ -1762,6 +1763,11 @@ def build_level(level_id, seed, pids, variant=None):
     "boss": true. Every other level is generated exactly as before (byte-identical JSON)."""
     V = _v2()
     boss = V.is_boss(level_id)
+    curve = curve_1_200().get(level_id)   # brain-teaser re-tune of 25-200 (tools/curve_1_200.py) wins
+    if curve is not None and curve['seed'] != seed:
+        curve = None
+    if curve is not None and variant is None:
+        variant = curve['variant'] or 'none'
     if boss and variant is None:
         variant = V.load_boss_table().get(level_id, {}).get('variant')
     lv = V.generate_campaign(level_id, seed, variant if variant in ('slack0', 'slack1', 'hard1', 'hard2') else None)
@@ -1779,6 +1785,8 @@ def build_level(level_id, seed, pids, variant=None):
         'newMechanic': NEW_MECHANIC.get(level_id),
         'seed': seed,
     }
+    if curve is not None and curve.get('difficulty') is not None:
+        out['difficulty'] = curve['difficulty']   # hard (1) / very hard (2) badge of the re-tuned saw-tooth
     out.update(lv['mech'])   # optional keys of levels 201+ (locks, resin, arrows, mold, bridges, tunnels)
     if variant == 'strip':
         out['charges'] = V.strip_slack(out)['charges']
@@ -1786,6 +1794,21 @@ def build_level(level_id, seed, pids, variant=None):
         out['boss'] = True
     out['_meta'] = {k: lv[k] for k in ('_pieces', '_slack', '_density', '_combo', '_nodes')}
     return out
+
+
+_CURVE_1_200 = None
+
+
+def curve_1_200():
+    """tools/curve_1_200.json: {level id: {variant, seed, difficulty, ...}} of the 25-200 re-tune (cached)."""
+    global _CURVE_1_200
+    if _CURVE_1_200 is None:
+        try:
+            with open(os.path.join(HERE, 'curve_1_200.json')) as f:
+                _CURVE_1_200 = {int(k): v for k, v in json.load(f).items()}
+        except (OSError, ValueError):
+            _CURVE_1_200 = {}
+    return _CURVE_1_200
 
 
 def load_seeds():
@@ -1806,6 +1829,8 @@ def build_all(seeds=None, n=LEVEL_COUNT):
         seed = seeds.get(lid, default_seed(lid))
         if lid in bosses:
             seed = bosses[lid]['seed']
+        if lid in curve_1_200():
+            seed = curve_1_200()[lid]['seed']
         lv = build_level(lid, seed, pids)
         while lv is None:
             k += 1
