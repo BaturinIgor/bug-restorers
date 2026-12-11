@@ -1473,7 +1473,7 @@ struct PackOddsSheet: View {
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
         }
-        .museumBackground()
+        .museumBackground("bg_shop")
     }
 
     private func card(_ type: PackType) -> some View {

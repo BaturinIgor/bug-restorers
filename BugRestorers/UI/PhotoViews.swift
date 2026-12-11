@@ -162,7 +162,7 @@ struct PhotoNewView: View {
                 .padding(16)
             }
         }
-        .museumBackground()
+        .museumBackground("bg_collections")
         .onChange(of: item) { newItem in load(newItem) }
         .onAppear { Analytics.screen("photo_new") }
     }
@@ -393,7 +393,7 @@ struct PhotoDetailView: View {
                 Spacer()
             }
         }
-        .museumBackground()
+        .museumBackground("bg_collections")
         .onAppear { Analytics.screen("photo_detail") }
     }
 }
@@ -538,7 +538,7 @@ struct PhotoCompleteView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .museumBackground()
+        .museumBackground("bg_collections")
         .onAppear {
             SoundEngine.shared.play(.fanfare)
             Haptics.shared.play(.win)
