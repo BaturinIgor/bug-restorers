@@ -346,6 +346,16 @@ struct GoldenHallDecorLayer: View {
         }
         .frame(width: w, height: h * 0.34)
         .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
+        .overlay(alignment: .top) {
+            if UIKitArt.has("golden_fresco") {
+                let fw = min(w * 0.5, h * 0.5)
+                KitImage(name: "golden_fresco")
+                    .colorMultiply(Self.artTint(rose: rose))
+                    .frame(width: fw, height: fw * 0.5)
+                    .shadow(color: rim.opacity(0.6), radius: 6)
+                    .padding(.top, 2)
+            }
+        }
     }
 
     // Gilded walls: a warm wash over the walls and a diagonal metal sheen.
@@ -404,6 +414,22 @@ struct GoldenHallDecorLayer: View {
                     .position(x: i == 0 ? w * 0.06 : w * 0.94, y: h * 0.6)
                     .blendMode(.screen)
             }
+            if UIKitArt.has("golden_staircase") {
+                let sh = h * 0.5
+                KitImage(name: "golden_staircase")
+                    .colorMultiply(Self.artTint(rose: rose))
+                    .frame(width: sh * 0.9, height: sh)
+                    .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
+                    .position(x: w * 0.02 + sh * 0.45, y: h * 0.82 - sh / 2)
+            }
+            if UIKitArt.has("golden_quartet") {
+                let qw = min(w * 0.3, h * 0.42)
+                KitImage(name: "golden_quartet")
+                    .colorMultiply(Self.artTint(rose: rose))
+                    .frame(width: qw, height: qw)
+                    .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
+                    .position(x: w * 0.5, y: h * 0.86 - qw / 2)
+            }
         }
         .frame(width: w, height: h)
     }
@@ -437,7 +463,22 @@ struct GoldenHallDecorLayer: View {
 
     // Velvet ropes and benches: two rope barriers along the front of the floor (bottom left, clear of the stand).
     @ViewBuilder private func ropes(_ w: CGFloat, _ h: CGFloat, rose: Bool) -> some View {
-        if let art = DecorPainter.artName(template: "golden_rope") {
+        if UIKitArt.has("golden_bench_l") && UIKitArt.has("golden_rope") {
+            let bw = min(w * 0.17, h * 0.28)
+            let bh = bw * 0.7
+            let y = h - 6 - bh / 2
+            ZStack {
+                KitImage(name: "golden_bench_l").colorMultiply(Self.artTint(rose: rose))
+                    .frame(width: bw, height: bh).position(x: w * 0.04 + bw * 0.5, y: y)
+                KitImage(name: "golden_rope").colorMultiply(Self.artTint(rose: rose))
+                    .frame(width: bw, height: bh).position(x: w * 0.04 + bw * 1.45, y: y)
+                KitImage(name: UIKitArt.has("golden_bench_r") ? "golden_bench_r" : "golden_bench_l")
+                    .colorMultiply(Self.artTint(rose: rose))
+                    .frame(width: bw, height: bh).position(x: w * 0.04 + bw * 2.4, y: y)
+            }
+            .shadow(color: .black.opacity(0.35), radius: 2, y: 2)
+            .frame(width: w, height: h)
+        } else if let art = DecorPainter.artName(template: "golden_rope") {
             let rw = min(w * 0.2, h * 0.32)
             let rh = rw * 0.75
             ZStack {
