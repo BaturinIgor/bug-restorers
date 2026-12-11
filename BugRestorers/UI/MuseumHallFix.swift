@@ -347,6 +347,8 @@ struct GoldenLegendPicker: View {
     let onClose: () -> Void
     @ObservedObject private var hall = GoldenHall.shared
     @ObservedObject private var economy = Economy.shared
+    /// A locked legend the player tapped: where it comes from is shown inside the popup (no floating toast).
+    @State private var tappedLocked: String? = nil
 
     private struct LegendGroup: Identifiable {
         let id: String
@@ -367,6 +369,12 @@ struct GoldenLegendPicker: View {
         return order.map { LegendGroup(id: $0, skins: map[$0] ?? []) }
     }
 
+    /// "<name>: <where>" for the tapped locked legend.
+    private var tappedText: String? {
+        guard let id = tappedLocked, let s = SkinCatalog.skin(id) else { return nil }
+        return "\(s.name): \(L(Self.sourceKey(s)))"
+    }
+
     /// Where a locked legend comes from (skins.json `sources`, first known one).
     static func sourceKey(_ s: SkinDef) -> String {
         for src in s.sources {
@@ -379,7 +387,7 @@ struct GoldenLegendPicker: View {
     }
 
     var body: some View {
-        Popup(title: L("golden.pedestal"), onClose: onClose) {
+        Popup(title: L("golden.legend_stand"), onClose: onClose) {
             GeometryReader { geo in
                 let compact = geo.size.height < 560
                 VStack(spacing: compact ? 8 : 12) {
@@ -405,6 +413,18 @@ struct GoldenLegendPicker: View {
                                 .foregroundColor(Theme.ink)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
+                            // Where legends come from, right here (not in a toast over the hall).
+                            Text(tappedText ?? L("golden.legend_where"))
+                                .font(Theme.font(13, .bold))
+                                .foregroundColor(tappedText == nil ? Theme.inkSoft : Theme.ink)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
+                                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(tappedText == nil ? Color.clear : Theme.goldLight.opacity(0.45)))
+                                .animation(.easeOut(duration: 0.2), value: tappedLocked)
                             ForEach(groups) { g in lockedGroup(g, compact: compact) }
                         }
                         .padding(10)
@@ -486,13 +506,13 @@ struct GoldenLegendPicker: View {
                 ForEach(g.skins) { s in
                     Button {
                         Haptics.shared.selection()
-                        AppRouter.shared.showToast("\(s.name): \(L(g.id))")
+                        tappedLocked = s.id
                     } label: {
                         portrait(s)
                             .saturation(0)
-                            .opacity(0.55)
+                            .opacity(tappedLocked == s.id ? 0.9 : 0.55)
                             .frame(width: side, height: side)
-                            .background(Circle().fill(Color.black.opacity(0.08)))
+                            .background(Circle().fill(tappedLocked == s.id ? Theme.goldLight.opacity(0.6) : Color.black.opacity(0.08)))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("\(s.name): \(L(g.id))"))
@@ -559,6 +579,24 @@ struct GoldenTaskRow: View {
                 .lineLimit(3)
                 .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
+            // What the task adds to the hall picture (it shows on the stage right after the purchase).
+            if let effect = task.effectText {
+                HStack(spacing: 6) {
+                    if UIKitArt.has("it_sparkle") {
+                        KitImage(name: "it_sparkle").frame(width: 20, height: 20)
+                    }
+                    Text(effect)
+                        .font(Theme.font(15, .bold))
+                        .foregroundColor(Theme.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(Theme.goldLight.opacity(0.35)))
+            }
             HStack(alignment: .top, spacing: 12) {
                 ForEach(0..<variantCount, id: \.self) { v in
                     column(v)

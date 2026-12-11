@@ -7,7 +7,7 @@
 //  floor / wall / light / bench / sign / desk / plant / rope / statue / fountain / window / ...), the
 //  paintings in frames of their tier (wood / silver / gold with a glint every 6 s, or a legendary frame),
 //  silhouettes "Levels 41-44" for paintings not restored yet, plastic film and scaffolding on rooms not
-//  repaired yet, and the visitors: procedural bugs with hats walking a state machine at 15 fps (walk,
+//  repaired yet, and the visitors: procedural bugs with hats walking a state machine at 30 fps (walk,
 //  stand 2-4 s at a painting, a heart at gold frames, sit on a bench if there is one, a running kid
 //  every 30 s, "!" after a finished task). Reduce Motion: everything static.
 //
@@ -284,7 +284,7 @@ struct VisitorModel {
     }
 }
 
-/// Visitors layer of a room (15 fps; static with Reduce Motion).
+/// Visitors layer of a room (30 fps, eco tier >= 20 fps; static with Reduce Motion).
 struct VisitorsLayer: View {
     @Environment(\.decorPaused) private var decorPaused
     @Environment(\.decorFPSScale) private var decorFPSScale
@@ -303,8 +303,10 @@ struct VisitorsLayer: View {
     @State private var onScreen = false
 
     var body: some View {
-        // 15 fps is plenty for strolling visitors (was 30 fps on the home screen all the time).
-        TimelineView(.animation(minimumInterval: 1.0 / (15 * decorFPSScale), paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
+        // 30 fps while on screen (Igor, iPhone 16: 15 fps strolling looked choppy); the eco tier halves it
+        // but walking never drops below 20 fps. Positions are pure functions of time, so every frame is exact.
+        // Paused off screen / in the background / hot device: only the visible hall animates.
+        TimelineView(.animation(minimumInterval: 1.0 / max(20, 30 * decorFPSScale), paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 3.0 : tl.date.timeIntervalSinceReferenceDate
                 draw(ctx, size: size, t: t, now: tl.date)
@@ -323,7 +325,10 @@ struct VisitorsLayer: View {
             let pose = model.pose(at: reduceMotion ? Double(i) * 1.7 : t)
             let x = pose.x * size.width
             let y = size.height * floorY + CGFloat(i % 3) * 6 - (pose.sitting ? 6 : 0)
-            drawBug(ctx, i: i, at: CGPoint(x: x, y: y), size: s, pose: pose, t: t)
+            // Legs follow the distance walked (a new walk frame every ~12% of the body length), so the feet
+            // never skate: slow at the start / end of the eased walk, quick in the middle.
+            let stepLen = max(1, s * 0.12)
+            drawBug(ctx, i: i, at: CGPoint(x: x, y: y), size: s, pose: pose, t: t, stepPhase: Double(x / stepLen))
             if pose.heart && !reduceMotion {
                 drawBubble(ctx, at: CGPoint(x: x + s * 0.3, y: y - s * 0.9), heart: true)
             }
@@ -351,13 +356,14 @@ struct VisitorsLayer: View {
         }
     }
 
-    private func drawBug(_ ctx: GraphicsContext, i: Int, at p: CGPoint, size s: CGFloat, pose: VisitorModel.Pose, t: Double) {
+    private func drawBug(_ ctx: GraphicsContext, i: Int, at p: CGPoint, size s: CGFloat, pose: VisitorModel.Pose, t: Double,
+                         stepPhase: Double? = nil) {
         var (art, species) = VisitorModel.art(i)
         // painted sprite (side view, faces right): walk cycle while walking, idle blink otherwise.
         // Royal visitors (Golden Hall) are painted too, with a small gold crown on top: the old vector
         // top-down bug rotated sideways read as "eyes on its back" (Igor, Dec 11).
         if BugSprites.has(species.rawValue) {
-            let frame = pose.walking ? BugSprites.walkPose(t + Double(i) * 0.37, fps: 8)
+            let frame = pose.walking ? (stepPhase.map { BugSprites.walkPose($0, fps: 1) } ?? BugSprites.walkPose(t + Double(i) * 0.37, fps: 10))
                                      : (pose: BugSprites.idlePose(t, seed: Double(i)), lift: CGFloat(0))
             if BugSprites.draw(ctx, id: species.rawValue, pose: frame.pose,
                                in: CGRect(x: p.x - s / 2, y: p.y - s / 2, width: s, height: s),
@@ -379,7 +385,7 @@ struct VisitorsLayer: View {
         c.rotate(by: .degrees(pose.facingLeft ? -90 : 90))
         let bob: CGFloat = pose.walking ? CGFloat(sin(t * 12 + Double(i))) * 1.5 : 0
         BugPainter.draw(c, in: CGRect(x: -s / 2 + bob, y: -s / 2, width: s, height: s), species: species, art: art,
-                        legPhase: pose.walking ? t * 14 : 0)
+                        legPhase: pose.walking ? (stepPhase.map { $0 * 1.5 } ?? t * 14) : 0)
     }
 
     private func drawBubble(_ ctx: GraphicsContext, at p: CGPoint, heart: Bool) {

@@ -182,51 +182,274 @@ struct GoldenHallLocked: View {
     }
 }
 
-/// The hall itself: gilded walls, special visitors and the pedestal with a legendary skin.
+/// The hall itself: gilded walls, special visitors and the legend stand. Every finished decoration task changes
+/// the picture at once, in its chosen material (gold leaf / rose gold): see GoldenHallDecorLayer.
 struct GoldenHallStage: View {
     @Binding var choosingLegend: Bool
     @ObservedObject private var hall = GoldenHall.shared
+    /// The decor state the player has already seen ("-" = not done, digit = variant per task).
+    @AppStorage("golden.seen_decor") private var seenDecor = ""
+    @State private var burst = 0
+    @State private var flash: Double = 0
+
+    private var decorKey: String { hall.tasks.map { $0.done ? String($0.variant ?? 0) : "-" }.joined() }
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(LinearGradient(colors: [Theme.goldDark, Theme.backgroundDeep], startPoint: .top, endPoint: .bottom))
-            if let ui = UIKitArt.image(hall.isComplete ? "hall_masterpieces_restored" : "hall_baroque_restored") {
-                GeometryReader { geo in
+        GeometryReader { geo in
+            let size = geo.size
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(LinearGradient(colors: [Theme.goldDark, Theme.backgroundDeep], startPoint: .top, endPoint: .bottom))
+                if let ui = UIKitArt.image(hall.isComplete ? "hall_masterpieces_restored" : "hall_baroque_restored") {
                     Image(uiImage: ui).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
-                        .frame(width: geo.size.width, height: geo.size.height)
+                        .frame(width: size.width, height: size.height)
                         .clipped()
                         .overlay(LinearGradient(colors: [Color.black.opacity(0.05), Color.black.opacity(0.4)],
                                                 startPoint: .top, endPoint: .bottom))
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            }
-            VisitorsLayer(count: max(2, min(8, 2 + hall.specialVisitors.count)), stops: [0.2, 0.4, 0.6, 0.8],
-                          goldStops: [0, 1, 2, 3], benchStop: nil, royal: true)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(Theme.goldFrameGradient, lineWidth: 4)
-            if hall.isComplete {
-                HStack(spacing: 6) {
-                    if UIKitArt.has("it_icon_crown") {
-                        KitImage(name: "it_icon_crown").frame(width: 24, height: 24)
+                GoldenHallDecorLayer(tasks: hall.tasks, size: size)
+                    .frame(width: size.width, height: size.height)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .allowsHitTesting(false)
+                VisitorsLayer(count: max(2, min(8, 2 + hall.specialVisitors.count)), stops: [0.2, 0.4, 0.6, 0.8],
+                              goldStops: [0, 1, 2, 3], benchStop: nil, royal: true)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                // Short warm highlight after a purchase (or the first visit after one).
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(RadialGradient(colors: [Theme.goldLight.opacity(0.7), Theme.goldLight.opacity(0.15), .clear],
+                                         center: .center, startRadius: 4, endRadius: max(size.width, size.height) * 0.7))
+                    .blendMode(.screen)
+                    .opacity(flash)
+                    .allowsHitTesting(false)
+                SparkBurst(trigger: burst, count: 30, color: Theme.goldLight, speed: 170)
+                    .allowsHitTesting(false)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(Theme.goldFrameGradient, lineWidth: 4)
+                if hall.isComplete {
+                    HStack(spacing: 6) {
+                        if UIKitArt.has("it_icon_crown") {
+                            KitImage(name: "it_icon_crown").frame(width: 24, height: 24)
+                        }
+                        Text(L("golden.complete"))
+                            .font(Theme.heading(16))
+                            .foregroundColor(Theme.goldLight)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
                     }
-                    Text(L("golden.complete"))
-                        .font(Theme.heading(16))
-                        .foregroundColor(Theme.goldLight)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Color.black.opacity(0.5)))
+                    .overlay(Capsule().strokeBorder(Theme.goldFrameGradient, lineWidth: 1.5))
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .padding(.top, 10)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(Color.black.opacity(0.5)))
-                .overlay(Capsule().strokeBorder(Theme.goldFrameGradient, lineWidth: 1.5))
-                .frame(maxHeight: .infinity, alignment: .top)
-                .padding(.top, 10)
+                GoldenLegendStand(choosing: $choosingLegend, stageSize: size)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(.trailing, 8)
+                    .padding(.bottom, 6)
             }
-            GoldenPedestalCard(choosing: $choosingLegend)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(8)
+            .frame(width: size.width, height: size.height)
+        }
+        .onAppear { celebrateIfNew(onReturn: true) }
+        .onChange(of: decorKey) { _ in celebrateIfNew(onReturn: false) }
+    }
+
+    /// Sparkles + a short highlight the first time the stage shows a new decor state (right after the purchase,
+    /// or on the next visit for a purchase made before this screen existed).
+    private func celebrateIfNew(onReturn: Bool) {
+        let key = decorKey
+        guard key != seenDecor else { return }
+        let hadAny = seenDecor.contains(where: { $0 != "-" })
+        let hasAny = key.contains(where: { $0 != "-" })
+        seenDecor = key
+        guard hasAny || hadAny else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            burst += 1
+            flash = 1
+            withAnimation(.easeOut(duration: 1.4)) { flash = 0 }
+            if onReturn { Haptics.shared.success() }
+        }
+    }
+}
+
+/// What the finished decoration tasks add to the hall picture, tinted by the chosen material. Painted art
+/// (the decor icons the variant popup shows) plus soft gradients: polished marble, gilded walls, a lit
+/// chandelier, velvet ropes, a ceiling fresco and stage lights for the staircase and string quartet.
+struct GoldenHallDecorLayer: View {
+    let tasks: [GoldenTask]
+    let size: CGSize
+
+    /// Chosen variant of the task with this museum.json key (golden_floor, golden_walls...), nil = not done.
+    private func variant(_ key: String) -> Int? {
+        if let def = MuseumContent.shared.file?.goldenHall.first(where: { $0.key == key }) {
+            return tasks.first(where: { $0.index == def.index })?.variant
+        }
+        return tasks.first(where: { $0.titleKey.hasSuffix(key) })?.variant
+    }
+
+    private func rose(_ key: String) -> Bool {
+        guard let v = variant(key) else { return false }
+        return GoldenHallDecorLayer.isRose(key: key, variant: v)
+    }
+
+    /// Material of a variant: museum.json params["material"], else variant 0 = gold leaf, 1 = rose gold.
+    static func isRose(key: String, variant v: Int) -> Bool {
+        var material: String? = nil
+        if let def = MuseumContent.shared.file?.goldenHall.first(where: { $0.key == key }), v >= 0, v < def.variants.count {
+            material = def.variants[v].params["material"]
+        }
+        return (material ?? (v == 0 ? "gold_leaf" : "rose_gold")) == "rose_gold"
+    }
+
+    /// Light colour of a material.
+    static func light(rose: Bool) -> Color { rose ? Color(hex: "#FFB7AE") : Color(hex: "#FFD772") }
+    /// colorMultiply tint for painted decor art (the same as the variant previews).
+    static func artTint(rose: Bool) -> Color { rose ? Color(hex: "#F2B8B0") : Color.white }
+
+    var body: some View {
+        let w = size.width, h = size.height
+        ZStack(alignment: .topLeading) {
+            if variant("golden_ceiling") != nil { ceiling(w, h, rose: rose("golden_ceiling")) }
+            if variant("golden_walls") != nil { walls(w, h, rose: rose("golden_walls")) }
+            if variant("golden_floor") != nil { floor(w, h, rose: rose("golden_floor")) }
+            if variant("golden_pedestal") != nil { stageLights(w, h, rose: rose("golden_pedestal")) }
+            if variant("golden_light") != nil { chandelier(w, h, rose: rose("golden_light")) }
+            if variant("golden_benches") != nil { ropes(w, h, rose: rose("golden_benches")) }
+        }
+        .frame(width: w, height: h, alignment: .topLeading)
+        .accessibilityHidden(true)
+    }
+
+    private static let cloudX: [CGFloat] = [0.24, 0.52, 0.8]
+    private static let cloudY: [CGFloat] = [0.09, 0.05, 0.1]
+
+    // Ceiling fresco: a painted-sky tint and soft clouds in the top third, a gentle vignette at the rim.
+    private func ceiling(_ w: CGFloat, _ h: CGFloat, rose: Bool) -> some View {
+        let sky = rose ? Color(hex: "#E9B9D8") : Color(hex: "#9FC8EA")
+        let rim = Self.light(rose: rose)
+        return ZStack {
+            LinearGradient(colors: [sky.opacity(0.75), sky.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)
+                .blendMode(.softLight)
+            LinearGradient(colors: [sky.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)
+            ForEach(0..<3, id: \.self) { i in
+                Ellipse()
+                    .fill(RadialGradient(colors: [Color.white.opacity(0.55), .clear], center: .center,
+                                         startRadius: 1, endRadius: w * 0.16))
+                    .frame(width: w * 0.34, height: h * 0.12)
+                    .position(x: w * Self.cloudX[i], y: h * Self.cloudY[i])
+                    .blendMode(.screen)
+            }
+            RadialGradient(colors: [.clear, .clear, rim.opacity(0.35)], center: UnitPoint(x: 0.5, y: 0.6),
+                           startRadius: 0, endRadius: max(w, h) * 0.75)
+                .blendMode(.overlay)
+        }
+        .frame(width: w, height: h * 0.34)
+        .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
+    }
+
+    // Gilded walls: a warm wash over the walls and a diagonal metal sheen.
+    private func walls(_ w: CGFloat, _ h: CGFloat, rose: Bool) -> some View {
+        let tint = Self.light(rose: rose)
+        return ZStack {
+            LinearGradient(colors: [tint.opacity(0.55), tint.opacity(0.3)], startPoint: .top, endPoint: .bottom)
+                .blendMode(.softLight)
+            LinearGradient(colors: [tint.opacity(0.22), tint.opacity(0.08)], startPoint: .top, endPoint: .bottom)
+                .blendMode(.screen)
+            LinearGradient(gradient: Gradient(stops: [
+                .init(color: .clear, location: 0.25),
+                .init(color: Color.white.opacity(0.32), location: 0.4),
+                .init(color: .clear, location: 0.5),
+                .init(color: Color.white.opacity(0.18), location: 0.62),
+                .init(color: .clear, location: 0.7)
+            ]), startPoint: .topLeading, endPoint: .bottomTrailing)
+                .blendMode(.screen)
+        }
+        .frame(width: w, height: h * 0.8)
+        .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
+    }
+
+    // Marble floor: a pale polished wash and a bright reflection band across the floor.
+    private func floor(_ w: CGFloat, _ h: CGFloat, rose: Bool) -> some View {
+        let marble = rose ? Color(hex: "#F6D3CC") : Color(hex: "#F4EBDD")
+        let tint = Self.light(rose: rose)
+        return ZStack {
+            LinearGradient(colors: [.clear, marble.opacity(0.4), marble.opacity(0.55)], startPoint: .top, endPoint: .bottom)
+                .blendMode(.screen)
+            Ellipse()
+                .fill(RadialGradient(colors: [Color.white.opacity(0.6), tint.opacity(0.2), .clear], center: .center,
+                                     startRadius: 1, endRadius: w * 0.45))
+                .frame(width: w * 0.95, height: h * 0.1)
+                .position(x: w * 0.5, y: h * 0.17)
+                .blendMode(.screen)
+            Ellipse()
+                .fill(RadialGradient(colors: [tint.opacity(0.45), .clear], center: .center, startRadius: 1, endRadius: w * 0.2))
+                .frame(width: w * 0.4, height: h * 0.07)
+                .position(x: w * 0.5, y: h * 0.06)
+                .blendMode(.screen)
+        }
+        .frame(width: w, height: h * 0.3)
+        .offset(y: h * 0.7)
+    }
+
+    // Staircase and string quartet: two warm stage lights from the upper corners.
+    private func stageLights(_ w: CGFloat, _ h: CGFloat, rose: Bool) -> some View {
+        let tint = Self.light(rose: rose)
+        return ZStack {
+            ForEach(0..<2, id: \.self) { i in
+                LinearGradient(colors: [tint.opacity(0.55), tint.opacity(0.15), .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(width: w * 0.2, height: h * 1.25)
+                    .blur(radius: 10)
+                    .rotationEffect(.degrees(i == 0 ? -28 : 28), anchor: .top)
+                    .position(x: i == 0 ? w * 0.06 : w * 0.94, y: h * 0.6)
+                    .blendMode(.screen)
+            }
+        }
+        .frame(width: w, height: h)
+    }
+
+    // Crystal chandelier: the painted chandelier at the top centre with candle glow around it.
+    @ViewBuilder private func chandelier(_ w: CGFloat, _ h: CGFloat, rose: Bool) -> some View {
+        let tint = Self.light(rose: rose)
+        let ch = min(h * 0.32, w * 0.3)
+        ZStack {
+            RadialGradient(colors: [tint.opacity(0.75), tint.opacity(0.25), .clear], center: UnitPoint(x: 0.5, y: 0.14),
+                           startRadius: 2, endRadius: max(w, h) * 0.42)
+                .blendMode(.screen)
+            if let art = DecorPainter.artName(template: "golden_light") {
+                ZStack {
+                    KitImage(name: art)
+                        .colorMultiply(Self.artTint(rose: rose))
+                        .shadow(color: tint.opacity(0.9), radius: 8)
+                    // candle flames
+                    RadialGradient(colors: [Color.white.opacity(0.9), tint.opacity(0.5), .clear], center: .center,
+                                   startRadius: 1, endRadius: ch * 0.35)
+                        .frame(width: ch * 0.8, height: ch * 0.35)
+                        .offset(y: ch * 0.08)
+                        .blendMode(.screen)
+                }
+                .frame(width: ch * 0.87, height: ch)
+                .position(x: w * 0.5, y: 4 + ch / 2)
+            }
+        }
+        .frame(width: w, height: h)
+    }
+
+    // Velvet ropes and benches: two rope barriers along the front of the floor (bottom left, clear of the stand).
+    @ViewBuilder private func ropes(_ w: CGFloat, _ h: CGFloat, rose: Bool) -> some View {
+        if let art = DecorPainter.artName(template: "golden_rope") {
+            let rw = min(w * 0.2, h * 0.32)
+            let rh = rw * 0.75
+            ZStack {
+                ForEach(0..<2, id: \.self) { i in
+                    KitImage(name: art)
+                        .colorMultiply(Self.artTint(rose: rose))
+                        .frame(width: rw, height: rh)
+                        .shadow(color: .black.opacity(0.35), radius: 2, y: 2)
+                        .position(x: w * 0.06 + rw * (0.5 + CGFloat(i) * 0.92), y: h - 6 - rh / 2)
+                }
+            }
+            .frame(width: w, height: h)
         }
     }
 }
@@ -393,45 +616,154 @@ struct GoldenPaintingPicker: View {
     }
 }
 
-/// The pedestal: one owned legendary / mythic skin on show (tap to choose).
-struct GoldenPedestalCard: View {
+/// The legend stand («Витрина легенды»): a marble column with a velvet cushion under a warm spotlight, on the
+/// floor at the right of the hall; the chosen legendary / mythic skin stands on the cushion. Empty: a ghost
+/// silhouette with "+" and a one-line hint on the label. Tap opens the legend popup, which explains where
+/// legends come from.
+struct GoldenLegendStand: View {
     @ObservedObject private var hall = GoldenHall.shared
-    @ObservedObject private var economy = Economy.shared
     @Binding var choosing: Bool
-
-    private var candidates: [SkinDef] { economy.ownedSkinDefs.filter { $0.rarity >= .legendary } }
+    let stageSize: CGSize
 
     var body: some View {
+        let h = stageSize.height
+        // Sized from the stage height so the column stands on the floor plane at the right (clear of the
+        // armchair in the middle) and the legend is about a visitor's size.
+        let colH = min(max(h * 0.32, 40), 130)
+        let colW = colH * 0.52
+        let cushW = colW * 1.5
+        let cushH = cushW / 1.28
+        let bugSide = cushW
+        let plaqueW = min(150, max(104, stageSize.width * 0.36))
+        let skin = hall.pedestalSkinId.flatMap { SkinCatalog.skin($0) }
         Button {
-            // Always the game popup: with no legend yet it shows where to get them.
+            // Always the game popup: it explains where legends come from when there is none yet.
             SoundEngine.shared.play(.click)
             Haptics.shared.selection()
             choosing = true
         } label: {
-            VStack(spacing: 2) {
-                ZStack {
-                    PedestalShape(pedestalId: Showcase.shared.pedestalId)
-                        .frame(width: 78, height: 78)
-                    if let id = hall.pedestalSkinId, let skin = SkinCatalog.skin(id) {
-                        SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant)
-                            .frame(width: 56, height: 56)
-                            .offset(y: -16)
-                    }
+            ZStack(alignment: .bottom) {
+                VStack(spacing: 0) {
+                    bugZone(skin: skin, side: bugSide, beamHeight: bugSide * 2.2)
+                        .frame(width: bugSide, height: bugSide)
+                        .padding(.bottom, -cushH * 0.32)
+                        .zIndex(1)
+                    cushion(width: cushW, height: cushH)
+                    column(width: colW, height: colH)
+                        .padding(.top, -2)
                 }
-                Text(L(hall.pedestalSkinId == nil && !candidates.isEmpty ? "golden.pedestal_choose" : "golden.pedestal"))
-                    .font(Theme.display(12))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(Theme.goldGradient))
-                    .overlay(Capsule().strokeBorder(Theme.goldDark, lineWidth: 1))
-                    .frame(maxWidth: 110)
+                .background(alignment: .bottom) {
+                    // contact shadow on the floor
+                    Ellipse()
+                        .fill(RadialGradient(colors: [Color.black.opacity(0.5), .clear], center: .center,
+                                             startRadius: 1, endRadius: colW))
+                        .frame(width: colW * 2.2, height: colW * 0.45)
+                        .offset(y: colW * 0.12)
+                }
+                // the museum label on the plinth
+                plaque(empty: skin == nil, width: plaqueW)
+                    .padding(.bottom, colH * 0.08)
             }
+            .frame(width: max(plaqueW, cushW * 1.4))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(L("golden.pedestal")))
+        .accessibilityLabel(Text(L("golden.legend_stand")))
+        .accessibilityHint(Text(L("golden.legend_stand_hint")))
+    }
+
+    /// Spotlight from above, the skin (or a ghost silhouette with "+").
+    private func bugZone(skin: SkinDef?, side: CGFloat, beamHeight: CGFloat) -> some View {
+        ZStack {
+            Ellipse()
+                .fill(RadialGradient(colors: [Color.white.opacity(0.55), Theme.goldLight.opacity(0.3), .clear],
+                                     center: .center, startRadius: 1, endRadius: side * 0.6))
+                .frame(width: side * 1.4, height: side * 1.1)
+                .blendMode(.screen)
+            if let skin {
+                SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant)
+                    .frame(width: side, height: side)
+                    .shadow(color: Theme.goldLight.opacity(0.8), radius: 6)
+            } else {
+                SpriteBugView(species: .ladybug, animated: false)
+                    .frame(width: side * 0.85, height: side * 0.85)
+                    .colorMultiply(Color.black)
+                    .opacity(0.35)
+                ZStack {
+                    Circle().fill(Theme.goldGradient)
+                    Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5)
+                    Text("+")
+                        .font(Theme.display(max(16, side * 0.3)))
+                        .foregroundColor(.white)
+                        .shadow(color: Theme.goldDark, radius: 1, y: 1)
+                }
+                .frame(width: max(24, side * 0.42), height: max(24, side * 0.42))
+                .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
+            }
+        }
+        .background(alignment: .bottom) {
+            // soft spotlight beam falling on the cushion
+            LinearGradient(colors: [Theme.goldLight.opacity(0.05), Theme.goldLight.opacity(0.32)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(width: side * 1.05, height: beamHeight)
+                .mask(LinearGradient(gradient: Gradient(stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: .black, location: 0.35),
+                    .init(color: .black, location: 0.65),
+                    .init(color: .clear, location: 1)
+                ]), startPoint: .leading, endPoint: .trailing))
+                .blur(radius: 4)
+                .blendMode(.screen)
+                .allowsHitTesting(false)
+        }
+    }
+
+    @ViewBuilder private func cushion(width: CGFloat, height: CGFloat) -> some View {
+        if UIKitArt.has("sc_cushion") {
+            KitImage(name: "sc_cushion").frame(width: width, height: height)
+        } else {
+            PedestalShape(pedestalId: "throne").frame(width: width, height: height)
+        }
+    }
+
+    @ViewBuilder private func column(width: CGFloat, height: CGFloat) -> some View {
+        if UIKitArt.has("decor_column") {
+            KitImage(name: "decor_column")
+                .frame(width: width, height: height)
+                .shadow(color: .black.opacity(0.35), radius: 2, x: 1, y: 2)
+        } else {
+            RoundedRectangle(cornerRadius: 3)
+                .fill(LinearGradient(colors: [Theme.cream, Theme.creamDark], startPoint: .leading, endPoint: .trailing))
+                .frame(width: width * 0.8, height: height)
+        }
+    }
+
+    /// The museum label in front of the stand: «Витрина легенды», and the hint while it is empty.
+    private func plaque(empty: Bool, width: CGFloat) -> some View {
+        let title = L("golden.legend_stand")
+        let hint = L("golden.legend_stand_hint")
+        return VStack(spacing: 1) {
+            Text(title)
+                .font(Theme.heading(13))
+                .foregroundColor(Theme.goldLight)
+                .multilineTextAlignment(.center)
+                .labelLines(title, 2, minScale: 0.93)
+                .fixedSize(horizontal: false, vertical: true)
+            if empty {
+                Text(hint)
+                    .font(Theme.font(12, .semibold))
+                    .foregroundColor(Theme.textOnDark)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .frame(width: width)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.black.opacity(0.62)))
+        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 1.5))
+        .shadow(color: .black.opacity(0.4), radius: 3, y: 2)
     }
 }
 
@@ -473,7 +805,7 @@ struct GoldenTasksGrid: View {
                         Circle().fill(Theme.goldGradient)
                     }
                 }
-                .frame(width: 40, height: 40)
+                .frame(width: 36, height: 36)
                 .saturation(task.done ? 1 : 0.85)
                 .overlay(alignment: .bottomTrailing) {
                     if task.done {
@@ -491,6 +823,17 @@ struct GoldenTasksGrid: View {
                     .labelLines(GoldenHall.shared.taskTitle(task), 2, minScale: 0.7)
                     .frame(maxWidth: .infinity)
                     .frame(height: 30)
+                // What it adds to the hall (Igor: "does anything change if I buy decor?").
+                if let effect = task.effectText {
+                    Text(effect)
+                        .font(Theme.font(12, .semibold))
+                        .foregroundColor(task.done ? Theme.ink.opacity(0.8) : Theme.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .allowsTightening(true)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 30, alignment: .top)
+                }
             }
             .padding(.vertical, 6)
             .padding(.horizontal, 4)
@@ -506,6 +849,16 @@ struct GoldenTasksGrid: View {
             .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
         }
         .buttonStyle(.plain)
+    }
+}
+
+extension GoldenTask {
+    /// One short line on what the task adds to the hall picture ("golden.effect.<key>"); nil when not localized.
+    var effectText: String? {
+        let key = titleKey.replacingOccurrences(of: "golden.task.", with: "golden.effect.")
+        guard key != titleKey else { return nil }
+        let text = L(key)
+        return text == key ? nil : text
     }
 }
 
