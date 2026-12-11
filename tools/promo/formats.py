@@ -208,6 +208,8 @@ def play_level(r, lv, active, idle, texts=(), tail_final=0.75, first_pad=0.6, **
     cur = max(mv[0]['vt'] - 1.6 - first_pad * S, r.start[lv] + 1.9)
     for m in mv:
         a = m['vt'] - 1.6
+        if (a - cur) / idle < 0.1:   # too short to show at idle speed: fold it into the bite
+            a = cur
         if a - cur > 0.05:
             out.append(seg(cur, a, idle, texts, **kw)); dur += (a - cur) / idle
         b = m['vt'] + m['eat_done'] * S + (tail_final if m.get('final') else 0.35) * S
