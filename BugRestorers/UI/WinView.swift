@@ -97,9 +97,12 @@ struct WinView: View {
     /// Kit victory banner (art 214): title on the ribbon, gold stars land in the three sockets, sunburst behind.
     private func winBanner(width w: CGFloat) -> some View {
         let h = w * 424 / 768
-        // Build 66 feedback: a generic star never matched the sockets. The won star is now cut from each socket's own
-        // inner shape (tools/make_win_star_fills.py → ui_win_star_fill_N), placed at its exact frame (x, y, w, h).
-        let fills: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [(0.2305, 0.217, 0.1328, 0.2429), (0.4115, 0.0896, 0.1771, 0.3019), (0.6367, 0.217, 0.1328, 0.2429)]
+        // Build 76 (owner): the original painted `ui_star_gold` (its own colour and gloss, pixels untouched) placed
+        // exactly over each socket. Centre (x of w, y of h), side (of w), turn in degrees: fitted in PIL to the
+        // socket's inner star outline (preview win_stars_v3.png; tools/fit_win_stars.py).
+        let spots: [(CGFloat, CGFloat, CGFloat, Double)] = [(0.2991, 0.3306, 0.1370, -11.2),
+                                                           (0.5003, 0.2386, 0.1825, 0),
+                                                           (0.7006, 0.3321, 0.1375, 11.0)]
         return ZStack(alignment: .topLeading) {
             // Warm glow + gold rays, added (not dimmed) over the dark backdrop so they read bright gold, not olive.
             sunRays(size: w * 1.15)
@@ -107,22 +110,17 @@ struct WinView: View {
             KitImage(name: "ui_win_banner").frame(width: w, height: h)
             ForEach(0..<3, id: \.self) { i in
                 let on = step > i && i < stars
-                let (fx, fy, fw, fh) = fills[i]
-                let sz = fw * w
-                Group {
-                    if UIKitArt.has("ui_win_star_fill_\(i)") {
-                        KitImage(name: "ui_win_star_fill_\(i)").frame(width: fw * w, height: fh * h)
-                            .overlay(WinStarShine(name: "ui_win_star_fill_\(i)", delay: Double(i) * 0.35, active: on && !reduceMotion))
-                    } else {
-                        KitStar(kind: .gold, size: sz)
-                    }
-                }
+                let (sx, sy, ss, turn) = spots[i]
+                let sz = ss * w
+                KitStar(kind: .gold, size: sz)
+                    .overlay(WinStarGleam(size: sz, delay: Double(i) * 0.35, active: on && !reduceMotion))
+                    .rotationEffect(.degrees(turn))
                     .scaleEffect(on ? 1 : (reduceMotion ? 1 : 2.2))
                     .rotationEffect(.degrees(on || reduceMotion ? 0 : -30))
                     .opacity(on ? 1 : 0)
                     .background(RingFlash(trigger: landed[i], color: Theme.goldLight).frame(width: sz * 1.4, height: sz * 1.4))
                     .overlay(SparkBurst(trigger: landed[i], count: 10, color: Theme.goldLight, speed: 150))
-                    .position(x: w * (fx + fw / 2), y: h * (fy + fh / 2))
+                    .position(x: w * sx, y: h * sy)
             }
             Text(title)
                 .font(Theme.heading(26))
@@ -152,26 +150,29 @@ struct WinView: View {
             VStack(spacing: compact ? 8 : 12) {
                 header(width: min(geo.size.width - 40, compact ? 290 : 330))
 
+                // Build 76 (owner): the reward row touched the panel's wooden frame. The card has a fixed width and
+                // the content sits inside the frame (WinCardMetrics: measured from ui_panel_small) with a margin;
+                // the reward tiles share the content width evenly.
+                let card = WinCardMetrics(screenWidth: geo.size.width, compact: compact)
                 VStack(spacing: compact ? 8 : 11) {
-                    paintingPreview(maxWidth: min(geo.size.width * 0.56, 260),
+                    paintingPreview(maxWidth: min(card.contentWidth * 0.72, 260),
                                     // Review 8: a little smaller so the bigger reward tiles fit without scrolling.
-                                    maxHeight: geo.size.height * (compact ? 0.16 : 0.2))
+                                    maxHeight: geo.size.height * (compact ? 0.15 : 0.2))
                     fragmentProgress
-                    rewards
+                    rewards(card)
                     if !quickWin {
                         // Only when it has a row: an empty one still took a VStack gap at the bottom of the card.
                         if WinMetaRows.hasRows(controller: controller, bridge: bridge) {
-                            WinMetaRows(controller: controller, bridge: bridge, visible: step >= 5)
+                            WinMetaRows(controller: controller, bridge: bridge, visible: step >= 5, card: card)
                         }
                         eventProgress
                     }
                 }
+                .frame(width: card.contentWidth)
                 .fixedSize(horizontal: false, vertical: true)
-                // The card hugs its content (the default 16 pt inset + the panel art's 6 left a tall empty strip
-                // under the reward row).
-                .creamPanel(padding: compact ? 8 : 10)
+                // The card hugs its content vertically.
+                .winCardPanel(card)
                 .overlay(SparkBurst(trigger: cardBurst, count: 46, speed: 300, confetti: true))
-                .padding(.horizontal, 22)
                 // The restored fragment card slides up after the stars.
                 .offset(y: cardIn || reduceMotion ? 0 : geo.size.height * 0.6)
                 .opacity(cardIn ? 1 : 0)
@@ -661,15 +662,17 @@ struct WinView: View {
         }
     }
 
-    @ViewBuilder private var rewards: some View {
+    @ViewBuilder private func rewards(_ card: WinCardMetrics) -> some View {
         if let r = bridge.winResult {
             // The reward row (coins count-up, stars, keys, chest n/10): the chips pop in one after another
             // once the card is up; the coins fly from the first one.
-            rewardChips(r)
+            rewardChips(r, card: card)
             if session.coinsCollected > 0 {
                 Text(LF("win.crumbs", session.coinsCollected))
                     .font(Theme.font(13, .bold))
                     .foregroundColor(Theme.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .opacity(slotShown(0) ? 1 : 0)
             }
             if controller.comboBonus > 0 {
@@ -680,6 +683,8 @@ struct WinView: View {
                     Text(LF("win.combo_bonus", controller.comboBonus))
                         .font(Theme.font(16, .heavy))
                         .foregroundColor(Theme.accentDark)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     CoinIcon(size: 18)
                 }
                 .padding(.horizontal, 10)
@@ -694,16 +699,22 @@ struct WinView: View {
                     Text(L("win.chest"))
                         .font(Theme.font(15, .heavy))
                         .foregroundColor(Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     RewardRow(reward: chest, iconSize: 18)
                 }
                 .opacity(step >= 5 ? 1 : 0)
             }
             if r.firstTryStreak >= 3 {
                 HStack(spacing: 6) {
-                    Image(systemName: "flame.fill").foregroundColor(Theme.accent)
+                    SymbolArt("flame.fill", art: nil, size: 16, color: Theme.accent, weight: .heavy)
                     Text(LF("win.streak", r.firstTryStreak))
                         .font(Theme.font(14, .bold))
                         .foregroundColor(Theme.accentDark)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .opacity(step >= 5 ? 1 : 0)
             }
@@ -733,17 +744,23 @@ struct WinView: View {
 
     /// One uncluttered row of painted reward tiles (review 8: the old inline row read tiny): coins (count up
     /// from 0, the coin flight starts from this tile), museum stars (fly up), event tokens, level chest n/10.
-    private func rewardChips(_ r: LevelWinResult) -> some View {
+    /// Build 76: every tile has the same width, computed from the card's content width, so the row never
+    /// reaches the panel frame (4 tiles on an SE are ~64 pt, on a Pro Max ~78 pt, capped at 84 on iPad).
+    private func rewardChips(_ r: LevelWinResult, card: WinCardMetrics) -> some View {
         let museumStars = Museum.shared.isUnlocked ? r.museumStarsGained : 0
         let tokens = r.reward.eventTokens
-        return HStack(spacing: 8) {
-            WinRewardTile(highlight: true) {
-                CoinIcon(size: 36)
+        let count = 1 + (museumStars > 0 ? 1 : 0) + (tokens > 0 ? 1 : 0) + (showsChestProgress(r) ? 1 : 0)
+        let t = card.tileWidth(count: count)
+        let icon = t * 0.5
+        let font = Theme.display(min(24, t * 0.32))
+        return HStack(spacing: card.tileGap) {
+            WinFitTile(width: t, highlight: true) {
+                CoinIcon(size: icon)
                     .overlay(SparkBurst(trigger: slotShown(0) ? 1 : 0, count: 12, color: Theme.goldLight, speed: 120))
             } value: {
                 HStack(spacing: 0) {
-                    Text("+").font(Theme.display(24)).foregroundColor(Theme.ink)
-                    CountingText(value: rewardCoins, font: Theme.display(24), color: Theme.ink)
+                    Text("+").font(font).foregroundColor(Theme.ink)
+                    CountingText(value: rewardCoins, font: font, color: Theme.ink)
                 }
                 .environment(\.layoutDirection, .leftToRight)   // "+120", not "120+", in RTL too
             }
@@ -753,12 +770,12 @@ struct WinView: View {
             })
             .modifier(ChipPop(on: slotShown(0)))
             if museumStars > 0 {
-                WinRewardTile {
-                    KitStar(kind: .gold, size: 34)
+                WinFitTile(width: t) {
+                    KitStar(kind: .gold, size: icon * 0.95)
                         .overlay {
                             // Earned stars fly up toward the top of the screen.
                             ForEach(0..<min(3, museumStars), id: \.self) { i in
-                                KitStar(kind: .gold, size: 26)
+                                KitStar(kind: .gold, size: icon * 0.72)
                                     .offset(x: CGFloat(i - 1) * 14 * (starsFly ? 1 : 0), y: starsFly ? -300 - CGFloat(i) * 30 : 0)
                                     .scaleEffect(starsFly ? 0.6 : 1)
                                     .opacity(starsFly ? 0 : (slotShown(1) ? 1 : 0))
@@ -767,36 +784,40 @@ struct WinView: View {
                         }
                 } value: {
                     Text("+\(museumStars)")
-                        .font(Theme.display(24))
+                        .font(font)
                         .foregroundColor(Theme.ink)
+                        .environment(\.layoutDirection, .leftToRight)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(LF("win.museum_stars", museumStars)))
                 .modifier(ChipPop(on: slotShown(1)))
             }
             if tokens > 0 {
-                WinRewardTile {
-                    EventTokenIcon(size: 32)
+                WinFitTile(width: t) {
+                    EventTokenIcon(size: icon * 0.9)
                 } value: {
                     Text("+\(tokens)")
-                        .font(Theme.display(24))
+                        .font(font)
                         .foregroundColor(Theme.ink)
+                        .environment(\.layoutDirection, .leftToRight)
                 }
                 .modifier(ChipPop(on: slotShown(2)))
             }
             if showsChestProgress(r) {
-                WinRewardTile {
-                    SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: 34, color: Theme.goldDark)
+                WinFitTile(width: t) {
+                    SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: icon, color: Theme.goldDark)
                 } value: {
                     Text("\(r.level % chestEvery)/\(chestEvery)")
-                        .font(Theme.display(20))
+                        .font(Theme.display(min(21, t * 0.28)))
                         .foregroundColor(Theme.inkSoft)
                         .monospacedDigit()
+                        .environment(\.layoutDirection, .leftToRight)
                 }
                 .modifier(ChipPop(on: slotShown(3)))
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .fixedSize()
+        .frame(width: card.contentWidth)
     }
 
     @ViewBuilder private var eventProgress: some View {
@@ -839,13 +860,13 @@ struct WinView: View {
         VStack(spacing: 10) {
             // Hidden (not a disabled ghost) when no rewarded video is loaded.
             if canDouble && ads.rewardedReady {
-                PrimaryButton(L("win.double"), systemImage: "play.rectangle.fill", kind: .blue, fullWidth: true) {
+                PrimaryButton(L("win.double"), systemImage: "play.rectangle.fill", art: "it_icon_ad_clapper", kind: .blue, fullWidth: true) {
                     bridge.doubleReward()
                 }
                 .opacity(step >= 3 ? 1 : 0)
             }
             if case .daily = controller.launch.context {
-                PrimaryButton(L("common.share"), systemImage: "square.and.arrow.up", kind: .gold, fullWidth: true) {
+                PrimaryButton(L("common.share"), kind: .gold, fullWidth: true) {
                     ShareRenderer.shareDaily(moves: session.moves, par: session.par, sequence: session.shareSpeciesSequence)
                 }
             }
@@ -853,12 +874,12 @@ struct WinView: View {
             if stars < 3 && !session.history.isEmpty && controller.launch.context != .tutorial && !quickWin
                 && controller.launch.tryOn == nil {
                 HStack(spacing: 10) {
-                    PrimaryButton(L("win.where_lost"), systemImage: "magnifyingglass", kind: .secondary,
+                    PrimaryButton(L("win.where_lost"), systemImage: "magnifyingglass", art: "it_boost_magnifier", kind: .secondary,
                                   fullWidth: true, fontSize: 15) {
                         controller.showWhereLost()
                     }
                     if controller.launch.context == .campaign {
-                        PrimaryButton(L("win.replay_3"), systemImage: "arrow.counterclockwise", kind: .secondary,
+                        PrimaryButton(L("win.replay_3"), kind: .secondary,
                                       fullWidth: true, fontSize: 15) {
                             controller.replayForStars()
                         }
@@ -867,13 +888,14 @@ struct WinView: View {
                 .opacity(step >= 3 ? 1 : 0)
             }
             if surprise.pending > 0 && !quickWin {
-                PrimaryButton(L("surprise.button"), systemImage: "gift.fill", kind: .primary, fullWidth: true) {
+                PrimaryButton(L("surprise.button"), systemImage: "gift.fill", art: "it_icon_gift", kind: .primary, fullWidth: true) {
                     showSurprise = true
                 }
                 .juiceWobble(step >= 3, angle: 3, period: 1.6)
                 .opacity(step >= 3 ? 1 : 0)
             }
-            // Review 9: plain "Next" (the SF arrow read as a text glyph).
+            // Review 9 / build 76: plain "Next", no arrow (owner: the arrow looked cheap). No button on this screen
+            // shows an arrow: share and replay are text only, the others use painted art.
             PrimaryButton(L("common.next"), kind: .green, fullWidth: true, fontSize: 24) {
                 goNext()
             }
@@ -887,6 +909,8 @@ struct WinMetaRows: View {
     @ObservedObject var controller: GameController
     @ObservedObject var bridge: GameSessionBridge
     let visible: Bool
+    /// Card metrics: the gift tiles share the content width like the reward row.
+    var card: WinCardMetrics? = nil
 
     /// Whether `body` shows any row (the win card leaves the view out otherwise).
     @MainActor static func hasRows(controller: GameController, bridge: GameSessionBridge) -> Bool {
@@ -903,18 +927,20 @@ struct WinMetaRows: View {
                 // "Gift: Net x2" text lines.
                 let blestki = r.blestkiGained > 0 && FeatureGate.shared.isRevealed(.collections)
                 if blestki || !r.boosterGifts.isEmpty {
-                    HStack(spacing: 8) {
+                    let n = (blestki ? 1 : 0) + r.boosterGifts.count
+                    let t = card?.tileWidth(count: n) ?? 72
+                    HStack(spacing: card?.tileGap ?? 8) {
                         if blestki {
-                            WinGiftTile(art: BlestkiIcon.artName, symbol: "sparkles", value: "+\(r.blestkiGained)",
-                                        a11y: LF("win.blestki", r.blestkiGained))
+                            WinFitGiftTile(width: t, art: BlestkiIcon.artName, symbol: "sparkles", value: "+\(r.blestkiGained)",
+                                           a11y: LF("win.blestki", r.blestkiGained))
                         }
                         ForEach(Array(r.boosterGifts.enumerated()), id: \.offset) { _, b in
-                            WinGiftTile(art: b.artName, symbol: b.symbolName, value: "x2",
-                                        a11y: LF("win.booster_gift", b.displayName))
+                            WinFitGiftTile(width: t, art: b.artName, symbol: b.symbolName, value: "x2",
+                                           a11y: LF("win.booster_gift", b.displayName))
                         }
                     }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
+                    .fixedSize()
+                    .padding(.top, 6)
                 }
                 if r.isTryOn, let id = controller.launch.tryOn?.skinId {
                     row(icon: "tshirt.fill", tint: Theme.accentDark,
@@ -965,50 +991,5 @@ struct SunRayFan: Shape {
             p.closeSubpath()
         }
         return p
-    }
-}
-
-
-/// Owner (build 66): won stars must shine. A soft white band sweeps across the star every ~2.6 s, clipped to its shape,
-/// plus a twinkle at the upper-left tip. Plain repeatForever animations only (no custom TimelineSchedule).
-struct WinStarShine: View {
-    let name: String
-    let delay: Double
-    let active: Bool
-    @State private var sweep = false
-    @State private var twinkle = false
-
-    var body: some View {
-        GeometryReader { g in
-            let w = g.size.width
-            ZStack {
-                LinearGradient(colors: [.clear, Color.white.opacity(0.85), .clear], startPoint: .leading, endPoint: .trailing)
-                    .frame(width: w * 0.35, height: g.size.height * 1.6)
-                    .rotationEffect(.degrees(20))
-                    .offset(x: sweep ? w * 2.2 : -w * 0.9)
-                    .blendMode(.plusLighter)
-                    .mask(KitImage(name: name).frame(width: w, height: g.size.height))
-                    .frame(width: w, height: g.size.height)
-                    .clipped()
-                Image(systemName: "sparkle")
-                    .font(.system(size: w * 0.22, weight: .bold))
-                    .foregroundColor(.white)
-                    .shadow(color: Color.white.opacity(0.9), radius: 4)
-                    .scaleEffect(twinkle ? 1 : 0.2)
-                    .opacity(twinkle ? 1 : 0)
-                    .position(x: w * 0.3, y: g.size.height * 0.3)
-            }
-        }
-        .allowsHitTesting(false)
-        .opacity(active ? 1 : 0)
-        .onChange(of: active) { on in if on { start() } }
-        .onAppear { if active { start() } }
-    }
-
-    private func start() {
-        sweep = false
-        twinkle = false
-        withAnimation(.linear(duration: 2.6).delay(0.6 + delay).repeatForever(autoreverses: false)) { sweep = true }
-        withAnimation(.easeInOut(duration: 0.7).delay(0.9 + delay).repeatForever(autoreverses: true)) { twinkle = true }
     }
 }
