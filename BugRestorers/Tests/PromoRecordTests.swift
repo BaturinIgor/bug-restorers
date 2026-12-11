@@ -17,6 +17,23 @@ final class PromoRecordTests: XCTestCase {
 
     private var log: FileHandle?
     private var window: UIWindow?
+    /// Sync marker for the editor: a small square in the top band (masked in every edit). Magenta when a level
+    /// appears, then cyan / yellow alternating on every tap, so video and event log line up exactly.
+    private var marker: UIWindow?
+    private var tapFlip = false
+
+    private func mark(_ c: UIColor) {
+        if marker == nil, let scene = window?.windowScene {
+            let w = UIWindow(windowScene: scene)
+            w.frame = CGRect(x: 8, y: 60, width: 40, height: 40)
+            w.windowLevel = .alert + 20
+            w.isUserInteractionEnabled = false
+            w.rootViewController = UIViewController()
+            w.isHidden = false
+            marker = w
+        }
+        marker?.rootViewController?.view.backgroundColor = c
+    }
 
     private func emit(_ fields: [String: Any]) {
         var f = fields
@@ -90,6 +107,7 @@ final class PromoRecordTests: XCTestCase {
                 }
                 let c = GameController(launch: launch)
                 show(GameScreen(controller: c, session: c.session, bridge: c.bridge))
+                mark(.magenta)
                 emit(["ev": "level_start", "level": n, "painting": pid,
                       "w": launch.level.width, "h": launch.level.height])
                 await wait(1.6)
@@ -101,6 +119,7 @@ final class PromoRecordTests: XCTestCase {
                     emit(["ev": "select", "level": n, "species": "\(h.species)"])
                     await wait(0.45 * scale)
                     c.tap(h.pos)
+                    tapFlip.toggle(); mark(tapFlip ? .cyan : .yellow)
                     moves += 1
                     if let a = c.anim {
                         let eats = a.cells.indices.map { a.eatTime($0) }
