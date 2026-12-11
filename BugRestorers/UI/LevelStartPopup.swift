@@ -252,8 +252,6 @@ struct StreakTierPanel: View {
 
     var body: some View {
         let list = gifts
-        let waits = list.filter { !$0.on }.map { $0.at - streak }.filter { $0 > 0 }
-        let toNext = waits.min()
         VStack(spacing: 6) {
             HStack(spacing: 6) {
                 Image(systemName: "flame.fill").foregroundColor(Theme.accent)
@@ -271,17 +269,20 @@ struct StreakTierPanel: View {
                         .frame(width: 40, height: 40)
                         .overlay(Circle().strokeBorder(Theme.gold, lineWidth: g.on ? 2 : 1))
                         .juicePulse(g.on, amount: 0.05, period: 1.2)
-                        Text(g.on && g.id != .net ? "✓" : "\(g.at)")
+                        // Build 93 feedback: bare "3 / 54 / 50" read as nonsense. Now: «Сейчас» or «через N».
+                        Text(g.on ? L("level.streak_now") : LF("level.streak_in", max(1, g.at - streak)))
                             .font(Theme.font(12, .heavy))
                             .foregroundColor(g.on ? Theme.accentDark : Theme.inkSoft)
+                            .lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
             }
-            if let toNext {
-                Text(LP("level.streak_next", toNext))
-                    .font(Theme.font(12, .bold))
-                    .foregroundColor(Theme.inkSoft)
-            }
+            Text(L("level.streak_hint"))
+                .font(Theme.font(12, .bold))
+                .foregroundColor(Theme.inkSoft)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 8)
         }
         .padding(.vertical, 6)
     }
