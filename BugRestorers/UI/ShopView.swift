@@ -245,15 +245,17 @@ struct ShopView: View {
                                 }
                             }
                             moreButton(shownTab, hidden: hiddenCount(shownTab))
+                            // Restore + odds note at the END of the list (was pinned above the tab bar, where the
+                            // big Museum tab button covered it - Igor). Extra bottom room clears that button.
+                            footer
                         }
                         .padding(.horizontal, 16)
                         .padding(.top, 10)
-                        .padding(.bottom, 16)
+                        .padding(.bottom, 56)
                     }
                 }
                 // Back to the top for every tab.
                 .id(shownTab)
-                footer
             }
         }
         // Painted shop room under a dark vignette (was flat black behind the tiles).
