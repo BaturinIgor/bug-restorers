@@ -19,6 +19,7 @@ for c in cents:
     if rows and abs(c[0]-rows[-1][0][0])<a.shape[0]*0.12: rows[-1].append(c)
     else: rows.append([c])
 order=[c[2] for row in rows for c in sorted(row,key=lambda t:t[1])]
+if os.environ.get('ONE_ROW')=='1': order=[c[2] for c in sorted(cents,key=lambda t:t[1])]
 for i,nm in zip(order,names):
     sl=objs[i-1]; m=(lab[sl]==i)&fg[sl]
     sub=a[sl].copy(); mgs=mg[sl]
