@@ -118,6 +118,15 @@ final class Showcase: ObservableObject {
         return legends[period % legends.count]
     }
 
+    /// When the current "Legend of the week" gives way to the next one (hero card countdown).
+    var heroEndsAt: Date? {
+        guard let hero else { return nil }
+        let rotation = Double(max(1, cfg.int("hero_rotation_days", 14))) * 86_400
+        if now.timeIntervalSince(hero.releasedAt) < rotation { return hero.releasedAt.addingTimeInterval(rotation) }
+        let period = max(0, Int(now.timeIntervalSince(launchDate) / rotation))
+        return launchDate.addingTimeInterval(Double(period + 1) * rotation)
+    }
+
     var showBlestkiPrice: Bool { store.state.maxLevel >= cfg.int("blestki_from_level", 10) }
     var showGemsPrice: Bool { store.state.maxLevel >= cfg.int("gems_from_level", 25) }
 

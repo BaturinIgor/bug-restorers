@@ -239,6 +239,14 @@ struct IdleSquadBug: View {
         return Double(sum % 97) / 97
     }
 
+    /// Painted sprite of the worn skin, only when the art is of this species (a multi-species skin such as
+    /// myth_leonardo_2027 has ant art only). Nil: the species sprite tinted to the skin's shell (BugShape).
+    static func spriteId(species: Species, skin: SkinDef?) -> String? {
+        guard let skin, skin.species == species.rawValue else { return nil }
+        guard let id = BugSprites.id(species: species, skin: skin), id != species.rawValue else { return nil }
+        return id
+    }
+
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || !animated)) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
@@ -246,11 +254,13 @@ struct IdleSquadBug: View {
             let bt = (t + phase * 11).truncatingRemainder(dividingBy: period)
             let blink: CGFloat = !reduceMotion && bt < 0.12 ? CGFloat(sin(bt / 0.12 * .pi)) : 0
             let swing: CGFloat = reduceMotion ? 0 : CGFloat(sin(t * 2 * .pi * 0.6 + phase * 6.28)) * 0.105
-            if let skin, skin.kind == "catalog" {
+            if let sid = Self.spriteId(species: species, skin: skin) {
+                // Build 76 (Igor): the equipped catalog skin was drawn as the vector top-down bug + its look
+                // overlay (starry swirls clipped to an ellipse, crescents that read as a crown) next to the
+                // painted side-view sprites of the other bugs. A skin with painted art now shows its sprite.
                 Canvas { ctx, size in
-                    SkinPainter.draw(ctx, in: CGRect(origin: .zero, size: size), species: species, art: skin.art,
-                                     skin: skin, golden: species.isGolden, blink: blink, antennaSwing: swing,
-                                     t: reduceMotion ? 0 : t)
+                    BugSprites.draw(ctx, id: sid, pose: blink > 0.5 ? "idle_1" : "master",
+                                    in: CGRect(origin: .zero, size: size), golden: species.isGolden)
                 }
                 .aspectRatio(1, contentMode: .fit)
             } else {

@@ -42,33 +42,39 @@ enum SkinText {
 /// Price buttons of a showcase item by the visibility rules; nil price = not sold for that currency.
 struct ShowcasePriceButtons: View {
     let item: ShowcaseItem
+    /// Big painted buttons with an "or" medallion between them (legend of the week stage).
+    var large = false
     let onBought: () -> Void
     @ObservedObject private var showcase = Showcase.shared
     @ObservedObject private var economy = Economy.shared
 
     var body: some View {
-        HStack(spacing: 8) {
+        let both = showcase.showBlestkiPrice && item.priceBlestki != nil && showcase.showGemsPrice && item.priceGems != nil
+        HStack(spacing: large && both ? 4 : 8) {
             if showcase.showBlestkiPrice, let p = item.priceBlestki {
                 Button {
                     buy(.blestki)
                 } label: {
-                    HStack(spacing: 4) {
-                        BlestkiIcon(size: 15, tint: .white)
+                    HStack(spacing: large ? 6 : 4) {
+                        BlestkiIcon(size: large ? 20 : 15, tint: .white)
                         Text("\(p)").monospacedDigit()
                     }
                 }
-                .buttonStyle(BulgeButtonStyle(kind: economy.blestki >= p ? .green : .secondary, fullWidth: true, fontSize: 16))
+                .buttonStyle(BulgeButtonStyle(kind: economy.blestki >= p ? .green : .secondary, fullWidth: true, fontSize: large ? 20 : 16))
+            }
+            if large && both {
+                ShowcaseOrMedallion()
             }
             if showcase.showGemsPrice, let g = item.priceGems {
                 Button {
                     buy(.gems)
                 } label: {
-                    HStack(spacing: 4) {
-                        GemIcon(size: 18)
+                    HStack(spacing: large ? 6 : 4) {
+                        GemIcon(size: large ? 22 : 18)
                         Text("\(g)").monospacedDigit()
                     }
                 }
-                .buttonStyle(BulgeButtonStyle(kind: .blue, fullWidth: true, fontSize: 16))
+                .buttonStyle(BulgeButtonStyle(kind: .blue, fullWidth: true, fontSize: large ? 20 : 16))
             }
             if !showcase.showBlestkiPrice && !showcase.showGemsPrice {
                 Text(L("showcase.collect_later"))
@@ -143,18 +149,10 @@ struct OutfitsView: View {
             GeometryReader { geo in
                 switch current {
                 case .hero:
-                    CollectionsFit {
-                        VStack(spacing: 14) {
-                            if let hero = showcase.hero {
-                                ShowcaseHeroCard(item: hero)
-                            }
-                            if let dream = showcase.dream, !dream.isOwned {
-                                DreamCard(item: dream)
-                            }
-                        }
-                    }
+                    // Build 76: a full-height painted stage instead of a small cream card over an empty area.
+                    ShowcaseLegendTab(size: geo.size)
                 case .mine:
-                    CollectionsFit { MyOutfitsSection() }
+                    MyOutfitsPaged(size: geo.size)
                 case .legends:
                     ShowcasePagedGrid(items: showcase.items(kind: .skin), size: geo.size)
                 case .sets:
@@ -182,9 +180,9 @@ struct OutfitsView: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
                 .allowsTightening(true)
+                .padding(.horizontal, 4)
                 .frame(maxWidth: .infinity, minHeight: 34)
                 .padding(.vertical, 3)
-                .padding(.horizontal, 2)
                 .background(RoundedRectangle(cornerRadius: 11, style: .continuous)
                     .fill(on ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.clear)))
         }
@@ -337,7 +335,7 @@ struct DreamCard: View {
                     }
                     if let days = showcase.etaDays(item) {
                         Text(LF("showcase.eta_days", days))
-                            .font(Theme.font(11, .bold))
+                            .font(Theme.font(12, .bold))
                             .foregroundColor(Theme.inkSoft)
                     } else {
                         Text(L("showcase.dream_ready"))
@@ -383,14 +381,16 @@ struct ShowcaseTile: View {
                 ShowcaseItemIcon(item: item)
                     .frame(width: 64, height: 64)
                 Text(SkinText.name(item))
-                    .font(Theme.font(11, .heavy))
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.center)
                 Text(SkinText.rarity(item.rarity))
-                    .font(Theme.font(9, .heavy))
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(SkinText.rarityColor(item.rarity))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, minHeight: 120)
             .padding(6)
@@ -429,9 +429,13 @@ struct ShowcaseItemIcon: View {
         case .pedestal:
             PedestalShape(pedestalId: item.id)
         default:
-            Image(systemName: "crown.fill")
-                .font(.system(size: 34, weight: .bold))
-                .foregroundColor(Theme.gold)
+            if UIKitArt.has("medal_crown") {
+                KitImage(name: "medal_crown")
+            } else {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 34, weight: .bold))
+                    .foregroundColor(Theme.gold)
+            }
         }
     }
 }
@@ -476,22 +480,30 @@ struct OwnedSkinTile: View {
             SkinBugView(skin: skin, species: species, spriteFallback: true)
                 .frame(width: 70, height: 70)
             Text(skin.name)
-                .font(Theme.font(11, .heavy))
+                .font(Theme.font(12, .heavy))
                 .foregroundColor(Theme.ink)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.7)
                 .frame(width: 92)
             if equipped {
                 Text(L("outfits.equipped"))
-                    .font(Theme.font(11, .heavy))
+                    .font(Theme.font(12, .heavy))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundColor(Theme.greenDark)
             } else {
-                Button(L("outfits.equip")) {
+                Button {
                     if album.equipSkin(skin.id) {
                         SoundEngine.shared.play(.stamp)
                         Haptics.shared.success()
                     }
+                } label: {
+                    Text(L("outfits.equip"))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, -12)   // the style's 20 pt side padding is too wide for a tile
                 }
                 .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 12))
             }
@@ -499,14 +511,24 @@ struct OwnedSkinTile: View {
                 Button {
                     listen()
                 } label: {
-                    Label(L("outfits.listen"), systemImage: "speaker.wave.2.fill")
-                        .font(Theme.font(10, .bold))
-                        .foregroundColor(Theme.blueDark)
+                    HStack(spacing: 3) {
+                        if UIKitArt.has("ic_sound") {
+                            KitImage(name: "ic_sound").frame(width: 16, height: 16)
+                        } else {
+                            Image(systemName: "speaker.wave.2.fill").font(.system(size: 11, weight: .bold))
+                        }
+                        Text(L("outfits.listen"))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .font(Theme.font(12, .bold))
+                    .foregroundColor(Theme.blueDark)
                 }
                 .buttonStyle(.plain)
                 .disabled(playing)
             }
         }
+        .frame(maxWidth: .infinity)
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 14).fill(Theme.creamGradient))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(equipped ? Theme.green : SkinText.rarityColor(skin.rarity), lineWidth: 2))
@@ -595,7 +617,7 @@ struct ShowcaseItemBody: View {
                 }
             }
             Text(L("showcase.honesty"))
-                .font(Theme.font(11, .semibold))
+                .font(Theme.font(12, .semibold))
                 .foregroundColor(Theme.inkSoft)
                 .multilineTextAlignment(.center)
         }
