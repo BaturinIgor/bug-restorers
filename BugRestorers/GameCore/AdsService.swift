@@ -51,6 +51,8 @@ enum AdPlacement: String {
     case adLadder = "ad_ladder"
     /// Treats.swift: extra lucky wheel spin.
     case wheelSpin = "wheel_spin"
+    /// Greenhouse.swift: a rewarded video skips growth time (own daily cap + the voluntary cap).
+    case greenhouseGrow = "greenhouse_grow"
     case levelWin = "level_win"        // interstitial after a win
     case toMap = "to_map"              // interstitial when returning to the map
     case preload = "preload"
@@ -174,7 +176,7 @@ final class AdsService: ObservableObject {
         case .adLadder, .adGoal, .adChest:
             guard FeatureGate.shared.isRevealed(.adLadder) else { return .unavailable }
             underPlacementCap = voluntaryLeftToday > 0
-        case .wheelSpin: underPlacementCap = voluntaryLeftToday > 0
+        case .wheelSpin, .greenhouseGrow: underPlacementCap = voluntaryLeftToday > 0
         case .extraLife: underPlacementCap = lifeAdAvailable
         case .doubleReward: underPlacementCap = dailyCount(\.doubleToday) < rc.int(.adsDoubleDailyCap)
         case .secondPack: return .unavailable

@@ -448,6 +448,8 @@ struct PlayerState: Codable, Equatable {
     var pendingAttemptLevel: Int? = nil
     /// Museum Fame long goal (MuseumFame.swift).
     var fame: FameState = FameState()
+    /// «Теплица»: plots, herbarium, nectar and petals (Greenhouse.swift).
+    var greenhouse: GreenhouseState = GreenhouseState()
 }
 
 /// One purchase for the 30-day payer segment.
@@ -533,6 +535,7 @@ extension PlayerState {
         clockHighWater = c.value(.clockHighWater, nil)
         pendingAttemptLevel = c.value(.pendingAttemptLevel, nil)
         fame = c.value(.fame, FameState())
+        greenhouse = c.value(.greenhouse, GreenhouseState())
     }
 
     /// Whole days since first install (for days_since_install params).

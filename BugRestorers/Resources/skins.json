@@ -4134,6 +4134,50 @@
   },
   {
    "all_species": [
+    "bee"
+   ],
+   "fx": {
+    "feast": {
+     "duration_ms": 1400,
+     "particles": 100
+    },
+    "trail": {
+     "life_ms": 800,
+     "max_alive": 40
+    }
+   },
+   "id": "leg_greenhouse_bee",
+   "name_key": "skin.leg_greenhouse_bee.name",
+   "palette": [
+    "#7BC47F",
+    "#F7A1C4",
+    "#FFE066"
+   ],
+   "price_blestki": null,
+   "price_coins": null,
+   "price_gems": null,
+   "rarity": "legendary",
+   "release_date": "2026-12-15T00:00:00Z",
+   "release_month": 0,
+   "season": "greenhouse",
+   "sellable": false,
+   "set_id": null,
+   "slots": {
+    "bite": "jeweler",
+    "feast": "cherry_blossom_storm",
+    "idle": "blink",
+    "look": "greenhouse_bee",
+    "run": "hop",
+    "sfx": "flute",
+    "trail": "blossom_petals"
+   },
+   "sources": [
+    "greenhouse_herbarium"
+   ],
+   "species": "bee"
+  },
+  {
+   "all_species": [
     "caterpillar"
    ],
    "fx": {
