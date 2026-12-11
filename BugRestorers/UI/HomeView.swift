@@ -48,6 +48,14 @@ struct HomeView: View {
                         case .rating: RatingView()
                         }
                     }
+                    // The raised Museum tab button overhangs the content by ~24 pt: reserve that strip on every
+                    // tab except the museum hall (Igor: it covered "Restore purchases", "Hide photo"...).
+                    // A safe-area inset, so backgrounds that ignore the safe area still run under the bar.
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        if router.homeTab != .museum && visibleTabs.count > 1 {
+                            Color.clear.frame(height: 24).allowsHitTesting(false)
+                        }
+                    }
                 )
                 // Clipped at the sides and the bottom; on the museum tab open at the top so the painted hall runs on
                 // under the top bar and the status bar (review round 8: black band above the HUD). Drawn below the
