@@ -31,7 +31,7 @@ final class EconomyTests: XCTestCase {
     func testBootstrapGrantsEconomyStartOnce() {
         economy.bootstrapIfNeeded()
         XCTAssertEqual(economy.coins, 200, "docs/09 9.1 economy_start")
-        XCTAssertEqual(economy.lives, 5)
+        XCTAssertEqual(economy.lives, 4, "round 9: economy_start lives = lives_max 4")
         for b in BoosterID.legacy { XCTAssertEqual(economy.boosterCount(b), 1) }
         for b in BoosterID.allCases where !BoosterID.legacy.contains(b) { XCTAssertEqual(economy.boosterCount(b), 0) }
         XCTAssertEqual(economy.pendingPackCount(.common), 1)
@@ -196,12 +196,12 @@ final class EconomyTests: XCTestCase {
     func testLoseLifeAndUnlimitedLives() {
         economy.bootstrapIfNeeded()
         economy.loseLife()
-        XCTAssertEqual(economy.lives, 4)
+        XCTAssertEqual(economy.lives, 3)
         XCTAssertNotNil(economy.secondsToNextLife())
         economy.addUnlimitedLives(minutes: 60)
         XCTAssertTrue(economy.hasUnlimitedLives)
         economy.loseLife()
-        XCTAssertEqual(economy.lives, 4, "no life is lost while unlimited lives are active")
+        XCTAssertEqual(economy.lives, 3, "no life is lost while unlimited lives are active")
     }
 
     func testStartLevelWithoutLivesFails() {
@@ -429,7 +429,9 @@ final class EconomyTests: XCTestCase {
     // MARK: Remote Config defaults
 
     func testRemoteConfigFallbacksParse() {
-        XCTAssertEqual(rc.int(.livesMax), 5)
+        XCTAssertEqual(rc.int(.livesMax), 4, "round 9: 5 -> 4")
+        XCTAssertEqual(rc.int(.livesRegenMin), 30, "round 9: 40 -> 30")
+        XCTAssertTrue(rc.bool(.adsContinueFirstAttemptOnly))
         XCTAssertEqual(rc.int(.adsInterMinLevel), 40)
         XCTAssertEqual(rc.int(.adsInterCooldownSec), 300)
         XCTAssertTrue(rc.bool(.speciesBonusEnabled))

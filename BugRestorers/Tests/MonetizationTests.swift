@@ -238,13 +238,13 @@ final class MonetizationTests: XCTestCase {
     func testVIPPerks() {
         rc.overrides["ad_ladder"] = #"[{"step":1,"reward":{"coins":21}}]"#   // coin step to check the VIP x2
         XCTAssertFalse(economy.isVIP)
-        XCTAssertEqual(economy.maxLives, 5)
-        XCTAssertEqual(economy.lifeRegenSeconds, 40 * 60)
+        XCTAssertEqual(economy.maxLives, 4)
+        XCTAssertEqual(economy.lifeRegenSeconds, 30 * 60)
         XCTAssertEqual(economy.vipExtraFreeUndos, 0)
         XCTAssertEqual(economy.adLadderMultiplier, 1)
         makeVIP()
         XCTAssertTrue(economy.isVIP)
-        XCTAssertEqual(economy.maxLives, 7)
+        XCTAssertEqual(economy.maxLives, 6)
         XCTAssertEqual(economy.lifeRegenSeconds, 20 * 60)
         // Round 3: "+1 free undo" left the club (a paid puzzle hint for puzzle players); RC can bring it back.
         XCTAssertEqual(economy.vipExtraFreeUndos, 0)

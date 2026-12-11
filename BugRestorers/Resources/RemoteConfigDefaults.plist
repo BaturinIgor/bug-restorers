@@ -12,6 +12,8 @@
 	<string>[{"step":1,"reward":{"coins":30}},{"step":3,"reward":{"chest":"ad_goal"}},{"step":5,"reward":{"boosters":{"undo":1}}},{"step":8,"reward":{"coins":50,"packs":{"single":1}}},{"step":12,"reward":{"gems":3,"packs":{"common":1},"week_seal":1}}]</string>
 	<key>ad_week_seals_for_exclusive</key>
 	<integer>3</integer>
+	<key>ads_continue_first_attempt_only</key>
+	<true/>
 	<key>ads_continue_per_attempt</key>
 	<integer>1</integer>
 	<key>ads_daily_cap</key>
@@ -107,7 +109,7 @@
 	<key>dusty_glass_enabled</key>
 	<true/>
 	<key>economy_start</key>
-	<string>{"coins":200,"lives":5,"boosters":{"ladybug":1,"magnifier":1,"undo":1},"packs":{"common":1}}</string>
+	<string>{"coins":200,"lives":4,"boosters":{"ladybug":1,"magnifier":1,"undo":1},"packs":{"common":1}}</string>
 	<key>event_tokens_to_coins</key>
 	<integer>2</integer>
 	<key>events_schedule</key>
@@ -161,11 +163,11 @@
 	<key>level_start_max_boosters</key>
 	<integer>2</integer>
 	<key>lives_max</key>
-	<integer>5</integer>
+	<integer>4</integer>
 	<key>lives_refill_cost_coins</key>
 	<integer>900</integer>
 	<key>lives_regen_min</key>
-	<integer>40</integer>
+	<integer>30</integer>
 	<key>lucky_wheel</key>
 	<string>{"min_level":6,"ad_spins":2,"pity":12,"sectors":[{"reward":{"coins":40},"weight":24},{"reward":{"boosters":{"magnifier":1}},"weight":4},{"reward":{"coins":80},"weight":20},{"reward":{"boosters":{"net":1}},"weight":10},{"reward":{"packs":{"single":1}},"weight":20},{"reward":{"coins":150},"weight":10},{"reward":{"boosters":{"ladybug":1}},"weight":2},{"reward":{"gems":10},"weight":3,"big":true}]}</string>
 	<key>masterpiece_archive_after_days</key>

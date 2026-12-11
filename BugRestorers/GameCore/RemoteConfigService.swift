@@ -113,6 +113,7 @@ enum RCKey: String, CaseIterable {
     case continuePackages = "continue_packages"
     case continueCoinsMaxPerAttempt = "continue_coins_max_per_attempt"
     case adsContinuePerAttempt = "ads_continue_per_attempt"
+    case adsContinueFirstAttemptOnly = "ads_continue_first_attempt_only"
     case rescueNearCells = "rescue_near_cells"
     case rescueNearPct = "rescue_near_pct"
     case boosterPriceNet = "booster_price_net"
@@ -195,8 +196,8 @@ enum RCKey: String, CaseIterable {
             return #"{"coins":300,"lives":5,"boosters":{"ladybug":2,"magnifier":2,"undo":2},"packs":{"common":1}}"#
         case .rewardLevelCoinsBase: return "20"
         case .rewardLevelCoinsPerStar: return "10"
-        case .livesMax: return "5"
-        case .livesRegenMin: return "40"
+        case .livesMax: return "4"
+        case .livesRegenMin: return "30"
         case .livesRefillCostCoins: return "600"
         case .continueCostCoins: return "600"
         case .boosterPriceLadybug: return "400"

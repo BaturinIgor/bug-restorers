@@ -2,7 +2,7 @@
   "parameters": {
     "economy_start": {
       "defaultValue": {
-        "value": "{\"coins\":200,\"lives\":5,\"boosters\":{\"ladybug\":1,\"magnifier\":1,\"undo\":1},\"packs\":{\"common\":1}}"
+        "value": "{\"coins\":200,\"lives\":4,\"boosters\":{\"ladybug\":1,\"magnifier\":1,\"undo\":1},\"packs\":{\"common\":1}}"
       },
       "valueType": "JSON"
     },
@@ -20,13 +20,13 @@
     },
     "lives_max": {
       "defaultValue": {
-        "value": "5"
+        "value": "4"
       },
       "valueType": "NUMBER"
     },
     "lives_regen_min": {
       "defaultValue": {
-        "value": "40"
+        "value": "30"
       },
       "valueType": "NUMBER"
     },
@@ -981,6 +981,13 @@
       },
       "valueType": "NUMBER",
       "description": "Coins per event token earned while no season pass is running"
+    },
+    "ads_continue_first_attempt_only": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 9: the video continue (free rescue) only on the first attempt of a level; retries rescue with coins / gems or cost a life"
     }
   }
 }

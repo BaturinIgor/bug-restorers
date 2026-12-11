@@ -29,7 +29,7 @@ J, N, B, S = 'JSON', 'NUMBER', 'BOOLEAN', 'STRING'
 # key: (valueType, value string, description). Values exactly as in the docs.
 V2 = {
     # ---- docs/09 9.1 changed keys
-    'economy_start': (J, '{"coins":200,"lives":5,"boosters":{"ladybug":1,"magnifier":1,"undo":1},"packs":{"common":1}}',
+    'economy_start': (J, '{"coins":200,"lives":4,"boosters":{"ladybug":1,"magnifier":1,"undo":1},"packs":{"common":1}}',
                       'Start bundle (09 9.1). The common pack is held until the firstPacks beat (level 10)'),
     'reward_level_coins_base': (N, '10', 'Level coins base (09 9.1)'),
     'reward_level_coins_per_star': (N, '5', 'Level coins per star (09 9.1)'),
@@ -39,7 +39,8 @@ V2 = {
     'gems_booster_prices': (J, '{"ladybug":29,"magnifier":19,"undo":19,"net":19,"anthill":45,"xray":35,"vacuum":49,"rainbow":79}',
                             'Gem price of one booster'),
     'lives_refill_cost_coins': (N, '900', 'Refill lives for coins'),
-    'lives_regen_min': (N, '40', 'Minutes per regenerated life (5 lives = 2.5 h). VIP uses vip_regen_min'),
+    'lives_max': (N, '4', 'Max lives (round 9: 5 -> 4 with regen 40 -> 30 min: lives were never a limit, the median player ended every day with 5)'),
+    'lives_regen_min': (N, '30', 'Minutes per regenerated life (round 9: 40 -> 30, 4 lives = 2 h). VIP uses vip_regen_min'),
     'ads_daily_cap': (N, '15', 'Hard cap of rewarded videos per day (09 4.1)'),
     'ads_inter_cooldown_sec': (N, '300', 'Seconds between interstitials'),
     'ad_ladder': (J, '[{"step":1,"reward":{"coins":30}},{"step":3,"reward":{"chest":"ad_goal"}},{"step":5,"reward":{"boosters":{"undo":1}}},{"step":8,"reward":{"coins":50,"packs":{"single":1}}},{"step":12,"reward":{"gems":3,"packs":{"common":1},"week_seal":1}}]',
@@ -61,6 +62,7 @@ V2 = {
     'continue_packages': (J, '[[2,0],[2,1],[3,2]]', '[charges, ladybugs] of the 1st / 2nd / 3rd continue'),
     'continue_coins_max_per_attempt': (N, '1', 'Continues payable with coins per attempt'),
     'ads_continue_per_attempt': (N, '1', 'Continues payable with a video per attempt'),
+    'ads_continue_first_attempt_only': (B, 'true', 'Round 9: the video continue (free rescue) only on the first attempt of a level; retries rescue with coins / gems or cost a life'),
     'rescue_near_cells': (N, '5', '"Almost!" header: cells left'),
     'rescue_near_pct': (N, '10', '"Almost!" header: percent of the level cells left'),
     'booster_price_net': (N, '300', 'Coin price of the Net'),

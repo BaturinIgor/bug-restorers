@@ -494,6 +494,7 @@ CFG = {
     'ads_life_daily_cap': _rc_value('ads_life_daily_cap', 3),
     'ads_double_daily_cap': _rc_value('ads_double_daily_cap', 2),
     'ads_continue_per_attempt': _rc_value('ads_continue_per_attempt', 1),
+    'ads_continue_first_attempt_only': _rc_value('ads_continue_first_attempt_only', False),
     'ad_ladder': _ad_ladder(),
     'vip_ad_ladder_multiplier': _rc_value('vip_ad_ladder_multiplier', 2),
     'daily_ad_goal_chest': {('boosters_random' if k == 'booster_chance' else k): v
@@ -563,6 +564,20 @@ CFG = {
     # model: a non-payer spends gems he already has on a booster when the level asks for one (gem prices of RC
     # gems_booster_prices; the shop and the level-start popup sell boosters for gems to everybody)
     'f2p_gem_booster_prob': 0.35, 'f2p_gem_reserve': 40,
+    # round 9 lives model: out of lives, a non-payer with gems refills with them (LevelStartPopup offers the
+    # gem refill to everybody); payers refill with gems (buying a pack if short) or take the lives_out offer
+    'f2p_gem_lives_prob': 0.6,
+    'payer_gem_lives_prob': {'minnow': 0.35, 'dolphin': 0.6, 'whale': 0.7},
+    'lives_out_buy': {'minnow': 0.15},
+    # round 9 gem goal of non-payers: the cheapest showcase cosmetic (RC showcase.prices.pedestal / frame, shown
+    # with a gem price from showcase.gems_from_level); weekly decision when gems cover price + reserve
+    'showcase_gem_prices': sorted(v.get('gems', 10 ** 6) for k, v in _rc_value('showcase', {}).get('prices', {}).items()
+                                  if k in ('pedestal', 'frame')) or [250, 300],
+    'showcase_gems_from_level': _rc_value('showcase', {}).get('gems_from_level', 25),
+    'f2p_showcase_prob': 0.5,
+    'lives_out_threshold': next((o.get('threshold', 2) for o in _rc_value('offers', []) if o.get('id') == 'lives_out'), 2),
+    'lives_out_segments': next((o.get('segments', []) for o in _rc_value('offers', []) if o.get('id') == 'lives_out'),
+                               ['nonpayer', 'minnow', 'lapsed']),
     # photo restore
     'photo_free_per_week': _rc_value('photo_free_per_week', 1), 'photo_extra_gems': _rc_value('photo_extra_gems', 90),
     'skin_price_gems': {k: v for k, v in _rc_value('skin_prices', {'rare': 150, 'epic': 400, 'legendary': 900}).items()
@@ -851,6 +866,8 @@ class Player:
         self.lives_t = 0.0              # minutes of the current life timer
         self.minute = 0.0
         self.unlimited_until = -1.0
+        self.lives_out_day, self.lives_out_dkey = 0, -1
+        self.showcase_owned = 0
         self.log = []
         # v3: fame, museum, live events, login streak, album
         self.fame = 0
@@ -1104,6 +1121,7 @@ def run_player(seg, rnd, T, days):
         museum(p, day)
         blestki_day(p, day)
         achievements(p, day, d)
+        showcase_goal(p, day, d)
         d['levels'] = p.level - start_level
         d['wins'] = wins_today
         d['coins'] = p.coins
@@ -1120,6 +1138,19 @@ def run_player(seg, rnd, T, days):
         d['tokens_conv'] = p.tokens_conv
         daylog.append(d)
     return p, daylog
+
+
+def showcase_goal(p, day, d):
+    """Round 9: a non-payer's gem goal. Once a week he buys the cheapest showcase cosmetic he does not own
+    yet (pedestal, then frame) when his gems cover its price + the reserve kept for a rescue."""
+    if p.S['pay'] or day % 7 != 5 or p.level < CFG['showcase_gems_from_level']:
+        return
+    prices = CFG['showcase_gem_prices']
+    price = prices[min(p.showcase_owned, len(prices) - 1)]
+    if p.gems >= price + CFG['f2p_gem_reserve'] and p.rnd.random() < CFG['f2p_showcase_prob']:
+        p.spend_gems(price, 'showcase', day, 0)
+        p.showcase_owned += 1
+        d['showcase_bought'] += 1
 
 
 def scheduled_iap(p, day):
@@ -1574,28 +1605,51 @@ def play_session(p, T, day, budget, d):
             if not unlimited:
                 # boss fail costs 2 lives when the player has 2+ (Economy.failLifeCost)
                 p.lives -= 2 if (row['boss'] and p.lives >= 2) else 1
+                if p.lives <= 0:
+                    d['lives_zero'] += 1
     return used, wins, False
 
 
 def refill_lives(p, day, d):
+    """Out of lives (LevelStartPopup / ShopView): +1 life for a video (ads_life_daily_cap), a full refill for
+    gems (gems_lives_refill, offered to everybody), coins (lives_refill_cost_coins), the lives_out offer
+    (lives_unlimited_1h, RC offers: 2nd time out of lives in a day, segments nonpayer / minnow / lapsed) or
+    wait (stuck). Round 9 model: a non-payer with gems spends them on a refill (that is the gem goal of the
+    ad watchers), a payer of any segment may refill with gems or buy the hour of unlimited lives."""
     S, rnd = p.S, p.rnd
+    d['lives_out'] += 1
+    p.lives_out_day = p.lives_out_day + 1 if p.lives_out_dkey == day else 1
+    p.lives_out_dkey = day
     if p.ads_life < CFG['ads_life_daily_cap'] and wants_ad(p, 0.85) and watch_ad(p, 'life', day, d):
         p.ads_life += 1
         p.lives += 1
+        d['refill_ad'] += 1
         return True
+    gl = CFG['gems_lives_refill']
+    if not S['pay'] and p.gems >= gl + CFG['f2p_gem_reserve'] and rnd.random() < CFG['f2p_gem_lives_prob']:
+        p.spend_gems(gl, 'lives', day, 0)
+        p.lives = p.lives_max(day)
+        d['refill_gems'] += 1
+        return True
+    # lives_out offer (RC offers threshold 2): the 2nd time out of lives today
+    if (S['pay'] and p.seg in CFG['lives_out_segments'] and p.lives_out_day == CFG['lives_out_threshold']
+            and rnd.random() < CFG['lives_out_buy'].get(p.seg, 0)):
+        p.spend['lives_unlimited_1h'] += PRICES['lives_unlimited_1h']
+        p.payer = True
+        p.unlimited_until = day + 0.04
+        p.lives = p.lives_max(day)
+        d['refill_offer'] += 1
+        return True
+    if S['pay'] and rnd.random() < CFG['payer_gem_lives_prob'].get(p.seg, 0):
+        if p.spend_gems(gl, 'lives', day, S['buy_gems']):
+            p.lives = p.lives_max(day)
+            d['refill_gems'] += 1
+            return True
     if p.coins >= CFG['lives_refill_cost_coins'] + 300 and rnd.random() < 0.5:
         p.coins -= CFG['lives_refill_cost_coins']
         p.coin_sink['lives'] += CFG['lives_refill_cost_coins']
         p.lives = p.lives_max(day)
-        return True
-    if S['pay'] and not S['lives_wait'] and rnd.random() < 0.6:
-        if p.spend_gems(CFG['gems_lives_refill'], 'lives', day, S['buy_gems']):
-            p.lives = p.lives_max(day)
-            return True
-    if S['pay'] and rnd.random() < S['buy_gems'] * 0.3:
-        p.spend['lives_unlimited_1h'] += PRICES['lives_unlimited_1h']
-        p.unlimited_until = day + 0.04
-        p.lives = p.lives_max(day)
+        d['refill_coins'] += 1
         return True
     return False
 
@@ -1742,7 +1796,8 @@ def play_attempt(p, row, day, d):
         cond = (cont_p[k] - prev) / max(1e-6, 1 - prev)   # P(win now | not won with k continues)
         took = None
         will = 0.9 if near else 0.55
-        if k == 0 and ad_used < CFG['ads_continue_per_attempt'] and wants_ad(p, 0.75 * will / 0.9):
+        if k == 0 and ad_used < CFG['ads_continue_per_attempt'] and (retry == 0 or not CFG['ads_continue_first_attempt_only']) \
+                and wants_ad(p, 0.75 * will / 0.9):
             if watch_ad(p, 'continue', day, d):
                 ad_used += 1
                 took = 'ad'
@@ -1859,6 +1914,12 @@ def analyse(res, days):
         m['fame_frames'] = sum(p.fame_frames for p in P) / n
         m['rooms'] = _med([p.rooms_done for p in P])
         m['stuck'] = {dd: sum(1 for lg in logs if lg[dd - 1]['stuck_sessions']) / n for dd in range(1, days + 1)}
+        # round 9: lives as a limit. Share of players that ran out of lives (0 after a fail, or a session ended
+        # without lives) at least once in week w (days 7w+1 .. 7w+7), and the refills per DAU by method
+        weeks = days // 7
+        m['zero_week'] = [sum(1 for lg in logs if any(lg[k]['lives_zero'] or lg[k]['stuck_sessions']
+                                                      for k in range(7 * w, 7 * w + 7))) / n for w in range(weeks)]
+        m['zero_week_mean'] = sum(m['zero_week']) / max(1, len(m['zero_week']))
         m['stuck_hard'] = {dd: sum(1 for lg in logs if lg[dd - 1]['stuck_hard']) / n for dd in range(1, days + 1)}
         m['coin_pressure'] = {dd: sum(1 for lg in logs if lg[dd - 1]['coins'] < CFG['continue_cost_coins']) / n
                               for dd in CHECK_DAYS if dd <= days}
@@ -1873,6 +1934,9 @@ def analyse(res, days):
             for d in lg:
                 tot.update(d)
         pdays = n * days
+        m['lives_out_dau'] = tot['lives_out'] / pdays
+        m['refill_dau'] = {k: tot['refill_' + k] / pdays for k in ('ad', 'gems', 'coins', 'offer')}
+        m['showcase_bought'] = tot['showcase_bought'] / n
         m['rewarded_dau'] = tot['rewarded'] / pdays
         m['inter_dau'] = tot['interstitial'] / pdays
         m['rw_by'] = {k[3:]: v / pdays for k, v in tot.items() if k.startswith('rw_')}
@@ -2074,6 +2138,21 @@ def write_report(M, days, players, notes, compare=None, T=None, long_run=None, c
     for s in segs:
         L.append('| %s | %s |' % (s, ' | '.join(str(round(100 * M[s]['stuck'][d])) for d in range(1, days + 1))))
     L.append('')
+    L.append('## Lives (lives_max %d, regen %d min, VIP +%d / %d min)\n' % (
+        CFG['lives_max'], CFG['lives_regen_min'], CFG['vip_extra_lives'], CFG['vip_regen_min']))
+    L.append('"Ran out" = 0 lives after a fail, or a session that ended without lives. Refills per DAU: +1 life for a '
+             'video (cap %d a day), full refill for %d gems, for %d coins, the lives_out offer (lives_unlimited_1h). '
+             'Showcase = cosmetics a non-payer bought for gems over the run (the gem goal of the ad watchers).\n'
+             % (CFG['ads_life_daily_cap'], CFG['gems_lives_refill'], CFG['lives_refill_cost_coins']))
+    L.append('| Segment | ran out wk1 | wk2 | wk3 | wk4 | times out of lives / DAU | refill ad | gems | coins | offer | lives d30 | showcase items |')
+    L.append('|---|' + '---|' * 11)
+    for s in segs:
+        m = M[s]
+        r = m['refill_dau']
+        L.append('| %s | %s | %.2f | %.2f | %.2f | %.2f | %.3f | %d | %.2f |' % (
+            s, ' | '.join(_pct(x) for x in m['zero_week'][:4]), m['lives_out_dau'], r['ad'], r['gems'], r['coins'],
+            r['offer'], m['lives'][30] if 30 in m['lives'] else -1, m['showcase_bought']))
+    L.append('')
     L.append('## Help per win after level 60 (boosters + continues), boss levels\n')
     L.append('| Segment | wins/day | fails/day | near-miss share of fails | help per win (60+) | boosters per win (60+) '
              '| continues ad / coins / gems per day | rescued fails | boss win, no booster | boss win, booster | '
@@ -2190,6 +2269,14 @@ def targets(M, T):
                      ok(not M[s]['imba'])))
     dr = drivers(M)
     tot = sum(dr.values()) or 1
+    # round 9: lives must be a real but fair limit
+    v = f['zero_week_mean']
+    rows.append(('F2P (no ads): ran out of lives at least once in a week (mean of weeks 1-4): 20-45%% '
+                 '(F2P with ads: %s, all F2P: %s)' % (_pct(a['zero_week_mean']),
+                                                    _pct((0.30 * v + 0.63 * a['zero_week_mean']) / 0.93)),
+                 _pct(v), ok(0.20 <= v <= 0.45)))
+    v = (dr['lives'] + dr['lives_unlimited_1h']) / tot
+    rows.append(('Lives (gem refills + lives_out offer) 8-20% of IAP', _pct(v), ok(0.08 <= v <= 0.20)))
     v = dr['continue'] / tot
     top = dr.most_common(1)[0][0] if dr else ''
     rows.append(('"Save the attempt" is the #1 IAP driver, 30-55% of IAP', '%s (#1: %s)' % (_pct(v), top),
@@ -2426,23 +2513,29 @@ def _old_tables(text):
 
 
 CHANGES = [
-    'Round 8 review ("economy too loose"): RC changes, all in `tools/rc_sync.py` V2 -> JSON / plist / RCFallbacks.swift:',
-    'RC: `continue_cost_coins` 600 -> 900; `gems_continue_prices` 39/79/129 -> 45/89/139 (the gem rescue is the #1 '
-    'IAP driver and the main visible gem sink for everybody).',
-    'RC: `decor_luxury_coins` 250 + 5/level -> 600 + 6/level (the museum coin goal; the 2 free decor variants stay).',
-    'RC: `museum_cash` 5/h cap 150 -> 2/h cap 50 (passive coins were 14% of F2P income).',
-    'RC: `level_chest` keeps 50 coins + a common pack every 10 levels, no booster; `ad_ladder` steps 1 and 8 give '
-    'coins instead of a booster (2 boosters -> 1 per day); `lucky_wheel` booster sectors 12 / 9 -> 4 / 2 and gems 5 -> 3 '
-    '(coins 80 and the card pack take the weight); `surprise_chest` vacuum / rainbow 15 / 8 -> 5 / 5, gems 12 -> 8.',
-    'RC: `daily_reward_cycle`: fewer, bigger moments: 100 / pack / 150 / rare pack / 200 / pack / day-7 chest (300 coins + '
-    'rare pack + 5 gems + ladybug); was 60 / ladybug / 120 / rare / undo / 200 / rare + 5 gems.',
-    'RC: `daily_tasks_reward` 4 -> 6 tokens per task (= exactly one pass step, so a task reads as "+1 pass step"), 30 coins.',
-    'RC: `gems_achievement` 5 -> 2 (Game Center tiers x1 / x3 / x8 / x20 = 2 / 6 / 16 / 40 gems).',
-    'Model: Game Center achievements (GameCenterService.swift) are a gem source now: at 5 gems per tier step they paid '
-    'a F2P ~490 gems in 30 days and were missing from the sim (that is where the reviewer\'s ~730 gems came from).',
-    'F2P fairness after the change: level on day 30 -3% (no ads 269 -> 260, ads 333 -> 326), stuck on any day <= 2%, hard stuck 0%, passes finished by a non-payer 1.4 -> 1.7 per 30 days (tasks pay a whole pass step), weekend races / puzzle / stamps unchanged; a non-payer now spends his gems (achievements, wheel, streak) on rescues and boosters: F2P (ads) gems day 30 ~300, day 90 ~110 instead of ~700 piling up.',
-    'Model: a non-payer with gems spends them on a booster the level asks for (RC `gems_booster_prices`, '
-    '35% when he has the price + 40), as the shop and the level-start popup allow.',
+    'Round 9 review ("lives sell nothing": the median player ended every day with 5 lives, lives 0% of IAP, while '
+    'the starter pack sells 2 h of unlimited lives and VIP sells +2 lives / a life every 20 min). RC changes in '
+    '`tools/rc_sync.py` V2 -> JSON / plist / RCFallbacks.swift:',
+    'RC: `lives_max` 5 -> 4 and `lives_regen_min` 40 -> 30 (a full refill takes 2 h instead of 3 h 20: you run out more '
+    'often, you are back sooner); `economy_start` lives 5 -> 4; VIP unchanged (+2 = 6 lives, 20 min). Swept before the '
+    'choice (300 players): regen alone (30 / 35 / 60 min at 5 lives) moves "ran out in a week" for F2P (no ads) only '
+    '9% -> 8-13%, because a F2P loses ~1.5 lives a day (80% of attempts win, a third of fails are rescued) and the '
+    'gaps between sessions refill 5 lives; the cap is the lever (4 lives: 22%, 3 lives: 48% with 10% stuck = too hard).',
+    'RC (new) + GameCore: `ads_continue_first_attempt_only` true: the free video continue is offered on the first '
+    'attempt of a level only (Rescue.swift, `levelAttempts`); a retry rescues with coins / gems or costs a life. Ad '
+    'watchers rescued 71% of fails for free and almost never ran out of lives (1-3% a week).',
+    'Model: out of lives the order is video (+1, cap 3 a day) -> gems (full refill, 30 gems, LevelStartPopup offers it '
+    'to everybody: a non-payer with 30 + 40 gems takes it at 60%) -> lives_out offer (2nd time out today, minnow 15%) '
+    '-> a payer refills with gems (minnow 35%, dolphin 60%, whale 70%) -> coins. Before, minnows never used gems for '
+    'lives and the lives_out offer was not modelled.',
+    'Model: the gem goal of non-payers: once a week a non-payer from level 25 buys the cheapest showcase cosmetic he '
+    'does not own (RC `showcase.prices` pedestal 250 / frame 300 gems; ShowcaseView exists, so no RC change) when his '
+    'gems cover the price + 40. F2P (ads) gems on day 30 ~300 -> ~210.',
+    'Result: see the "Lives" section. Lives are now a real limit for F2P (no ads) (~1 week in 4-5 ends out of lives at '
+    'least once) with no hard stuck and level on day 30 unchanged; they are still NOT an IAP driver (~0% of IAP): payers '
+    'rescue 60-70% of their fails with a continue (which never takes a life) and lose ~1.4 lives a day, so even at 4 '
+    'lives they run out 4-18% of weeks. Making lives 8-20% of IAP needs a design decision (harder 200+ levels, or '
+    'continues that cost a life), not RC values - see the target row marked miss.',
 ]
 
 

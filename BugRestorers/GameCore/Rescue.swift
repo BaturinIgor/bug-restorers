@@ -3,7 +3,8 @@
 //  GameCore
 //
 //  docs/09 1.1 "Спасти попытку": at most 3 continues per attempt with growing packages
-//  (RC continue_packages [[2,0],[2,1],[3,2]]); coins (600) and a video only for the 1st one,
+//  (RC continue_packages [[2,0],[2,1],[3,2]]); coins (900) and a video only for the 1st one (the video only
+//  on the first attempt of a level, RC ads_continue_first_attempt_only),
 //  gems 29 / 59 / 99. docs/10: the very first rescue ever is a gift; VIP: the first continue of each day is free. A continue never takes a life.
 //
 
@@ -47,7 +48,11 @@ extension Economy {
         let gemsList = gemContinuePrices
         let gems = gemsList[min(k - 1, gemsList.count - 1)]
         let coinsAllowed = k == 1 && a.coinContinues < max(0, rc.int(.continueCoinsMaxPerAttempt))
+        // Round 9: the video continue (the free rescue) only on the first attempt of a level
+        // (RC `ads_continue_first_attempt_only`); a retry rescues with coins / gems or costs a life.
+        let firstAttempt = (store.state.levelAttempts[level] ?? 1) <= 1
         let adAllowed = k == 1 && a.adContinues < max(0, rc.int(.adsContinuePerAttempt))
+            && (firstAttempt || !rc.bool(.adsContinueFirstAttemptOnly))
         return ContinueOffer(k: k, package: packages[k - 1],
                              coinsPrice: coinsAllowed ? continueCostCoins : nil,
                              gemsPrice: gems, adAllowed: adAllowed,

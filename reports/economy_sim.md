@@ -2,49 +2,46 @@
 
 ## Changes since last run
 
-- Round 8 review ("economy too loose"): RC changes, all in `tools/rc_sync.py` V2 -> JSON / plist / RCFallbacks.swift:
-- RC: `continue_cost_coins` 600 -> 900; `gems_continue_prices` 39/79/129 -> 45/89/139 (the gem rescue is the #1 IAP driver and the main visible gem sink for everybody).
-- RC: `decor_luxury_coins` 250 + 5/level -> 600 + 6/level (the museum coin goal; the 2 free decor variants stay).
-- RC: `museum_cash` 5/h cap 150 -> 2/h cap 50 (passive coins were 14% of F2P income).
-- RC: `level_chest` keeps 50 coins + a common pack every 10 levels, no booster; `ad_ladder` steps 1 and 8 give coins instead of a booster (2 boosters -> 1 per day); `lucky_wheel` booster sectors 12 / 9 -> 4 / 2 and gems 5 -> 3 (coins 80 and the card pack take the weight); `surprise_chest` vacuum / rainbow 15 / 8 -> 5 / 5, gems 12 -> 8.
-- RC: `daily_reward_cycle`: fewer, bigger moments: 100 / pack / 150 / rare pack / 200 / pack / day-7 chest (300 coins + rare pack + 5 gems + ladybug); was 60 / ladybug / 120 / rare / undo / 200 / rare + 5 gems.
-- RC: `daily_tasks_reward` 4 -> 6 tokens per task (= exactly one pass step, so a task reads as "+1 pass step"), 30 coins.
-- RC: `gems_achievement` 5 -> 2 (Game Center tiers x1 / x3 / x8 / x20 = 2 / 6 / 16 / 40 gems).
-- Model: Game Center achievements (GameCenterService.swift) are a gem source now: at 5 gems per tier step they paid a F2P ~490 gems in 30 days and were missing from the sim (that is where the reviewer's ~730 gems came from).
-- F2P fairness after the change: level on day 30 -3% (no ads 269 -> 260, ads 333 -> 326), stuck on any day <= 2%, hard stuck 0%, passes finished by a non-payer 1.4 -> 1.7 per 30 days (tasks pay a whole pass step), weekend races / puzzle / stamps unchanged; a non-payer now spends his gems (achievements, wheel, streak) on rescues and boosters: F2P (ads) gems day 30 ~300, day 90 ~110 instead of ~700 piling up.
-- Model: a non-payer with gems spends them on a booster the level asks for (RC `gems_booster_prices`, 35% when he has the price + 40), as the shop and the level-start popup allow.
-- RC keys read: 71.
+- Round 9 review ("lives sell nothing": the median player ended every day with 5 lives, lives 0% of IAP, while the starter pack sells 2 h of unlimited lives and VIP sells +2 lives / a life every 20 min). RC changes in `tools/rc_sync.py` V2 -> JSON / plist / RCFallbacks.swift:
+- RC: `lives_max` 5 -> 4 and `lives_regen_min` 40 -> 30 (a full refill takes 2 h instead of 3 h 20: you run out more often, you are back sooner); `economy_start` lives 5 -> 4; VIP unchanged (+2 = 6 lives, 20 min). Swept before the choice (300 players): regen alone (30 / 35 / 60 min at 5 lives) moves "ran out in a week" for F2P (no ads) only 9% -> 8-13%, because a F2P loses ~1.5 lives a day (80% of attempts win, a third of fails are rescued) and the gaps between sessions refill 5 lives; the cap is the lever (4 lives: 22%, 3 lives: 48% with 10% stuck = too hard).
+- RC (new) + GameCore: `ads_continue_first_attempt_only` true: the free video continue is offered on the first attempt of a level only (Rescue.swift, `levelAttempts`); a retry rescues with coins / gems or costs a life. Ad watchers rescued 71% of fails for free and almost never ran out of lives (1-3% a week).
+- Model: out of lives the order is video (+1, cap 3 a day) -> gems (full refill, 30 gems, LevelStartPopup offers it to everybody: a non-payer with 30 + 40 gems takes it at 60%) -> lives_out offer (2nd time out today, minnow 15%) -> a payer refills with gems (minnow 35%, dolphin 60%, whale 70%) -> coins. Before, minnows never used gems for lives and the lives_out offer was not modelled.
+- Model: the gem goal of non-payers: once a week a non-payer from level 25 buys the cheapest showcase cosmetic he does not own (RC `showcase.prices` pedestal 250 / frame 300 gems; ShowcaseView exists, so no RC change) when his gems cover the price + 40. F2P (ads) gems on day 30 ~300 -> ~210.
+- Result: see the "Lives" section. Lives are now a real limit for F2P (no ads) (~1 week in 4-5 ends out of lives at least once) with no hard stuck and level on day 30 unchanged; they are still NOT an IAP driver (~0% of IAP): payers rescue 60-70% of their fails with a continue (which never takes a life) and lose ~1.4 lives a day, so even at 4 lives they run out 4-18% of weeks. Making lives 8-20% of IAP needs a design decision (harder 200+ levels, or continues that cost a life), not RC values - see the target row marked miss.
+- RC keys read: 74.
 
 Previous run -> this run (medians; previous columns day 1/3/7/14/30):
 
 | Segment | level d7 | level d30 | coins d7 | coins d30 | gems d7 | gems d30 |
 |---|---|---|---|---|---|---|
-| f2p_noads | 82 -> 80 | 269 -> 260 | 2377 -> 1244 | 2087 -> 1592 | 45 -> 68 | 106 -> 101 |
-| f2p_ads | 97 -> 96 | 333 -> 326 | 4041 -> 2394 | 6407 -> 2552 | 73 -> 125 | 275 -> 298 |
-| minnow | 123 -> 121 | 423 -> 413 | 2315 -> 1351 | 1859 -> 1799 | 61 -> 106 | 74 -> 65 |
-| dolphin | 132 -> 132 | 451 -> 445 | 1570 -> 1226 | 1711 -> 1517 | 501 -> 512 | 194 -> 192 |
-| whale | 162 -> 160 | 574 -> 566 | 1127 -> 1117 | 1641 -> 1298 | 3034 -> 2827 | 1008 -> 938 |
+| f2p_noads | 80 -> 80 | 260 -> 260 | 1244 -> 1287 | 1592 -> 1666 | 68 -> 65 | 101 -> 106 |
+| f2p_ads | 96 -> 96 | 326 -> 324 | 2394 -> 2363 | 2552 -> 2437 | 125 -> 123 | 298 -> 206 |
+| minnow | 121 -> 121 | 413 -> 410 | 1351 -> 1330 | 1799 -> 1769 | 106 -> 103 | 65 -> 57 |
+| dolphin | 132 -> 132 | 445 -> 445 | 1226 -> 1201 | 1517 -> 1344 | 512 -> 493 | 192 -> 177 |
+| whale | 160 -> 160 | 566 -> 564 | 1117 -> 1084 | 1298 -> 1273 | 2827 -> 2825 | 938 -> 941 |
 
 Targets, previous run -> this run:
 
 | Target | previous | this run |
 |---|---|---|
-| F2P (no ads): by day 3 wanted something for coins (continue, booster, luxury decor) and could not afford it: 40-80% | 15% **miss** | 55%  |
-| F2P (ads): the same by day 3: 25-60% | 12% **miss** | 54%  |
-| F2P (no ads): could not afford a continue / booster (not decor) by day 7: >= 25% | 5% **miss** | 33%  |
-| F2P (no ads): coin pressure persists (could not afford on day 30): >= 15% | 15% **miss** | 36%  |
+| F2P (no ads): by day 3 wanted something for coins (continue, booster, luxury decor) and could not afford it: 40-80% | 55%  | 55%  |
+| F2P (ads): the same by day 3: 25-60% | 54%  | 55%  |
+| F2P (no ads): could not afford a continue / booster (not decor) by day 7: >= 25% | 33%  | 34%  |
+| F2P (no ads): coin pressure persists (could not afford on day 30): >= 15% | 36%  | 34%  |
 | Levels 61+: a level is not won in 2 plain attempts (= needs a booster / continue) 1 in 6-10 | 1 in 9.1  | 1 in 9.1  |
-| F2P no ads after 60: help actually used (boosters + continues) 1 in 3-8 wins | 1 in 2.2 **miss** | 1 in 3.0  |
+| F2P no ads after 60: help actually used (boosters + continues) 1 in 3-8 wins | 1 in 3.0  | 1 in 3.0  |
 | Boss levels 75-500 (mean), bot first-try win without boosters 30-38% | 38%  | 38%  |
 | Boss levels 75-500 (mean), bot win with Anthill 70-80% | 76%  | 76%  |
-| f2p_noads: share of players stuck on any day <= 35% | 1%  | 2%  |
-| f2p_noads: hard stuck on day 30 <= 15% | 0%  | 0%  |
+| f2p_noads: share of players stuck on any day <= 35% | 2%  | 5%  |
+| f2p_noads: hard stuck on day 30 <= 15% | 0%  | 1%  |
 | f2p_ads: share of players stuck on any day <= 35% | 0%  | 0%  |
 | f2p_ads: hard stuck on day 30 <= 15% | 0%  | 0%  |
 | Ad watchers: rewarded per DAU 5-9 (soft cap 12, hard cap 15) | 7.4  | 7.4  |
-| f2p_noads: no imba (stock <= 7 days, coins a constraint) | 2.3 days, 12% never constrained  | 1.1 days, 0% never constrained  |
-| f2p_ads: no imba (stock <= 7 days, coins a constraint) | 4.5 days, 64% never constrained **miss** | 3.0 days, 2% never constrained  |
-| "Save the attempt" is the #1 IAP driver, 30-55% of IAP | 25% (#1: continue) **miss** | 31% (#1: continue)  |
+| f2p_noads: no imba (stock <= 7 days, coins a constraint) | 1.1 days, 0% never constrained  | 1.1 days, 0% never constrained  |
+| f2p_ads: no imba (stock <= 7 days, coins a constraint) | 3.0 days, 2% never constrained  | 2.8 days, 1% never constrained  |
+| F2P (no ads): ran out of lives at least once in a week (mean of weeks 1-4): 20-45% (F2P with ads: 12%, all F2P: 15%) | -  | 22%  |
+| Lives (gem refills + lives_out offer) 8-20% of IAP | -  | 0% **miss** |
+| "Save the attempt" is the #1 IAP driver, 30-55% of IAP | 31% (#1: continue)  | 33% (#1: continue)  |
 
 Generated by `python3 -I tools/sim_economy.py --players 600 --days 30 --long-days 90 --long-players 300 --no-blestki` from `tools/level_winrates.json` (human-like bot of `tools/sim_players.py` on the real `levels_bugs.json`). Numbers = RC defaults of `tools/remote_config_defaults.json` (+ the GameCore constants that have no RC key). Medians unless stated. All money is a placeholder model (eCPM rewarded $3.0, interstitial $1.2, fill 95%), useful for comparing variants, not as a forecast.
 
@@ -55,21 +52,23 @@ Segments (share of DAU used for the weighted totals): f2p_noads 30.0%, f2p_ads 6
 | Target | Value | Status |
 |---|---|---|
 | F2P (no ads): by day 3 wanted something for coins (continue, booster, luxury decor) and could not afford it: 40-80% | 55% | ok |
-| F2P (ads): the same by day 3: 25-60% | 54% | ok |
-| F2P (no ads): could not afford a continue / booster (not decor) by day 7: >= 25% | 33% | ok |
-| F2P (no ads): coin pressure persists (could not afford on day 30): >= 15% | 36% | ok |
+| F2P (ads): the same by day 3: 25-60% | 55% | ok |
+| F2P (no ads): could not afford a continue / booster (not decor) by day 7: >= 25% | 34% | ok |
+| F2P (no ads): coin pressure persists (could not afford on day 30): >= 15% | 34% | ok |
 | Levels 61+: a level is not won in 2 plain attempts (= needs a booster / continue) 1 in 6-10 | 1 in 9.1 | ok |
 | F2P no ads after 60: help actually used (boosters + continues) 1 in 3-8 wins | 1 in 3.0 | ok |
 | Boss levels 75-500 (mean), bot first-try win without boosters 30-38% | 38% | ok |
 | Boss levels 75-500 (mean), bot win with Anthill 70-80% | 76% | ok |
-| f2p_noads: share of players stuck on any day <= 35% | 2% | ok |
-| f2p_noads: hard stuck on day 30 <= 15% | 0% | ok |
+| f2p_noads: share of players stuck on any day <= 35% | 5% | ok |
+| f2p_noads: hard stuck on day 30 <= 15% | 1% | ok |
 | f2p_ads: share of players stuck on any day <= 35% | 0% | ok |
 | f2p_ads: hard stuck on day 30 <= 15% | 0% | ok |
 | Ad watchers: rewarded per DAU 5-9 (soft cap 12, hard cap 15) | 7.4 | ok |
 | f2p_noads: no imba (stock <= 7 days, coins a constraint) | 1.1 days, 0% never constrained | ok |
-| f2p_ads: no imba (stock <= 7 days, coins a constraint) | 3.0 days, 2% never constrained | ok |
-| "Save the attempt" is the #1 IAP driver, 30-55% of IAP | 31% (#1: continue) | ok |
+| f2p_ads: no imba (stock <= 7 days, coins a constraint) | 2.8 days, 1% never constrained | ok |
+| F2P (no ads): ran out of lives at least once in a week (mean of weeks 1-4): 20-45% (F2P with ads: 12%, all F2P: 15%) | 22% | ok |
+| Lives (gem refills + lives_out offer) 8-20% of IAP | 0% | **miss** |
+| "Save the attempt" is the #1 IAP driver, 30-55% of IAP | 33% (#1: continue) | ok |
 
 ## Before / after: RC 1.2 (docs/01) against this doc
 
@@ -77,25 +76,25 @@ Same players, same seeds. "Before" = the shipped numbers (level coins 20 + 10/st
 
 | Segment | Metric | RC 1.2 | docs/09 |
 |---|---|---|---|
-| f2p_noads | coins day 7 / 30 (median) | 5971 / 4784 | 1244 / 1592 |
-| f2p_noads | boosters in stock day 30 (median) | 16 | 3 |
+| f2p_noads | coins day 7 / 30 (median) | 5922 / 4672 | 1287 / 1666 |
+| f2p_noads | boosters in stock day 30 (median) | 15 | 3 |
 | f2p_noads | could not afford by day 3 / 30 | 1% / 20% | 55% / 100% |
-| f2p_noads | coins never a constraint after day 3 | 62% | 0% |
-| f2p_noads | rewarded / interstitial per DAU | 0.2 / 4.8 | 0.3 / 0.0 |
-| f2p_noads | median level day 30 | 267 | 260 |
-| f2p_ads | coins day 7 / 30 (median) | 10093 / 26975 | 2394 / 2552 |
-| f2p_ads | boosters in stock day 30 (median) | 27 | 14 |
-| f2p_ads | could not afford by day 3 / 30 | 0% / 0% | 54% / 96% |
-| f2p_ads | coins never a constraint after day 3 | 100% | 2% |
-| f2p_ads | rewarded / interstitial per DAU | 8.0 / 1.9 | 7.4 / 0.0 |
-| f2p_ads | median level day 30 | 330 | 326 |
-| minnow | coins day 7 / 30 (median) | 8100 / 9254 | 1351 / 1799 |
-| minnow | boosters in stock day 30 (median) | 23 | 5 |
-| minnow | could not afford by day 3 / 30 | 0% / 20% | 74% / 100% |
-| minnow | coins never a constraint after day 3 | 74% | 0% |
-| minnow | rewarded / interstitial per DAU | 4.5 / 1.3 | 4.1 / 0.0 |
-| minnow | median level day 30 | 433 | 413 |
-| all | ARPDAU (weighted, placeholder model) | $0.052 | $0.064 |
+| f2p_noads | coins never a constraint after day 3 | 64% | 0% |
+| f2p_noads | rewarded / interstitial per DAU | 0.2 / 4.8 | 0.2 / 0.0 |
+| f2p_noads | median level day 30 | 266 | 260 |
+| f2p_ads | coins day 7 / 30 (median) | 10085 / 26304 | 2363 / 2437 |
+| f2p_ads | boosters in stock day 30 (median) | 27 | 13 |
+| f2p_ads | could not afford by day 3 / 30 | 0% / 1% | 55% / 96% |
+| f2p_ads | coins never a constraint after day 3 | 98% | 1% |
+| f2p_ads | rewarded / interstitial per DAU | 7.9 / 2.0 | 7.4 / 0.0 |
+| f2p_ads | median level day 30 | 331 | 324 |
+| minnow | coins day 7 / 30 (median) | 8216 / 8949 | 1330 / 1769 |
+| minnow | boosters in stock day 30 (median) | 22 | 5 |
+| minnow | could not afford by day 3 / 30 | 0% / 23% | 74% / 100% |
+| minnow | coins never a constraint after day 3 | 73% | 0% |
+| minnow | rewarded / interstitial per DAU | 4.5 / 1.3 | 4.0 / 0.0 |
+| minnow | median level day 30 | 431 | 410 |
+| all | ARPDAU (weighted, placeholder model) | $0.052 | $0.065 |
 
 ## Boss levels (bot, human-like)
 
@@ -148,61 +147,61 @@ Normal levels by band (bot): first-try win, P(win | fail) after Save x1 / x2, sh
 
 | Segment | day 1 | day 3 | day 7 | day 14 | day 30 | levels/day d1 | d7 | d30 |
 |---|---|---|---|---|---|---|---|---|
-| f2p_noads | 16 | 41 | 80 | 142 | 260 | 15.4 | 9.6 | 7.5 |
-| f2p_ads | 20 | 46 | 96 | 170 | 326 | 18.7 | 11.2 | 9.8 |
-| minnow | 24 | 59 | 121 | 211 | 413 | 23.2 | 15.0 | 12.1 |
-| dolphin | 26 | 65 | 132 | 229 | 445 | 25.1 | 16.4 | 12.9 |
-| whale | 32 | 80 | 160 | 285 | 566 | 31.0 | 18.4 | 17.4 |
+| f2p_noads | 16 | 41 | 80 | 140 | 260 | 15.4 | 9.7 | 7.3 |
+| f2p_ads | 20 | 46 | 96 | 169 | 324 | 18.7 | 11.4 | 9.7 |
+| minnow | 24 | 59 | 121 | 209 | 410 | 23.2 | 15.2 | 11.9 |
+| dolphin | 26 | 64 | 132 | 229 | 445 | 25.1 | 16.4 | 12.8 |
+| whale | 32 | 80 | 160 | 286 | 564 | 31.0 | 18.6 | 17.2 |
 
 ## Coins (median at the end of the day)
 
 | Segment | day 1 | day 3 | day 7 | day 14 | day 30 |
 |---|---|---|---|---|---|
-| f2p_noads | 730 | 1614 | 1244 | 1341 | 1592 |
-| f2p_ads | 813 | 2024 | 2394 | 2452 | 2552 |
-| minnow | 714 | 1773 | 1351 | 1733 | 1799 |
-| dolphin | 770 | 1433 | 1226 | 1605 | 1517 |
-| whale | 790 | 1041 | 1117 | 1543 | 1298 |
+| f2p_noads | 730 | 1596 | 1287 | 1355 | 1666 |
+| f2p_ads | 813 | 1971 | 2363 | 2568 | 2437 |
+| minnow | 714 | 1749 | 1330 | 1664 | 1769 |
+| dolphin | 769 | 1411 | 1201 | 1532 | 1344 |
+| whale | 790 | 1069 | 1084 | 1530 | 1273 |
 
 ## Gems (median at the end of the day)
 
 | Segment | day 1 | day 3 | day 7 | day 14 | day 30 |
 |---|---|---|---|---|---|
-| f2p_noads | 17 | 43 | 68 | 75 | 101 |
-| f2p_ads | 17 | 59 | 125 | 178 | 298 |
-| minnow | 17 | 67 | 106 | 151 | 65 |
-| dolphin | 17 | 402 | 512 | 299 | 192 |
-| whale | 40 | 3296 | 2827 | 1426 | 938 |
+| f2p_noads | 17 | 43 | 65 | 76 | 106 |
+| f2p_ads | 17 | 59 | 123 | 174 | 206 |
+| minnow | 17 | 67 | 103 | 149 | 57 |
+| dolphin | 17 | 373 | 493 | 275 | 177 |
+| whale | 40 | 3317 | 2825 | 1454 | 941 |
 
 ## Boosters in stock (all kinds) (median at the end of the day)
 
 | Segment | day 1 | day 3 | day 7 | day 14 | day 30 |
 |---|---|---|---|---|---|
 | f2p_noads | 3 | 4 | 2 | 2 | 3 |
-| f2p_ads | 4 | 7 | 8 | 12 | 14 |
+| f2p_ads | 4 | 7 | 8 | 12 | 13 |
 | minnow | 4 | 5 | 4 | 7 | 5 |
-| dolphin | 3 | 4 | 3 | 7 | 3 |
+| dolphin | 3 | 4 | 3 | 6 | 3 |
 | whale | 4 | 4 | 3 | 7 | 2 |
 
 ## Lives at the end of the day (median at the end of the day)
 
 | Segment | day 1 | day 3 | day 7 | day 14 | day 30 |
 |---|---|---|---|---|---|
-| f2p_noads | 5 | 5 | 5 | 5 | 5 |
-| f2p_ads | 5 | 5 | 5 | 5 | 5 |
-| minnow | 5 | 5 | 5 | 5 | 5 |
-| dolphin | 5 | 5 | 5 | 5 | 5 |
-| whale | 5 | 5 | 5 | 5 | 7 |
+| f2p_noads | 4 | 4 | 4 | 4 | 4 |
+| f2p_ads | 4 | 4 | 4 | 4 | 4 |
+| minnow | 4 | 4 | 4 | 4 | 4 |
+| dolphin | 4 | 4 | 4 | 4 | 4 |
+| whale | 4 | 4 | 4 | 4 | 6 |
 
 ## Museum stars not yet spent (rooms open with their level range) (median at the end of the day)
 
 | Segment | day 1 | day 3 | day 7 | day 14 | day 30 |
 |---|---|---|---|---|---|
-| f2p_noads | 5 | 5 | 4 | 4 | 5 |
+| f2p_noads | 5 | 5 | 4 | 4 | 4 |
 | f2p_ads | 5 | 4 | 3 | 4 | 4 |
-| minnow | 4 | 3 | 4 | 5 | 4 |
-| dolphin | 4 | 3 | 4 | 5 | 5 |
-| whale | 4 | 4 | 5 | 5 | 4 |
+| minnow | 4 | 3 | 4 | 5 | 5 |
+| dolphin | 4 | 3 | 4 | 4 | 5 |
+| whale | 4 | 4 | 4 | 5 | 4 |
 
 ## Museum Fame level (1-50) (median at the end of the day)
 
@@ -218,7 +217,7 @@ Normal levels by band (bot): first-try win, P(win | fail) after Save x1 / x2, sh
 
 | Segment | day 1 | day 3 | day 7 | day 14 | day 30 |
 |---|---|---|---|---|---|
-| f2p_noads | 0 | 0 | 0 | 1 | 4 |
+| f2p_noads | 0 | 0 | 0 | 0 | 4 |
 | f2p_ads | 0 | 0 | 0 | 2 | 7 |
 | minnow | 0 | 0 | 0 | 2 | 7 |
 | dolphin | 0 | 0 | 0 | 3 | 10 |
@@ -230,11 +229,11 @@ Fame (MuseumFame.swift): +stars per counted win, +20 per painting (4 levels), +1
 
 | Segment | fame level d7 (p25-p75) | d30 (p25-p75) | fame by source (level / painting / task / set / event) | fame frames | museum rooms done d30 | album sets d7 / d30 (this season) | album completed | events done: puzzle / stamps / masterpiece / pass / race | tokens converted to coins |
 |---|---|---|---|---|---|---|---|---|---|---|
-| f2p_noads | 8 (8-8) | 16 (16-17) | 496 / 1280 / 572 / 130 / 303 | 1.0 | 7 | 0 / 4 | 0% | 0.8 / 0.7 / 0.2 / 1.7 / 2.7 | 321 (= 643 coins) |
-| f2p_ads | 9 (8-9) | 19 (18-19) | 599 / 1616 / 678 / 216 / 377 | 1.2 | 8 | 0 / 7 | 0% | 0.8 / 0.7 / 0.2 / 2.1 / 3.6 | 464 (= 929 coins) |
-| minnow | 10 (10-10) | 21 (21-22) | 756 / 2046 / 838 / 221 / 409 | 2.0 | 10 | 0 / 7 | 0% | 0.8 / 0.8 / 0.2 / 2.2 / 4.1 | 530 (= 1060 coins) |
-| dolphin | 10 (10-11) | 23 (22-23) | 811 / 2216 / 895 / 284 / 416 | 2.0 | 11 | 0 / 10 | 6% | 0.8 / 0.8 / 0.3 / 2.2 / 4.2 | 553 (= 1106 coins) |
-| whale | 11 (11-12) | 26 (25-26) | 1009 / 2813 / 1107 / 331 / 424 | 2.0 | 13 | 0 / 11 | 39% | 0.8 / 0.8 / 0.3 / 2.3 / 4.3 | 614 (= 1229 coins) |
+| f2p_noads | 8 (8-8) | 16 (15-17) | 494 / 1277 / 570 / 128 / 302 | 1.0 | 7 | 0 / 4 | 0% | 0.8 / 0.7 / 0.2 / 1.6 / 2.7 | 318 (= 636 coins) |
+| f2p_ads | 9 (8-9) | 19 (18-19) | 598 / 1605 / 676 / 217 / 377 | 1.2 | 8 | 0 / 7 | 0% | 0.8 / 0.7 / 0.3 / 2.1 / 3.6 | 460 (= 921 coins) |
+| minnow | 10 (10-10) | 21 (21-22) | 753 / 2034 / 835 / 221 / 410 | 2.0 | 10 | 0 / 7 | 0% | 0.8 / 0.8 / 0.2 / 2.2 / 4.1 | 528 (= 1056 coins) |
+| dolphin | 10 (10-11) | 23 (22-23) | 810 / 2215 / 894 / 286 / 415 | 2.0 | 11 | 0 / 10 | 7% | 0.8 / 0.8 / 0.3 / 2.2 / 4.2 | 552 (= 1104 coins) |
+| whale | 11 (11-12) | 26 (25-26) | 1010 / 2812 / 1108 / 331 / 424 | 2.0 | 13 | 0 / 11 | 40% | 0.8 / 0.8 / 0.3 / 2.3 / 4.3 | 613 (= 1227 coins) |
 
 ## Long run (90 days, 300 players per segment)
 
@@ -242,11 +241,11 @@ Same model, run for 90 days (the album season restarts on day 56). Medians.
 
 | Segment | level d30 / d90 | coins d30 / d90 | gems d30 / d90 | museum stars unspent d30 / d90 | fame level d7 / d30 / d90 | fame 50 reached by d90 | album sets since install d90 | rooms done d90 |
 |---|---|---|---|---|---|---|---|---|
-| f2p_noads | 261 / 676 | 1616 / 1733 | 56 / 34 | 5 / 4 | 8 / 16 / 30 | 0% | 11 | 17 |
-| f2p_ads | 326 / 886 | 2499 / 3596 | 231 / 112 | 4 / 4 | 9 / 19 / 35 | 0% | 18 | 22 |
-| minnow | 411 / 1133 | 1732 / 2233 | 58 / 50 | 4 / 4 | 10 / 21 / 41 | 0% | 18 | 28 |
-| dolphin | 447 / 1245 | 1412 / 1810 | 195 / 173 | 5 / 4 | 10 / 23 / 43 | 0% | 21 | 31 |
-| whale | 568 / 1606 | 1319 / 1150 | 1052 / 973 | 4 / 4 | 12 / 26 / 49 | 43% | 23 | 40 |
+| f2p_noads | 260 / 675 | 1568 / 1623 | 62 / 34 | 4 / 4 | 8 / 16 / 30 | 0% | 11 | 17 |
+| f2p_ads | 323 / 868 | 2340 / 3532 | 140 / 83 | 4 / 4 | 9 / 19 / 35 | 0% | 18 | 21 |
+| minnow | 408 / 1119 | 1767 / 2115 | 49 / 42 | 5 / 4 | 10 / 21 / 40 | 0% | 18 | 28 |
+| dolphin | 448 / 1240 | 1488 / 1743 | 182 / 190 | 4 / 4 | 10 / 23 / 43 | 0% | 21 | 31 |
+| whale | 568 / 1609 | 1295 / 1169 | 1101 / 942 | 4 / 3 | 11 / 26 / 49 | 41% | 23 | 40 |
 
 ## Pressure: coins below one continue (900), stuck without lives
 
@@ -256,59 +255,71 @@ Same model, run for 90 days (the album season restarts on day 56). Medians.
 
 | Segment | could not afford by d1 | d3 | d7 | d14 | d30 | of it a continue / booster: by d3 | d7 | d30 | coins < continue d3 | d30 | stuck d1 | d3 | d7 | d14 | d30 | hard stuck d7 | d30 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| f2p_noads | 36% | 55% | 77% | 96% | 100% | 6% | 33% | 93% | 20% | 21% | 0% | 0% | 0% | 1% | 1% | 0% | 0% |
-| f2p_ads | 46% | 54% | 64% | 80% | 96% | 2% | 9% | 40% | 13% | 10% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
-| minnow | 64% | 74% | 91% | 98% | 100% | 10% | 45% | 92% | 20% | 17% | 0% | 1% | 0% | 0% | 1% | 0% | 0% |
-| dolphin | 59% | 74% | 96% | 100% | 100% | 17% | 68% | 98% | 25% | 20% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
-| whale | 65% | 87% | 100% | 100% | 100% | 47% | 94% | 100% | 39% | 26% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+| f2p_noads | 36% | 55% | 77% | 96% | 100% | 7% | 34% | 93% | 19% | 21% | 0% | 1% | 1% | 3% | 2% | 1% | 1% |
+| f2p_ads | 46% | 55% | 68% | 82% | 96% | 3% | 11% | 46% | 15% | 10% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+| minnow | 64% | 74% | 92% | 99% | 100% | 10% | 45% | 93% | 22% | 18% | 0% | 1% | 1% | 1% | 3% | 0% | 2% |
+| dolphin | 59% | 74% | 96% | 100% | 100% | 18% | 68% | 99% | 24% | 23% | 0% | 1% | 0% | 0% | 0% | 0% | 0% |
+| whale | 66% | 87% | 99% | 100% | 100% | 49% | 93% | 100% | 39% | 25% | 0% | 0% | 1% | 0% | 0% | 1% | 0% |
 
 Stuck share by day (all days):
 
 | Segment | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| f2p_noads | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 1 | 1 | 0 | 1 | 1 | 1 | 0 | 1 | 1 | 2 | 1 | 0 | 1 | 0 | 1 | 1 | 1 | 0 | 0 | 1 |
+| f2p_noads | 0 | 0 | 1 | 5 | 2 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 3 | 3 | 2 | 2 | 2 | 0 | 2 | 2 | 1 | 2 | 2 | 2 | 1 | 2 | 3 | 2 | 1 | 2 |
 | f2p_ads | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| minnow | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| dolphin | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| whale | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| minnow | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 0 | 1 | 1 | 0 | 1 | 1 | 1 | 3 |
+| dolphin | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 |
+| whale | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+## Lives (lives_max 4, regen 30 min, VIP +2 / 20 min)
+
+"Ran out" = 0 lives after a fail, or a session that ended without lives. Refills per DAU: +1 life for a video (cap 3 a day), full refill for 30 gems, for 900 coins, the lives_out offer (lives_unlimited_1h). Showcase = cosmetics a non-payer bought for gems over the run (the gem goal of the ad watchers).
+
+| Segment | ran out wk1 | wk2 | wk3 | wk4 | times out of lives / DAU | refill ad | gems | coins | offer | lives d30 | showcase items |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| f2p_noads | 14% | 24% | 24% | 26% | 0.03 | 0.00 | 0.00 | 0.00 | 0.000 | 4 | 0.01 |
+| f2p_ads | 18% | 13% | 10% | 8% | 0.02 | 0.01 | 0.00 | 0.00 | 0.000 | 4 | 0.32 |
+| minnow | 14% | 22% | 18% | 19% | 0.03 | 0.01 | 0.00 | 0.00 | 0.000 | 4 | 0.00 |
+| dolphin | 8% | 12% | 10% | 13% | 0.01 | 0.00 | 0.00 | 0.00 | 0.000 | 4 | 0.00 |
+| whale | 9% | 6% | 5% | 8% | 0.01 | 0.00 | 0.01 | 0.00 | 0.000 | 6 | 0.00 |
 
 ## Help per win after level 60 (boosters + continues), boss levels
 
 | Segment | wins/day | fails/day | near-miss share of fails | help per win (60+) | boosters per win (60+) | continues ad / coins / gems per day | rescued fails | boss win, no booster | boss win, booster | boss attempts with booster |
 |---|---|---|---|---|---|---|---|---|---|---|
-| f2p_noads | 8.6 | 2.2 | 70% | 1 in 3.0 | 1 in 4.6 | 0.09 / 0.53 / 0.22 | 31% | 44% | 64% | 82% |
-| f2p_ads | 10.8 | 2.6 | 72% | 1 in 1.8 | 1 in 3.3 | 1.51 / 0.57 / 0.15 | 71% | 47% | 55% | 99% |
-| minnow | 13.7 | 3.4 | 73% | 1 in 2.1 | 1 in 3.9 | 1.25 / 0.93 / 0.39 | 61% | 38% | 58% | 95% |
-| dolphin | 14.8 | 3.6 | 72% | 1 in 2.1 | 1 in 4.0 | 0.81 / 1.14 / 1.03 | 66% | 43% | 59% | 92% |
-| whale | 18.8 | 4.7 | 72% | 1 in 2.1 | 1 in 4.5 | 0.35 / 1.58 / 2.31 | 70% | 41% | 60% | 90% |
+| f2p_noads | 8.6 | 2.2 | 71% | 1 in 3.0 | 1 in 4.7 | 0.06 / 0.53 / 0.21 | 31% | 45% | 64% | 81% |
+| f2p_ads | 10.8 | 2.6 | 72% | 1 in 1.9 | 1 in 3.2 | 1.35 / 0.59 / 0.16 | 68% | 39% | 56% | 99% |
+| minnow | 13.6 | 3.4 | 73% | 1 in 2.2 | 1 in 3.9 | 1.08 / 0.93 / 0.42 | 59% | 41% | 58% | 94% |
+| dolphin | 14.8 | 3.6 | 73% | 1 in 2.2 | 1 in 4.1 | 0.72 / 1.15 / 1.08 | 65% | 41% | 60% | 92% |
+| whale | 18.8 | 4.7 | 72% | 1 in 2.2 | 1 in 4.5 | 0.32 / 1.58 / 2.33 | 69% | 42% | 61% | 90% |
 
 ## Ads per DAU
 
 | Segment | rewarded | of it: ladder | continue | life | x2 | interstitial |
 |---|---|---|---|---|---|---|
-| f2p_noads | 0.26 | 0.00 | 0.09 | 0.00 | 0.10 | 0.00 |
-| f2p_ads | 7.41 | 3.91 | 1.51 | 0.00 | 0.83 | 0.00 |
-| minnow | 4.08 | 1.34 | 1.25 | 0.00 | 0.77 | 0.00 |
-| dolphin | 2.35 | 0.49 | 0.81 | 0.00 | 0.61 | 0.00 |
-| whale | 1.02 | 0.20 | 0.35 | 0.00 | 0.33 | 0.00 |
-| **weighted** | **4.99** | | | | | **0.00** |
+| f2p_noads | 0.24 | 0.00 | 0.06 | 0.00 | 0.10 | 0.00 |
+| f2p_ads | 7.38 | 4.01 | 1.35 | 0.01 | 0.83 | 0.00 |
+| minnow | 4.00 | 1.41 | 1.08 | 0.01 | 0.76 | 0.00 |
+| dolphin | 2.28 | 0.52 | 0.72 | 0.00 | 0.61 | 0.00 |
+| whale | 1.00 | 0.21 | 0.32 | 0.00 | 0.34 | 0.00 |
+| **weighted** | **4.96** | | | | | **0.00** |
 
 ## Revenue model (placeholder)
 
 | Segment | payers | IAP $/DAU | ads $/DAU | ARPDAU |
 |---|---|---|---|---|
 | f2p_noads | 0% | $0.000 | $0.0007 | $0.001 |
-| f2p_ads | 0% | $0.000 | $0.0211 | $0.021 |
-| minnow | 97% | $0.255 | $0.0116 | $0.267 |
-| dolphin | 100% | $1.499 | $0.0067 | $1.506 |
-| whale | 100% | $3.303 | $0.0029 | $3.306 |
-| **weighted** | | **$0.050** | **$0.0142** | **$0.064** |
+| f2p_ads | 0% | $0.000 | $0.0210 | $0.021 |
+| minnow | 97% | $0.271 | $0.0114 | $0.283 |
+| dolphin | 100% | $1.492 | $0.0065 | $1.499 |
+| whale | 100% | $3.308 | $0.0029 | $3.310 |
+| **weighted** | | **$0.051** | **$0.0141** | **$0.065** |
 
 IAP by driver (gem packs attributed to what the gems were spent on):
 
 | Driver | share of IAP |
 |---|---|
-| continue | 31% |
+| continue | 33% |
 | pass_gold | 18% |
 | vip_yearly | 13% |
 | vip_monthly | 8% |
@@ -319,20 +330,21 @@ IAP by driver (gem packs attributed to what the gems were spent on):
 | starter_pack | 4% |
 | photo | 1% |
 | booster | 1% |
-| lives_unlimited_1h | 0% |
 | lives | 0% |
+| lives_unlimited_1h | 0% |
+| showcase | 0% |
 
 ## Sources and sinks (per player over 30 days, mean)
 
-**f2p_noads.** Coins in: level 8368, daily 3100, album 2493, events 2458, pass 2371, fame 1963, surprise_chest 1539, daily_tasks 1512, museum_cash 1464, wheel 1267, chest 1265, daily_puzzle 889, tokens_to_coins 643, race 286, ad_ladder 214, ad_double 117, ad_goal 0.6, booster_overflow 0.1. Coins out: continue 14318, decor_luxury 10953, booster_anthill 3064, lives 12, booster_undo 8.0. Gems in: achievements 187, streak_milestone 70, fame 44, album 43, wheel 27, pass 22, surprise_chest 20, daily 20, race 17, lb_weekly 7.2. Gems out: continue 318, booster 24. Boosters in: streak 43, pass 11, album 8.7, wheel 5.1, daily 4.0, fame 3.8, star_chest 2.3, surprise_chest 1.7, events 1.6. Boosters used: net 36, ladybug 15, anthill 14, magnifier 11, undo 7.9, vacuum 1.0, rainbow 0.7.
+**f2p_noads.** Coins in: level 8340, daily 3100, events 2472, album 2455, pass 2345, fame 1951, surprise_chest 1506, daily_tasks 1485, museum_cash 1464, wheel 1276, chest 1261, daily_puzzle 893, tokens_to_coins 636, race 296, ad_ladder 198, ad_double 121, ad_goal 0.7, booster_overflow 0.1. Coins out: continue 14334, decor_luxury 10742, booster_anthill 3015, lives 64, booster_undo 9.5. Gems in: achievements 186, streak_milestone 70, fame 44, album 43, wheel 27, pass 22, surprise_chest 21, daily 20, race 17, lb_weekly 7.8. Gems out: continue 309, booster 26, lives 2.5, showcase 2.1. Boosters in: streak 43, pass 11, album 8.5, wheel 5.0, daily 4.0, fame 3.7, star_chest 2.2, surprise_chest 1.7, events 1.6. Boosters used: net 36, ladybug 15, anthill 14, magnifier 11, undo 7.8, vacuum 1.0, rainbow 0.7.
 
-**f2p_ads.** Coins in: level 10539, album 4134, daily 3100, pass 2601, wheel 2584, events 2555, daily_tasks 2507, fame 2346, surprise_chest 1906, ad_ladder 1674, chest 1600, museum_cash 1477, ad_double 1002, tokens_to_coins 929, daily_puzzle 926, ad_goal 630, race 297, booster_overflow 157, album_complete 17. Coins out: decor_luxury 22681, continue 15480, booster_anthill 57, lives 1.5, booster_undo 0.5. Gems in: achievements 195, album 72, streak_milestone 70, wheel 59, ad_chest 53, fame 48, surprise_chest 26, pass 24, race 23, daily 20, lb_weekly 7.5, album_complete 0.2, ad_ladder 0.1. Gems out: continue 298, booster 0.5. Boosters in: streak 51, ad_ladder 25, ad_goal 14, album 12, pass 11, ad_chest 11, wheel 9.8, daily 4.0, fame 3.5, star_chest 3.2, surprise_chest 2.6, events 1.5. Boosters used: net 47, undo 35, ladybug 21, vacuum 13, anthill 13, magnifier 6.0, xray 1.8, rainbow 1.1.
+**f2p_ads.** Coins in: level 10484, album 4160, daily 3100, wheel 2651, pass 2600, events 2556, daily_tasks 2500, fame 2341, surprise_chest 1902, ad_ladder 1669, chest 1591, museum_cash 1477, ad_double 1004, daily_puzzle 934, tokens_to_coins 921, ad_goal 630, race 270, booster_overflow 144, album_complete 33. Coins out: decor_luxury 22236, continue 16056, booster_anthill 68, lives 9.0, booster_undo 0.5. Gems in: achievements 195, album 73, streak_milestone 70, wheel 60, ad_chest 53, fame 48, surprise_chest 25, pass 24, race 23, daily 20, lb_weekly 8.0, album_complete 0.3. Gems out: continue 300, showcase 79, booster 0.7, lives 0.4. Boosters in: streak 51, ad_ladder 25, ad_goal 14, album 13, pass 11, ad_chest 11, wheel 9.6, daily 4.0, fame 3.5, star_chest 3.3, surprise_chest 2.5, events 1.5. Boosters used: net 47, undo 35, ladybug 21, vacuum 13, anthill 13, magnifier 6.7, xray 1.9, rainbow 1.1.
 
-**minnow.** Coins in: level 13511, album 4227, daily 3100, fame 2946, pass 2645, events 2626, daily_tasks 2575, surprise_chest 2400, wheel 2079, chest 2032, museum_cash 1556, tokens_to_coins 1061, daily_puzzle 970, ad_ladder 947, ad_double 945, ad_goal 530, iap 505, pass_gold 296, race 252, booster_overflow 19. Coins out: continue 24975, decor_luxury 17421, booster_anthill 1113, booster_undo 8.5, lives 1.5. Gems in: iap 249, achievements 189, album 74, streak_milestone 70, fame 50, wheel 46, surprise_chest 32, ad_chest 28, race 27, vip 25, pass 24, daily 20, pass_gold 7.4, lb_weekly 6.7. Gems out: continue 672, decor 66, booster 6.8. Boosters in: streak 67, album 14, ad_goal 13, ad_ladder 12, pass 12, wheel 8.1, ad_chest 5.7, star_chest 4.3, daily 4.0, fame 4.0, pass_gold 3.9, surprise_chest 3.6, iap 1.7, events 1.6, near_miss 1.5. Boosters used: net 57, undo 27, ladybug 25, anthill 19, magnifier 16, vacuum 8.8, rainbow 1.7, xray 1.6.
+**minnow.** Coins in: level 13442, album 4230, daily 3100, fame 2933, pass 2644, events 2626, daily_tasks 2572, surprise_chest 2375, wheel 2096, chest 2020, museum_cash 1554, tokens_to_coins 1057, daily_puzzle 958, ad_double 948, ad_ladder 942, ad_goal 522, iap 510, pass_gold 303, race 256, booster_overflow 23, album_complete 17. Coins out: continue 24992, decor_luxury 17156, booster_anthill 1239, lives 32, booster_undo 8.5. Gems in: iap 280, achievements 189, album 74, streak_milestone 70, fame 50, wheel 46, surprise_chest 31, ad_chest 28, race 27, vip 24, pass 24, daily 20, pass_gold 7.3, lb_weekly 7.3, album_complete 0.2. Gems out: continue 708, decor 67, booster 6.8, lives 2.8. Boosters in: streak 67, album 14, ad_goal 12, pass 12, ad_ladder 12, wheel 8.2, ad_chest 5.5, star_chest 4.2, daily 4.0, fame 3.9, pass_gold 3.9, surprise_chest 3.6, iap 1.7, events 1.6, near_miss 1.5. Boosters used: net 57, undo 26, ladybug 24, anthill 19, magnifier 16, vacuum 8.8, rainbow 1.7, xray 1.5.
 
-**dolphin.** Coins in: level 14649, album 5442, fame 3116, daily 3100, events 2677, pass 2620, surprise_chest 2604, daily_tasks 2555, chest 2201, museum_cash 1945, wheel 1739, pass_gold 1202, ad_ladder 1143, tokens_to_coins 1106, daily_puzzle 978, ad_double 750, iap 680, album_complete 600, ad_goal 286, race 266, booster_overflow 31. Coins out: continue 30804, decor_luxury 14690, booster_anthill 2514, booster_undo 18, lives 1.5. Gems in: iap 2473, achievements 191, vip 168, album 95, streak_milestone 70, fame 53, wheel 38, surprise_chest 35, pass_gold 29, race 27, pass 24, daily 20, ad_chest 15, lb_weekly 8.0, album_complete 6.0. Gems out: continue 1825, joker 572, skins 315, decor 245, photo 55, booster 30, lives 1.2. Boosters in: streak 73, album 18, pass_gold 16, pass 12, wheel 6.7, ad_goal 6.6, star_chest 4.4, surprise_chest 4.1, fame 4.0, daily 4.0, near_miss 3.1, ad_chest 3.0, iap 2.3, events 1.7, ad_ladder 0.8. Boosters used: net 60, ladybug 31, anthill 22, undo 21, magnifier 20, vacuum 6.0, rainbow 2.0, xray 0.9.
+**dolphin.** Coins in: level 14640, album 5475, fame 3120, daily 3100, events 2675, surprise_chest 2622, pass 2619, daily_tasks 2546, chest 2201, museum_cash 1961, wheel 1715, pass_gold 1167, ad_ladder 1149, tokens_to_coins 1104, daily_puzzle 984, ad_double 755, iap 690, album_complete 683, ad_goal 271, race 248, booster_overflow 30. Coins out: continue 30975, decor_luxury 14650, booster_anthill 2558, booster_undo 18, lives 9.0. Gems in: iap 2496, achievements 191, vip 175, album 95, streak_milestone 70, fame 53, wheel 38, surprise_chest 33, pass_gold 29, race 28, pass 24, daily 20, ad_chest 15, lb_weekly 7.3, album_complete 6.8. Gems out: continue 1877, joker 583, skins 287, decor 241, photo 55, booster 37, lives 4.3. Boosters in: streak 72, album 18, pass_gold 15, pass 12, wheel 6.7, ad_goal 6.4, star_chest 4.4, fame 4.0, surprise_chest 4.0, daily 4.0, near_miss 3.0, ad_chest 3.0, iap 2.3, events 1.7, ad_ladder 0.6. Boosters used: net 59, ladybug 31, anthill 22, undo 20, magnifier 20, vacuum 5.9, rainbow 1.8, xray 0.9.
 
-**whale.** Coins in: level 18615, album 6356, album_complete 3900, fame 3886, surprise_chest 3298, daily 3100, chest 2798, pass 2714, events 2669, daily_tasks 2417, museum_cash 2283, pass_gold 1648, wheel 1364, tokens_to_coins 1230, ad_ladder 1091, daily_puzzle 992, iap 735, ad_double 407, race 249, ad_goal 25, booster_overflow 23. Coins out: continue 42694, decor_luxury 11529, booster_anthill 3801, booster_undo 23. Gems in: iap 7356, vip 297, achievements 204, album 111, streak_milestone 70, fame 69, surprise_chest 44, pass_gold 40, album_complete 39, wheel 28, race 28, pass 25, daily 20, lb_weekly 7.2, ad_chest 5.1. Gems out: continue 4083, skins 1582, joker 988, decor 508, booster 108, photo 104, lives 0.9. Boosters in: streak 92, album 22, pass_gold 22, pass 12, near_miss 5.5, surprise_chest 5.4, wheel 5.3, fame 5.0, star_chest 4.8, daily 4.0, iap 2.5, events 1.7, ad_chest 1.0, ad_goal 0.6. Boosters used: net 71, ladybug 38, anthill 30, undo 23, magnifier 22, vacuum 3.9, rainbow 2.5, xray 0.1.
+**whale.** Coins in: level 18618, album 6356, album_complete 3983, fame 3885, surprise_chest 3292, daily 3100, chest 2797, pass 2713, events 2663, daily_tasks 2414, museum_cash 2279, pass_gold 1621, wheel 1374, tokens_to_coins 1227, ad_ladder 1084, daily_puzzle 988, iap 715, ad_double 416, race 256, ad_goal 22, booster_overflow 20. Coins out: continue 42579, decor_luxury 11616, booster_anthill 3794, booster_undo 23, lives 1.5. Gems in: iap 7372, vip 295, achievements 205, album 111, streak_milestone 70, fame 70, surprise_chest 44, album_complete 40, pass_gold 39, wheel 29, race 28, pass 25, daily 20, lb_weekly 7.3, ad_chest 5.1. Gems out: continue 4119, skins 1568, joker 1004, decor 512, booster 109, photo 102, lives 4.8. Boosters in: streak 92, album 22, pass_gold 21, pass 12, near_miss 5.4, surprise_chest 5.3, wheel 5.3, fame 5.0, star_chest 4.8, daily 4.0, iap 2.4, events 1.7, ad_chest 1.0, ad_goal 0.5. Boosters used: net 71, ladybug 37, anthill 30, undo 22, magnifier 22, vacuum 3.9, rainbow 2.4, xray 0.1.
 
 ## Imba check
 
@@ -341,7 +353,7 @@ Flag if the median booster stock covers more than 7 days of use, or if more than
 | Segment | stock in days of use (day 30) | coins never a constraint | flag |
 |---|---|---|---|
 | f2p_noads | 1.1 | 0% | ok |
-| f2p_ads | 3.0 | 2% | ok |
+| f2p_ads | 2.8 | 1% | ok |
 | minnow | 1.0 | 0% | ok |
 | dolphin | 0.6 | 0% | ok |
 | whale | 0.3 | 0% | ok |

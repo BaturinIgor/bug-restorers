@@ -86,6 +86,19 @@ final class V2Tests: XCTestCase {
         XCTAssertEqual(economy.continuesThisAttempt, 1)
     }
 
+    func testVideoContinueOnlyOnTheFirstAttemptOfALevel() {
+        // Round 9 (RC ads_continue_first_attempt_only): the free video rescue is for the first try of a level;
+        // a retry rescues with coins / gems or costs a life.
+        _ = economy.startLevel(52)
+        XCTAssertEqual(economy.continueOffer(level: 52)?.adAllowed, true)
+        _ = economy.startLevel(52)
+        XCTAssertEqual(economy.continueOffer(level: 52)?.adAllowed, false, "retry: no video continue")
+        XCTAssertEqual(economy.continueOffer(level: 52)?.coinsPrice, 900, "coins still offered on a retry")
+        rc.overrides[RCKey.adsContinueFirstAttemptOnly.rawValue] = "false"
+        XCTAssertEqual(economy.continueOffer(level: 52)?.adAllowed, true)
+        rc.overrides[RCKey.adsContinueFirstAttemptOnly.rawValue] = nil
+    }
+
     func testFirstRescueIsAGiftOnce() {
         _ = economy.startLevel(14)
         XCTAssertTrue(economy.firstRescueFreeAvailable)
