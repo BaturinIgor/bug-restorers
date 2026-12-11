@@ -3,9 +3,10 @@
 //  UI
 //
 //  The weekly league on the Rating tab (GameCore/LeagueModel.swift): never empty, with or without Game Center.
-//  No scroll: a header (league emblem, the 5-step league ladder, the countdown, a chest button for the rewards),
-//  the top 3 on the podium, then ranks 4-30 as a paged list that opens on the player's page, with green
-//  "promotion" / red "relegation" lines at the zone borders and zone-tinted rows; a big Play button below.
+//  No scroll, no pager: a header (league emblem, the 5-step league ladder, the countdown, a chest button for the
+//  rewards), the top 3 as big podium cards, then the rows around the player (as many as fit the screen, at most
+//  7) with green "promotion" / red "relegation" lines at the zone borders and zone-tinted rows; "Full list"
+//  (a popup with all places, scrolled to the player) and Play below.
 //  `LeagueResultPopup` shows a settled week once (place, up / stay / down, chest reward, Claim).
 //
 
@@ -105,16 +106,38 @@ struct LeagueTriangle: Shape {
 
 // MARK: - League screen
 
+/// One line of the standings: a player row or a green / red zone border.
+enum LeagueListItem: Identifiable {
+    case row(LeagueEntry)
+    case line(up: Bool)
+
+    var id: String {
+        switch self {
+        case .row(let e): return e.id
+        case .line(let up): return up ? "line_up" : "line_down"
+        }
+    }
+
+    /// `entries` (any slice of the standings, sorted by place) with a green line right after the last promoted
+    /// place and a red line right before the first relegated one. `total` is the size of the whole league.
+    static func build(_ entries: [LeagueEntry], total: Int, promote: Int, demote: Int) -> [LeagueListItem] {
+        var out: [LeagueListItem] = []
+        for e in entries {
+            if promote >= 1 && promote < total && e.place == promote + 1 { out.append(.line(up: true)) }
+            if demote > 0 && e.place == total - demote + 1 { out.append(.line(up: false)) }
+            out.append(.row(e))
+        }
+        return out
+    }
+}
+
 struct LeagueView: View {
     @ObservedObject private var league = League.shared
-    @State private var page = 0
-    @State private var listHeight: CGFloat = 0
     @State private var showRewards = false
-    @State private var openedOnPlayer = false
+    @State private var showFullList = false
 
-    private let rowHeight: CGFloat = 40
-    private let dividerHeight: CGFloat = 20
-    private let gap: CGFloat = 5
+    private let gap: CGFloat = 6
+    private let lineHeight: CGFloat = 22
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { ctx in
@@ -131,60 +154,63 @@ struct LeagueView: View {
                     .transition(.opacity)
             }
         }
+        .overlay {
+            if showFullList {
+                LeagueFullListPopup(entries: league.standings(), promote: league.tierConfig.promote,
+                                    demote: league.tierConfig.demote, onClose: { showFullList = false })
+                    .transition(.opacity)
+            }
+        }
         .onAppear {
             league.ensureWeek()
             Analytics.screen("rating_league")
         }
     }
 
+    /// Header, podium, the rows around the player (as many as fit, no scroll) and the buttons.
     private func panel(_ list: [LeagueEntry], now: Date) -> some View {
-        let top = list.filter { $0.place <= 3 }
-        let rest = list.filter { $0.place > 3 }
-        let pages = paginate(rest)
-        let p = min(page, max(0, pages.count - 1))
-        return VStack(spacing: 8) {
-            header(now: now)
-            EvPodium(count: min(3, top.count)) { place in
-                if let e = top.first(where: { $0.place == place }) {
-                    EvPodiumSlot(place: place, name: e.isPlayer ? L("lb.you") : e.name, score: CoinLabel.format(e.score),
-                                 highlighted: e.isPlayer, scoreArt: "ui_star_gold") {
-                        ProceduralAvatar(params: e.avatar, size: place == 1 ? 54 : 44)
-                    }
-                }
-            }
-            .modifier(LBPodiumBackdrop())
-            Color.clear
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(GeometryReader { g in
-                    Color.clear
-                        .onAppear { listHeight = g.size.height }
-                        .onChange(of: g.size.height) { listHeight = $0 }
-                })
-                .overlay(alignment: .top) {
+        GeometryReader { geo in
+            let h = geo.size.height
+            let wide = geo.size.width > 600
+            let avatar = min(wide ? 92 : 72, max(44, h * 0.1))
+            let rowH: CGFloat = wide ? 50 : (h < 430 ? 36 : 42)
+            let top = list.filter { $0.place <= 3 }
+            let rest = list.filter { $0.place > 3 }
+            VStack(spacing: h < 430 ? 6 : 10) {
+                header(now: now, compact: h < 430)
+                podium(top, avatar: avatar)
+                    .fixedSize(horizontal: false, vertical: true)
+                GeometryReader { g in
+                    let items = window(rest, total: list.count, room: g.size.height, rowH: rowH)
                     VStack(spacing: gap) {
-                        if pages.indices.contains(p) {
-                            ForEach(pages[p]) { item in itemView(item) }
+                        ForEach(items) { item in
+                            switch item {
+                            case .row(let e): LeagueRow(entry: e, height: rowH)
+                            case .line(let up): LeagueZoneLine(up: up, height: lineHeight)
+                            }
                         }
                     }
-                    .id(p)
-                    .transition(.opacity)
+                    .frame(width: g.size.width, height: g.size.height, alignment: .center)
                 }
-                .clipped()
-                .contentShape(Rectangle())
-                .evPagerSwipe(page: $page, count: pages.count)
-            EvPagerBar(page: $page, count: pages.count, onLight: true)
-            PrimaryButton(L("common.play"), systemImage: "play.fill", art: "ic_play", kind: .green, fullWidth: true,
-                          fontSize: 20, action: play)
+                HStack(spacing: 10) {
+                    PrimaryButton(L("league.full_list"), systemImage: "list.number", kind: .secondary,
+                                  fullWidth: true, fontSize: 18) {
+                        withAnimation(.easeOut(duration: 0.2)) { showFullList = true }
+                    }
+                    PrimaryButton(L("common.play"), systemImage: "play.fill", art: "ic_play", kind: .green,
+                                  fullWidth: true, fontSize: 20, action: play)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
         }
-        .onChange(of: listHeight) { _ in openOnPlayer(pages: paginate(rest), force: true) }
-        .onAppear { openOnPlayer(pages: pages, force: false) }
     }
 
     // MARK: Header
 
-    private func header(now: Date) -> some View {
+    private func header(now: Date, compact: Bool) -> some View {
         HStack(spacing: 10) {
-            LeagueEmblem(tier: league.tier, size: 52)
+            LeagueEmblem(tier: league.tier, size: compact ? 44 : 52)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 4) {
                     ForEach(0..<League.tierIds.count, id: \.self) { t in
@@ -193,12 +219,11 @@ struct LeagueView: View {
                 }
                 HStack(spacing: 4) {
                     Text(L("events.ends_in"))
-                        .font(Theme.font(12, .bold))
+                        .font(Theme.font(13, .bold))
                         .foregroundColor(Theme.inkSoft)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .labelLines(L("events.ends_in"), 1, minScale: 0.93)
                     Text(TimeFormat.short(max(0, Int(league.currentWeekEnd.timeIntervalSince(now)))))
-                        .font(Theme.display(14))
+                        .font(Theme.display(15))
                         .foregroundColor(Theme.accentDark)
                         .monospacedDigit()
                         .lineLimit(1)
@@ -228,95 +253,163 @@ struct LeagueView: View {
         .padding(.horizontal, 4)
     }
 
-    // MARK: Paged list (ranks 4...30 with zone lines)
+    // MARK: Podium
 
-    private enum Item: Identifiable {
-        case row(LeagueEntry)
-        case line(up: Bool)
-
-        var id: String {
-            switch self {
-            case .row(let e): return e.id
-            case .line(let up): return up ? "line_up" : "line_down"
+    private func podium(_ top: [LeagueEntry], avatar: CGFloat) -> some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            ForEach([2, 1, 3], id: \.self) { place in
+                if let e = top.first(where: { $0.place == place }) {
+                    LeaguePodiumCard(entry: e, avatar: place == 1 ? avatar : avatar * 0.82)
+                } else {
+                    Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                }
             }
         }
+        .padding(.horizontal, 6)
+        .modifier(LBPodiumBackdrop())
     }
 
-    /// Ranks 4...N with a green line after the last promoted place and a red line before the first relegated one.
-    private func items(_ rest: [LeagueEntry]) -> [Item] {
+    // MARK: Rows around the player
+
+    /// The largest run of ranks 4...N (at most 7 rows) centred on the player that fits `room`, with its zone lines.
+    /// When the player is on the podium the run starts at rank 4.
+    private func window(_ rest: [LeagueEntry], total: Int, room: CGFloat, rowH: CGFloat) -> [LeagueListItem] {
+        guard !rest.isEmpty else { return [] }
         let t = league.tierConfig
-        let n = rest.count + 3
-        var out: [Item] = []
-        for e in rest {
-            if t.demote > 0 && e.place == n - t.demote + 1 { out.append(.line(up: false)) }
-            out.append(.row(e))
-            if t.promote >= 4 && e.place == t.promote && e.place < n { out.append(.line(up: true)) }
-        }
-        return out
-    }
-
-    /// Greedy pages that fill the measured list height (rows 40 pt, lines 20 pt, 5 pt apart).
-    private func paginate(_ rest: [LeagueEntry]) -> [[Item]] {
-        let all = items(rest)
-        let room = max(rowHeight * 2 + gap, listHeight)
-        var pages: [[Item]] = []
-        var cur: [Item] = []
-        var used: CGFloat = 0
-        for item in all {
-            let h: CGFloat
-            if case .line = item { h = dividerHeight } else { h = rowHeight }
-            let need = (cur.isEmpty ? 0 : gap) + h
-            if !cur.isEmpty && used + need > room {
-                pages.append(cur)
-                cur = []
-                used = 0
+        let playerIdx = rest.firstIndex { $0.isPlayer }
+        var k = min(7, rest.count)
+        while k >= 1 {
+            var start = 0
+            if let p = playerIdx {
+                start = max(0, min(rest.count - k, p - (k - 1) / 2))
             }
-            used += cur.isEmpty ? h : need
-            cur.append(item)
+            let slice = Array(rest[start..<(start + k)])
+            let items = LeagueListItem.build(slice, total: total, promote: t.promote, demote: t.demote)
+            var used: CGFloat = 0
+            for (i, item) in items.enumerated() {
+                if i > 0 { used += gap }
+                if case .line = item { used += lineHeight } else { used += rowH }
+            }
+            if used <= room || k == 1 { return used <= room ? items : [] }
+            k -= 1
         }
-        if !cur.isEmpty { pages.append(cur) }
-        // A page never starts with a zone line when the next row is there: keeps the line with its zone.
-        return pages.isEmpty ? [[]] : pages
+        return []
     }
 
-    private func openOnPlayer(pages: [[Item]], force: Bool) {
-        guard force || !openedOnPlayer else { return }
-        openedOnPlayer = true
-        let idx = pages.firstIndex { pg in
-            pg.contains { if case .row(let e) = $0 { return e.isPlayer } else { return false } }
+    /// "Play": the next campaign level (same as the race / Game Center Play buttons).
+    private func play() {
+        AppRouter.shared.homeTab = .map
+        AppRouter.shared.requestLevel(.campaign(min(Economy.shared.maxLevel, max(1, LevelStore.shared.count))))
+    }
+}
+
+// MARK: - Podium card
+
+/// A podium place: avatar with its medal, the name (wraps, never "…"), the stars and a pedestal.
+struct LeaguePodiumCard: View {
+    let entry: LeagueEntry
+    var avatar: CGFloat = 60
+
+    private var place: Int { entry.place }
+    private var pedestalHeight: CGFloat { avatar * (place == 1 ? 0.62 : (place == 2 ? 0.46 : 0.34)) }
+    private var tint: [Color] {
+        switch place {
+        case 1: return [Color(hex: "#FFE58A"), Color(hex: "#E0A82E"), Color(hex: "#A8731A")]
+        case 2: return [Color(hex: "#F4F6F8"), Color(hex: "#C3CBD3"), Color(hex: "#7E8893")]
+        default: return [Color(hex: "#F2BE8C"), Color(hex: "#C47F43"), Color(hex: "#7E4A24")]
         }
-        page = idx ?? 0
     }
 
-    @ViewBuilder
-    private func itemView(_ item: Item) -> some View {
-        switch item {
-        case .row(let e): row(e)
-        case .line(let up): zoneLine(up: up)
-        }
-    }
-
-    private func zoneLine(up: Bool) -> some View {
-        let c = up ? Theme.greenDark : Theme.redDark
-        return HStack(spacing: 6) {
-            Capsule().fill(c.opacity(0.55)).frame(height: 2)
-            LeagueZoneArrow(up: up, size: 12)
-            Text(L(up ? "league.zone_up" : "league.zone_down"))
-                .font(Theme.font(12, .heavy))
-                .foregroundColor(c)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+    var body: some View {
+        let name = entry.isPlayer ? L("lb.you") : entry.name
+        VStack(spacing: 4) {
+            ProceduralAvatar(params: entry.avatar, size: avatar)
+                .frame(width: avatar, height: avatar)
+                .background(
+                    Circle()
+                        .fill(entry.isPlayer ? Theme.goldLight : tint[1])
+                        .opacity(entry.isPlayer ? 0.9 : 0.45)
+                        .blur(radius: 6)
+                        .scaleEffect(1.3)
+                )
+                .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
+                .overlay(alignment: .bottomTrailing) {
+                    EvPlaceMedal(place: place, size: avatar * 0.48).offset(x: 8, y: 6)
+                }
+                .padding(.bottom, 4)
+            Text(name)
+                .font(Theme.font(15, .heavy))
+                .foregroundColor(entry.isPlayer ? Theme.goldLight : .white)
+                .shadow(color: .black.opacity(0.7), radius: 0, x: 0, y: 1)
+                .multilineTextAlignment(.center)
+                .labelLines(name, 2, minScale: 0.8)
                 .fixedSize(horizontal: false, vertical: true)
-            LeagueZoneArrow(up: up, size: 12)
-            Capsule().fill(c.opacity(0.55)).frame(height: 2)
+            HStack(spacing: 3) {
+                SymbolArt("star.fill", art: "ui_star_gold", size: 15, color: Theme.gold)
+                Text(CoinLabel.format(entry.score))
+                    .font(Theme.display(16))
+                    .monospacedDigit()
+                    .foregroundColor(Theme.goldLight)
+                    .shadow(color: .black.opacity(0.7), radius: 0, x: 0, y: 1)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(LinearGradient(colors: [tint[0], tint[1], tint[2]], startPoint: .top, endPoint: .bottom))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.55), lineWidth: 1.5).padding(2))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(entry.isPlayer ? Theme.green : tint[2], lineWidth: entry.isPlayer ? 3 : 1.5))
+                Text("\(place)")
+                    .font(Theme.display(place == 1 ? 28 : 22))
+                    .foregroundColor(.white)
+                    .shadow(color: tint[2], radius: 0, x: 0, y: 2)
+            }
+            .frame(height: max(24, pedestalHeight))
         }
-        .frame(height: dividerHeight)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
+}
 
-    private func row(_ e: LeagueEntry) -> some View {
+// MARK: - Rows
+
+struct LeagueZoneLine: View {
+    let up: Bool
+    var height: CGFloat = 22
+
+    var body: some View {
+        let c = up ? Theme.greenDark : Theme.redDark
+        let text = L(up ? "league.zone_up" : "league.zone_down")
+        HStack(spacing: 6) {
+            Capsule().fill(c.opacity(0.55)).frame(height: 2)
+            LeagueZoneArrow(up: up, size: 12)
+            Text(text)
+                .font(Theme.font(13, .heavy))
+                .foregroundColor(c)
+                .labelLines(text, 1, minScale: 0.93)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
+            LeagueZoneArrow(up: up, size: 12)
+            Capsule().fill(c.opacity(0.55)).frame(height: 2)
+        }
+        .frame(height: height)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One standings row: place, avatar, name (wraps to 2 lines, never "…"), zone arrow, stars. The player glows gold.
+struct LeagueRow: View {
+    let entry: LeagueEntry
+    var height: CGFloat = 42
+
+    var body: some View {
+        let e = entry
+        let name = e.isPlayer ? L("lb.you") : e.name
         let zoneColor: Color? = e.zone == .promote ? Theme.green : (e.zone == .demote ? Theme.red : nil)
-        return HStack(spacing: 8) {
+        let avatar = min(36, height - 8)
+        HStack(spacing: 8) {
             ZStack {
                 if let zoneColor {
                     Circle().fill(zoneColor.opacity(0.22))
@@ -325,15 +418,14 @@ struct LeagueView: View {
                     .font(Theme.font(14, .heavy))
                     .foregroundColor(e.isPlayer ? Theme.ink : Theme.inkSoft)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.86)
             }
             .frame(width: 30, height: 30)
-            ProceduralAvatar(params: e.avatar, size: 30)
-            Text(e.isPlayer ? L("lb.you") : e.name)
+            ProceduralAvatar(params: e.avatar, size: avatar)
+            Text(name)
                 .font(Theme.font(15, e.isPlayer ? .heavy : .bold))
                 .foregroundColor(Theme.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .labelLines(name, 2, minScale: 0.8)
             Spacer(minLength: 4)
             if e.zone != .stay {
                 LeagueZoneArrow(up: e.zone == .promote, size: 12)
@@ -347,7 +439,7 @@ struct LeagueView: View {
             SymbolArt("star.fill", art: "ui_star_gold", size: 14, color: Theme.gold)
         }
         .padding(.horizontal, 8)
-        .frame(height: rowHeight)
+        .frame(height: height)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(e.isPlayer ? AnyShapeStyle(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .leading, endPoint: .trailing))
@@ -363,13 +455,46 @@ struct LeagueView: View {
         .shadow(color: e.isPlayer ? Theme.goldLight.opacity(0.7) : .clear, radius: 6)
         .accessibilityElement(children: .combine)
     }
+}
 
-    /// "Play": the next campaign level (same as the race / Game Center Play buttons).
-    private func play() {
-        AppRouter.shared.homeTab = .map
-        AppRouter.shared.requestLevel(.campaign(min(Economy.shared.maxLevel, max(1, LevelStore.shared.count))))
+// MARK: - Full list popup
+
+/// All places 1...N with the zone lines, scrolled to the player when it opens.
+struct LeagueFullListPopup: View {
+    let entries: [LeagueEntry]
+    let promote: Int
+    let demote: Int
+    let onClose: () -> Void
+
+    var body: some View {
+        let items = LeagueListItem.build(entries, total: entries.count, promote: promote, demote: demote)
+        Popup(title: L("league.full_list"), onClose: onClose) {
+            ScrollViewReader { proxy in
+                ScrollView(.vertical, showsIndicators: true) {
+                    VStack(spacing: 6) {
+                        ForEach(items) { item in
+                            Group {
+                                switch item {
+                                case .row(let e): LeagueRow(entry: e, height: 44)
+                                case .line(let up): LeagueZoneLine(up: up, height: 22)
+                                }
+                            }
+                            .id(item.id)
+                        }
+                    }
+                    .padding(.horizontal, 2)
+                    .padding(.vertical, 6)
+                }
+                .frame(maxHeight: 600)
+                .onAppear {
+                    DispatchQueue.main.async { proxy.scrollTo("player", anchor: .center) }
+                }
+            }
+            .padding(.bottom, 4)
+        }
     }
 }
+
 
 // MARK: - Rewards popup
 
