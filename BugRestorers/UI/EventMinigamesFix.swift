@@ -501,7 +501,8 @@ struct BoardTickerEntry: Identifiable, Equatable {
 struct BoardRewardTicker: View {
     let entries: [BoardTickerEntry]
     var height: CGFloat = 46
-    static let slots = 4
+    // 3 slots and no tile picture: a 2-item reward ("+80 coins, +1 magnifier") overflowed the screen at 4.
+    static let slots = 3
 
     var body: some View {
         HStack(spacing: 6) {
@@ -512,12 +513,15 @@ struct BoardRewardTicker: View {
                         .overlay(Capsule().strokeBorder(Theme.gold.opacity(i < entries.count ? 0.9 : 0.35), lineWidth: 1.5))
                     if i < entries.count {
                         let e = entries[i]
-                        HStack(spacing: 4) {
-                            BoardTileArt(name: e.tileArt)
-                                .frame(width: height * 0.62, height: height * 0.62)
-                            BoardRewardBadge(reward: e.reward, iconSize: height * 0.36,
-                                             color: e.negative ? Color(hex: "#FFB4A6") : .white, negative: e.negative)
-                                .minimumScaleFactor(0.6)
+                        let tint = e.negative ? Color(hex: "#FFB4A6") : .white
+                        // Biggest size that fits the slot; never wider than it.
+                        ViewThatFits(in: .horizontal) {
+                            BoardRewardBadge(reward: e.reward, iconSize: height * 0.36, color: tint, negative: e.negative)
+                            BoardRewardBadge(reward: e.reward, iconSize: height * 0.28, color: tint, negative: e.negative)
+                                .scaleEffect(0.85)
+                            BoardRewardBadge(reward: e.reward, iconSize: height * 0.24, color: tint, negative: e.negative)
+                                .scaleEffect(0.7)
+                                .frame(maxWidth: .infinity)
                         }
                         .padding(.horizontal, 6)
                         .transition(.scale(scale: 0.4).combined(with: .opacity))
@@ -530,6 +534,7 @@ struct BoardRewardTicker: View {
                 }
                 .frame(height: height * 0.78)
                 .frame(maxWidth: .infinity)
+                .clipShape(Capsule())
             }
         }
         .padding(.horizontal, 8)
