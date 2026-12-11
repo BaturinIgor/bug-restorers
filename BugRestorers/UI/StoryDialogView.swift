@@ -36,20 +36,25 @@ struct StoryDialogView: View {
                     .transition(.asymmetric(insertion: .move(edge: line.isVillain ? .trailing : .leading).combined(with: .opacity),
                                             removal: .opacity))
                 bubble
+                    // Build 66: the skip link sat in the top corner over the coin counter; now a pill just above the bubble.
+                    .overlay(alignment: .topTrailing) {
+                        if canSkip {
+                            Button(L("common.skip")) { finish() }
+                                .font(Theme.display(15))
+                                .foregroundColor(.white)
+                                .lineLimit(1)
+                                .padding(.horizontal, 14).padding(.vertical, 7)
+                                .background(Capsule().fill(Color.black.opacity(0.55)))
+                                .overlay(Capsule().stroke(Theme.goldLight.opacity(0.7), lineWidth: 1.5))
+                                .offset(y: -44)
+                                .transition(.opacity)
+                        }
+                    }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 28)
             .offset(y: appear ? 0 : 400)
             .onTapGesture { advance() }
-        }
-        .overlay(alignment: .topTrailing) {
-            if canSkip {
-                Button(L("common.skip")) { finish() }
-                    .font(Theme.font(15, .bold))
-                    .foregroundColor(Theme.textOnDarkSoft)
-                    .padding(16)
-                    .transition(.opacity)
-            }
         }
         .onAppear {
             Analytics.screen("story_\(beat.id)")

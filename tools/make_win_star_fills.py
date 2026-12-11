@@ -29,19 +29,21 @@ for i,(bx,by,bw) in enumerate([(0.297,0.347,0.17),(0.5,0.247,0.225),(0.703,0.347
     yy,xx=np.mgrid[0:H4,0:W4]/np.array([H4,W4])[:,None,None]
     # distance to edge for bevel
     dist=ndimage.distance_transform_edt(A>0.5); dn=np.clip(dist/(0.16*min(W4,H4)),0,1)
-    top=np.array([255,222,70.]); bot=np.array([248,150,10.])
+    top=np.array([255,240,110.]); bot=np.array([255,170,0.])
     t=np.clip(yy*1.0,0,1)[...,None]
     col=top*(1-t)+bot*t
     rim=(1-dn)[...,None]
-    col=col*(1-0.22*rim)+np.array([200,110,10.])*0.0
+    col=col*(1-0.12*rim)+np.array([200,110,10.])*0.0
     # light edge on upper-left, darker lower-right
     edge=np.clip(1-dist/6,0,1)
     gy,gx=np.gradient(ndimage.gaussian_filter(A,3))
     lit=np.clip(-(gx+gy)*40,-1,1)
     col=col+(edge*lit)[...,None]*np.array([60,50,30.])
     # gloss blob
-    gl=np.exp(-(((xx-0.40)/0.20)**2+((yy-0.36)/0.13)**2))*0.7*(dn>0.2)
+    gl=np.exp(-(((xx-0.40)/0.20)**2+((yy-0.36)/0.13)**2))*0.85*(dn>0.15)
     col=col*(1-gl[...,None])+255*gl[...,None]
+    ring=np.exp(-((dist-5)/2.5)**2)*0.55
+    col=col*(1-ring[...,None])+np.array([255,252,220.])*ring[...,None]
     img=np.dstack([np.clip(col,0,255),A*255]).astype(np.uint8)
     Image.fromarray(img,'RGBA').save(D+f'ui_win_star_fill_{i}.png')
     print(i,round((x0+X0)/W,4),round((y0+Y0)/H,4),round(w/W,4),round(h/H,4))

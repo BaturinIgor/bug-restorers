@@ -108,6 +108,7 @@ struct WinView: View {
                 Group {
                     if UIKitArt.has("ui_win_star_fill_\(i)") {
                         KitImage(name: "ui_win_star_fill_\(i)").frame(width: fw * w, height: fh * h)
+                            .overlay(WinStarShine(name: "ui_win_star_fill_\(i)", delay: Double(i) * 0.35, active: on && !reduceMotion))
                     } else {
                         KitStar(kind: .gold, size: sz)
                     }
@@ -925,5 +926,50 @@ struct SunRayFan: Shape {
             p.closeSubpath()
         }
         return p
+    }
+}
+
+
+/// Owner (build 66): won stars must shine. A soft white band sweeps across the star every ~2.6 s, clipped to its shape,
+/// plus a twinkle at the upper-left tip. Plain repeatForever animations only (no custom TimelineSchedule).
+struct WinStarShine: View {
+    let name: String
+    let delay: Double
+    let active: Bool
+    @State private var sweep = false
+    @State private var twinkle = false
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            ZStack {
+                LinearGradient(colors: [.clear, Color.white.opacity(0.85), .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: w * 0.35, height: g.size.height * 1.6)
+                    .rotationEffect(.degrees(20))
+                    .offset(x: sweep ? w * 2.2 : -w * 0.9)
+                    .blendMode(.plusLighter)
+                    .mask(KitImage(name: name).frame(width: w, height: g.size.height))
+                    .frame(width: w, height: g.size.height)
+                    .clipped()
+                Image(systemName: "sparkle")
+                    .font(.system(size: w * 0.22, weight: .bold))
+                    .foregroundColor(.white)
+                    .shadow(color: Color.white.opacity(0.9), radius: 4)
+                    .scaleEffect(twinkle ? 1 : 0.2)
+                    .opacity(twinkle ? 1 : 0)
+                    .position(x: w * 0.3, y: g.size.height * 0.3)
+            }
+        }
+        .allowsHitTesting(false)
+        .opacity(active ? 1 : 0)
+        .onChange(of: active) { on in if on { start() } }
+        .onAppear { if active { start() } }
+    }
+
+    private func start() {
+        sweep = false
+        twinkle = false
+        withAnimation(.linear(duration: 2.6).delay(0.6 + delay).repeatForever(autoreverses: false)) { sweep = true }
+        withAnimation(.easeInOut(duration: 0.7).delay(0.9 + delay).repeatForever(autoreverses: true)) { twinkle = true }
     }
 }

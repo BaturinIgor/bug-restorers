@@ -38,6 +38,8 @@ struct MuseumView: View {
     @State private var hallList = false
     /// Horizontal finger offset of the hall pager (0 at rest).
     @State private var dragX: CGFloat = 0
+    /// Top of the task panel in the home coordinate space: the hall's painting wall sits right above it.
+    @State private var panelTop: CGFloat = 0
 
     private var tasksDoneTotal: Int { museum.rooms.reduce(0) { $0 + $1.tasksDone } }
 
@@ -47,6 +49,10 @@ struct MuseumView: View {
             MuseumBackground(scene: "bg_home")
             rooms
             controls
+        }
+        .coordinateSpace(name: "home")
+        .onPreferenceChange(HomePanelTopKey.self) { v in
+            if abs(v - panelTop) > 1 { panelTop = v }
         }
         .onAppear {
             if page.isEmpty { page = museum.currentRoom?.id ?? museum.roomDefs.first?.id ?? "" }
@@ -89,6 +95,7 @@ struct MuseumView: View {
             let defs = museum.roomDefs
             let w = max(1, geo.size.width)
             let idx = defs.firstIndex { $0.id == page } ?? 0
+            let wallBottom: CGFloat? = panelTop > 0 ? panelTop - geo.frame(in: .named("home")).minY : nil
             // Build 66 feedback: sliding whole pages showed a hard seam between two hall paintings and the next
             // hall's frames ran over the medallion rails. Now the painted halls cross-fade with a light parallax
             // (no seam), and only the wall content slides, masked to the column between the rails with soft edges.
@@ -110,7 +117,7 @@ struct MuseumView: View {
                     ForEach(Array(defs.enumerated()), id: \.element.id) { i, def in
                         if abs(i - idx) <= 1 {
                             let off = CGFloat(i - idx) * w + dragX
-                            MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .content)
+                            MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .content, wallBottom: wallBottom)
                                 .frame(width: w, height: geo.size.height)
                                 .offset(x: off)
                                 .opacity(max(0, 1 - abs(off) / w * 1.6))
@@ -197,6 +204,9 @@ struct MuseumView: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .animation(.easeInOut(duration: 0.25), value: isLobbyPage)
             taskPanel
+                .background(GeometryReader { g in
+                    Color.clear.preference(key: HomePanelTopKey.self, value: g.frame(in: .named("home")).minY)
+                })
                 .padding(.horizontal, 14)
                 .padding(.top, 8)
             MuseumPlayButton(showsHint: false)
@@ -610,6 +620,8 @@ struct MuseumRoomPage: View {
     let def: MuseumRoomDef
     var exclaimAt: Date?
     var part: Part = .all
+    /// Height (page coordinates) where the task panel starts; the painting wall is bottom-aligned just above it.
+    var wallBottom: CGFloat? = nil
     @ObservedObject private var museum = Museum.shared
     @ObservedObject private var showcase = Showcase.shared
     @ObservedObject private var economy = Economy.shared
@@ -717,6 +729,7 @@ struct MuseumRoomPage: View {
         let side = HomeLayout.railWidth + 12
         // Clamped: a zero-width first layout pass made this negative (invalid frame size).
         let frame = max(24, min(64, (size.width - side * 2) / CGFloat(cols) - 18))
+        let low = (wallBottom ?? 0) > 260
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: cols), spacing: 14) {
             ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
                 if slot.done {
@@ -734,7 +747,11 @@ struct MuseumRoomPage: View {
             }
         }
         .padding(.horizontal, side)
-        .padding(.top, 60)
+        // Owner (build 66): the paintings hung too high; they now sit right above the task panel.
+        .padding(.top, low ? 0 : 60)
+        .padding(.bottom, 14)
+        .frame(width: size.width, height: low ? (wallBottom ?? size.height) : size.height,
+               alignment: low ? Alignment.bottom : Alignment.top)
     }
 
     private var stops: [CGFloat] { [0.12, 0.3, 0.5, 0.7, 0.88] }
@@ -787,6 +804,11 @@ struct FrameSilhouette: View {
 // MARK: - Home layout
 
 /// Shared metrics of the home screen: one medallion size, one spacing, so both rails line up on a grid.
+struct HomePanelTopKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
 enum HomeLayout {
     static let medallion: CGFloat = 52
     static let railWidth: CGFloat = 68
