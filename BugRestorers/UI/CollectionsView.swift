@@ -86,15 +86,23 @@ struct CollectionsView: View {
             }
             Analytics.log(.collectionOpen(tab: seg.rawValue))
         } label: {
-            Text(seg.title)
-                .font(Theme.font(14, .heavy))
-                .foregroundColor(on ? Theme.ink : Theme.textOnDarkSoft)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(Capsule().fill(on ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.clear)))
-                .overlay(alignment: .topTrailing) { BadgeMark(value: badge(seg)).offset(x: -2, y: -2) }
+            // The badge sits beside the title, inside the capsule (it used to float over the word: «Альбо(15)»).
+            HStack(spacing: 4) {
+                Text(seg.title)
+                    .font(Theme.font(14, .heavy))
+                    .foregroundColor(on ? Theme.ink : Theme.textOnDarkSoft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .allowsTightening(true)
+                BadgeMark(value: badge(seg))
+                    .scaleEffect(0.9)
+                    .fixedSize()
+            }
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .background(Capsule().fill(on ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.clear)))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }

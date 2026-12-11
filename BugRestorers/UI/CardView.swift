@@ -85,7 +85,8 @@ struct CardView: View {
                     .padding(.vertical, 2)
                     .background(Capsule().fill(Theme.red))
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.8), lineWidth: 1))
-                    .offset(x: 4, y: -4)
+                    .padding(.top, 2)
+                    .padding(.trailing, 2) // inside the card: paged grids clip anything past its edge
             }
         }
         .shadow(color: card.rarity >= 4 && owned ? rc.opacity(0.7) : .black.opacity(0.3), radius: card.rarity >= 4 ? 8 : 4, x: 0, y: 3)

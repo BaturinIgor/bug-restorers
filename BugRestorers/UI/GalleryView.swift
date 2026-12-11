@@ -328,7 +328,7 @@ struct GalleryView: View {
                     }
                     .overlay(alignment: .topTrailing) {
                         if frags.count == 4 && !masterpiece {
-                            TodayCheckBadge(size: 24).offset(x: 6, y: -6)
+                            TodayCheckBadge(size: 24).padding(4) // inside the frame: the page clips overflow
                         }
                     }
                     .shadow(color: .black.opacity(0.5), radius: 6, x: 0, y: 4)

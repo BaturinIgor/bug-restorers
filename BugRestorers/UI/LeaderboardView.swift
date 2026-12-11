@@ -56,7 +56,7 @@ struct LeaderboardView: View {
     }
 
     private var panel: some View {
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 HStack(spacing: 6) {
                     ForEach(boards, id: \.self) { b in
                         chip(L("lb.board.\(b.rawValue)"), on: board == b, big: true) { board = b }
@@ -68,9 +68,12 @@ struct LeaderboardView: View {
                     }
                 }
                 if board == .weeklyStars { weeklyHeader }
+                // Centred, not top-pinned: sign-in / error / empty states sit in the middle of the panel
+                // (owner build 76: "почему место пустует?"); the list itself fills the height anyway.
                 content
+                    .frame(maxWidth: .infinity)
                     .frame(height: embedded ? nil : 410)
-                    .frame(maxHeight: embedded ? CGFloat.infinity : nil, alignment: .top)
+                    .frame(maxHeight: embedded ? CGFloat.infinity : nil, alignment: .center)
             }
             .overlay(SparkBurst(trigger: burst, count: 50, speed: 280, confetti: true).allowsHitTesting(false))
     }
@@ -112,8 +115,12 @@ struct LeaderboardView: View {
                 PrimaryButton(L("fail.retry"), kind: .secondary) { Task { await lb.load(board, scope: scope) } }
             }
         } else if lb.entries.isEmpty {
-            Text(L(scope == .friends ? "lb.empty_friends" : "lb.empty"))
-                .font(Theme.font(14, .bold)).foregroundColor(Theme.inkSoft).multilineTextAlignment(.center)
+            // Never an empty panel: the player alone on the podium, ghost seats around, a Play button.
+            LBEmptyStage(score: max(lb.me?.score ?? 0, myScore), scoreArt: scoreArt,
+                         message: L(scope == .friends ? "lb.empty_friends" : "lb.empty"),
+                         onPlay: play) {
+                if let me = lb.me { photo(me) } else { LBGhostAvatar(ghost: false) }
+            }
         } else {
             let top = lb.entries.filter { $0.rank >= 1 && $0.rank <= 3 }
             let rest = restEntries
@@ -133,18 +140,7 @@ struct LeaderboardView: View {
                             Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                         }
                     }
-                    .padding(.top, 8)
-                    .padding(.bottom, 6)
-                    .background(
-                        Group {
-                            if UIKitArt.has("ui_sunburst") {
-                                KitImage(name: "ui_sunburst").opacity(0.35).scaleEffect(1.4)
-                            }
-                        }
-                        .allowsHitTesting(false)
-                    )
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(hex: "#6B2230").opacity(0.92)))
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .modifier(LBPodiumBackdrop())
                 }
                 Color.clear
                     .frame(maxWidth: .infinity, maxHeight: embedded ? CGFloat.infinity : nil)
@@ -156,7 +152,17 @@ struct LeaderboardView: View {
                     })
                     .overlay(alignment: .top) {
                         VStack(spacing: 5) {
-                            ForEach(Array(rest.dropFirst(p * perPage).prefix(perPage))) { e in row(e) }
+                            let shown = Array(rest.dropFirst(p * perPage).prefix(perPage))
+                            ForEach(shown) { e in row(e) }
+                            // A short list (one page) is topped up with free ghost places so the panel
+                            // never shows a cream void under two or three rows.
+                            if pages == 1 && shown.count < perPage {
+                                let next = (lb.entries.map(\.rank).max() ?? 0) + 1
+                                ForEach(0..<(perPage - shown.count), id: \.self) { i in
+                                    LBGhostRow(rank: next + i, scoreArt: scoreArt)
+                                        .opacity(max(0.35, 1 - Double(i) * 0.15))
+                                }
+                            }
                         }
                         .id(p)
                         .transition(.opacity)
@@ -169,6 +175,25 @@ struct LeaderboardView: View {
             .onChange(of: lb.entries) { _ in page = myPage(in: restEntries) }
             .onChange(of: listHeight) { _ in page = myPage(in: restEntries) }
         }
+    }
+
+    /// The player's own score on the current board (shown on the podium while Game Center has no entries).
+    private var myScore: Int {
+        switch board {
+        case .weeklyStars: return gc.weeklyStars
+        case .totalStars: return SaveStore.shared.state.totalStars
+        case .levelsCompleted: return SaveStore.shared.state.levelsCompletedTotal
+        default: return 0
+        }
+    }
+
+    private var scoreArt: String { board == .levelsCompleted ? "medal_checkered" : "ui_star_gold" }
+
+    /// "Play": the next campaign level (same as the race's Play button); closes the popup first.
+    private func play() {
+        if !embedded { onClose() }
+        AppRouter.shared.homeTab = .map
+        AppRouter.shared.requestLevel(.campaign(min(Economy.shared.maxLevel, max(1, LevelStore.shared.count))))
     }
 
     /// Everyone under the podium, plus the player's own row when the loaded page does not hold it.
@@ -210,7 +235,7 @@ struct LeaderboardView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
                 .padding(.horizontal, big ? 8 : 10)
-                .padding(.vertical, big ? 8 : 5)
+                .padding(.vertical, big ? 6 : 4)
                 .frame(maxWidth: big ? CGFloat.infinity : nil)
                 .background(
                     Capsule().fill(on ? AnyShapeStyle(LinearGradient(colors: [Theme.goldLight, Theme.accent], startPoint: .top, endPoint: .bottom))

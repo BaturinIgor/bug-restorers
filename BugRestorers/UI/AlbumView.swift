@@ -359,7 +359,11 @@ struct AlbumView: View {
                 }
                 .padding(border * 0.7)
             }
-            .overlay(alignment: .topTrailing) { Badge(count: unseen).offset(x: 6, y: -6) }
+            .overlay(alignment: .topTrailing) {
+                // Inside the tile (on the ring's corner), never past its edge: the paged TabView clips anything
+                // outside the page, which cut the count in half (owner build 76).
+                Badge(count: unseen).padding(.top, max(4, border * 0.35)).padding(.trailing, max(4, border * 0.35))
+            }
             .shadow(color: complete ? Theme.gold.opacity(0.6) : .black.opacity(0.35), radius: complete ? 7 : 4, x: 0, y: 3)
         }
         .buttonStyle(.plain)
@@ -527,7 +531,7 @@ struct AlbumSetView: View {
                 .overlay(alignment: .bottomTrailing) {
                     if jokerable {
                         JokerMark()
-                            .offset(x: 4, y: 4)
+                            .padding(2) // inside the card, never clipped by the page
                     }
                 }
         }
