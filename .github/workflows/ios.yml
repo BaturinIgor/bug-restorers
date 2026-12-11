@@ -23,12 +23,16 @@ on:
         required: false
         default: ""
       sizes:
-        description: "screens: devices, comma-separated: phone,se,promax,ipad (empty = phone)"
+        description: "screens: devices, comma-separated: phone,se,promax,ipad,store (empty = phone; store = 6.9in App Store set, pushed to branch store-screens)"
+        required: false
+        default: ""
+      names:
+        description: "screens: only these screens, comma-separated (empty = all)"
         required: false
         default: ""
 
 concurrency:
-  group: ios-${{ github.ref }}-${{ inputs.mode }}
+  group: ios-${{ github.ref }}-${{ inputs.mode }}-${{ inputs.sizes }}
   cancel-in-progress: true
 
 permissions:
@@ -110,6 +114,7 @@ jobs:
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screens"
           export TEST_RUNNER_SCREENSHOT_LANGS="${{ inputs.langs }}"
           export TEST_RUNNER_SCREENSHOT_SIZES="${{ inputs.sizes }}"
+          export TEST_RUNNER_SCREENSHOT_NAMES="${{ inputs.names }}"
           xcodebuild test -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
             -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/ScreenshotTests \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions
@@ -121,7 +126,8 @@ jobs:
           cd "$RUNNER_TEMP/screens"
           git init -q -b screens && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }} (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screens
+          B=screens; case ",${{ inputs.sizes }}," in *,store,*) B=store-screens;; esac
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "screens:$B"
 
       - name: Snapshot throw-away signing certs
         if: inputs.mode == 'testflight'

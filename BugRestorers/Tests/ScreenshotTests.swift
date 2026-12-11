@@ -22,7 +22,10 @@ final class ScreenshotTests: XCTestCase {
         "se": (CGSize(width: 375, height: 667), 20, 0),
         "promax": (CGSize(width: 440, height: 956), 62, 34),
         "ipad": (CGSize(width: 820, height: 1180), 24, 20),
+        // App Store 6.9" set: Pro Max points at 3x = 1320x2868 px (the size ASC accepts).
+        "store": (CGSize(width: 440, height: 956), 62, 34),
     ]
+    private static var device = "phone"
 
     /// Built once (before the language loop) so every language shows the same game / fail / win state:
     /// a fresh `completeLevel` per language could give other coins, and the save is restored after each.
@@ -247,7 +250,7 @@ final class ScreenshotTests: XCTestCase {
         host.view.layoutIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(settle))
         let fmt = UIGraphicsImageRendererFormat()
-        fmt.scale = 1.5
+        fmt.scale = Self.device == "store" ? 3 : 1.5
         let renderer = UIGraphicsImageRenderer(size: Self.size, format: fmt)
         var img: UIImage?
         for attempt in 0..<3 {
@@ -364,15 +367,19 @@ final class ScreenshotTests: XCTestCase {
         // SCREENSHOT_SIZES="phone,se,promax,ipad" adds device passes; files of extra devices end in __<device>.
         let sizeNames = (ProcessInfo.processInfo.environment["SCREENSHOT_SIZES"] ?? "phone")
             .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { Self.devices[$0] != nil }
-        defer { Self.size = CGSize(width: 393, height: 852); Self.insets = (59, 34) }
+        defer { Self.size = CGSize(width: 393, height: 852); Self.insets = (59, 34); Self.device = "phone" }
         for device in (sizeNames.isEmpty ? ["phone"] : sizeNames) {
         let spec = Self.devices[device]!
+        Self.device = device
         Self.size = spec.0
         Self.insets = (spec.1, spec.2)
         let suffix = device == "phone" ? "" : "__\(device)"
         for lang in AppLanguage.allCases where lang != .system && (only.isEmpty || only.contains(lang.rawValue)) {
             CoreLocale.languageOverride = lang.rawValue
-            for (name, view) in screens() { try autoreleasepool {
+            // SCREENSHOT_NAMES="game,win" limits a run to some screens (store set).
+            let names = Set((ProcessInfo.processInfo.environment["SCREENSHOT_NAMES"] ?? "")
+                .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+            for (name, view) in screens() where names.isEmpty || names.contains(name) { try autoreleasepool {
                 let content = view
                     .environment(\.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
                     .environment(\.locale, Locale(identifier: lang.rawValue))
@@ -384,7 +391,7 @@ final class ScreenshotTests: XCTestCase {
                 if width > Self.size.width + 0.5 {
                     tooWide.append("\(name) [\(lang.rawValue)\(suffix)]: \(Int(width.rounded())) pt > \(Int(Self.size.width)) pt")
                 }
-                guard let img = snapshot(content, settle: Self.settleTime(name)), let data = img.jpegData(compressionQuality: 0.72) else { return }
+                guard let img = snapshot(content, settle: Self.settleTime(name)), let data = img.jpegData(compressionQuality: Self.device == "store" ? 0.92 : 0.72) else { return }
                 let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang.rawValue)\(suffix).jpg")
                 try data.write(to: url)
                 written += 1
