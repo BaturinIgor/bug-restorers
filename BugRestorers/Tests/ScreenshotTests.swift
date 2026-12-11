@@ -14,7 +14,15 @@ import SwiftUI
 @MainActor
 final class ScreenshotTests: XCTestCase {
 
-    private static let size = CGSize(width: 393, height: 852)   // iPhone 15/16/17 points
+    /// Current capture device (points). Default iPhone 15/16/17; SCREENSHOT_SIZES adds SE / Pro Max / iPad passes.
+    private static var size = CGSize(width: 393, height: 852)
+    private static var insets: (top: CGFloat, bottom: CGFloat) = (59, 34)
+    private static let devices: [String: (CGSize, CGFloat, CGFloat)] = [
+        "phone": (CGSize(width: 393, height: 852), 59, 34),
+        "se": (CGSize(width: 375, height: 667), 20, 0),
+        "promax": (CGSize(width: 440, height: 956), 62, 34),
+        "ipad": (CGSize(width: 820, height: 1180), 24, 20),
+    ]
 
     /// Built once (before the language loop) so every language shows the same game / fail / win state:
     /// a fresh `completeLevel` per language could give other coins, and the save is restored after each.
@@ -215,15 +223,15 @@ final class ScreenshotTests: XCTestCase {
             window = w
         } else if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
             window = UIWindow(windowScene: scene)
-            window.frame = frame
             Self.captureWindow = window
         } else {
             window = UIWindow(frame: frame)
             Self.captureWindow = window
         }
+        window.frame = frame
         let root = view
-            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 59) }
-            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 34) }
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: Self.insets.top) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Self.insets.bottom) }
             .frame(width: Self.size.width, height: Self.size.height)
             // Deterministic captures: state changes land without animation (no half-faded rows / titles).
             .transaction { t in
@@ -353,6 +361,15 @@ final class ScreenshotTests: XCTestCase {
         // SCREENSHOT_LANGS="ar,uk" limits a run to some languages (quick re-checks).
         let only = Set((ProcessInfo.processInfo.environment["SCREENSHOT_LANGS"] ?? "")
             .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+        // SCREENSHOT_SIZES="phone,se,promax,ipad" adds device passes; files of extra devices end in __<device>.
+        let sizeNames = (ProcessInfo.processInfo.environment["SCREENSHOT_SIZES"] ?? "phone")
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { Self.devices[$0] != nil }
+        defer { Self.size = CGSize(width: 393, height: 852); Self.insets = (59, 34) }
+        for device in (sizeNames.isEmpty ? ["phone"] : sizeNames) {
+        let spec = Self.devices[device]!
+        Self.size = spec.0
+        Self.insets = (spec.1, spec.2)
+        let suffix = device == "phone" ? "" : "__\(device)"
         for lang in AppLanguage.allCases where lang != .system && (only.isEmpty || only.contains(lang.rawValue)) {
             CoreLocale.languageOverride = lang.rawValue
             for (name, view) in screens() { try autoreleasepool {
@@ -365,13 +382,14 @@ final class ScreenshotTests: XCTestCase {
                     .environment(\.locale, Locale(identifier: lang.rawValue))
                 let width = contentWidth(probe)
                 if width > Self.size.width + 0.5 {
-                    tooWide.append("\(name) [\(lang.rawValue)]: \(Int(width.rounded())) pt > \(Int(Self.size.width)) pt")
+                    tooWide.append("\(name) [\(lang.rawValue)\(suffix)]: \(Int(width.rounded())) pt > \(Int(Self.size.width)) pt")
                 }
                 guard let img = snapshot(content, settle: Self.settleTime(name)), let data = img.jpegData(compressionQuality: 0.72) else { return }
-                let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang.rawValue).jpg")
+                let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang.rawValue)\(suffix).jpg")
                 try data.write(to: url)
                 written += 1
             } }
+        }
         }
         XCTAssertGreaterThan(written, 0)
         // Reported after every capture is written, so one overflow does not cost the other screenshots.
