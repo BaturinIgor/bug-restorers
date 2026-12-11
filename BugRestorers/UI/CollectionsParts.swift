@@ -82,7 +82,7 @@ struct SetChestArt: View {
         let name = open ? "ui_chest_gold_open" : "ui_chest_gold"
         ZStack {
             if rays, UIKitArt.has("ui_sunburst") {
-                KitImage(name: "ui_sunburst")
+                SoftGlow()
                     .frame(width: size * 1.45, height: size * 1.45)
                     .opacity(open ? 0.85 : 0.55)
                     .allowsHitTesting(false) // the rays spill past the chest; never over a neighbour's tap

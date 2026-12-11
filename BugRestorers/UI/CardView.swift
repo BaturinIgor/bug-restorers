@@ -242,7 +242,7 @@ struct CardDetailView: View {
                 // widens the page nor catches taps
                 .background {
                     if owned, UIKitArt.has("ui_sunburst") {
-                        KitImage(name: "ui_sunburst")
+                        SoftGlow()
                             .frame(width: cardWidth * 1.7, height: cardWidth * 1.7)
                             .opacity(card.rarity >= 4 ? 0.9 : 0.5)
                             .allowsHitTesting(false)

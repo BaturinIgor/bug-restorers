@@ -121,7 +121,27 @@ extension View {
     }
 }
 
-/// Painted sunburst (or a soft radial glow) behind product art.
+/// Soft round golden glow that replaced the painted sunburst rays (Igor: the rays looked cheap).
+/// Fills its frame; tint with `.colorMultiply`, dim with `.opacity` like the old image.
+struct SoftGlow: View {
+    var color: Color = Color(hex: "#FFE89A")
+
+    var body: some View {
+        GeometryReader { g in
+            let r = min(g.size.width, g.size.height) / 2
+            ZStack {
+                RadialGradient(colors: [color.opacity(0.95), color.opacity(0.45), color.opacity(0.12), .clear],
+                               center: .center, startRadius: 0, endRadius: r)
+                RadialGradient(colors: [Color.white.opacity(0.7), .clear], center: .center, startRadius: 0, endRadius: r * 0.45)
+            }
+            .frame(width: g.size.width, height: g.size.height)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Painted halo (or a soft radial glow) behind product art.
 struct ShopGlow: View {
     var color: Color = Color(hex: "#FFF3B0")
 
@@ -131,12 +151,6 @@ struct ShopGlow: View {
                            center: .center, startRadius: 2, endRadius: 60)
             if UIKitArt.has("ui_item_halo") {
                 KitImage(name: "ui_item_halo")
-            } else if UIKitArt.has("ui_sunburst") {
-                // Round fade so the rays never end in a square edge (Igor: the rays looked cheap).
-                KitImage(name: "ui_sunburst")
-                    .opacity(0.4)
-                    .blendMode(.plusLighter)
-                    .mask(RadialGradient(colors: [.white, .white.opacity(0.6), .clear], center: .center, startRadius: 4, endRadius: 52))
             }
         }
         .allowsHitTesting(false)

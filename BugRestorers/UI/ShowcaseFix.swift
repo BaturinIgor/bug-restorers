@@ -244,7 +244,7 @@ struct ShowcaseLegendStage: View {
                     .clipped()
                 // rarity sunburst behind the bug, turning slowly
                 if UIKitArt.has("ui_sunburst") {
-                    KitImage(name: "ui_sunburst")
+                    SoftGlow()
                         .colorMultiply(tint.opacity(0.9))
                         .frame(width: bug * 1.7, height: bug * 1.7)
                         .opacity(0.45)

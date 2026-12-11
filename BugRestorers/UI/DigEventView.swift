@@ -330,7 +330,7 @@ struct DigEventView: View {
             if BugSprites.has(DigRules.grandSkin), let img = BugSprites.image(DigRules.grandSkin, pose: "master") {
                 ZStack {
                     if UIKitArt.has("ui_sunburst") {
-                        KitImage(name: "ui_sunburst").frame(width: 220, height: 220).opacity(0.7)
+                        SoftGlow().frame(width: 220, height: 220).opacity(0.7)
                     }
                     img.resizable().aspectRatio(contentMode: .fit).frame(height: 150)
                 }

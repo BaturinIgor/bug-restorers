@@ -77,7 +77,7 @@ struct LBPodiumBackdrop: ViewModifier {
             .background(
                 Group {
                     if UIKitArt.has("ui_sunburst") {
-                        KitImage(name: "ui_sunburst").opacity(0.35).scaleEffect(1.4)
+                        SoftGlow().opacity(0.35).scaleEffect(1.4)
                     }
                 }
                 .allowsHitTesting(false)

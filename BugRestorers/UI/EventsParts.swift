@@ -346,7 +346,7 @@ struct EventHeroCard: View {
             ZStack {
                 LinearGradient(colors: [kind.accent.opacity(0.75), kind.accent], startPoint: .top, endPoint: .bottom)
                 if UIKitArt.has("ui_sunburst") {
-                    KitImage(name: "ui_sunburst").opacity(0.45).scaleEffect(1.6)
+                    SoftGlow().opacity(0.45).scaleEffect(1.6)
                 }
                 if let icon = EventArt.medallion(event) {
                     Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)

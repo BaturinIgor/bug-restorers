@@ -1090,7 +1090,7 @@ struct GHKitOffer: View {
         VStack(spacing: 12) {
             ZStack {
                 if UIKitArt.has("ui_sunburst") {
-                    KitImage(name: "ui_sunburst").frame(width: 150, height: 150).opacity(0.7)
+                    SoftGlow().frame(width: 150, height: 150).opacity(0.7)
                 }
                 if let art = ["gh_seed_t5", "gh_seed_gift", "gh_moonflower_4"].first(where: { UIKitArt.has($0) }) {
                     KitImage(name: art).frame(width: 92, height: 92)

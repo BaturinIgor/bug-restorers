@@ -417,7 +417,7 @@ struct MinigamePopups<Grand: View>: ViewModifier {
                 VStack(spacing: 14) {
                     ZStack {
                         if UIKitArt.has("ui_sunburst") {
-                            KitImage(name: "ui_sunburst").frame(width: 170, height: 170).opacity(0.8)
+                            SoftGlow().frame(width: 170, height: 170).opacity(0.8)
                         }
                         EventTokenIcon(size: 110, event: event,
                                        amount: EventArt.packTokenAmount(events.tokenPackSize(event)))

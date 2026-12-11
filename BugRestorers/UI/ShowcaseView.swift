@@ -800,7 +800,7 @@ struct SkinRevealView: View {
         let cushionH = cushionW * 272 / 348
         return ZStack {
             if UIKitArt.has("ui_sunburst") {
-                KitImage(name: "ui_sunburst")
+                SoftGlow()
                     .colorMultiply(tint)
                     .frame(width: bug * 2.2, height: bug * 2.2)
                     .blendMode(.screen)
