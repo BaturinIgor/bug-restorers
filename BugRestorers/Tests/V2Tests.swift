@@ -352,8 +352,8 @@ final class V2Tests: XCTestCase {
             XCTAssertNotNil(RCFallbacks.values[key.rawValue], "no fallback for \(key.rawValue)")
         }
         XCTAssertEqual(rc.int(.continueCostCoins), 900)
-        XCTAssertEqual(rc.int(.rewardLevelCoinsBase), 10)
-        XCTAssertEqual(rc.int(.rewardLevelCoinsPerStar), 5)
+        XCTAssertEqual(rc.int(.rewardLevelCoinsBase), 20)
+        XCTAssertEqual(rc.int(.rewardLevelCoinsPerStar), 10)
         XCTAssertEqual(rc.json(.gemsContinuePrices, as: [Int].self), [45, 89, 139])
         XCTAssertEqual(rc.json(.continuePackages, as: [[Int]].self), [[2, 0], [2, 1], [3, 2]])
         XCTAssertNotNil(rc.json(.dailyRewardCycle, as: [RewardBundle].self))

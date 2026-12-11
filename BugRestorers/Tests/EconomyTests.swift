@@ -449,7 +449,7 @@ final class EconomyTests: XCTestCase {
                        "RC default table must equal the in-code table")
         XCTAssertEqual(rc.json(.yearAlbum, as: YearAlbumConfig.self), YearAlbumConfig.makeDefault())
         XCTAssertFalse(rc.bool(.analyticsManualAdImpression), "AdMob linked to Firebase logs ad_impression itself")
-        XCTAssertEqual(rc.int(.boosterPriceLadybug), 450)
+        XCTAssertEqual(rc.int(.boosterPriceLadybug), 270)
         rc.overrides[RCKey.livesMax.rawValue] = "7"
         XCTAssertEqual(rc.int(.livesMax), 7)
     }
