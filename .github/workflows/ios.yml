@@ -43,7 +43,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 150
+    timeout-minutes: ${{ inputs.mode == 'promo' && 330 || 150 }}
     env:
       DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.dawnwell.bugrestorers' }}
@@ -157,7 +157,7 @@ jobs:
           OUT="$RUNNER_TEMP/promo"; cd "$OUT"
           command -v ffmpeg >/dev/null || brew install ffmpeg
           # 1080 wide, 30 fps, small enough for git (artifact storage is not reachable from the editing sandbox).
-          ffmpeg -v error -y -i screen.mp4 -vf "fps=30,scale=1080:-2" -c:v libx264 -preset veryfast -crf 20 -an screen_1080.mp4
+          ffmpeg -v error -y -i screen.mp4 -vf "fps=30,scale=1080:-2" -c:v libx264 -preset ultrafast -crf 24 -threads 0 -an screen_1080.mp4
           rm -f screen.mp4
           split -b 90m screen_1080.mp4 screen_1080.mp4.part_ && rm screen_1080.mp4
           ls -la

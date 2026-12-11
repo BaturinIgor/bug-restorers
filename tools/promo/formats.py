@@ -58,6 +58,9 @@ def cuts(src, a, dur):
 
 def marker_track(src):
     """Per-frame colour of the sync marker square (top-left, inside the masked band): 'm', 'c', 'y' or '-'."""
+    cache = src + '.marker.txt'
+    if os.path.exists(cache):
+        return list(open(cache).read())
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-vf', 'crop=24:24:58:184,scale=1:1,format=rgb24',
                           '-f', 'rawvideo', '-'], capture_output=True).stdout
     px = np.frombuffer(raw, np.uint8).reshape(-1, 3).astype(int)
@@ -67,6 +70,7 @@ def marker_track(src):
         elif g > 200 and b > 200 and r < 90: out.append('c')
         elif r > 200 and g > 200 and b < 90: out.append('y')
         else: out.append('-')
+    open(cache, 'w').write(''.join(out))
     return out
 
 
@@ -127,11 +131,12 @@ class Rec:
         self.levels = [e['level'] for e in starts]
         # The recorder's clock drifts (frames are dropped while the screen is static), so each level gets its own
         # offset: a coarse global search, then a fine one on that level's bites only.
-        self.off, self.fit = find_offset(self.src, [e for e in ev if e.get('level') in self.levels], self.S)
+        self.vmap = marker_sync(self.src, ev)
+        self.off, self.fit = (0.0, 1.0) if self.vmap else \
+            find_offset(self.src, [e for e in ev if e.get('level') in self.levels], self.S)
         # Per level: the level screen appearing is a hard cut on the board. The recorder loses time only while the
         # screen is static, so each level's cut lies at most (logged gap) after the previous level's cut: take the
         # latest such cut. The first level is anchored on its bites.
-        self.vmap = marker_sync(self.src, ev)
         if self.vmap:
             for e in ev:
                 e['vt'] = self.vmap.get(f"{e['t']:.3f}")

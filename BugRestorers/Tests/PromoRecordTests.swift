@@ -59,7 +59,7 @@ final class PromoRecordTests: XCTestCase {
         window?.rootViewController = host
         window?.makeKeyAndVisible()
         // Hide the app's own windows underneath: they keep animating the home screen otherwise.
-        for w in window?.windowScene?.windows ?? [] where w !== window { w.isHidden = true }
+        for w in window?.windowScene?.windows ?? [] where w !== window && w !== marker { w.isHidden = true }
     }
 
     func testRecordPromo() async throws {
