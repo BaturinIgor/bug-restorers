@@ -263,7 +263,7 @@
     },
     "gems_race_places": {
       "defaultValue": {
-        "value": "[10,5,0]"
+        "value": "[30,10,0]"
       },
       "valueType": "JSON",
       "description": "Gems for race places 1/2/3"
@@ -1012,7 +1012,7 @@
     },
     "gem_piggy": {
       "defaultValue": {
-        "value": "{\"enabled\":true,\"per_win\":2,\"three_star_bonus\":1,\"cap\":120,\"min_open\":40}"
+        "value": "{\"enabled\":true,\"per_win\":5,\"three_star_bonus\":2,\"cap\":360,\"min_open\":150}"
       },
       "valueType": "JSON",
       "description": "Paid gem piggy bank (gem_piggy $2.99): gems added per level win (+bonus for 3 stars), cap (full), min gems before it can be bought"
