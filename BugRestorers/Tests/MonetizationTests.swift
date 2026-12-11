@@ -499,7 +499,7 @@ final class MonetizationTests: XCTestCase {
         XCTAssertEqual(rc.int(.continueCostCoins), 900)
         XCTAssertEqual(rc.int(.vipExtraFreeUndos), 0)
         XCTAssertFalse(rc.bool(.passPlatinumEnabled))
-        XCTAssertFalse(rc.bool(.monthlyPassEnabled))
+        XCTAssertTrue(rc.bool(.monthlyPassEnabled))
         XCTAssertFalse(rc.bool(.yearAlbumEnabled))
         XCTAssertTrue(rc.bool(.starSlipHintEnabled))
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)

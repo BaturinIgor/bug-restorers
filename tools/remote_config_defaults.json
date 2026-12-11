@@ -396,7 +396,7 @@
     },
     "monthly_pass_enabled": {
       "defaultValue": {
-        "value": "false"
+        "value": "true"
       },
       "valueType": "BOOLEAN",
       "description": "Round 3: monthly pass card in the shop"

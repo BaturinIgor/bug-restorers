@@ -103,7 +103,7 @@ enum RCFallbacks {
         "masterpiece_archive_after_days": #"60"#,
         "masterpiece_archive_gems": #"99"#,
         "min_supported_version": #"1.0.0"#,
-        "monthly_pass_enabled": #"false"#,
+        "monthly_pass_enabled": #"true"#,
         "monthly_pass_rewards": #"{"days":30,"free":[{"coins":100},{"coins":100},{"boosters":{"magnifier":1}},{"coins":100},{"packs":{"common":1}},{"boosters":{"undo":1}},{"gems":5},{"coins":100},{"boosters":{"ladybug":1}},{"packs":{"common":1}},{"coins":100},{"boosters":{"magnifier":1}},{"coins":100},{"gems":5},{"packs":{"common":1}},{"coins":100},{"coins":100},{"boosters":{"ladybug":1}},{"coins":100},{"packs":{"common":1}},{"gems":5},{"coins":100},{"coins":100},{"boosters":{"undo":1}},{"packs":{"common":1}},{"coins":100},{"boosters":{"ladybug":1}},{"gems":5},{"coins":100},{"packs":{"rare":1}}],"premium":[{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"packs":{"gold":1}},{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"packs":{"gold":1}},{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"gems":100,"packs":{"gold":1}}]}"#,
         "museum_cash": #"{"per_visitor_hour":2,"cap":50,"from_level":20,"vip_mult":2}"#,
         "museum_enabled": #"true"#,

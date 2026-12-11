@@ -265,7 +265,7 @@ enum RCKey: String, CaseIterable {
         case .shopRevealLevels: return #"{"packs":10,"gems":25,"vip_passes":40}"#
         case .shopTabMaxItems: return "8"
         case .passPlatinumEnabled: return "false"
-        case .monthlyPassEnabled: return "false"
+        case .monthlyPassEnabled: return "true"
         case .yearAlbumEnabled: return "false"
         case .yearAlbum:
             return #"{"year_id":"2027","seasons":["spring","summer","autumn","winter","bloom","harvest"],"sets_per_season":12,"milestones":[{"sets":12,"reward":{"gems":50,"packs":{"rare":2}}},{"sets":24,"reward":{"gems":75,"packs":{"gold":1}}},{"sets":36,"reward":{"gems":100,"packs":{"gold":1},"coins":5000}},{"sets":48,"reward":{"gems":125,"packs":{"gold":2}}},{"sets":60,"reward":{"gems":150,"packs":{"gold":2},"coins":10000}}],"final":{"sets":72,"reward":{"gems":500,"packs":{"gold":5},"skins":["legend_2027"]}}}"#

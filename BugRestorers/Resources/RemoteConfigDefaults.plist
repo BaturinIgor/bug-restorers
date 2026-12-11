@@ -185,7 +185,7 @@
 	<key>min_supported_version</key>
 	<string>1.0.0</string>
 	<key>monthly_pass_enabled</key>
-	<false/>
+	<true/>
 	<key>monthly_pass_rewards</key>
 	<string>{"days":30,"free":[{"coins":100},{"coins":100},{"boosters":{"magnifier":1}},{"coins":100},{"packs":{"common":1}},{"boosters":{"undo":1}},{"gems":5},{"coins":100},{"boosters":{"ladybug":1}},{"packs":{"common":1}},{"coins":100},{"boosters":{"magnifier":1}},{"coins":100},{"gems":5},{"packs":{"common":1}},{"coins":100},{"coins":100},{"boosters":{"ladybug":1}},{"coins":100},{"packs":{"common":1}},{"gems":5},{"coins":100},{"coins":100},{"boosters":{"undo":1}},{"packs":{"common":1}},{"coins":100},{"boosters":{"ladybug":1}},{"gems":5},{"coins":100},{"packs":{"rare":1}}],"premium":[{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"packs":{"gold":1}},{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"packs":{"gold":1}},{"coins":300},{"gems":10},{"coins":300},{"gems":10},{"gems":30},{"gems":10},{"coins":300},{"gems":10},{"coins":300},{"gems":100,"packs":{"gold":1}}]}</string>
 	<key>museum_cash</key>
