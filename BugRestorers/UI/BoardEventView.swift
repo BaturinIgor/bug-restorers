@@ -263,22 +263,28 @@ struct BoardEventView: View {
                 let rollsInHand = events.eventTokenCount(event)
                 let mults = BoardMultiplier.available(rolls: rollsInHand)
                 let mult = mults.contains(multiplier) ? multiplier : 1
+                // Fixed widths from the cell size: neither the pill nor the chip moves when x1 <-> x2 changes the label.
+                let chipSide = min(56, cell * 1.1)
                 HStack(spacing: cell * 0.15) {
                     BoardRollButton(title: mult > 1 ? "\(L("board.roll")) x\(mult)" : L("board.roll"),
-                                    height: min(62, cell * 1.2), enabled: !rolling,
+                                    height: min(62, cell * 1.2), width: cell * 3.9, enabled: !rolling,
                                     glowing: !rolling && rollsInHand > 0) { roll() }
                         .disabled(rolling)
-                    if mults.count > 1 {
-                        BoardMultiplierChip(value: mult, size: min(56, cell * 1.1)) {
-                            let i = mults.firstIndex(of: mult) ?? 0
-                            Haptics.shared.selection()
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.55)) {
-                                multiplier = mults[(i + 1) % mults.count]
-                            }
+                    // Always in place (greyed when the rolls in hand cover only x1), so the row never shifts.
+                    BoardMultiplierChip(value: mult, size: chipSide) {
+                        guard mults.count > 1 else { return }
+                        let i = mults.firstIndex(of: mult) ?? 0
+                        Haptics.shared.selection()
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.55)) {
+                            multiplier = mults[(i + 1) % mults.count]
                         }
-                        .disabled(rolling)
                     }
+                    .frame(width: chipSide * 1.1, height: chipSide * 1.1)
+                    .disabled(rolling || mults.count < 2)
+                    .saturation(mults.count < 2 ? 0 : 1)
+                    .opacity(mults.count < 2 ? 0.5 : 1)
                 }
+                .frame(width: cell * 3.9 + cell * 0.15 + chipSide * 1.1)
                 nextLapReward(state: state, cell: cell)
                     .frame(maxWidth: cell * 5.2)
                     .allowsHitTesting(false)

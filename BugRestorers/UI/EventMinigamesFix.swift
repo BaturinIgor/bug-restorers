@@ -275,6 +275,8 @@ struct BoardPressStyle: ButtonStyle {
 struct BoardRollButton: View {
     let title: String
     var height: CGFloat = 56
+    /// Fixed width (from the board cell, not from the text): the pill never resizes when the label changes (x1 -> x2).
+    var width: CGFloat? = nil
     var enabled: Bool
     var glowing: Bool
     let action: () -> Void
@@ -298,11 +300,13 @@ struct BoardRollButton: View {
                     .foregroundColor(.white)
                     .shadow(color: Color(hex: "#2F6B12").opacity(0.8), radius: 0, y: 1.5)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.5)
+                    .allowsTightening(true)
             }
-            .padding(.horizontal, height * 0.5)
+            .padding(.horizontal, width == nil ? height * 0.5 : height * 0.3)
             .padding(.bottom, height * 0.07)
-            .frame(minWidth: height * 3.4, minHeight: height)
+            .frame(width: width, height: width == nil ? nil : height)
+            .frame(minWidth: width == nil ? height * 3.4 : nil, minHeight: height)
             .background(
                 Group {
                     if UIKitArt.has("ui_btn_green") {
@@ -512,6 +516,43 @@ struct BoardRewardTicker: View {
     static let slots = 3
 
     var body: some View {
+        ZStack {
+            if entries.isEmpty {
+                emptyHint
+            } else {
+                slotsRow
+            }
+        }
+        .padding(.horizontal, 8)
+        .frame(height: height)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(LinearGradient(colors: [Color(hex: "#3B2A1E").opacity(0.9), Color(hex: "#1E140D").opacity(0.9)],
+                                     startPoint: .top, endPoint: .bottom))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 2))
+        .animation(.spring(response: 0.35, dampingFraction: 0.6), value: entries)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Before the first roll of the visit: say what the strip is for instead of three dark empty sockets.
+    private var emptyHint: some View {
+        HStack(spacing: 8) {
+            KitImage(name: UIKitArt.has("token_dice_1") ? "token_dice_1" : "it_sparkle")
+                .frame(width: height * 0.6, height: height * 0.6)
+                .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1)
+            Text(L("board.ticker_empty"))
+                .font(Theme.font(15, .bold))
+                .foregroundColor(Theme.goldLight)
+                .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
+                .labelLines(L("board.ticker_empty"), 2, minScale: 0.8)
+                .multilineTextAlignment(.leading)
+        }
+        .frame(maxWidth: .infinity)
+        .transition(.opacity)
+    }
+
+    private var slotsRow: some View {
         HStack(spacing: 6) {
             ForEach(0..<Self.slots, id: \.self) { i in
                 ZStack {
@@ -533,10 +574,6 @@ struct BoardRewardTicker: View {
                         .padding(.horizontal, 6)
                         .transition(.scale(scale: 0.4).combined(with: .opacity))
                         .id(e.id)
-                    } else if UIKitArt.has("it_sparkle") {
-                        KitImage(name: "it_sparkle")
-                            .frame(width: height * 0.4, height: height * 0.4)
-                            .opacity(0.35)
                     }
                 }
                 .frame(height: height * 0.78)
@@ -544,16 +581,6 @@ struct BoardRewardTicker: View {
                 .clipShape(Capsule())
             }
         }
-        .padding(.horizontal, 8)
-        .frame(height: height)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(LinearGradient(colors: [Color(hex: "#3B2A1E").opacity(0.9), Color(hex: "#1E140D").opacity(0.9)],
-                                     startPoint: .top, endPoint: .bottom))
-        )
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 2))
-        .animation(.spring(response: 0.35, dampingFraction: 0.6), value: entries)
-        .accessibilityElement(children: .combine)
     }
 }
 
