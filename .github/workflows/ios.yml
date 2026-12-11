@@ -34,7 +34,7 @@ on:
         default: ""
 
 concurrency:
-  group: ios-${{ github.ref }}-${{ inputs.mode }}
+  group: ios-${{ github.ref }}-${{ inputs.mode }}${{ inputs.mode == 'promo' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 permissions:
