@@ -506,7 +506,7 @@ final class Economy: ObservableObject {
     }
 
     /// Coin price of one booster bought in a level when none is in stock
-    /// (RC `booster_price_ladybug` / `booster_price_magnifier` / `booster_price_undo`: 400 / 300 / 300).
+    /// (RC `booster_price_ladybug` / `booster_price_magnifier` / `booster_price_undo`: 270 / 180 / 180).
     func boosterPrice(_ b: BoosterID) -> Int {
         let key: RCKey
         switch b {

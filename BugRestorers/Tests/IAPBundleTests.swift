@@ -135,8 +135,8 @@ final class IAPBundleTests: XCTestCase {
         XCTAssertEqual(ProductID.gemPiggy.fallbackPriceUSD, 2.99)
         XCTAssertEqual(ProductID.gemPiggy.contents, .empty, "the gems inside are set at grant time")
         XCTAssertFalse(ProductID.gemPiggy.isGemPack, "no first-purchase x2")
-        XCTAssertEqual(economy.gemPiggyConfig, GemPiggyConfig(enabled: true, perWin: 5, threeStarBonus: 2, cap: 360, minOpen: 150))
-        XCTAssertGreaterThan(economy.gemPiggyConfig.valueVsBestPack, 1.05, "a full piggy beats every gem pack per dollar")
+        XCTAssertEqual(economy.gemPiggyConfig, GemPiggyConfig(enabled: true, perWin: 5, threeStarBonus: 2, cap: 360, minOpen: 250))
+        XCTAssertGreaterThan(economy.gemPiggyConfig.valueVsBestPack, 1.4, "a full piggy vs the base $0.99 pack (no first-purchase x2): ~x1.5")
         XCTAssertNotNil(RCFallbacks.values[RCKey.gemPiggy.rawValue])
         // Partial / odd RC: missing keys keep defaults, min_open never above the cap.
         rc.overrides[RCKey.gemPiggy.rawValue] = #"{"per_win":5,"cap":30}"#
@@ -174,27 +174,27 @@ final class IAPBundleTests: XCTestCase {
     }
 
     func testGemPiggyMinimumAndPurchaseReset() {
-        store.update { $0.purchases.gemPiggy = 149 }
-        XCTAssertFalse(economy.gemPiggyCanOpen, "below min_open 150")
+        store.update { $0.purchases.gemPiggy = 249 }
+        XCTAssertFalse(economy.gemPiggyCanOpen, "below min_open 250")
         economy.addWinToGemPiggy(stars: 1)
-        XCTAssertEqual(economy.gemPiggyGems, 154)
+        XCTAssertEqual(economy.gemPiggyGems, 254)
         XCTAssertTrue(economy.gemPiggyCanOpen)
 
         // The StoreService.grant steps for gem_piggy: payout = the gems inside, the piggy emptied with the tx id.
         let gemsBefore = economy.gems
         var reward = ProductID.gemPiggy.contents
         reward.gems = economy.gemPiggyPayout
-        XCTAssertEqual(reward.gems, 154)
+        XCTAssertEqual(reward.gems, 254)
         store.update { s in
             s.purchases.processedTransactionIds.append("piggy_tx_1")
             s.purchases.gemPiggy = 0
         }
         economy.grant(reward, source: .iap)
-        XCTAssertEqual(economy.gems, gemsBefore + 154)
+        XCTAssertEqual(economy.gems, gemsBefore + 254)
         XCTAssertEqual(economy.gemPiggyGems, 0)
         XCTAssertFalse(economy.gemPiggyCanOpen)
         // A late / restored transaction with an empty piggy still pays the minimum it was sold at.
-        XCTAssertEqual(economy.gemPiggyPayout, 150)
+        XCTAssertEqual(economy.gemPiggyPayout, 250)
         // A full piggy pays the cap.
         store.update { $0.purchases.gemPiggy = 500 }
         XCTAssertEqual(economy.gemPiggyPayout, 360)

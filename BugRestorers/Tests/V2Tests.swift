@@ -122,8 +122,8 @@ final class V2Tests: XCTestCase {
         guard let attempt = economy.startLevel(30) else { return XCTFail("needs lives") }
         let r = economy.completeLevel(level: 30, stars: 3, attempt: attempt, durationSec: 120, hardness: 0)
         XCTAssertTrue(r.isBoss)
-        XCTAssertEqual(r.levelCoins, 75, "(10 + 5 x 3) x boss_coins_mult 3")
-        XCTAssertEqual(economy.coins, 75 + 50, "+ level_chest of level 30")
+        XCTAssertEqual(r.levelCoins, 150, "(20 + 10 x 3) x boss_coins_mult 3")
+        XCTAssertEqual(economy.coins, 150 + 50, "+ level_chest of level 30")
         XCTAssertEqual(economy.eventTokens, 1 + 3)
         XCTAssertEqual(r.museumStarsGained, 3 + 1)
         XCTAssertEqual(r.blestkiGained, 5)

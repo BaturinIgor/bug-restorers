@@ -4,7 +4,7 @@
 //
 //  Shop card of the paid gem piggy bank (IAP gem_piggy, GameCore/GemPiggy.swift): the painted piggy with a gem,
 //  a fill bar "N / cap", a "x1.2 better value" ribbon (full piggy vs the best gem pack per dollar), and a
-//  fixed-width price button - greyed with "Can be broken from 150 [gem]" until it holds RC gem_piggy.min_open.
+//  fixed-width price button - greyed with "Can be broken from 250 [gem]" until it holds RC gem_piggy.min_open.
 //  Top of the Gems tab.
 //
 

@@ -6,7 +6,7 @@
 //  glass piggy (`per_win`, + `three_star_bonus` for 3 stars) up to `cap` ("full"). It can be bought once it
 //  holds `min_open` gems; the purchase grants what is inside and empties it (StoreService.grant, once per
 //  transaction id). All numbers: RC `gem_piggy`
-//  ({"enabled":true,"per_win":5,"three_star_bonus":2,"cap":360,"min_open":150}).
+//  ({"enabled":true,"per_win":5,"three_star_bonus":2,"cap":360,"min_open":250}).
 //  State: `PurchaseState.gemPiggy` (gems inside, decoded with default 0).
 //
 
@@ -18,11 +18,11 @@ struct GemPiggyConfig: Equatable {
     var perWin: Int = 5
     var threeStarBonus: Int = 2
     var cap: Int = 360
-    var minOpen: Int = 150
+    var minOpen: Int = 250
 
     static let standard = GemPiggyConfig()
 
-    init(enabled: Bool = true, perWin: Int = 5, threeStarBonus: Int = 2, cap: Int = 360, minOpen: Int = 150) {
+    init(enabled: Bool = true, perWin: Int = 5, threeStarBonus: Int = 2, cap: Int = 360, minOpen: Int = 250) {
         self.enabled = enabled
         self.perWin = perWin
         self.threeStarBonus = threeStarBonus
@@ -45,12 +45,14 @@ struct GemPiggyConfig: Equatable {
         perWin + (stars >= 3 ? threeStarBonus : 0)
     }
 
-    /// How many times more gems per dollar a full piggy gives than the best gem pack (list prices, no first-
-    /// purchase x2). The shop card shows it as a "x1.2 better value" ribbon when it is above 1.05.
+    /// How many times more gems per dollar a full piggy gives than the base (cheapest) gem pack at its list
+    /// price, without the first-purchase x2 (round 12: 360 / $2.99 vs 80 / $0.99 = x1.5; the old "best pack"
+    /// anchor read x1.1). The shop card shows it as a "x1.5 better value" ribbon when it is above 1.05.
     var valueVsBestPack: Double {
         let piggyRate = Double(cap) / max(0.01, ProductID.gemPiggy.fallbackPriceUSD)
-        let best = ProductID.gemPacks.map { Double($0.gemsAmount) / max(0.01, $0.fallbackPriceUSD) }.max() ?? 0
-        return best > 0 ? piggyRate / best : 0
+        guard let base = ProductID.gemPacks.min(by: { $0.fallbackPriceUSD < $1.fallbackPriceUSD }) else { return 0 }
+        let baseRate = Double(base.gemsAmount) / max(0.01, base.fallbackPriceUSD)
+        return baseRate > 0 ? piggyRate / baseRate : 0
     }
 }
 

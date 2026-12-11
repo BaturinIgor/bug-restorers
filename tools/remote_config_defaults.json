@@ -8,13 +8,13 @@
     },
     "reward_level_coins_base": {
       "defaultValue": {
-        "value": "10"
+        "value": "20"
       },
       "valueType": "NUMBER"
     },
     "reward_level_coins_per_star": {
       "defaultValue": {
-        "value": "5"
+        "value": "10"
       },
       "valueType": "NUMBER"
     },
@@ -44,21 +44,21 @@
     },
     "booster_price_ladybug": {
       "defaultValue": {
-        "value": "450"
+        "value": "270"
       },
       "valueType": "NUMBER",
       "description": "Coin price of one booster bought during a level when none is in stock"
     },
     "booster_price_magnifier": {
       "defaultValue": {
-        "value": "300"
+        "value": "180"
       },
       "valueType": "NUMBER",
       "description": "Coin price of one booster bought during a level when none is in stock"
     },
     "booster_price_undo": {
       "defaultValue": {
-        "value": "300"
+        "value": "180"
       },
       "valueType": "NUMBER",
       "description": "Coin price of one booster bought during a level when none is in stock"
@@ -487,21 +487,21 @@
     },
     "booster_price_net": {
       "defaultValue": {
-        "value": "300"
+        "value": "180"
       },
       "valueType": "NUMBER",
       "description": "Coin price of the Net"
     },
     "booster_price_anthill": {
       "defaultValue": {
-        "value": "700"
+        "value": "420"
       },
       "valueType": "NUMBER",
       "description": "Coin price of the Anthill"
     },
     "booster_price_xray": {
       "defaultValue": {
-        "value": "500"
+        "value": "300"
       },
       "valueType": "NUMBER",
       "description": "Coin price of the X-ray magnifier"
@@ -1012,7 +1012,7 @@
     },
     "gem_piggy": {
       "defaultValue": {
-        "value": "{\"enabled\":true,\"per_win\":5,\"three_star_bonus\":2,\"cap\":360,\"min_open\":150}"
+        "value": "{\"enabled\":true,\"per_win\":5,\"three_star_bonus\":2,\"cap\":360,\"min_open\":250}"
       },
       "valueType": "JSON",
       "description": "Paid gem piggy bank (gem_piggy $2.99): gems added per level win (+bonus for 3 stars), cap (full), min gems before it can be bought"

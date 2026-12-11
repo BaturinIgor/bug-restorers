@@ -110,7 +110,7 @@ extension BoosterID {
     var descriptionText: String { L("booster.\(rawValue).desc") }
 
     /// Coin price when the player has none in stock (bought and used at once): Remote Config
-    /// `booster_price_<id>` via `Economy.boosterPrice(_:)` (defaults 400 / 300 / 300).
+    /// `booster_price_<id>` via `Economy.boosterPrice(_:)` (defaults 270 / 180 / 180).
     @MainActor var priceCoins: Int { Economy.shared.boosterPrice(self) }
 }
 
@@ -203,10 +203,10 @@ enum MasterpieceGallery {
 extension LevelDef {
     /// 1 hard (orange), 2 very hard (red, x2 reward).
     var hardnessColor: Color? {
-        switch difficulty {
-        case 1: return Theme.hardLabel
-        case 2: return Theme.veryHardLabel
-        default: return nil
+        switch LevelDifficulty.of(self) {
+        case .hard: return Theme.hardLabel
+        case .veryHard: return Theme.veryHardLabel
+        case .normal: return nil
         }
     }
 }

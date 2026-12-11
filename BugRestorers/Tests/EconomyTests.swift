@@ -90,20 +90,21 @@ final class EconomyTests: XCTestCase {
     }
 
     func testBoosterPricesFromRemoteConfig() {
-        XCTAssertEqual(economy.boosterPrice(.ladybug), 450)
-        XCTAssertEqual(economy.boosterPrice(.magnifier), 300)
-        XCTAssertEqual(economy.boosterPrice(.undo), 300)
-        XCTAssertEqual(economy.boosterPrice(.net), 300)
-        XCTAssertEqual(economy.boosterPrice(.anthill), 700)
-        XCTAssertEqual(economy.boosterPrice(.xray), 500)
+        // Round 12: every coin price x0.6 (a Net was 12 wins, now ~4 three-star wins).
+        XCTAssertEqual(economy.boosterPrice(.ladybug), 270)
+        XCTAssertEqual(economy.boosterPrice(.magnifier), 180)
+        XCTAssertEqual(economy.boosterPrice(.undo), 180)
+        XCTAssertEqual(economy.boosterPrice(.net), 180)
+        XCTAssertEqual(economy.boosterPrice(.anthill), 420)
+        XCTAssertEqual(economy.boosterPrice(.xray), 300)
         XCTAssertEqual(economy.boosterPrice(.vacuum), 0, "docs/09 2.1: gems only")
         XCTAssertEqual(economy.boosterPrice(.rainbow), 0, "docs/09 2.1: gems only")
-        rc.overrides[RCKey.boosterPriceUndo.rawValue] = "250"
-        XCTAssertEqual(economy.boosterPrice(.undo), 250)
+        rc.overrides[RCKey.boosterPriceUndo.rawValue] = "150"
+        XCTAssertEqual(economy.boosterPrice(.undo), 150)
 
-        economy.earn(.coins, 700, source: .other)
+        economy.earn(.coins, 420, source: .other)
         XCTAssertTrue(economy.buyAndUseBooster(.ladybug, level: 4, moveIndex: 2))
-        XCTAssertEqual(economy.coins, 250)
+        XCTAssertEqual(economy.coins, 150)
         XCTAssertFalse(economy.buyAndUseBooster(.ladybug, level: 4, moveIndex: 3), "not enough coins")
         XCTAssertFalse(economy.buyAndUseBooster(.rainbow, level: 4, moveIndex: 3), "never for coins")
         XCTAssertTrue(economy.buyAndUseBooster(.undo, level: 4, moveIndex: 3))
@@ -114,11 +115,11 @@ final class EconomyTests: XCTestCase {
     // MARK: Levels
 
     func testLevelRewardCoins() {
-        // docs/09 9.1: 10 + 5 per star.
-        XCTAssertEqual(economy.levelRewardCoins(stars: 1, hardness: 0), 15)
-        XCTAssertEqual(economy.levelRewardCoins(stars: 3, hardness: 0), 25)
-        XCTAssertEqual(economy.levelRewardCoins(stars: 3, hardness: 1), 25)
-        XCTAssertEqual(economy.levelRewardCoins(stars: 3, hardness: 2), 50, "very hard levels pay x2")
+        // Round 12: 20 + 10 per star (was 10 + 5).
+        XCTAssertEqual(economy.levelRewardCoins(stars: 1, hardness: 0), 30)
+        XCTAssertEqual(economy.levelRewardCoins(stars: 3, hardness: 0), 50)
+        XCTAssertEqual(economy.levelRewardCoins(stars: 3, hardness: 1), 50)
+        XCTAssertEqual(economy.levelRewardCoins(stars: 3, hardness: 2), 100, "very hard levels pay x2")
     }
 
     func testCompleteLevelUpdatesProgressAndGrantsChestOnce() {
@@ -128,8 +129,8 @@ final class EconomyTests: XCTestCase {
         XCTAssertEqual(economy.stars(forLevel: 10), 2)
         XCTAssertTrue(r.isFirstCompletion)
         XCTAssertNotNil(r.chest)
-        XCTAssertEqual(r.levelCoins, 20)
-        XCTAssertEqual(economy.coins, 20 + 50, "level_chest: 50 coins + 1 common pack (round 8: no booster)")
+        XCTAssertEqual(r.levelCoins, 40)
+        XCTAssertEqual(economy.coins, 40 + 50, "level_chest: 50 coins + 1 common pack (round 8: no booster)")
         XCTAssertEqual(economy.pendingPackCount(.common), 1)
         XCTAssertEqual(economy.eventTokens, 1)
 

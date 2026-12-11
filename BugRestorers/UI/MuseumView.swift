@@ -581,7 +581,9 @@ struct MuseumPlayButton: View {
 
     var body: some View {
         let boss = economy.isBossLevel(level)
-        let hard = !boss && economy.isHardLevel(level)
+        // One tier for home and the level-start popup (GameCore/LevelDifficulty.swift; round 12 the two disagreed).
+        let tier = LevelDifficulty.of(level: level)
+        let hard = tier == .hard
         VStack(spacing: 4) {
             if showsHint, let hint = director.nextBugHint, hint.level == level + 1, let sp = Species(rawValue: hint.species) {
                 HStack(spacing: 6) {
@@ -605,12 +607,12 @@ struct MuseumPlayButton: View {
                         router.playCampaign(level)
                     } label: {
                         HStack(spacing: 10) {
-                            DifficultyBadge(kind: boss ? .veryHard : (hard ? .hard : .normal))
+                            DifficultyBadge(kind: tier == .veryHard ? .veryHard : (hard ? .hard : .normal))
                             VStack(spacing: 0) {
                                 Text(LF("museum.play", level))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.6)
-                                Text(L(boss ? "level.difficulty.very_hard" : (hard ? "level.difficulty.hard" : "level.difficulty.normal")))
+                                Text(L(tier == .veryHard ? (tier.longKey ?? tier.shortKey) : tier.shortKey))
                                     .font(Theme.font(12, .heavy))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.6)
@@ -623,7 +625,8 @@ struct MuseumPlayButton: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: Theme.cornerRadius + 3, style: .continuous)
                             .strokeBorder(UIKitArt.has("ui_play_plaque") ? Color.clear
-                                          : (boss ? Theme.redDark : (hard ? Theme.hardLabel : Color.clear)), lineWidth: 4)
+                                          : (boss ? Theme.redDark : (tier == .veryHard ? Theme.veryHardLabel
+                                             : (hard ? Theme.hardLabel : Color.clear))), lineWidth: 4)
                             .padding(-3)
                             .allowsHitTesting(false)
                     )

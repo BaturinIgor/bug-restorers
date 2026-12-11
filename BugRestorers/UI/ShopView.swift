@@ -1082,6 +1082,18 @@ struct GemPackTile: View {
                         .accessibilityLabel(Text(LF("shop.gems.first_bonus", k)))
                 }
             }
+            if first && k > 1 {
+                // First-purchase bonus spelled out: the base amount crossed out above the doubled one (round 12).
+                Text(Self.grouped(product.gemsAmount))
+                    .font(Theme.font(14, .heavy))
+                    .strikethrough(true, color: Color(hex: "#FF6A5E"))
+                    .foregroundColor(.white.opacity(0.8))
+                    .shadow(color: .black.opacity(0.45), radius: 0, y: 1)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.9)
+                    .accessibilityHidden(true)
+            }
             Text(Self.grouped(first && k > 1 ? product.gemsAmount * k : product.gemsAmount))
                 .font(Theme.display(22))
                 .foregroundColor(.white)

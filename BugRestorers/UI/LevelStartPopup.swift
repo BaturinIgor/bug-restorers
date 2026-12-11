@@ -55,13 +55,15 @@ struct LevelStartPopup: View {
                 if isBoss {
                     BossIntroCard(level: preview.level.id)
                 }
-                if let color = preview.level.hardnessColor {
+                if let color = preview.level.hardnessColor, let longKey = LevelDifficulty.of(preview.level).longKey {
+                    // Same tier as the home Play button (GameCore/LevelDifficulty.swift).
+                    let veryHard = LevelDifficulty.of(preview.level) == .veryHard
                     HStack(spacing: 6) {
                         // Painted difficulty medallion (SF fallback when the art is missing).
-                        SymbolArt(preview.level.difficulty == 2 ? "flame.fill" : "bolt.fill",
-                                  art: preview.level.difficulty == 2 ? "ui_diff_very_hard" : "ui_diff_hard",
+                        SymbolArt(veryHard ? "flame.fill" : "bolt.fill",
+                                  art: veryHard ? "ui_diff_very_hard" : "ui_diff_hard",
                                   size: 17, color: .white)
-                        Text(preview.level.difficulty == 2 ? L("level.very_hard_long") : L("level.hard_long"))
+                        Text(L(longKey))
                     }
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(.white)

@@ -114,7 +114,7 @@ func continueWithAd(level: Int)                                 // after AdsServ
 func consumeFreeUndo(level: Int) -> Bool                        // free undos per attempt: 3 up to level 60, then 1 (daily/event 1)
 static func freeUndos(forLevel: Int) -> Int                    // = GameSession.defaultFreeUndos(levelId:)
 @discardableResult func useBooster(_ b: BoosterID, level: Int, moveIndex: Int) -> Bool
-func boosterPrice(_ b: BoosterID) -> Int                         // RC booster_price_* (400 / 300 / 300)
+func boosterPrice(_ b: BoosterID) -> Int                         // RC booster_price_* (270 / 180 / 180)
 @discardableResult func buyAndUseBooster(_ b: BoosterID, level: Int, moveIndex: Int) -> Bool   // at boosterPrice(b)
 @discardableResult func buyAndUseBooster(_ b: BoosterID, priceCoins: Int, level: Int, moveIndex: Int) -> Bool
 func addCrumbCoins(_ n: Int); func markTutorialDone()
@@ -452,7 +452,7 @@ LevelWinResult += isBoss: Bool, museumStarsGained: Int, blestkiGained: Int, boos
                   canDoubleForAd: Bool, isTryOn: Bool
 func completeLevel(level:stars:attempt:durationSec:hardness:options: LevelLaunchOptions) -> LevelWinResult
 func failLevel(level: Int, options: LevelLaunchOptions)                  // freeAttempt/tryOn: no life lost; boss fail streak
-func levelRewardCoins(stars:hardness:) -> Int                           // 10 + 5/star (RC); x2 very hard; boss x3 in completeLevel
+func levelRewardCoins(stars:hardness:) -> Int                           // 20 + 10/star (RC); x2 very hard; boss x3 in completeLevel
 func comboBonusCoins(_ raw: Int) -> Int                                 // min(raw, combo_bonus_cap 20)
 func chestReward(forLevel:) -> RewardBundle?                            // RC level_chest every 10: 50 coins, 1 booster, 1 common pack
 ```
@@ -676,8 +676,8 @@ RewardBundle += seeds: [String: Int] (greenhouse pouch), nectar: Int, boardRolls
   LiveEvents.grantPurchasedBoardRolls, not by Economy.grant)
 StoreService.isOnSale(_:) -> Bool   // loaded from the App Store && enabled && canPurchase (UI gate for the two above)
 Greenhouse.kitSeeds(_:) -> [String: Int]   // locked-tier seeds -> best open tier
-ProductID.gemPiggy 2.99 (gem piggy bank, GemPiggy.swift): RC gem_piggy {enabled, per_win 2, three_star_bonus 1, cap 120,
-  min_open 40}; PurchaseState.gemPiggy; Economy.gemPiggyConfig / gemPiggyGems / gemPiggyIsFull / gemPiggyCanOpen /
+ProductID.gemPiggy 2.99 (gem piggy bank, GemPiggy.swift): RC gem_piggy {enabled, per_win 5, three_star_bonus 2, cap 360,
+  min_open 250}; PurchaseState.gemPiggy; Economy.gemPiggyConfig / gemPiggyGems / gemPiggyIsFull / gemPiggyCanOpen /
   addWinToGemPiggy(stars:) -> Int (called by the v2 completeLevel, LevelWinResult.piggyGemsAdded) / gemPiggyPayout
   (StoreService.grant pays it and empties the piggy with the tx id); UI: GemPiggyCard (Gems tab top), win gift tile
 ```
