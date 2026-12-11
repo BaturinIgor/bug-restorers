@@ -218,6 +218,16 @@ def play_level(r, lv, active, idle, texts=(), tail_final=0.75, first_pad=0.6, **
     return out, dur
 
 
+def fit(segs, target, cap):
+    """Speed the video segments up (at most `cap` times) so their total length is about `target` seconds."""
+    d = sum((g['b'] - g['a']) / g['speed'] for g in segs if 'file' not in g)
+    f = min(cap, d / target) if d > target else 1.0
+    for g in segs:
+        if 'file' not in g:
+            g['speed'] *= f
+    return segs, d / f
+
+
 def card(kind, pid, out_dir, *args, texts=(), stingers=()):
     path = os.path.join(out_dir, f'_{pid}_{kind}_{"_".join(map(str, args))}.mp4')
     if not os.path.exists(path):
@@ -247,7 +257,8 @@ def spec(r, segs, gtexts=(), music=0.24):
 
 def f_last(r, m, od):
     lv = r.levels[-1]; S = r.S
-    gp, d = play_level(r, lv, S, 3 * S)
+    gp, d = play_level(r, lv, S, 6 * S)
+    gp, d = fit(gp, 15.5, 1.6)
     c = card('map', r.pid, od, 3, 1.8, stingers=[('sparkle', 0.05, 0.6)])
     return spec(r, [c] + gp + [end_card(m, r.pid, od, 'Did you get it in time?', 'Tell us in the comments')], [
         {'text': "Name this painting\nbefore the bugs finish", 'from': 0, 'to': 4.6, 'y': 215, 'size': 72, 'fade': 0.01},
@@ -297,6 +308,7 @@ def f_timelapse(r, m, od):
         segs += gp
         if i < 3:
             segs.append(card('map', r.pid, od, i + 1, 0.6, stingers=[('sparkle', 0.05, 0.6)]))
+    fit(segs, 12.5, 4.0)
     return spec(r, segs + [end_card(m, r.pid, od, 'Restored by hungry bugs', 'Which painting next?')], [
         {'text': f"Restoring\n{m['titleEn']}\nin 15 seconds", 'from': 0, 'to': 3.0, 'y': 140, 'size': 62,
          'box': False, 'fade': 0.01}])
@@ -309,7 +321,8 @@ def f_fact(r, m, od):
     segs = []; t = 0.0
     for lv in r.levels[2:]:
         gp, d = play_level(r, lv, 2.0 * S, 8 * S)
-        segs += gp; t += d
+        segs += gp
+    segs, t = fit(segs, 15.5, 3.0)
     return spec(r, segs + [end_card(m, r.pid, od, 'Did you know that?', 'Guess the painting first next time')], [
         {'text': 'Did you know?', 'from': 0, 'to': t, 'y': 120, 'size': 58, 'box': False, 'color': GOLD, 'fade': 0.01},
         {'text': fact, 'from': 0, 'to': t, 'y': 200, 'size': 46 if lines <= 3 else 40, 'box': False, 'fade': 0.01}])
