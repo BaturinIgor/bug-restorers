@@ -23,6 +23,7 @@ struct BoardEventView: View {
     let event: LiveEventDef
     let onClose: () -> Void
     @ObservedObject private var events = LiveEvents.shared
+    @ObservedObject private var storeService = StoreService.shared
     private static let space = "boardEventScreen"
 
     /// Tile the token is drawn on while it moves (nil = the saved position).
@@ -82,7 +83,10 @@ struct BoardEventView: View {
     /// Chosen roll multiplier (x1 by default; falls back when the rolls in hand no longer cover it).
     @State private var multiplier = 1
 
-    private var canBuy: Bool { event.isActive(at: events.now) && events.tokenPacksLeft(event) > 0 }
+    /// "+" on the rolls chip: a gem pack left, or the App Store bag of rolls (IAP board_rolls) on sale.
+    private var canBuy: Bool {
+        event.isActive(at: events.now) && (events.tokenPacksLeft(event) > 0 || storeService.isOnSale(.boardRolls))
+    }
 
     var body: some View {
         let state = events.boardState(event)
@@ -456,7 +460,12 @@ struct BoardEventView: View {
         let mult = mults.contains(multiplier) ? multiplier : 1
         guard let move = events.rollBoardDice(event, multiplier: mult) else {
             Haptics.shared.warning()
-            AppRouter.shared.showToast(L("board.no_rolls"))
+            if canBuy && events.eventTokenCount(event) == 0 {
+                // Out of rolls: the buy popup (gem pack + bag of rolls) instead of a dead end.
+                popup = .buy
+            } else {
+                AppRouter.shared.showToast(L("board.no_rolls"))
+            }
             return
         }
         if SnapshotMode.isActive {

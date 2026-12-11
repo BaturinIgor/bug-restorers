@@ -371,6 +371,10 @@ struct MinigamePopups<Grand: View>: ViewModifier {
     /// Extra content under the grand prize (the event skin and its hint).
     @ViewBuilder var grand: () -> Grand
     @ObservedObject private var events = LiveEvents.shared
+    @ObservedObject private var storeService = StoreService.shared
+
+    /// Board only: the App Store bag of rolls (IAP board_rolls) under the gem pack.
+    private var bagOnSale: Bool { event.kind == .board && storeService.isOnSale(.boardRolls) }
 
     func body(content: Content) -> some View {
         content
@@ -415,7 +419,7 @@ struct MinigamePopups<Grand: View>: ViewModifier {
                             .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
                     }
                     .frame(height: 140)
-                    if canBuy {
+                    if canBuy && events.tokenPacksLeft(event) > 0 {
                         GemPriceButton(price: events.tokenPackGems(event), kind: .green, fontSize: 18, fullWidth: true,
                                        title: buyTitle,
                                        leadingArt: EventArt.tokenName(event, amount: EventArt.packTokenAmount(events.tokenPackSize(event)))) {
@@ -426,6 +430,9 @@ struct MinigamePopups<Grand: View>: ViewModifier {
                             close()
                             AppRouter.shared.openShop(source: shopSource)
                         }
+                    }
+                    if bagOnSale {
+                        bagOffer
                     }
                 }
                 .padding(.horizontal, 6)
@@ -449,6 +456,33 @@ struct MinigamePopups<Grand: View>: ViewModifier {
     }
 
     private func close() { popup = nil }
+
+    /// «Мешок бросков»: 100 rolls for money, a better rate than the gem packs (ProductID.boardRollsAmount).
+    private var bagOffer: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                RewardRow(reward: ProductID.boardRolls.contents, iconSize: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("product.board_rolls"))
+                        .font(Theme.heading(17))
+                        .foregroundColor(Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    Text(L("board.bag_value"))
+                        .font(Theme.font(13, .bold))
+                        .foregroundColor(Theme.greenDark)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.93)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            BuyButton(product: .boardRolls, placement: "board_event",
+                      title: LF("board.buy", ProductID.boardRollsAmount), onSuccess: close)
+        }
+        .padding(10)
+        .glossyTile(.cream)
+    }
 }
 
 extension View {

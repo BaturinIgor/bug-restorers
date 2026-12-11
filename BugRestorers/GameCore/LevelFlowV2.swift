@@ -190,6 +190,22 @@ extension Economy {
             store.update { s in if !s.museum.decorGifts.contains(d) { s.museum.decorGifts.append(d) } }
         }
         if reward.weekSeal > 0 { addWeekSeals(reward.weekSeal) }
+        // Greenhouse seeds / nectar (greenhouse_kit). boardRolls is applied by StoreService (needs the live event).
+        let seeds = reward.seeds.filter { $0.value > 0 && GreenhouseCatalog.plant($0.key) != nil }
+        if !seeds.isEmpty || reward.nectar > 0 {
+            let nectar = max(0, reward.nectar)
+            store.update { s in
+                for (k, v) in seeds { s.greenhouse.seeds[k, default: 0] += v }
+                s.greenhouse.nectar += nectar
+            }
+            if nectar > 0 {
+                Analytics.log(.earnVirtualCurrency(currency: "nectar", value: nectar, source: source.rawValue))
+            }
+            let seedCount = seeds.values.reduce(0, +)
+            if seedCount > 0 {
+                Analytics.log(.earnVirtualCurrency(currency: "gh_seeds", value: seedCount, source: source.rawValue))
+            }
+        }
         if let chest = reward.chest {
             switch chest {
             case "ad_goal": grant(makeGoalChest(), source: source)

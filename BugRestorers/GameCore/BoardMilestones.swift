@@ -11,7 +11,7 @@
 //
 //  Dice income (tools/sim_board.py, 20 000 players): 1 roll per win + 3 at the start + free daily rolls on the
 //  first visit of a UTC day (`daily_rolls` for events up to `long_event_days`, `daily_rolls_long` after) +
-//  milestone rolls + gem packs (`pack_rolls` for `pack_gems`, at most `pack_limit` per event; nothing for money).
+//  milestone rolls + gem packs (`pack_rolls` for `pack_gems`, at most `pack_limit` per event) + the IAP bag `board_rolls`.
 //  9-day rotation: median 14 laps, p75 24, p90 43, top 5% 63 without purchases / ~100 with 20-25 packs.
 //  14-day Valentine edition: median 16, p75 32, p90 62, top 5% 85 / 100 with 10 packs. ~0.5% of all players
 //  reach lap 100.

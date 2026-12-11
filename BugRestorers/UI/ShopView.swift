@@ -164,7 +164,9 @@ struct ShopView: View {
     private struct PacksItems { var products: [ProductID]; var boosters: [BoosterID]; var hidden: Int }
     private var packsItems: PacksItems {
         var b = ItemBudget(left: budget(.packs))
-        let products = b.take([ProductID.packRare, .livesUnlimited1h, .noAds].filter { !($0 == .noAds && (storeService.hasNoAds || !AdsService.interstitialsEnabled)) })
+        // The bag of rolls only during a board event, the gardener's kit once the greenhouse is open (isOnSale).
+        let timed = [ProductID.boardRolls, .greenhouseKit].filter { storeService.isOnSale($0) }
+        let products = b.take(timed + [ProductID.packRare, .livesUnlimited1h, .noAds].filter { !($0 == .noAds && (storeService.hasNoAds || !AdsService.interstitialsEnabled)) })
         // v2: only unlocked boosters (doc 10 change 7); vacuum / rainbow are gems-only.
         let boosters = b.take(BoosterID.allCases.filter { economy.isBoosterUnlocked($0) })
         return PacksItems(products: products, boosters: boosters, hidden: b.hidden)
@@ -1247,7 +1249,7 @@ struct BundleCard: View {
 
     private var tint: ShopTint {
         switch product {
-        case .packRare: return .blue
+        case .packRare, .boardRolls: return .blue
         case .livesUnlimited1h: return .purple
         default: return .green
         }
@@ -1261,6 +1263,8 @@ struct BundleCard: View {
         case .offerBossS, .offerBossM, .offerBossL, .nearMiss: candidates = ["ui_bundle_rescue", product.artName ?? ""]
         case .livesUnlimited1h: candidates = ["it_heart_infinite", product.artName ?? ""]
         case .noAds: candidates = [product.artName ?? "", "it_icon_ad_clapper"]
+        case .greenhouseKit: candidates = ["gh_seed_t5", "gh_seed_gift", "gh_moonflower_4"]
+        case .boardRolls: candidates = ["board_dice", "token_dice_3", "dice_front"]
         default: candidates = [product.artName ?? ""]
         }
         return candidates.first { !$0.isEmpty && UIKitArt.has($0) }
@@ -1314,6 +1318,9 @@ struct BuyButton: View {
     var subtitle: String? = nil
     /// Price text on the right instead of the bare App Store price (e.g. "$49.99 / year").
     var priceText: String? = nil
+    /// False inside a fullScreenCover (greenhouse): the router's reward reveal would open UNDER the cover,
+    /// so the screen shows its own confirmation in `onSuccess`.
+    var revealsReward: Bool = true
     var onSuccess: (() -> Void)? = nil
     @ObservedObject private var storeService = StoreService.shared
 
@@ -1327,7 +1334,9 @@ struct BuyButton: View {
                 case .success(let reward):
                     SoundEngine.shared.play(.win)
                     Haptics.shared.success()
-                    if reward.displayItems.isEmpty {
+                    if !revealsReward {
+                        onSuccess?()
+                    } else if reward.displayItems.isEmpty {
                         // Flags only (no_ads, passes, VIP): the short thank-you toast.
                         AppRouter.shared.showToast(L("shop.thanks"))
                         onSuccess?()

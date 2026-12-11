@@ -17,10 +17,11 @@ import SwiftUI
 struct GreenhouseView: View {
     @ObservedObject private var gh = Greenhouse.shared
     @ObservedObject private var economy = Economy.shared
+    @ObservedObject private var storeService = StoreService.shared
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    enum Sheet: Equatable { case seeds(Int), actions(Int), herbarium, petals }
+    enum Sheet: Equatable { case seeds(Int), actions(Int), herbarium, petals, kit }
     @State private var sheet: Sheet? = nil
     @State private var seedTier = 1
     @State private var watering: Int? = nil
@@ -408,6 +409,13 @@ struct GreenhouseView: View {
                        active: gh.config.petalPacks.contains { gh.state.petals >= $0.petals }) {
                 withAnimation(.spring(response: 0.3)) { sheet = .petals }
             }
+            // IAP greenhouse_kit: only once the App Store returned the product.
+            if storeService.isOnSale(.greenhouseKit) {
+                bottomTile(art: "gh_seed_t5", symbol: "leaf.fill", title: L("gh.kit_tile"), active: false) {
+                    Analytics.log(name: "greenhouse_kit_open", params: [:])
+                    withAnimation(.spring(response: 0.3)) { sheet = .kit }
+                }
+            }
         }
     }
 
@@ -533,6 +541,13 @@ struct GreenhouseView: View {
             Popup(title: L("gh.herbarium"), onClose: close) { GHHerbarium(tier: $seedTier) }
         case .some(.petals):
             Popup(title: L("gh.exchange"), onClose: close) { GHPetalExchange { msg in show(msg) } }
+        case .some(.kit):
+            Popup(title: L("product.greenhouse_kit"), onClose: close) {
+                GHKitOffer {
+                    close()
+                    show(L("gh.kit_bought"))
+                }
+            }
         case .none:
             EmptyView()
         }
@@ -819,6 +834,42 @@ struct GHHerbarium: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .padding(.horizontal, 2)
+    }
+}
+
+// MARK: - Gardener's kit (IAP greenhouse_kit)
+
+/// The kit offer: painted seed art on a sunburst, what it holds and the App Store buy button.
+struct GHKitOffer: View {
+    let onBought: () -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            ZStack {
+                if UIKitArt.has("ui_sunburst") {
+                    KitImage(name: "ui_sunburst").frame(width: 150, height: 150).opacity(0.7)
+                }
+                if let art = ["gh_seed_t5", "gh_seed_gift", "gh_moonflower_4"].first(where: { UIKitArt.has($0) }) {
+                    KitImage(name: art).frame(width: 92, height: 92)
+                } else {
+                    Image(systemName: "leaf.fill").font(.system(size: 56, weight: .bold)).foregroundColor(Theme.green)
+                }
+            }
+            .frame(height: 120)
+            .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
+            Text(L("gh.kit_hint"))
+                .font(Theme.font(15, .bold))
+                .foregroundColor(Theme.ink)
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+            RewardRow(reward: ProductID.greenhouseKit.contents, iconSize: 30)
+            // The greenhouse is a fullScreenCover: no router reveal (it would open under it), a toast instead.
+            BuyButton(product: .greenhouseKit, placement: "greenhouse", revealsReward: false, onSuccess: onBought)
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 20)
     }
 }
 

@@ -1688,6 +1688,182 @@
      "description": "Спасти попытку и 1 божья коровка"
     }
    }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.greenhouse_kit",
+   "ref": "greenhouse_kit",
+   "type": "CONSUMABLE",
+   "usd": "2.99",
+   "locs": {
+    "ar-SA": {
+     "name": "عدة البستاني",
+     "description": "5 بذور نادرة و90 رحيقًا للدفيئة"
+    },
+    "de-DE": {
+     "name": "Gärtner-Set",
+     "description": "5 seltene Samen + 90 Nektar fürs Gewächshaus"
+    },
+    "en-US": {
+     "name": "Gardener's Kit",
+     "description": "5 rare seeds and 90 nectar for the greenhouse"
+    },
+    "es-ES": {
+     "name": "Kit de jardinero",
+     "description": "5 semillas raras y 90 de néctar"
+    },
+    "fr-FR": {
+     "name": "Kit du jardinier",
+     "description": "5 graines rares et 90 nectar pour la serre"
+    },
+    "id": {
+     "name": "Paket tukang kebun",
+     "description": "5 benih langka dan 90 nektar untuk rumah kaca"
+    },
+    "it": {
+     "name": "Kit del giardiniere",
+     "description": "5 semi rari e 90 nettare per la serra"
+    },
+    "ja": {
+     "name": "ガーデナーキット",
+     "description": "温室用のレアな種5個と蜜90"
+    },
+    "ko": {
+     "name": "정원사 키트",
+     "description": "온실용 희귀 씨앗 5개와 꿀 90"
+    },
+    "nl-NL": {
+     "name": "Tuiniersset",
+     "description": "5 zeldzame zaden en 90 nectar voor de kas"
+    },
+    "pl": {
+     "name": "Zestaw ogrodnika",
+     "description": "5 rzadkich nasion i 90 nektaru do szklarni"
+    },
+    "pt-BR": {
+     "name": "Kit do jardineiro",
+     "description": "5 sementes raras e 90 de néctar para a estufa"
+    },
+    "ru": {
+     "name": "Набор садовника",
+     "description": "5 редких семян и 90 нектара для теплицы"
+    },
+    "sv": {
+     "name": "Trädgårdskit",
+     "description": "5 sällsynta frön och 90 nektar till växthuset"
+    },
+    "th": {
+     "name": "ชุดนักทำสวน",
+     "description": "เมล็ดหายาก 5 เมล็ดและน้ำหวาน 90 หน่วย"
+    },
+    "tr": {
+     "name": "Bahçıvan seti",
+     "description": "Sera için 5 nadir tohum ve 90 nektar"
+    },
+    "uk": {
+     "name": "Набір садівника",
+     "description": "5 рідкісних насінин і 90 нектару для теплиці"
+    },
+    "vi": {
+     "name": "Bộ dụng cụ làm vườn",
+     "description": "5 hạt giống hiếm và 90 mật hoa cho nhà kính"
+    },
+    "zh-Hans": {
+     "name": "园丁礼包",
+     "description": "5颗稀有种子和90花蜜，用于温室"
+    },
+    "zh-Hant": {
+     "name": "園丁禮包",
+     "description": "5顆稀有種子和90花蜜，用於溫室"
+    }
+   }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.board_rolls",
+   "ref": "board_rolls",
+   "type": "CONSUMABLE",
+   "usd": "4.99",
+   "locs": {
+    "ar-SA": {
+     "name": "كيس الرميات",
+     "description": "100 رمية نرد لحدث اللوحة"
+    },
+    "de-DE": {
+     "name": "Würfelbeutel",
+     "description": "100 Würfe für das Brett-Event"
+    },
+    "en-US": {
+     "name": "Bag of Rolls",
+     "description": "100 dice rolls for the board event"
+    },
+    "es-ES": {
+     "name": "Bolsa de tiradas",
+     "description": "100 tiradas de dado para el evento tablero"
+    },
+    "fr-FR": {
+     "name": "Sac de lancers",
+     "description": "100 lancers de dé pour l'événement plateau"
+    },
+    "id": {
+     "name": "Kantong lemparan",
+     "description": "100 lemparan dadu untuk event papan"
+    },
+    "it": {
+     "name": "Sacco di lanci",
+     "description": "100 lanci di dado per l'evento tabellone"
+    },
+    "ja": {
+     "name": "サイコロ袋",
+     "description": "ボードイベント用のサイコロ100回"
+    },
+    "ko": {
+     "name": "주사위 주머니",
+     "description": "보드 이벤트용 주사위 100회"
+    },
+    "nl-NL": {
+     "name": "Zak worpen",
+     "description": "100 dobbelworpen voor het bord-evenement"
+    },
+    "pl": {
+     "name": "Worek rzutów",
+     "description": "100 rzutów kostką do wydarzenia na planszy"
+    },
+    "pt-BR": {
+     "name": "Saco de jogadas",
+     "description": "100 jogadas de dado para o evento tabuleiro"
+    },
+    "ru": {
+     "name": "Мешок бросков",
+     "description": "100 бросков кубика для игры на поле"
+    },
+    "sv": {
+     "name": "Påse med kast",
+     "description": "100 tärningskast för brädevenemanget"
+    },
+    "th": {
+     "name": "ถุงทอยลูกเต๋า",
+     "description": "ทอยลูกเต๋า 100 ครั้งสำหรับกิจกรรมกระดาน"
+    },
+    "tr": {
+     "name": "Zar torbası",
+     "description": "Tahta etkinliği için 100 zar atışı"
+    },
+    "uk": {
+     "name": "Мішок кидків",
+     "description": "100 кидків кубика для гри на полі"
+    },
+    "vi": {
+     "name": "Túi lượt đổ",
+     "description": "100 lượt đổ xúc xắc cho sự kiện bàn cờ"
+    },
+    "zh-Hans": {
+     "name": "骰子袋",
+     "description": "棋盘活动可用的100次掷骰"
+    },
+    "zh-Hant": {
+     "name": "骰子袋",
+     "description": "棋盤活動可用的100次擲骰"
+    }
+   }
   }
  ],
  "subscriptions": [

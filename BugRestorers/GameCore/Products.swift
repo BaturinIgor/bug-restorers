@@ -74,6 +74,12 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
     /// $1.99 "almost done": finishes the pass / stamp / puzzle event the offer was shown for (LiveEvents).
     /// Needs the App Store Connect product + "event_finish" in RC `products_v2_enabled` before it is sold.
     case eventFinish = "event_finish"
+    /// $2.99 «Набор садовника»: rare greenhouse seeds + nectar (seeds of still-locked tiers are swapped for the
+    /// best open tier at grant time, Greenhouse.kitSeeds). Sold only once the greenhouse is unlocked.
+    case greenhouseKit = "greenhouse_kit"
+    /// $4.99 «Мешок бросков»: `boardRollsAmount` dice rolls for the active board event. Sold only while one runs;
+    /// bought / restored with no board event active, it grants `boardRollsFallbackGems` gems instead.
+    case boardRolls = "board_rolls"
 
     /// The SKUs added by docs/09 (+ event_finish), gated by RC `products_v2_enabled`.
     static let v2Products: [ProductID] = [.offerBossS, .offerBossM, .offerBossL, .jokerBundle, .photoPack, .collectorMonthly,
@@ -144,6 +150,16 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
 
     var isGemPack: Bool { gemsAmount > 0 }
 
+    /// Rolls in the board_rolls bag. Gem rate: 10 rolls / 60 gems (RC board_milestones), so $4.99 of gems (gems_s,
+    /// 440) buys ~73 rolls; the bag gives 100 (+37%) and unlocks the x10 multiplier (50 in hand) at once.
+    static let boardRollsAmount = 100
+
+    /// board_rolls bought with no board event active: the same money in gems (gems_s is the $4.99 gem pack).
+    static var boardRollsFallbackGems: Int { ProductID.gemsS.gemsAmount }
+
+    /// Seeds of the greenhouse kit (tier 3-5 plants; `Greenhouse.kitSeeds` swaps locked tiers for open ones).
+    static let greenhouseKitSeeds: [String: Int] = ["hibiscus": 1, "magnolia": 1, "orchid": 1, "lotus": 1, "moonflower": 1]
+
     /// What the purchase grants (no_ads, passes and VIP also set flags, see StoreService).
     var contents: RewardBundle {
         switch self {
@@ -184,6 +200,18 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
         case .eventFinish:
             // The event progress itself is applied by StoreService (LiveEvents.finishAlmostDoneEvent).
             return .empty
+        case .greenhouseKit:
+            // ~ $2.99 of value: 5 seeds (tiers 3-5: 160-600 coins each) + 90 nectar (15 one-hour skips = 15 h of
+            // growth, ~110 gems at gem_minutes_per_gem 8).
+            var r = RewardBundle()
+            r.seeds = ProductID.greenhouseKitSeeds
+            r.nectar = 90
+            return r
+        case .boardRolls:
+            // Added to the active board event by StoreService (LiveEvents.grantPurchasedBoardRolls), not by Economy.
+            var r = RewardBundle()
+            r.boardRolls = ProductID.boardRollsAmount
+            return r
         case .coinsS: return .coins(1_000)
         case .coinsM: return .coins(6_000)
         case .coinsL: return .coins(14_000)
@@ -230,6 +258,8 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
         case .vipYearly: return 49.99
         case .nearMiss: return 0.99
         case .eventFinish: return 1.99
+        case .greenhouseKit: return 2.99
+        case .boardRolls: return 4.99
         case .offerBossS: return 1.99
         case .offerBossM: return 4.99
         case .offerBossL: return 9.99
@@ -260,6 +290,8 @@ enum ProductID: String, CaseIterable, Codable, Identifiable {
         case .collectorMonthly: return "crown.fill"
         case .nearMiss: return "bolt.heart.fill"
         case .eventFinish: return "flag.checkered"
+        case .greenhouseKit: return "leaf.fill"
+        case .boardRolls: return "die.face.5.fill"
         }
     }
 

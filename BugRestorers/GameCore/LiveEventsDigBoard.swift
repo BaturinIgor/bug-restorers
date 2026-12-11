@@ -25,8 +25,9 @@
 //  Beyond the lap tiers: milestone chests at laps 10, 15 ... 50, 75 and 100 (lap 100 = the exclusive Golden Ladybug),
 //  free daily rolls and bigger roll packs, all from RC `board_milestones` (BoardMilestones.swift, tools/sim_board.py).
 //
-//  Gem packs (15 brushes / 60 gems, max 5; board: 10 rolls / 60 gems, max 25 from RC `board_milestones`) speed things up; there is no App Store
-//  product and no "finish" offer for these events (not in `almostDoneKinds`).
+//  Gem packs (15 brushes / 60 gems, max 5; board: 10 rolls / 60 gems, max 25 from RC `board_milestones`) speed things up; no "finish"
+//  offer for these events (not in `almostDoneKinds`). Board only: the App Store bag of rolls (`board_rolls`, $4.99,
+//  100 rolls, `grantPurchasedBoardRolls`) while a board event runs; the grand prizes are never in any product.
 //
 
 import Foundation
@@ -600,6 +601,23 @@ extension LiveEvents {
         }
         Analytics.log(.eventTokenPack(eventId: e.id, eventType: k.rawValue, gems: tokenPackGems(e), size: size,
                                       packNumber: progress(for: e).tokenPacksBought))
+        return true
+    }
+
+    // MARK: Bag of rolls (IAP board_rolls)
+
+    /// The board event running now (the board_rolls bag is sold only while one runs).
+    var activeBoardEvent: LiveEventDef? { activeEvents(of: .board).first }
+
+    /// Adds bought rolls (IAP board_rolls) to the active board event. False when no board event runs
+    /// (StoreService then grants `ProductID.boardRollsFallbackGems` gems instead).
+    @discardableResult
+    func grantPurchasedBoardRolls(_ n: Int) -> Bool {
+        guard n > 0, let e = activeBoardEvent else { return false }
+        startTokenEvent(e)
+        mutate(e) { q in q.tokens += n }
+        Analytics.log(name: "event_tokens_iap", params: ["event_id": e.id, "event_type": LiveEventType.board.rawValue,
+                                                         "size": n, "rolls_left": eventTokenCount(e)])
         return true
     }
 

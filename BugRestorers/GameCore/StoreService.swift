@@ -247,9 +247,19 @@ final class StoreService: ObservableObject {
             return LiveEvents.shared.hasGoldTrack(pass) && !LiveEvents.shared.hasPlatinumTrack(pass)
         case .vipWeekly, .vipMonthly, .vipYearly:
             return !(economy.isVIP && s.vip.productId == id.rawValue)
+        case .boardRolls:
+            // Rolls only make sense while a board event runs (a late grant falls back to gems, see grant).
+            return FeatureGate.shared.isRevealed(.events) && LiveEvents.shared.activeBoardEvent != nil
+        case .greenhouseKit:
+            return Greenhouse.shared.isUnlocked
         default:
             return true
         }
+    }
+
+    /// Shown in the UI only when the App Store returned it (created in ASC), it is enabled and buyable now.
+    func isOnSale(_ id: ProductID) -> Bool {
+        products[id] != nil && isProductEnabled(id) && canPurchase(id)
     }
 
     // MARK: Purchase
@@ -605,6 +615,10 @@ final class StoreService: ObservableObject {
         if firstPurchaseBonusAvailable(id) {
             reward.gems *= gemsFirstPurchaseMultiplier
         }
+        if id == .greenhouseKit {
+            // Seeds of tiers that are still locked become seeds of the best open tier (plantable now).
+            reward.seeds = Greenhouse.shared.kitSeeds(reward.seeds)
+        }
         store.update { s in
             s.purchases.processedTransactionIds.append(txId)
             if s.purchases.processedTransactionIds.count > Self.maxProcessedTransactionIds {
@@ -642,6 +656,15 @@ final class StoreService: ObservableObject {
             if !LiveEvents.shared.finishAlmostDoneEvent(eventId: targetId) {
                 let fallback = RewardBundle.gems(ProductID.gemsXS.gemsAmount * 2)
                 economy.grant(fallback, source: .iap)
+                reward = reward + fallback
+            }
+        case .boardRolls:
+            // Economy.grant skips rolls (they belong to the live event). No board event running (bought as it
+            // ended, restore, Transaction.updates later): the same money in gems instead (gems_s, $4.99).
+            if !LiveEvents.shared.grantPurchasedBoardRolls(reward.boardRolls) {
+                let fallback = RewardBundle.gems(ProductID.boardRollsFallbackGems)
+                economy.grant(fallback, source: .iap)
+                reward.boardRolls = 0
                 reward = reward + fallback
             }
         case .collectorMonthly:

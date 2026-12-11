@@ -126,6 +126,13 @@ struct RewardBundle: Codable, Equatable {
     var chest: String? = nil
     /// v2: week seals of the ad ladder (3 per week -> exclusive card).
     var weekSeal: Int = 0
+    /// Greenhouse free seeds: plant id -> count (added to the seed pouch).
+    var seeds: [String: Int] = [:]
+    /// Greenhouse nectar.
+    var nectar: Int = 0
+    /// Dice rolls of the active board event. NOT applied by `Economy.grant` (it needs the live event):
+    /// StoreService adds them through `LiveEvents.grantPurchasedBoardRolls` (gems when no board event runs).
+    var boardRolls: Int = 0
 
     enum CodingKeys: String, CodingKey {
         case coins, lives, boosters, packs, stars, cards, gems, skins
@@ -134,6 +141,8 @@ struct RewardBundle: Codable, Equatable {
         case exclusiveCard = "exclusive_card"
         case blestki, jokers, photos, frames, decor, chest
         case weekSeal = "week_seal"
+        case seeds, nectar
+        case boardRolls = "board_rolls"
     }
 
     static let empty = RewardBundle()
@@ -164,6 +173,10 @@ struct RewardBundle: Codable, Equatable {
         if let decor { parts.append("decor:\(decor)") }
         if let chest { parts.append("chest:\(chest)") }
         if weekSeal > 0 { parts.append("week_seal:\(weekSeal)") }
+        let seedCount = seeds.values.reduce(0, +)
+        if seedCount > 0 { parts.append("seeds:\(seedCount)") }
+        if nectar > 0 { parts.append("nectar:\(nectar)") }
+        if boardRolls > 0 { parts.append("board_rolls:\(boardRolls)") }
         return parts.isEmpty ? "none" : parts.joined(separator: ",")
     }
 
@@ -187,6 +200,9 @@ struct RewardBundle: Codable, Equatable {
         r.decor = a.decor ?? b.decor
         r.chest = a.chest ?? b.chest
         r.weekSeal += b.weekSeal
+        for (k, v) in b.seeds { r.seeds[k, default: 0] += v }
+        r.nectar += b.nectar
+        r.boardRolls += b.boardRolls
         return r
     }
 
@@ -236,6 +252,9 @@ extension RewardBundle {
         decor = c.value(.decor, nil)
         chest = c.value(.chest, nil)
         weekSeal = c.value(.weekSeal, 0)
+        seeds = c.value(.seeds, [:])
+        nectar = c.value(.nectar, 0)
+        boardRolls = c.value(.boardRolls, 0)
     }
 }
 

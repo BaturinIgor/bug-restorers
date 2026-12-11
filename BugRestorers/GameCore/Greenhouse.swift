@@ -698,6 +698,33 @@ final class Greenhouse: ObservableObject {
         return p
     }
 
+    // MARK: Gardener's kit (IAP greenhouse_kit)
+
+    /// The kit's seeds as granted: a seed of a tier that is not open yet becomes a seed of the highest open tier
+    /// (plants whose herbarium page is not complete first), so every seed can be planted right away.
+    /// Same number of seeds; deterministic (no re-roll on restore).
+    func kitSeeds(_ seeds: [String: Int]) -> [String: Int] {
+        let top = (1...GreenhouseCatalog.tiers).last { isTierOpen($0) } ?? 1
+        let pool = GreenhouseCatalog.plants(tier: top)
+        let todo = pool.filter { !isPageDone($0) }
+        let candidates = todo.isEmpty ? pool : todo
+        var out: [String: Int] = [:]
+        var next = 0
+        for id in seeds.keys.sorted() {
+            let n = max(0, seeds[id] ?? 0)
+            guard n > 0, let p = GreenhouseCatalog.plant(id) else { continue }
+            if isTierOpen(p.tier) {
+                out[id, default: 0] += n
+                continue
+            }
+            for _ in 0..<n where !candidates.isEmpty {
+                out[candidates[next % candidates.count].id, default: 0] += 1
+                next += 1
+            }
+        }
+        return out
+    }
+
     func markIntroSeen() {
         guard !state.introSeen else { return }
         store.update { $0.greenhouse.introSeen = true }

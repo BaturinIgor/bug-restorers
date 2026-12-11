@@ -303,6 +303,8 @@ Display name ≤ 30, description ≤ 45 символов. Review screenshot: с�
 | Gems XL | `com.<name>.bugrestorers.gems_xl` | Consumable | 49.99 | Gem Vault / Хранилище кристаллов | 5,000 gems / 5000 кристаллов |
 | Gems XXL | `com.<name>.bugrestorers.gems_xxl` | Consumable | 99.99 | Gem Treasury / Сокровищница | 10,100 gems / 10 100 кристаллов |
 | Lives 1h | `com.<name>.bugrestorers.lives_unlimited_1h` | Consumable | 0.99 | Unlimited Lives 1h / Безлимит жизней 1 ч | Play without losing lives for 1 hour / Играй 1 час без потери жизней |
+| Greenhouse Kit | `com.<name>.bugrestorers.greenhouse_kit` | Consumable | 2.99 | Gardener's Kit / Набор садовника | 5 rare seeds and 90 nectar for the greenhouse / 5 редких семян и 90 нектара для теплицы (семена закрытых ярусов заменяются семенами лучшего открытого) |
+| Board Rolls | `com.<name>.bugrestorers.board_rolls` | Consumable | 4.99 | Bag of Rolls / Мешок бросков | 100 dice rolls for the board event / 100 бросков кубика для игры на поле (продаётся только во время ивента-поля; без ивента начисляются 440 кристаллов) |
 
 Замечания:
 - `event_pass`, `event_pass_platinum`, `event_pass_upgrade`, `monthly_pass`: **Consumable** «на текущий сезон / цикл» (решение 08.12, `01` раздел 15). Покупка сразу открывает линию в сохранении игрока; сохранение зеркалится в iCloud KVS, поэтому на другом устройстве с тем же Apple ID линия тоже открыта. Restore для consumable Apple не требует. Если сезона нет, покупка ждёт следующего; повторно купить уже открытую линию игра не даёт.

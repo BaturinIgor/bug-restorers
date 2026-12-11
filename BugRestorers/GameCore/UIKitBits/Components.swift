@@ -877,6 +877,9 @@ struct RewardIcon: View {
         case "decor": return ["decor_lamp", "decor_statue"]
         case "chest": return ["ui_chest_wood", "ui_chest_silver"]
         case "seal": return ["stamp_star", "stamp_crown"]
+        case "seeds": return ["gh_seed_t5", "gh_seed_t4", "gh_seed_gift"]
+        case "nectar": return ["gh_icon_nectar"]
+        case "rolls": return ["board_dice", "token_dice_3", "dice_front"]
         default:
             if id.hasPrefix("booster_"), let b = BoosterID(rawValue: String(id.dropFirst("booster_".count))) {
                 return [b.artName]
@@ -995,6 +998,10 @@ extension RewardBundle {
         if decor != nil { out.append(RewardItem(id: "decor", systemImage: "lamp.table.fill", amount: "x1", color: Theme.gold, art: RewardIcon.art(for: "decor"))) }
         if chest != nil { out.append(RewardItem(id: "chest", systemImage: "shippingbox.fill", amount: "x1", color: Theme.gold, art: RewardIcon.art(for: "chest"))) }
         if weekSeal > 0 { out.append(RewardItem(id: "seal", systemImage: "seal.fill", amount: "x\(weekSeal)", color: Theme.accent, art: RewardIcon.art(for: "seal"))) }
+        let seedCount = seeds.values.reduce(0, +)
+        if seedCount > 0 { out.append(RewardItem(id: "seeds", systemImage: "leaf.fill", amount: "x\(seedCount)", color: Theme.green, art: RewardIcon.art(for: "seeds"))) }
+        if nectar > 0 { out.append(RewardItem(id: "nectar", systemImage: "drop.fill", amount: "\(nectar)", color: Theme.goldLight, art: RewardIcon.art(for: "nectar"))) }
+        if boardRolls > 0 { out.append(RewardItem(id: "rolls", systemImage: "die.face.5.fill", amount: "x\(boardRolls)", color: Theme.accent, art: RewardIcon.art(for: "rolls"))) }
         return out
     }
 }

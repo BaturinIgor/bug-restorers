@@ -671,6 +671,11 @@ StoreService: var segment: PlayerSegment; func refreshSegment()
 OfferDef += segments: [String]?, maxRarityMissing: Int?, day: Int?, minSteps: Int?, minSession: Int?
 ProductID new: offerBossS 1.99, offerBossM 4.99, offerBossL 9.99, jokerBundle 4.99, photoPack 2.99, collectorMonthly 19.99
 RewardBundle += jokers: [String: Int] ("silver"/"gold"), photos: Int, frames: [String]
+ProductID new (Dec 11): greenhouseKit 2.99 (seeds + nectar), boardRolls 4.99 (100 rolls; gems_s gems without a board event)
+RewardBundle += seeds: [String: Int] (greenhouse pouch), nectar: Int, boardRolls: Int (applied by StoreService via
+  LiveEvents.grantPurchasedBoardRolls, not by Economy.grant)
+StoreService.isOnSale(_:) -> Bool   // loaded from the App Store && enabled && canPurchase (UI gate for the two above)
+Greenhouse.kitSeeds(_:) -> [String: Int]   // locked-tier seeds -> best open tier
 ```
 
 ## Jokers (`Jokers.swift`, an `Economy` extension, not `Album`)
