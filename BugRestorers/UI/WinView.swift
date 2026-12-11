@@ -59,6 +59,10 @@ struct WinView: View {
     @State private var raysOn = false
     /// Tapped the backdrop: the end state at once, pending steps do nothing.
     @State private var skipped = false
+    /// Fit to screen: measured natural heights of the content stack, the painting (inside it) and the buttons.
+    @State private var contentHeight: CGFloat = 0
+    @State private var paintingHeight: CGFloat = 0
+    @State private var buttonsHeight: CGFloat = 0
 
     private var stars: Int {
         if case .won(let s) = session.phase { return s }
@@ -149,43 +153,40 @@ struct WinView: View {
                 curtains(size: geo.size, insets: geo.safeAreaInsets)
             }
 
-            VStack(spacing: compact ? 8 : 12) {
-                header(width: min(geo.size.width - 40, compact ? 290 : 330))
-
-                // Build 76 (owner): the reward row touched the panel's wooden frame. The card has a fixed width and
-                // the content sits inside the frame (WinCardMetrics: measured from ui_panel_small) with a margin;
-                // the reward tiles share the content width evenly.
-                let card = WinCardMetrics(screenWidth: geo.size.width, compact: compact)
-                VStack(spacing: compact ? 8 : 11) {
-                    paintingPreview(maxWidth: min(card.contentWidth * 0.72, 260),
-                                    // Review 8: a little smaller so the bigger reward tiles fit without scrolling.
-                                    maxHeight: geo.size.height * (compact ? 0.15 : 0.2))
-                    fragmentProgress
-                    rewards(card)
-                    if !quickWin {
-                        // Only when it has a row: an empty one still took a VStack gap at the bottom of the card.
-                        if WinMetaRows.hasRows(controller: controller, bridge: bridge) {
-                            WinMetaRows(controller: controller, bridge: bridge, visible: step >= 5, card: card)
-                        }
-                        eventProgress
-                    }
-                }
-                .frame(width: card.contentWidth)
-                .fixedSize(horizontal: false, vertical: true)
-                // The card hugs its content vertically.
-                .winCardPanel(card)
-                .overlay(SparkBurst(trigger: cardBurst, count: 46, speed: 300, confetti: true))
-                // The restored fragment card slides up after the stars.
-                .offset(y: cardIn || reduceMotion ? 0 : geo.size.height * 0.6)
-                .opacity(cardIn ? 1 : 0)
-
+            // Owner (device): on a phone the stack (banner, card, buttons) was taller than the screen and pushed
+            // "Next" (and the boss "surprise chest" button) off the bottom. The buttons keep their natural size and a
+            // 16 pt margin above the safe area; the content above gets what is left: first the painting shrinks,
+            // then (only if still too tall) the whole content stack is scaled down to fit.
+            let gap: CGFloat = compact ? 8 : 12
+            let avail = max(120, geo.size.height - Self.topReserve - Self.bottomMargin - gap - buttonsHeight)
+            let scale = fitScale(available: avail)
+            VStack(spacing: 0) {
+                Spacer(minLength: Self.topReserve)
+                winContent(size: geo.size, compact: compact, available: avail)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .background(GeometryReader { g in
+                        Color.clear.preference(key: WinFitHeightKey.self, value: ["content": g.size.height])
+                    })
+                    .scaleEffect(scale, anchor: .center)
+                    .frame(height: contentHeight > 0 ? contentHeight * scale : nil)
+                Color.clear.frame(height: gap)
                 buttons
                     .padding(.horizontal, 30)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .background(GeometryReader { g in
+                        Color.clear.preference(key: WinFitHeightKey.self, value: ["buttons": g.size.height])
+                    })
                     .offset(y: buttonsIn || reduceMotion ? 0 : 60)
                     .opacity(buttonsIn ? 1 : 0)
                     .allowsHitTesting(buttonsIn)
+                Spacer(minLength: Self.bottomMargin)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onPreferenceChange(WinFitHeightKey.self) { d in
+                if let c = d["content"], abs(c - contentHeight) > 0.5 { contentHeight = c }
+                if let b = d["buttons"], abs(b - buttonsHeight) > 0.5 { buttonsHeight = b }
+                if let p = d["painting"], abs(p - paintingHeight) > 0.5 { paintingHeight = p }
+            }
 
             // Coin counter the coins fly into
             VStack {
@@ -247,6 +248,68 @@ struct WinView: View {
                 SurpriseChestView(onClose: { showSurprise = false })
                     .transition(.opacity)
             }
+        }
+    }
+
+    // MARK: Fit to screen
+
+    /// Room kept above the content for the coin counter (top right).
+    private static let topReserve: CGFloat = 40
+    /// Gap under the buttons, above the bottom safe area.
+    private static let bottomMargin: CGFloat = 16
+
+    /// The painting's image height: the default share of the screen, or less when the content would not fit
+    /// (the rest of the content keeps its size; the painting goes down to 56 pt before anything is scaled).
+    private func paintingMaxHeight(screenHeight: CGFloat, compact: Bool, available: CGFloat) -> CGFloat {
+        let preferred = screenHeight * (compact ? 0.15 : 0.2)
+        guard contentHeight > 0, paintingHeight > 0 else { return preferred }
+        let rest = contentHeight - paintingHeight
+        // The painting view adds a 6 pt frame on each side around the image.
+        let room = available - rest - 12
+        return max(56, min(preferred, room))
+    }
+
+    /// Scale for the content stack so it fits the height left above the buttons (1 when it fits).
+    private func fitScale(available: CGFloat) -> CGFloat {
+        guard contentHeight > 0, available > 0 else { return 1 }
+        return max(0.5, min(1, available / contentHeight))
+    }
+
+    /// Banner with stars + the fragment card (painting, fragment bar, rewards, extra rows).
+    private func winContent(size: CGSize, compact: Bool, available: CGFloat) -> some View {
+        // Build 76 (owner): the reward row touched the panel's wooden frame. The card has a fixed width and
+        // the content sits inside the frame (WinCardMetrics: measured from ui_panel_small) with a margin;
+        // the reward tiles share the content width evenly.
+        let card = WinCardMetrics(screenWidth: size.width, compact: compact)
+        return VStack(spacing: compact ? 8 : 12) {
+            // The banner, its stars and the title are laid out as fractions of this width, so they scale together.
+            header(width: min(size.width - 40, compact ? 290 : 330))
+
+            VStack(spacing: compact ? 8 : 11) {
+                paintingPreview(maxWidth: min(card.contentWidth * 0.72, 260),
+                                // Review 8: a little smaller so the bigger reward tiles fit without scrolling.
+                                maxHeight: paintingMaxHeight(screenHeight: size.height, compact: compact, available: available))
+                    .background(GeometryReader { g in
+                        Color.clear.preference(key: WinFitHeightKey.self, value: ["painting": g.size.height])
+                    })
+                fragmentProgress
+                rewards(card)
+                if !quickWin {
+                    // Only when it has a row: an empty one still took a VStack gap at the bottom of the card.
+                    if WinMetaRows.hasRows(controller: controller, bridge: bridge) {
+                        WinMetaRows(controller: controller, bridge: bridge, visible: step >= 5, card: card)
+                    }
+                    eventProgress
+                }
+            }
+            .frame(width: card.contentWidth)
+            .fixedSize(horizontal: false, vertical: true)
+            // The card hugs its content vertically.
+            .winCardPanel(card)
+            .overlay(SparkBurst(trigger: cardBurst, count: 46, speed: 300, confetti: true))
+            // The restored fragment card slides up after the stars.
+            .offset(y: cardIn || reduceMotion ? 0 : size.height * 0.6)
+            .opacity(cardIn ? 1 : 0)
         }
     }
 
@@ -982,6 +1045,14 @@ struct WinMetaRows: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// Win screen fit: natural heights of its parts ("content", "painting", "buttons").
+private struct WinFitHeightKey: PreferenceKey {
+    static let defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, new in new })
     }
 }
 
