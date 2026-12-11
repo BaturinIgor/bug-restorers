@@ -396,7 +396,7 @@ final class League: ObservableObject {
             s.league.weekStars = 0
         }
         botCache = nil
-        Analytics.send(name: "league_join", params: ["tier": League.tierId(state.tier), "ref": ref])
+        Analytics.log(name: "league_join", params: ["tier": League.tierId(state.tier), "ref": ref])
     }
 
     private func addStars(_ n: Int) {
@@ -488,7 +488,7 @@ final class League: ObservableObject {
         let t = tierConfig
         let stars = s.weekStars
         guard stars > 0 else {
-            Analytics.send(name: "league_skip", params: ["tier": League.tierId(tier)])
+            Analytics.log(name: "league_skip", params: ["tier": League.tierId(tier)])
             return
         }
         let final = standings(at: currentWeekEnd)
@@ -509,8 +509,9 @@ final class League: ObservableObject {
             if st.league.pending.count > 4 { st.league.pending.removeFirst(st.league.pending.count - 4) }
         }
         botCache = nil
-        Analytics.send(name: "league_result", params: ["tier": League.tierId(result.tier), "new_tier": League.tierId(newTier),
-                                                       "place": place, "stars": stars, "ref": s.ref])
+        Analytics.log(name: "league_result", params: ["tier": League.tierId(result.tier), "new_tier": League.tierId(newTier),
+                                                      "place": place, "stars": stars, "ref": s.ref,
+                                                      "move": newTier > result.tier ? "promoted" : (newTier < result.tier ? "demoted" : "stayed")])
     }
 
     /// The oldest settled week whose popup was not shown yet.
@@ -522,7 +523,7 @@ final class League: ObservableObject {
         guard state.pending.contains(where: { $0.weekKey == result.weekKey }) else { return RewardBundle() }
         store.update { s in s.league.pending.removeAll { $0.weekKey == result.weekKey } }
         if !result.reward.isEmpty { economy.grant(result.reward, source: .event) }
-        Analytics.send(name: "league_claim", params: ["tier": League.tierId(result.tier), "place": result.place,
+        Analytics.log(name: "league_claim", params: ["tier": League.tierId(result.tier), "place": result.place,
                                                       "reward": result.reward.summary])
         return result.reward
     }

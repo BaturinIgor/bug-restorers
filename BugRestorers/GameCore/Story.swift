@@ -47,7 +47,7 @@ enum Story {
     static func markSeen(_ beat: StoryBeat) {
         guard !seen(beat.id) else { return }
         SaveStore.shared.update { $0.fun.storySeen.append(beat.id) }
-        Analytics.send(name: "story_beat", params: ["id": beat.id])
+        Analytics.log(name: "story_beat", params: ["id": beat.id])
     }
 
     /// 0-based index of boss `level` among all boss levels (nil if not a boss).

@@ -136,7 +136,7 @@ struct PurchaseFailBanner: View {
         .padding(.horizontal, 16)
         .padding(.top, 54)
         .onAppear {
-            Analytics.send(name: "purchase_fail_banner", params: ["product": failure.product.rawValue, "reason": failure.reason])
+            Analytics.log(name: "purchase_fail_banner", params: ["product": failure.product.rawValue, "reason": failure.reason])
             let at = failure.at
             DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
                 if StoreService.shared.lastFailure?.at == at { withAnimation { StoreService.shared.lastFailure = nil } }

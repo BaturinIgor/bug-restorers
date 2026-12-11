@@ -79,7 +79,7 @@ enum SupportMail {
 
     /// Opens the mail app; `completion(false)` when nothing handled it (the caller offers "copy address").
     static func open(topic: SupportTopic, extra: String? = nil, completion: @escaping (Bool) -> Void = { _ in }) {
-        Analytics.send(name: "support_open", params: ["topic": topic.rawValue])
+        Analytics.log(name: "support_open", params: ["topic": topic.rawValue])
         guard let u = url(topic: topic, extra: extra) else { completion(false); return }
         UIApplication.shared.open(u, options: [:]) { ok in completion(ok) }
     }
@@ -144,7 +144,7 @@ final class ReviewPrompter {
             s.fun.reviewAskedAt = now
             s.fun.reviewAskedVersion = SupportMail.appVersion
         }
-        Analytics.send(name: "review_prompt", params: ["reason": reason])
+        Analytics.log(name: "review_prompt", params: ["reason": reason])
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in
             if let p = self?.presenter { p(); return }
             let scene = UIApplication.shared.connectedScenes

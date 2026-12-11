@@ -26,7 +26,8 @@ struct FameBadge: View {
                 SoundEngine.shared.play(.click)
                 Haptics.shared.tap()
                 open = true
-                Analytics.send(name: "fame_open", params: ["fame_level": fame.level])
+                Analytics.log(name: "fame_open", params: ["fame_level": fame.level])
+                Analytics.screen("fame")
             } label: {
                 ZStack {
                     // Progress to the next fame level as a ring around the plaque.

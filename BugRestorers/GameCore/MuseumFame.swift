@@ -246,9 +246,9 @@ final class MuseumFame: ObservableObject {
         let before = level
         store.update { $0.fame.points += amount }
         let after = level
-        Analytics.send(name: "fame_earn", params: ["amount": amount, "source": source.rawValue, "fame_level": after])
+        Analytics.log(name: "fame_earn", params: ["amount": amount, "source": source.rawValue, "fame_level": after])
         if after > before {
-            Analytics.send(name: "fame_level_up", params: ["fame_level": after, "points": points])
+            Analytics.log(name: "fame_level_up", params: ["fame_level": after, "points": points])
         }
     }
 
@@ -261,7 +261,7 @@ final class MuseumFame: ObservableObject {
             store.update { $0.fame.claimedLevel = max($0.fame.claimedLevel, l) }
             economy.grant(r, source: .achievement)
             total = total + r
-            Analytics.send(name: "fame_reward_claim", params: ["fame_level": l, "reward": r.summary])
+            Analytics.log(name: "fame_reward_claim", params: ["fame_level": l, "reward": r.summary])
         }
         let reached = prestige
         let claimed = store.state.fame.claimedPrestige
@@ -271,7 +271,7 @@ final class MuseumFame: ObservableObject {
                 store.update { $0.fame.claimedPrestige = max($0.fame.claimedPrestige, n) }
                 economy.grant(r, source: .achievement)
                 total = total + r
-                Analytics.send(name: "fame_reward_claim", params: ["fame_level": MuseumFame.maxLevel + n, "reward": r.summary])
+                Analytics.log(name: "fame_reward_claim", params: ["fame_level": MuseumFame.maxLevel + n, "reward": r.summary])
             }
         }
         return total

@@ -598,6 +598,8 @@ extension LiveEvents {
             q.tokens += size
             q.tokenPacksBought += 1
         }
+        Analytics.log(.eventTokenPack(eventId: e.id, eventType: k.rawValue, gems: tokenPackGems(e), size: size,
+                                      packNumber: progress(for: e).tokenPacksBought))
         return true
     }
 
@@ -634,6 +636,7 @@ extension LiveEvents {
         let s = digState(e)
         guard area.contains(where: { !DigEngine.isCleared($0, s, layout) }) else { return nil }
         mutate(e) { q in q.dig?.goldenBrushes -= 1 }
+        Analytics.log(.digToolUsed(eventId: e.id, tool: "golden", floor: s.floor + 1))
         return applyDig(e, cells: area, layers: 3, layout: layout)
     }
 
@@ -647,6 +650,7 @@ extension LiveEvents {
         s.outlined.append(target)
         let updated = s
         mutate(e) { $0.dig = updated }
+        Analytics.log(.digToolUsed(eventId: e.id, tool: "bellows", floor: updated.floor + 1))
         return target
     }
 
@@ -659,6 +663,7 @@ extension LiveEvents {
         s.hintCell = cell
         let updated = s
         mutate(e) { $0.dig = updated }
+        Analytics.log(.digToolUsed(eventId: e.id, tool: "magnifier", floor: updated.floor + 1))
         return cell
     }
 
@@ -704,6 +709,7 @@ extension LiveEvents {
             q.dig = nextState
             q.tokens += tools.brushes
         }
+        Analytics.log(.digFloorComplete(eventId: e.id, floor: k, floors: floors, brushesLeft: eventTokenCount(e)))
         // Floor tier: granted (or held by the clock guard), event_progress / event_complete logged.
         _ = advance(e, by: 1)
         if k >= floors {
@@ -772,6 +778,10 @@ extension LiveEvents {
             if extraLaps > 0 { economy.earn(.coins, extraLaps * BoardRules.extraLapCoins, source: .event) }
             grantBoardMilestones(e)
         }
+        Analytics.log(.boardRoll(eventId: e.id, roll: move.roll, multiplier: mult, tile: move.tile.rawValue,
+                                 reward: move.reward.isEmpty ? "none" : move.reward.summary, coinsLost: move.coinsLost,
+                                 lapsCompleted: move.lapsCompleted, laps: updated.laps, extraRoll: move.extraRoll,
+                                 rollsLeft: eventTokenCount(e)))
         return move
     }
 }

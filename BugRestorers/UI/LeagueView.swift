@@ -546,7 +546,7 @@ struct LeagueResultPopup: View {
                 SoundEngine.shared.play(.fanfare)
                 Haptics.shared.success()
             }
-            Analytics.send(name: "league_result_view", params: ["place": result.place, "moved": moved])
+            Analytics.log(name: "league_result_view", params: ["place": result.place, "moved": moved])
         }
     }
 }

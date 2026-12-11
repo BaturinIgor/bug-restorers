@@ -501,7 +501,7 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
         let out = await StoreService.shared.purchase(.nearMiss, placement: "near_miss")
         guard case .success = out else { return false }
         SaveStore.shared.update { $0.fun.nearMissBought += 1 }
-        Analytics.send(name: "near_miss_offer_bought", params: ["level": key])
+        Analytics.log(name: "near_miss_offer_bought", params: ["level": key])
         applyPackage(offer.package, session)
         return true
     }

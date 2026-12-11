@@ -414,7 +414,7 @@ final class Greenhouse: ObservableObject {
         guard isUnlocked, let p = nextPlot, store.state.maxLevel >= p.level else { return false }
         guard economy.spend(.coins, p.coins, item: "greenhouse_plot_\(state.extraPlots + 1)") else { return false }
         store.update { $0.greenhouse.extraPlots += 1 }
-        Analytics.send(name: "greenhouse_plot", params: ["plots": plotCount])
+        Analytics.log(name: "greenhouse_plot", params: ["plots": plotCount])
         objectWillChange.send()
         return true
     }
@@ -454,7 +454,7 @@ final class Greenhouse: ObservableObject {
             plot.readyAt = ready
             s.greenhouse.plots[index] = plot
         }
-        Analytics.send(name: "greenhouse_plant", params: ["plant": p.id, "tier": p.tier, "free": free ? 1 : 0])
+        Analytics.log(name: "greenhouse_plant", params: ["plant": p.id, "tier": p.tier, "free": free ? 1 : 0])
         objectWillChange.send()
         return true
     }
@@ -504,7 +504,7 @@ final class Greenhouse: ObservableObject {
         guard canWater(index), let a = plots[index].plantedAt, let r = plots[index].readyAt else { return false }
         store.update { s in s.greenhouse.plots[index].watered = true }
         cut(index, seconds: r.timeIntervalSince(a) * max(0, min(0.9, config.waterCut)))
-        Analytics.send(name: "greenhouse_water", params: ["plant": plots[index].plant ?? ""])
+        Analytics.log(name: "greenhouse_water", params: ["plant": plots[index].plant ?? ""])
         return true
     }
 
@@ -537,7 +537,7 @@ final class Greenhouse: ObservableObject {
         guard adSkipsLeft > 0, secondsLeft(index) > 0 else { return false }
         store.update { $0.greenhouse.adSkipsToday += 1 }
         cut(index, seconds: Double(config.adSkipMin) * 60)
-        Analytics.send(name: "greenhouse_ad_skip", params: ["plant": plots[index].plant ?? ""])
+        Analytics.log(name: "greenhouse_ad_skip", params: ["plant": plots[index].plant ?? ""])
         return true
     }
 
@@ -546,8 +546,11 @@ final class Greenhouse: ObservableObject {
     @discardableResult
     func finishWithGems(_ index: Int) -> Bool {
         let cost = gemCost(index)
+        let left = secondsLeft(index)
         guard cost > 0, economy.spend(.gems, cost, item: "greenhouse_finish") else { return false }
         cut(index, seconds: secondsLeft(index) + 1)
+        Analytics.log(.greenhouseSpeedup(plant: plots[index].plant ?? "", method: "gems", cost: cost,
+                                         minutesLeft: Int((left / 60).rounded(.up))))
         return true
     }
 
@@ -557,8 +560,11 @@ final class Greenhouse: ObservableObject {
     func nectarSkip(_ index: Int) -> Bool {
         guard canNectarSkip, secondsLeft(index) > 0 else { return false }
         let price = max(1, config.nectarPerSkip)
+        let left = secondsLeft(index)
         store.update { $0.greenhouse.nectar -= price }
         cut(index, seconds: Double(config.nectarSkipMin) * 60)
+        Analytics.log(.greenhouseSpeedup(plant: plots[index].plant ?? "", method: "nectar", cost: price,
+                                         minutesLeft: Int((left / 60).rounded(.up))))
         return true
     }
 
@@ -600,8 +606,9 @@ final class Greenhouse: ObservableObject {
         if let v = visitor { economy.grant(v.reward, source: .museum) }
         let page = before < t.need && before + 1 >= t.need
         let ms = grantMilestones()
-        Analytics.send(name: "greenhouse_harvest", params: ["plant": id, "tier": p.tier, "page": page ? 1 : 0,
-                                                            "visitor": visitor == nil ? 0 : 1])
+        Analytics.log(name: "greenhouse_harvest", params: ["plant": id, "tier": p.tier, "page": page ? 1 : 0,
+                                                           "visitor": visitor == nil ? 0 : 1, "nectar": nectar,
+                                                           "petals": petals, "pages_done": pagesDone])
         objectWillChange.send()
         return Harvest(plant: id, nectar: nectar, petals: petals, pageCompleted: page, visitor: visitor, milestones: ms)
     }
@@ -624,7 +631,7 @@ final class Greenhouse: ObservableObject {
         }
         for m in due {
             economy.grant(m.reward, source: .museum)
-            Analytics.send(name: "greenhouse_milestone", params: ["pages": m.pages])
+            Analytics.log(name: "greenhouse_milestone", params: ["pages": m.pages])
         }
         return due
     }
@@ -641,6 +648,7 @@ final class Greenhouse: ObservableObject {
         let price = max(1, config.nectarPerLife)
         store.update { $0.greenhouse.nectar -= price }
         economy.earn(.lives, 1, source: .museum)
+        Analytics.log(.greenhouseNectarLife(cost: price))
         objectWillChange.send()
         return true
     }
@@ -652,7 +660,7 @@ final class Greenhouse: ObservableObject {
         var bundle = RewardBundle()
         bundle.packs = [offer.pack: 1]
         economy.grant(bundle, source: .museum)
-        Analytics.send(name: "greenhouse_petals", params: ["pack": offer.pack])
+        Analytics.log(name: "greenhouse_petals", params: ["pack": offer.pack])
         objectWillChange.send()
         return true
     }
@@ -685,7 +693,7 @@ final class Greenhouse: ObservableObject {
             s.greenhouse.dailyGiftClaimed = true
             s.greenhouse.seeds[p.id, default: 0] += 1
         }
-        Analytics.send(name: "greenhouse_daily_gift", params: ["plant": p.id])
+        Analytics.log(name: "greenhouse_daily_gift", params: ["plant": p.id])
         objectWillChange.send()
         return p
     }

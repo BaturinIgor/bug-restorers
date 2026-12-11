@@ -234,7 +234,7 @@ final class LuckyWheel: ObservableObject {
             s.fun.wheelSinceBig = isBig ? 0 : s.fun.wheelSinceBig + 1
         }
         economy.grant(sector.reward, source: kind == .ad ? .ad : .daily)
-        Analytics.send(name: "wheel_spin", params: ["kind": kind.rawValue, "sector": idx, "big": isBig ? 1 : 0])
+        Analytics.log(name: "wheel_spin", params: ["kind": kind.rawValue, "sector": idx, "big": isBig ? 1 : 0])
         objectWillChange.send()
         return idx
     }
@@ -313,7 +313,7 @@ final class SurpriseChest: ObservableObject {
         let total = out.reduce(RewardBundle()) { $0 + $1.reward }
         store.update { $0.fun.surprisePending -= 1 }
         economy.grant(total, source: .chest)
-        Analytics.send(name: "surprise_chest_open", params: ["big": out.contains { $0.big == true } ? 1 : 0])
+        Analytics.log(name: "surprise_chest_open", params: ["big": out.contains { $0.big == true } ? 1 : 0])
         objectWillChange.send()
         return out
     }
@@ -333,7 +333,7 @@ enum Foil {
         guard card.rarity >= cfg.minRarity, unit < cfg.chance else { return false }
         store.update { $0.fun.foil[card.id, default: 0] += 1 }
         if cfg.blestkiBonus > 0 { economy.earn(.blestki, cfg.blestkiBonus, source: .album) }
-        Analytics.send(name: "foil_card", params: ["card_id": card.id, "rarity": card.rarity])
+        Analytics.log(name: "foil_card", params: ["card_id": card.id, "rarity": card.rarity])
         return true
     }
 
@@ -368,6 +368,6 @@ enum NearMiss {
             s.fun.nearMissShownToday += 1
             s.fun.nearMissLastShown = now
         }
-        Analytics.send(name: "near_miss_offer_shown", params: [:])
+        Analytics.log(name: "near_miss_offer_shown", params: [:])
     }
 }

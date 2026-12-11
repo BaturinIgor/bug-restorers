@@ -82,7 +82,7 @@ final class Leaderboards: ObservableObject {
                                          score: $0.score, isMe: $0.player.gamePlayerID == myId) }
             me = local.map { LBEntry(playerId: myId, rank: $0.rank, name: $0.player.displayName, score: $0.score, isMe: true) }
             total = count
-            Analytics.send(name: "lb_view", params: ["board": b.rawValue, "scope": scope.rawValue, "rank": me?.rank ?? 0])
+            Analytics.log(name: "lb_view", params: ["board": b.rawValue, "scope": scope.rawValue, "rank": me?.rank ?? 0])
             for e in list.prefix(25) { loadPhoto(e.player) }
         } catch {
             self.error = true
@@ -118,7 +118,7 @@ final class Leaderboards: ObservableObject {
             store.update { $0.fun.lbRewardedWeeks.append(key) }
             Economy.shared.grant(cfg.reward, source: .event)
             grantedWeekly = cfg.reward
-            Analytics.send(name: "lb_weekly_reward", params: ["rank": local.rank, "total": count])
+            Analytics.log(name: "lb_weekly_reward", params: ["rank": local.rank, "total": count])
         } catch {
             print("[Leaderboards] weekly reward check: \(error.localizedDescription)")
         }

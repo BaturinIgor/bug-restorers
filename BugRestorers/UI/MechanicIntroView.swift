@@ -341,6 +341,6 @@ enum MechanicIntro {
     static func markSeen(_ m: String) {
         guard !SaveStore.shared.state.fun.storySeen.contains(id(m)) else { return }
         SaveStore.shared.update { $0.fun.storySeen.append(id(m)) }
-        Analytics.send(name: "mechanic_intro", params: ["mechanic": m])
+        Analytics.log(name: "mechanic_intro", params: ["mechanic": m])
     }
 }

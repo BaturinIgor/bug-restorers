@@ -430,7 +430,8 @@ struct MuseumView: View {
             HomeMedallion(art: "med_fame", symbol: "star.circle.fill", caption: "\(L("fame.title")) \(fame.level)",
                           badge: fame.hasClaimable && HomeBadgeBudget.allows(.fame) ? .count(1) : .none) {
                 fameOpen = true
-                Analytics.send(name: "fame_open", params: ["fame_level": fame.level])
+                Analytics.log(name: "fame_open", params: ["fame_level": fame.level])
+                Analytics.screen("fame")
             }
             .accessibilityLabel(Text(LF("fame.badge_a11y", fame.level)))
         }

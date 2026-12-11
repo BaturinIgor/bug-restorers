@@ -340,6 +340,8 @@ extension LiveEvents {
         let updated = s
         mutate(e) { $0.merge = updated }
         economy.earn(.coins, order.coins, source: .event)
+        Analytics.log(.mergeOrderDelivered(eventId: e.id, orderIndex: order.index, items: order.items.count,
+                                           coins: order.coins, points: order.points))
         let update = advance(e, by: order.points)
         return MergeDelivery(order: order, coins: order.coins, points: order.points,
                              milestoneRewards: update?.rewards ?? .empty)

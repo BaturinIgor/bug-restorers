@@ -49,6 +49,25 @@ enum AnalyticsEventV2: Equatable {
     case goldenHallTask(task: Int, currency: String, price: Int)
     case mythicProgress(uniqueCards: Int, target: Int, seasons: Int)
     case mythicAwarded(uniqueCards: Int, target: Int, seasons: Int)
+    // Token events (board / dig / merge), greenhouse, photo studio: every player decision in these features.
+    /// One dice roll of the board event: tile landed on, tile reward (after the multiplier), laps crossed.
+    case boardRoll(eventId: String, roll: Int, multiplier: Int, tile: String, reward: String, coinsLost: Int,
+                   lapsCompleted: Int, laps: Int, extraRoll: Bool, rollsLeft: Int)
+    /// Brushes / rolls / gears bought for gems (event_type: dig / board / merge; pack_number: 1-based).
+    case eventTokenPack(eventId: String, eventType: String, gems: Int, size: Int, packNumber: Int)
+    /// Dig tool used: golden (3x3 brush) / bellows (outline) / magnifier (free hint).
+    case digToolUsed(eventId: String, tool: String, floor: Int)
+    /// A dig floor cleared (floor: 1-based; brushes_left: brushes in hand after the floor's tool reward).
+    case digFloorComplete(eventId: String, floor: Int, floors: Int, brushesLeft: Int)
+    /// A merge order delivered (order_index: running order number, items: number of items in it).
+    case mergeOrderDelivered(eventId: String, orderIndex: Int, items: Int, coins: Int, points: Int)
+    /// A greenhouse plant sped up: method gems / nectar (ad skips are greenhouse_ad_skip).
+    case greenhouseSpeedup(plant: String, method: String, cost: Int, minutesLeft: Int)
+    /// Nectar exchanged for a life.
+    case greenhouseNectarLife(cost: Int)
+    /// A photo-studio fragment finished (fragment: 1-based; is_new: first clear of that fragment).
+    case photoFragment(difficulty: String, source: String, fragment: Int, fragments: Int, done: Int, moves: Int,
+                       isNew: Bool, challenge: Bool)
 
     var name: String {
         switch self {
@@ -90,6 +109,14 @@ enum AnalyticsEventV2: Equatable {
         case .goldenHallTask: return "golden_hall_task"
         case .mythicProgress: return "mythic_progress"
         case .mythicAwarded: return "mythic_awarded"
+        case .boardRoll: return "board_roll"
+        case .eventTokenPack: return "event_token_pack"
+        case .digToolUsed: return "dig_tool_used"
+        case .digFloorComplete: return "dig_floor_complete"
+        case .mergeOrderDelivered: return "merge_order_delivered"
+        case .greenhouseSpeedup: return "greenhouse_speedup"
+        case .greenhouseNectarLife: return "greenhouse_nectar_life"
+        case .photoFragment: return "photo_fragment"
         }
     }
 
@@ -160,6 +187,25 @@ enum AnalyticsEventV2: Equatable {
             return ["task": task, "currency": currency, "price": price]
         case let .mythicProgress(u, t, s), let .mythicAwarded(u, t, s):
             return ["unique_cards": u, "target": t, "seasons": s]
+        case let .boardRoll(eventId, roll, multiplier, tile, reward, coinsLost, lapsCompleted, laps, extraRoll, rollsLeft):
+            return ["event_id": eventId, "roll": roll, "multiplier": multiplier, "tile": tile, "reward": reward,
+                    "coins_lost": coinsLost, "laps_completed": lapsCompleted, "laps": laps,
+                    "extra_roll": b(extraRoll), "rolls_left": rollsLeft]
+        case let .eventTokenPack(eventId, eventType, gems, size, packNumber):
+            return ["event_id": eventId, "event_type": eventType, "gems": gems, "size": size, "pack_number": packNumber]
+        case let .digToolUsed(eventId, tool, floor):
+            return ["event_id": eventId, "tool": tool, "floor": floor]
+        case let .digFloorComplete(eventId, floor, floors, brushesLeft):
+            return ["event_id": eventId, "floor": floor, "floors": floors, "brushes_left": brushesLeft]
+        case let .mergeOrderDelivered(eventId, orderIndex, items, coins, points):
+            return ["event_id": eventId, "order_index": orderIndex, "items": items, "coins": coins, "points": points]
+        case let .greenhouseSpeedup(plant, method, cost, minutesLeft):
+            return ["plant": plant, "method": method, "cost": cost, "minutes_left": minutesLeft]
+        case let .greenhouseNectarLife(cost):
+            return ["cost": cost]
+        case let .photoFragment(difficulty, source, fragment, fragments, done, moves, isNew, challenge):
+            return ["difficulty": difficulty, "source": source, "fragment": fragment, "fragments": fragments,
+                    "done": done, "moves": moves, "is_new": b(isNew), "challenge": b(challenge)]
         }
     }
 }
@@ -189,6 +235,15 @@ extension Analytics {
     static var lastV2Events: [AnalyticsEventV2] {
         get { AnalyticsV2Buffer.events }
         set { AnalyticsV2Buffer.events = newValue }
+    }
+
+    /// Logs a feature event declared by name (greenhouse, fame, league, treats...) with the common parameters,
+    /// like the typed events. Use instead of `send(name:params:)`, which sends the parameters as they are.
+    static func log(name: String, params: [String: Any]) {
+        guard isEnabled else { return }
+        var all = commonParams()
+        for (k, v) in params { all[k] = v }
+        send(name: name, params: all)
     }
 
     static func setUserProperty(_ property: UserPropertyV2, _ value: String?) {

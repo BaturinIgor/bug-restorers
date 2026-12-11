@@ -108,6 +108,7 @@ final class PhotoStudio: ObservableObject {
         let n = fragmentCount(store.state.photos.photos[i])
         guard (0..<n).contains(fragment) else { return false }
         var completedNow = false
+        let isNew = !store.state.photos.photos[i].fragmentsDone.contains(fragment)
         store.update { s in
             var p = s.photos.photos[i]
             let was = Set(p.fragmentsDone).count >= n
@@ -117,6 +118,11 @@ final class PhotoStudio: ObservableObject {
             completedNow = !was && Set(p.fragmentsDone).count >= n
             s.photos.photos[i] = p
         }
+        let saved = store.state.photos.photos[i]
+        Analytics.log(.photoFragment(difficulty: (PhotoDifficulty(rawValue: saved.difficulty) ?? .easy).analyticsName,
+                                     source: saved.source, fragment: fragment + 1, fragments: n,
+                                     done: Set(saved.fragmentsDone).count, moves: moves, isNew: isNew,
+                                     challenge: saved.fromChallenge))
         guard completedNow else { return false }
         let p = store.state.photos.photos[i]
         let diff = (PhotoDifficulty(rawValue: p.difficulty) ?? .easy).analyticsName

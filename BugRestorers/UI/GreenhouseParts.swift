@@ -24,7 +24,8 @@ struct GreenhouseSlot: View {
                           caption: L("gh.title"), badge: gh.hasAction ? .count(max(1, gh.readyCount)) : .none,
                           wobble: gh.readyCount > 0) {
                 open = true
-                Analytics.send(name: "greenhouse_open", params: ["ready": gh.readyCount])
+                Analytics.log(name: "greenhouse_open", params: ["ready": gh.readyCount])
+                Analytics.screen("greenhouse")
             }
             .accessibilityLabel(Text(L("gh.title")))
             .fullScreenCover(isPresented: $open) { GreenhouseView() }
