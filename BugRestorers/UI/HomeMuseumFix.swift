@@ -239,8 +239,8 @@ struct MuseumDecorPerks: View {
         }
         .font(Theme.font(12, .heavy))
         .foregroundColor(variant == .premium ? Theme.purple : Theme.goldDark)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        .lineLimit(2)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private func icon(_ art: String, fallback: String, tint: Color) -> some View {

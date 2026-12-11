@@ -1451,16 +1451,19 @@ struct MuseumTaskSheet: View {
                 Text(L("decor.\(opt.variant.rawValue)"))
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
                 if !opt.variant.isFree {
                     MuseumDecorPerks(variant: opt.variant)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // One fixed, narrow button column: "Free" used to take half the row and squeeze the names to "Класс…".
             actionButton(t, opt.variant, owned: owned, chosen: chosen)
-                .fixedSize()
-                .layoutPriority(1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: compact ? 96 : 108)
                 // Greyed and not tappable while the stars are short (owner, build 76).
                 .disabled(locked)
                 .saturation(locked ? 0 : 1)
