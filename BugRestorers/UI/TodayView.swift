@@ -143,13 +143,19 @@ struct TodayChip<Content: View>: View {
 /// Painted round "go" mark at the end of a tappable row.
 struct TodayChevron: View {
     var body: some View {
-        Image(systemName: "chevron.forward")
-            .font(.system(size: 13, weight: .heavy))
-            .foregroundColor(.white)
-            .frame(width: 26, height: 26)
-            .background(Circle().fill(Theme.goldGradient))
-            .overlay(Circle().strokeBorder(Theme.goldDark, lineWidth: 1.5))
-            .shadow(color: .black.opacity(0.25), radius: 1, x: 0, y: 1)
+        if UIKitArt.has("ui_arrow_small") {
+            KitArrow(direction: .forward, size: 24)
+                .frame(width: 26, height: 26)
+                .shadow(color: .black.opacity(0.25), radius: 1, x: 0, y: 1)
+        } else {
+            Image(systemName: "chevron.forward")
+                .font(.system(size: 13, weight: .heavy))
+                .foregroundColor(.white)
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(Theme.goldGradient))
+                .overlay(Circle().strokeBorder(Theme.goldDark, lineWidth: 1.5))
+                .shadow(color: .black.opacity(0.25), radius: 1, x: 0, y: 1)
+        }
     }
 }
 

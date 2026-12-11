@@ -286,6 +286,9 @@ enum KitSymbol {
         case "scissors": return "decor_ribbon"
         case "rectangle.and.pencil.and.ellipsis": return "decor_plaque"
         case "line.3.horizontal": return "decor_rope"
+        // Art 426.
+        case "nosign": return "it_no_ads"
+        case "rectangle.on.rectangle.angled": return "ev_double"
         default: return nil
         }
     }
@@ -296,14 +299,17 @@ enum KitSymbol {
 struct PaintedGlyph: View {
     let systemName: String
     var scale: CGFloat = 1.3
+    /// Explicit painted art that wins over the global `KitSymbol` map (for generic names like leaf/drop).
+    var art: String? = nil
 
-    init(systemName: String, scale: CGFloat = 1.3) {
+    init(systemName: String, scale: CGFloat = 1.3, art: String? = nil) {
         self.systemName = systemName
         self.scale = scale
+        self.art = art
     }
 
     var body: some View {
-        if let art = KitSymbol.art(systemName), UIKitArt.has(art) {
+        if let art = art ?? KitSymbol.art(systemName), UIKitArt.has(art) {
             Image(systemName: systemName)
                 .hidden()
                 .overlay(KitImage(name: art).scaleEffect(scale))
@@ -314,6 +320,35 @@ struct PaintedGlyph: View {
 }
 
 /// A kit PNG scaled to fit (no MainActor cache needed).
+/// Small painted gold chevron (art 426 `ui_arrow_small`, drawn pointing right) for row arrows and
+/// drop-downs; SF chevron fallback. `.forward` mirrors in RTL like `chevron.forward`, `.right` never does.
+struct KitArrow: View {
+    enum Direction { case forward, right, down }
+    var direction: Direction = .forward
+    var size: CGFloat = 16
+
+    var body: some View {
+        if UIKitArt.has("ui_arrow_small") {
+            switch direction {
+            case .forward:
+                KitImage(name: "ui_arrow_small")
+                    .frame(width: size, height: size)
+                    .flipsForRightToLeftLayoutDirection(true)
+            case .right:
+                KitImage(name: "ui_arrow_small")
+                    .frame(width: size, height: size)
+            case .down:
+                KitImage(name: "ui_arrow_small")
+                    .frame(width: size, height: size)
+                    .rotationEffect(.degrees(90))
+            }
+        } else {
+            Image(systemName: direction == .down ? "chevron.down" : (direction == .right ? "chevron.right" : "chevron.forward"))
+                .font(.system(size: size * 0.8, weight: .heavy))
+        }
+    }
+}
+
 struct KitImage: View {
     let name: String
     var body: some View {
@@ -511,6 +546,7 @@ extension ProductID {
         case .monthlyPass: return "it_icon_calendar"
         case .vipWeekly, .vipMonthly, .vipYearly: return "it_icon_crown"
         case .nearMiss: return "it_heart"
+        case .noAds: return "it_no_ads"
         default: return nil
         }
     }

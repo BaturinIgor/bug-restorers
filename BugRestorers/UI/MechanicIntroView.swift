@@ -246,11 +246,17 @@ enum MechanicDemoPainter {
                 }
             }
             if let s = c.special, let sym = symbol(s) {
-                let img = ctx.resolve(Image(systemName: sym))
                 var g = ctx
                 g.opacity = 0.95
-                let d = cell * 0.42
-                g.draw(img, in: CGRect(x: rr.midX - d / 2, y: rr.midY - d / 2, width: d, height: d))
+                if let name = art(s), let ui = UIKitArt.image(name) {
+                    // Painted cell-mechanic icon (art 426), a bit larger than the SF glyph it replaces.
+                    let d = cell * 0.6
+                    g.draw(Image(uiImage: ui), in: CGRect(x: rr.midX - d / 2, y: rr.midY - d / 2, width: d, height: d))
+                } else {
+                    let img = ctx.resolve(Image(systemName: sym))
+                    let d = cell * 0.42
+                    g.draw(img, in: CGRect(x: rr.midX - d / 2, y: rr.midY - d / 2, width: d, height: d))
+                }
             }
             if c.special == "frame" {
                 ctx.fill(Path(roundedRect: rr.insetBy(dx: cell * 0.32, dy: -2), cornerRadius: 3), with: .color(Theme.goldDark))
@@ -302,6 +308,22 @@ enum MechanicDemoPainter {
                 g.draw(Text(label).font(Theme.display(22)).foregroundColor(Theme.goldLight),
                        at: CGPoint(x: c.x, y: c.y - cell * 0.4 - CGFloat(u) * cell * 0.6))
             }
+        }
+    }
+
+    /// Painted icon for a demo cell special (nil = SF symbol or no painted art yet).
+    static func art(_ s: String) -> String? {
+        switch s {
+        case "double": return "mech_double"
+        case "sleeper": return "mech_sleep"
+        case "crumb": return "mech_crumbs"
+        case "arrow_down": return "mech_arrow"
+        case "mold": return "mech_mold"
+        case "hard": return "mech_hard"
+        case "varnish": return "it_sparkle"
+        case "lock": return "ic_lock"
+        case "key": return "it_icon_key"
+        default: return nil
         }
     }
 

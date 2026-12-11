@@ -243,7 +243,7 @@ struct VIPView: View {
         case "heart.fill": return "it_heart"
         case "crown.fill": return "it_frame_gold"
         case "play.rectangle.fill": return "it_icon_ad_clapper"
-        case "nosign": return "ui_badge_lock"
+        case "nosign": return "it_no_ads"
         case "arrow.counterclockwise.circle.fill": return "ui_round_play"
         case "paintbrush.pointed.fill": return "medal_brush"
         case "arrow.uturn.backward": return BoosterID.undo.artName

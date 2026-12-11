@@ -202,8 +202,7 @@ struct SettingsView: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(Theme.goldGradient))
-                Image(systemName: "chevron.forward")
-                    .font(.system(size: 13, weight: .heavy))
+                KitArrow(direction: .forward, size: 16)
                     .foregroundColor(Theme.inkSoft)
             }
             .padding(.horizontal, 8)

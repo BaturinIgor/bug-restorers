@@ -179,7 +179,7 @@ struct EventCard: View {
                         Circle()
                             .fill(LinearGradient(colors: [kind.accent.opacity(0.7), kind.accent], startPoint: .top, endPoint: .bottom))
                             .frame(width: 56, height: 56)
-                        PaintedGlyph(systemName: kind.symbolName)
+                        PaintedGlyph(systemName: kind.symbolName, art: kind.symbolName == "square.grid.3x3.fill" ? "ev_double" : nil)
                             .font(.system(size: 24, weight: .bold))
                             .foregroundColor(.white)
                     }

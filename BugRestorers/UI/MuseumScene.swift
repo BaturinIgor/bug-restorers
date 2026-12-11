@@ -67,6 +67,20 @@ enum DecorPainter {
         return UIKitArt.has(name) ? name : nil
     }
 
+    /// Painted icon for the decor choice popup, passed explicitly so the global SF map (leaf -> seed,
+    /// drop -> water) does not hijack plant / fountain; nil = PaintedGlyph's usual lookup.
+    static func iconArt(_ kind: Kind) -> String? {
+        switch kind {
+        case .floor: return "decor_icon_floor"
+        case .rug: return "decor_icon_rug"
+        case .plant: return "decor_plant"
+        case .fountain: return "decor_fountain"
+        case .wall: return "decor_wall"
+        case .column: return "decor_column"
+        default: return nil
+        }
+    }
+
     /// SF Symbol for a decor kind: the item icon in the decor choice popup.
     static func symbol(_ kind: Kind) -> String {
         switch kind {

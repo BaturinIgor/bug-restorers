@@ -658,7 +658,8 @@ struct GoldenTaskRow: View {
                     .padding(22)
                     .shadow(color: .black.opacity(0.3), radius: 2, y: 2)
             } else {
-                PaintedGlyph(systemName: DecorPainter.symbol(DecorPainter.kind(variantDef(v)?.template ?? "")))
+                PaintedGlyph(systemName: DecorPainter.symbol(DecorPainter.kind(variantDef(v)?.template ?? "")),
+                             art: DecorPainter.iconArt(DecorPainter.kind(variantDef(v)?.template ?? "")))
                     .font(.system(size: 40, weight: .bold))
                     .foregroundColor(rose ? Color(hex: "#B76E79") : Theme.goldDark)
             }

@@ -358,7 +358,7 @@ struct EventHeroCard: View {
                         .frame(height: 96)
                         .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
                 } else {
-                    PaintedGlyph(systemName: kind.symbolName)
+                    PaintedGlyph(systemName: kind.symbolName, art: kind.symbolName == "square.grid.3x3.fill" ? "ev_double" : nil)
                         .font(.system(size: 54, weight: .bold))
                         .foregroundColor(.white)
                 }
@@ -429,7 +429,7 @@ struct EventTile: View {
                 Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
             } else {
                 Circle().fill(LinearGradient(colors: [kind.accent.opacity(0.7), kind.accent], startPoint: .top, endPoint: .bottom))
-                PaintedGlyph(systemName: kind.symbolName)
+                PaintedGlyph(systemName: kind.symbolName, art: kind.symbolName == "square.grid.3x3.fill" ? "ev_double" : nil)
                     .font(.system(size: size * 0.42, weight: .bold))
                     .foregroundColor(.white)
             }

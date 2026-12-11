@@ -191,8 +191,7 @@ struct GalleryView: View {
                             .foregroundColor(Theme.goldLight)
                     }
                     .frame(maxWidth: .infinity)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 12, weight: .heavy))
+                    KitArrow(direction: .down, size: 15)
                         .foregroundColor(Theme.goldLight)
                 }
                 .padding(.horizontal, 14)

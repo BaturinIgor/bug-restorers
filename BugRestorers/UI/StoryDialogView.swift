@@ -71,6 +71,10 @@ struct StoryDialogView: View {
                         .frame(width: 136, height: 136)
                         .scaleEffect(x: line.isVillain ? -1 : 1, y: 1)
                         .scaleEffect(y: breathe ? 1.025 : 1, anchor: .bottom)
+                } else if UIKitArt.has("ui_avatar_unknown") {
+                    KitImage(name: "ui_avatar_unknown")
+                        .frame(width: 120, height: 120)
+                        .frame(width: 136, height: 136)
                 } else {
                     Image(systemName: line.isVillain ? "cloud.fill" : "person.fill")
                         .font(.system(size: 64))

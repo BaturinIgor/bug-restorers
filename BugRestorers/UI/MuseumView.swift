@@ -300,8 +300,7 @@ struct MuseumView: View {
                         .padding(.vertical, 1)
                         .background(Capsule().fill(Color.black.opacity(0.35)))
                 }
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 13, weight: .heavy))
+                KitArrow(direction: .down, size: 16)
             }
             .foregroundColor(Theme.goldLight)
             .shadow(color: .black.opacity(0.6), radius: 2)
@@ -378,8 +377,7 @@ struct MuseumView: View {
                             .foregroundColor(.white)
                             .fixedSize()
                             .accessibilityLabel(Text(LF("museum.stars_balance", museum.stars)))
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .heavy))
+                            KitArrow(direction: .right, size: 15)
                                 .foregroundColor(Theme.goldLight)
                         }
                     }
@@ -1423,7 +1421,8 @@ struct MuseumTaskSheet: View {
                     // variant's own colours inside the tier frame, not an empty frame on a dark square.
                     ZStack {
                         LinearGradient(colors: [Theme.creamDark, Theme.cream], startPoint: .top, endPoint: .bottom)
-                        PaintedGlyph(systemName: DecorPainter.symbol(DecorPainter.kind(opt.template)))
+                        PaintedGlyph(systemName: DecorPainter.symbol(DecorPainter.kind(opt.template)),
+                                     art: DecorPainter.iconArt(DecorPainter.kind(opt.template)))
                             .font(.system(size: 24, weight: .bold))
                             .foregroundStyle(DecorPainter.color(opt.params, "color", Theme.goldDark),
                                              DecorPainter.color(opt.params, "color2", Theme.accentDark))

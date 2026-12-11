@@ -39,11 +39,9 @@ struct SupportView: View {
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 4)
-                            // chevron.forward follows the reading direction (points left in RTL by itself;
-                            // no extra flip, which would turn it back).
-                            Image(systemName: "chevron.forward")
-                                .font(.system(size: 13, weight: .bold))
-                                .opacity(0.6)
+                            // Forward arrow follows the reading direction (KitArrow mirrors it in RTL).
+                            KitArrow(direction: .forward, size: 16)
+                                .opacity(0.85)
                         }
                     }
                     .buttonStyle(SupportRowStyle(highlighted: t == preset))

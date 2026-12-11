@@ -539,7 +539,8 @@ struct SideButton: View {
         // Event kinds without their own icon art (the SF symbol in ink read as a black blob on the
         // purple/teal event circle, e.g. the stamp event's "seal.fill").
         "seal.fill": "it_icon_gift", "puzzlepiece.fill": "it_icon_gift", "photo.artframe": "it_frame_gold",
-        "rectangle.on.rectangle.angled": "it_icon_gift", "paintbrush.fill": "it_icon_gift", "dice.fill": "it_icon_gift"
+        "rectangle.on.rectangle.angled": "ev_double", "square.grid.3x3.fill": "ev_double",
+        "paintbrush.fill": "it_icon_gift", "dice.fill": "it_icon_gift"
     ]
 
     var body: some View {
