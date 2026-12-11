@@ -11,6 +11,8 @@
 //
 
 import SwiftUI
+import UIKit
+import CoreImage
 
 /// The level the home / museum "Play · N" button starts (HomeView.currentLevel, MuseumView.level).
 enum CampaignCursor {
@@ -138,5 +140,384 @@ struct WinCoinTileKey: PreferenceKey {
     static let defaultValue: CGPoint? = nil
     static func reduce(value: inout CGPoint?, nextValue: () -> CGPoint?) {
         value = value ?? nextValue()
+    }
+}
+
+// MARK: - Review 9: game screen backdrop
+
+/// Game screen background: the current painting's hall (`hall_<id>_restored`, else `bg_office` / `bg_home`),
+/// downscaled + blurred + darkened once off the main thread, with a vignette. Flat museum brown until it is ready.
+struct GameBackdrop: View {
+    let hall: String
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            Color(hex: "#1C1310")
+            if let image {
+                Color.clear
+                    .overlay(Image(uiImage: image).resizable().interpolation(.medium).scaledToFill())
+                    .clipped()
+                    .transition(.opacity)
+            }
+            Color.black.opacity(0.22)
+            RadialGradient(colors: [Color.clear, Color.black.opacity(0.72)], center: .center,
+                           startRadius: 140, endRadius: 560)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .task(id: hall) {
+            if let cached = GameBackdropRenderer.cached(hall) {
+                image = cached
+                return
+            }
+            let key = hall
+            let made: CGImage? = await Task.detached(priority: .userInitiated) {
+                GameBackdropRenderer.render(hall: key)
+            }.value
+            guard let made else { return }
+            let ui = UIImage(cgImage: made)
+            GameBackdropRenderer.store(ui, for: key)
+            withAnimation(.easeOut(duration: 0.25)) { image = ui }
+        }
+    }
+}
+
+/// Soft (blurred, darkened) copy of a hall painting for the game backdrop. One entry cached (the current hall).
+enum GameBackdropRenderer {
+    private static let context = CIContext(options: nil)
+    private static let lock = NSLock()
+    private static var last: (hall: String, image: UIImage)?
+
+    static func cached(_ hall: String) -> UIImage? {
+        lock.lock(); defer { lock.unlock() }
+        return last?.hall == hall ? last?.image : nil
+    }
+
+    static func store(_ image: UIImage, for hall: String) {
+        lock.lock(); defer { lock.unlock() }
+        last = (hall, image)
+    }
+
+    static func render(hall: String) -> CGImage? {
+        for name in ["hall_\(hall)_restored", "bg_office", "bg_home"] where UIKitArt.has(name) {
+            guard let cg = UIKitArt.image(name)?.cgImage else { continue }
+            if let out = soften(cg) { return out }
+        }
+        return nil
+    }
+
+    private static func soften(_ cg: CGImage) -> CGImage? {
+        let src = CIImage(cgImage: cg)
+        let s = min(1, 420 / CGFloat(max(1, cg.width)))
+        let small = src.transformed(by: CGAffineTransform(scaleX: s, y: s))
+        let rect = small.extent.integral
+        let out = small.clampedToExtent()
+            .applyingGaussianBlur(sigma: 6)
+            .applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 0.9, kCIInputBrightnessKey: -0.1])
+            .cropped(to: rect)
+        return context.createCGImage(out, from: rect)
+    }
+}
+
+/// Warm light behind the board's gold frame (the "stage" on the backdrop).
+struct GameBoardStageGlow: View {
+    var body: some View {
+        RadialGradient(colors: [Theme.goldLight.opacity(0.22), Theme.goldLight.opacity(0.06), Color.clear],
+                       center: .center, startRadius: 30, endRadius: 280)
+            .padding(-24)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Review 9: level start
+
+/// The squad on level_start: painted tiles with the bug, its name and a "x N" charge badge; tapping a tile shows
+/// that bug's ability under the row (first bug by default).
+struct LevelStartSquadRow: View {
+    let squad: [Species]
+    let charges: [Species: Int]
+    @State private var picked: Species?
+
+    var body: some View {
+        let shown = picked ?? squad.first
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                ForEach(squad) { s in
+                    tile(s, on: s == shown)
+                }
+            }
+            if let shown {
+                Text(L(shown.ruleKey))
+                    .font(Theme.font(13, .bold))
+                    .foregroundColor(Theme.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.9)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .id(shown)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: picked)
+    }
+
+    private func tile(_ s: Species, on: Bool) -> some View {
+        Button {
+            picked = s
+            Haptics.shared.selection()
+        } label: {
+            VStack(spacing: 1) {
+                SquadBugView(species: s)
+                    .frame(width: 40, height: 40)
+                Text(s.displayName)
+                    .font(Theme.font(12, .heavy))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .padding(.horizontal, 4)
+            .padding(.top, 8)
+            .padding(.bottom, 6)
+            .frame(maxWidth: 74)
+            .background(TodayTileBackground(art: on ? "panel_gold" : "ui_reward_tile", fallback: Theme.cream))
+            .overlay(alignment: .topTrailing) {
+                Text("x\(charges[s] ?? 0)")
+                    .font(Theme.display(14))
+                    .foregroundColor(.white)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(Theme.green))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5))
+                    .offset(x: 4, y: -6)
+                    .environment(\.layoutDirection, .leftToRight)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("\(s.displayName), x\(charges[s] ?? 0)"))
+        .accessibilityHint(Text(L(s.ruleKey)))
+    }
+}
+
+/// Net / Anthill on level_start (review 9): one painted card per unlocked pre-level booster, with the booster art,
+/// name, a one-line effect and a tick socket; out of stock -> the coin / gem buy buttons (same economy as
+/// `PreLevelBoosterPicker`: max 2, bought here and selected at once).
+struct LevelStartBoosterCards: View {
+    @Binding var selected: Set<BoosterID>
+    let isBoss: Bool
+    @ObservedObject private var economy = Economy.shared
+
+    private var available: [BoosterID] { BoosterID.preLevel.filter { economy.isBoosterUnlocked($0) } }
+
+    var body: some View {
+        if !available.isEmpty {
+            VStack(spacing: 6) {
+                Text(L("level.boosters"))
+                    .font(Theme.font(14, .heavy))
+                    .foregroundColor(Theme.inkSoft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                ForEach(available) { b in
+                    card(b)
+                }
+            }
+        }
+    }
+
+    private func toggle(_ b: BoosterID) {
+        if selected.contains(b) {
+            selected.remove(b)
+        } else if selected.count < PreLevelBoosterPicker.maxSelected {
+            selected.insert(b)
+        }
+        Haptics.shared.selection()
+    }
+
+    private func buy(_ b: BoosterID, gems: Bool) {
+        let ok = gems ? economy.buyBoosterWithGems(b) : economy.buyBoosterWithCoins(b)
+        if ok {
+            SoundEngine.shared.play(.coin)
+            Haptics.shared.success()
+            selected.insert(b)
+        } else if gems {
+            GemsFeedback.notEnoughGems()
+        } else {
+            Haptics.shared.warning()
+            AppRouter.shared.showToast(L("common.not_enough_coins"))
+        }
+    }
+
+    private func card(_ b: BoosterID) -> some View {
+        let count = economy.boosterCount(b)
+        let on = selected.contains(b)
+        let recommended = isBoss && b == .anthill
+        return HStack(spacing: 8) {
+            Button {
+                if count > 0 { toggle(b) } else { Haptics.shared.warning() }
+            } label: {
+                HStack(spacing: 8) {
+                    SymbolArt(b.symbolName, art: b.artName, size: 30, color: Theme.ink, weight: .bold)
+                        .frame(width: 46, height: 46)
+                        .overlay(alignment: .bottomTrailing) {
+                            if count > 0 {
+                                Text("x\(count)")
+                                    .font(Theme.display(13))
+                                    .foregroundColor(.white)
+                                    .monospacedDigit()
+                                    .fixedSize()
+                                    .padding(.horizontal, 5)
+                                    .background(Capsule().fill(Theme.ink.opacity(0.8)))
+                                    .offset(x: 4, y: 2)
+                                    .environment(\.layoutDirection, .leftToRight)
+                            }
+                        }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(b.displayName)
+                            .font(Theme.font(16, .heavy))
+                            .foregroundColor(Theme.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                        Text(b.descriptionText)
+                            .font(Theme.font(13, .bold))
+                            .foregroundColor(Theme.inkSoft)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.92)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if count > 0 { tick(on) }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(b.displayName))
+            .accessibilityHint(Text(L(b.ruleKey)))
+            .accessibilityAddTraits(on ? .isSelected : [])
+            if count == 0 {
+                buyButtons(b)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(TodayTileBackground(art: on ? "panel_gold" : "ui_reward_tile", fallback: Theme.cream))
+        .overlay {
+            if recommended {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.red, lineWidth: 2.5)
+            }
+        }
+        .overlay(alignment: .top) {
+            if recommended {
+                Text(L("level.recommended"))
+                    .font(Theme.font(12, .heavy))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(Theme.red))
+                    .offset(y: -9)
+            }
+        }
+        .padding(.top, recommended ? 6 : 0)
+    }
+
+    /// Painted check (ui_badge_check) when selected, an empty gold socket otherwise.
+    @ViewBuilder private func tick(_ on: Bool) -> some View {
+        ZStack {
+            Circle().fill(Color.black.opacity(0.12))
+            Circle().strokeBorder(Theme.goldDark, lineWidth: 2)
+            if on { TodayCheckBadge(size: 30) }
+        }
+        .frame(width: 30, height: 30)
+    }
+
+    private func buyButtons(_ b: BoosterID) -> some View {
+        VStack(spacing: 4) {
+            if economy.canBuyWithCoins(b) {
+                Button {
+                    buy(b, gems: false)
+                } label: {
+                    HStack(spacing: 3) {
+                        CoinIcon(size: 15)
+                        Text("\(economy.boosterPrice(b))").monospacedDigit().lineLimit(1).fixedSize()
+                    }
+                }
+                .buttonStyle(BulgeButtonStyle(kind: .primary, fontSize: 13))
+            }
+            if FeatureGate.shared.isRevealed(.gems) || !economy.canBuyWithCoins(b) {
+                Button {
+                    buy(b, gems: true)
+                } label: {
+                    HStack(spacing: 3) {
+                        GemIcon(size: 15)
+                        Text("\(economy.boosterPriceGems(b))").monospacedDigit().lineLimit(1).fixedSize()
+                    }
+                }
+                .buttonStyle(BulgeButtonStyle(kind: .blue, fontSize: 13))
+            }
+        }
+        .fixedSize()
+    }
+}
+
+// MARK: - Review 9: rescue preview frame
+
+/// The rescue screen's mini board in the painted gold frame (`it_frame_gold`, 9-slice), gold-gradient fallback.
+struct RescueBoardFrame<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        if UIKitArt.has("it_frame_gold") {
+            content
+                .padding(8)
+                .background(RoundedRectangle(cornerRadius: 4).fill(Color(hex: "#2A1D16")).padding(5))
+                .overlay(SlicedArt(name: "it_frame_gold", caps: EdgeInsets(top: 48, leading: 48, bottom: 48, trailing: 48),
+                                   scale: 3).allowsHitTesting(false))
+                .shadow(color: .black.opacity(0.3), radius: 3, x: 0, y: 2)
+        } else {
+            content
+                .padding(3)
+                .background(RoundedRectangle(cornerRadius: 6).fill(Theme.goldFrameGradient))
+        }
+    }
+}
+
+// MARK: - Review 9: win gift tiles
+
+/// Win screen gifts (booster gifts "x2", blestki) as painted reward tiles with a bow badge, like the reward row.
+struct WinGiftTile: View {
+    let art: String?
+    let symbol: String
+    let value: String
+    let a11y: String
+
+    var body: some View {
+        WinRewardTile {
+            SymbolArt(symbol, art: art, size: 26, color: Theme.blueDark, weight: .heavy)
+        } value: {
+            Text(value)
+                .font(Theme.display(22))
+                .foregroundColor(Theme.ink)
+                .monospacedDigit()
+                .environment(\.layoutDirection, .leftToRight)
+        }
+        .overlay(alignment: .topTrailing) {
+            if UIKitArt.has("ui_badge_bow") {
+                KitImage(name: "ui_badge_bow")
+                    .frame(width: 24, height: 24)
+                    .offset(x: 6, y: -6)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(a11y))
     }
 }

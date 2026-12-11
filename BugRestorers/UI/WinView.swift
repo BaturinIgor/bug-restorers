@@ -873,7 +873,8 @@ struct WinView: View {
                 .juiceWobble(step >= 3, angle: 3, period: 1.6)
                 .opacity(step >= 3 ? 1 : 0)
             }
-            PrimaryButton(L("common.next"), systemImage: "arrow.forward", kind: .green, fullWidth: true, fontSize: 24) {
+            // Review 9: plain "Next" (the SF arrow read as a text glyph).
+            PrimaryButton(L("common.next"), kind: .green, fullWidth: true, fontSize: 24) {
                 goNext()
             }
             .juicePulse(step >= 7, amount: 0.04, period: 1.2)
@@ -898,11 +899,22 @@ struct WinMetaRows: View {
     var body: some View {
         if let r = bridge.winResult {
             VStack(spacing: 6) {
-                if r.blestkiGained > 0 && FeatureGate.shared.isRevealed(.collections) {
-                    row(icon: "sparkles", art: BlestkiIcon.artName, tint: Theme.purple, text: LF("win.blestki", r.blestkiGained))
-                }
-                ForEach(Array(r.boosterGifts.enumerated()), id: \.offset) { _, b in
-                    row(icon: b.symbolName, art: b.artName, tint: Theme.blueDark, text: LF("win.booster_gift", b.displayName))
+                // Review 9: gifts as painted reward tiles (bow badge), like the reward row above, instead of
+                // "Gift: Net x2" text lines.
+                let blestki = r.blestkiGained > 0 && FeatureGate.shared.isRevealed(.collections)
+                if blestki || !r.boosterGifts.isEmpty {
+                    HStack(spacing: 8) {
+                        if blestki {
+                            WinGiftTile(art: BlestkiIcon.artName, symbol: "sparkles", value: "+\(r.blestkiGained)",
+                                        a11y: LF("win.blestki", r.blestkiGained))
+                        }
+                        ForEach(Array(r.boosterGifts.enumerated()), id: \.offset) { _, b in
+                            WinGiftTile(art: b.artName, symbol: b.symbolName, value: "x2",
+                                        a11y: LF("win.booster_gift", b.displayName))
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
                 }
                 if r.isTryOn, let id = controller.launch.tryOn?.skinId {
                     row(icon: "tshirt.fill", tint: Theme.accentDark,

@@ -57,7 +57,10 @@ struct LevelStartPopup: View {
                 }
                 if let color = preview.level.hardnessColor {
                     HStack(spacing: 6) {
-                        Image(systemName: preview.level.difficulty == 2 ? "flame.fill" : "bolt.fill")
+                        // Painted difficulty medallion (SF fallback when the art is missing).
+                        SymbolArt(preview.level.difficulty == 2 ? "flame.fill" : "bolt.fill",
+                                  art: preview.level.difficulty == 2 ? "ui_diff_very_hard" : "ui_diff_hard",
+                                  size: 17, color: .white)
                         Text(preview.level.difficulty == 2 ? L("level.very_hard_long") : L("level.hard_long"))
                     }
                     .font(Theme.font(15, .heavy))
@@ -85,23 +88,17 @@ struct LevelStartPopup: View {
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
 
-                HStack(spacing: 10) {
-                    ForEach(preview.level.squad) { s in
-                        VStack(spacing: 2) {
-                            SquadBugView(species: s)
-                                .frame(width: 46, height: 46)
-                            Text("\(preview.level.typedCharges[s] ?? 0)")
-                                .font(Theme.font(14, .heavy))
-                                .foregroundColor(Theme.ink)
-                        }
-                    }
-                }
+                // Review 9: painted bug tiles with name + "x N" charges, the tapped bug's ability under the row
+                // (the bare numbers 1-4 under the bugs read as nothing).
+                LevelStartSquadRow(squad: preview.level.squad, charges: preview.level.typedCharges)
 
                 HStack(spacing: 6) {
-                    Image(systemName: "star.fill").foregroundColor(Theme.coin)
+                    KitStar(kind: .gold, size: 20)
                     Text(LF("level.par", preview.level.par))
                         .font(Theme.font(15, .bold))
                         .foregroundColor(Theme.inkSoft)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
                 if preview.context.isCampaign && economy.store.state.firstTryStreak > 0 {
@@ -109,10 +106,12 @@ struct LevelStartPopup: View {
                 }
 
                 if preview.context.isCampaign {
-                    PreLevelBoosterPicker(selected: $selected, level: preview.level.id, isBoss: isBoss)
+                    // Review 9: painted booster cards with a tick and a one-line effect (was a bare icon + rule).
+                    LevelStartBoosterCards(selected: $selected, isBoss: isBoss)
                 }
 
-                PrimaryButton(L("common.play"), systemImage: "play.fill", kind: .green, fullWidth: true, fontSize: 24) {
+                // Review 9: painted play art, no SF triangle.
+                PrimaryButton(L("common.play"), art: "ic_play", kind: .green, fullWidth: true, fontSize: 24) {
                     AppRouter.shared.startLevel(request, boosters: BoosterID.preLevel.filter { selected.contains($0) })
                 }
             }

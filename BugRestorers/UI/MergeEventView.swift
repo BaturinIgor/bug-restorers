@@ -41,7 +41,8 @@ struct MergeEventView: View {
         let goal = MergeRules.goal
         let value = events.progressValue(for: event)
         VStack(spacing: 8) {
-            EventHeader(event: event, onClose: onClose)
+            // Review 9: one-line title (shrinks to fit) instead of the shared header's 2-line wrap.
+            MergeEventHeader(event: event, onClose: onClose)
             // One screen: HUD, orders, the workbench as big as it fits with the generators beside it, chests.
             VStack(spacing: 8) {
                 MinigameHUD(event: event, canBuy: canBuy, tokenA11y: LF("merge.gears_a11y", events.eventTokenCount(event)), popup: $popup) {
@@ -396,6 +397,38 @@ struct PopBounce: ViewModifier {
         withAnimation(.spring(response: 0.16, dampingFraction: 0.45)) { scale = 1.3 }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { scale = 1 }
+        }
+    }
+}
+
+/// Merge event header: back, the title on ONE line (minimumScaleFactor), timer. Same look as `EventHeader`.
+private struct MergeEventHeader: View {
+    let event: LiveEventDef
+    let onClose: () -> Void
+
+    var body: some View {
+        let kind = event.kind ?? .race
+        VStack(spacing: 6) {
+            HStack(spacing: 10) {
+                IconButton("chevron.backward", size: 40, action: onClose)
+                Text(event.theme == nil ? kind.title : event.displayTitle)
+                    .font(Theme.heading(24))
+                    .foregroundColor(Theme.textOnDark)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .shadow(color: .black.opacity(0.75), radius: 2, y: 1)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, 6)
+            if event.end > LiveEvents.shared.now {
+                TimerLabel(until: event.end, prefix: L("events.ends_in"), font: Theme.font(15, .bold), color: Theme.goldLight)
+            } else {
+                Text(L("events.finished"))
+                    .font(Theme.font(15, .bold))
+                    .foregroundColor(Theme.red)
+            }
         }
     }
 }

@@ -28,7 +28,8 @@ struct FailView: View {
 
     var body: some View {
         ZStack {
-            Popup(title: L(info.near ? "rescue.near_title" : "rescue.title"), onClose: nil, fail: true) {
+            // Review 9: the same burgundy ribbon as every other popup (the grey torn banner read as a different game).
+            Popup(title: L(info.near ? "rescue.near_title" : "rescue.title"), onClose: nil) {
                 VStack(spacing: 12) {
                     RescueHeader(info: info, level: controller.launch.context.isCampaign ? controller.launch.level.id : 0)
                         .onAppear {
@@ -177,11 +178,19 @@ struct RescuePreviewCard: View {
         let lead = grant.first(where: { $0.species != .ladybug })?.species
         let ghost = lead.map { session.ghostMove(for: $0) } ?? []
         return HStack(spacing: 12) {
-            RescueMiniBoard(board: session.board, pixels: controller.launch.pixels, ghost: ghost)
-                .frame(width: 112, height: 112)
+            // Review 9: the real board (painting under the cleared cells, painted grime) in a painted gold frame,
+            // not flat pixel colours in a code-drawn border.
+            RescueBoardFrame {
+                RescueMiniBoard(board: session.board, pixels: controller.launch.pixels, ghost: ghost,
+                                art: controller.showDustyGlass ? (controller.artPiece?.dusty ?? controller.artPiece?.image)
+                                                               : controller.artPiece?.image,
+                                artPreDusted: controller.showDustyGlass && controller.artPiece?.dusty != nil,
+                                dusty: controller.showDustyGlass)
+                    .frame(width: 108, height: 108)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 Text(LF("rescue.k_of", k, 3))
-                    .font(Theme.font(12, .heavy))
+                    .font(Theme.font(13, .heavy))
                     .foregroundColor(Theme.inkSoft)
                 ForEach(Array(grant.enumerated()), id: \.offset) { _, g in
                     HStack(spacing: 6) {
@@ -190,16 +199,18 @@ struct RescuePreviewCard: View {
                         Text("+\(g.count)")
                             .font(Theme.display(18))
                             .foregroundColor(Theme.ink)
+                        // Review 9: >= 12 pt (shrank to ~10 pt); a long name wraps to 2 lines instead.
                         Text(g.species.displayName)
-                            .font(Theme.font(13, .bold))
-                            .foregroundColor(Theme.inkSoft)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .font(Theme.font(14, .heavy))
+                            .foregroundColor(Theme.ink)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.86)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if !ghost.isEmpty {
                     Text(LF("rescue.ghost_hint", ghost.count))
-                        .font(Theme.font(12, .bold))
+                        .font(Theme.font(13, .bold))
                         .foregroundColor(Theme.greenDark)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -207,7 +218,7 @@ struct RescuePreviewCard: View {
             Spacer(minLength: 0)
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.45)))
+        .background(TodayTileBackground(art: "ui_reward_tile", fallback: Color.white.opacity(0.45)))
     }
 }
 
@@ -215,21 +226,25 @@ struct RescueMiniBoard: View {
     let board: Board
     let pixels: [RGB]
     let ghost: [Pos]
+    /// The board's piece of the painting (GameController.artPiece): cleared cells show the real picture.
+    var art: CGImage? = nil
+    var artPreDusted = false
+    var dusty = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { tl in
+        // Ticks only while the ghost move pulses (paused with Reduce Motion or without a ghost).
+        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || ghost.isEmpty)) { tl in
             Canvas { ctx, size in
                 let snap = BoardSnapshot(board: board, pixels: pixels,
                                          colorBlind: SaveStore.shared.state.settings.colorBlindMode,
-                                         preview: Set(ghost.map { board.index($0) }), idleLife: !reduceMotion)
+                                         preview: Set(ghost.map { board.index($0) }), idleLife: !reduceMotion,
+                                         dusty: dusty, art: art, artPreDusted: artPreDusted)
                 BoardRenderer.draw(ctx, size: size, snap: snap, anim: nil, t: 0,
                                    idle: tl.date.timeIntervalSinceReferenceDate)
             }
         }
         .aspectRatio(CGFloat(max(1, board.width)) / CGFloat(max(1, board.height)), contentMode: .fit)
-        .padding(3)
-        .background(RoundedRectangle(cornerRadius: 6).fill(Theme.goldFrameGradient))
         .accessibilityHidden(true)
     }
 }

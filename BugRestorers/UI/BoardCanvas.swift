@@ -953,10 +953,12 @@ struct BoardView: View {
             let small = BoardRenderer.isolatedSmallCells(b, initial: session.level.grime.filter { $0 >= 0 }.count)
 
             ZStack(alignment: .topLeading) {
-                // 60 fps while a move animates (capped: ProMotion ran it at 120), 15 fps idle life at rest (game feel 7, 10).
+                // 60 fps while a move animates (capped: ProMotion ran it at 120), 15 fps while a press preview pulses.
+                // Review 9: paused at rest (the 15 fps idle life redrew the whole board forever); the resting board is
+                // one still frame, the breathing / sleeper life only plays while something on the board moves.
                 let ghosts = controller.ghosts
                 TimelineView(.animation(minimumInterval: anim == nil && ghosts.isEmpty ? 1.0 / 15 : 1.0 / 60,
-                                        paused: anim == nil && ghosts.isEmpty && !idleLife && preview.isEmpty)) { timeline in
+                                        paused: anim == nil && ghosts.isEmpty && preview.isEmpty)) { timeline in
                     Canvas { ctx, size in
                         let t = anim.map { timeline.date.timeIntervalSince($0.start) } ?? 0
                         BoardRenderer.draw(ctx, size: size, snap: snap, anim: anim, t: t,

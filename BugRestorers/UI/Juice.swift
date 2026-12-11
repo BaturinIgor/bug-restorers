@@ -660,8 +660,12 @@ struct FlyingSprites: View {
 
     static func duration(count: Int) -> Double { Double(max(0, count - 1)) * 0.06 + 0.55 }
 
+    /// Set once the last sprite has landed (or the view left the screen): the timeline pauses (review 9: it ran at
+    /// 60 fps for as long as the view stayed in the hierarchy).
+    @State private var finished = false
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 60)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: finished)) { tl in
             Canvas { ctx, _ in
                 let t = tl.date.timeIntervalSince(start)
                 for j in 0..<count {
@@ -691,6 +695,13 @@ struct FlyingSprites: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .task(id: start) {
+            finished = false
+            let left = start.addingTimeInterval(FlyingSprites.duration(count: count) + 0.05).timeIntervalSinceNow
+            if left > 0 { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
+            if !Task.isCancelled { finished = true }
+        }
+        .onDisappear { finished = true }
     }
 }
 

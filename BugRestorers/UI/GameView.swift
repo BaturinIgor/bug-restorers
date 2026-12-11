@@ -884,7 +884,9 @@ struct GameScreen: View {
 
     var body: some View {
         ZStack {
-            MuseumBackground()
+            // Review 9: the board sits on its painting's hall (blurred, darkened, vignette) instead of flat dark
+            // brown bands above and below it.
+            GameBackdrop(hall: controller.launch.painting.hall)
 
             VStack(spacing: 10) {
                 header
@@ -912,9 +914,10 @@ struct GameScreen: View {
                     // The grid is the real board ("left/right" in tutorials): never mirror it in RTL.
                     .environment(\.layoutDirection, .leftToRight)
                     .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                    // Review 8: the gilded frame kept off the screen edges (board <= screen - 24 pt); 10x10 keeps a
-                    // slimmer 6 pt margin so its cells stay readable on a 375 pt iPhone.
-                    .padding(.horizontal, session.board.width >= 10 ? 6 : 12)
+                    // Review 8: the gilded frame kept off the screen edges; review 9: margins 8 pt (10x10: 4 pt) so the
+                    // board takes the freed width, taller boards also grow into the freed height (slot is flexible).
+                    .padding(.horizontal, session.board.width >= 10 ? 4 : 8)
+                    .background(GameBoardStageGlow())
                     .layoutPriority(-1)
                     .overlay(alignment: .bottom) {
                         if session.isDeadEnd && session.phase == .playing && controller.anim == nil {
