@@ -1864,6 +1864,94 @@
      "description": "棋盤活動可用的100次擲骰"
     }
    }
+  },
+  {
+   "productId": "com.dawnwell.bugrestorers.event_finish",
+   "ref": "event_finish",
+   "type": "CONSUMABLE",
+   "usd": "1.99",
+   "locs": {
+    "ar-SA": {
+     "name": "أكمل الحدث",
+     "description": "باقي تقدم الحدث وكل جوائزه الآن"
+    },
+    "de-DE": {
+     "name": "Event abschließen",
+     "description": "Restlicher Event-Fortschritt und alle Belohnungen"
+    },
+    "en-US": {
+     "name": "Finish the event",
+     "description": "The rest of the event progress and all rewards"
+    },
+    "es-ES": {
+     "name": "Completar el evento",
+     "description": "El resto del progreso y todas las recompensas"
+    },
+    "fr-FR": {
+     "name": "Terminer l'événement",
+     "description": "Le reste de la progression et toutes les récompenses"
+    },
+    "id": {
+     "name": "Selesaikan event",
+     "description": "Sisa progres event dan semua hadiah"
+    },
+    "it": {
+     "name": "Completa l'evento",
+     "description": "Il resto dei progressi e tutte le ricompense"
+    },
+    "ja": {
+     "name": "イベントを完了",
+     "description": "残りのイベント進行とすべての報酬"
+    },
+    "ko": {
+     "name": "이벤트 완료",
+     "description": "남은 이벤트 진행도와 모든 보상"
+    },
+    "nl-NL": {
+     "name": "Evenement afronden",
+     "description": "De rest van de voortgang en alle beloningen"
+    },
+    "pl": {
+     "name": "Ukończ wydarzenie",
+     "description": "Reszta postępu wydarzenia i wszystkie nagrody"
+    },
+    "pt-BR": {
+     "name": "Concluir o evento",
+     "description": "O resto do progresso e todas as recompensas"
+    },
+    "ru": {
+     "name": "Завершить событие",
+     "description": "Остаток прогресса события и все награды"
+    },
+    "sv": {
+     "name": "Slutför eventet",
+     "description": "Resten av eventets framsteg och alla belöningar"
+    },
+    "th": {
+     "name": "จบอีเวนต์",
+     "description": "ความคืบหน้าที่เหลือและรางวัลทั้งหมด"
+    },
+    "tr": {
+     "name": "Etkinliği bitir",
+     "description": "Etkinliğin kalan ilerlemesi ve tüm ödüller"
+    },
+    "uk": {
+     "name": "Завершити подію",
+     "description": "Решта прогресу події та всі нагороди"
+    },
+    "vi": {
+     "name": "Hoàn thành sự kiện",
+     "description": "Phần tiến độ còn lại và mọi phần thưởng"
+    },
+    "zh-Hans": {
+     "name": "完成活动",
+     "description": "剩余活动进度和全部奖励"
+    },
+    "zh-Hant": {
+     "name": "完成活動",
+     "description": "剩餘活動進度與全部獎勵"
+    }
+   }
   }
  ],
  "subscriptions": [
