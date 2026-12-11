@@ -74,13 +74,14 @@ struct GoldenHallView: View {
 
 /// Slow golden dust in the light (static with Reduce Motion).
 struct DustMotes: View {
+    @Environment(\.decorPaused) private var decorPaused
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     /// Paused off screen and in the background (audit 13.2); 15 fps is enough for slow dust.
     @State private var onScreen = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || !onScreen || scenePhase != .active)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                 for i in 0..<36 {

@@ -795,13 +795,14 @@ struct MapPaintingNode: View {
 /// Ring expanding from the current node every 1.6 s (1 -> 1.8, fading). Hidden with Reduce Motion; ticks at most
 /// 20 fps and only while on screen with the app active (review round 8).
 struct HaloRing: View {
+    @Environment(\.decorPaused) private var decorPaused
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var onScreen = false
 
     var body: some View {
         if !reduceMotion {
-            TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !onScreen || scenePhase != .active)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !onScreen || scenePhase != .active || decorPaused)) { tl in
                 let k = (tl.date.timeIntervalSinceReferenceDate / 1.6).truncatingRemainder(dividingBy: 1)
                 Circle()
                     .strokeBorder(Theme.goldLight, lineWidth: 3)

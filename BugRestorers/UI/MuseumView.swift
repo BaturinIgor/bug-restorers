@@ -718,6 +718,7 @@ struct HandPointer: View {
 // MARK: - Room page
 
 struct MuseumRoomPage: View {
+    @Environment(\.decorPaused) private var decorPaused
     enum Part { case all, backdrop, content }
     let def: MuseumRoomDef
     var exclaimAt: Date?
@@ -817,7 +818,7 @@ struct MuseumRoomPage: View {
             guard let v = museum.chosenVariant(t), let opt = museum.options(for: t).first(where: { $0.variant == v }) else { return nil }
             return (opt, i, v == .premium)
         }
-        return TimelineView(.animation(minimumInterval: 1.0 / 10, paused: reduceMotion || !decor.contains(where: { $0.2 }))) { tl in
+        return TimelineView(.animation(minimumInterval: 1.0 / 10, paused: reduceMotion || !decor.contains(where: { $0.2 }) || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 // Bare room: dusty walls and floor.
@@ -1190,6 +1191,7 @@ struct Spotlight: View {
 
 /// Pedestals (doc 10 4.4.7): malachite, music box, crystal cube, cloud, throne; plain marble by default.
 struct PedestalShape: View {
+    @Environment(\.decorPaused) private var decorPaused
     let pedestalId: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -1202,7 +1204,7 @@ struct PedestalShape: View {
     }
 
     private var codePedestal: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                 let id = pedestalId ?? ""

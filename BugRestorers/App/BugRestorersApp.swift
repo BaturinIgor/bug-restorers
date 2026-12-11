@@ -25,10 +25,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 @main
 struct BugRestorersApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @StateObject private var perf = Perf.shared
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(\.decorPaused, perf.hot)
         }
     }
 }

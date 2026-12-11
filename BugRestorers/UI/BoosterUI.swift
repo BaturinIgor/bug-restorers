@@ -294,6 +294,7 @@ struct BoosterModeBar: View {
 
 /// Cells the pending Vacuum / Rainbow would clear; the vacuum's 3x3 frame.
 struct BoosterModeHighlight: View {
+    @Environment(\.decorPaused) private var decorPaused
     let mode: GameController.BoosterMode
     let cells: [Pos]
     let cell: CGFloat
@@ -301,7 +302,7 @@ struct BoosterModeHighlight: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion || decorPaused)) { tl in
             Canvas { ctx, _ in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 let glow = reduceMotion ? 0.3 : 0.22 + 0.12 * sin(t * 2 * .pi / 0.8)

@@ -359,6 +359,7 @@ struct WobbleModifier: ViewModifier {
 /// Ticks at most 20 fps, and only while on screen and the app is active (review round 8: it ran at 30 fps forever,
 /// also behind sheets, on hidden tabs and in the background).
 struct PulseModifier: ViewModifier {
+    @Environment(\.decorPaused) private var decorPaused
     var active: Bool
     var amount: CGFloat = 0.04
     var period: Double = 1.2
@@ -368,7 +369,7 @@ struct PulseModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         if active && !reduceMotion {
-            TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !onScreen || scenePhase != .active)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !onScreen || scenePhase != .active || decorPaused)) { tl in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 let k = 0.5 - 0.5 * cos(t / period * 2 * .pi)
                 content.scaleEffect(1 + amount * CGFloat(k))
@@ -502,12 +503,13 @@ struct BurstRays: View {
 
 /// Holographic foil for 4-5 star cards: a rainbow band crossing diagonally every 1.6 s plus twinkles.
 struct HoloFoil: View {
+    @Environment(\.decorPaused) private var decorPaused
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var onScreen = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !onScreen || scenePhase != .active)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 let k = CGFloat((t / 1.6).truncatingRemainder(dividingBy: 1))
@@ -546,12 +548,13 @@ struct HoloFoil: View {
 
 /// Flames licking around a round button (first-try streak >= 3). 9 tongues flickering at 24 fps.
 struct StreakFlames: View {
+    @Environment(\.decorPaused) private var decorPaused
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var onScreen = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: reduceMotion || !onScreen || scenePhase != .active)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                 let w = size.width

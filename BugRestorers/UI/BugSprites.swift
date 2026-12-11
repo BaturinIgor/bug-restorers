@@ -166,6 +166,7 @@ enum BugSprites {
 
 /// A sprite bug as a SwiftUI view with idle blink; falls back to the vector `BugShape`.
 struct SpriteBugView: View {
+    @Environment(\.decorPaused) private var decorPaused
     let species: Species
     var art: CardArt? = nil
     var skin: SkinDef? = nil
@@ -177,7 +178,7 @@ struct SpriteBugView: View {
     var body: some View {
         if let id = BugSprites.id(species: species, skin: skin) {
             let look = art ?? species.defaultArt
-            TimelineView(.animation(minimumInterval: 1.0 / 12, paused: reduceMotion || !animated || pose != nil)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / 12, paused: reduceMotion || !animated || pose != nil || decorPaused)) { tl in
                 Canvas { ctx, size in
                     let t = tl.date.timeIntervalSinceReferenceDate
                     let p = pose ?? (animated && !reduceMotion ? BugSprites.idlePose(t, seed: Double(species.rawValue.count)) : "master")

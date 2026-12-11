@@ -1159,12 +1159,13 @@ struct BoardView: View {
 /// Soft pulse on the last isolated small groups (<= 2 cells) once <= 15% of the grime is left, so they are
 /// not missed on a big board. Static highlight with Reduce Motion.
 struct SmallGroupPulse: View {
+    @Environment(\.decorPaused) private var decorPaused
     let cells: [Pos]
     let cell: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || decorPaused)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             let k: Double = reduceMotion ? 0.6 : 0.5 + 0.5 * sin(t * 2 * Double.pi / 1.2)
             ZStack(alignment: .topLeading) {

@@ -220,6 +220,7 @@ struct BoosterBar: View {
 /// Squad bug with idle life: a 120 ms blink every 2.5-5.5 s (phase per species) and antennae swinging
 /// +-6 deg at 0.6 Hz. Redraws at 15 fps; static with Reduce Motion.
 struct IdleSquadBug: View {
+    @Environment(\.decorPaused) private var decorPaused
     let species: Species
     /// v2: the worn skin (try-on or equipped); drawn with its look overlay.
     var skin: SkinDef? = nil
@@ -248,7 +249,7 @@ struct IdleSquadBug: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || !animated)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || !animated || decorPaused)) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
             let period = 2.5 + 3 * phase
             let bt = (t + phase * 11).truncatingRemainder(dividingBy: period)

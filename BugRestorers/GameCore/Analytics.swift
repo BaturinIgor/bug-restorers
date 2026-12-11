@@ -64,6 +64,7 @@ enum AnalyticsEvent {
     case replayForStars(level: Int, stars: Int)
     /// Round 3: the shop showed a tab with more products than `shop_tab_max_items` and "More" was tapped.
     case shopMoreTap(tab: String)
+    case perfThrottle(on: Bool, thermal: Int)
     case paintingComplete(paintingId: String, hall: String)
     case shareTap(content: String, itemId: String)                // painting / daily / album
     case shareComplete(content: String, target: String)
@@ -174,6 +175,7 @@ enum AnalyticsEvent {
         case .whereLostTap: return "where_lost_tap"
         case .replayForStars: return "replay_for_stars"
         case .shopMoreTap: return "shop_more_tap"
+        case .perfThrottle: return "perf_throttle"
         case .paintingComplete: return "painting_complete"
         case .shareTap: return "share_tap"
         case .shareComplete: return "share_complete"
@@ -293,6 +295,8 @@ enum AnalyticsEvent {
                     "lost_move": lostMove]
         case let .replayForStars(level, stars):
             return ["level": level, "stars": stars]
+        case let .perfThrottle(on, thermal):
+            return ["on": b(on), "thermal": thermal]
         case let .shopMoreTap(tab):
             return ["tab": tab]
         case let .paintingComplete(paintingId, hall):
