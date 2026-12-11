@@ -587,6 +587,27 @@ def cmd_shots_push(only=None):
             st = [((x["attributes"].get("assetDeliveryState") or {}).get("state")) for x in shots]
             if shots: say(f"  - {loc} {s['attributes']['screenshotDisplayType']}: {len(shots)} ({', '.join(sorted(set(map(str, st))))})")
 
+def cmd_review_show():
+    """Pre-submission check: review contact (masked), version fields, build, IAP/sub states."""
+    v, _ = editable_version()
+    if not v: say("- no editable version"); return
+    a = v["attributes"]
+    say(f"- version {a.get('versionString')} state {a.get('appStoreState')} release {a.get('releaseType')} copyright {a.get('copyright')!r}")
+    try:
+        d = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail").get("data")
+    except Exception as e:
+        d = None; say(f"- review detail: {e}")
+    if d:
+        r = d["attributes"]
+        mask = lambda x: (x[:3] + "*" * max(0, len(x) - 5) + x[-2:]) if x else "MISSING"
+        say(f"- contact first={'set' if r.get('contactFirstName') else 'MISSING'} last={'set' if r.get('contactLastName') else 'MISSING'} "
+            f"phone={mask(r.get('contactPhone') or '')} email={'set' if r.get('contactEmail') else 'MISSING'} "
+            f"demoRequired={r.get('demoAccountRequired')} notes={len(r.get('notes') or '')} chars")
+    else:
+        say("- review detail: MISSING")
+    b = call("GET", f"/appStoreVersions/{v['id']}/build").get("data")
+    say(f"- build attached: {b['attributes'].get('version') if b else 'NONE'}")
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
@@ -595,7 +616,7 @@ if __name__ == "__main__":
             {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
         else:
             {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
-             "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "age_set": cmd_age_set,
+             "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
              "meta_show": cmd_meta_show}[c]()
         code = 0
     except Exception as e:
