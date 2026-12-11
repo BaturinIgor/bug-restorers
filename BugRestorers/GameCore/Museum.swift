@@ -33,6 +33,16 @@ struct MuseumTask: Equatable, Identifiable {
     var id: String { "\(roomId):\(index)" }
 }
 
+/// One hall patch just restored by a task (home plays its reveal, then sets `Museum.lastRevealed` back to nil).
+struct MuseumReveal: Equatable {
+    let roomId: String
+    /// 0-based task index = patch index in the hall's reveal order.
+    let index: Int
+    /// Tasks (= patches) in the hall.
+    let total: Int
+    let at: Date
+}
+
 struct MuseumRoomDef: Equatable {
     let id: String
     let nameKey: String
@@ -187,6 +197,8 @@ final class Museum: ObservableObject {
 
     /// Room id completed just now (scene "Вестибюль открыт!"); the UI sets it back to nil.
     @Published var lastRoomDone: String?
+    /// Hall patch restored just now by `perform` (home pages to the hall and grows the patch); the UI sets it to nil.
+    @Published var lastRevealed: MuseumReveal?
 
     private let store: SaveStore
     private let rc: RemoteConfigService
@@ -310,6 +322,7 @@ final class Museum: ObservableObject {
             }
             s.museum.rooms[t.roomId] = r
         }
+        lastRevealed = MuseumReveal(roomId: t.roomId, index: t.index, total: taskCount, at: Date())
         Analytics.log(.museumTask(room: t.roomId, task: t.index + 1, stars: t.stars, variant: variant.rawValue,
                                   price: price.coins > 0 ? price.coins : price.gems))
         CoreBus.send(.museumTaskDone(roomId: t.roomId))

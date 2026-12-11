@@ -40,12 +40,16 @@ struct MuseumView: View {
     @State private var dragX: CGFloat = 0
     /// Top of the task panel in the home coordinate space: the hall's painting wall sits right above it.
     @State private var panelTop: CGFloat = 0
+    /// Hall patch growing now (restamped when it starts playing), passed to the hall backdrop.
+    @State private var reveal: MuseumReveal?
+    /// "Hall open!" scene held back until the last patch's reveal has played.
+    @State private var deferredRoomDone: String?
 
     private var tasksDoneTotal: Int { museum.rooms.reduce(0) { $0 + $1.tasksDone } }
 
     var body: some View {
         ZStack {
-            // One calm illustrated hall behind everything (the lobby page is transparent over it).
+            // One calm illustrated hall behind everything (every hall, the lobby too, paints its own art over it).
             MuseumBackground(scene: "bg_home")
             rooms
             controls
@@ -59,17 +63,22 @@ struct MuseumView: View {
             lastTasksDone = tasksDoneTotal
             Analytics.screen("home")
             checkRoomDone()
+            if let r = museum.lastRevealed { scheduleReveal(r) }
         }
         .onChange(of: tasksDoneTotal) { n in
             // A task was performed: a newcomer enters with "!" and the sparkle (doc 09 1.2).
             if lastTasksDone >= 0 && n > lastTasksDone {
                 exclaimAt = Date()
-                SoundEngine.shared.play(.sparkle)
+                // With a hall reveal pending the sparkle plays with the reveal, once the task screen is gone.
+                if museum.lastRevealed == nil { SoundEngine.shared.play(.sparkle) }
                 if n == 1 { director.logMoment("first_visitor", level: economy.maxLevel) }
             }
             lastTasksDone = n
         }
         .onChange(of: museum.lastRoomDone) { _ in checkRoomDone() }
+        .onChange(of: museum.lastRevealed) { r in
+            if let r { scheduleReveal(r) }
+        }
         .sheet(isPresented: $hallList) {
             HallListSheet(current: page) { id in
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.88)) { page = id }
@@ -81,7 +90,59 @@ struct MuseumView: View {
     private func checkRoomDone() {
         guard let id = museum.lastRoomDone else { return }
         museum.lastRoomDone = nil
+        // The last task of a hall: let its patch grow first, then the "Hall open!" scene.
+        if museum.lastRevealed?.roomId == id || reveal?.roomId == id {
+            deferredRoomDone = id
+            return
+        }
         router.enqueue(.roomOpened(id))
+    }
+
+    // MARK: Reveal (owner: "what changes when I buy something for stars?")
+
+    /// Pages to the task's hall under the closing task screen, then plays the reveal once the screen is gone.
+    private func scheduleReveal(_ r: MuseumReveal, attempt: Int = 0) {
+        if page != r.roomId, museum.roomDefs.contains(where: { $0.id == r.roomId }) {
+            var tx = Transaction()
+            tx.disablesAnimations = true
+            withTransaction(tx) {
+                page = r.roomId
+                dragX = 0
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 0.95 : 0.3)) {
+            guard museum.lastRevealed == r else { return }
+            if !router.overlays.isEmpty && attempt < 12 {
+                scheduleReveal(r, attempt: attempt + 1)
+                return
+            }
+            playReveal(r)
+        }
+    }
+
+    private func playReveal(_ r: MuseumReveal) {
+        if let cur = reveal, cur.roomId == r.roomId, cur.index == r.index { return }   // scheduled twice
+        if page != r.roomId, museum.roomDefs.contains(where: { $0.id == r.roomId }) { page = r.roomId }
+        let playing = MuseumReveal(roomId: r.roomId, index: r.index, total: r.total, at: Date())
+        reveal = playing
+        // Un-hide the patch only after the stage has set it to radius 0 (no one-frame flash of the full patch).
+        DispatchQueue.main.async {
+            if museum.lastRevealed == r { museum.lastRevealed = nil }
+        }
+        SoundEngine.shared.play(.sparkle)
+        Haptics.shared.success()
+        let st = museum.state(r.roomId)
+        let total = max(1, r.total)
+        let done = st.completed ? total : min(st.tasksDone, total)
+        router.showToast("\(museum.roomTitle(r.roomId)): \(LF("museum.hall_progress", done, total))")
+        let held = deferredRoomDone
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            if reveal == playing { reveal = nil }
+            if let id = held ?? deferredRoomDone {
+                deferredRoomDone = nil
+                router.enqueue(.roomOpened(id))
+            }
+        }
     }
 
     // MARK: Rooms
@@ -105,7 +166,7 @@ struct MuseumView: View {
             ZStack {
                 ForEach(Array(defs.enumerated()), id: \.element.id) { i, def in
                     if i == idx || (i == toward && dragX != 0) {
-                        MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .backdrop)
+                        MuseumRoomPage(def: def, exclaimAt: exclaimAt, part: .backdrop, reveal: reveal)
                             .frame(width: w * 1.12, height: geo.size.height)
                             .offset(x: (CGFloat(i - idx) * w + dragX) * 0.12)
                             .frame(width: w, height: geo.size.height)
@@ -622,6 +683,8 @@ struct MuseumRoomPage: View {
     var part: Part = .all
     /// Height (page coordinates) where the task panel starts; the painting wall is bottom-aligned just above it.
     var wallBottom: CGFloat? = nil
+    /// Hall patch growing now (home plays it after a task); only this hall's reveal animates.
+    var reveal: MuseumReveal? = nil
     @ObservedObject private var museum = Museum.shared
     @ObservedObject private var showcase = Showcase.shared
     @ObservedObject private var economy = Economy.shared
@@ -629,6 +692,7 @@ struct MuseumRoomPage: View {
 
     private var isLobby: Bool { def.id == museum.roomDefs.first?.id }
     private var open: Bool { museum.isRoomOpen(def.id) }
+    private var hasHallArt: Bool { UIKitArt.has("hall_\(def.id)_dusty") && UIKitArt.has("hall_\(def.id)_restored") }
 
     /// Paintings of the room's level range (4 levels each), completed or not.
     private var slots: [(painting: Painting, firstLevel: Int, done: Bool)] {
@@ -649,9 +713,10 @@ struct MuseumRoomPage: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
-                // The lobby is the home hall: the shared bg_home shows through, the framed painting sits in
-                // the home controls. Other halls keep their own painted room and painting wall.
-                if part != .content && !(isLobby && UIKitArt.has("bg_home")) {
+                // The lobby is the home hall: its painted hall (hall_lobby_*) restores patch by patch like every
+                // other hall, with the framed painting in the home controls; bg_home stays behind as the backdrop
+                // and only shows through when the lobby has no hall art.
+                if part != .content && !(isLobby && UIKitArt.has("bg_home") && !hasHallArt) {
                     stage
                 }
                 if part != .backdrop && !open {
@@ -671,20 +736,18 @@ struct MuseumRoomPage: View {
         }
     }
 
-    /// Painted hall (art 113-143): the dusty room turns into the restored one task by task.
-    /// The code-drawn decor is only the fallback when the art is missing.
+    /// Painted hall (art 113-143): the dusty room turns into the restored one patch by patch, one patch per
+    /// task (HallRevealStage; was a global 1/8 cross-fade nobody could see). The code-drawn decor is only the
+    /// fallback when the art is missing.
     @ViewBuilder private var stage: some View {
         if let dusty = UIKitArt.image("hall_\(def.id)_dusty"), let clean = UIKitArt.image("hall_\(def.id)_restored") {
             let total = max(1, museum.tasks(roomId: def.id).count)
             let st = museum.state(def.id)
-            let progress = st.completed ? 1.0 : min(1, Double(st.tasksDone) / Double(total))
+            let pending = museum.lastRevealed.flatMap { $0.roomId == def.id ? $0.index : nil }
             GeometryReader { g in
-                ZStack {
-                    Image(uiImage: dusty).resizable().interpolation(.medium).scaledToFill()
-                    Image(uiImage: clean).resizable().interpolation(.medium).scaledToFill()
-                        .opacity(progress)
-                        .animation(.easeInOut(duration: 1.2), value: progress)
-                }
+                HallRevealStage(dusty: dusty, clean: clean, total: total, done: min(max(0, st.tasksDone), total),
+                                completed: st.completed, hiddenIndex: pending,
+                                reveal: reveal?.roomId == def.id ? reveal : nil)
                 .frame(width: g.size.width, height: g.size.height)
                 .clipped()
                 .overlay(LinearGradient(colors: [Color.black.opacity(0.35), .clear, .clear, Color.black.opacity(0.45)],
@@ -1166,6 +1229,7 @@ struct MuseumTaskSheet: View {
                         .foregroundColor(Theme.inkSoft)
                         .multilineTextAlignment(.center)
                 }
+                revealPreview(t)
             } else {
                 Text(L("museum.switch_hint"))
                     .font(Theme.captionFont)
@@ -1177,6 +1241,32 @@ struct MuseumTaskSheet: View {
             }
         }
         .overlay(SparkBurst(trigger: burst, count: 16, confetti: true))
+    }
+
+    /// What the stars buy: the hall now, with the patch this task restores shown restored in a dashed gold ring.
+    @ViewBuilder private func revealPreview(_ t: MuseumTask) -> some View {
+        if !t.isIntro, t.index >= 0, HallRevealPreview.hasArt(t.roomId) {
+            let total = max(1, museum.tasks(roomId: t.roomId).count)
+            let st = museum.state(t.roomId)
+            HStack(spacing: 12) {
+                HallRevealPreview(roomId: t.roomId, index: t.index, total: total, done: min(max(0, st.tasksDone), total))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L("museum.task_reveals"))
+                        .font(Theme.font(14, .heavy))
+                        .foregroundColor(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .minimumScaleFactor(0.7)
+                    Text("\(museum.roomTitle(t.roomId)) · \(LF("museum.hall_progress", min(st.tasksDone + 1, total), total))")
+                        .font(Theme.captionFont)
+                        .foregroundColor(Theme.inkSoft)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 4)
+            .accessibilityElement(children: .combine)
+        }
     }
 
     private func optionRow(_ t: MuseumTask, _ opt: DecorOption, owned: Bool, chosen: Bool) -> some View {
