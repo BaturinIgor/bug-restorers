@@ -250,8 +250,11 @@ struct GreenhouseView: View {
                         ForEach(0..<cols, id: \.self) { c in
                             let i = r * cols + c
                             if i < maxSlots {
+                                // Bottom-aligned: open and locked plots stand on the same line (locked ones sat
+                                // ~0.3 of a cell higher, Igor build 103).
                                 plotCell(i, size: size, now: now)
-                                    .frame(width: cell, height: h)
+                                    .frame(width: size, height: size * 1.1, alignment: .bottom)
+                                    .frame(width: cell, height: h, alignment: .bottom)
                             }
                         }
                     }
