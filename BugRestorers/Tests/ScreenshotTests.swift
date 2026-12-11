@@ -50,7 +50,10 @@ final class ScreenshotTests: XCTestCase {
             onHome("monthly_pass", MonthlyPassView(onClose: {})),
             onHome("out_of_lives", LivesEmptyView(retry: nil, onClose: {})),
             ("onboarding_museum", AnyView(BeatSceneView(beat: .museumIntro, onClose: {}).museumBackground())),
-            ("onboarding_att", AnyView(BeatSceneView(beat: .att, onClose: {}).museumBackground()))
+            ("onboarding_att", AnyView(BeatSceneView(beat: .att, onClose: {}).museumBackground())),
+            // Igor's device: greenhouse slid off to the right (scaledToFill bg widened the layout).
+            ("greenhouse", AnyView(GreenhouseView())),
+            ("rating", AnyView(RatingView()))
         ]
         if let id = PaintingStore.shared.paintings.first?.id {
             list.append(("painting_complete", AnyView(PaintingCompleteView(paintingId: id, onClose: {}))))
