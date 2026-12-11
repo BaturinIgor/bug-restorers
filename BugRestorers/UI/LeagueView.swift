@@ -428,15 +428,20 @@ struct LeagueRow: View {
                 .foregroundColor(Theme.ink)
                 .labelLines(name, 2, minScale: 0.8)
             Spacer(minLength: 4)
-            if e.zone != .stay {
-                LeagueZoneArrow(up: e.zone == .promote, size: 12)
+            // Arrow slot always reserved and a fixed score column: the scores line up row to row.
+            ZStack {
+                if e.zone != .stay {
+                    LeagueZoneArrow(up: e.zone == .promote, size: 12)
+                }
             }
+            .frame(width: 14)
             Text(CoinLabel.format(e.score))
                 .font(Theme.display(16))
                 .foregroundColor(Theme.accentDark)
                 .monospacedDigit()
                 .lineLimit(1)
-                .fixedSize()
+                .minimumScaleFactor(0.7)
+                .frame(width: 52, alignment: .trailing)
             SymbolArt("star.fill", art: "ui_star_gold", size: 14, color: Theme.gold)
         }
         .padding(.horizontal, 8)

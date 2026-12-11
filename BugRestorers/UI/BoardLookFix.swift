@@ -239,7 +239,9 @@ struct MovesLeftBox: View {
         let text = LF("photo.moves", left)
         // Big in short languages ("Ходов: 11", "Züge: 11"); long labels ("Movimientos: 11") step down so the
         // header still fits a 375 pt screen (the box is fixed-size, no "..." anywhere).
-        let fontSize: CGFloat = text.count > 13 ? 16 : (text.count > 10 ? 18 : 21)
+        // Size and width come from a two-digit template, not from the live number: 10 -> 9 never resizes the box.
+        let template = LF("photo.moves", left >= 100 ? 888 : 88)
+        let fontSize: CGFloat = template.count > 13 ? 16 : (template.count > 10 ? 18 : 21)
         VStack(spacing: 1) {
             HStack(spacing: 2) {
                 ForEach(0..<3, id: \.self) { i in
@@ -249,14 +251,17 @@ struct MovesLeftBox: View {
                 }
             }
             .environment(\.layoutDirection, .leftToRight)
-            Text(text)
-                .font(Theme.display(fontSize))
-                .foregroundColor(left == 0 ? Theme.accent : (left <= 2 ? Theme.goldLight : Theme.textOnDark))
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-                .contentTransition(.numericText())
-                .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 1.5)
+            ZStack {
+                Text(template).hidden().accessibilityHidden(true)
+                Text(text)
+                    .foregroundColor(left == 0 ? Theme.accent : (left <= 2 ? Theme.goldLight : Theme.textOnDark))
+                    .contentTransition(.numericText())
+                    .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 1.5)
+            }
+            .font(Theme.display(fontSize))
+            .monospacedDigit()
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
         }
         .animation(.easeOut(duration: 0.25), value: left)
         .animation(.easeOut(duration: 0.25), value: stars)
@@ -305,12 +310,14 @@ struct StreakHUDChip: View {
             ForEach(0..<3, id: \.self) { i in
                 StreakRibbonArt.slot(i, lit: i < tier, height: 17)
             }
+            // Fixed slot for 1-3 digits: 9 -> 10 does not widen the chip.
             Text("\(streak)")
                 .font(Theme.display(14))
                 .foregroundColor(tier > 0 ? Theme.goldLight : Theme.textOnDark)
                 .monospacedDigit()
                 .lineLimit(1)
-                .fixedSize()
+                .minimumScaleFactor(0.6)
+                .frame(width: 24)
         }
         .padding(.leading, 6)
         .padding(.trailing, 8)
