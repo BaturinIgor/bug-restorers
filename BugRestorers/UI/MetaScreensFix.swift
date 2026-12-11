@@ -153,7 +153,8 @@ struct CompactRewardTile: View {
                 }
             }
         }
-        .padding(.horizontal, 6)
+        // Review 12 (SE): "Уровень 10" ran onto the painted rim at 6 pt.
+        .padding(.horizontal, 10)
         .padding(.vertical, 8)
         // maxHeight: tiles in a row (with .fixedSize(vertical) on the row) share the tallest tile's height.
         .frame(maxWidth: .infinity, maxHeight: .infinity)

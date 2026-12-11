@@ -154,8 +154,10 @@ struct ProfileView: View {
                 .frame(height: 32)
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 6)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 8)
+        .padding(.top, 8)
+        // Review 12 (SE): two-line titles ("Победы / в гонках") touched the painted rim at 8 pt.
+        .padding(.bottom, 12)
         // Painted reward tile (not a flat cream card).
         .background(TodayTileBackground(art: "ui_reward_tile", fallback: Theme.cream))
         .shadow(color: .black.opacity(0.25), radius: 3, y: 2)

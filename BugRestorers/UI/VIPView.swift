@@ -294,15 +294,27 @@ struct VIPView: View {
                 if let perWeek = storeService.pricePerWeek(pid), pid != .vipWeekly {
                     // Three cards on SE are ~100 pt wide: wraps to 2 lines at 12 pt instead of shrinking below 12.
                     // Review 11: one line ("$0.96 в неделю" broke in two inside the pill).
-                    Text(LF("vip.per_week", perWeek))
-                        .font(Theme.font(12, .heavy))
-                        .foregroundColor(Theme.accentDark)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.9)
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 2)
-                        .frame(maxWidth: .infinity)
-                        .background(Capsule().fill(Color.white.opacity(0.55)))
+                    // Review 12 (SE): one line ended in "$0.96 в неде…"; one line when it fits, else two
+                    // centred lines in a rounded pill (12 pt floor kept, never "…").
+                    ViewThatFits(in: .horizontal) {
+                        Text(LF("vip.per_week", perWeek))
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 2)
+                            .frame(maxWidth: .infinity)
+                            .background(Capsule().fill(Color.white.opacity(0.55)))
+                        Text(LF("vip.per_week", perWeek))
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 2)
+                            .frame(maxWidth: .infinity)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.55)))
+                    }
+                    .font(Theme.font(12, .heavy))
+                    .foregroundColor(Theme.accentDark)
                 }
                 if pid == .vipWeekly {
                     // Review 11: the weekly card was half empty. It shows the club perks at a glance (the same for
@@ -352,24 +364,40 @@ struct VIPView: View {
 
     /// Gems a day, extra lives and the VIP frame as three small painted icons with numbers (no text to wrap).
     private var weeklyPerks: some View {
-        HStack(spacing: 4) {
-            HStack(spacing: 1) {
-                GemIcon(size: 16)
-                Text("+\(economy.vipDailyGems)")
+        // Review 12 (SE): the row ended in "+…" on a ~100 pt card; one row when it fits, else gems on one row
+        // and lives + frame on the next.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) { perkGems; perkLives; perkFrame }
+                .fixedSize()
+            VStack(spacing: 2) {
+                perkGems.fixedSize()
+                HStack(spacing: 4) { perkLives; perkFrame }.fixedSize()
             }
-            HStack(spacing: 1) {
-                SymbolArt("heart.fill", art: Self.perkArt("heart.fill"), size: 14, color: Theme.red)
-                    .frame(width: 16, height: 16)
-                Text("+\(RemoteConfigService.shared.int(.vipExtraLives))")
-            }
-            SymbolArt("crown.fill", art: Self.perkArt("crown.fill"), size: 14, color: Theme.accentDark)
-                .frame(width: 16, height: 16)
         }
         .font(Theme.font(12, .heavy))
         .foregroundColor(Theme.ink)
         .lineLimit(1)
-        .minimumScaleFactor(0.9)
         .accessibilityElement(children: .combine)
+    }
+
+    private var perkGems: some View {
+        HStack(spacing: 1) {
+            GemIcon(size: 16)
+            Text("+\(economy.vipDailyGems)")
+        }
+    }
+
+    private var perkLives: some View {
+        HStack(spacing: 1) {
+            SymbolArt("heart.fill", art: Self.perkArt("heart.fill"), size: 14, color: Theme.red)
+                .frame(width: 16, height: 16)
+            Text("+\(RemoteConfigService.shared.int(.vipExtraLives))")
+        }
+    }
+
+    private var perkFrame: some View {
+        SymbolArt("crown.fill", art: Self.perkArt("crown.fill"), size: 14, color: Theme.accentDark)
+            .frame(width: 16, height: 16)
     }
 
     private func planName(_ pid: ProductID) -> some View {

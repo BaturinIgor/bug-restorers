@@ -46,6 +46,9 @@ struct LadderPopup<Content: View>: View {
                     .frame(width: panelWidth)
                     // Room above for the ribbon's overhang so it never leaves the screen.
                     .padding(.top, 26)
+                    // iPhone SE: the ladder (5 tiers + button + note) was taller than the screen and the frame's
+                    // bottom ran off it (review round 12); the whole popup now shrinks to fit.
+                    .shrinkToFit(height: geo.size.height, margin: 16)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -69,7 +72,7 @@ struct LadderPopup<Content: View>: View {
         }
         .overlay(alignment: .top) {
             KitRibbon(title: title, fontSize: 20)
-                .frame(maxWidth: max(220, width - 88))
+                .frame(maxWidth: max(220, width - 40))
                 .offset(y: -24)
         }
         .overlay(alignment: .topTrailing) {

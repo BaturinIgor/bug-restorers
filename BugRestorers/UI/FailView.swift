@@ -217,7 +217,9 @@ struct RescuePreviewCard: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(10)
+        .padding(.horizontal, 10)
+        // Review 12 (SE): the 3-line ghost hint ("...съест 13 клеток") sat on the painted rim at 10 pt.
+        .padding(.vertical, 14)
         .background(TodayTileBackground(art: "ui_reward_tile", fallback: Color.white.opacity(0.45)))
     }
 }

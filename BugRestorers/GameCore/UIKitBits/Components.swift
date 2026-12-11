@@ -776,8 +776,11 @@ struct Popup<Content: View>: View {
                         if fail && UIKitArt.has("ui_fail_banner") {
                             KitFailBanner(title: title).offset(y: -44)
                         } else {
+                            // panelWidth - 40 (was - 88): on the SE (343 pt panel) long ru titles ("Стартовое
+                            // предложение", "Сезон скоро закончится") ended in "…" at the 12 pt floor (round 12).
+                            // The tail tip may tuck under the close button; the title stays whole.
                             KitRibbon(title: title)
-                                .frame(maxWidth: max(200, panelWidth - 88))
+                                .frame(maxWidth: max(200, panelWidth - 40))
                                 .offset(y: -24)
                         }
                     }
@@ -789,6 +792,9 @@ struct Popup<Content: View>: View {
                         }
                     }
                     .frame(width: panelWidth)
+                    // Taller than the screen (iPhone SE): the whole panel shrinks to fit, ribbon included,
+                    // instead of running off the bottom (review round 12, CompactFit.swift).
+                    .shrinkToFit(height: geo.size.height, margin: 56)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }

@@ -220,11 +220,15 @@ struct MuseumView: View {
             .frame(maxWidth: .infinity)
             // Rails top-aligned on one grid: every slot is the same medallion size and spacing.
             HStack(alignment: .top, spacing: 0) {
-                VStack(spacing: HomeLayout.railSpacing) {
-                    todaySlot
-                    eventSlot
-                    fameSlot
-                    dreamSlot
+                // TopFitColumn (CompactFit.swift): on the SE the rails were taller than the row and pushed the
+                // hall title under the top bar (review round 12); they now shrink from the top instead.
+                TopFitColumn {
+                    VStack(spacing: HomeLayout.railSpacing) {
+                        todaySlot
+                        eventSlot
+                        fameSlot
+                        dreamSlot
+                    }
                 }
                 .frame(width: HomeLayout.railWidth)
                 ZStack {
@@ -235,12 +239,14 @@ struct MuseumView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                VStack(spacing: HomeLayout.railSpacing) {
-                    offerSlot
-                    piggySlot
-                    parcelSlot
-                    goldenSlot
-                    GreenhouseSlot()   // «Теплица» (GreenhouseParts.swift)
+                TopFitColumn {
+                    VStack(spacing: HomeLayout.railSpacing) {
+                        offerSlot
+                        piggySlot
+                        parcelSlot
+                        goldenSlot
+                        GreenhouseSlot()   // «Теплица» (GreenhouseParts.swift)
+                    }
                 }
                 .frame(width: HomeLayout.railWidth)
             }

@@ -349,7 +349,8 @@ struct SettingsToggleTile: View {
                     .frame(height: 32)
             }
             .padding(.vertical, 6)
-            .padding(.horizontal, 4)
+            // Review 12 (SE): "Принимать / фото-вызовы" ran into the tile's rounded border at 4 pt.
+            .padding(.horizontal, 7)
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)

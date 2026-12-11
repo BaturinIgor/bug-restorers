@@ -204,7 +204,8 @@ struct AchievementsView: View {
                     Color.clear.frame(height: 18)
                 }
             }
-            .padding(.horizontal, 6)
+            // Review 12 (SE): "Коллекционер" ran onto the painted rim at 6 pt.
+            .padding(.horizontal, 9)
             .padding(.vertical, 8)
             // Fills the height the grid gives every tile (all tiles one height).
             .frame(maxWidth: .infinity, maxHeight: .infinity)
