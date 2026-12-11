@@ -85,11 +85,11 @@ def main(raw, spec_path, out):
             timeline.append(dict(s, a=0, b=0, start=t, dur=dur, sfx=False))
             files.append(f); t += dur
             continue
-        vf = (f"trim={s['a']:.3f}:{s['b']:.3f},setpts=(PTS-STARTPTS)/{s.get('speed', 1)},fps={FPS},"
+        vf = (f"setpts=(PTS-STARTPTS)/{s.get('speed', 1)},fps={FPS},"
               + (f"crop={s['zoom'][2]}:{s['zoom'][3]}:{s['zoom'][0]}:{s['zoom'][1]},scale={W}:{H}:flags=lanczos,"
                  if 'zoom' in s else f"crop={W}:{H}:0:{s.get('crop_y', 200)},")
               + "setsar=1" + (',' + extra if extra else ''))
-        run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'medium',
+        run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{s['a']:.3f}", '-t', f"{s['b'] - s['a']:.3f}", '-i', src, '-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'medium',
              '-crf', '14', '-pix_fmt', 'yuv420p', f])
         dur = float(run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
         timeline.append(dict(s, start=t, dur=dur))
