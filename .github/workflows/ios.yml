@@ -3,7 +3,7 @@
 #   mode=test       : compile + unit tests on a simulator
 #   mode=testflight : signed Release archive, uploaded to App Store Connect / TestFlight
 #   mode=promo      : plays real levels with the hint solver on an iPhone Pro Max simulator and records the screen
-#                     (PromoRecordTests) -> artifact `promo-raw` (screen.mp4 + events.jsonl) for the promo videos
+#                     (PromoRecordTests) -> branch `promo-raw` (1080p recording in parts + events.jsonl) for the promo videos
 # Secrets (Settings -> Secrets and variables -> Actions): see docs/13-ci-secrets-appstore.md
 name: iOS build
 
@@ -148,13 +148,19 @@ jobs:
           kill -INT $REC; wait $REC || true
           ls -la "$OUT"; wc -l "$OUT/events.jsonl" || true
 
-      - name: Upload promo recording
+      - name: Push promo recording to branch `promo-raw`
         if: always() && inputs.mode == 'promo'
-        uses: actions/upload-artifact@v4
-        with:
-          name: promo-raw
-          path: ${{ runner.temp }}/promo
-          retention-days: 14
+        run: |
+          OUT="$RUNNER_TEMP/promo"; cd "$OUT"
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          # 1080 wide, 30 fps, small enough for git (artifact storage is not reachable from the editing sandbox).
+          ffmpeg -v error -y -i screen.mp4 -vf "fps=30,scale=1080:-2" -c:v libx264 -preset veryfast -crf 20 -an screen_1080.mp4
+          rm -f screen.mp4
+          split -b 90m screen_1080.mp4 screen_1080.mp4.part_ && rm screen_1080.mp4
+          ls -la
+          git init -q -b promo-raw && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "promo run ${{ github.run_number }} (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" promo-raw
 
       - name: Push screenshots to branch `screens`
         if: always() && inputs.mode == 'screens'
