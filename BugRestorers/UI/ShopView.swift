@@ -111,7 +111,8 @@ struct ShopView: View {
 
     /// Products a tab shows before "More".
     private func budget(_ t: ShopTab) -> Int {
-        expanded.contains(t) ? Int.max / 2 : ProductID.shopTabLimit(rc.int(.shopTabMaxItems))
+        // Igor (Dec 11): the shop is one plain scrolling list per tab, no "More (N)" button.
+        Int.max / 2
     }
 
     @ViewBuilder private func moreButton(_ t: ShopTab, hidden: Int) -> some View {
@@ -246,7 +247,7 @@ struct ShopView: View {
                                         .frame(maxWidth: .infinity)
                                 }
                             }
-                            moreButton(shownTab, hidden: hiddenCount(shownTab))
+                            // (no "More" button: every item is in the list)
                             // Restore + odds note at the END of the list (was pinned above the tab bar, where the
                             // big Museum tab button covered it - Igor). Extra bottom room clears that button.
                             footer
