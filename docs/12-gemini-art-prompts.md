@@ -3086,3 +3086,26 @@ A round ornate gold medallion rim ring, hollow transparent centre, sparkle highl
 ```
 Game UI asset, cozy hand-painted storybook style matching a warm museum-restoration mobile game. A ROUND magical glow medallion to sit BEHIND a product icon in a shop: a soft warm golden-cream radial light in the centre, a thin delicate ring of tiny sparkling motes and a few soft four-pointed twinkles orbiting it, faint curved light petals (like a gentle blooming halo, NOT straight sun rays), everything fading smoothly to fully transparent toward the edge so it has no visible border or square corners. Perfectly centred, circular, symmetric. No object in the middle (the middle stays an empty soft glow). No text, no frame, no circle outline, no box. Solid flat magenta #FF00FF background around it. Square 1024x1024.
 ```
+
+## Часть 20. Золотой зал: отделка видна в зале (Dec 11)
+
+### 417. Парадная лестница → `golden_staircase.png`
+Новый чат, без вложений.
+```
+Game art asset, cozy hand-painted storybook style matching a warm museum-restoration mobile game (glossy, soft rim light, warm gold and burgundy palette). A grand curved marble staircase with gilded balusters and a red velvet runner carpet, seen from the front at a slight 3/4 angle, as a standalone object to place in the back-left corner of a baroque palace hall. No walls, no floor around it, no people. No text, no frame. Solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 418. Струнный квартет жуков → `golden_quartet.png`
+Новый чат, приложи `ant_master.png` и `longhorn_master.png` как образец стиля жуков.
+```
+Same cute cartoon bug style as the attached characters. Four small bug musicians playing a string quartet side by side on a low gilded platform: an ant with a violin, a longhorn beetle with a viola, a ladybug with a cello, a bee with a second violin; elegant tiny bow ties, sheet-music stands, happy concentrated faces. Front view, all on one ground line. No text, no frame, no background scenery. Solid flat magenta #FF00FF background. Wide 1536x768.
+```
+### 419. Потолочная фреска → `golden_fresco.png`
+Новый чат, без вложений.
+```
+Game art asset, cozy hand-painted storybook style, warm museum palette. A wide oval baroque ceiling fresco viewed straight from below: a soft sky with pink-gold clouds and a few tiny flying cherub-like bees and butterflies, framed by an ornate gilded oval molding. Only the fresco with its gold frame, nothing outside it. No text. Solid flat magenta #FF00FF background around the oval. Wide 1536x768.
+```
+### 420. Бархатные банкетки → `golden_benches.png`
+Новый чат, без вложений.
+```
+Game art asset, cozy hand-painted storybook style, warm museum palette. A pair of elegant baroque museum benches with tufted burgundy velvet seats and gilded carved legs, plus two brass stanchions with a red velvet rope between them, arranged in one row on an invisible ground line, front view, same scale. No floor, no walls, no text. Solid flat magenta #FF00FF background. Wide 1536x768.
+```
