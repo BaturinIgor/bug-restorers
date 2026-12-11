@@ -301,7 +301,7 @@ enum LeagueBots {
 final class League: ObservableObject {
     static let shared = League()
 
-    static let tierIds = ["bronze", "silver", "gold", "ruby", "diamond"]
+    nonisolated static let tierIds = ["bronze", "silver", "gold", "ruby", "diamond"]
 
     let store: SaveStore
     let rc: RemoteConfigService
@@ -344,19 +344,19 @@ final class League: ObservableObject {
 
     var tier: Int { max(0, min(config.tiers.count - 1, state.tier)) }
     var tierConfig: LeagueTierConfig { config.tiers[tier] }
-    static func tierId(_ t: Int) -> String { tierIds[max(0, min(tierIds.count - 1, t))] }
+    nonisolated static func tierId(_ t: Int) -> String { tierIds[max(0, min(tierIds.count - 1, t))] }
     var isTopTier: Bool { tier >= config.tiers.count - 1 }
 
     // MARK: Week clock
 
     /// ISO week (local), the same clock as the Game Center weekly counter.
-    static func weekStart(for date: Date) -> Date {
+    nonisolated static func weekStart(for date: Date) -> Date {
         var cal = Calendar(identifier: .iso8601)
         cal.timeZone = .current
         return cal.dateInterval(of: .weekOfYear, for: date)?.start ?? date
     }
 
-    static func weekEnd(for date: Date) -> Date {
+    nonisolated static func weekEnd(for date: Date) -> Date {
         var cal = Calendar(identifier: .iso8601)
         cal.timeZone = .current
         return cal.dateInterval(of: .weekOfYear, for: date)?.end ?? date.addingTimeInterval(7 * 86_400)
@@ -450,7 +450,7 @@ final class League: ObservableObject {
         return League.rank(list, tier: tierConfig)
     }
 
-    static func rank(_ entries: [LeagueEntry], tier t: LeagueTierConfig) -> [LeagueEntry] {
+    nonisolated static func rank(_ entries: [LeagueEntry], tier t: LeagueTierConfig) -> [LeagueEntry] {
         var list = entries
         list.sort { a, b in
             if a.score != b.score { return a.score > b.score }
