@@ -392,8 +392,7 @@ struct EventTile: View {
                     .font(Theme.font(14, .heavy))
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
+                    .labelLines(event.displayTitle)
                     .fixedSize(horizontal: false, vertical: true)
                 if finished {
                     Text(L("events.finished"))
@@ -453,8 +452,7 @@ struct UpcomingEventChip: View {
                 .font(Theme.font(12, .heavy))
                 .foregroundColor(Theme.textOnDark)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.85)
+                .labelLines(event.kind?.title ?? event.type)
                 .fixedSize(horizontal: false, vertical: true)
             TimerLabel(until: event.start, font: Theme.font(12, .bold), color: Theme.goldLight,
                        systemImage: UIKitArt.has("ui_badge_clock") ? nil : "hourglass")

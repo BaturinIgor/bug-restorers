@@ -182,6 +182,7 @@ struct GreenhouseView: View {
                             .font(Theme.heading(16))
                             .foregroundColor(.white)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.7)   // shrinks next to the reward note instead of "Herba…"
                         Spacer(minLength: 4)
                         if let m = gh.nextMilestone {
                             Text(LF("gh.next_reward", m.pages))
@@ -846,11 +847,11 @@ struct GHHerbarium: View {
                             .overlay(alignment: .topTrailing) {
                                 if done { Image(systemName: "checkmark.seal.fill").foregroundColor(Theme.green).font(.system(size: 14)) }
                             }
-                        Text(n > 0 ? L(p.nameKey) : "?")
+                        let name = n > 0 ? L(p.nameKey) : "?"
+                        Text(name)
                             .font(Theme.font(12, .heavy))
                             .foregroundColor(Theme.ink)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
+                            .labelLines(name)
                             .multilineTextAlignment(.center)
                             .frame(height: 26)
                         Text("\(min(n, gh.need(p)))/\(gh.need(p))")

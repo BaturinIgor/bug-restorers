@@ -337,8 +337,7 @@ struct BoardStopPopup: View {
                             .font(Theme.heading(20))
                             .foregroundColor(Theme.ink)
                             .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
+                            .labelLines(def.name, minScale: 0.5)
                     }
                 } else {
                     MinigameChest(tier: stop.tier, isLast: stop.goalPrize, look: reached ? .open : .locked, size: 96)

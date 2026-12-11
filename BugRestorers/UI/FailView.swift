@@ -199,8 +199,7 @@ struct RescuePreviewCard: View {
                         Text(g.species.displayName)
                             .font(Theme.font(14, .heavy))
                             .foregroundColor(Theme.ink)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.86)
+                            .labelLines(g.species.displayName)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

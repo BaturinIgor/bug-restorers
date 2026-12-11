@@ -150,8 +150,7 @@ struct ProfileView: View {
                 .font(Theme.font(12, .bold))
                 .foregroundColor(Theme.inkSoft)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
+                .labelLines(title)   // one-word titles shrink instead of breaking mid-word
                 .frame(height: 32)
         }
         .frame(maxWidth: .infinity)

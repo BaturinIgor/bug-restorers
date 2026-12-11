@@ -166,12 +166,12 @@ struct AchievementsView: View {
                                 .offset(x: 4, y: 2)
                         }
                     }
+                // One-word titles ("Meesterrestaurateur") shrink on one line instead of breaking mid-word.
                 Text(L(a.titleKey))
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
+                    .labelLines(L(a.titleKey))
                     .frame(height: 32)
                 if unlocked {
                     Color.clear.frame(height: 17)

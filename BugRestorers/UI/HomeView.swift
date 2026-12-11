@@ -782,6 +782,8 @@ struct MapPaintingNode: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.textOnDark)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.6)   // a long title shrinks inside the 150 pt plate, never "…"
+                    .allowsTightening(true)
                     .frame(maxWidth: 150)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)

@@ -25,6 +25,40 @@ enum TimeFormat {
     }
 }
 
+// MARK: - Short labels that must not break mid-word
+
+/// How many lines a short label (name of a plant, card, skin, hall, achievement, tab...) may wrap to.
+/// SwiftUI splits a single word that is wider than its box mid-word ("Колокольч/ик", "Postimpressionis/mus"),
+/// so a one-word label gets one line and shrinks instead. Text that can break between words (a space, a
+/// hyphen, or a script written without spaces: Thai, Chinese, Japanese, Korean) keeps `lines`.
+enum LabelLines {
+    static func limit(_ text: String, _ lines: Int = 2) -> Int {
+        breakable(text) ? lines : 1
+    }
+
+    static func breakable(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars.contains { s in
+            switch s.value {
+            case 0x20, 0x2D, 0x0A: return true          // space, hyphen, newline
+            case 0x0E00...0x0EFF: return true           // Thai, Lao
+            case 0x3040...0x9FFF: return true           // kana, CJK
+            case 0xAC00...0xD7AF: return true           // Hangul
+            default: return false
+            }
+        }
+    }
+}
+
+extension View {
+    /// `.lineLimit` for a short label: `lines` when `text` can wrap between words, otherwise one line that
+    /// shrinks (never a word split in two, never "…").
+    func labelLines(_ text: String, _ lines: Int = 2, minScale: CGFloat = 0.6) -> some View {
+        self.lineLimit(LabelLines.limit(text, lines))
+            .minimumScaleFactor(minScale)
+            .allowsTightening(true)
+    }
+}
+
 // MARK: - Buttons
 
 /// Main call-to-action button (bulging, SF Rounded). Plays a click and a light haptic.

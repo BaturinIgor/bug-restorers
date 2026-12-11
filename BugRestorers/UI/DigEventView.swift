@@ -303,8 +303,7 @@ struct DigEventView: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
+                    .labelLines(title)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }

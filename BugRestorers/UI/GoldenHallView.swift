@@ -390,8 +390,7 @@ struct GoldenTasksGrid: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
+                    .labelLines(GoldenHall.shared.taskTitle(task))
                     .frame(height: 28)
             }
             .padding(.vertical, 6)

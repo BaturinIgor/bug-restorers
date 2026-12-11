@@ -177,9 +177,7 @@ struct OutfitsView: View {
                 .font(Theme.font(12, .heavy))
                 .foregroundColor(on ? Theme.ink : Theme.textOnDarkSoft)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
-                .allowsTightening(true)
+                .labelLines(t.title, minScale: 0.5)   // "Kıyafetlerim" shrinks, never splits mid-word
                 .padding(.horizontal, 4)
                 .frame(maxWidth: .infinity, minHeight: 34)
                 .padding(.vertical, 3)
@@ -383,8 +381,7 @@ struct ShowcaseTile: View {
                 Text(SkinText.name(item))
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .labelLines(SkinText.name(item), minScale: 0.5)
                     .multilineTextAlignment(.center)
                 Text(SkinText.rarity(item.rarity))
                     .font(Theme.font(12, .heavy))
@@ -483,8 +480,7 @@ struct OwnedSkinTile: View {
                 .font(Theme.font(12, .heavy))
                 .foregroundColor(Theme.ink)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
+                .labelLines(skin.name, minScale: 0.5)   // "Peperkoeklieveheersbeestje" shrinks on one line
                 .frame(width: 92)
             if equipped {
                 Text(L("outfits.equipped"))
@@ -500,9 +496,8 @@ struct OwnedSkinTile: View {
                     }
                 } label: {
                     Text(L("outfits.equip"))
-                        .lineLimit(2)
+                        .labelLines(L("outfits.equip"), minScale: 0.7)
                         .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.75)
                         .padding(.horizontal, -12)   // the style's 20 pt side padding is too wide for a tile
                 }
                 .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 12))

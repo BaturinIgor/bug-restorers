@@ -113,8 +113,7 @@ struct TodayQuickTile<Bottom: View>: View {
                 .foregroundColor(onDark ? .white : Theme.ink)
                 .shadow(color: onDark ? .black.opacity(0.45) : .clear, radius: 0, x: 0, y: 1)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
+                .labelLines(title)   // a one-word title ("Glücksrad") shrinks instead of breaking mid-word
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             bottom()
@@ -153,8 +152,7 @@ struct TodayMiniTile<Middle: View, Action: View>: View {
                 Text(title)
                     .font(Theme.heading(compact ? 12 : 13))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .labelLines(title)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

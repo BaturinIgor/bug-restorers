@@ -1563,11 +1563,11 @@ struct HallListSheet: View {
                 .frame(maxWidth: .infinity)
                 .clipped()
                 VStack(spacing: 2) {
+                    // "Postimpressionismus" shrinks on one line instead of breaking mid-word.
                     Text(museum.roomTitle(def.id))
                         .font(Theme.font(14, .heavy))
                         .foregroundColor(Theme.goldLight)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
+                        .labelLines(museum.roomTitle(def.id))
                         .multilineTextAlignment(.center)
                     Text(open ? "\(st.completed ? total : min(st.tasksDone, total))/\(total)"
                               : LF("museum.hall_opens_at", def.levels.lowerBound))

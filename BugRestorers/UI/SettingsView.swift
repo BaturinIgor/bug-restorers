@@ -299,8 +299,7 @@ struct SettingsView: View {
                 Text(title)
                     .font(Theme.font(13, .heavy))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .labelLines(title, minScale: 0.7)   // "Wiederherstellen" shrinks, never "Wiederherstel/len"
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
@@ -339,8 +338,7 @@ struct SettingsToggleTile: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(isOn ? Theme.ink : Theme.inkSoft)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .labelLines(title)   // "Kleurenblindmodus" shrinks on one line instead of breaking mid-word
                     .frame(height: 32)
             }
             .padding(.vertical, 6)

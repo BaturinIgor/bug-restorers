@@ -102,9 +102,8 @@ struct SquadSlot: View {
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(selected ? Theme.ink : Theme.textOnDark)
                     // Review 8: >= 12 pt; long names ("Kumbang Sungut") take 2 lines instead of shrinking.
-                    .lineLimit(2)
+                    .labelLines(species.displayName)
                     .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: 70)

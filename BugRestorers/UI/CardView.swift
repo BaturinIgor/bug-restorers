@@ -45,9 +45,7 @@ struct CardView: View {
                         .font(Theme.font(max(9, width * 0.105), .heavy))
                         .foregroundColor(Theme.ink)
                         .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.4)
-                        .allowsTightening(true)
+                        .labelLines(owned ? card.name : "? ? ?", minScale: 0.4)
                         .padding(.horizontal, width * 0.03)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }

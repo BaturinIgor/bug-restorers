@@ -1561,8 +1561,7 @@ struct LegendOfWeekRow: View {
                     Text(SkinText.name(item))
                         .font(Theme.font(16, .heavy))
                         .foregroundColor(Theme.ink)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.6)
+                        .labelLines(SkinText.name(item), minScale: 0.5)
                 }
                 Spacer(minLength: 0)
                 if UIKitArt.has("ui_round_play") {

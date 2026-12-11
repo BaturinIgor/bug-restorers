@@ -337,9 +337,7 @@ struct GalleryView: View {
                         .font(Theme.font(13, .heavy))
                         .foregroundColor(Theme.textOnDark)
                         .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.6)
-                        .allowsTightening(true)
+                        .labelLines(frags.isEmpty ? L("gallery.unknown") : p.localizedTitle)
                     Group {
                         if frags.count == 4 {
                             Text(verbatim: "\(p.localizedAuthor), \(String(p.year))")
