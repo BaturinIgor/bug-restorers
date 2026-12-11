@@ -20,9 +20,9 @@ struct AdLadderView: View {
                 // Two lines (watched / reset timer): side by side both truncated in ru/de.
                 VStack(spacing: 4) {
                     HStack(spacing: 6) {
-                        Image(systemName: "play.tv.fill").foregroundColor(Theme.blue)
+                        SymbolArt("play.tv.fill", art: "it_icon_ad_clapper", size: 22, color: Theme.blue)
                         Text(LF("ladder.watched", daily.adsWatchedToday))
-                            .font(Theme.font(16, .heavy))
+                            .font(Theme.display(16))
                             .foregroundColor(Theme.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.65)
@@ -32,17 +32,15 @@ struct AdLadderView: View {
                         .minimumScaleFactor(0.6)
                 }
                 .frame(maxWidth: .infinity)
-                ScrollView {
-                    VStack(spacing: 8) {
-                        ForEach(daily.ladderSteps) { step in
-                            row(step)
-                        }
-                    }
+                // The default 5 steps fit without scrolling; a long remote-config ladder still scrolls.
+                ViewThatFits(in: .vertical) {
+                    steps
+                    ScrollView { steps }.frame(maxHeight: 360)
                 }
-                .frame(maxHeight: 320)
 
                 if ads.canOfferRewarded(.adLadder) {
-                    PrimaryButton(L("ladder.watch"), systemImage: "play.rectangle.fill", kind: .blue, fullWidth: true) {
+                    PrimaryButton(L("ladder.watch"), systemImage: "play.rectangle.fill", art: "it_icon_ad_clapper", kind: .blue,
+                                  fullWidth: true) {
                         ads.showRewarded(.adLadder) { ok in
                             if ok { Haptics.shared.success() }
                         }
@@ -72,22 +70,37 @@ struct AdLadderView: View {
         .onAppear { Analytics.screen("ad_ladder") }
     }
 
+    private var steps: some View {
+        VStack(spacing: 6) {
+            ForEach(daily.ladderSteps) { step in
+                row(step)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
     private func row(_ step: AdLadderStep) -> some View {
         let reached = daily.isLadderStepReached(step.step)
         let claimed = daily.isLadderStepClaimed(step.step)
+        let ready = reached && !claimed
         return HStack(spacing: 10) {
+            // Step number on a glossy blue coin (grey until reached), gold rim.
             ZStack {
-                Circle().fill(reached ? Theme.blue : Theme.creamDark).frame(width: 38, height: 38)
+                Circle()
+                    .fill(LinearGradient(colors: reached ? [Color(hex: "#6FC3FF"), Theme.blueDark] : [Theme.cream, Theme.creamDark],
+                                         startPoint: .top, endPoint: .bottom))
+                    .overlay(Circle().strokeBorder(Theme.goldFrameGradient, lineWidth: 2.5))
+                    .shadow(color: .black.opacity(0.25), radius: 1.5, x: 0, y: 1.5)
                 Text("\(step.step)")
-                    .font(Theme.font(15, .heavy))
+                    .font(Theme.display(16))
                     .foregroundColor(reached ? .white : Theme.inkSoft)
+                    .shadow(color: reached ? Theme.blueDark : .clear, radius: 0, x: 0, y: 1)
             }
+            .frame(width: 40, height: 40)
             rewardItems(step.reward)
             Spacer(minLength: 4)
             if claimed {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundColor(Theme.green)
+                TodayCheckBadge(size: 28)
             } else if reached {
                 Button(L("common.claim")) {
                     if let r = daily.claimLadderStep(step.step) {
@@ -97,14 +110,22 @@ struct AdLadderView: View {
                         }
                     }
                 }
-                .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 14))
+                .buttonStyle(TodayPillStyle(kind: .green, fontSize: 14, height: 32))
+                .fixedSize()
+                .juicePulse(true, amount: 0.05, period: 1.3)
+            } else if UIKitArt.has("ui_badge_lock") {
+                KitImage(name: "ui_badge_lock")
+                    .frame(width: 26, height: 26)
+                    .opacity(0.85)
             } else {
                 Image(systemName: "lock.fill").foregroundColor(Theme.inkSoft)
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream))
+        .padding(.vertical, 5)
+        .background(TodayTileBackground(art: ready ? "panel_gold" : "ui_reward_tile",
+                                        fallback: ready ? Theme.gold.opacity(0.5) : Theme.cream))
+        .opacity(claimed ? 0.75 : 1)
     }
 
     /// Same look as `RewardRow`, but the non-obvious items explain themselves on tap.
@@ -130,17 +151,9 @@ struct AdLadderView: View {
                     AppRouter.shared.showToast(tip)
                 } label: {
                     HStack(spacing: 4) {
-                        if item.id == "coins" {
-                            CoinIcon(size: 18)
-                        } else if item.id == "gems" {
-                            GemIcon(size: 18)
-                        } else if item.id == "tokens" {
-                            EventTokenIcon(size: 18)
-                        } else {
-                            SymbolArt(item.systemImage, art: item.art, size: 18, color: item.color)
-                        }
+                        TodayRewardIcon(item: item, size: 22)
                         Text(item.amount)
-                            .font(Theme.font(14.4, .heavy))
+                            .font(Theme.display(15))
                             .foregroundColor(Theme.ink)
                             .lineLimit(1)
                             .fixedSize()

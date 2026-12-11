@@ -13,43 +13,71 @@ struct StampView: View {
     @ObservedObject private var events = LiveEvents.shared
 
     var body: some View {
+        VStack(spacing: 12) {
+            EventHeader(event: event, onClose: onClose)
+            // One screen when it fits (the card, the wins bar, the tiers, the shop); a scroll only as a fallback
+            // for a long tier list or huge Dynamic Type.
+            ViewThatFits(in: .vertical) {
+                content
+                ScrollView { content }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+        }
+        .eventBackground(event)
+    }
+
+    private var content: some View {
         let goal = max(1, events.goal(for: event))
         let value = events.progressValue(for: event)
         let winsPer = event.int("wins_per_stamp", 10)
         let wins = events.progress(for: event).winsTowardStamp
-        VStack(spacing: 12) {
-            EventHeader(event: event, onClose: onClose)
-            ScrollView {
-                VStack(spacing: 16) {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 12) {
-                        ForEach(1...goal, id: \.self) { k in
-                            StampSlot(number: k, stamped: k <= value, big: k == goal || k == 5,
-                                      tokenArt: EventArt.tokenName(event, amount: k == goal ? 3 : (k == 5 ? 2 : 1)))
-                        }
-                    }
-                    .passportPage()
+        return VStack(spacing: 12) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 10) {
+                ForEach(1...goal, id: \.self) { k in
+                    StampSlot(number: k, stamped: k <= value, big: k == goal || k == 5,
+                              tokenArt: EventArt.tokenName(event, amount: k == goal ? 3 : (k == 5 ? 2 : 1)))
+                }
+            }
+            .passportPage()
 
-                    VStack(spacing: 6) {
-                        Text(LF("stamp.wins", wins % max(1, winsPer), winsPer))
-                            .font(Theme.font(16, .heavy))
-                            .foregroundColor(Theme.textOnDark)
-                        KitProgressBar(value: Double(wins % max(1, winsPer)) / Double(max(1, winsPer)), fill: .purple, height: 18)
-                        Text(L("stamp.description"))
-                            .font(Theme.font(13, .semibold))
-                            .foregroundColor(Theme.textOnDarkSoft)
-                            .multilineTextAlignment(.center)
-                    }
-
-                    EventTiersList(event: event)
-
-                    PrimaryButton(L("stamp.shop"), systemImage: "cart.fill", kind: .gold, fullWidth: true) {
-                        AppRouter.shared.openShop(source: "stamp")
+            // Wins toward the next stamp: dark glass plate with a painted stamp and the purple art bar.
+            HStack(spacing: 10) {
+                Group {
+                    if let art = StampArt.name(for: value + 1) {
+                        KitImage(name: art)
+                    } else {
+                        Image(systemName: "seal.fill")
+                            .font(.system(size: 28, weight: .bold))
+                            .foregroundColor(Theme.purple)
                     }
                 }
-                .padding(16)
+                .frame(width: 44, height: 44)
+                .shadow(color: .black.opacity(0.4), radius: 2, x: 0, y: 2)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(LF("stamp.wins", wins % max(1, winsPer), winsPer))
+                        .font(Theme.display(16))
+                        .foregroundColor(Theme.textOnDark)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    KitProgressBar(value: Double(wins % max(1, winsPer)) / Double(max(1, winsPer)), fill: .purple, height: 18)
+                    Text(L("stamp.description"))
+                        .font(Theme.font(12, .semibold))
+                        .foregroundColor(Theme.textOnDarkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black.opacity(0.35)))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldLight.opacity(0.5), lineWidth: 1.5))
+
+            EventTiersList(event: event)
+
+            PrimaryButton(L("stamp.shop"), systemImage: "cart.fill", art: "ic_shop", kind: .gold, fullWidth: true) {
+                AppRouter.shared.openShop(source: "stamp")
             }
         }
-        .eventBackground(event)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 }
 
@@ -129,9 +157,13 @@ struct StampSlot: View {
         .frame(maxWidth: .infinity)
         .overlay(alignment: .bottomTrailing) {
             if big && !stamped {
-                Image(systemName: "gift.fill")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(Theme.accentDark)
+                if UIKitArt.has("it_icon_gift") {
+                    KitImage(name: "it_icon_gift").frame(width: 20, height: 20)
+                } else {
+                    Image(systemName: "gift.fill")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(Theme.accentDark)
+                }
             }
         }
     }

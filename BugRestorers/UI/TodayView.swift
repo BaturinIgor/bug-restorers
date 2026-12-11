@@ -11,49 +11,58 @@
 //  SF Symbols, glossy panel tiles for the 7-day calendar with a big chest tile for day 7, art progress bars and
 //  stamps. Every art piece falls back to a code-drawn look when its PNG is missing.
 //
+//  Layout (Dec 11, "the scroll looks cheap"): the whole hub fits one screen from iPhone SE (375x667) up:
+//  the 7-day calendar (4 + 3 with a double-width chest for day 7), one row of side-by-side tiles
+//  (tasks / puzzle / cash desk / parcel) and one videos card (ladder strip + goal / piggy / seals mini tiles).
+//  Details live in the sub-screens (daily tasks, ad ladder). A tighter "compact" layout is tried next, and
+//  only when even that does not fit (huge Dynamic Type) the content falls back to a scroll view.
+//
 
 import SwiftUI
 
 struct TodayView: View {
     let onClose: () -> Void
-    @ObservedObject private var daily = DailySystems.shared
-    @ObservedObject private var gate = FeatureGate.shared
-    @ObservedObject private var museum = Museum.shared
-    @ObservedObject private var parcel = Parcel.shared
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 6) {
             ScreenHeader(title: L("today.title"), onBack: onClose)
                 .padding(.horizontal, 16)
-            ScrollView {
-                VStack(spacing: 14) {
-                    TodayRewardCard()
-                    TodayTasksCard()
-                    if gate.isRevealed(.dailyPuzzle) {
-                        TodayRow(art: ["medal_puzzle"], icon: "puzzlepiece.fill", tint: Theme.accent, title: L("daily.title"),
-                                 subtitle: daily.todayPuzzleResult == nil ? L("today.puzzle_new") : L("today.puzzle_done"),
-                                 badge: daily.todayPuzzleResult == nil ? .dot : .none) {
-                            AppRouter.shared.push(.dailyPuzzle)
-                        }
-                    }
-                    if museum.cashUnlocked {
-                        TodayCashCard()
-                    }
-                    if parcel.state != .none {
-                        TodayParcelCard()
-                    }
-                    if gate.isRevealed(.adLadder) {
-                        TodayAdsSection()
-                    }
-                }
-                .padding(16)
+            ViewThatFits(in: .vertical) {
+                TodayHubContent(compact: false)
+                TodayHubContent(compact: true)
+                ScrollView { TodayHubContent(compact: true) }
             }
+            .frame(maxWidth: 600)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .museumBackground("bg_today")
         .onAppear {
             Analytics.screen("today")
             Badges.shared.markVisited(.today)
         }
+    }
+}
+
+/// The hub's sections; `compact` shrinks tiles and gaps for short screens.
+struct TodayHubContent: View {
+    let compact: Bool
+    @ObservedObject private var gate = FeatureGate.shared
+    @ObservedObject private var museum = Museum.shared
+    @ObservedObject private var parcel = Parcel.shared
+
+    var body: some View {
+        VStack(spacing: compact ? 8 : 12) {
+            TodayRewardCard(compact: compact)
+            TodayQuickRow(compact: compact,
+                          puzzle: gate.isRevealed(.dailyPuzzle),
+                          cash: museum.cashUnlocked,
+                          parcel: parcel.state != .none)
+            if gate.isRevealed(.adLadder) {
+                TodayAdsSection(compact: compact)
+            }
+        }
+        .padding(.horizontal, compact ? 12 : 16)
+        .padding(.vertical, compact ? 4 : 8)
     }
 }
 
@@ -132,18 +141,6 @@ struct TodayChevron: View {
     }
 }
 
-/// Inner "well" inside a section card (lighter cream, thin gold rim).
-private struct TodayWell: ViewModifier {
-    var tint: Color = Color.white
-    func body(content: Content) -> some View {
-        content
-            .padding(10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(tint.opacity(0.55)))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.gold.opacity(0.55), lineWidth: 1.5))
-    }
-}
-
 /// Glossy UIArt panel (panel_gold / panel_purple / ui_reward_tile...) as a tile background; rounded fill fallback.
 struct TodayTileBackground: View {
     let art: String
@@ -215,54 +212,6 @@ struct TodayRewardIcon: View {
     }
 }
 
-/// A tappable row of the hub: painted medallion, serif title, subtitle, optional art progress bar.
-struct TodayRow: View {
-    var art: [String] = []
-    let icon: String
-    let tint: Color
-    let title: String
-    let subtitle: String
-    var badge: BadgeValue = .none
-    var progress: Double? = nil
-    let action: () -> Void
-
-    var body: some View {
-        Button {
-            SoundEngine.shared.play(.click)
-            action()
-        } label: {
-            HStack(spacing: 12) {
-                TodayArtIcon(art: art, symbol: icon, tint: tint, size: 52)
-                    .overlay(alignment: .topTrailing) {
-                        BadgeMark(value: badge).offset(x: 4, y: -2)
-                    }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(Theme.heading(18))
-                        .foregroundColor(Theme.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    if let progress {
-                        KitProgressBar(value: progress, fill: .green, height: 20, label: subtitle)
-                    } else {
-                        Text(subtitle)
-                            .font(Theme.font(13, .bold))
-                            .foregroundColor(Theme.inkSoft)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.8)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Spacer(minLength: 4)
-                TodayChevron()
-            }
-            .contentShape(Rectangle())
-            .creamPanel(padding: 12)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 // MARK: - Daily reward
 
 /// One day of the 7-day calendar.
@@ -273,6 +222,8 @@ struct TodayDayTile: View {
     let reward: RewardBundle
     let phase: Phase
     var big: Bool = false
+    /// Short-screen layout: smaller art and padding.
+    var compact: Bool = false
 
     var body: some View {
         let isToday = phase == .today || phase == .todayClaimed
@@ -281,15 +232,15 @@ struct TodayDayTile: View {
             if big { bigContent(onPurple: onPurple) } else { content }
         }
         .padding(.horizontal, big ? 10 : 5)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 84)
+        .padding(.vertical, compact ? 4 : 6)
+        .frame(maxWidth: .infinity, minHeight: compact ? 58 : 70)
         .background(TodayTileBackground(art: isToday ? "panel_gold" : (big ? "panel_purple" : "ui_reward_tile"),
                                         fallback: isToday ? Theme.gold : (big ? Theme.purple : Theme.cream)))
         .saturation(phase == .claimed ? 0.25 : 1)
         .opacity(phase == .claimed ? 0.75 : (phase == .future ? 0.9 : 1))
         .overlay(alignment: .bottomTrailing) {
             if phase == .claimed || phase == .todayClaimed {
-                TodayCheckBadge(size: 24).offset(x: 4, y: 4)
+                TodayCheckBadge(size: compact ? 20 : 22).offset(x: 4, y: 4)
             }
         }
         .shadow(color: phase == .today ? Theme.goldLight.opacity(0.95) : .clear, radius: phase == .today ? 8 : 0)
@@ -299,7 +250,7 @@ struct TodayDayTile: View {
 
     private var dayLabel: some View {
         Text(LF("daily.day", day))
-            .font(Theme.display(13))
+            .font(Theme.display(compact ? 12 : 13))
             .foregroundColor(textColor)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -312,14 +263,14 @@ struct TodayDayTile: View {
 
     private var content: some View {
         let items = Array(reward.displayItems.prefix(2))
-        return VStack(spacing: 3) {
+        return VStack(spacing: compact ? 1 : 2) {
             dayLabel
             HStack(spacing: 4) {
                 ForEach(items) { item in
                     VStack(spacing: 1) {
-                        TodayRewardIcon(item: item, size: items.count > 1 ? 20 : 28)
+                        TodayRewardIcon(item: item, size: items.count > 1 ? (compact ? 18 : 20) : (compact ? 22 : 26))
                         Text(item.amount)
-                            .font(Theme.display(items.count > 1 ? 11 : 14))
+                            .font(Theme.display(items.count > 1 ? 11 : (compact ? 13 : 14)))
                             .foregroundColor(textColor)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
@@ -342,9 +293,9 @@ struct TodayDayTile: View {
                         .foregroundColor(Theme.goldLight)
                 }
             }
-            .frame(width: 46, height: 46)
+            .frame(width: compact ? 38 : 44, height: compact ? 38 : 44)
             .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: compact ? 1 : 3) {
                 dayLabel
                     .shadow(color: onPurple ? Color(hex: "#3B1D5A") : .clear, radius: 0, x: 0, y: 1)
                 ViewThatFits(in: .horizontal) {
@@ -370,27 +321,40 @@ struct TodayDayTile: View {
     }
 }
 
+
 struct TodayRewardCard: View {
+    var compact: Bool = false
     @ObservedObject private var daily = DailySystems.shared
 
     var body: some View {
         let cycle = daily.rewardCycle
         let n = min(7, cycle.count)
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: compact ? 6 : 8) {
             TodaySectionHeader(art: ["med_today", "it_icon_calendar"], symbol: "calendar", title: L("today.daily_reward")) {
-                TodayChip {
-                    if UIKitArt.has("ui_badge_clock") {
-                        KitImage(name: "ui_badge_clock").frame(width: 20, height: 20)
+                // Claim takes the timer's place (saves a full-width button row); the timer shows once claimed.
+                if daily.canClaimDailyReward {
+                    Button {
+                        SoundEngine.shared.play(.click)
+                        AppRouter.shared.push(.dailyReward)
+                    } label: {
+                        HStack(spacing: 3) {
+                            if UIKitArt.has("it_icon_gift") {
+                                KitImage(name: "it_icon_gift").frame(width: 20, height: 20)
+                            }
+                            Text(L("common.claim"))
+                        }
                     }
-                    TimerLabel(until: daily.nextResetDate, font: Theme.display(12), color: .white,
-                               systemImage: UIKitArt.has("ui_badge_clock") ? nil : "clock.fill")
-                        .lineLimit(1)
+                    .buttonStyle(TodayPillStyle(kind: .green, fontSize: 15, height: 32))
+                    .fixedSize()
+                    .juicePulse(true, amount: 0.05, period: 1.3)
+                } else {
+                    TodayTimerChip(until: daily.nextResetDate)
                         .fixedSize()
                 }
             }
             if n == 7 {
                 // Days 1-4, then 5, 6 and a double-width chest tile for day 7 (no empty cell).
-                Grid(horizontalSpacing: 6, verticalSpacing: 8) {
+                Grid(horizontalSpacing: 6, verticalSpacing: 6) {
                     GridRow {
                         ForEach(0..<4, id: \.self) { i in tile(i, cycle) }
                     }
@@ -401,21 +365,27 @@ struct TodayRewardCard: View {
                     }
                 }
             } else if n > 0 {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 8) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
                     ForEach(0..<n, id: \.self) { i in tile(i, cycle) }
                 }
             }
-            if daily.canClaimDailyReward {
-                PrimaryButton(L("common.claim"), systemImage: "gift.fill", art: "it_icon_gift", kind: .green, fullWidth: true, fontSize: 18) {
-                    AppRouter.shared.push(.dailyReward)
-                }
-            }
         }
-        .creamPanel(padding: 12)
+        .creamPanel(padding: compact ? 5 : 8)
     }
 
-    private func tile(_ i: Int, _ cycle: [RewardBundle], big: Bool = false) -> some View {
-        TodayDayTile(day: i + 1, reward: cycle[i], phase: phase(i), big: big)
+    @ViewBuilder private func tile(_ i: Int, _ cycle: [RewardBundle], big: Bool = false) -> some View {
+        let p = phase(i)
+        let t = TodayDayTile(day: i + 1, reward: cycle[i], phase: p, big: big, compact: compact)
+        if p == .today {
+            // Today's glowing tile opens the reward screen too.
+            Button {
+                SoundEngine.shared.play(.click)
+                AppRouter.shared.push(.dailyReward)
+            } label: { t }
+            .buttonStyle(TodayPressStyle())
+        } else {
+            t
+        }
     }
 
     private func phase(_ i: Int) -> TodayDayTile.Phase {
@@ -426,104 +396,137 @@ struct TodayRewardCard: View {
     }
 }
 
-// MARK: - Tasks, cash, parcel
+// MARK: - Tasks, puzzle, cash, parcel (one row of tiles)
 
-struct TodayTasksCard: View {
+struct TodayQuickRow: View {
+    let compact: Bool
+    let puzzle: Bool
+    let cash: Bool
+    let parcel: Bool
+
+    var body: some View {
+        HStack(spacing: compact ? 6 : 8) {
+            TodayTasksTile(compact: compact)
+            if puzzle { TodayPuzzleTile(compact: compact) }
+            if cash { TodayCashTile(compact: compact) }
+            if parcel { TodayParcelTile(compact: compact) }
+        }
+        .frame(height: compact ? 122 : 146)
+    }
+}
+
+struct TodayTasksTile: View {
+    let compact: Bool
     @ObservedObject private var daily = DailySystems.shared
 
     var body: some View {
         let done = daily.tasks.filter(\.isDone).count
         let claimable = daily.unclaimedDoneTasks
         let total = daily.tasks.count
-        return TodayRow(art: ["med_tasks"], icon: "checklist", tint: Theme.greenDark, title: L("today.tasks"),
-                        subtitle: LF("today.tasks_progress", done, total),
-                        badge: claimable > 0 ? .count(claimable) : .none,
-                        progress: total > 0 ? Double(done) / Double(total) : nil) {
-            AppRouter.shared.push(.dailyTasks)
+        TodayQuickTile(panel: "ui_reward_tile", art: ["med_tasks"], symbol: "checklist", title: L("today.tasks"),
+                       badge: claimable > 0 ? .count(claimable) : .none, compact: compact, pulse: claimable > 0,
+                       accessibility: LF("today.tasks_progress", done, total),
+                       action: { AppRouter.shared.push(.dailyTasks) }) {
+            KitProgressBar(value: total > 0 ? Double(done) / Double(total) : 0, fill: .green, height: compact ? 18 : 20,
+                           label: "\(done)/\(total)")
         }
     }
 }
 
-struct TodayCashCard: View {
+struct TodayPuzzleTile: View {
+    let compact: Bool
+    @ObservedObject private var daily = DailySystems.shared
+
+    var body: some View {
+        let isNew = daily.todayPuzzleResult == nil
+        TodayQuickTile(panel: "panel_blue", fallback: Theme.blue, onDark: true, art: ["medal_puzzle"],
+                       symbol: "puzzlepiece.fill", title: L("daily.title"), badge: isNew ? .dot : .none,
+                       compact: compact, accessibility: isNew ? L("today.puzzle_new") : L("today.puzzle_done"),
+                       action: { AppRouter.shared.push(.dailyPuzzle) }) {
+            if isNew {
+                TodayPillLabel(kind: .green, fontSize: 13, height: compact ? 26 : 30, fullWidth: true) {
+                    SymbolArt("play.fill", art: "ic_play", size: 13, color: .white)
+                }
+            } else {
+                TodayCheckBadge(size: compact ? 24 : 28)
+            }
+        }
+    }
+}
+
+struct TodayCashTile: View {
+    let compact: Bool
     @ObservedObject private var museum = Museum.shared
 
     var body: some View {
-        HStack(spacing: 10) {
-            TodayArtIcon(art: ["med_piggy", "it_piggy_ladybug"], symbol: "banknote.fill", tint: Theme.coinDark, size: 52)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(L("museum.cash"))
-                    .font(Theme.heading(18))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                KitProgressBar(value: Double(museum.cash) / Double(max(1, museum.cashCap)), fill: .gold, height: 20,
-                               label: "\(museum.cash)/\(museum.cashCap)")
-            }
-            Button {
-                let got = museum.collectCash()
-                if got > 0 {
-                    SoundEngine.shared.play(.coin)
-                    Haptics.shared.success()
-                }
-            } label: {
-                HStack(spacing: 4) {
-                    CoinIcon(size: 18)
+        TodayQuickTile(panel: "panel_gold", fallback: Theme.gold, art: ["med_piggy", "it_piggy_ladybug"],
+                       symbol: "banknote.fill", title: L("museum.cash"), compact: compact,
+                       pulse: museum.cash >= museum.cashCap && museum.cash > 0,
+                       accessibility: "\(museum.cash)/\(museum.cashCap)",
+                       action: { collect() }) {
+            VStack(spacing: 4) {
+                KitProgressBar(value: Double(museum.cash) / Double(max(1, museum.cashCap)), fill: .gold, height: 14)
+                TodayPillLabel(kind: .green, fontSize: 13, height: compact ? 26 : 30, fullWidth: true) {
+                    CoinIcon(size: 14)
                     Text("\(museum.cash)").monospacedDigit()
                 }
+                .opacity(museum.cash == 0 ? 0.5 : 1)
             }
-            .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 16))
-            .fixedSize()
-            .disabled(museum.cash == 0)
-            .opacity(museum.cash == 0 ? 0.5 : 1)
         }
-        .colorPanel("panel_gold", padding: 12)
+        .disabled(museum.cash == 0)
+    }
+
+    private func collect() {
+        let got = museum.collectCash()
+        if got > 0 {
+            SoundEngine.shared.play(.coin)
+            Haptics.shared.success()
+        }
     }
 }
 
-struct TodayParcelCard: View {
+struct TodayParcelTile: View {
+    let compact: Bool
     @ObservedObject private var parcel = Parcel.shared
 
     var body: some View {
-        HStack(spacing: 12) {
-            TodayArtIcon(art: parcel.state == .claimed ? ["ui_gift_open", "ui_gift"] : ["ui_gift", "it_icon_gift"],
-                         symbol: "shippingbox.fill", size: 52)
-                .juicePulse(parcel.state == .ready, amount: 0.06, period: 1.3)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(L("parcel.title"))
-                    .font(Theme.heading(18))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                status
-            }
-            Spacer(minLength: 4)
-            if parcel.state == .ready {
-                Button(L("common.claim")) {
-                    if parcel.claim() != nil {
-                        SoundEngine.shared.play(.packOpen)
-                        Haptics.shared.success()
-                        if Economy.shared.totalPendingPacks > 0 { AppRouter.shared.push(.packOpen) }
-                    }
-                }
-                .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 15))
-                .fixedSize()
-            }
+        let ready = parcel.state == .ready
+        TodayQuickTile(panel: "panel_purple", fallback: Theme.purple, onDark: true,
+                       art: parcel.state == .claimed ? ["ui_gift_open", "ui_gift"] : ["ui_gift", "it_icon_gift"],
+                       symbol: "shippingbox.fill", title: L("parcel.title"), badge: ready ? .dot : .none,
+                       compact: compact, pulse: ready, accessibility: statusText,
+                       action: ready ? { claim() } : nil) {
+            status
         }
-        .creamPanel(padding: 12)
+    }
+
+    private func claim() {
+        if parcel.claim() != nil {
+            SoundEngine.shared.play(.packOpen)
+            Haptics.shared.success()
+            if Economy.shared.totalPendingPacks > 0 { AppRouter.shared.push(.packOpen) }
+        }
+    }
+
+    private var statusText: String? {
+        switch parcel.state {
+        case .waiting: return L("parcel.arrives")
+        case .ready: return L("parcel.ready")
+        case .claimed: return L("parcel.opened")
+        case .none: return nil
+        }
     }
 
     @ViewBuilder private var status: some View {
         switch parcel.state {
         case .waiting(let readyAt):
-            TimerLabel(until: readyAt, prefix: L("parcel.arrives"), font: Theme.font(13, .bold), color: Theme.inkSoft)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            TodayTimerChip(until: readyAt, fontSize: 11)
         case .ready:
-            Text(L("parcel.ready")).font(Theme.font(13, .heavy)).foregroundColor(Theme.greenDark)
-                .lineLimit(1).minimumScaleFactor(0.7)
+            TodayPillLabel(kind: .green, fontSize: 13, height: compact ? 26 : 30, fullWidth: true) {
+                Text(L("common.claim"))
+            }
         case .claimed:
-            Text(L("parcel.opened")).font(Theme.font(13, .bold)).foregroundColor(Theme.inkSoft)
-                .lineLimit(1).minimumScaleFactor(0.7)
+            TodayCheckBadge(size: compact ? 24 : 28)
         case .none:
             EmptyView()
         }
@@ -532,16 +535,17 @@ struct TodayParcelCard: View {
 
 // MARK: - Ads
 
-/// Ad features: ladder, daily goal, ad chest, week seals - each with its cap in plain numbers.
+/// Ad features: ladder strip, then daily goal / video piggy / week seals side by side - caps in plain numbers.
 struct TodayAdsSection: View {
+    var compact: Bool = false
     @ObservedObject private var daily = DailySystems.shared
     @ObservedObject private var ads = AdsService.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: compact ? 6 : 8) {
             TodaySectionHeader(art: ["it_icon_ad_clapper", "medal_play"], symbol: "play.tv.fill", title: L("today.videos"),
                                tint: Theme.blue) {
-                // Hard daily cap always visible (doc 09 4); the voluntary ladder cap is on the ladder card.
+                // Hard daily cap always visible (doc 09 4); the voluntary ladder cap is on the ladder strip.
                 TodayChip {
                     SymbolArt("play.rectangle.fill", art: "it_icon_ad_clapper", size: 14, color: .white)
                     Text(LF("ads.left_today", ads.rewardedLeftToday))
@@ -552,35 +556,44 @@ struct TodayAdsSection: View {
                 }
             }
             ladderCard
-            goalCard
-            chestCard
-            weekCard
+            HStack(spacing: 6) {
+                goalTile
+                chestTile
+                weekTile
+            }
+            .frame(height: compact ? 104 : 124)
         }
-        .creamPanel(padding: 12)
+        .creamPanel(padding: compact ? 5 : 8)
     }
 
-    /// Small blue "watch" button with the clapper art.
+    /// Small blue "watch" pill with the clapper art.
     private func watchButton(_ placement: AdPlacement) -> some View {
         Button {
             ads.showRewarded(placement) { ok in if ok { Haptics.shared.success() } }
         } label: {
             SymbolArt("play.rectangle.fill", art: "it_icon_ad_clapper", size: 18, color: .white)
         }
-        .buttonStyle(BulgeButtonStyle(kind: .blue, fontSize: 14))
-        .fixedSize()
+        .buttonStyle(TodayPillStyle(kind: .blue, height: compact ? 28 : 32, fullWidth: true))
         .disabled(!ads.rewardedReady)
+        .opacity(ads.rewardedReady ? 1 : 0.55)
     }
 
-    // Ladder: blue glossy card, clapper, "N more to the next reward" and the next reward's icon.
+    private func claimButton(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .buttonStyle(TodayPillStyle(kind: .green, fontSize: 13, height: compact ? 28 : 32, fullWidth: true))
+    }
+
+    // Ladder: blue glossy strip, clapper, "N more to the next reward" and the next reward's icon.
     private var ladderCard: some View {
         Button {
+            SoundEngine.shared.play(.click)
             AppRouter.shared.push(.adLadder)
         } label: {
-            HStack(spacing: 10) {
-                TodayArtIcon(art: ["it_icon_ad_clapper"], symbol: "stairs", tint: Theme.blueDark, size: 44)
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                TodayArtIcon(art: ["it_icon_ad_clapper"], symbol: "stairs", tint: Theme.blueDark, size: compact ? 34 : 40)
+                VStack(alignment: .leading, spacing: 1) {
                     Text(L("ladder.title"))
-                        .font(Theme.heading(17))
+                        .font(Theme.heading(compact ? 15 : 17))
                         .foregroundColor(.white)
                         .shadow(color: Theme.blueDark, radius: 0, x: 0, y: 1.5)
                         .lineLimit(1)
@@ -592,11 +605,10 @@ struct TodayAdsSection: View {
                             Text(L("ladder.cap"))
                         }
                     }
-                    .font(Theme.font(12, .heavy))
+                    .font(Theme.font(compact ? 11 : 12, .heavy))
                     .foregroundColor(.white.opacity(0.92))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 nextRewardBubble
@@ -604,168 +616,134 @@ struct TodayAdsSection: View {
             }
             .contentShape(Rectangle())
             .padding(.horizontal, 10)
-            .padding(.vertical, 10)
+            .padding(.vertical, compact ? 6 : 8)
             .background(TodayTileBackground(art: "panel_blue", fallback: Theme.blue))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TodayPressStyle())
     }
 
     private var nextRewardBubble: some View {
         let item = daily.nextLadderStep?.reward.displayItems.first
         let claimable = daily.claimableLadderSteps.count
+        let size: CGFloat = compact ? 36 : 42
         return ZStack {
             Circle()
                 .fill(RadialGradient(colors: [Color.white, Theme.cream], center: .center, startRadius: 2, endRadius: 24))
                 .overlay(Circle().strokeBorder(Theme.goldFrameGradient, lineWidth: 2.5))
             if let item {
-                TodayRewardIcon(item: item, size: 26)
+                TodayRewardIcon(item: item, size: size * 0.6)
             } else {
-                TodayCheckBadge(size: 26)
+                TodayCheckBadge(size: size * 0.6)
             }
         }
-        .frame(width: 44, height: 44)
+        .frame(width: size, height: size)
         .overlay(alignment: .topTrailing) {
             BadgeMark(value: claimable == 0 ? .none : .count(claimable)).offset(x: 6, y: -4)
         }
         .juicePulse(claimable > 0, amount: 0.06, period: 1.3)
     }
 
-    // Daily goal: art bar to a gold chest.
-    private var goalCard: some View {
+    // Daily goal: chest + bar + claim / watch.
+    private var goalTile: some View {
         let g = daily.adGoal
         let ready = g.watched >= g.target && !g.claimed
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Text(L("today.ad_goal"))
-                    .font(Theme.heading(16))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .layoutPriority(1)
-                Spacer(minLength: 4)
-                if g.claimed {
-                    EmptyView()
-                } else if g.watched >= g.target {
-                    Button(L("common.claim")) {
-                        if daily.claimAdGoal() != nil {
-                            SoundEngine.shared.play(.packOpen)
-                            Haptics.shared.success()
-                            if Economy.shared.totalPendingPacks > 0 { AppRouter.shared.push(.packOpen) }
-                        }
+        return TodayMiniTile(art: [g.claimed ? "ui_chest_gold_open" : "ui_chest_gold", "ui_chest_gold"],
+                             symbol: "shippingbox.fill", title: L("today.ad_goal"), compact: compact, pulse: ready) {
+            KitProgressBar(value: Double(g.watched) / Double(max(1, g.target)), fill: .green, height: compact ? 16 : 18,
+                           label: "\(min(g.watched, g.target))/\(g.target)")
+        } action: {
+            if g.claimed {
+                TodayCheckBadge(size: 24)
+            } else if g.watched >= g.target {
+                claimButton(L("common.claim")) {
+                    if daily.claimAdGoal() != nil {
+                        SoundEngine.shared.play(.packOpen)
+                        Haptics.shared.success()
+                        if Economy.shared.totalPendingPacks > 0 { AppRouter.shared.push(.packOpen) }
                     }
-                    .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 14))
-                    .fixedSize()
-                } else if ads.canOfferRewarded(.adGoal) {
-                    watchButton(.adGoal)
                 }
+            } else if ads.canOfferRewarded(.adGoal) {
+                watchButton(.adGoal)
+            } else {
+                Color.clear
             }
-            HStack(spacing: 6) {
-                KitProgressBar(value: Double(g.watched) / Double(max(1, g.target)), fill: .green, height: 22,
-                               label: "\(min(g.watched, g.target))/\(g.target)")
-                chestArt(open: g.claimed, size: 46)
-                    .overlay(alignment: .bottomTrailing) {
-                        if g.claimed { TodayCheckBadge(size: 20).offset(x: 3, y: 3) }
-                    }
-                    .juicePulse(ready, amount: 0.07, period: 1.2)
-            }
-        }
-        .modifier(TodayWell())
-    }
-
-    @ViewBuilder private func chestArt(open: Bool, size: CGFloat) -> some View {
-        if UIKitArt.has("ui_chest_gold") {
-            KitImage(name: open && UIKitArt.has("ui_chest_gold_open") ? "ui_chest_gold_open" : "ui_chest_gold")
-                .frame(width: size, height: size)
-                .shadow(color: .black.opacity(0.3), radius: 2, x: 0, y: 2)
-        } else {
-            Image(systemName: "shippingbox.fill")
-                .font(.system(size: size * 0.55, weight: .bold))
-                .foregroundColor(Theme.goldDark)
-                .frame(width: size, height: size)
         }
     }
 
-    // Video piggy bank: ladybug piggy + coin bar.
-    private var chestCard: some View {
+    // Video piggy bank: ladybug piggy + coin bar + open / watch.
+    private var chestTile: some View {
         let have = daily.adChestSeals
         let need = daily.adChestTarget
-        return HStack(spacing: 10) {
-            TodayArtIcon(art: ["it_piggy_ladybug", "med_piggy"], symbol: "shippingbox.circle.fill", tint: Theme.goldDark, size: 48)
-                .juicePulse(daily.canOpenAdChest, amount: 0.06, period: 1.3)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(L("today.ad_chest"))
-                    .font(Theme.heading(16))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                HStack(spacing: 4) {
-                    CoinIcon(size: 18)
-                    KitProgressBar(value: Double(have) / Double(max(1, need)), fill: .gold, height: 20,
-                                   label: "\(min(have, need))/\(need)")
-                }
+        return TodayMiniTile(art: ["it_piggy_ladybug", "med_piggy"], symbol: "shippingbox.circle.fill",
+                             title: L("today.ad_chest"), tint: Color(hex: "#FFF3D6"), compact: compact,
+                             pulse: daily.canOpenAdChest) {
+            KitProgressBar(value: Double(have) / Double(max(1, need)), fill: .gold, height: compact ? 16 : 18,
+                           label: "\(min(have, need))/\(need)")
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("\(have)/\(need)"))
-            }
+        } action: {
             if daily.canOpenAdChest {
-                Button(L("today.open")) {
+                claimButton(L("today.open")) {
                     if daily.openAdChest() != nil {
                         SoundEngine.shared.play(.packOpen)
                         Haptics.shared.success()
                         if Economy.shared.totalPendingPacks > 0 { AppRouter.shared.push(.packOpen) }
                     }
                 }
-                .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 14))
-                .fixedSize()
             } else if ads.canOfferRewarded(.adChest) {
                 watchButton(.adChest)
+            } else {
+                Color.clear
             }
         }
-        .modifier(TodayWell())
     }
 
-    // Week seals: painted stamps, grey until earned.
-    private var weekCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(L("today.week_seals"))
-                    .font(Theme.heading(16))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Spacer(minLength: 4)
-                Text("\(min(daily.weekSeals, daily.weekSealsTarget))/\(daily.weekSealsTarget)")
-                    .font(Theme.display(15))
-                    .foregroundColor(Theme.purple)
-                    .monospacedDigit()
-            }
-            TodayStampsRow(have: daily.weekSeals, need: daily.weekSealsTarget)
+    // Week seals: painted stamps (grey until earned) and the count.
+    private var weekTile: some View {
+        let have = daily.weekSeals
+        let need = daily.weekSealsTarget
+        return TodayMiniTile(art: ["stamp_star", "medal_stars"], symbol: "seal.fill", title: L("today.week_seals"),
+                             tint: Color(hex: "#F1E6FA"), compact: compact, pulse: false) {
+            TodayStampsRow(have: have, need: need, compact: true)
+        } action: {
+            Text("\(min(have, need))/\(need)")
+                .font(Theme.display(compact ? 16 : 18))
+                .foregroundColor(Theme.purple)
+                .monospacedDigit()
+                .lineLimit(1)
         }
-        .modifier(TodayWell(tint: Color(hex: "#F1E6FA")))
     }
 }
 
-/// Week stamps: painted stamp_* art, greyed until earned, check badge when earned. More than 7 -> art bar.
 struct TodayStampsRow: View {
     let have: Int
     let need: Int
+    /// Mini tile (about 100 pt wide): up to 4 small stamps, else a bar.
+    var compact: Bool = false
 
     static let stamps = ["stamp_beetle", "stamp_brush", "stamp_column", "stamp_crown",
                          "stamp_frame", "stamp_key", "stamp_magnifier", "stamp_star"]
 
     var body: some View {
         Group {
-            if need <= 7 {
-                HStack(spacing: 6) {
+            if need <= (compact ? 4 : 7) {
+                HStack(spacing: compact ? 2 : 6) {
+                    if compact { Spacer(minLength: 0) }
                     ForEach(0..<max(0, need), id: \.self) { i in stamp(i) }
                     Spacer(minLength: 0)
                 }
             } else {
-                KitProgressBar(value: Double(have) / Double(max(1, need)), fill: .purple, height: 20,
+                KitProgressBar(value: Double(have) / Double(max(1, need)), fill: .purple, height: compact ? 16 : 20,
                                label: "\(min(have, need))/\(need)")
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(have)/\(need)"))
+    }
+
+    private var side: CGFloat {
+        if compact { return need <= 3 ? 26 : 21 }
+        return need <= 5 ? 44 : 34
     }
 
     @ViewBuilder private func stamp(_ i: Int) -> some View {
@@ -778,15 +756,15 @@ struct TodayStampsRow: View {
                     .opacity(earned ? 1 : 0.4)
             } else {
                 Image(systemName: earned ? "seal.fill" : "seal")
-                    .font(.system(size: 26, weight: .bold))
+                    .font(.system(size: side * 0.75, weight: .bold))
                     .foregroundColor(earned ? Theme.purple : Theme.inkSoft.opacity(0.5))
             }
         }
         // 7 stamps of 34 pt + gaps fit the 375-pt iPhone SE card; fewer stamps are drawn bigger.
-        .frame(width: need <= 5 ? 44 : 34, height: need <= 5 ? 44 : 34)
+        .frame(width: side, height: side)
         .shadow(color: .black.opacity(earned ? 0.3 : 0), radius: 2, x: 0, y: 2)
         .overlay(alignment: .bottomTrailing) {
-            if earned { TodayCheckBadge(size: 18).offset(x: 3, y: 3) }
+            if earned { TodayCheckBadge(size: compact ? 12 : 18).offset(x: 3, y: 3) }
         }
     }
 }

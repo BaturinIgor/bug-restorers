@@ -21,7 +21,16 @@ struct DailyTasksView: View {
                 ForEach(daily.tasks) { task in
                     taskRow(task)
                 }
-                TimerLabel(until: daily.nextResetDate, prefix: L("tasks.reset"), font: Theme.font(13, .bold), color: Theme.inkSoft)
+                // Reset timer as a dark chip with the painted clock (was plain grey text).
+                TodayChip {
+                    if UIKitArt.has("ui_badge_clock") {
+                        KitImage(name: "ui_badge_clock").frame(width: 20, height: 20)
+                    }
+                    TimerLabel(until: daily.nextResetDate, prefix: L("tasks.reset"), font: Theme.display(12), color: .white,
+                               systemImage: UIKitArt.has("ui_badge_clock") ? nil : "clock.fill")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
             }
         }
         .onAppear { Analytics.screen("daily_tasks") }
@@ -55,14 +64,14 @@ struct DailyTasksView: View {
                         .font(Theme.font(13, .heavy))
                         .foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    ProgressBar(value: reached >= steps ? 1 : Double(keys % perStep) / Double(perStep), height: 12,
-                                tint: Theme.gold,
-                                label: reached >= steps ? L("pass.done") : "\(keys % perStep)/\(perStep)")
+                    KitProgressBar(value: reached >= steps ? 1 : Double(keys % perStep) / Double(perStep), fill: .gold,
+                                   height: 18,
+                                   label: reached >= steps ? L("pass.done") : "\(keys % perStep)/\(perStep)")
                 }
             }
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Theme.gold.opacity(0.18)))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.goldDark.opacity(0.35), lineWidth: 1))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(TodayTileBackground(art: "panel_gold", fallback: Theme.gold.opacity(0.3)))
             .accessibilityElement(children: .combine)
         }
     }
@@ -96,21 +105,20 @@ struct DailyTasksView: View {
 
     private func taskRow(_ t: DailyTaskProgress) -> some View {
         HStack(spacing: 10) {
-            SymbolArt(symbol(t), art: taskArt(t), size: 26, color: Theme.accentDark)
-                .frame(width: 40)
-            VStack(alignment: .leading, spacing: 4) {
+            TodayArtIcon(art: [taskArt(t)].compactMap { $0 }, symbol: symbol(t), size: 46)
+                .grayscale(t.claimed ? 0.6 : 0)
+            VStack(alignment: .leading, spacing: 5) {
                 Text(title(t))
-                    .font(Theme.font(15, .heavy))
+                    .font(Theme.heading(16))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-                ProgressBar(value: Double(min(t.progress, t.target)) / Double(max(1, t.target)), height: 14,
-                            tint: Theme.green, label: "\(min(t.progress, t.target))/\(t.target)")
+                    .minimumScaleFactor(0.6)
+                KitProgressBar(value: Double(min(t.progress, t.target)) / Double(max(1, t.target)), fill: .green,
+                               height: 18, label: "\(min(t.progress, t.target))/\(t.target)")
             }
             if t.claimed {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundColor(Theme.green)
+                TodayCheckBadge(size: 32)
+                    .frame(minWidth: 56)
             } else if t.isDone {
                 Button {
                     if daily.claimTask(t.id) != nil {
@@ -123,18 +131,23 @@ struct DailyTasksView: View {
                         Text("\(t.rewardTokens)")
                     }
                 }
-                .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 15))
+                .buttonStyle(TodayPillStyle(kind: .green, fontSize: 15, height: 34))
+                .fixedSize()
+                .juicePulse(true, amount: 0.05, period: 1.3)
             } else {
                 HStack(spacing: 3) {
-                    EventTokenIcon(size: 16)
+                    EventTokenIcon(size: 18)
                     Text("\(t.rewardTokens)")
                 }
-                .font(Theme.font(15, .heavy))
+                .font(Theme.display(16))
                 .foregroundColor(Theme.goldDark)
+                .frame(minWidth: 56)
             }
         }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.cream))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(TodayTileBackground(art: "ui_reward_tile", fallback: Theme.cream))
+        .opacity(t.claimed ? 0.8 : 1)
     }
 }
 
@@ -146,61 +159,66 @@ struct DailyPuzzleView: View {
     var body: some View {
         VStack(spacing: 14) {
             ScreenHeader(title: L("daily.title"), onBack: onClose)
-            ScrollView {
-                VStack(spacing: 18) {
-                    Text(DayKey.key(for: Date()))
-                        .font(Theme.font(18, .heavy))
-                        .foregroundColor(Theme.goldLight)
-                    HStack(spacing: -10) {
-                        ForEach([Species.ant, .longhorn, .bee, .caterpillar], id: \.self) { s in
-                            SquadBugView(species: s).frame(width: 64, height: 64)
-                        }
-                    }
-                    VStack(spacing: 10) {
-                        Text(L("daily.description"))
-                            .font(Theme.bodyFont)
-                            .foregroundColor(Theme.ink)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let r = daily.todayPuzzleResult {
-                            HStack(spacing: 4) {
-                                ForEach(0..<3, id: \.self) { i in
-                                    Image(systemName: "star.fill")
-                                        .font(.system(size: 26, weight: .heavy))
-                                        .foregroundColor(i < r.stars ? Theme.coin : Theme.inkSoft.opacity(0.4))
-                                }
-                            }
-                            Text(LF("win.daily_moves", r.moves, r.par))
-                                .font(Theme.font(18, .heavy))
-                                .foregroundColor(Theme.ink)
-                            PrimaryButton(L("daily.share"), systemImage: "square.and.arrow.up", kind: .gold, fullWidth: true) {
-                                ShareRenderer.shareDaily(moves: r.moves, par: r.par,
-                                                         sequence: r.moveLog.compactMap { Species(rawValue: $0) })
-                            }
-                            PrimaryButton(L("daily.retry"), systemImage: "arrow.counterclockwise", kind: .primary, fullWidth: true) {
-                                AppRouter.shared.requestLevel(.daily)
-                            }
-                        } else {
-                            PrimaryButton(L("common.play"), systemImage: "play.fill", kind: .green, fullWidth: true, fontSize: 24) {
-                                AppRouter.shared.requestLevel(.daily)
-                            }
-                        }
-                        Text(LF("daily.streak", daily.dailyPuzzleStreak))
-                            .font(Theme.font(14, .bold))
-                            .foregroundColor(Theme.inkSoft)
-                    }
-                    .creamPanel()
-                    if gameCenter.isAuthenticated {
-                        PrimaryButton(L("profile.leaderboards"), systemImage: "list.number", kind: .blue, fullWidth: true) {
-                            GameCenterService.shared.showLeaderboards()
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 30)
+            // Fits one screen on every phone; scrolls only when it cannot (huge Dynamic Type).
+            ViewThatFits(in: .vertical) {
+                content
+                ScrollView { content }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
         }
         .museumBackground("bg_today")
         .onAppear { Analytics.screen("daily_puzzle") }
+    }
+
+    private var content: some View {
+        VStack(spacing: 18) {
+            Text(DayKey.key(for: Date()))
+                .font(Theme.display(18))
+                .foregroundColor(Theme.goldLight)
+            HStack(spacing: -10) {
+                ForEach([Species.ant, .longhorn, .bee, .caterpillar], id: \.self) { s in
+                    SquadBugView(species: s).frame(width: 64, height: 64)
+                }
+            }
+            VStack(spacing: 10) {
+                Text(L("daily.description"))
+                    .font(Theme.bodyFont)
+                    .foregroundColor(Theme.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let r = daily.todayPuzzleResult {
+                    HStack(spacing: 4) {
+                        ForEach(0..<3, id: \.self) { i in
+                            KitStar(kind: i < r.stars ? .gold : .empty, size: 34)
+                        }
+                    }
+                    Text(LF("win.daily_moves", r.moves, r.par))
+                        .font(Theme.font(18, .heavy))
+                        .foregroundColor(Theme.ink)
+                    PrimaryButton(L("daily.share"), systemImage: "square.and.arrow.up", kind: .gold, fullWidth: true) {
+                        ShareRenderer.shareDaily(moves: r.moves, par: r.par,
+                                                 sequence: r.moveLog.compactMap { Species(rawValue: $0) })
+                    }
+                    PrimaryButton(L("daily.retry"), systemImage: "arrow.counterclockwise", kind: .primary, fullWidth: true) {
+                        AppRouter.shared.requestLevel(.daily)
+                    }
+                } else {
+                    PrimaryButton(L("common.play"), systemImage: "play.fill", kind: .green, fullWidth: true, fontSize: 24) {
+                        AppRouter.shared.requestLevel(.daily)
+                    }
+                }
+                Text(LF("daily.streak", daily.dailyPuzzleStreak))
+                    .font(Theme.font(14, .bold))
+                    .foregroundColor(Theme.inkSoft)
+            }
+            .creamPanel()
+            if gameCenter.isAuthenticated {
+                PrimaryButton(L("profile.leaderboards"), systemImage: "list.number", kind: .blue, fullWidth: true) {
+                    GameCenterService.shared.showLeaderboards()
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 30)
     }
 }
