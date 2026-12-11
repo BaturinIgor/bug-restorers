@@ -129,10 +129,14 @@ struct ShopGlow: View {
         ZStack {
             RadialGradient(colors: [color.opacity(0.9), color.opacity(0.25), .clear],
                            center: .center, startRadius: 2, endRadius: 60)
-            if UIKitArt.has("ui_sunburst") {
+            if UIKitArt.has("ui_item_halo") {
+                KitImage(name: "ui_item_halo")
+            } else if UIKitArt.has("ui_sunburst") {
+                // Round fade so the rays never end in a square edge (Igor: the rays looked cheap).
                 KitImage(name: "ui_sunburst")
-                    .opacity(0.55)
+                    .opacity(0.4)
                     .blendMode(.plusLighter)
+                    .mask(RadialGradient(colors: [.white, .white.opacity(0.6), .clear], center: .center, startRadius: 4, endRadius: 52))
             }
         }
         .allowsHitTesting(false)

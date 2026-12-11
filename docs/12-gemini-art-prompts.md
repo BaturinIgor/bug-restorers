@@ -3080,3 +3080,9 @@ A short red silk ribbon banner with gold trim for a headline, empty centre. Warm
 ```
 A round ornate gold medallion rim ring, hollow transparent centre, sparkle highlights. Warm antique museum casual game art, glossy, soft rim light, matching gold-framed medallions. Centered, isolated on a solid magenta #FF00FF background for cutting, no text.
 ```
+
+### 416. Мягкое сияние под товаром (замена лучей) → `ui_item_halo.png`
+Новый чат, без вложений.
+```
+Game UI asset, cozy hand-painted storybook style matching a warm museum-restoration mobile game. A ROUND magical glow medallion to sit BEHIND a product icon in a shop: a soft warm golden-cream radial light in the centre, a thin delicate ring of tiny sparkling motes and a few soft four-pointed twinkles orbiting it, faint curved light petals (like a gentle blooming halo, NOT straight sun rays), everything fading smoothly to fully transparent toward the edge so it has no visible border or square corners. Perfectly centred, circular, symmetric. No object in the middle (the middle stays an empty soft glow). No text, no frame, no circle outline, no box. Solid flat magenta #FF00FF background around it. Square 1024x1024.
+```
