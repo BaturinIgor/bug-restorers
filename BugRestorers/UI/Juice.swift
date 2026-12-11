@@ -356,30 +356,22 @@ struct WobbleModifier: ViewModifier {
 }
 
 /// Soft breathing scale 1 ... 1 + amount (CTA buttons, near-miss text). Static under Reduce Motion.
-/// Ticks at most 20 fps, and only while on screen and the app is active (review round 8: it ran at 30 fps forever,
-/// also behind sheets, on hidden tabs and in the background).
+/// Build 103 (Igor, iPhone 16: the pulsing buttons stuttered): was a 20 fps TimelineView that rebuilt the content
+/// every tick, visibly stepping, and swapped the view identity whenever `active` changed. Now one repeatForever
+/// scale on the finished layer (no body re-evaluation per frame, smooth at the display rate), gated by
+/// `decorLoop` (only on screen, app active, not hot / covered, Reduce Motion off).
 struct PulseModifier: ViewModifier {
-    @Environment(\.decorPaused) private var decorPaused
-    @Environment(\.decorFPSScale) private var decorFPSScale
     var active: Bool
     var amount: CGFloat = 0.04
     var period: Double = 1.2
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var onScreen = false
+    @State private var up = false
 
     func body(content: Content) -> some View {
-        if active && !reduceMotion {
-            TimelineView(.animation(minimumInterval: 1.0 / (20 * decorFPSScale), paused: !onScreen || scenePhase != .active || decorPaused)) { tl in
-                let t = tl.date.timeIntervalSinceReferenceDate
-                let k = 0.5 - 0.5 * cos(t / period * 2 * .pi)
-                content.scaleEffect(1 + amount * CGFloat(k))
-            }
-            .onAppear { onScreen = true }
-            .onDisappear { onScreen = false }
-        } else {
-            content
-        }
+        content
+            .scaleEffect(up ? 1 + amount : 1)
+            .decorLoop(enabled: active, start: {
+                withAnimation(.easeInOut(duration: max(0.2, period / 2)).repeatForever(autoreverses: true)) { up = true }
+            }, stop: { up = false })
     }
 }
 
