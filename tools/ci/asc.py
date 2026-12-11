@@ -397,11 +397,51 @@ def cmd_certs_revoke_api():
         call("DELETE", f"/certificates/{cid}")
     say(f"- revoked {len(ids)} 'Created via API' development certificates")
 
+# Age rating (Igor asked me to fill it himself, Dec 12 01:00 MSK). Cartoon puzzle game:
+# no violence/horror/etc., has ads, paid random card packs (loot boxes), no chat/UGC/web.
+AGE_SKIP = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride",
+            "developerAgeRatingInfoUrl", "seventeenPlus"}
+AGE_YES = {"advertising", "lootBox"}
+
+def _age_decls():
+    out = []
+    for info in call("GET", f"/apps/{app_id()}/appInfos").get("data", []):
+        st = info["attributes"].get("appStoreState") or info["attributes"].get("state")
+        d = call("GET", f"/appInfos/{info['id']}/ageRatingDeclaration").get("data")
+        if d: out.append((st, d))
+    return out
+
+def cmd_age_show():
+    for st, d in _age_decls():
+        say(f"- appInfo state {st}, decl {d['id']}")
+        for k, v in sorted(d["attributes"].items()):
+            say(f"  - {k}: {v}")
+
+def cmd_age_set():
+    for st, d in _age_decls():
+        attrs = {}
+        for k, v in d["attributes"].items():
+            if k in AGE_SKIP: continue
+            if k in AGE_YES: attrs[k] = True
+            elif isinstance(v, bool) or (v is None and k in ("gambling", "unrestrictedWebAccess", "messagingAndChat",
+                    "userGeneratedContent", "parentalControls", "ageAssurance", "healthOrWellnessTopics")):
+                attrs[k] = False
+            elif isinstance(v, str) or v is None:
+                attrs[k] = "NONE"
+        for k in AGE_YES: attrs[k] = True
+        try:
+            call("PATCH", f"/ageRatingDeclarations/{d['id']}",
+                 {"data": {"type": "ageRatingDeclarations", "id": d["id"], "attributes": attrs}})
+            say(f"- {st}: age rating set ({len(attrs)} answers)")
+        except Exception as e:
+            say(f"- {st}: PATCH failed: {e}")
+    cmd_age_show()
+
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "status"
     try:
         {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
-         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api}[c]()
+         "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "age_set": cmd_age_set}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
