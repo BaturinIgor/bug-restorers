@@ -302,7 +302,7 @@ struct RescueButtons: View {
                             Text(L("rescue.save"))
                             Spacer(minLength: 6)
                             CoinIcon(size: 20)
-                            Text("\(coins)").monospacedDigit()
+                            Text(CoinLabel.grouped(coins)).monospacedDigit()
                         }
                     }
                     .buttonStyle(BulgeButtonStyle(kind: .primary, fullWidth: true, fontSize: 17))
@@ -316,7 +316,7 @@ struct RescueButtons: View {
                         Text(L("rescue.save"))
                         Spacer(minLength: 6)
                         GemIcon(size: 20)
-                        Text("\(offer.gemsPrice)").monospacedDigit()
+                        Text(CoinLabel.grouped(offer.gemsPrice)).monospacedDigit()
                     }
                 }
                 .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 17))

@@ -195,7 +195,7 @@ struct LivesEmptyView: View {
                         HStack(spacing: 6) {
                             Text(L("lives.refill"))
                             CoinIcon(size: 20)
-                            Text("\(economy.livesRefillCostCoins)")
+                            Text(CoinLabel.grouped(economy.livesRefillCostCoins))
                         }
                     }
                     .buttonStyle(BulgeButtonStyle(kind: .primary, fullWidth: true))

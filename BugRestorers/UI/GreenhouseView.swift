@@ -358,7 +358,7 @@ struct GreenhouseView: View {
                     HStack(spacing: 3) {
                         if levelOK {
                             CoinIcon(size: 14)
-                            Text(CoinLabel.format(price.coins))
+                            Text(CoinLabel.grouped(price.coins))
                         } else {
                             Text(LF("gh.plot_level", price.level))
                         }
@@ -552,8 +552,8 @@ extension RewardBundle {
     /// "+5 💎"-free short text for toasts: "5 gems", "rare pack".
     var summaryText: String {
         var parts: [String] = []
-        if gems > 0 { parts.append("+\(gems) \(L("gh.gems_short"))") }
-        if coins > 0 { parts.append("+\(coins) \(L("gh.coins_short"))") }
+        if gems > 0 { parts.append("+\(CoinLabel.grouped(gems)) \(L("gh.gems_short"))") }
+        if coins > 0 { parts.append("+\(CoinLabel.grouped(coins)) \(L("gh.coins_short"))") }
         if blestki > 0 { parts.append("+\(blestki) \(L("gh.blestki_short"))") }
         if packs.values.reduce(0, +) > 0 { parts.append(L("gh.pack_short")) }
         return parts.joined(separator: ", ")
@@ -629,7 +629,7 @@ struct GHSeedPicker: View {
                         Text("\(L("gh.free_seed")) ×\(free)")
                     } else {
                         CoinIcon(size: 12)
-                        Text(CoinLabel.format(price))
+                        Text(CoinLabel.grouped(price))
                     }
                 }
                 .font(Theme.display(12))
@@ -732,7 +732,7 @@ struct GHPlotActions: View {
                     .saturation(gh.canNectarSkip ? 1 : 0)
                     .opacity(gh.canNectarSkip ? 1 : 0.6)
                 }
-                PrimaryButton("\(L("gh.finish")) · \(gh.gemCost(index))", systemImage: "bolt.fill", art: "it_gem", kind: .blue,
+                PrimaryButton("\(L("gh.finish")) · \(CoinLabel.grouped(gh.gemCost(index)))", systemImage: "bolt.fill", art: "it_gem", kind: .blue,
                               fullWidth: true, fontSize: 16) {
                     if gh.finishWithGems(index) { onDone(nil) } else { onDone(L("gh.no_gems")) }
                 }

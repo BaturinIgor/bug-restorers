@@ -444,7 +444,7 @@ struct LevelStartBoosterCards: View {
                 } label: {
                     HStack(spacing: 3) {
                         CoinIcon(size: 15)
-                        Text("\(economy.boosterPrice(b))").monospacedDigit().lineLimit(1).fixedSize()
+                        Text(CoinLabel.grouped(economy.boosterPrice(b))).monospacedDigit().lineLimit(1).fixedSize()
                     }
                 }
                 .buttonStyle(BulgeButtonStyle(kind: .primary, fontSize: 13))
@@ -455,7 +455,7 @@ struct LevelStartBoosterCards: View {
                 } label: {
                     HStack(spacing: 3) {
                         GemIcon(size: 15)
-                        Text("\(economy.boosterPriceGems(b))").monospacedDigit().lineLimit(1).fixedSize()
+                        Text(CoinLabel.grouped(economy.boosterPriceGems(b))).monospacedDigit().lineLimit(1).fixedSize()
                     }
                 }
                 .buttonStyle(BulgeButtonStyle(kind: .blue, fontSize: 13))

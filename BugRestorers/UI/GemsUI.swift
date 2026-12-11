@@ -38,7 +38,7 @@ struct GemPriceButton: View {
                 }
                 if let title { Text(title) }
                 GemIcon(size: fontSize + 3)
-                Text("\(price)").monospacedDigit()
+                Text(CoinLabel.grouped(price)).monospacedDigit()
             }
         }
         .buttonStyle(BulgeButtonStyle(kind: kind, fullWidth: fullWidth, fontSize: fontSize))

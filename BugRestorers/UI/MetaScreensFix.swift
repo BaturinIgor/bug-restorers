@@ -16,42 +16,34 @@ struct PaintedRewardIcon: View {
     let item: RewardItem
     var size: CGFloat = 30
 
-    static func art(for item: RewardItem) -> String? {
-        if let a = item.art, UIKitArt.has(a) { return a }
-        if let a = RewardItemIcon.fallbackArt(item.id), UIKitArt.has(a) { return a }
-        if item.id == "chest", UIKitArt.has("ui_chest_wood") { return "ui_chest_wood" }
-        return nil
-    }
+    /// Same answer as the app-wide resolver (`RewardIcon`).
+    static func art(for item: RewardItem) -> String? { RewardIcon.artName(item) }
 
     var body: some View {
         if item.id == "coins" || item.id == "gems" || item.id == "tokens" {
             TodayRewardIcon(item: item, size: size)
-        } else if let art = Self.art(for: item) {
-            KitImage(name: art)
-                .frame(width: size, height: size)
-                .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1.5)
         } else {
-            TodayRewardIcon(item: item, size: size)
+            RewardIcon(item: item, size: size)
         }
     }
 }
 
 enum PaintedRewardText {
-    /// The amount in the HUD's number format (1,234 / 12.3K) for coins and gems, the item's own text otherwise.
+    /// The full amount grouped by the app language ("1 234" ru, "1,234" en) for coins and gems, the item's own text otherwise.
     static func amount(_ item: RewardItem, in reward: RewardBundle) -> String {
         switch item.id {
-        case "coins": return CoinLabel.format(reward.coins)
-        case "gems": return CoinLabel.format(reward.gems)
+        case "coins": return CoinLabel.grouped(reward.coins)
+        case "gems": return CoinLabel.grouped(reward.gems)
         default: return item.amount
         }
     }
 
     /// Ad ladder: one amount format for every item of a row ("x30" coins, "x3" gems, "x1" pack), coins and
-    /// gems in the HUD's number format; durations ("1h") stay as they are.
+    /// gems grouped by the app language; durations ("1h") stay as they are.
     static func countAmount(_ item: RewardItem, in reward: RewardBundle) -> String {
         switch item.id {
-        case "coins": return "x" + CoinLabel.format(reward.coins)
-        case "gems": return "x" + CoinLabel.format(reward.gems)
+        case "coins": return "x" + CoinLabel.grouped(reward.coins)
+        case "gems": return "x" + CoinLabel.grouped(reward.gems)
         default:
             var raw = item.amount
             if raw.hasPrefix("x") || raw.hasPrefix("+") { raw.removeFirst() }
@@ -90,7 +82,7 @@ struct DailyTaskRewardLabel: View {
 
     private var text: String {
         if wholeSteps { return "+\(tokens / perStep)" }
-        if pass == nil && coins > 0 { return CoinLabel.format(coins) }
+        if pass == nil && coins > 0 { return CoinLabel.grouped(coins) }
         return "\(tokens)"
     }
 

@@ -360,7 +360,7 @@ struct BoardDustPuff: View {
     }
 }
 
-/// Reward as big painted icons with "+amount" (HUD number format for coins and gems).
+/// Reward as big painted icons with "+amount" (coins and gems grouped by the app language).
 struct BoardRewardBadge: View {
     let reward: RewardBundle
     var iconSize: CGFloat = 30
@@ -371,14 +371,7 @@ struct BoardRewardBadge: View {
         HStack(spacing: iconSize * 0.3) {
             ForEach(reward.displayItems) { item in
                 HStack(spacing: iconSize * 0.14) {
-                    if item.id == "coins" {
-                        CoinIcon(size: iconSize)
-                    } else if item.id == "gems" {
-                        GemIcon(size: iconSize)
-                    } else {
-                        SymbolArt(item.systemImage, art: item.art, size: iconSize * 0.8, color: item.color)
-                            .frame(width: iconSize, height: iconSize)
-                    }
+                    RewardIcon(item: item, size: iconSize)
                     Text(Self.amount(item, reward: reward, negative: negative))
                         .font(Theme.display(iconSize * 0.78))
                         .foregroundColor(color)
@@ -394,8 +387,8 @@ struct BoardRewardBadge: View {
     static func amount(_ item: RewardItem, reward: RewardBundle, negative: Bool) -> String {
         let sign = negative ? "−" : "+"
         switch item.id {
-        case "coins": return sign + CoinLabel.format(reward.coins)
-        case "gems": return sign + CoinLabel.format(reward.gems)
+        case "coins": return sign + CoinLabel.grouped(reward.coins)
+        case "gems": return sign + CoinLabel.grouped(reward.gems)
         default:
             let digits = item.amount.trimmingCharacters(in: CharacterSet(charactersIn: "+x×"))
             return sign + digits

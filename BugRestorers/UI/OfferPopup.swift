@@ -96,7 +96,7 @@ struct OfferPopup: View {
         HStack(spacing: 6) {
             Text(L("offer.your_gems"))
             GemIcon(size: 16)
-            Text("\(economy.gems)")
+            Text(CoinLabel.grouped(economy.gems))
         }
         .font(Theme.font(14, .bold))
         .foregroundColor(Theme.inkSoft)

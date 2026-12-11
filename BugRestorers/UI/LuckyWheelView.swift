@@ -114,13 +114,9 @@ struct LuckyWheelView: View {
         let item = s.reward.displayItems.first
         VStack(spacing: 1) {
             Group {
-                if item?.id == "coins" { CoinIcon(size: 24) }
-                else if item?.id == "gems" { GemIcon(size: 26) }
-                else {
-                    // Painted item art (boosters, packs, hearts, chest...) with the SF Symbol as fallback.
-                    SymbolArt(item?.systemImage ?? "gift.fill", art: item.flatMap { PaintedRewardIcon.art(for: $0) } ?? "it_icon_gift",
-                              size: 19, color: item?.color ?? Theme.accent, weight: .heavy)
-                }
+                // Painted item art from the one reward resolver (SF Symbol only as the last fallback).
+                if let item { RewardIcon(item: item, size: 24) }
+                else { SymbolArt("gift.fill", art: "it_icon_gift", size: 19, color: Theme.accent, weight: .heavy) }
             }
             .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
             // Dark brown on a thin cream outline: readable on the cream and the burgundy sectors alike.

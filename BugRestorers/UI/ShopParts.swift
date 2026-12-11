@@ -241,31 +241,11 @@ struct RewardItemIcon: View {
     var size: CGFloat
 
     var body: some View {
-        if item.id == "coins" {
-            CoinIcon(size: size)
-        } else if item.id == "gems" {
-            GemIcon(size: size)
-        } else if item.id == "tokens" {
-            EventTokenIcon(size: size)
-        } else {
-            SymbolArt(item.systemImage, art: item.art ?? Self.fallbackArt(item.id), size: size, color: item.color)
-        }
+        RewardIcon(item: item, size: size)
     }
 
-    /// Painted art for items whose RewardItem has no art name.
-    static func fallbackArt(_ id: String) -> String? {
-        switch id {
-        case "booster_random": return "it_icon_gift"
-        case "card": return "medal_cards"
-        case "skin": return "medal_brush"
-        case "frame": return "it_frame_gold"
-        case "decor": return "decor_lamp"
-        case "seal": return "stamp_star"
-        case "photo": return "medal_frame"
-        case "joker": return "medal_cards"
-        default: return nil
-        }
-    }
+    /// Painted art of a reward kind: the app-wide resolver (`RewardIcon`).
+    static func fallbackArt(_ id: String) -> String? { RewardIcon.art(for: id) }
 }
 
 // MARK: - Horizontal reward track

@@ -218,7 +218,7 @@ struct PhotoHeroStage: View {
                     .minimumScaleFactor(0.7)
             } else {
                 SymbolArt("diamond.fill", art: "it_gem", size: 24, color: Theme.blue)
-                Text(CoinLabel.format(price))
+                Text(CoinLabel.grouped(price))
                     .font(Theme.display(18))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)

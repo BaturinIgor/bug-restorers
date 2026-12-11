@@ -217,8 +217,7 @@ struct TodayRewardIcon: View {
         } else if item.id == "tokens" {
             EventTokenIcon(size: size)
         } else {
-            SymbolArt(item.systemImage, art: item.art, size: size * 0.75, color: item.color)
-                .frame(width: size, height: size)
+            RewardIcon(item: item, size: size)
         }
     }
 

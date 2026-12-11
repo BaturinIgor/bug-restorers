@@ -1262,7 +1262,7 @@ struct BoosterBuyPopup: View {
                             Text(L("booster.buy_use"))
                             Spacer(minLength: 6)
                             CoinIcon(size: 20)
-                            Text("\(booster.priceCoins)").monospacedDigit()
+                            Text(CoinLabel.grouped(booster.priceCoins)).monospacedDigit()
                         }
                     }
                     .buttonStyle(BulgeButtonStyle(kind: .primary, fullWidth: true, fontSize: 17))

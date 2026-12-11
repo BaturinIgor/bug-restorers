@@ -286,26 +286,57 @@ struct CoinLabel: View {
         .animation(.easeOut(duration: 0.3), value: amount)
     }
 
-    /// Exact amount grouped by the app language: "20 000" (ru), "20,000" (en). Shop rows and reward
-    /// rows use this so one screen never mixes "800", "4,500" and "20.0K".
-    static func grouped(_ n: Int) -> String {
+    // MARK: Number format (one for the whole app)
+    //
+    // `grouped` - the full amount grouped by the app language: "2\u{202F}000" (ru, narrow no-break space),
+    //   "2,000" (en), "2.000" (de), Arabic digits in ar like every other number the app formats for ar.
+    //   Shop rows, prices, reward rows, results, stats: everything that has room.
+    // `format` / `compact` - the HUD format where space is tight (coin / gem pills, the win-screen counter):
+    //   below 10,000 exactly `grouped`; then whole thousands "20K" / "123K" (never "20.0K" vs "20,0K"),
+    //   then millions with at most one decimal in the language's separator ("1.2M" en, "1,2M" de).
+    //   Coins and gems use the same rule, so the HUD never shows "20.0K" next to "2,010".
+
+    private static let formatterLock = NSLock()
+    private static var formatterCache: [String: NumberFormatter] = [:]
+
+    /// Cached decimal formatter of `locale` (NumberFormatter is costly; the HUD re-renders often).
+    private static func formatter(_ locale: Locale, fractionDigits: Int) -> NumberFormatter {
+        let key = "\(locale.identifier)|\(fractionDigits)"
+        formatterLock.lock(); defer { formatterLock.unlock() }
+        if let f = formatterCache[key] { return f }
         let f = NumberFormatter()
-        f.locale = CoreLocale.locale
+        f.locale = locale
         f.numberStyle = .decimal
         f.usesGroupingSeparator = true
-        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+        f.minimumFractionDigits = fractionDigits
+        f.maximumFractionDigits = fractionDigits
+        // Space-grouping languages (ru, uk, fr, ...): one narrow no-break space everywhere, whichever space
+        // the OS's CLDR uses, so "2 000" never breaks across lines and looks the same on every iOS.
+        if let sep = f.groupingSeparator, sep.unicodeScalars.allSatisfy({ $0.properties.isWhitespace }) {
+            f.groupingSeparator = "\u{202F}"
+        }
+        formatterCache[key] = f
+        return f
     }
 
-    /// 1234 -> "1,234"; 123456 -> "123K".
-    static func format(_ n: Int) -> String {
-        if n >= 1_000_000 { return String(format: "%.1fM", Double(n) / 1_000_000) }
-        if n >= 100_000 { return "\(n / 1_000)K" }
-        if n >= 10_000 { return String(format: "%.1fK", Double(n / 100) / 10) }
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.groupingSeparator = ","
-        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    /// Full amount grouped by the app language: "20\u{202F}000" (ru), "20,000" (en), "20.000" (de).
+    static func grouped(_ n: Int, locale: Locale = CoreLocale.locale) -> String {
+        formatter(locale, fractionDigits: 0).string(from: NSNumber(value: n)) ?? "\(n)"
     }
+
+    /// HUD format: "980", "2,010", "20K", "123K", "1.2M" (digits and separators of the app language).
+    static func compact(_ n: Int, locale: Locale = CoreLocale.locale) -> String {
+        let a = abs(n)
+        if a < 10_000 { return grouped(n, locale: locale) }
+        if a < 1_000_000 { return grouped(n / 1_000, locale: locale) + "K" }
+        let tenths = n / 100_000                           // floor: a balance is never shown larger than it is
+        if tenths % 10 == 0 { return grouped(tenths / 10, locale: locale) + "M" }
+        let f = formatter(locale, fractionDigits: 1)
+        return (f.string(from: NSNumber(value: Double(tenths) / 10)) ?? "\(Double(tenths) / 10)") + "M"
+    }
+
+    /// The HUD format (`compact`). Use `grouped` anywhere there is room for the full amount.
+    static func format(_ n: Int) -> String { compact(n) }
 }
 
 /// Cut gem outline (crown + pavilion) for the hard currency icon.
@@ -818,23 +849,122 @@ struct RewardItem: Identifiable, Equatable {
     var art: String? = nil
 }
 
+// MARK: - Reward icon (one resolver: reward kind -> painted art)
+
+/// The one place that says which painted art (Resources/UIArt) shows a reward kind. Every reward surface
+/// (reward rows, fame levels, ladders, passes, events, shop, wheel, daily calendar) draws through
+/// `RewardIcon` / `RewardIcon.artName(_:)`; the SF Symbol in `RewardItem.systemImage` is only the last
+/// fallback when no PNG of the list ships.
+struct RewardIcon: View {
+    let item: RewardItem
+    var size: CGFloat = 24
+
+    /// Painted candidates per RewardItem id, best first.
+    static func candidates(for id: String) -> [String] {
+        switch id {
+        case "coins": return ["it_coin", "it_coins_stack"]
+        case "gems": return ["it_gem", "it_gems_pile"]
+        case "lives": return ["it_heart"]
+        case "unlimited": return ["it_heart_infinite", "it_heart"]
+        case "booster_random": return ["board_mystery", "it_icon_gift"]
+        case "stars": return ["icon_blestki", "it_sparkle"]
+        case "tokens": return ["it_sparkle"]
+        case "card": return ["medal_cards"]
+        case "skin": return ["medal_beetle", "medal_brush"]
+        case "joker": return ["medal_stars", "medal_cards"]
+        case "photo": return ["medal_frame"]
+        case "frame": return ["it_frame_gold", "medal_frame"]
+        case "decor": return ["decor_lamp", "decor_statue"]
+        case "chest": return ["ui_chest_wood", "ui_chest_silver"]
+        case "seal": return ["stamp_star", "stamp_crown"]
+        default:
+            if id.hasPrefix("booster_"), let b = BoosterID(rawValue: String(id.dropFirst("booster_".count))) {
+                return [b.artName]
+            }
+            if id.hasPrefix("pack_"), let p = PackType(rawValue: String(id.dropFirst("pack_".count))) {
+                return [p.artName, "it_pack_blue"]
+            }
+            return ["it_icon_gift"]
+        }
+    }
+
+    /// First shipped art of `id` (nil -> SF fallback).
+    static func art(for id: String) -> String? {
+        candidates(for: id).first(where: { UIKitArt.has($0) })
+    }
+
+    /// The legendary frame cosmetics have their own painted frame; others the gold frame.
+    static func frameArt(_ frameID: String?) -> String? {
+        let id = frameID ?? ""
+        let own: String?
+        if id.contains("faberge") { own = "sc_faberge" }
+        else if id.contains("cherubs") { own = "sc_cherubs" }
+        else if id.contains("aurora") { own = "sc_aurora" }
+        else { own = nil }
+        if let own, UIKitArt.has(own) { return own }
+        return art(for: "frame")
+    }
+
+    /// Art for an item: its own art (booster / pack / frame chosen by `displayItems`) when shipped, else the kind's.
+    static func artName(_ item: RewardItem) -> String? {
+        if let a = item.art, UIKitArt.has(a) { return a }
+        return art(for: item.id)
+    }
+
+    /// Hollow frame art gets a little painted canvas inside, so it never reads as an empty white box.
+    private static func isHollowFrame(_ art: String) -> Bool {
+        art.hasPrefix("it_frame_") || art.hasPrefix("sc_faberge") || art.hasPrefix("sc_cherubs") || art.hasPrefix("sc_aurora")
+    }
+
+    var body: some View {
+        Group {
+            if item.id == "coins" {
+                CoinIcon(size: size)
+            } else if item.id == "gems" {
+                GemIcon(size: size)
+            } else if item.id == "tokens" {
+                EventTokenIcon(size: size)
+            } else if let art = Self.artName(item) {
+                ZStack {
+                    if Self.isHollowFrame(art) {
+                        RoundedRectangle(cornerRadius: size * 0.06)
+                            .fill(LinearGradient(colors: [Color(hex: "#9FD3E8"), Color(hex: "#E9D9A6"), Color(hex: "#6E9A4E")],
+                                                 startPoint: .top, endPoint: .bottom))
+                            .frame(width: size * 0.62, height: size * 0.78)
+                    }
+                    KitImage(name: art)
+                }
+                // Painted item PNGs carry more transparent margin than the coin: a bit larger than CoinIcon.
+                .frame(width: size * 1.25, height: size * 1.25)
+                .frame(width: size, height: size)
+                .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1.5)
+            } else {
+                Image(systemName: item.systemImage)
+                    .font(.system(size: size * 0.8, weight: .bold))
+                    .foregroundColor(item.color)
+                    .frame(width: size, height: size)
+            }
+        }
+    }
+}
+
 extension RewardBundle {
-    /// Display items (SF Symbols) for reward rows.
+    /// Display items for reward rows; `art` comes from `RewardIcon` (SF Symbol only as the last fallback).
     var displayItems: [RewardItem] {
         var out: [RewardItem] = []
-        if coins > 0 { out.append(RewardItem(id: "coins", systemImage: "circle.circle.fill", amount: CoinLabel.grouped(coins), color: Theme.coin)) }
-        if lives > 0 { out.append(RewardItem(id: "lives", systemImage: "heart.fill", amount: "+\(lives)", color: Theme.heart, art: "it_heart")) }
+        if coins > 0 { out.append(RewardItem(id: "coins", systemImage: "circle.circle.fill", amount: CoinLabel.grouped(coins), color: Theme.coin, art: RewardIcon.art(for: "coins"))) }
+        if lives > 0 { out.append(RewardItem(id: "lives", systemImage: "heart.fill", amount: "+\(lives)", color: Theme.heart, art: RewardIcon.art(for: "lives"))) }
         if unlimitedLivesMinutes > 0 {
             let text = unlimitedLivesMinutes >= 60
                 ? String(format: CoreLocale.text("time.h_short", fallback: "%dh"), unlimitedLivesMinutes / 60)
                 : String(format: CoreLocale.text("time.m_short", fallback: "%dm"), unlimitedLivesMinutes)
-            out.append(RewardItem(id: "unlimited", systemImage: "infinity.circle.fill", amount: text, color: Theme.heart, art: "it_heart_infinite"))
+            out.append(RewardItem(id: "unlimited", systemImage: "infinity.circle.fill", amount: text, color: Theme.heart, art: RewardIcon.art(for: "unlimited")))
         }
         for key in boosters.keys.sorted() where key == "random" && (boosters[key] ?? 0) > 0 {
-            out.append(RewardItem(id: "booster_random", systemImage: "questionmark.circle.fill", amount: "x\(boosters[key] ?? 0)", color: Theme.accent))
+            out.append(RewardItem(id: "booster_random", systemImage: "questionmark.circle.fill", amount: "x\(boosters[key] ?? 0)", color: Theme.accent, art: RewardIcon.art(for: "booster_random")))
         }
         for b in BoosterID.allCases where boosterCount(b) > 0 {
-            out.append(RewardItem(id: "booster_\(b.rawValue)", systemImage: b.symbolName, amount: "x\(boosterCount(b))", color: Theme.accent, art: b.artName))
+            out.append(RewardItem(id: "booster_\(b.rawValue)", systemImage: b.symbolName, amount: "x\(boosterCount(b))", color: Theme.accent, art: RewardIcon.art(for: "booster_\(b.rawValue)")))
         }
         for p in PackType.allCases where packCount(p) > 0 {
             let color: Color
@@ -843,28 +973,28 @@ extension RewardBundle {
             case .rare: color = Theme.blue
             default: color = Theme.green
             }
-            out.append(RewardItem(id: "pack_\(p.rawValue)", systemImage: "rectangle.stack.fill", amount: "x\(packCount(p))", color: color, art: p.artName))
+            out.append(RewardItem(id: "pack_\(p.rawValue)", systemImage: "rectangle.stack.fill", amount: "x\(packCount(p))", color: color, art: RewardIcon.art(for: "pack_\(p.rawValue)")))
         }
-        if stars + blestki > 0 { out.append(RewardItem(id: "stars", systemImage: "sparkles", amount: "\(stars + blestki)", color: Theme.goldLight, art: "icon_blestki")) }
-        if eventTokens > 0 { out.append(RewardItem(id: "tokens", systemImage: "sparkle", amount: "\(eventTokens)", color: Theme.purple)) }
+        if stars + blestki > 0 { out.append(RewardItem(id: "stars", systemImage: "sparkles", amount: "\(stars + blestki)", color: Theme.goldLight, art: RewardIcon.art(for: "stars"))) }
+        if eventTokens > 0 { out.append(RewardItem(id: "tokens", systemImage: "sparkle", amount: "\(eventTokens)", color: Theme.purple, art: RewardIcon.art(for: "tokens"))) }
         if !cards.isEmpty || exclusiveCard {
-            out.append(RewardItem(id: "card", systemImage: "rectangle.portrait.fill", amount: "x\(max(1, cards.count))", color: Theme.purple))
+            out.append(RewardItem(id: "card", systemImage: "rectangle.portrait.fill", amount: "x\(max(1, cards.count))", color: Theme.purple, art: RewardIcon.art(for: "card")))
         }
-        if gems > 0 { out.append(RewardItem(id: "gems", systemImage: "diamond.fill", amount: CoinLabel.grouped(gems), color: Theme.blue)) }
+        if gems > 0 { out.append(RewardItem(id: "gems", systemImage: "diamond.fill", amount: CoinLabel.grouped(gems), color: Theme.blue, art: RewardIcon.art(for: "gems"))) }
         if !skins.isEmpty {
-            out.append(RewardItem(id: "skin", systemImage: "paintbrush.pointed.fill", amount: "x\(skins.count)", color: Theme.purple))
+            out.append(RewardItem(id: "skin", systemImage: "paintbrush.pointed.fill", amount: "x\(skins.count)", color: Theme.purple, art: RewardIcon.art(for: "skin")))
         }
         let jokerCount = jokers.values.reduce(0, +)
         if jokerCount > 0 {
-            out.append(RewardItem(id: "joker", systemImage: "suit.club.fill", amount: "x\(jokerCount)", color: Theme.purple))
+            out.append(RewardItem(id: "joker", systemImage: "suit.club.fill", amount: "x\(jokerCount)", color: Theme.purple, art: RewardIcon.art(for: "joker")))
         }
-        if photos > 0 { out.append(RewardItem(id: "photo", systemImage: "photo.fill", amount: "x\(photos)", color: Theme.blue)) }
+        if photos > 0 { out.append(RewardItem(id: "photo", systemImage: "photo.fill", amount: "x\(photos)", color: Theme.blue, art: RewardIcon.art(for: "photo"))) }
         if !frames.isEmpty {
-            out.append(RewardItem(id: "frame", systemImage: "photo.artframe", amount: "x\(frames.count)", color: Theme.gold))
+            out.append(RewardItem(id: "frame", systemImage: "photo.artframe", amount: "x\(frames.count)", color: Theme.gold, art: RewardIcon.frameArt(frames.first)))
         }
-        if decor != nil { out.append(RewardItem(id: "decor", systemImage: "lamp.table.fill", amount: "x1", color: Theme.gold)) }
-        if chest != nil { out.append(RewardItem(id: "chest", systemImage: "shippingbox.fill", amount: "x1", color: Theme.gold, art: "ui_chest_wood")) }
-        if weekSeal > 0 { out.append(RewardItem(id: "seal", systemImage: "seal.fill", amount: "x\(weekSeal)", color: Theme.accent)) }
+        if decor != nil { out.append(RewardItem(id: "decor", systemImage: "lamp.table.fill", amount: "x1", color: Theme.gold, art: RewardIcon.art(for: "decor"))) }
+        if chest != nil { out.append(RewardItem(id: "chest", systemImage: "shippingbox.fill", amount: "x1", color: Theme.gold, art: RewardIcon.art(for: "chest"))) }
+        if weekSeal > 0 { out.append(RewardItem(id: "seal", systemImage: "seal.fill", amount: "x\(weekSeal)", color: Theme.accent, art: RewardIcon.art(for: "seal"))) }
         return out
     }
 }
@@ -911,15 +1041,7 @@ struct RewardRow: View {
 
     @ViewBuilder private func itemView(_ item: RewardItem, fixed: Bool) -> some View {
         HStack(spacing: 4) {
-            if item.id == "coins" {
-                CoinIcon(size: iconSize)
-            } else if item.id == "gems" {
-                GemIcon(size: iconSize)
-            } else if item.id == "tokens" {
-                EventTokenIcon(size: iconSize)
-            } else {
-                SymbolArt(item.systemImage, art: item.art, size: iconSize, color: item.color)
-            }
+            RewardIcon(item: item, size: iconSize)
             if !fixed {
                 // Grid cell: shrink a long amount instead of overflowing the cell.
                 Text(item.amount)

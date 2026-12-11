@@ -90,13 +90,7 @@ struct DailyRewardView: View {
     }
 
     @ViewBuilder private func itemArt(_ item: RewardItem, size: CGFloat) -> some View {
-        if item.id == "coins" {
-            CoinIcon(size: size * 1.18)
-        } else if item.id == "gems" {
-            GemIcon(size: size * 1.18)
-        } else {
-            SymbolArt(item.systemImage, art: item.art, size: size, color: item.color)
-        }
+        RewardIcon(item: item, size: size * 1.18)
     }
 
     @ViewBuilder private func prizeArt(_ reward: RewardBundle, size: CGFloat) -> some View {

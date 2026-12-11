@@ -49,17 +49,17 @@ struct ProfileView: View {
 
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                         // Painted medals tinted bronze / silver / gold by how far the player is; zero = dark silhouette.
-                        stat("flag.checkered", L("profile.levels"), CoinLabel.format(max(0, st.maxLevel - 1)),
+                        stat("flag.checkered", L("profile.levels"), CoinLabel.grouped(max(0, st.maxLevel - 1)),
                              tierValue: max(0, st.maxLevel - 1), silver: 50, gold: 150)
-                        stat("star.fill", L("profile.stars"), CoinLabel.format(st.totalStars),
+                        stat("star.fill", L("profile.stars"), CoinLabel.grouped(st.totalStars),
                              tierValue: st.totalStars, silver: 150, gold: 450)
-                        stat("photo.artframe", L("profile.paintings"), CoinLabel.format(st.completedPaintings.count),
+                        stat("photo.artframe", L("profile.paintings"), CoinLabel.grouped(st.completedPaintings.count),
                              tierValue: st.completedPaintings.count, silver: 10, gold: 30)
                         stat("rectangle.stack.fill", L("profile.cards"), "\(album.uniqueOwnedCount)/\(album.totalCards)",
                              tierValue: album.uniqueOwnedCount, silver: 50, gold: max(51, album.totalCards))
-                        stat("trophy.fill", L("profile.races"), CoinLabel.format(st.racesWon),
+                        stat("trophy.fill", L("profile.races"), CoinLabel.grouped(st.racesWon),
                              tierValue: st.racesWon, silver: 5, gold: 20)
-                        stat("flame.fill", L("profile.streak"), CoinLabel.format(st.daily.loginStreak),
+                        stat("flame.fill", L("profile.streak"), CoinLabel.grouped(st.daily.loginStreak),
                              tierValue: st.daily.loginStreak, silver: 7, gold: 30)
                     }
 

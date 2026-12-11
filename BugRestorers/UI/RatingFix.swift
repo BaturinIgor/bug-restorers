@@ -109,7 +109,7 @@ struct LBEmptyStage<MyAvatar: View>: View {
         VStack(spacing: 12) {
             EvPodium(count: 3) { place in
                 if place == 1 {
-                    EvPodiumSlot(place: 1, name: L("lb.you"), score: CoinLabel.format(score), highlighted: true,
+                    EvPodiumSlot(place: 1, name: L("lb.you"), score: CoinLabel.grouped(score), highlighted: true,
                                  scoreArt: scoreArt) {
                         myAvatar()
                             .clipShape(Circle())

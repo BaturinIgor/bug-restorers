@@ -125,12 +125,12 @@ struct BoosterCircle: View {
             } else if Economy.shared.canBuyWithCoins(booster) {
                 HStack(spacing: 2) {
                     CoinIcon(size: 12)
-                    Text("\(booster.priceCoins)")
+                    Text(CoinLabel.grouped(booster.priceCoins))
                 }
             } else {
                 HStack(spacing: 2) {
                     GemIcon(size: 12)
-                    Text("\(Economy.shared.boosterPriceGems(booster))")
+                    Text(CoinLabel.grouped(Economy.shared.boosterPriceGems(booster)))
                 }
             }
         }
@@ -236,7 +236,7 @@ struct MoreBoostersSheet: View {
                     } else {
                         HStack(spacing: 3) {
                             GemIcon(size: 15)
-                            Text("\(economy.boosterPriceGems(b))").monospacedDigit()
+                            Text(CoinLabel.grouped(economy.boosterPriceGems(b))).monospacedDigit()
                         }
                     }
                 }
@@ -521,7 +521,7 @@ struct PreLevelBoosterPicker: View {
                 } label: {
                     HStack(spacing: 2) {
                         CoinIcon(size: 13)
-                        Text("\(economy.boosterPrice(b))").monospacedDigit()
+                        Text(CoinLabel.grouped(economy.boosterPrice(b))).monospacedDigit()
                     }
                 }
                 .buttonStyle(BulgeButtonStyle(kind: .primary, fontSize: 12))
@@ -532,7 +532,7 @@ struct PreLevelBoosterPicker: View {
                 } label: {
                     HStack(spacing: 2) {
                         GemIcon(size: 13)
-                        Text("\(economy.boosterPriceGems(b))").monospacedDigit()
+                        Text(CoinLabel.grouped(economy.boosterPriceGems(b))).monospacedDigit()
                     }
                 }
                 .buttonStyle(BulgeButtonStyle(kind: .blue, fontSize: 12))

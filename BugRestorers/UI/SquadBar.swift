@@ -188,7 +188,7 @@ struct BoosterBar: View {
                     } else {
                         HStack(spacing: 2) {
                             CoinIcon(size: 12)
-                            Text("\(b.priceCoins)")
+                            Text(CoinLabel.grouped(b.priceCoins))
                         }
                     }
                 }
