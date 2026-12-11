@@ -26,7 +26,10 @@ struct EventsView: View {
         let tiles: [EventTileItem] = (finishedRace.map { [EventTileItem(event: $0, finished: true)] } ?? [])
             + rest.map { EventTileItem(event: $0, finished: false) }
         let pages = max(1, Int(ceil(Double(tiles.count) / Double(perPage))))
-        let upcoming = events.upcomingEvents(withinDays: 7).filter { $0.start > events.now }
+        // Calendar rows: running events (soonest-ending) then the upcoming ones (soonest-starting) of the axis.
+        let upcoming = events.upcomingEvents(withinDays: Double(EventCalendarView.days)).filter { $0.start > events.now }
+            .sorted { $0.start < $1.start }
+        let calendarRows = active + upcoming
 
         VStack(spacing: 10) {
             HStack(spacing: 8) {
@@ -69,9 +72,16 @@ struct EventsView: View {
                     if !tiles.isEmpty {
                         let p = min(page, pages - 1)
                         let slice = Array(tiles.dropFirst(p * perPage).prefix(perPage))
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                            ForEach(slice) { item in
-                                EventTile(event: item.event, finished: item.finished)
+                        // Two per row; an odd last tile spans the full width (no empty half), all tiles one height.
+                        VStack(spacing: 12) {
+                            ForEach(0..<((slice.count + 1) / 2), id: \.self) { r in
+                                let pair = Array(slice.dropFirst(r * 2).prefix(2))
+                                HStack(spacing: 12) {
+                                    ForEach(pair) { item in
+                                        EventTile(event: item.event, finished: item.finished,
+                                                  wide: pair.count == 1, height: EventTile.fixedHeight)
+                                    }
+                                }
                             }
                         }
                         .id(p)
@@ -80,26 +90,21 @@ struct EventsView: View {
                         EvPagerBar(page: $page, count: pages)
                     }
 
-                    if !upcoming.isEmpty {
+                    if !calendarRows.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(spacing: 6) {
                                 if UIKitArt.has("ev_upcoming") {
                                     KitImage(name: "ev_upcoming").frame(width: 26, height: 26)
                                 }
-                                Text(L("events.upcoming"))
+                                Text(L("events.calendar"))
                                     .font(Theme.heading(17))
                                     .foregroundColor(Theme.textOnDark)
                                     .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.6)
                             }
-                            // A short row (a week ahead: a handful at most); swipes sideways when it is wider.
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(upcoming) { e in UpcomingEventChip(event: e) }
-                                }
-                                .padding(.vertical, 2)
-                            }
+                            // Pinned names on the left, the day axis with the bars swipes sideways.
+                            EventCalendarView(events: calendarRows)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }

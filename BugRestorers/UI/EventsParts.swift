@@ -4,7 +4,7 @@
 //
 //  Shared pieces of the Events / Race / Rating / Fame / Achievements / Settings redesign:
 //  fit-without-scroll container, page arrows + dots, podium (top 3 with painted medals), reward chests
-//  per place, and the compact event cards of the Events tab.
+//  per place, and the compact event cards of the Events tab (calendar: EventCalendarView.swift).
 //
 
 import SwiftUI
@@ -364,56 +364,44 @@ struct EventHeroCard: View {
     }
 }
 
-/// Square-ish tile of another running event (grid of the Events tab): medallion, title, timer, bar.
+/// Tile of another running event (grid of the Events tab): medallion, title, timer, bar. Two share a row;
+/// a lone tile (odd count) is `wide`: medallion on the left, text on the right, full width. `height` fixes
+/// the tile height so every tile of the grid is the same size.
 struct EventTile: View {
     let event: LiveEventDef
     var finished = false
+    var wide = false
+    var height: CGFloat? = nil
     @ObservedObject private var events = LiveEvents.shared
 
+    /// One height for every tile of the Events tab grid (2-line title included).
+    static let fixedHeight: CGFloat = 178
+
     var body: some View {
-        let kind = event.kind ?? .race
-        let goal = events.goal(for: event)
-        let value = events.progressValue(for: event)
         Button { event.openFromEventsTab() } label: {
-            VStack(spacing: 5) {
-                ZStack {
-                    if let icon = EventArt.medallion(event) {
-                        Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                    } else {
-                        Circle().fill(LinearGradient(colors: [kind.accent.opacity(0.7), kind.accent], startPoint: .top, endPoint: .bottom))
-                        Image(systemName: kind.symbolName)
-                            .font(.system(size: 26, weight: .bold))
-                            .foregroundColor(.white)
+            Group {
+                if wide {
+                    HStack(spacing: 12) {
+                        medallion(size: 84)
+                        VStack(alignment: .leading, spacing: 6) {
+                            title(alignment: .leading)
+                            timer
+                            bar
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                }
-                .frame(width: 62, height: 62)
-                .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
-                Text(event.displayTitle)
-                    .font(Theme.font(14, .heavy))
-                    .foregroundColor(Theme.ink)
-                    .multilineTextAlignment(.center)
-                    .labelLines(event.displayTitle)
-                    .fixedSize(horizontal: false, vertical: true)
-                if finished {
-                    Text(L("events.finished"))
-                        .font(Theme.font(12, .heavy))
-                        .foregroundColor(Theme.red)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 6)
                 } else {
-                    TimerLabel(until: event.end, font: Theme.font(12, .bold), color: Theme.inkSoft,
-                               systemImage: UIKitArt.has("ui_badge_clock") ? nil : "clock.fill")
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
-                if goal > 0 {
-                    KitProgressBar(value: Double(value) / Double(goal), fill: kind.barFill, height: 16, label: "\(value)/\(goal)")
-                } else {
-                    Color.clear.frame(height: 16)
+                    VStack(spacing: 5) {
+                        medallion(size: 62)
+                        title(alignment: .center)
+                        timer
+                        bar
+                    }
                 }
             }
             .padding(10)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.creamGradient))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
             .shadow(color: .black.opacity(0.3), radius: 4, y: 3)
@@ -424,47 +412,56 @@ struct EventTile: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
-}
 
-/// Small card of an event that has not started yet (horizontal row under the running ones).
-struct UpcomingEventChip: View {
-    let event: LiveEventDef
+    private var kind: LiveEventType { event.kind ?? .race }
 
-    var body: some View {
-        VStack(spacing: 4) {
-            ZStack {
-                if let icon = EventArt.medallion(event) {
-                    Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                } else {
-                    Image(systemName: event.kind?.symbolName ?? "calendar")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(event.kind?.accent ?? Theme.gold)
-                }
+    private func medallion(size: CGFloat) -> some View {
+        ZStack {
+            if let icon = EventArt.medallion(event) {
+                Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+            } else {
+                Circle().fill(LinearGradient(colors: [kind.accent.opacity(0.7), kind.accent], startPoint: .top, endPoint: .bottom))
+                Image(systemName: kind.symbolName)
+                    .font(.system(size: size * 0.42, weight: .bold))
+                    .foregroundColor(.white)
             }
-            .frame(width: 44, height: 44)
-            .saturation(0.6)
-            .overlay(alignment: .bottomTrailing) {
-                if UIKitArt.has("ui_badge_lock") {
-                    KitImage(name: "ui_badge_lock").frame(width: 18, height: 18).offset(x: 3, y: 3)
-                }
-            }
-            Text(event.kind?.title ?? event.type)
-                .font(Theme.font(12, .heavy))
-                .foregroundColor(Theme.textOnDark)
-                .multilineTextAlignment(.center)
-                .labelLines(event.kind?.title ?? event.type)
-                .fixedSize(horizontal: false, vertical: true)
-            TimerLabel(until: event.start, font: Theme.font(12, .bold), color: Theme.goldLight,
-                       systemImage: UIKitArt.has("ui_badge_clock") ? nil : "hourglass")
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 8)
-        .frame(width: 104)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.4)))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.gold.opacity(0.5), lineWidth: 1))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(event.kind?.title ?? event.type), \(L("events.starts_in"))"))
+        .frame(width: size, height: size)
+        .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
+    }
+
+    private func title(alignment: TextAlignment) -> some View {
+        Text(event.displayTitle)
+            .font(Theme.font(wide ? 16 : 14, .heavy))
+            .foregroundColor(Theme.ink)
+            .multilineTextAlignment(alignment)
+            .labelLines(event.displayTitle)
+    }
+
+    @ViewBuilder
+    private var timer: some View {
+        if finished {
+            Text(L("events.finished"))
+                .font(Theme.font(12, .heavy))
+                .foregroundColor(Theme.red)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        } else {
+            TimerLabel(until: event.end, font: Theme.font(wide ? 14 : 12, .bold), color: Theme.inkSoft,
+                       systemImage: UIKitArt.has("ui_badge_clock") ? nil : "clock.fill")
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+    }
+
+    @ViewBuilder
+    private var bar: some View {
+        let goal = events.goal(for: event)
+        if goal > 0 {
+            let value = events.progressValue(for: event)
+            KitProgressBar(value: Double(value) / Double(goal), fill: kind.barFill, height: 16, label: "\(value)/\(goal)")
+        } else {
+            Color.clear.frame(height: 16)
+        }
     }
 }
