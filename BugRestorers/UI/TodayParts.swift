@@ -99,8 +99,11 @@ struct TodayQuickTile<Bottom: View>: View {
     }
 
     private var face: some View {
-        VStack(spacing: compact ? 3 : 5) {
-            TodayArtIcon(art: art, symbol: symbol, size: compact ? 36 : 46)
+        // Spare height (tiles share the tallest one's height) goes above the medallion and above the bottom slot
+        // in equal parts, so no tile shows an empty half (docs/15 #5).
+        VStack(spacing: compact ? 4 : 6) {
+            Spacer(minLength: 0)
+            TodayArtIcon(art: art, symbol: symbol, size: compact ? 34 : 46)
                 .overlay(alignment: .topTrailing) {
                     BadgeMark(value: badge).offset(x: 8, y: -4)
                 }
@@ -116,11 +119,12 @@ struct TodayQuickTile<Bottom: View>: View {
             Spacer(minLength: 0)
             bottom()
         }
-        .padding(.horizontal, 7)
-        .padding(.top, compact ? 7 : 9)
-        .padding(.bottom, compact ? 8 : 10)
+        // Clear of the painted rim (11 pt at the tile scale): 12 pt sides, 12-14 pt top / bottom.
+        .padding(.horizontal, 12)
+        .padding(.top, compact ? 11 : 14)
+        .padding(.bottom, compact ? 11 : 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(TodayTileBackground(art: panel, fallback: fallback))
+        .background(TodayTileBackground(art: panel, fallback: fallback, rewardTileScale: TodayTileBackground.thinRim))
         .shadow(color: .black.opacity(0.25), radius: 3, x: 0, y: 2)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -128,7 +132,9 @@ struct TodayQuickTile<Bottom: View>: View {
     }
 }
 
-/// A small well inside the videos card: medallion + title on top, a bar, and an action row of fixed height.
+/// A small well inside the videos card: medallion + title on top, a middle row (bar / stamps) and an action row
+/// of fixed height that is never empty (a disabled pill or the count stands in), so the three wells read as one
+/// even row. Height comes from the content; the row of wells shares the tallest one's height.
 struct TodayMiniTile<Middle: View, Action: View>: View {
     let art: [String]
     let symbol: String
@@ -140,28 +146,41 @@ struct TodayMiniTile<Middle: View, Action: View>: View {
     @ViewBuilder var action: () -> Action
 
     var body: some View {
-        VStack(spacing: compact ? 4 : 6) {
-            HStack(spacing: 4) {
-                TodayArtIcon(art: art, symbol: symbol, size: compact ? 28 : 34)
+        VStack(spacing: 0) {
+            HStack(spacing: 6) {
+                TodayArtIcon(art: art, symbol: symbol, size: compact ? 28 : 32)
                     .juicePulse(pulse, amount: 0.07, period: 1.2)
                 Text(title)
-                    .font(Theme.heading(compact ? 11.5 : 13))
+                    .font(Theme.heading(compact ? 12 : 13))
                     .foregroundColor(Theme.ink)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            Spacer(minLength: compact ? 4 : 8)
             middle()
-            Spacer(minLength: 0)
             action()
-                .frame(height: compact ? 28 : 32)
+                .frame(height: compact ? 28 : 30)
+                .padding(.top, compact ? 4 : 6)
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, compact ? 6 : 8)
+        .padding(.horizontal, 8)
+        .padding(.vertical, compact ? 8 : 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(tint.opacity(0.6)))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1.5))
+    }
+}
+
+/// Gap between the hub's cards: 12 pt (8 compact), growing to 28 pt when the screen has spare height.
+struct TodayGap: View {
+    var compact: Bool = false
+    var minimum: CGFloat? = nil
+
+    var body: some View {
+        let low = minimum ?? (compact ? 8 : 12)
+        Spacer(minLength: low)
+            .frame(maxHeight: max(low, compact ? 16 : 28))
     }
 }
 

@@ -15,7 +15,8 @@ struct AdLadderView: View {
     @ObservedObject private var ads = AdsService.shared
 
     var body: some View {
-        Popup(title: L("ladder.title"), onClose: onClose) {
+        // Own frame (AdLadderFix.swift): content clears the painted rim, the ribbon clears the close button.
+        LadderPopup(title: L("ladder.title"), onClose: onClose) {
             VStack(spacing: 12) {
                 // Two lines (watched / reset timer): side by side both truncated in ru/de.
                 VStack(spacing: 4) {
@@ -84,7 +85,7 @@ struct AdLadderView: View {
     }
 
     private var steps: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             ForEach(daily.ladderSteps) { step in
                 row(step)
             }
@@ -115,7 +116,7 @@ struct AdLadderView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .frame(width: 42, height: 42)
+            .frame(width: 40, height: 40)
             .juicePulse(isNext && !reached, amount: 0.05, period: 1.6)
             rewardItems(step.reward)
             Group {
@@ -145,13 +146,18 @@ struct AdLadderView: View {
                     Image(systemName: "lock.fill").foregroundColor(Theme.inkSoft)
                 }
             }
-            // Same trailing slot in every row, so the reward columns line up from row to row.
-            .frame(minWidth: 52)
+            // Same fixed trailing slot in every row (a claim pill may grow it), so the number, reward and
+            // status columns line up from row to row.
+            .frame(minWidth: 48)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
+        // Inside the painted row frame (11 pt rim at the thin scale): 14 pt sides, 8 pt top / bottom, so the
+        // number coin and the lock never sit on the gold border (owner, build 76).
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(minHeight: 60)
         .background(TodayTileBackground(art: (ready || isNext) ? "panel_gold" : "ui_reward_tile",
-                                        fallback: (ready || isNext) ? Theme.gold.opacity(0.5) : Theme.cream))
+                                        fallback: (ready || isNext) ? Theme.gold.opacity(0.5) : Theme.cream,
+                                        rewardTileScale: TodayTileBackground.thinRim))
         .opacity(claimed ? 0.75 : 1)
     }
 
@@ -168,7 +174,7 @@ struct AdLadderView: View {
         let all = reward.displayItems
         let shown = all.count > cols ? Array(all.prefix(cols - 1)) : all
         let extra = all.count - shown.count
-        return HStack(spacing: 4) {
+        return HStack(alignment: .top, spacing: 4) {
             ForEach(0..<cols, id: \.self) { i in
                 Group {
                     if i < shown.count {
@@ -212,6 +218,7 @@ struct AdLadderView: View {
     private func rewardItemLabel(_ item: RewardItem, in reward: RewardBundle) -> some View {
         VStack(spacing: 1) {
             PaintedRewardIcon(item: item, size: 28)
+                .frame(width: 30, height: 30)
             Text(PaintedRewardText.countAmount(item, in: reward))
                 .font(Theme.display(14))
                 .foregroundColor(Theme.ink)
