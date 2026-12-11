@@ -229,18 +229,29 @@ struct ShopView: View {
                     .frame(maxHeight: .infinity, alignment: .top)
             } else {
                 let list = pages(for: shownTab)
-                ShopPager(pages: list, fixedPage: { $0 == .hero }) { page in
-                    VStack(spacing: 12) {
-                        pageView(page)
-                        // "More" on the last page of the tab.
-                        if page == list.last { moreButton(shownTab, hidden: hiddenCount(shownTab)) }
+                // Igor (Dec 11): one vertical scroll per tab instead of the left/right pager with arrows.
+                // The hero page keeps a full viewport of height (its layout measures the space it gets).
+                GeometryReader { vp in
+                    ScrollView(.vertical, showsIndicators: false) {
+                        VStack(spacing: 14) {
+                            ForEach(list, id: \.self) { page in
+                                if page == .hero {
+                                    pageView(page)
+                                        .frame(maxWidth: .infinity)
+                                        .frame(height: max(420, vp.size.height - 14))
+                                } else {
+                                    pageView(page)
+                                        .frame(maxWidth: .infinity)
+                                }
+                            }
+                            moreButton(shownTab, hidden: hiddenCount(shownTab))
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 10)
+                        .padding(.bottom, 16)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 10)
-                    .padding(.bottom, 4)
                 }
-                // A fresh pager (page 1) for every tab.
+                // Back to the top for every tab.
                 .id(shownTab)
                 footer
             }
