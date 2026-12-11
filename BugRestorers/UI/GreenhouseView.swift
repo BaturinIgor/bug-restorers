@@ -725,9 +725,9 @@ struct GHTierTabs: View {
         } label: {
             HStack(spacing: 3) {
                 if !gh.isTierOpen(t) { Image(systemName: "lock.fill").font(.system(size: 10, weight: .bold)) }
-                Text(L("gh.tier.\(t)"))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                let name = L("gh.tier.\(t)")
+                Text(name)
+                    .labelLines(name, 1, minScale: 0.6)
             }
             .font(Theme.font(13, .heavy))
             .foregroundColor(t == tier ? .white : Theme.ink)
@@ -991,7 +991,7 @@ struct GHHerbarium: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 250)
+            .frame(height: 252)
             if let m = gh.nextMilestone {
                 Text(LF("gh.next_reward", m.pages))
                     .font(Theme.font(13, .heavy))
@@ -1009,18 +1009,17 @@ struct GHHerbarium: View {
 
     private func page(_ t: Int) -> some View {
         ZStack {
-            if UIKitArt.has("gh_herbarium_page") {
-                Color.clear.overlay(KitImage(name: "gh_herbarium_page").scaledToFill()).clipped()
-            } else {
-                RoundedRectangle(cornerRadius: 10).fill(Color(hex: "#F6EBD0"))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(hex: "#C9A45C"), lineWidth: 1.5))
-            }
+            // Plain parchment: the painted page art has its own slot frames that never lined up with the grid
+            // (Igor: "криво"); every plant now gets one even card of its own.
+            RoundedRectangle(cornerRadius: 10)
+                .fill(LinearGradient(colors: [Color(hex: "#F8EED6"), Color(hex: "#EBDDB8")], startPoint: .top, endPoint: .bottom))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(hex: "#C9A45C"), lineWidth: 1.5))
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
                 ForEach(GreenhouseCatalog.plants(tier: t)) { p in
                     let done = gh.isPageDone(p)
                     let n = gh.harvests(p.id)
                     VStack(spacing: 2) {
-                        GHPlantArt(plant: p, stage: n > 0 ? 3 : 2, size: 50)
+                        GHPlantArt(plant: p, stage: n > 0 ? 3 : 2, size: 46)
                             .saturation(n > 0 ? 1 : 0)
                             .opacity(n > 0 ? 1 : 0.35)
                             .overlay(alignment: .topTrailing) {
@@ -1030,13 +1029,19 @@ struct GHHerbarium: View {
                         Text(name)
                             .font(Theme.font(12, .heavy))
                             .foregroundColor(Theme.ink)
-                            .labelLines(name)
+                            .labelLines(name, 2, minScale: 0.7)
                             .multilineTextAlignment(.center)
-                            .frame(height: 26)
+                            .padding(.horizontal, 2)
+                            .frame(height: 30)
                         Text("\(min(n, gh.need(p)))/\(gh.need(p))")
                             .font(Theme.display(12))
                             .foregroundColor(done ? Theme.greenDark : Theme.inkSoft)
                     }
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, minHeight: 108, maxHeight: 108)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(done ? 0.55 : 0.35)))
+                    .overlay(RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(done ? Theme.green.opacity(0.7) : Color(hex: "#C9A45C").opacity(0.6), lineWidth: done ? 1.5 : 1))
                 }
             }
             .padding(10)
