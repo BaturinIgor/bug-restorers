@@ -163,7 +163,7 @@ jobs:
           ls -la
           git init -q -b promo-raw && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "promo run ${{ github.run_number }} (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" promo-raw
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" promo-raw:promo-raw-${{ github.run_number }}
 
       - name: Push screenshots to branch `screens`
         if: always() && inputs.mode == 'screens'
