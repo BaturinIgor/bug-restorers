@@ -10,97 +10,137 @@ import SwiftUI
 
 struct EventsView: View {
     @ObservedObject private var events = LiveEvents.shared
+    @State private var page = 0
+
+    /// Running events after the hero, per page of the 2x2 grid.
+    private let perPage = 4
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+        let active = events.activeEvents
+        let finishedRace = finishedRaceEvent(active: active)
+        // Hero: the event with the big illustrated banner (winter first), else the first running one.
+        let hero = active.first(where: { EventArt.isWinter($0) && EventArt.banner($0) != nil })
+            ?? active.first(where: { EventArt.banner($0) != nil })
+            ?? active.first
+        let rest = active.filter { $0.id != hero?.id }
+        let tiles: [EventTileItem] = (finishedRace.map { [EventTileItem(event: $0, finished: true)] } ?? [])
+            + rest.map { EventTileItem(event: $0, finished: false) }
+        let pages = max(1, Int(ceil(Double(tiles.count) / Double(perPage))))
+        let upcoming = events.upcomingEvents(withinDays: 7).filter { $0.start > events.now }
+
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                if UIKitArt.has("med_events") {
+                    KitImage(name: "med_events").frame(width: 38, height: 38)
+                        .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
+                }
                 Text(L("events.title"))
                     .font(Theme.heading(26))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.textOnDark)
-
-                if events.rewardsBlocked {
-                    Label(L("events.clock_warning"), systemImage: "clock.badge.exclamationmark")
-                        .font(Theme.font(13, .bold))
-                        .foregroundColor(Theme.red)
-                        .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream))
-                }
-
-                let active = events.activeEvents
-                if let winter = active.first(where: { EventArt.isWinter($0) }) {
-                    WinterTaleBanner(event: winter)
-                }
-                if let themed = active.first(where: { !EventArt.isWinter($0) && ($0.kind == .dig || $0.kind == .board || $0.kind == .merge) }) {
-                    EventThemeBanner(event: themed, title: themed.displayTitle)
-                }
-                if active.isEmpty && events.race == nil {
-                    VStack(spacing: 10) {
-                        if UIKitArt.has("ev_upcoming") {
-                            KitImage(name: "ev_upcoming").frame(width: 84, height: 84)
-                                .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
-                        } else {
-                            Image(systemName: "calendar.badge.clock")
-                                .font(.system(size: 44, weight: .bold))
-                                .foregroundColor(Theme.gold)
-                        }
-                        Text(L("events.none"))
-                            .font(Theme.bodyFont)
-                            .foregroundColor(Theme.textOnDarkSoft)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(30)
-                }
-
-                if let race = events.race, race.finalPlace != nil, !race.rewardClaimed,
-                   !active.contains(where: { $0.id == race.eventId }) {
-                    let e = events.event(id: race.eventId)
-                        ?? LiveEventDef(id: race.eventId, type: LiveEventType.race.rawValue, start: race.joinedAt, end: race.endsAt)
-                    EventCard(event: e, finished: true)
-                }
-
-                ForEach(active) { e in
-                    EventCard(event: e, finished: false)
-                }
-
-                let upcoming = events.upcomingEvents(withinDays: 7).filter { $0.start > events.now }
-                if !upcoming.isEmpty {
-                    HStack(spacing: 8) {
-                        if UIKitArt.has("ev_upcoming") {
-                            KitImage(name: "ev_upcoming").frame(width: 30, height: 30)
-                        }
-                        Text(L("events.upcoming"))
-                            .font(Theme.font(18, .heavy))
-                            .foregroundColor(Theme.textOnDarkSoft)
-                    }
-                    .padding(.top, 8)
-                    ForEach(upcoming) { e in
-                        HStack(spacing: 10) {
-                            if let icon = EventArt.medallion(e) {
-                                Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                                    .frame(width: 36, height: 36)
-                            } else {
-                                Image(systemName: e.kind?.symbolName ?? "calendar")
-                                    .font(.system(size: 20, weight: .bold))
-                                    .foregroundColor(e.kind?.accent ?? Theme.gold)
-                                    .frame(width: 36)
-                            }
-                            Text(e.kind?.title ?? e.type)
-                                .font(Theme.font(15, .heavy))
-                                .foregroundColor(Theme.textOnDark)
-                            Spacer()
-                            TimerLabel(until: e.start, prefix: L("events.starts_in"), font: Theme.font(13, .bold),
-                                       color: Theme.textOnDarkSoft, systemImage: "hourglass")
-                        }
-                        .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(Color.black.opacity(0.3)))
-                    }
-                }
+                    .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+                Spacer(minLength: 0)
             }
-            .padding(16)
+
+            EvFitOrScroll {
+                VStack(spacing: 12) {
+                    if events.rewardsBlocked {
+                        HStack(spacing: 8) {
+                            SymbolArt("clock.badge.exclamationmark", art: "ui_badge_clock", size: 16, color: Theme.red)
+                            Text(L("events.clock_warning"))
+                                .font(Theme.font(13, .bold))
+                                .foregroundColor(Theme.red)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream))
+                    }
+
+                    if let hero {
+                        EventHeroCard(event: hero)
+                    }
+
+                    if active.isEmpty && events.race == nil {
+                        emptyState
+                    }
+
+                    if !tiles.isEmpty {
+                        let p = min(page, pages - 1)
+                        let slice = Array(tiles.dropFirst(p * perPage).prefix(perPage))
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                            ForEach(slice) { item in
+                                EventTile(event: item.event, finished: item.finished)
+                            }
+                        }
+                        .id(p)
+                        .transition(.opacity)
+                        .evPagerSwipe(page: $page, count: pages)
+                        EvPagerBar(page: $page, count: pages)
+                    }
+
+                    if !upcoming.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 6) {
+                                if UIKitArt.has("ev_upcoming") {
+                                    KitImage(name: "ev_upcoming").frame(width: 26, height: 26)
+                                }
+                                Text(L("events.upcoming"))
+                                    .font(Theme.heading(17))
+                                    .foregroundColor(Theme.textOnDark)
+                                    .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                            }
+                            // A short row (a week ahead: a handful at most); swipes sideways when it is wider.
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(upcoming) { e in UpcomingEventChip(event: e) }
+                                }
+                                .padding(.vertical, 2)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .padding(.bottom, 8)
+            }
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .frame(maxWidth: 640)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onChange(of: pages) { n in if page >= n { page = max(0, n - 1) } }
+    }
+
+    /// A finished race still waiting for its reward, once its event is no longer listed as running.
+    private func finishedRaceEvent(active: [LiveEventDef]) -> LiveEventDef? {
+        guard let race = events.race, race.finalPlace != nil, !race.rewardClaimed,
+              !active.contains(where: { $0.id == race.eventId }) else { return nil }
+        return events.event(id: race.eventId)
+            ?? LiveEventDef(id: race.eventId, type: LiveEventType.race.rawValue, start: race.joinedAt, end: race.endsAt)
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 10) {
+            if UIKitArt.has("ev_upcoming") {
+                KitImage(name: "ev_upcoming").frame(width: 110, height: 110)
+                    .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
+            } else {
+                Image(systemName: "calendar.badge.clock")
+                    .font(.system(size: 44, weight: .bold))
+                    .foregroundColor(Theme.gold)
+            }
+            Text(L("events.none"))
+                .font(Theme.bodyFont)
+                .foregroundColor(Theme.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .creamPanel()
     }
 }
 

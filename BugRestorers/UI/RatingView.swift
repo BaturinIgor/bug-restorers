@@ -19,11 +19,13 @@ struct RatingView: View {
     var body: some View {
         VStack(spacing: 10) {
             if let race {
-                Picker("", selection: $segment) {
-                    Text(L("lb.title")).tag(Segment.leaderboards)
-                    Text(L("event.race")).tag(Segment.race)
+                HStack(spacing: 8) {
+                    segmentTab(L("lb.title"), art: "tab_rating", .leaderboards)
+                    segmentTab(L("event.race"), art: "ev_race", .race)
                 }
-                .pickerStyle(.segmented)
+                .padding(4)
+                .background(Capsule().fill(Color.black.opacity(0.4)))
+                .overlay(Capsule().strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1.5))
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
 
@@ -41,6 +43,39 @@ struct RatingView: View {
         .onAppear {
             if let race, events.race?.eventId == race.id { segment = .race }
         }
+    }
+
+    /// Painted-icon capsule tab (gold when selected) instead of the system segmented control.
+    private func segmentTab(_ title: String, art: String, _ value: Segment) -> some View {
+        let on = segment == value
+        return Button {
+            guard !on else { return }
+            SoundEngine.shared.play(.click)
+            Haptics.shared.selection()
+            withAnimation(.easeInOut(duration: 0.2)) { segment = value }
+        } label: {
+            HStack(spacing: 6) {
+                if UIKitArt.has(art) {
+                    KitImage(name: art).frame(width: 26, height: 26)
+                }
+                Text(title)
+                    .font(Theme.display(15))
+                    .foregroundColor(on ? .white : Theme.textOnDarkSoft)
+                    .shadow(color: .black.opacity(on ? 0.5 : 0), radius: 0, x: 0, y: 1)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity)
+            .background(
+                Capsule()
+                    .fill(LinearGradient(colors: [Theme.goldLight, Theme.accent], startPoint: .top, endPoint: .bottom))
+                    .opacity(on ? 1 : 0)
+            )
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private var leaderboards: some View {

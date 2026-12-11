@@ -19,14 +19,14 @@ struct RaceView: View {
     @State private var overtakeGlow: Double = 0
 
     var body: some View {
-        VStack(spacing: 12) {
+        let joined = events.race?.eventId == event.id
+        let race = joined ? events.race : nil
+        VStack(spacing: 8) {
             EventHeader(event: event, onClose: onClose)
-            ScrollView {
-                VStack(spacing: 14) {
-                    let joined = events.race?.eventId == event.id
-                    if !joined {
-                        joinPanel
-                    } else if let race = events.race {
+            // Podium + two rows + chests fit an iPhone SE; the scroll is only a fallback for huge text sizes.
+            EvFitOrScroll {
+                VStack(spacing: 12) {
+                    if let race {
                         if let place = race.finalPlace {
                             finishedPanel(place: place, race: race)
                         }
@@ -40,17 +40,29 @@ struct RaceView: View {
                                 AppRouter.shared.requestLevel(.campaign(min(economy.maxLevel, max(1, LevelStore.shared.count))))
                             }
                         }
+                    } else {
+                        joinPanel
                     }
-                    EventTiersList(event: event)
+                    rewardChests(race: race)
                 }
-                .padding(16)
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 12)
             }
         }
+        .frame(maxWidth: 640)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .eventBackground(event)
     }
 
     private var joinPanel: some View {
         VStack(spacing: 12) {
+            ZStack {
+                if UIKitArt.has("ev_race") {
+                    KitImage(name: "ev_race").frame(width: 86, height: 86)
+                        .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
+                }
+            }
             HStack(spacing: -12) {
                 ForEach(0..<5, id: \.self) { i in
                     ProceduralAvatar(params: AvatarParams(hue: Double(i) * 0.19, accentHue: Double(i) * 0.31,
@@ -62,7 +74,7 @@ struct RaceView: View {
                 .foregroundColor(Theme.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            PrimaryButton(L("race.join"), systemImage: "flag.checkered", kind: .green, fullWidth: true) {
+            PrimaryButton(L("race.join"), art: "medal_checkered", kind: .green, fullWidth: true) {
                 events.join(event)
                 Haptics.shared.success()
             }
@@ -72,63 +84,118 @@ struct RaceView: View {
     }
 
     private func finishedPanel(place: Int, race: RaceState) -> some View {
-        VStack(spacing: 10) {
-            Image(systemName: place <= 3 ? "trophy.fill" : "flag.checkered")
-                .font(.system(size: 44, weight: .bold))
-                .foregroundColor(place == 1 ? Theme.coin : (place <= 3 ? Theme.gold : Theme.inkSoft))
-            Text(LF("race.place", place))
-                .font(Theme.display(22))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundColor(Theme.ink)
-            if !race.rewardClaimed && place <= 3 {
-                PrimaryButton(L("events.claim"), systemImage: "gift.fill", kind: .green, fullWidth: true) {
-                    if let r = events.claimRaceReward() {
-                        SoundEngine.shared.play(.win)
+        HStack(spacing: 12) {
+            Group {
+                if place <= 3 {
+                    EvPlaceMedal(place: place, size: 64)
+                } else {
+                    SymbolArt("flag.checkered", art: "medal_checkered", size: 40, color: Theme.inkSoft)
+                }
+            }
+            .frame(width: 64, height: 64)
+            VStack(spacing: 8) {
+                Text(LF("race.place", place))
+                    .font(Theme.display(22))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundColor(Theme.ink)
+                if !race.rewardClaimed && place <= 3 {
+                    PrimaryButton(L("events.claim"), art: PlaceChest.art(place), kind: .green, fullWidth: true, fontSize: 18) {
+                        if let r = events.claimRaceReward() {
+                            SoundEngine.shared.play(.win)
+                            AppRouter.shared.showToast(L("common.reward_received"))
+                            if r.packs.values.reduce(0, +) > 0 { AppRouter.shared.push(.packOpen) }
+                        }
+                    }
+                    .juicePulse(true, amount: 0.03)
+                } else {
+                    PrimaryButton(L("common.close"), kind: .secondary, fullWidth: true, fontSize: 18) {
+                        events.dismissFinishedRace()
+                        onClose()
+                    }
+                }
+            }
+        }
+        .creamPanel(padding: 12)
+    }
+
+    /// Chest per rewarded place (gold / silver / wood) with the reward under it; the player's current place glows.
+    private func rewardChests(race: RaceState?) -> some View {
+        let p = events.progress(for: event)
+        let places = events.tiers(for: event).filter { $0.id.hasPrefix("place_") }
+        let myPlace = race?.finalPlace ?? (race != nil ? events.raceStandings().first(where: { $0.isPlayer })?.place : nil)
+        let claimable = events.claimableTiers(for: event)
+        return VStack(spacing: 8) {
+            if !claimable.isEmpty {
+                PrimaryButton(L("events.claim"), art: "ui_chest_gold", kind: .green, fullWidth: true) {
+                    let r = events.claimPending(event)
+                    if !r.isEmpty {
+                        SoundEngine.shared.play(.coin)
                         AppRouter.shared.showToast(L("common.reward_received"))
                         if r.packs.values.reduce(0, +) > 0 { AppRouter.shared.push(.packOpen) }
                     }
                 }
-            } else {
-                PrimaryButton(L("common.close"), kind: .secondary, fullWidth: true) {
-                    events.dismissFinishedRace()
-                    onClose()
+            }
+            HStack(spacing: 8) {
+                ForEach(places) { tier in
+                    PlaceChestTile(place: tier.threshold, reward: tier.reward,
+                                   highlighted: myPlace == tier.threshold,
+                                   claimed: p.claimedTiers.contains(tier.id))
                 }
             }
         }
-        .creamPanel()
     }
 
     private func standings(goal: Int) -> some View {
         let list = events.raceStandings()
-        // Rows are glossy panel cards: the player's gold, the rivals' blue (white text on the art; cream + ink
-        // when the panel art is missing). Places 1-3 wear gold / silver / bronze medal discs.
+        let top = list.filter { $0.place <= 3 }.sorted { $0.place < $1.place }
+        let others = list.filter { $0.place > 3 }
+        // Places 1-3 stand on a podium with painted medals; the rest are slim rows (rivals blue, the player gold).
         let panelArt = UIKitArt.has("panel_blue") && UIKitArt.has("panel_gold")
         return VStack(spacing: 8) {
-            ForEach(list) { entry in
+            EvPodium(count: top.count) { place in
+                if let entry = top.first(where: { $0.place == place }) {
+                    EvPodiumSlot(place: place, name: entry.name, score: "\(entry.progress)/\(goal)",
+                               highlighted: entry.isPlayer) {
+                        ProceduralAvatar(params: entry.avatar, size: place == 1 ? 54 : 44)
+                    }
+                    .overlay(alignment: .top) { if entry.isPlayer { overtakeBadge.offset(y: -14) } }
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Theme.green)
+                            .opacity(entry.isPlayer ? overtakeGlow : 0)
+                            .allowsHitTesting(false)
+                    )
+                }
+            }
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+            .padding(.horizontal, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Color.black.opacity(0.35))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1.5))
+            )
+
+            ForEach(others) { entry in
                 let text = entry.isPlayer || !panelArt ? Theme.ink : Color.white
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     RacePlaceBadge(place: entry.place, textColor: text)
-                    ProceduralAvatar(params: entry.avatar, size: 40)
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack {
-                            Text(entry.name)
-                                .font(Theme.font(15, .heavy))
-                                .foregroundColor(text)
-                                .shadow(color: .black.opacity(entry.isPlayer || !panelArt ? 0 : 0.4), radius: 0, x: 0, y: 1)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                            Spacer()
-                            if entry.finishedAt != nil {
-                                Image(systemName: "flag.checkered")
-                                    .foregroundColor(text)
-                            }
-                        }
-                        RaceTrack(progress: Double(entry.progress) / Double(max(1, goal)), isPlayer: entry.isPlayer,
-                                  label: "\(entry.progress)/\(goal)")
+                    ProceduralAvatar(params: entry.avatar, size: 32)
+                    Text(entry.name)
+                        .font(Theme.font(14, .heavy))
+                        .foregroundColor(text)
+                        .shadow(color: .black.opacity(entry.isPlayer || !panelArt ? 0 : 0.4), radius: 0, x: 0, y: 1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(width: 74, alignment: .leading)
+                    RaceTrack(progress: Double(entry.progress) / Double(max(1, goal)), isPlayer: entry.isPlayer,
+                              label: "\(entry.progress)/\(goal)")
+                    if entry.finishedAt != nil {
+                        SymbolArt("flag.checkered", art: "medal_checkered", size: 14, color: text)
                     }
                 }
-                .colorPanel(entry.isPlayer ? "panel_gold" : "panel_blue", padding: 6)
+                .colorPanel(entry.isPlayer ? "panel_gold" : "panel_blue", padding: 4)
                 .scaleEffect(entry.isPlayer ? 1.02 : 1)
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -137,25 +204,29 @@ struct RaceView: View {
                         .allowsHitTesting(false)
                 )
                 .overlay(alignment: .topTrailing) {
-                    if entry.isPlayer && overtake > 0 {
-                        HStack(spacing: 3) {
-                            Image(systemName: "arrow.up")
-                            Text(L("race.overtake"))
-                        }
-                        .font(Theme.font(12, .heavy))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(Theme.greenDark))
-                        .offset(x: -6, y: -10)
-                        .transition(.scale.combined(with: .opacity))
-                    }
+                    if entry.isPlayer { overtakeBadge.offset(x: -6, y: -10) }
                 }
             }
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.75), value: list.map(\.id))
         .onAppear { checkOvertake(list.first(where: { $0.isPlayer })?.place) }
         .onChange(of: list.first(where: { $0.isPlayer })?.place) { checkOvertake($0) }
+    }
+
+    @ViewBuilder
+    private var overtakeBadge: some View {
+        if overtake > 0 {
+            HStack(spacing: 3) {
+                Image(systemName: "arrow.up")
+                Text(L("race.overtake"))
+            }
+            .font(Theme.font(12, .heavy))
+            .foregroundColor(.white)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(Theme.greenDark))
+            .transition(.scale.combined(with: .opacity))
+        }
     }
 
     /// The player's place improved since it was last shown: celebrate the overtake.

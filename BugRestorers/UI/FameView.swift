@@ -134,24 +134,35 @@ struct FameView: View {
     var body: some View {
         let progress = fame.levelProgress
         // Same layout as the other meta screens (Achievements, Settings): header with back button over
-        // the museum background, content on cream panels.
+        // the museum background, content on cream panels. Fits without scrolling: the medal bands are a
+        // horizontal track and the next rewards stand side by side.
         VStack(spacing: 10) {
             ScreenHeader(title: L("fame.title"), onBack: close)
-            ScrollView {
-                VStack(spacing: 14) {
-                    VStack(spacing: 12) {
-                        FamePlaque(size: 110, label: fame.levelLabel)
-                            .overlay(SparkBurst(trigger: burst, count: 18, color: Theme.goldLight, speed: 170))
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(Text(LF("fame.level", fame.level)))
-
-                        Text(LF("fame.level", fame.level))
-                            .font(Theme.display(20))
-                            .foregroundColor(Theme.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-
-                        tierRow
+            EvFitOrScroll {
+                VStack(spacing: 12) {
+                    VStack(spacing: 10) {
+                        HStack(spacing: 12) {
+                            FamePlaque(size: 96, label: fame.levelLabel)
+                                .overlay(SparkBurst(trigger: burst, count: 18, color: Theme.goldLight, speed: 170))
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(Text(LF("fame.level", fame.level)))
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(LF("fame.level", fame.level))
+                                    .font(Theme.heading(22))
+                                    .foregroundColor(Theme.ink)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                                HStack(spacing: 6) {
+                                    FameMedal(tier: fame.tier, size: 30)
+                                    Text(L(fame.tier.titleKey))
+                                        .font(Theme.font(15, .heavy))
+                                        .foregroundColor(Theme.inkSoft)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.6)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                        }
 
                         if fame.isMaxed {
                             Text(L("fame.max"))
@@ -162,8 +173,9 @@ struct FameView: View {
                         } else {
                             KitProgressBar(value: Double(progress.current) / Double(max(1, progress.needed)), fill: .gold, height: 24,
                                            label: "\(progress.current) / \(progress.needed)")
-                                .padding(.horizontal, 8)
                         }
+
+                        tierRow
 
                         Text(L("fame.how"))
                             .font(Theme.font(12, .bold))
@@ -181,28 +193,16 @@ struct FameView: View {
                         .filter { $0.level > reachedLevel }
                         .prefix(3))
                     if !next.isEmpty || claimed != nil {
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(spacing: 8) {
                             if !next.isEmpty {
                                 Text(L("fame.next_rewards"))
-                                    .font(Theme.display(16))
+                                    .font(Theme.heading(17))
                                     .foregroundColor(Theme.ink)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.6)
-                            }
-                            ForEach(next) { item in
-                                HStack(spacing: 10) {
-                                    Text(LF("fame.level", item.level))
-                                        .font(Theme.font(13, .heavy))
-                                        .foregroundColor(Theme.inkSoft)
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.6)
-                                        .frame(width: 92, alignment: .leading)
-                                    RewardRow(reward: item.reward, iconSize: 20)
-                                    Spacer(minLength: 0)
+                                HStack(spacing: 8) {
+                                    ForEach(next) { item in rewardTile(item) }
                                 }
-                                .padding(.horizontal, 12)
-                                .frame(height: 40)
-                                .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.85)))
                             }
                             if let claimed {
                                 RewardRow(reward: claimed, iconSize: 22)
@@ -210,13 +210,13 @@ struct FameView: View {
                                     .transition(.scale.combined(with: .opacity))
                             }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(maxWidth: .infinity)
                         .creamPanel()
                     }
 
                     // Shown only when something is claimable (no dead grey button).
                     if fame.hasClaimable {
-                        PrimaryButton(L("fame.claim"), kind: .green, fullWidth: true) {
+                        PrimaryButton(L("fame.claim"), art: "ui_chest_gold", kind: .green, fullWidth: true) {
                             guard fame.hasClaimable else { Haptics.shared.warning(); return }
                             let r = fame.claimAll()
                             Haptics.shared.success()
@@ -224,42 +224,80 @@ struct FameView: View {
                             withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { claimed = r }
                             burst += 1
                         }
+                        .juicePulse(true, amount: 0.03)
                         .padding(.horizontal, 12)
                     }
                 }
-                .padding(16)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
             }
         }
+        .frame(maxWidth: 640)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .museumBackground("bg_today")
         .presentationDetents([.large])
         .onAppear { Analytics.screen("fame") }
     }
 
-    /// Current medal + the six bands (reached ones in colour) + the level of the next medal.
+    /// One coming fame level: the level on a small plaque over its reward.
+    private func rewardTile(_ item: FameRewardStep) -> some View {
+        VStack(spacing: 4) {
+            Text(LF("fame.level", item.level))
+                .font(Theme.font(12, .heavy))
+                .foregroundColor(Theme.inkSoft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.55)
+            RewardRow(reward: item.reward, iconSize: 18)
+                .lineLimit(1)
+                .minimumScaleFactor(0.55)
+                .frame(maxHeight: .infinity)
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 66)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.85)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1))
+    }
+
+    /// Medal track: the six bands left to right on a gold rail, reached ones in colour, the current one bigger
+    /// and glowing; the band's first level under each medal; the next medal named under the track.
     private var tierRow: some View {
         let tier = fame.tier
-        return VStack(spacing: 6) {
-            HStack(spacing: 8) {
-                FameMedal(tier: tier, size: 40)
-                Text(L(tier.titleKey))
-                    .font(Theme.font(16, .heavy))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-            }
-            HStack(spacing: 6) {
-                ForEach(FameTier.allCases, id: \.self) { t in
-                    VStack(spacing: 1) {
-                        FameMedal(tier: t, size: 30, dimmed: fame.level < t.firstLevel)
-                        Text("\(t.firstLevel)")
-                            .font(Theme.font(10, .heavy))
-                            .foregroundColor(Theme.inkSoft)
-                            .monospacedDigit()
+        let all = FameTier.allCases
+        let currentIndex = all.firstIndex(of: tier) ?? 0
+        return VStack(spacing: 4) {
+            ZStack {
+                GeometryReader { geo in
+                    let step = geo.size.width / CGFloat(all.count)
+                    let reachedW = step * (CGFloat(currentIndex) + 0.5)
+                    Capsule().fill(Color.black.opacity(0.2))
+                        .frame(width: geo.size.width - step, height: 6)
+                        .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    Capsule().fill(Theme.goldFrameGradient)
+                        .frame(width: max(0, reachedW - step / 2), height: 6)
+                        .position(x: step / 2 + max(0, reachedW - step / 2) / 2, y: geo.size.height / 2)
+                }
+                HStack(spacing: 0) {
+                    ForEach(FameTier.allCases, id: \.self) { t in
+                        let current = t == tier
+                        FameMedal(tier: t, size: current ? 46 : 32, dimmed: fame.level < t.firstLevel)
+                            .background(
+                                Circle().fill(Theme.goldLight).opacity(current ? 0.7 : 0).blur(radius: 8).scaleEffect(1.2)
+                            )
+                            .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity)
                 }
             }
-            .padding(.horizontal, 4)
+            .frame(height: 50)
+            HStack(spacing: 0) {
+                ForEach(FameTier.allCases, id: \.self) { t in
+                    Text("\(t.firstLevel)")
+                        .font(Theme.display(11))
+                        .foregroundColor(t == tier ? Theme.accentDark : Theme.inkSoft)
+                        .monospacedDigit()
+                        .frame(maxWidth: .infinity)
+                }
+            }
             if let next = tier.next {
                 Text(LF("fame.next_tier", L(next.titleKey), next.firstLevel))
                     .font(Theme.font(12, .bold))

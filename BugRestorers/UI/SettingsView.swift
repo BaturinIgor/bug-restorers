@@ -2,7 +2,7 @@
 //  SettingsView.swift
 //  UI
 //
-//  settings: sound, music, vibration, notifications, colour-blind mode, language (system / en /
+//  settings (one screen, no scroll): switch tiles for sound, music, vibration, notifications, colour-blind mode, language (system / en /
 //  ru), restore purchases, manage subscription, privacy options (UMP), privacy policy, terms of use
 //  (Apple standard EULA), support e-mail,
 //  player ID for support, Game Center, delete data (with confirmation).
@@ -18,125 +18,99 @@ struct SettingsView: View {
     @State private var confirmDelete = false
     @State private var restoring = false
     @State private var showCredits = false
+    @State private var showLanguages = false
 
     private var s: PlayerSettings { store.state.settings }
 
     var body: some View {
-        VStack(spacing: 8) {
-            ScreenHeader(title: L("settings.title"), onBack: onClose)
-            ScrollView {
-                VStack(spacing: 14) {
-                    section {
-                        toggleRow("speaker.wave.2.fill", L("settings.sound"), s.soundOn, "sound")
-                        toggleRow("music.note", L("settings.music"), s.musicOn, "music")
-                        toggleRow("iphone.radiowaves.left.and.right", L("settings.vibration"), s.vibrationOn, "vibration")
-                        toggleRow("bell.fill", L("settings.notifications"), s.notificationsOn, "notifications")
-                        toggleRow("eye.fill", L("settings.color_blind"), s.colorBlindMode, "color_blind")
-                        Text(L("settings.color_blind_note"))
-                            .font(Theme.captionFont)
-                            .foregroundColor(Theme.inkSoft)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        if FeatureGate.shared.isRevealed(.photo) {
-                            ChallengesToggle()
-                        }
-                    }
-
-                    section {
-                        HStack {
-                            SettingsIcon(symbol: "globe")
-                            Text(L("settings.language"))
-                                .font(Theme.font(16, .bold))
-                                .foregroundColor(Theme.ink)
-                            Spacer()
-                        }
-                        ScrollView {
-                            LazyVStack(spacing: 6) {
-                                ForEach(AppLanguage.allCases) { lang in
-                                    languageButton(lang.rawValue, lang == .system ? L("settings.lang_system") : lang.nativeName)
+        ZStack {
+            VStack(spacing: 8) {
+                ScreenHeader(title: L("settings.title"), onBack: onClose)
+                // One clean panel of big switch tiles + the language row, a grid of actions, the legal links as
+                // a single line: fits an iPhone SE without scrolling (scroll only as a fallback for huge text).
+                EvFitOrScroll {
+                    VStack(spacing: 12) {
+                        section {
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                                toggleTile("speaker.wave.2.fill", L("settings.sound"), s.soundOn, "sound")
+                                toggleTile("music.note", L("settings.music"), s.musicOn, "music")
+                                toggleTile("iphone.radiowaves.left.and.right", L("settings.vibration"), s.vibrationOn, "vibration")
+                                toggleTile("bell.fill", L("settings.notifications"), s.notificationsOn, "notifications")
+                                toggleTile("eye.fill", L("settings.color_blind"), s.colorBlindMode, "color_blind")
+                                if FeatureGate.shared.isRevealed(.photo) {
+                                    ChallengesToggle()
                                 }
                             }
-                            .padding(.vertical, 2)
+                            Text(L("settings.color_blind_note"))
+                                .font(Theme.font(11, .semibold))
+                                .foregroundColor(Theme.inkSoft)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            languageRow
                         }
-                        .frame(height: 240)
-                        Text(L("settings.language_note"))
-                            .font(Theme.captionFont)
-                            .foregroundColor(Theme.inkSoft)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
 
-                    section {
-                        actionRow("arrow.clockwise", restoring ? L("common.wait") : L("shop.restore")) {
-                            guard !restoring else { return }
-                            restoring = true
-                            Task { @MainActor in
-                                let n = await StoreService.shared.restore()
-                                restoring = false
-                                AppRouter.shared.showToast(n > 0 ? LF("shop.restored", n) : L("shop.restored_none"))
+                        section {
+                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                                actionTile("arrow.clockwise", restoring ? L("common.wait") : L("shop.restore")) {
+                                    guard !restoring else { return }
+                                    restoring = true
+                                    Task { @MainActor in
+                                        let n = await StoreService.shared.restore()
+                                        restoring = false
+                                        AppRouter.shared.showToast(n > 0 ? LF("shop.restored", n) : L("shop.restored_none"))
+                                    }
+                                }
+                                // Subscriptions (VIP): the system sheet, AppStore.showManageSubscriptions(in:) (iOS 15+).
+                                actionTile("crown.fill", L("settings.manage_subscription")) {
+                                    Task { @MainActor in await StoreService.shared.showManageSubscriptions() }
+                                }
+                                actionTile("gamecontroller.fill", L("settings.game_center")) {
+                                    if GameCenterService.shared.isAuthenticated {
+                                        GameCenterService.shared.showAchievements()
+                                    } else {
+                                        GameCenterService.shared.authenticate()
+                                    }
+                                }
+                                actionTile("envelope.fill", L("settings.support")) {
+                                    AppRouter.shared.replace(.settings, with: .support(nil))
+                                }
+                                if consent.privacyOptionsRequired {
+                                    actionTile("hand.raised.fill", L("settings.privacy_options")) {
+                                        consent.presentPrivacyOptions()
+                                    }
+                                }
                             }
-                        }
-                        // Subscriptions (VIP): the system sheet, AppStore.showManageSubscriptions(in:) (iOS 15+).
-                        actionRow("crown.fill", L("settings.manage_subscription")) {
-                            Task { @MainActor in await StoreService.shared.showManageSubscriptions() }
-                        }
-                        actionRow("gamecontroller.fill", L("settings.game_center")) {
-                            if GameCenterService.shared.isAuthenticated {
-                                GameCenterService.shared.showAchievements()
-                            } else {
-                                GameCenterService.shared.authenticate()
+                            // Legal links and credits: one quiet line of text links.
+                            HStack(spacing: 6) {
+                                Link(destination: AppLinks.privacyPolicy) { legalText(L("settings.privacy")) }
+                                dot
+                                Link(destination: AppLinks.terms) { legalText(L("settings.terms")) }
+                                dot
+                                Button { showCredits = true } label: { legalText(L("settings.credits")) }
+                                    .buttonStyle(.plain)
                             }
-                        }
-                        if consent.privacyOptionsRequired {
-                            actionRow("hand.raised.fill", L("settings.privacy_options")) {
-                                consent.presentPrivacyOptions()
-                            }
-                        }
-                        linkRow("lock.shield.fill", L("settings.privacy"), AppLinks.privacyPolicy)
-                        linkRow("doc.text.fill", L("settings.terms"), AppLinks.terms)
-                        actionRow("envelope.fill", L("settings.support")) {
-                            AppRouter.shared.replace(.settings, with: .support(nil))
-                        }
-                        actionRow("music.note.list", L("settings.credits")) { showCredits = true }
+                            .frame(maxWidth: .infinity)
                             .sheet(isPresented: $showCredits) { CreditsSheet(onClose: { showCredits = false }) }
-                    }
-
-                    section {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(L("settings.player_id"))
-                                    .font(Theme.font(13, .bold))
-                                    .foregroundColor(Theme.inkSoft)
-                                Text(store.state.playerId)
-                                    .font(.system(size: 12, weight: .medium, design: .monospaced))
-                                    .foregroundColor(Theme.ink)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
-                                    .textSelection(.enabled)
-                            }
-                            Spacer()
-                            Button {
-                                UIPasteboard.general.string = store.state.playerId
-                                AppRouter.shared.showToast(L("settings.copied"))
-                            } label: {
-                                Image(systemName: "doc.on.doc.fill")
-                                    .foregroundColor(Theme.accentDark)
-                            }
-                            .buttonStyle(.plain)
+                            idRow
                         }
-                        Text(appVersion)
-                            .font(Theme.captionFont)
-                            .foregroundColor(Theme.inkSoft)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
 
-                    PrimaryButton(L("settings.delete"), systemImage: "trash.fill", kind: .red, fullWidth: true) {
-                        confirmDelete = true
+                        PrimaryButton(L("settings.delete"), systemImage: "trash.fill", kind: .red, fullWidth: true, fontSize: 16) {
+                            confirmDelete = true
+                        }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
                 }
-                .padding(16)
+            }
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+            if showLanguages {
+                languagePopup.zIndex(1)
             }
         }
         .museumBackground("bg_office")
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: showLanguages)
         .onAppear { Analytics.screen("settings") }
         .alert(L("settings.delete_title"), isPresented: $confirmDelete) {
             Button(L("settings.delete_confirm"), role: .destructive) {
@@ -156,24 +130,117 @@ struct SettingsView: View {
         return LF("settings.version", v, b)
     }
 
-    private func section<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(spacing: 12) { content() }
-            .creamPanel(padding: 14)
+    private var currentLanguageTitle: String {
+        let lang = AppLanguage(rawValue: s.language) ?? .system
+        return lang == .system ? L("settings.lang_system") : lang.nativeName
     }
 
-    private func toggleRow(_ symbol: String, _ title: String, _ value: Bool, _ name: String) -> some View {
-        Toggle(isOn: Binding(get: { value }, set: { AppBootstrap.shared.setSetting(name, $0) })) {
+    private var dot: some View {
+        Text("·").font(Theme.font(12, .heavy)).foregroundColor(Theme.inkSoft)
+    }
+
+    private func legalText(_ title: String) -> some View {
+        Text(title)
+            .font(Theme.font(12, .bold))
+            .foregroundColor(Theme.accentDark)
+            .underline()
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+    }
+
+    private func section<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(spacing: 10) { content() }
+            .creamPanel(padding: 10)
+    }
+
+    /// Language: one row with the current language; the full list opens in a popup.
+    private var languageRow: some View {
+        Button {
+            SoundEngine.shared.play(.click)
+            showLanguages = true
+        } label: {
             HStack(spacing: 8) {
-                SettingsIcon(symbol: symbol)
-                Text(title)
-                    .font(Theme.font(16, .bold))
+                SettingsIcon(symbol: "globe")
+                Text(L("settings.language"))
+                    .font(Theme.font(15, .bold))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(2)
+                    .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                Spacer(minLength: 6)
+                Text(currentLanguageTitle)
+                    .font(Theme.display(14))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Theme.goldGradient))
+                Image(systemName: "chevron.forward")
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundColor(Theme.inkSoft)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.55)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var languagePopup: some View {
+        Popup(title: L("settings.language"), onClose: { showLanguages = false }) {
+            VStack(spacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
+                    ForEach(AppLanguage.allCases) { lang in
+                        languageButton(lang.rawValue, lang == .system ? L("settings.lang_system") : lang.nativeName)
+                    }
+                }
+                Text(L("settings.language_note"))
+                    .font(Theme.captionFont)
+                    .foregroundColor(Theme.inkSoft)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.bottom, 6)
         }
-        .toggleStyle(KitToggleStyle())
+    }
+
+    private var idRow: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(L("settings.player_id"))
+                    .font(Theme.font(11, .bold))
+                    .foregroundColor(Theme.inkSoft)
+                Text(store.state.playerId)
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .textSelection(.enabled)
+                Text(appVersion)
+                    .font(Theme.font(10, .semibold))
+                    .foregroundColor(Theme.inkSoft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            Spacer(minLength: 4)
+            Button {
+                UIPasteboard.general.string = store.state.playerId
+                AppRouter.shared.showToast(L("settings.copied"))
+            } label: {
+                Image(systemName: "doc.on.doc.fill")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundColor(Theme.accentDark)
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(Color.white.opacity(0.6)))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func toggleTile(_ symbol: String, _ title: String, _ value: Bool, _ name: String) -> some View {
+        SettingsToggleTile(symbol: symbol, title: title,
+                           isOn: Binding(get: { value }, set: { AppBootstrap.shared.setSetting(name, $0) }))
     }
 
     private func languageButton(_ code: String, _ title: String) -> some View {
@@ -182,21 +249,19 @@ struct SettingsView: View {
             AppBootstrap.shared.setLanguage(code)
             Haptics.shared.selection()
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 Text(title)
-                    .font(Theme.font(15, .heavy))
+                    .font(Theme.font(14, .heavy))
                     .foregroundColor(on ? Theme.ink : Theme.inkSoft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Spacer(minLength: 4)
+                Spacer(minLength: 2)
                 if on {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 13, weight: .heavy))
-                        .foregroundColor(Theme.ink)
+                    SymbolArt("checkmark", art: "ic_check", size: 12, color: Theme.ink)
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
+            .padding(.horizontal, 12)
+            .frame(height: 34)
             .background(Capsule().fill(on ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.creamDark)))
             .contentShape(Capsule())
         }
@@ -204,33 +269,86 @@ struct SettingsView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    private func actionRow(_ symbol: String, _ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                SettingsIcon(symbol: symbol)
+    /// Compact action button: painted icon + title (two lines allowed) on a light pill.
+    private func actionTile(_ symbol: String, _ title: String, action: @escaping () -> Void) -> some View {
+        Button {
+            SoundEngine.shared.play(.click)
+            action()
+        } label: {
+            HStack(spacing: 6) {
+                SettingsIcon(symbol: symbol, size: 28)
                 Text(title)
-                    .font(Theme.font(16, .bold))
+                    .font(Theme.font(13, .heavy))
                     .foregroundColor(Theme.ink)
-                Spacer()
-                Image(systemName: "chevron.forward")
-                    .foregroundColor(Theme.inkSoft)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
             }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.6)))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.gold.opacity(0.6), lineWidth: 1))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
+}
 
-    private func linkRow(_ symbol: String, _ title: String, _ url: URL) -> some View {
-        Link(destination: url) {
-            HStack(spacing: 8) {
-                SettingsIcon(symbol: symbol)
+/// Big switch tile of the settings grid: painted icon, title and an ON/OFF state (green glow + check when on,
+/// greyed when off). Tapping anywhere toggles it.
+struct SettingsToggleTile: View {
+    let symbol: String
+    let title: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button {
+            SoundEngine.shared.play(.click)
+            Haptics.shared.tap()
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { isOn.toggle() }
+        } label: {
+            VStack(spacing: 4) {
+                SettingsIcon(symbol: symbol, size: 36)
+                    .saturation(isOn ? 1 : 0)
+                    .opacity(isOn ? 1 : 0.6)
+                    .overlay(alignment: .bottomTrailing) {
+                        ZStack {
+                            Circle().fill(isOn ? Theme.green : Color(white: 0.6))
+                            Image(systemName: isOn ? "checkmark" : "xmark")
+                                .font(.system(size: 9, weight: .heavy))
+                                .foregroundColor(.white)
+                        }
+                        .frame(width: 18, height: 18)
+                        .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.5))
+                        .offset(x: 6, y: 4)
+                    }
                 Text(title)
-                    .font(Theme.font(16, .bold))
-                    .foregroundColor(Theme.ink)
-                Spacer()
-                Image(systemName: "arrow.up.right.square")
-                    .foregroundColor(Theme.inkSoft)
+                    .font(Theme.font(12, .heavy))
+                    .foregroundColor(isOn ? Theme.ink : Theme.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .frame(height: 30)
             }
+            .padding(.vertical, 6)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(isOn ? AnyShapeStyle(LinearGradient(colors: [Color.white.opacity(0.85), Theme.green.opacity(0.25)],
+                                                              startPoint: .top, endPoint: .bottom))
+                               : AnyShapeStyle(Color.black.opacity(0.08)))
+            )
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(isOn ? Theme.green : Theme.goldDark.opacity(0.3), lineWidth: isOn ? 2 : 1))
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(Text(isOn ? "on" : "off"))
+        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -239,24 +357,15 @@ struct ChallengesToggle: View {
     @ObservedObject private var studio = PhotoStudio.shared
 
     var body: some View {
-        Toggle(isOn: Binding(get: { studio.acceptChallenges }, set: { studio.acceptChallenges = $0 })) {
-            HStack(spacing: 8) {
-                SettingsIcon(symbol: "flag.checkered")
-                Text(L("settings.accept_challenges"))
-                    .font(Theme.font(16, .bold))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .toggleStyle(KitToggleStyle())
+        SettingsToggleTile(symbol: "flag.checkered", title: L("settings.accept_challenges"),
+                           isOn: Binding(get: { studio.acceptChallenges }, set: { studio.acceptChallenges = $0 }))
     }
 }
 
 /// Kit icon for a settings row (music, speaker, vibration, globe...), SF symbol for the rest.
 struct SettingsIcon: View {
     let symbol: String
+    var size: CGFloat = 32
     private var kit: String? {
         switch symbol {
         case "speaker.wave.2.fill": return "ic_sound"
@@ -274,17 +383,21 @@ struct SettingsIcon: View {
         case "diamond.fill": return "it_gem"
         case "rectangle.stack.fill": return "it_pack_blue"
         case "music.note.list": return "ic_music"
+        case "flag.checkered": return "medal_checkered"
+        case "eye.fill": return "it_boost_magnifier"
+        case "bell.fill": return "ui_badge_clock"
+        case "hand.raised.fill": return "it_icon_lock"
         default: return nil
         }
     }
     var body: some View {
         if let kit, UIKitArt.has(kit) {
-            KitImage(name: kit).frame(width: 32, height: 32)
+            KitImage(name: kit).frame(width: size, height: size)
         } else {
             Image(systemName: symbol)
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: size * 0.56, weight: .bold))
                 .foregroundColor(Theme.accentDark)
-                .frame(width: 32, height: 32)
+                .frame(width: size, height: size)
         }
     }
 }
