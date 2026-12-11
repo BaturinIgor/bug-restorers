@@ -591,16 +591,29 @@ struct GHSeedPicker: View {
     var body: some View {
         VStack(spacing: 12) {
             GHTierTabs(tier: $tier)
-            if gh.isTierOpen(tier) {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                    ForEach(GreenhouseCatalog.plants(tier: tier)) { p in seedTile(p) }
+            // Same height for every tier (locked ones too): an invisible copy of the fullest tier's grid
+            // reserves the space, so the popup never jumps when tabs switch.
+            ZStack(alignment: .top) {
+                grid(Self.fullestTier).hidden().accessibilityHidden(true)
+                if gh.isTierOpen(tier) {
+                    grid(tier)
+                } else {
+                    lockedTier.frame(maxHeight: .infinity)
                 }
-            } else {
-                lockedTier
             }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 20)
+    }
+
+    private static var fullestTier: Int {
+        (1...GreenhouseCatalog.tiers).max(by: { GreenhouseCatalog.plants(tier: $0).count < GreenhouseCatalog.plants(tier: $1).count }) ?? 1
+    }
+
+    private func grid(_ t: Int) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+            ForEach(GreenhouseCatalog.plants(tier: t)) { p in seedTile(p) }
+        }
     }
 
     private var lockedTier: some View {
@@ -636,13 +649,18 @@ struct GHSeedPicker: View {
                             .background(Circle().fill(Color.white).padding(2))
                     }
                 }
-                Text(L(p.nameKey))
-                    .font(Theme.font(11, .heavy))
+                // A one-word name ("Колокольчик", "Одуванчик") stays on one line and shrinks; it used to
+                // break mid-word ("Колокольч/ик"). Names with a space may take two lines.
+                let name = L(p.nameKey)
+                Text(name)
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(name.contains(" ") ? 2 : 1)
+                    .minimumScaleFactor(0.6)
+                    .allowsTightening(true)
                     .multilineTextAlignment(.center)
-                    .frame(height: 28)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 30)
                 HStack(spacing: 2) {
                     if free > 0 {
                         Text("\(L("gh.free_seed")) ×\(free)")
@@ -659,7 +677,8 @@ struct GHSeedPicker: View {
                 .frame(height: 20)
                 .background(Capsule().fill(free > 0 ? Theme.green : (afford ? Theme.goldDark : Color.gray)))
                 Text(TimeFormat.short(Int(GreenhouseRules.growSeconds(p, config: gh.config))))
-                    .font(Theme.font(11, .bold))
+                    .font(Theme.font(12, .bold))
+                    .minimumScaleFactor(0.8)
                     .foregroundColor(Theme.inkSoft)
                     .lineLimit(1)
             }
@@ -678,28 +697,38 @@ struct GHTierTabs: View {
     @Binding var tier: Int
     @ObservedObject private var gh = Greenhouse.shared
 
+    /// Two centred rows (3 + 2): five tabs in one row squeezed "Оранжерея" to "Оран…" on a phone.
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(1...GreenhouseCatalog.tiers, id: \.self) { t in
-                Button {
-                    SoundEngine.shared.play(.click)
-                    withAnimation(.easeOut(duration: 0.2)) { tier = t }
-                } label: {
-                    HStack(spacing: 2) {
-                        if !gh.isTierOpen(t) { Image(systemName: "lock.fill").font(.system(size: 9, weight: .bold)) }
-                        Text(L("gh.tier.\(t)"))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.55)
-                    }
-                    .font(Theme.font(12, .heavy))
-                    .foregroundColor(t == tier ? .white : Theme.ink)
-                    .padding(.horizontal, 4)
-                    .frame(maxWidth: .infinity, minHeight: 30)
-                    .background(Capsule().fill(t == tier ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.white.opacity(0.5))))
-                }
-                .buttonStyle(.plain)
+        let all = Array(1...GreenhouseCatalog.tiers)
+        let first = Array(all.prefix(3)), second = Array(all.dropFirst(3))
+        VStack(spacing: 6) {
+            HStack(spacing: 6) { ForEach(first, id: \.self) { tab($0) } }
+            if !second.isEmpty {
+                HStack(spacing: 6) { ForEach(second, id: \.self) { tab($0) } }
+                    .padding(.horizontal, CGFloat(first.count - second.count) * 28)
             }
         }
+    }
+
+    private func tab(_ t: Int) -> some View {
+        Button {
+            SoundEngine.shared.play(.click)
+            withAnimation(.easeOut(duration: 0.2)) { tier = t }
+        } label: {
+            HStack(spacing: 3) {
+                if !gh.isTierOpen(t) { Image(systemName: "lock.fill").font(.system(size: 10, weight: .bold)) }
+                Text(L("gh.tier.\(t)"))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .font(Theme.font(13, .heavy))
+            .foregroundColor(t == tier ? .white : Theme.ink)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, minHeight: 32)
+            .background(Capsule().fill(t == tier ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.white.opacity(0.5))))
+            .overlay(Capsule().strokeBorder(Theme.goldDark.opacity(t == tier ? 0 : 0.35), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 }
 
