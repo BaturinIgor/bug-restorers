@@ -735,6 +735,8 @@ struct GHTierTabs: View {
 
 // MARK: - Plot actions
 
+/// Plant care: a compact header (plant art, timer, growth bar, herbarium page) and one explained row per
+/// speed-up (water / video / nectar / gems), each with a price button that shows its currency.
 struct GHPlotActions: View {
     let index: Int
     let onWater: () -> Void
@@ -746,55 +748,218 @@ struct GHPlotActions: View {
     var body: some View {
         let plot = gh.plots[ghSafe: index] ?? GreenhousePlot()
         let p = plot.plant.flatMap { GreenhouseCatalog.plant($0) }
-        VStack(spacing: 12) {
-            if let p {
-                GHPlantArt(plant: p, stage: max(1, gh.stage(index)), size: 96)
-                    .modifier(GHSway(active: true, seed: index))
+        VStack(spacing: 8) {
+            if let p { header(p, plot: plot) }
+            waterRow(plot)
+            adRow
+            nectarRow
+            finishRow
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 16)
+    }
+
+    private func header(_ p: GreenhousePlant, plot: GreenhousePlot) -> some View {
+        HStack(spacing: 10) {
+            GHPlantArt(plant: p, stage: max(1, gh.stage(index)), size: 72)
+                .modifier(GHSway(active: true, seed: index))
+            VStack(alignment: .leading, spacing: 5) {
                 if let r = plot.readyAt {
-                    TimerLabel(until: r, prefix: L("gh.ready_in"), font: Theme.display(16), color: Theme.ink)
+                    TimerLabel(until: r, prefix: L("gh.ready_in"), font: Theme.font(15, .heavy), color: Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    TimelineView(.periodic(from: .now, by: 1)) { tl in
+                        ProgressBar(value: GreenhouseRules.progress(plot, now: tl.date), height: 16)
+                    }
+                    .frame(height: 16)
                 }
-                Text(LF("gh.page_progress", min(gh.harvests(p.id), gh.need(p)), gh.need(p)))
+                let page = LF("gh.page_progress", min(gh.harvests(p.id), gh.need(p)), gh.need(p))
+                Text(page)
                     .font(Theme.font(13, .heavy))
                     .foregroundColor(Theme.inkSoft)
+                    .labelLines(page, 2, minScale: 0.92)
             }
-            VStack(spacing: 8) {
-                PrimaryButton(L("gh.water"), systemImage: "drop.fill", art: "gh_watering_can", kind: .green, fullWidth: true, fontSize: 18) {
-                    onWater()
-                }
-                .disabled(!gh.canWater(index))
-                .saturation(gh.canWater(index) ? 1 : 0)
-                .opacity(gh.canWater(index) ? 1 : 0.6)
-                HStack(spacing: 8) {
-                    PrimaryButton(LF("gh.ad_skip", gh.config.adSkipMin), systemImage: "play.rectangle.fill", art: "it_icon_ad_clapper",
-                                  kind: .primary, fullWidth: true, fontSize: 16) {
-                        AdsService.shared.showRewarded(.greenhouseGrow) { ok in
-                            if ok, gh.adSkip(index) { onDone(nil) }
-                        }
-                    }
-                    .disabled(!adOK)
-                    .saturation(adOK ? 1 : 0)
-                    .opacity(adOK ? 1 : 0.6)
-                    PrimaryButton("\(gh.config.nectarPerSkip)", art: "gh_icon_nectar", kind: .gold, fullWidth: true, fontSize: 16) {
-                        if gh.nectarSkip(index) { onDone(LF("gh.nectar_used", gh.config.nectarSkipMin)) }
-                    }
-                    .disabled(!gh.canNectarSkip)
-                    .saturation(gh.canNectarSkip ? 1 : 0)
-                    .opacity(gh.canNectarSkip ? 1 : 0.6)
-                }
-                PrimaryButton("\(L("gh.finish")) · \(CoinLabel.grouped(gh.gemCost(index)))", systemImage: "bolt.fill", art: "it_gem", kind: .blue,
-                              fullWidth: true, fontSize: 16) {
-                    if gh.finishWithGems(index) { onDone(nil) } else { onDone(L("gh.no_gems")) }
-                }
-                Text(LF("gh.ads_left", gh.adSkipsLeft))
-                    .font(Theme.font(12, .bold))
-                    .foregroundColor(Theme.inkSoft)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 20)
+        .padding(10)
+        .glossyTile(.green, cornerRadius: 16)
+    }
+
+    // Water: free, once per plant, cuts `water_cut` of the whole grow time.
+    private func waterRow(_ plot: GreenhousePlot) -> some View {
+        let ok = gh.canWater(index)
+        var minutes = 0
+        if let a = plot.plantedAt, let r = plot.readyAt {
+            minutes = max(1, Int((r.timeIntervalSince(a) * max(0, min(0.9, gh.config.waterCut)) / 60).rounded()))
+        }
+        let detail = plot.watered ? L("gh.watered") : "\(LF("gh.faster", minutes)). \(L("gh.water_note"))"
+        return GHActionRow(title: L("gh.water"), detail: detail, kind: .green, enabled: ok, action: onWater) {
+            GHWaterDrop(size: 44)
+        } price: {
+            Image(systemName: plot.watered ? "checkmark" : "drop.fill")
+                .font(.system(size: 16, weight: .heavy))
+            Text(L("gh.free_seed"))
+        }
+    }
+
+    // Rewarded video: −`ad_skip_min`, `ad_daily_cap` a day.
+    private var adRow: some View {
+        let detail = "\(LF("gh.faster", gh.config.adSkipMin)). \(LF("gh.ads_left", gh.adSkipsLeft))"
+        return GHActionRow(title: L("gh.ad_title"), detail: detail, kind: .primary, enabled: adOK, action: {
+            AdsService.shared.showRewarded(.greenhouseGrow) { ok in
+                if ok, gh.adSkip(index) { onDone(nil) }
+            }
+        }) {
+            GHArtIcon(names: ["it_icon_ad_clapper"], symbol: "play.rectangle.fill", size: 44)
+        } price: {
+            GHArtIcon(names: ["it_icon_ad_clapper"], symbol: "play.rectangle.fill", size: 22)
+            Text(L("gh.watch"))
+        }
+    }
+
+    // Nectar: −`nectar_skip_min` for `nectar_per_skip` nectar.
+    private var nectarRow: some View {
+        let price = max(1, gh.config.nectarPerSkip)
+        let short = price - gh.state.nectar
+        return GHActionRow(title: L("gh.nectar"), detail: LF("gh.faster", gh.config.nectarSkipMin),
+                           hint: short > 0 ? LF("gh.short_by", short) : nil,
+                           kind: .gold, enabled: gh.canNectarSkip, action: {
+            if gh.nectarSkip(index) { onDone(LF("gh.nectar_used", gh.config.nectarSkipMin)) }
+        }) {
+            GHIcon(kind: .nectar, size: 40).frame(width: 44, height: 44)
+        } price: {
+            GHIcon(kind: .nectar, size: 22)
+            Text("\(price)")
+        }
+    }
+
+    // Gems: finish now (always tappable: a short balance shows the "not enough gems" toast as before).
+    private var finishRow: some View {
+        let cost = gh.gemCost(index)
+        let short = cost - economy.gems
+        return GHActionRow(title: L("gh.finish"), detail: L("gh.finish_desc"),
+                           hint: short > 0 ? LF("gh.short_by", short) : nil,
+                           kind: .blue, enabled: short <= 0, tappableWhenOff: true, action: {
+            if gh.finishWithGems(index) { onDone(nil) } else { onDone(L("gh.no_gems")) }
+        }) {
+            GHArtIcon(names: ["gems_2", "it_gem"], symbol: "bolt.fill", size: 44)
+        } price: {
+            GHArtIcon(names: ["it_gem"], symbol: "diamond.fill", size: 22)
+            Text(CoinLabel.grouped(cost))
+        }
     }
 
     private var adOK: Bool { gh.adSkipsLeft > 0 && ads.canOfferRewarded(.greenhouseGrow) }
+}
+
+/// One explained action: art, title, short explanation (and a red "not enough" hint), and a coloured price
+/// button with its currency icon. Greyed when it can't be used.
+struct GHActionRow<Icon: View, Price: View>: View {
+    let title: String
+    let detail: String
+    let hint: String?
+    let kind: ButtonKind
+    let enabled: Bool
+    let tappableWhenOff: Bool
+    let action: () -> Void
+    let icon: Icon
+    let price: Price
+
+    init(title: String, detail: String, hint: String? = nil, kind: ButtonKind, enabled: Bool,
+         tappableWhenOff: Bool = false, action: @escaping () -> Void,
+         @ViewBuilder icon: () -> Icon, @ViewBuilder price: () -> Price) {
+        self.title = title
+        self.detail = detail
+        self.hint = hint
+        self.kind = kind
+        self.enabled = enabled
+        self.tappableWhenOff = tappableWhenOff
+        self.action = action
+        self.icon = icon()
+        self.price = price()
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            icon
+                .frame(width: 46, height: 46)
+                .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1.5)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(Theme.font(16, .heavy))
+                    .foregroundColor(Theme.ink)
+                    .labelLines(title, 1, minScale: 0.8)
+                Text(detail)
+                    .font(Theme.font(12, .bold))
+                    .foregroundColor(Theme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let hint {
+                    Text(hint)
+                        .font(Theme.font(12, .heavy))
+                        .foregroundColor(Theme.redDark)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                SoundEngine.shared.play(.click)
+                Haptics.shared.tap()
+                action()
+            } label: {
+                HStack(spacing: 4) { price }
+                    .frame(minWidth: 62)
+            }
+            .buttonStyle(BulgeButtonStyle(kind: kind, fullWidth: false, fontSize: 16))
+            .saturation(enabled ? 1 : 0)
+            .opacity(enabled ? 1 : 0.6)
+            .disabled(!enabled && !tappableWhenOff)
+            .fixedSize()
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .glossyTile(.cream, cornerRadius: 14)
+    }
+}
+
+/// First painted icon that exists, else an SF symbol.
+struct GHArtIcon: View {
+    let names: [String]
+    let symbol: String
+    var size: CGFloat
+
+    var body: some View {
+        if let art = names.first(where: { UIKitArt.has($0) }) {
+            KitImage(name: art).frame(width: size, height: size)
+        } else {
+            Image(systemName: symbol)
+                .resizable().scaledToFit()
+                .foregroundColor(Theme.goldDark)
+                .frame(width: size * 0.8, height: size * 0.8)
+                .frame(width: size, height: size)
+        }
+    }
+}
+
+/// Water drop badge for the "water" row (painted watering can when present).
+struct GHWaterDrop: View {
+    var size: CGFloat
+
+    var body: some View {
+        if UIKitArt.has("gh_watering_can") {
+            KitImage(name: "gh_watering_can").frame(width: size, height: size)
+        } else {
+            ZStack {
+                Circle()
+                    .fill(LinearGradient(colors: [Color(hex: "#BFE6FF"), Color(hex: "#4A9BE0")], startPoint: .top, endPoint: .bottom))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 2))
+                Image(systemName: "drop.fill")
+                    .font(.system(size: size * 0.48, weight: .bold))
+                    .foregroundColor(.white)
+                    .shadow(color: Color(hex: "#2B6CB0").opacity(0.6), radius: 0, x: 0, y: 1)
+            }
+            .frame(width: size, height: size)
+        }
+    }
 }
 
 // MARK: - Herbarium
@@ -905,58 +1070,97 @@ struct GHKitOffer: View {
 
 // MARK: - Petal exchange
 
+/// Petal exchange: the balance on top, then a cream card per offer (pack art, name, what it gives) with a
+/// petal price button; the last card turns nectar into a life.
 struct GHPetalExchange: View {
     let onMessage: (String) -> Void
     @ObservedObject private var gh = Greenhouse.shared
     @ObservedObject private var economy = Economy.shared
 
     var body: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 8) {
-                ForEach(gh.config.petalPacks) { o in
-                    let ok = gh.state.petals >= o.petals
-                    Button {
-                        if gh.exchangePetals(o) {
-                            SoundEngine.shared.play(.packOpen)
-                            Haptics.shared.success()
-                            onMessage(L("gh.pack_added"))
-                        }
-                    } label: {
-                        VStack(spacing: 6) {
-                            Group {
-                                if UIKitArt.has("ui_pack_\(o.pack)") { KitImage(name: "ui_pack_\(o.pack)") } else {
-                                    Image(systemName: "rectangle.stack.fill").font(.system(size: 30)).foregroundColor(Theme.goldDark)
-                                }
-                            }
-                            .frame(width: 60, height: 60)
-                            HStack(spacing: 3) {
-                                GHIcon(kind: .petal, size: 16)
-                                Text("\(o.petals)").font(Theme.display(15)).foregroundColor(.white)
-                            }
-                            .padding(.horizontal, 10)
-                            .frame(height: 26)
-                            .background(Capsule().fill(ok ? Theme.green : Color.gray))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.55)))
-                        .opacity(ok ? 1 : 0.6)
+        VStack(spacing: 8) {
+            balance
+            ForEach(gh.config.petalPacks) { o in
+                let ok = gh.state.petals >= o.petals
+                let short = o.petals - gh.state.petals
+                GHActionRow(title: packTitle(o.pack), detail: L("gh.ex_pack_desc"),
+                            hint: short > 0 ? LF("gh.short_by", short) : nil,
+                            kind: .green, enabled: ok, action: {
+                    if gh.exchangePetals(o) {
+                        SoundEngine.shared.play(.packOpen)
+                        Haptics.shared.success()
+                        onMessage(L("gh.pack_added"))
                     }
-                    .buttonStyle(GHPressStyle())
-                    .disabled(!ok)
+                }) {
+                    GHArtIcon(names: packArt(o.pack), symbol: "rectangle.stack.fill", size: 50)
+                } price: {
+                    GHIcon(kind: .petal, size: 22)
+                    Text("\(o.petals)")
                 }
             }
-            PrimaryButton("\(L("gh.nectar_life")) · \(gh.config.nectarPerLife)", art: "gh_icon_nectar", kind: .green, fullWidth: true, fontSize: 17) {
-                if gh.nectarToLife() {
-                    SoundEngine.shared.play(.coin)
-                    onMessage(L("gh.life_added"))
-                }
-            }
-            .disabled(!gh.canNectarLife)
-            .saturation(gh.canNectarLife ? 1 : 0)
-            .opacity(gh.canNectarLife ? 1 : 0.6)
+            lifeRow
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 20)
+        .padding(.horizontal, 14)
+        .padding(.bottom, 16)
+    }
+
+    /// "You have": petals (pack price) and nectar (life price).
+    private var balance: some View {
+        HStack(spacing: 10) {
+            let you = L("gh.you_have")
+            Text(you)
+                .font(Theme.font(14, .heavy))
+                .foregroundColor(Theme.ink)
+                .labelLines(you, 1, minScale: 0.86)
+            chip(.petal, gh.state.petals)
+            chip(.nectar, gh.state.nectar)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func chip(_ k: GHIcon.Kind, _ n: Int) -> some View {
+        HStack(spacing: 4) {
+            GHIcon(kind: k, size: 22)
+            Text(CoinLabel.grouped(n))
+                .font(Theme.display(16))
+                .foregroundColor(.white)
+                .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 1)
+                .monospacedDigit()
+        }
+        .padding(.horizontal, 10)
+        .frame(height: 30)
+        .background(Capsule().fill(Color.black.opacity(0.45)))
+        .overlay(Capsule().strokeBorder(Theme.goldFrameGradient, lineWidth: 1.5))
+    }
+
+    private var lifeRow: some View {
+        let price = max(1, gh.config.nectarPerLife)
+        let short = price - gh.state.nectar
+        let full = economy.lives >= economy.maxLives
+        return GHActionRow(title: L("gh.nectar_life"), detail: full ? L("gh.lives_full") : L("gh.ex_life_desc"),
+                           hint: short > 0 ? LF("gh.short_by", short) : nil,
+                           kind: .green, enabled: gh.canNectarLife, action: {
+            if gh.nectarToLife() {
+                SoundEngine.shared.play(.coin)
+                onMessage(L("gh.life_added"))
+            }
+        }) {
+            GHArtIcon(names: ["it_heart", "board_heart"], symbol: "heart.fill", size: 50)
+        } price: {
+            GHIcon(kind: .nectar, size: 22)
+            Text("\(price)")
+        }
+    }
+
+    private func packTitle(_ pack: String) -> String {
+        PackType(rawValue: pack) != nil ? L("pack.\(pack).name") : L("gh.pack_short")
+    }
+
+    private func packArt(_ pack: String) -> [String] {
+        var names: [String] = []
+        if let t = PackType(rawValue: pack) { names.append(t.artName) }
+        names += ["ui_pack_\(pack)", "it_pack_blue"]
+        return names
     }
 }
