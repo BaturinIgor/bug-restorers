@@ -887,41 +887,47 @@ struct GHActionRow<Icon: View, Price: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
+        // Igor (iPhone 16): with the price button beside the text, the text column got ~60 pt and words
+        // broke mid-word ("Карточ/ки"). Now the text takes the full row width and the fixed-width price
+        // button sits under it on the right, next to the "short by N" hint.
+        HStack(alignment: .top, spacing: 10) {
             icon
                 .frame(width: 46, height: 46)
                 .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1.5)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.ink)
-                    .labelLines(title, 1, minScale: 0.8)
+                    .labelLines(title, 2, minScale: 0.75)
                 Text(detail)
-                    .font(Theme.font(12, .bold))
+                    .font(Theme.font(13, .bold))
                     .foregroundColor(Theme.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let hint {
-                    Text(hint)
-                        .font(Theme.font(12, .heavy))
-                        .foregroundColor(Theme.redDark)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .labelLines(detail, 2, minScale: 0.8)
+                HStack(spacing: 8) {
+                    if let hint {
+                        Text(hint)
+                            .font(Theme.font(12, .heavy))
+                            .foregroundColor(Theme.redDark)
+                            .labelLines(hint, 2, minScale: 0.8)
+                    }
+                    Spacer(minLength: 4)
+                    Button {
+                        SoundEngine.shared.play(.click)
+                        Haptics.shared.tap()
+                        action()
+                    } label: {
+                        // One fixed width for every row's price (water / video / nectar / gems), whatever the label.
+                        HStack(spacing: 4) { price }
+                            .frame(width: 76)
+                    }
+                    .buttonStyle(BulgeButtonStyle(kind: kind, fullWidth: false, fontSize: 16))
+                    .saturation(enabled ? 1 : 0)
+                    .opacity(enabled ? 1 : 0.6)
+                    .disabled(!enabled && !tappableWhenOff)
+                    .fixedSize()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
-                SoundEngine.shared.play(.click)
-                Haptics.shared.tap()
-                action()
-            } label: {
-                // One fixed width for every row's price (water / video / nectar / gems), whatever the label.
-                HStack(spacing: 4) { price }
-                    .frame(width: 84)
-            }
-            .buttonStyle(BulgeButtonStyle(kind: kind, fullWidth: false, fontSize: 16))
-            .saturation(enabled ? 1 : 0)
-            .opacity(enabled ? 1 : 0.6)
-            .disabled(!enabled && !tappableWhenOff)
-            .fixedSize()
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
