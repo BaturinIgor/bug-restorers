@@ -160,8 +160,15 @@ struct BoardTileRim: View {
                     .fill(RadialGradient(colors: [Theme.goldLight.opacity(0), Theme.goldLight.opacity(tier == .epic ? 0.6 : 0.35)],
                                          center: .center, startRadius: size * 0.38, endRadius: size * 0.58))
                     .frame(width: size * 1.16, height: size * 1.16)
-                Circle().strokeBorder(Theme.goldFrameGradient, lineWidth: size * 0.07)
-                    .shadow(color: Theme.goldLight.opacity(0.9), radius: size * 0.07)
+                if UIKitArt.has("board_rim_gold") {
+                    // Painted ornate gold ring (prompt 415); the tile art covers its hollow centre.
+                    KitImage(name: "board_rim_gold")
+                        .frame(width: size, height: size)
+                        .shadow(color: Theme.goldLight.opacity(0.9), radius: size * 0.07)
+                } else {
+                    Circle().strokeBorder(Theme.goldFrameGradient, lineWidth: size * 0.07)
+                        .shadow(color: Theme.goldLight.opacity(0.9), radius: size * 0.07)
+                }
                 if tier == .epic {
                     // A bright highlight running round the rim (CoreAnimation rotation, off with Reduce Motion).
                     Circle()

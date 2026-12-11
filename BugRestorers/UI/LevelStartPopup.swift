@@ -83,10 +83,15 @@ struct LevelStartPopup: View {
                     .background(Capsule().fill(Theme.goldGradient))
                 }
 
-                Text(L("level.goal"))
-                    .font(Theme.bodyFont)
-                    .foregroundColor(Theme.ink)
-                    .multilineTextAlignment(.center)
+                HStack(spacing: 8) {
+                    // The thing to clean: painted grime plaque (it_grime; drawn fallback inside GrimeBadgeIcon).
+                    GrimeBadgeIcon(size: 26)
+                    Text(L("level.goal"))
+                        .font(Theme.bodyFont)
+                        .foregroundColor(Theme.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 // Review 9: painted bug tiles with name + "x N" charges, the tapped bug's ability under the row
                 // (the bare numbers 1-4 under the bugs read as nothing).

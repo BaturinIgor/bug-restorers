@@ -417,7 +417,29 @@ struct BoardEventView: View {
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
-    private func lapRibbon(cell: CGFloat) -> some View {
+    @ViewBuilder private func lapRibbon(cell: CGFloat) -> some View {
+        if UIKitArt.has("board_reward_ribbon") {
+            // Painted arched banner (prompt 414, 768x234): drawn whole (no slicing, the arch would bend),
+            // the headline sits on the flat red middle between the gold rosettes.
+            let w = cell * 6.4
+            ZStack {
+                KitImage(name: "board_reward_ribbon")
+                Text(ribbonText ?? L("board.lap_done"))
+                    .font(Theme.heading(max(18, cell * 0.45)))
+                    .foregroundColor(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 1.5, y: 1.5)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, w * 0.21)
+                    .offset(y: -w * 0.035)
+            }
+            .frame(width: w, height: w * 234 / 768)
+        } else {
+            lapRibbonCapsule(cell: cell)
+        }
+    }
+
+    private func lapRibbonCapsule(cell: CGFloat) -> some View {
         Text(ribbonText ?? L("board.lap_done"))
             .font(Theme.heading(max(18, cell * 0.45)))
             .foregroundColor(.white)

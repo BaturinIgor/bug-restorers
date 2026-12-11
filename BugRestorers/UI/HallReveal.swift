@@ -417,7 +417,10 @@ struct HallPaidGlint: View {
     }
 
     @ViewBuilder private func glint(size: CGFloat) -> some View {
-        if UIKitArt.has("it_sparkle") {
+        if !premium, UIKitArt.has("hall_glint_gold") {
+            // Painted gold 4-point glint with its own warm halo (prompt 413); premium keeps the tinted sparkle.
+            KitImage(name: "hall_glint_gold").frame(width: size * 1.3, height: size * 1.3)
+        } else if UIKitArt.has("it_sparkle") {
             KitImage(name: "it_sparkle").frame(width: size, height: size)
                 .shadow(color: (premium ? Theme.purple : Theme.goldLight).opacity(0.9), radius: 6)
         } else {
@@ -473,7 +476,8 @@ struct HallBeforeAfter: View {
             .overlay(alignment: .bottomTrailing) {
                 if restored {
                     Group {
-                        if UIKitArt.has("it_sparkle") { KitImage(name: "it_sparkle") }
+                        if UIKitArt.has("hall_glint_gold") { KitImage(name: "hall_glint_gold") }
+                        else if UIKitArt.has("it_sparkle") { KitImage(name: "it_sparkle") }
                         else { Image(systemName: "sparkle").foregroundColor(Theme.goldLight) }
                     }
                     .frame(width: 22, height: 22)

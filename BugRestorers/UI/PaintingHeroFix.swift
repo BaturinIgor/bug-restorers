@@ -93,6 +93,15 @@ struct WipeRemainderShape: Shape {
 enum PaintingScaffoldArt {
     static func draw(_ ctx: GraphicsContext, in r: CGRect) {
         guard r.width > 6, r.height > 6 else { return }
+        // Painted scaffold with a cloth drape (prompt 411), aspect-fit and centred in the fragment.
+        if let cg = UIKitArt.image("ui_scaffold_quarter")?.cgImage, cg.width > 0, cg.height > 0 {
+            let aspect = CGFloat(cg.width) / CGFloat(cg.height)
+            let fw = min(r.width, r.height * aspect)
+            let fh = fw / aspect
+            let fit = CGRect(x: r.midX - fw / 2, y: r.midY - fh / 2, width: fw, height: fh)
+            ctx.draw(Image(decorative: cg, scale: 1), in: fit)
+            return
+        }
         let w = r.width, h = r.height, u = min(w, h)
         func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + w * x, y: r.minY + h * y) }
 
@@ -253,6 +262,18 @@ struct DrapedFrameSlot: View {
     let side: CGFloat
 
     var body: some View {
+        if UIKitArt.has("ui_draped_frame") {
+            // Painted gilded frame under a tied linen cloth (prompt 412).
+            KitImage(name: "ui_draped_frame")
+                .frame(width: side, height: side)
+                .shadow(color: .black.opacity(0.4), radius: 3, y: 2)
+                .accessibilityHidden(true)
+        } else {
+            drawnSlot
+        }
+    }
+
+    private var drawnSlot: some View {
         Canvas { ctx, size in
             let r = CGRect(origin: .zero, size: size)
             let border = max(3, size.width * 0.08)

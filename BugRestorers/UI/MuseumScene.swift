@@ -638,9 +638,16 @@ struct ScaffoldingPlaque: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Image(systemName: "hammer.fill")
-                .font(.system(size: 28, weight: .bold))
-                .foregroundColor(Theme.goldLight)
+            if UIKitArt.has("ui_scaffold_quarter") {
+                // Painted restoration scaffold with a drape (prompt 411) instead of the SF hammer.
+                KitImage(name: "ui_scaffold_quarter")
+                    .frame(width: 48, height: 48)
+                    .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
+            } else {
+                Image(systemName: "hammer.fill")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundColor(Theme.goldLight)
+            }
             Text(LF("museum.room_starts", startsAtLevel))
                 .font(Theme.font(16, .heavy))
                 .foregroundColor(Theme.textOnDark)
