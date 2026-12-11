@@ -42,7 +42,8 @@ struct AchievementsView: View {
 
                         categoryTabs
 
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                        // Review r10: one fixed tile height for every tile, a short last row centred.
+                        AchievementGridLayout(columns: 3, spacing: 10) {
                             ForEach(shown, id: \.rawValue) { a in
                                 cell(a, reward: gameCenter.rewardGems(a))
                             }
@@ -136,9 +137,21 @@ struct AchievementsView: View {
     @ViewBuilder
     private func medal(_ a: Achievement, unlocked: Bool, size: CGFloat) -> some View {
         if UIKitArt.has(a.distinctMedalArt) {
-            // Each achievement has its own painted medal, tinted bronze / silver / gold by difficulty; a locked
-            // one is the same art as a dark silhouette (grey half-desaturated medals all looked the same).
-            TieredMedalArt(art: a.distinctMedalArt, tier: a.medalTier, locked: !unlocked, size: size)
+            // Each achievement has its own painted medal, tinted bronze / silver / gold by difficulty. Review r10:
+            // a locked one is the same art greyed out with a lock badge (black silhouettes looked like holes).
+            if unlocked {
+                TieredMedalArt(art: a.distinctMedalArt, tier: a.medalTier, locked: false, size: size)
+            } else {
+                TieredMedalArt(art: a.distinctMedalArt, tier: a.medalTier, locked: false, size: size, glow: false)
+                    .saturation(0)
+                    .brightness(0.04)
+                    .opacity(0.6)
+                    .overlay(alignment: .bottomTrailing) {
+                        SymbolArt("lock.fill", art: "ui_badge_lock", size: size * 0.3, color: Theme.inkSoft)
+                            .shadow(color: .black.opacity(0.3), radius: 1, y: 1)
+                            .offset(x: size * 0.04, y: size * 0.02)
+                    }
+            }
         } else {
             ZStack {
                 Circle()
@@ -193,7 +206,8 @@ struct AchievementsView: View {
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity)
+            // Fills the height the grid gives every tile (all tiles one height).
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Painted tiles (gold panel when earned) instead of flat cream cards.
             .background(TodayTileBackground(art: unlocked ? "panel_gold" : "ui_reward_tile",
                                             fallback: unlocked ? Theme.goldLight : Theme.cream))
@@ -229,6 +243,49 @@ struct AchievementsView: View {
                 }
             }
             .padding(.bottom, 8)
+        }
+    }
+}
+
+/// Fixed-column grid where every cell gets the same width and the tallest cell's height, and a short last row
+/// is centred (review r10: a lone tile in the last row sat at the left and was a different height).
+struct AchievementGridLayout: Layout {
+    var columns: Int = 3
+    var spacing: CGFloat = 10
+
+    private func cellWidth(_ total: CGFloat) -> CGFloat {
+        let n = CGFloat(max(1, columns))
+        return max(1, (total - spacing * (n - 1)) / n)
+    }
+
+    private func cellHeight(_ subviews: Subviews, width: CGFloat) -> CGFloat {
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }.max() ?? 0
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let total = proposal.width ?? (CGFloat(max(1, columns)) * 110 + spacing * CGFloat(max(0, columns - 1)))
+        let w = cellWidth(total)
+        let h = cellHeight(subviews, width: w)
+        let cols = max(1, columns)
+        let rows = (subviews.count + cols - 1) / cols
+        let height = rows > 0 ? CGFloat(rows) * h + CGFloat(rows - 1) * spacing : 0
+        return CGSize(width: total, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let cols = max(1, columns)
+        let w = cellWidth(bounds.width)
+        let h = cellHeight(subviews, width: w)
+        let count = subviews.count
+        for (i, s) in subviews.enumerated() {
+            let row = i / cols
+            let col = i % cols
+            let inRow = min(cols, count - row * cols)
+            let rowWidth = CGFloat(inRow) * w + CGFloat(max(0, inRow - 1)) * spacing
+            let x0 = bounds.minX + (bounds.width - rowWidth) / 2
+            let x = x0 + CGFloat(col) * (w + spacing)
+            let y = bounds.minY + CGFloat(row) * (h + spacing)
+            s.place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(width: w, height: h))
         }
     }
 }
