@@ -184,8 +184,9 @@ struct ShopView: View {
 
     private func pages(for t: ShopTab) -> [Page] {
         var out: [Page] = []
-        // Starter bundle: the hero offer page in front of the first tab.
-        if t == visibleTabs.first, showStarterHero { out.append(.hero) }
+        // Hero offer page in front of the first tab: the starter bundle until bought, then the personalised
+        // offer (recent fails / low lives / one card left / low coins / daily "Popular" - "Best value").
+        if t == visibleTabs.first, showStarterHero || heroOffer != nil { out.append(.hero) }
         switch t {
         case .gems:
             out.append(.gems)
@@ -224,7 +225,7 @@ struct ShopView: View {
                     .frame(maxHeight: .infinity, alignment: .top)
             } else {
                 let list = pages(for: shownTab)
-                ShopPager(pages: list) { page in
+                ShopPager(pages: list, fixedPage: { $0 == .hero }) { page in
                     VStack(spacing: 12) {
                         pageView(page)
                         // "More" on the last page of the tab.
@@ -240,6 +241,8 @@ struct ShopView: View {
                 footer
             }
         }
+        // Painted shop room under a dark vignette (was flat black behind the tiles).
+        .background(ShopBackdrop())
         .onAppear {
             if onClose != nil { Analytics.screen("shop") }
             Task { await storeService.loadProductsIfNeeded() }
@@ -266,7 +269,7 @@ struct ShopView: View {
     @ViewBuilder private func pageView(_ page: Page) -> some View {
         switch page {
         case .hero:
-            starterHero
+            heroPage
         case .gems:
             gemsPage
         case .gemSpend(let i):
@@ -333,10 +336,10 @@ struct ShopView: View {
         withAnimation(.easeOut(duration: 0.2)) { tab = fallback }
     }
 
-    /// All revealed tabs share the row equally (icon over a short label that shrinks to fit), so the
-    /// 5th tab is never cut off on narrow phones or with long translations.
+    /// Tabs sized to their labels (ShopTabsLayout: label width + an equal share of the free space; shrinks in
+    /// proportion only when all labels together are too wide), so "Кристаллы" / "Кристали" are never clipped.
     private var tabBar: some View {
-        HStack(spacing: 6) {
+        ShopTabsLayout(spacing: 6) {
             ForEach(visibleTabs) { t in
                 Button {
                     withAnimation(.easeOut(duration: 0.2)) { tab = t }
@@ -351,12 +354,12 @@ struct ShopView: View {
                             .font(Theme.font(13, .heavy))
                             // One word ("Кристаллы") never breaks mid-word: it shrinks on one line instead.
                             .lineLimit(t.title.contains(" ") ? 2 : 1)
-                            .minimumScaleFactor(t.title.contains(" ") ? 0.85 : 0.7)
+                            .minimumScaleFactor(t.title.contains(" ") ? 0.92 : 0.8)
+                            .allowsTightening(true)
                             .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                         .foregroundColor(shownTab == t ? Theme.ink : Theme.textOnDark)
-                        .padding(.horizontal, 2)
+                        .padding(.horizontal, 5)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .modifier(ShopTabFace(selected: shownTab == t))
@@ -399,13 +402,15 @@ struct ShopView: View {
             .buttonStyle(.plain)
             .disabled(restoring)
 
-            Text(L("shop.note_odds"))
-                .font(Theme.font(10, .semibold))
-                .foregroundColor(Theme.textOnDarkSoft)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .fixedSize(horizontal: false, vertical: true)
+            // The odds note only where the tab sells random cards (packs); 12 pt, wraps instead of shrinking.
+            if tabSellsPacks {
+                Text(L("shop.note_odds"))
+                    .font(Theme.font(12, .semibold))
+                    .foregroundColor(Theme.textOnDarkSoft)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 6)
@@ -593,54 +598,121 @@ struct ShopView: View {
         return true
     }
 
-    /// Hero offer banner: ribbon title, big glowing chest on a sunburst, timer, contents, odds and buy button.
-    private var starterHero: some View {
+    /// Personalised hero offer (after the starter bundle is bought or expired).
+    private var heroOffer: ShopHeroOffer? {
+        ShopHeroOffer.pick(gemsRevealed: gemsRevealed, packsRevealed: visibleTabs.contains(.packs))
+    }
+
+    /// True when the current tab sells card packs (random cards): the odds note goes under the pager.
+    private var tabSellsPacks: Bool {
+        let heroPacks: Bool = {
+            guard shownTab == visibleTabs.first else { return false }
+            if showStarterHero { return true }
+            guard let o = heroOffer else { return false }
+            return PackType.allCases.contains { o.product.contents.packCount($0) > 0 }
+        }()
+        switch shownTab {
+        case .coins: return heroPacks || coinsItems.starter
+        case .packs: return heroPacks || packsItems.products.contains(.packRare)
+        default: return heroPacks
+        }
+    }
+
+    /// Upsell strip on the first page: the season pass gold track while a season runs, else the Restorers Club.
+    @ViewBuilder private var upsellStrip: some View {
+        if visibleTabs.contains(.passes), let pass = events.activePass, !events.hasGoldTrack(pass) {
+            ShopUpsellStrip(art: "ev_pass", title: L("pass.season.title"), subtitle: L("pass.buy_gold"), tint: .gold) {
+                AppRouter.shared.push(.event(pass.id))
+            }
+        } else if visibleTabs.contains(.vip), !economy.isVIP {
+            ShopUpsellStrip(art: "med_vip", title: L("vip.title"), subtitle: L("vip.subtitle"), tint: .purple) {
+                withAnimation(.easeOut(duration: 0.2)) { tab = .vip }
+            }
+        }
+    }
+
+    /// First page: the biggest hero layout that fits the page (with the upsell strip when there is room), down
+    /// to a compact one for iPhone SE under the home bars. The buy button is always fully on screen (no scroll).
+    @ViewBuilder private var heroPage: some View {
+        if showStarterHero {
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: 12) { starterHero(.full); upsellStrip }
+                starterHero(.full)
+                VStack(spacing: 12) { starterHero(.compact); upsellStrip }
+                starterHero(.compact)
+                starterHero(.mini)
+            }
+        } else if let offer = heroOffer {
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: 12) { ShopHeroOfferCard(offer: offer, artSize: 110); upsellStrip }
+                VStack(spacing: 12) { ShopHeroOfferCard(offer: offer, artSize: 84); upsellStrip }
+                ShopHeroOfferCard(offer: offer, artSize: 72)
+            }
+        }
+    }
+
+    enum HeroSize { case full, compact, mini }
+
+    /// Starter hero: ribbon, glowing chest on a sunburst with the value stamp (base-price value vs price),
+    /// countdown, contents grid (odds "%" only on the card pack, the one random item) and the buy button.
+    private func starterHero(_ size: HeroSize) -> some View {
         let contents = ProductID.starterPack.contents
         let art = ["ui_chest_gold_open", "ui_chest_gold", "it_pack_gold"].first { UIKitArt.has($0) }
-        return VStack(spacing: 10) {
-            KitRibbon(title: L("offer.starter"), fontSize: 20)
+        let artSide: CGFloat = size == .full ? 120 : (size == .compact ? 84 : 60)
+        let chest = ZStack {
+            ShopGlow().frame(width: artSide * 1.6, height: artSide * 1.45)
+            if let art {
+                KitImage(name: art)
+                    .frame(width: artSide, height: artSide)
+                    .shadow(color: Color(hex: "#FFC94A").opacity(0.8), radius: 12)
+            } else {
+                SymbolArt(ProductID.starterPack.symbolName, art: ProductID.starterPack.artName, size: artSide * 0.55,
+                          color: Theme.accentDark, weight: .bold)
+            }
+        }
+        .frame(width: artSide, height: artSide)
+        .overlay(alignment: .topTrailing) {
+            if let badge = ShopValue.badge(.starterPack) {
+                ShopValueBadge(text: badge, color: Theme.green, size: size == .mini ? 38 : 50)
+                    .directionalOffset(x: size == .mini ? 12 : 30, y: -4)
+            }
+        }
+        .juicePulse(size != .mini, amount: 0.03, period: 2.0)
+        let name = Text(L("product.starter_pack"))
+            .font(Theme.heading(size == .mini ? 20 : 24))
+            .foregroundColor(.white)
+            .shadow(color: .black.opacity(0.45), radius: 0, y: 2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        return VStack(spacing: size == .full ? 10 : 8) {
+            KitRibbon(title: L("offer.starter"), fontSize: size == .mini ? 17 : 20)
                 .padding(.top, -26)
-            ZStack {
-                if let art {
-                    KitImage(name: art)
-                        .frame(width: 130, height: 130)
-                        .shadow(color: Color(hex: "#FFC94A").opacity(0.8), radius: 14)
-                } else {
-                    SymbolArt(ProductID.starterPack.symbolName, art: ProductID.starterPack.artName, size: 70,
-                              color: Theme.accentDark, weight: .bold)
+            if size == .mini {
+                HStack(spacing: 12) {
+                    chest
+                    VStack(alignment: .leading, spacing: 6) {
+                        name
+                        if let exp = storeService.starterOfferExpiresAt { ShopCountdownPill(until: exp) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+            } else {
+                chest.frame(maxWidth: .infinity)
+                name
+                if let exp = storeService.starterOfferExpiresAt { ShopCountdownPill(until: exp, fontSize: 15) }
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 130)
-            .background(ShopGlow().frame(width: 220, height: 200))
-            .juicePulse(true, amount: 0.03, period: 2.0)
-            Text(L("product.starter_pack"))
-                .font(Theme.heading(24))
-                .foregroundColor(.white)
-                .shadow(color: .black.opacity(0.45), radius: 0, y: 2)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            if let exp = storeService.starterOfferExpiresAt {
-                HStack(spacing: 4) {
-                    TrackRewardCell.badgeArt("ui_badge_clock", fallback: "clock.fill", color: Theme.red)
-                    TimerLabel(until: exp, font: Theme.display(15), color: .white)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 3)
-                .background(Capsule().fill(Theme.red))
-            }
-            RewardRow(reward: contents, iconSize: 30, textColor: Theme.ink, wrap: true)
-                .padding(10)
+            ShopContentsGrid(reward: contents, columns: 4, iconSize: size == .full ? 30 : 24)
+                .padding(.horizontal, 8)
+                .padding(.vertical, size == .full ? 10 : 7)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.creamGradient))
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.gold, lineWidth: 1.5))
-            PackOddsButton(reward: contents, color: .white)
             BuyButton(product: .starterPack, placement: "shop_starter_hero")
                 .juiceGlint(true, period: 3)
         }
-        .padding(14)
-        .padding(.top, 14)
+        .padding(12)
+        .padding(.top, 12)
         .glossyTile(.purple, cornerRadius: 22, highlight: true)
-        .padding(.top, 18)
+        .padding(.top, 16)
     }
 
     private var starterCard: some View {
@@ -663,8 +735,7 @@ struct ShopView: View {
                 }
                 Spacer(minLength: 0)
             }
-            RewardRow(reward: ProductID.starterPack.contents, iconSize: 26, wrap: true)
-            PackOddsButton(reward: ProductID.starterPack.contents)
+            ShopContentsGrid(reward: ProductID.starterPack.contents, columns: 4, iconSize: 24)
             BuyButton(product: .starterPack, placement: "shop_starter")
         }
         .padding(12)
@@ -1109,9 +1180,18 @@ struct ProductTile: View {
         // Fill the row height so both tiles of a row are equally tall (Igor, Dec 11).
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .glossyTile(.gold, highlight: ribbon != nil)
+        // Value stamp from the base coin price ("+38%"), same place as on the gem tiles.
+        .overlay(alignment: .topLeading) {
+            if let badge = ShopValue.badge(product) {
+                ShopValueBadge(text: badge, color: Theme.green, size: 40)
+                    .directionalOffset(x: -8, y: -10)
+            }
+        }
         .overlay(alignment: .top) {
             if let ribbon {
-                ShopCornerRibbon(text: ribbon.text, color: ribbon.color).offset(y: -10)
+                ShopCornerRibbon(text: ribbon.text, color: ribbon.color)
+                    .offset(y: -10)
+                    .padding(.leading, ShopValue.badge(product) != nil ? 22 : 0)
             }
         }
     }
@@ -1284,9 +1364,20 @@ struct PackOddsButton: View {
                 for t in types { Album.shared.logOddsView(t) }
                 shown = true
             } label: {
-                Label(L("pack.odds"), systemImage: "percent")
-                    .font(Theme.font(13, .heavy))
-                    .foregroundColor(color)
+                HStack(spacing: 5) {
+                    Text("%")
+                        .font(Theme.display(12))
+                        .foregroundColor(Theme.ink)
+                        .frame(width: 20, height: 20)
+                        .background(Circle().fill(Theme.goldGradient))
+                        .overlay(Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1))
+                    Text(L("pack.odds"))
+                        .font(Theme.font(13, .heavy))
+                        .foregroundColor(color)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.9)
+                }
+                .frame(minHeight: 30)
             }
             .buttonStyle(.plain)
             .sheet(isPresented: $shown) {

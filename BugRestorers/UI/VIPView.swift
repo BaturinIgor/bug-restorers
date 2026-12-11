@@ -142,29 +142,39 @@ struct VIPView: View {
                     .font(Theme.font(13, .bold))
                     .foregroundColor(Theme.red)
             }
-            HStack(spacing: 10) {
-                if economy.canClaimVIPDaily {
-                    Button {
-                        if economy.claimVIPDaily() != nil {
-                            SoundEngine.shared.play(.coin)
-                            Haptics.shared.success()
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(L("vip.daily.claim"))
-                            GemIcon(size: 16)
-                            Text("+\(economy.vipDailyGems)")
-                        }
-                    }
-                    .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 15))
-                }
-                Button(L("vip.manage")) {
-                    Task { await storeService.showManageSubscriptions() }
-                }
-                .buttonStyle(BulgeButtonStyle(kind: .secondary, fontSize: 15))
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { memberButtons }
+                VStack(alignment: .leading, spacing: 8) { memberButtons }
             }
         }
         .creamPanel()
+    }
+
+    /// Claim gift + manage subscription; labels stay on one line (ja "サブスクリプションを管理" broke mid-word).
+    @ViewBuilder private var memberButtons: some View {
+        if economy.canClaimVIPDaily {
+            Button {
+                if economy.claimVIPDaily() != nil {
+                    SoundEngine.shared.play(.coin)
+                    Haptics.shared.success()
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(L("vip.daily.claim"))
+                    GemIcon(size: 16)
+                    Text("+\(economy.vipDailyGems)")
+                }
+            }
+            .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 15))
+        }
+        Button {
+            Task { await storeService.showManageSubscriptions() }
+        } label: {
+            Text(L("vip.manage"))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .buttonStyle(BulgeButtonStyle(kind: .secondary, fontSize: 15))
     }
 
     /// Perks as a two-column grid of painted icons with short captions (no long list to scroll).
@@ -198,11 +208,11 @@ struct VIPView: View {
         HStack(spacing: 6) {
             SymbolArt(symbol, art: Self.perkArt(symbol), size: 18, color: Theme.accentDark)
                 .frame(width: 28, height: 28)
+            // 12 pt floor, up to 3 lines (ru "+2 к запасу жизней, новая жизнь каждые 20 мин" was cut to "20…").
             Text(text)
                 .font(Theme.font(12, .bold))
                 .foregroundColor(Theme.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -250,7 +260,7 @@ struct VIPView: View {
         if pid == .vipYearly {
             // Sized to its text (de "Bester Wert" was cut to "Bester W…"): never truncates.
             Text(L("vip.best_value"))
-                .font(Theme.font(11, .heavy))
+                .font(Theme.font(12, .heavy))
                 .foregroundColor(.white)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
@@ -260,7 +270,7 @@ struct VIPView: View {
         }
         if isCurrent {
             Text(L("vip.current"))
-                .font(Theme.font(11, .heavy))
+                .font(Theme.font(12, .heavy))
                 .foregroundColor(Theme.ink)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
@@ -371,14 +381,15 @@ struct VIPView: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 14) { legalLinks; sep; restoreLinks }
                 .lineLimit(1).fixedSize()
+            // Two centered rows; each link stays on one line and shrinks a little (ja "サブスクリプショ/ン" wrapped
+            // mid-word when it was allowed a 2nd line).
             VStack(spacing: 6) {
                 HStack(spacing: 10) { legalLinks }
                 HStack(spacing: 10) { restoreLinks }
             }
-            .lineLimit(2)
-            .minimumScaleFactor(0.6)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)   // takes the 2nd line instead of "…"
         }
         .font(Theme.font(12, .bold))
         .foregroundColor(Theme.goldLight)

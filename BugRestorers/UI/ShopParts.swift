@@ -30,13 +30,18 @@ struct FitOrScroll<Content: View>: View {
 // MARK: - Pager
 
 /// Horizontal pager of screen-sized pages with round arrows and gold page dots (no endless vertical list).
+/// `fixedPage`: pages that size themselves to the page height (e.g. the hero offer picks its own compact
+/// layout with ViewThatFits) and must never fall back to a scroll that would hide their buy button.
 struct ShopPager<Page: Hashable, Content: View>: View {
     let pages: [Page]
+    let fixedPage: (Page) -> Bool
     let content: (Page) -> Content
     @State private var index = 0
 
-    init(pages: [Page], @ViewBuilder content: @escaping (Page) -> Content) {
+    init(pages: [Page], fixedPage: @escaping (Page) -> Bool = { _ in false },
+         @ViewBuilder content: @escaping (Page) -> Content) {
         self.pages = pages
+        self.fixedPage = fixedPage
         self.content = content
     }
 
@@ -44,8 +49,15 @@ struct ShopPager<Page: Hashable, Content: View>: View {
         VStack(spacing: 4) {
             TabView(selection: $index) {
                 ForEach(Array(pages.enumerated()), id: \.element) { i, page in
-                    FitOrScroll { content(page) }
-                        .tag(i)
+                    Group {
+                        if fixedPage(page) {
+                            content(page)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        } else {
+                            FitOrScroll { content(page) }
+                        }
+                    }
+                    .tag(i)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
