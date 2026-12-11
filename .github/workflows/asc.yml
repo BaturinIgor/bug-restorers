@@ -29,6 +29,12 @@ jobs:
               v=${n%%:*}; if [ -n "${!v}" ]; then echo "- ${n#*:}: set"; else echo "- ${n#*:}: MISSING"; fi
             done
           } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Store screenshots (branch store-shots)
+        if: startsWith(inputs.command, 'shots_push')
+        run: |
+          git fetch -q --depth 1 origin store-shots
+          mkdir -p store/screens && git --work-tree=store/screens checkout FETCH_HEAD -- .
+          find store/screens -name "*.jpg" | wc -l
       - name: Run
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
