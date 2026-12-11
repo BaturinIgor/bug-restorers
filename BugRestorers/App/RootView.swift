@@ -660,7 +660,11 @@ struct RootView: View {
                 OverlayHost(overlay: overlay)
                     // only the top overlay animates its decor; the ones under it are covered
                     .environment(\.decorPaused, decorPaused || index < router.overlays.count - 1)
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                    // Igor (Dec 11): full-screen pages (dice board etc.) first drew their background only down to
+                    // the camera notch, then jumped to full screen. A scale transition is a geometry effect, and
+                    // SwiftUI doesn't pass the safe area through it until it ends, so ignoresSafeArea backgrounds
+                    // snapped at the end. Fade only; popups keep their own pop-in inside.
+                    .transition(.opacity)
                     .zIndex(Double(10 + index))
             }
             if let f = shop.lastFailure {
