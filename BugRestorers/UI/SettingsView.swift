@@ -127,20 +127,27 @@ struct SettingsView: View {
             if showLanguages {
                 languagePopup.zIndex(1)
             }
+            if confirmDelete {
+                // Game confirm popup (no system alert).
+                GameChoicePopup(
+                    title: L("settings.delete_title"),
+                    message: L("settings.delete_message"),
+                    choices: [GameChoice(id: "delete", title: L("settings.delete_confirm"), kind: .red) {
+                        confirmDelete = false
+                        AppBootstrap.shared.deleteAllData()
+                        AppRouter.shared.popAll()
+                        AppRouter.shared.route = .consent
+                    }],
+                    onCancel: { confirmDelete = false }
+                )
+                .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                .zIndex(2)
+            }
         }
         .museumBackground("bg_office")
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: showLanguages)
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: confirmDelete)
         .onAppear { Analytics.screen("settings") }
-        .alert(L("settings.delete_title"), isPresented: $confirmDelete) {
-            Button(L("settings.delete_confirm"), role: .destructive) {
-                AppBootstrap.shared.deleteAllData()
-                AppRouter.shared.popAll()
-                AppRouter.shared.route = .consent
-            }
-            Button(L("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(L("settings.delete_message"))
-        }
     }
 
     private var appVersion: String {

@@ -100,6 +100,8 @@ struct GalleryView: View {
     @ObservedObject private var store = SaveStore.shared
     @State private var selected: GalleryHall = .hall(.renaissance)
     @State private var page = 0
+    /// Hall list popup (game popup instead of a system menu).
+    @State private var pickingHall = false
 
     private var halls: [GalleryHall] { Hall.allCases.map { GalleryHall.hall($0) } + [.masterpieces] }
 
@@ -145,6 +147,13 @@ struct GalleryView: View {
             .padding(.bottom, 8)
         }
         .padding(.top, 6)
+        .overlay {
+            if pickingHall {
+                hallPopup
+                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+            }
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: pickingHall)
         .onAppear(perform: claimHalls)
     }
 
@@ -164,15 +173,10 @@ struct GalleryView: View {
         let total = paintings(selected).count
         return HStack(spacing: 8) {
             hallArrow(back: true)
-            Menu {
-                ForEach(halls) { h in
-                    let t = paintings(h).count
-                    Button {
-                        select(h)
-                    } label: {
-                        Text(verbatim: t > 0 ? "\(h.title)  \(done(h))/\(t)" : h.title)
-                    }
-                }
+            Button {
+                SoundEngine.shared.play(.click)
+                Haptics.shared.selection()
+                pickingHall = true
             } label: {
                 HStack(spacing: 8) {
                     VStack(spacing: 0) {
@@ -199,8 +203,81 @@ struct GalleryView: View {
                 .overlay(Capsule().strokeBorder(Theme.goldLight, lineWidth: 2))
                 .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 2)
             }
+            .buttonStyle(.plain)
             hallArrow(back: false)
         }
+    }
+
+    /// Every hall as an equal tile (title + done/total), the current one ticked; tap selects and closes.
+    private var hallPopup: some View {
+        GeometryReader { geo in
+            let list = halls
+            let cols = geo.size.width > 600 ? 3 : 2
+            let rows = (list.count + cols - 1) / cols
+            let gap: CGFloat = 8
+            // The panel body: what is left of this screen area after the ribbon, the X and the margins.
+            let bodyH = max(200, geo.size.height - 140)
+            let rowH = max(44, min(64, (bodyH - gap * CGFloat(rows - 1)) / CGFloat(max(1, rows))))
+            Popup(title: L("museum.halls"), onClose: { pickingHall = false }) {
+                VStack(spacing: gap) {
+                    ForEach(Array(stride(from: 0, to: list.count, by: cols)), id: \.self) { start in
+                        HStack(spacing: gap) {
+                            ForEach(start..<(start + cols), id: \.self) { k in
+                                if k < list.count {
+                                    hallTile(list[k], height: rowH)
+                                } else {
+                                    Color.clear.frame(maxWidth: .infinity).frame(height: rowH)
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 4)
+                .padding(.bottom, 8)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+    }
+
+    private func hallTile(_ h: GalleryHall, height: CGFloat) -> some View {
+        let t = paintings(h).count
+        let current = h == selected
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button {
+            select(h)
+            pickingHall = false
+        } label: {
+            VStack(spacing: 1) {
+                Text(h.title)
+                    .font(Theme.heading(14))
+                    .foregroundColor(Theme.ink)
+                    .multilineTextAlignment(.center)
+                    .labelLines(h.title, 2, minScale: 0.86)
+                Text(verbatim: t > 0 ? "\(done(h))/\(t)" : "-")
+                    .font(Theme.display(13))
+                    .foregroundColor(current ? Theme.greenDark : Theme.inkSoft)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .background(shape.fill(current ? Theme.green.opacity(0.22) : Theme.cream))
+            .overlay(shape.strokeBorder(current ? Theme.green : Theme.goldDark.opacity(0.5), lineWidth: current ? 3 : 1.5))
+            .overlay(alignment: .topTrailing) {
+                if current {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(Theme.green)
+                        .background(Circle().fill(Color.white))
+                        .offset(x: 4, y: -4)
+                }
+            }
+            .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: t > 0 ? "\(h.title) \(done(h))/\(t)" : h.title))
     }
 
     private func hallArrow(back: Bool) -> some View {

@@ -420,18 +420,19 @@ struct AlbumSetView: View {
             }
         }
         .museumBackground("bg_collections")
-        .confirmationDialog(L("joker.title"), isPresented: Binding(get: { jokerCard != nil }, set: { if !$0 { jokerCard = nil } }),
-                            titleVisibility: .visible, presenting: jokerCard) { card in
-            if economy.canUseJoker(.silver, cardId: card.id) {
-                Button(LF("joker.use_silver", economy.jokerCount(.silver))) { useJoker(.silver, card) }
+        .overlay {
+            // Game popup (no system confirmation dialog): silver / gold joker for the missing card.
+            if let card = jokerCard {
+                GameChoicePopup(
+                    title: L("joker.title"),
+                    message: LF("joker.message", max(0, 3 - economy.jokersUsedThisSeason)),
+                    choices: jokerChoices(card),
+                    onCancel: { jokerCard = nil }
+                )
+                .transition(.opacity.combined(with: .scale(scale: 0.92)))
             }
-            if economy.canUseJoker(.gold, cardId: card.id) {
-                Button(LF("joker.use_gold", economy.jokerCount(.gold))) { useJoker(.gold, card) }
-            }
-            Button(L("common.cancel"), role: .cancel) {}
-        } message: { _ in
-            Text(LF("joker.message", max(0, 3 - economy.jokersUsedThisSeason)))
         }
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: jokerCard?.id)
         .onAppear {
             Analytics.screen("album_set")
             album.logAlbumOpen(setId: setId)
@@ -534,6 +535,21 @@ struct AlbumSetView: View {
                 }
         }
         .buttonStyle(.plain)
+    }
+
+    private func jokerChoices(_ card: CardDef) -> [GameChoice] {
+        var list: [GameChoice] = []
+        if economy.canUseJoker(.silver, cardId: card.id) {
+            list.append(GameChoice(id: "silver", title: LF("joker.use_silver", economy.jokerCount(.silver)), kind: .blue) {
+                useJoker(.silver, card)
+            })
+        }
+        if economy.canUseJoker(.gold, cardId: card.id) {
+            list.append(GameChoice(id: "gold", title: LF("joker.use_gold", economy.jokerCount(.gold)), kind: .primary) {
+                useJoker(.gold, card)
+            })
+        }
+        return list
     }
 
     private func useJoker(_ kind: JokerKind, _ card: CardDef) {

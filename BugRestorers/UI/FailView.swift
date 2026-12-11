@@ -368,36 +368,47 @@ struct PauseView: View {
     @State private var confirmExit = false
 
     var body: some View {
-        Popup(title: L("pause.title"), onClose: { withAnimation { controller.showPause = false } }) {
-            VStack(spacing: 12) {
-                HStack(spacing: 14) {
-                    toggle("speaker.wave.2.fill", off: "speaker.slash.fill", on: store.state.settings.soundOn, name: "sound")
-                    toggle("music.note", off: "music.note", on: store.state.settings.musicOn, name: "music")
-                    toggle("iphone.radiowaves.left.and.right", off: "iphone.slash", on: store.state.settings.vibrationOn, name: "vibration")
-                }
-                .padding(.bottom, 4)
+        ZStack {
+            Popup(title: L("pause.title"), onClose: { withAnimation { controller.showPause = false } }) {
+                VStack(spacing: 12) {
+                    HStack(spacing: 14) {
+                        toggle("speaker.wave.2.fill", off: "speaker.slash.fill", on: store.state.settings.soundOn, name: "sound")
+                        toggle("music.note", off: "music.note", on: store.state.settings.musicOn, name: "music")
+                        toggle("iphone.radiowaves.left.and.right", off: "iphone.slash", on: store.state.settings.vibrationOn, name: "vibration")
+                    }
+                    .padding(.bottom, 4)
 
-                PrimaryButton(L("pause.resume"), systemImage: "play.fill", kind: .green, fullWidth: true) {
-                    withAnimation { controller.showPause = false }
-                }
-                PrimaryButton(controller.bridge.restartCostsLife(controller.session) && !Economy.shared.hasUnlimitedLives
-                              ? L("pause.restart") + "  −1 ♥" : L("pause.restart"),
-                              systemImage: "arrow.counterclockwise", kind: .primary, fullWidth: true) {
-                    controller.restart()
-                }
-                if controller.launch.context != .tutorial {
-                    PrimaryButton(L("pause.exit"), systemImage: "door.left.hand.open", kind: .red, fullWidth: true) {
-                        confirmExit = true
+                    PrimaryButton(L("pause.resume"), systemImage: "play.fill", kind: .green, fullWidth: true) {
+                        withAnimation { controller.showPause = false }
+                    }
+                    PrimaryButton(controller.bridge.restartCostsLife(controller.session) && !Economy.shared.hasUnlimitedLives
+                                  ? L("pause.restart") + "  −1 ♥" : L("pause.restart"),
+                                  systemImage: "arrow.counterclockwise", kind: .primary, fullWidth: true) {
+                        controller.restart()
+                    }
+                    if controller.launch.context != .tutorial {
+                        PrimaryButton(L("pause.exit"), systemImage: "door.left.hand.open", kind: .red, fullWidth: true) {
+                            confirmExit = true
+                        }
                     }
                 }
             }
+            if confirmExit {
+                // Game confirm popup over the pause popup (no system alert).
+                GameChoicePopup(
+                    title: L("pause.exit_title"),
+                    message: L("pause.exit_message"),
+                    choices: [GameChoice(id: "exit", title: L("pause.exit_confirm"), kind: .red) {
+                        confirmExit = false
+                        controller.quit()
+                    }],
+                    onCancel: { confirmExit = false }
+                )
+                .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                .zIndex(1)
+            }
         }
-        .alert(L("pause.exit_title"), isPresented: $confirmExit) {
-            Button(L("pause.exit_confirm"), role: .destructive) { controller.quit() }
-            Button(L("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(L("pause.exit_message"))
-        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: confirmExit)
     }
 
     private func toggle(_ symbol: String, off: String, on: Bool, name: String) -> some View {

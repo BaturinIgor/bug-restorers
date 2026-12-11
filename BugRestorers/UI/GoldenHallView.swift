@@ -18,6 +18,10 @@ struct GoldenHallView: View {
     @State private var openTask: Int? = nil
     /// Legend picker for the pedestal (game popup, not a system sheet).
     @State private var choosingLegend = false
+    /// Wall slot whose painting picker (game popup) is open.
+    @State private var pickingSlot: Int? = nil
+    /// Per-slot "just hung" counters (bounce + sparks in the slot).
+    @State private var slotHung: [Int: Int] = [:]
 
     var body: some View {
         VStack(spacing: 10) {
@@ -28,7 +32,7 @@ struct GoldenHallView: View {
                 VStack(spacing: 12) {
                     GoldenHallStage(choosingLegend: $choosingLegend)
                         .frame(minHeight: 120, maxHeight: .infinity)
-                    GoldenSlotsGrid()
+                    GoldenSlotsGrid(picking: $pickingSlot, hung: $slotHung)
                     GoldenTasksGrid(openTask: $openTask)
                 }
                 .padding(.horizontal, 14)
@@ -71,8 +75,21 @@ struct GoldenHallView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.92)))
             }
         }
+        .overlay {
+            if let i = pickingSlot {
+                GoldenPaintingPicker(slot: i, onPick: { p in
+                    hall.setSlot(i, paintingId: p.id)
+                    slotHung[i, default: 0] += 1
+                    SoundEngine.shared.play(.stamp)
+                    Haptics.shared.success()
+                    pickingSlot = nil
+                }, onClose: { pickingSlot = nil })
+                .transition(.opacity.combined(with: .scale(scale: 0.92)))
+            }
+        }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: openTask)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: choosingLegend)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: pickingSlot)
         .onAppear {
             SoundEngine.shared.setMusicTheme(.goldenHall)
             let days = OnboardingDirector.shared.secondsSinceInstall / 86_400
@@ -212,8 +229,9 @@ struct GoldenHallStage: View {
 struct GoldenSlotsGrid: View {
     @ObservedObject private var hall = GoldenHall.shared
     @ObservedObject private var museum = Museum.shared
-    @State private var picking: Int?
-    @State private var hung: [Int: Int] = [:]
+    /// The slot whose painting picker is open (the popup lives in GoldenHallView, above the whole screen).
+    @Binding var picking: Int?
+    @Binding var hung: [Int: Int]
 
     private var goldPaintings: [Painting] {
         PaintingStore.shared.paintings.filter { museum.frameTier(paintingId: $0.id) == .gold }
@@ -241,21 +259,6 @@ struct GoldenSlotsGrid: View {
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black.opacity(0.4)))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 1.5))
-        .confirmationDialog(L("golden.pick_painting"), isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } }),
-                            titleVisibility: .visible) {
-            ForEach(goldPaintings, id: \.id) { p in
-                Button(p.localizedTitle) {
-                    if let i = picking {
-                        hall.setSlot(i, paintingId: p.id)
-                        hung[i, default: 0] += 1
-                        SoundEngine.shared.play(.stamp)
-                        Haptics.shared.success()
-                    }
-                    picking = nil
-                }
-            }
-            Button(L("common.cancel"), role: .cancel) {}
-        }
     }
 
     private func slot(_ i: Int) -> some View {
@@ -290,6 +293,96 @@ struct GoldenSlotsGrid: View {
             .buttonStyle(.plain)
         }
         .aspectRatio(1, contentMode: .fit)
+    }
+}
+
+/// Game popup (not a system dialog): the gold-framed paintings as thumbnails in one grid sized to fit
+/// the screen (no scroll); tap hangs the painting in the slot, the one already there is ticked.
+struct GoldenPaintingPicker: View {
+    let slot: Int
+    let onPick: (Painting) -> Void
+    let onClose: () -> Void
+    @ObservedObject private var hall = GoldenHall.shared
+    @ObservedObject private var museum = Museum.shared
+
+    private var goldPaintings: [Painting] {
+        PaintingStore.shared.paintings.filter { museum.frameTier(paintingId: $0.id) == .gold }
+    }
+
+    /// Popup body height: the screen minus the ribbon, margins and the dimmed border.
+    private static var contentHeight: CGFloat {
+        let h = UIScreen.main.bounds.height
+        return min(620, max(340, h - 260))
+    }
+
+    /// Columns and cell side that give the biggest thumbnails with every painting on screen.
+    private static func layout(count n: Int, width w: CGFloat, height h: CGFloat, gap: CGFloat) -> (cols: Int, side: CGFloat) {
+        var best = (cols: 1, side: CGFloat(0))
+        let count = max(1, n)
+        for c in 1...12 {
+            let rows = (count + c - 1) / c
+            let byW = (w - gap * CGFloat(c - 1)) / CGFloat(c)
+            let byH = (h - gap * CGFloat(rows - 1)) / CGFloat(rows)
+            let side = min(byW, byH, 130)
+            if side > best.side + 0.5 { best = (cols: c, side: side) }
+        }
+        return best
+    }
+
+    var body: some View {
+        let list = goldPaintings
+        let current = slot < hall.slots.count ? hall.slots[slot] : ""
+        Popup(title: L("golden.pick_painting"), onClose: onClose) {
+            GeometryReader { geo in
+                let gap: CGFloat = 8
+                let fit = Self.layout(count: list.count, width: geo.size.width, height: geo.size.height, gap: gap)
+                VStack(spacing: gap) {
+                    ForEach(Array(stride(from: 0, to: list.count, by: fit.cols)), id: \.self) { start in
+                        HStack(spacing: gap) {
+                            ForEach(list[start..<min(start + fit.cols, list.count)], id: \.id) { p in
+                                thumb(p, side: fit.side, chosen: p.id == current)
+                            }
+                        }
+                    }
+                }
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .center)
+            }
+            .frame(height: min(Self.contentHeight, Self.neededHeight(count: list.count)))
+            .padding(.horizontal, 4)
+            .padding(.bottom, 8)
+        }
+    }
+
+    /// A few paintings do not need the whole screen: about one tall row per three paintings.
+    private static func neededHeight(count n: Int) -> CGFloat {
+        let rows = CGFloat(max(1, (n + 2) / 3))
+        return max(140, rows * 118)
+    }
+
+    private func thumb(_ p: Painting, side: CGFloat, chosen: Bool) -> some View {
+        Button {
+            onPick(p)
+        } label: {
+            MuseumFrame(painting: p, tier: .gold, legendaryFrame: Showcase.shared.frame(for: p.id),
+                        size: max(10, side / 1.16 - 2))
+                .frame(width: side, height: side)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(chosen ? Theme.green.opacity(0.25) : Color.black.opacity(0.06)))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(chosen ? Theme.green : Color.clear, lineWidth: 3))
+                .overlay(alignment: .topTrailing) {
+                    if chosen {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundColor(Theme.green)
+                            .background(Circle().fill(Color.white))
+                            .offset(x: 5, y: -5)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(p.localizedTitle))
     }
 }
 
