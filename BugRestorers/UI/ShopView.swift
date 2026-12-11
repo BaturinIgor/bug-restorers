@@ -1418,48 +1418,97 @@ struct PackOddsButton: View {
     }
 }
 
-/// Odds table per pack type (same numbers as the pack_open "Odds" popup).
+/// Odds table per pack type (same numbers as the pack_open "Odds" popup), in the game's own style
+/// (Igor: the old system List looked like a settings screen, dark and foreign).
 struct PackOddsSheet: View {
     let types: [PackType]
     @ObservedObject private var album = Album.shared
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            List {
-                ForEach(types) { type in
-                    Section(type.displayName) {
-                        ForEach(Array(album.oddsTable(for: type).enumerated()), id: \.offset) { _, row in
-                            HStack {
-                                RarityStars(rarity: row.rarity, size: 14)
-                                Spacer()
-                                Text(String(format: "%.1f%%", row.percent))
-                                    .monospacedDigit()
-                            }
-                        }
-                        Text(LF("pack.odds_cards", album.cardsPerPack(type)))
-                        if album.guaranteedRarity(type) > 1 {
-                            Text(LF("pack.guaranteed", album.guaranteedRarity(type)))
-                        }
+        GeometryReader { geo in
+            VStack(spacing: 18) {
+                ZStack {
+                    KitRibbon(title: L("pack.odds"))
+                    HStack {
+                        Spacer()
+                        IconButton("xmark", size: 40, kind: .red) { dismiss() }
                     }
                 }
-                Section {
+                .padding(.top, 12)
+                ForEach(types) { type in
+                    card(type)
+                }
+                VStack(spacing: 6) {
                     if album.isGoldBlocked() {
                         Text(L("pack.gold_blocked"))
-                            .font(.footnote)
+                            .font(Theme.font(13, .bold))
+                            .foregroundColor(Theme.red)
                     }
                     Text(L("pack.dupes_note"))
-                        .font(.footnote)
+                        .font(Theme.font(14, .bold))
+                        .foregroundColor(Theme.inkSoft)
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .kitPanel(.small)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 24)
+            .frame(width: geo.size.width)
+            .frame(maxWidth: 520)
+            .frame(maxWidth: .infinity)
+        }
+        .museumBackground()
+    }
+
+    private func card(_ type: PackType) -> some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                KitImage(name: type == .gold ? "it_pack_gold" : type == .rare ? "it_pack_purple" : "it_pack_blue")
+                    .scaledToFit()
+                    .frame(width: 44, height: 44)
+                Text(type.displayName)
+                    .font(Theme.heading(22))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+            }
+            ForEach(Array(album.oddsTable(for: type).enumerated()), id: \.offset) { _, row in
+                HStack(spacing: 10) {
+                    RarityStars(rarity: row.rarity, size: 16)
+                        .frame(width: 104, alignment: .leading)
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.black.opacity(0.08))
+                            Capsule().fill(Theme.goldFrameGradient)
+                                .frame(width: max(8, g.size.width * CGFloat(min(row.percent, 100)) / 100))
+                        }
+                    }
+                    .frame(height: 10)
+                    Text(String(format: "%.1f%%", row.percent))
+                        .font(Theme.display(16))
+                        .foregroundColor(Theme.ink)
+                        .monospacedDigit()
+                        .frame(width: 62, alignment: .trailing)
                 }
             }
-            .navigationTitle(L("pack.odds"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(L("common.close")) { dismiss() }
-                }
+            Divider().overlay(Theme.gold.opacity(0.5))
+            Text(LF("pack.odds_cards", album.cardsPerPack(type)))
+                .font(Theme.font(15, .heavy))
+                .foregroundColor(Theme.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if album.guaranteedRarity(type) > 1 {
+                Text(LF("pack.guaranteed", album.guaranteedRarity(type)))
+                    .font(Theme.font(15, .heavy))
+                    .foregroundColor(Theme.accentDark)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .kitPanel(.popup)
     }
 }
 
