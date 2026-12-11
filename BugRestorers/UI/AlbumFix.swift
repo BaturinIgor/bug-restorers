@@ -54,6 +54,7 @@ struct AlbumGroupTabs: View {
                 icon()
                 Text(text)
                     .font(Theme.display(15))
+                    .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .fixedSize()

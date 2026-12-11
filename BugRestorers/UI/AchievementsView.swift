@@ -101,6 +101,8 @@ struct AchievementsView: View {
                 } label: {
                     HStack(spacing: 5) {
                         SymbolArt(c.symbol, art: c.art, size: on ? 26 : 22, color: on ? Theme.ink : Theme.textOnDark)
+                            // Fixed box: the bigger selected icon must not change the tab's width.
+                            .frame(width: 36, height: 36)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(c.title)
                                 .font(Theme.font(13, .heavy))
@@ -108,6 +110,7 @@ struct AchievementsView: View {
                                 .minimumScaleFactor(0.75)
                             Text("\(done)/\(list.count)")
                                 .font(Theme.display(12))
+                                .monospacedDigit()
                                 .opacity(0.85)
                         }
                     }

@@ -367,7 +367,8 @@ struct ShopView: View {
                 } label: {
                     VStack(spacing: 2) {
                         SymbolArt(t.symbol, art: t.art, size: shownTab == t ? 24 : 20, color: shownTab == t ? Theme.ink : Theme.textOnDark)
-                            .frame(height: 32)
+                            // Fixed box: the bigger selected icon must not change the tab's width.
+                            .frame(width: 34, height: 32)
                         // Readable floor (~11 pt): a label that still does not fit wraps to a 2nd line instead
                         // of shrinking to ~8 pt (de / nl / sv / pl / ru / uk / th screenshots).
                         Text(t.title)

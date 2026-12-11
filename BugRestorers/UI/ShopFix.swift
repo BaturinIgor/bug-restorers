@@ -43,6 +43,12 @@ struct ShopTabsLayout: Layout {
         let free = max(0, total - spacing * CGFloat(max(0, subviews.count - 1)))
         let sum = ideal.reduce(0, +)
         guard sum > 0, !subviews.isEmpty else { return ideal }
+        // Equal columns whenever every label fits its equal share: the tabs look like one even row and no tab
+        // changes width with the selection. Only labels too long for an equal share get a larger column.
+        let equal = free / CGFloat(subviews.count)
+        if (ideal.max() ?? 0) <= equal {
+            return ideal.map { _ in equal }
+        }
         if sum <= free {
             let extra = (free - sum) / CGFloat(subviews.count)
             return ideal.map { $0 + extra }
