@@ -453,7 +453,8 @@ struct HallBeforeAfter: View {
                 crop(dusty, stage: stage, ox: ox, oy: oy, restored: false)
                 Group {
                     if UIKitArt.has("board_arrow") {
-                        KitImage(name: "board_arrow").frame(width: 26, height: 26)
+                        // The painted arrow points up; turned to read "before -> after" (Igor build 103).
+                        KitImage(name: "board_arrow").frame(width: 26, height: 26).rotationEffect(.degrees(90))
                     } else {
                         Image(systemName: "arrow.right").font(.system(size: 20, weight: .black)).foregroundColor(Theme.goldDark)
                     }
