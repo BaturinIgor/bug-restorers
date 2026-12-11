@@ -2828,3 +2828,208 @@ A sheet of 3 game UI icons in one row with wide magenta gaps: 1) two overlapping
 ```
 Using the attached medal as the exact style reference (same gold medal shape and burgundy ribbon), draw a sheet of 4 medals in one row with wide magenta gaps, centred on: 1) a quill pen, 2) a sun, 3) a key, 4) a bell. Same size and style, no text, solid flat magenta #FF00FF background. Wide 2048x512.
 ```
+
+## Часть 16. «Теплица» (11 дек, docs/16-greenhouse.md)
+
+Общий стиль для всех: warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, centered, no text, solid flat magenta #FF00FF background (кроме фона 357). Листы режем `python3 tools/cut_sheet.py <лист>.png BugRestorers/Resources/UIArt <имена через запятую>` в порядке слева направо. Код подхватывает файлы по именам автоматически (`UIKitArt.has`), до этого рисует градиентные заглушки.
+
+### 357. Фон теплицы → `bg_greenhouse.jpg`
+```
+Vertical mobile game background, interior of a Victorian glass greenhouse wing of an old museum: wrought-iron arches painted cream and gold, glass roof panes with warm morning sunlight beams, hanging ferns and ivy at the top corners, terracotta tiles on the floor, soft blurred potted palms at the sides, the central area calm and slightly darker so a 3x3 grid of flower pots reads on top. Warm antique museum casual game art, glossy, soft rim light, painterly, no text, no characters. Portrait 1080x1920.
+```
+### 358. Медальон на главной → `med_greenhouse.png`
+```
+A round gold-framed medallion icon showing a tiny glass greenhouse with a curved roof, a blooming pink flower and a small ladybug inside, warm glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 359. Горшки: пустой и «готово» → `gh_pots_sheet.png` → `gh_pot`, `gh_pot_ready`
+```
+A sheet of 2 terracotta flower pots side by side with wide magenta gaps, front view, slightly from above, filled with dark rich soil: 1) a plain glossy terracotta pot with a thin gold rim, 2) the same pot with a glowing golden rim and a few gold sparkles (ready to harvest). Same size, same perspective, no plants. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x1024.
+```
+### 360. Растение «daisy», 4 стадии → `gh_daisy_sheet.png` → `gh_daisy_1`, `gh_daisy_2`, `gh_daisy_3`, `gh_daisy_4`
+```
+A sheet of 4 growth stages of a white daisy with a golden centre in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 361. Растение «cornflower», 4 стадии → `gh_cornflower_sheet.png` → `gh_cornflower_1`, `gh_cornflower_2`, `gh_cornflower_3`, `gh_cornflower_4`
+```
+A sheet of 4 growth stages of a bright blue cornflower in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 362. Растение «clover», 4 стадии → `gh_clover_sheet.png` → `gh_clover_1`, `gh_clover_2`, `gh_clover_3`, `gh_clover_4`
+```
+A sheet of 4 growth stages of a pink clover flower head with trefoil leaves in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 363. Растение «bellflower», 4 стадии → `gh_bellflower_sheet.png` → `gh_bellflower_1`, `gh_bellflower_2`, `gh_bellflower_3`, `gh_bellflower_4`
+```
+A sheet of 4 growth stages of a violet bellflower with nodding bells in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 364. Растение «poppy», 4 стадии → `gh_poppy_sheet.png` → `gh_poppy_1`, `gh_poppy_2`, `gh_poppy_3`, `gh_poppy_4`
+```
+A sheet of 4 growth stages of a scarlet red poppy with a black centre in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 365. Растение «dandelion», 4 стадии → `gh_dandelion_sheet.png` → `gh_dandelion_1`, `gh_dandelion_2`, `gh_dandelion_3`, `gh_dandelion_4`
+```
+A sheet of 4 growth stages of a yellow dandelion (last stage: fluffy white seed clock) in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 366. Растение «forgetmenot», 4 стадии → `gh_forgetmenot_sheet.png` → `gh_forgetmenot_1`, `gh_forgetmenot_2`, `gh_forgetmenot_3`, `gh_forgetmenot_4`
+```
+A sheet of 4 growth stages of a cluster of tiny sky-blue forget-me-nots with yellow eyes in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 367. Растение «buttercup», 4 стадии → `gh_buttercup_sheet.png` → `gh_buttercup_1`, `gh_buttercup_2`, `gh_buttercup_3`, `gh_buttercup_4`
+```
+A sheet of 4 growth stages of a glossy golden buttercup in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 368. Растение «tulip», 4 стадии → `gh_tulip_sheet.png` → `gh_tulip_1`, `gh_tulip_2`, `gh_tulip_3`, `gh_tulip_4`
+```
+A sheet of 4 growth stages of a coral-pink tulip in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 369. Растение «rose», 4 стадии → `gh_rose_sheet.png` → `gh_rose_1`, `gh_rose_2`, `gh_rose_3`, `gh_rose_4`
+```
+A sheet of 4 growth stages of a deep red garden rose in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 370. Растение «peony», 4 стадии → `gh_peony_sheet.png` → `gh_peony_1`, `gh_peony_2`, `gh_peony_3`, `gh_peony_4`
+```
+A sheet of 4 growth stages of a lush pale-pink peony in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 371. Растение «lavender», 4 стадии → `gh_lavender_sheet.png` → `gh_lavender_1`, `gh_lavender_2`, `gh_lavender_3`, `gh_lavender_4`
+```
+A sheet of 4 growth stages of purple lavender spikes in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 372. Растение «sunflower», 4 стадии → `gh_sunflower_sheet.png` → `gh_sunflower_1`, `gh_sunflower_2`, `gh_sunflower_3`, `gh_sunflower_4`
+```
+A sheet of 4 growth stages of a big sunflower with a brown centre in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 373. Растение «iris», 4 стадии → `gh_iris_sheet.png` → `gh_iris_1`, `gh_iris_2`, `gh_iris_3`, `gh_iris_4`
+```
+A sheet of 4 growth stages of an indigo iris with a yellow beard in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 374. Растение «lily», 4 стадии → `gh_lily_sheet.png` → `gh_lily_1`, `gh_lily_2`, `gh_lily_3`, `gh_lily_4`
+```
+A sheet of 4 growth stages of a cream-white lily with orange stamens in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 375. Растение «hyacinth», 4 стадии → `gh_hyacinth_sheet.png` → `gh_hyacinth_1`, `gh_hyacinth_2`, `gh_hyacinth_3`, `gh_hyacinth_4`
+```
+A sheet of 4 growth stages of a lilac hyacinth spike in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 376. Растение «camellia», 4 стадии → `gh_camellia_sheet.png` → `gh_camellia_1`, `gh_camellia_2`, `gh_camellia_3`, `gh_camellia_4`
+```
+A sheet of 4 growth stages of a red camellia with a golden centre in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 377. Растение «fuchsia», 4 стадии → `gh_fuchsia_sheet.png` → `gh_fuchsia_1`, `gh_fuchsia_2`, `gh_fuchsia_3`, `gh_fuchsia_4`
+```
+A sheet of 4 growth stages of a magenta-and-purple hanging fuchsia (keep it clearly separated from the magenta background with a thin dark outline) in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 378. Растение «hibiscus», 4 стадии → `gh_hibiscus_sheet.png` → `gh_hibiscus_1`, `gh_hibiscus_2`, `gh_hibiscus_3`, `gh_hibiscus_4`
+```
+A sheet of 4 growth stages of an orange-red hibiscus with a long stamen in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 379. Растение «gardenia», 4 стадии → `gh_gardenia_sheet.png` → `gh_gardenia_1`, `gh_gardenia_2`, `gh_gardenia_3`, `gh_gardenia_4`
+```
+A sheet of 4 growth stages of an ivory gardenia in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 380. Растение «passionflower», 4 стадии → `gh_passionflower_sheet.png` → `gh_passionflower_1`, `gh_passionflower_2`, `gh_passionflower_3`, `gh_passionflower_4`
+```
+A sheet of 4 growth stages of a violet passionflower with green filaments in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 381. Растение «magnolia», 4 стадии → `gh_magnolia_sheet.png` → `gh_magnolia_1`, `gh_magnolia_2`, `gh_magnolia_3`, `gh_magnolia_4`
+```
+A sheet of 4 growth stages of a blush-pink magnolia on a small branch in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 382. Растение «jasmine», 4 стадии → `gh_jasmine_sheet.png` → `gh_jasmine_1`, `gh_jasmine_2`, `gh_jasmine_3`, `gh_jasmine_4`
+```
+A sheet of 4 growth stages of a sprig of white jasmine stars in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 383. Растение «begonia», 4 стадии → `gh_begonia_sheet.png` → `gh_begonia_1`, `gh_begonia_2`, `gh_begonia_3`, `gh_begonia_4`
+```
+A sheet of 4 growth stages of a coral begonia cluster in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 384. Растение «orchid», 4 стадии → `gh_orchid_sheet.png` → `gh_orchid_1`, `gh_orchid_2`, `gh_orchid_3`, `gh_orchid_4`
+```
+A sheet of 4 growth stages of a lilac phalaenopsis orchid in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 385. Растение «strelitzia», 4 стадии → `gh_strelitzia_sheet.png` → `gh_strelitzia_1`, `gh_strelitzia_2`, `gh_strelitzia_3`, `gh_strelitzia_4`
+```
+A sheet of 4 growth stages of an orange-and-blue bird of paradise flower in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 386. Растение «lotus», 4 стадии → `gh_lotus_sheet.png` → `gh_lotus_1`, `gh_lotus_2`, `gh_lotus_3`, `gh_lotus_4`
+```
+A sheet of 4 growth stages of a pink lotus on a lily pad in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 387. Растение «anthurium», 4 стадии → `gh_anthurium_sheet.png` → `gh_anthurium_1`, `gh_anthurium_2`, `gh_anthurium_3`, `gh_anthurium_4`
+```
+A sheet of 4 growth stages of a glossy red anthurium heart with a cream spadix in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 388. Растение «bromeliad», 4 стадии → `gh_bromeliad_sheet.png` → `gh_bromeliad_1`, `gh_bromeliad_2`, `gh_bromeliad_3`, `gh_bromeliad_4`
+```
+A sheet of 4 growth stages of a pink-red bromeliad rosette in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 389. Растение «plumeria», 4 стадии → `gh_plumeria_sheet.png` → `gh_plumeria_1`, `gh_plumeria_2`, `gh_plumeria_3`, `gh_plumeria_4`
+```
+A sheet of 4 growth stages of a white-and-yellow plumeria cluster in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 390. Растение «heliconia», 4 стадии → `gh_heliconia_sheet.png` → `gh_heliconia_1`, `gh_heliconia_2`, `gh_heliconia_3`, `gh_heliconia_4`
+```
+A sheet of 4 growth stages of a red-and-yellow hanging heliconia in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 391. Растение «protea», 4 стадии → `gh_protea_sheet.png` → `gh_protea_1`, `gh_protea_2`, `gh_protea_3`, `gh_protea_4`
+```
+A sheet of 4 growth stages of a pink king protea in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 392. Растение «moonflower», 4 стадии → `gh_moonflower_sheet.png` → `gh_moonflower_1`, `gh_moonflower_2`, `gh_moonflower_3`, `gh_moonflower_4`
+```
+A sheet of 4 growth stages of a glowing pale-blue moonflower with soft silver light in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 393. Растение «starlily», 4 стадии → `gh_starlily_sheet.png` → `gh_starlily_1`, `gh_starlily_2`, `gh_starlily_3`, `gh_starlily_4`
+```
+A sheet of 4 growth stages of a golden lily with a star-shaped glow and tiny sparkles in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 394. Растение «crystalrose», 4 стадии → `gh_crystalrose_sheet.png` → `gh_crystalrose_1`, `gh_crystalrose_2`, `gh_crystalrose_3`, `gh_crystalrose_4`
+```
+A sheet of 4 growth stages of a translucent crystal-blue rose with facets in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 395. Растение «fernflower», 4 стадии → `gh_fernflower_sheet.png` → `gh_fernflower_1`, `gh_fernflower_2`, `gh_fernflower_3`, `gh_fernflower_4`
+```
+A sheet of 4 growth stages of a legendary fiery fern flower glowing orange in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 396. Растение «goldlotus», 4 стадии → `gh_goldlotus_sheet.png` → `gh_goldlotus_1`, `gh_goldlotus_2`, `gh_goldlotus_3`, `gh_goldlotus_4`
+```
+A sheet of 4 growth stages of a lotus of polished gold in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 397. Растение «dragonorchid», 4 стадии → `gh_dragonorchid_sheet.png` → `gh_dragonorchid_1`, `gh_dragonorchid_2`, `gh_dragonorchid_3`, `gh_dragonorchid_4`
+```
+A sheet of 4 growth stages of a dark-red orchid shaped like a dragon head, amber glow in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 398. Растение «aurora», 4 стадии → `gh_aurora_sheet.png` → `gh_aurora_1`, `gh_aurora_2`, `gh_aurora_3`, `gh_aurora_4`
+```
+A sheet of 4 growth stages of a flower whose petals shimmer green-violet like the northern lights in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 399. Растение «queenofnight», 4 стадии → `gh_queenofnight_sheet.png` → `gh_queenofnight_1`, `gh_queenofnight_2`, `gh_queenofnight_3`, `gh_queenofnight_4`
+```
+A sheet of 4 growth stages of a large white night-blooming cactus flower with a soft violet glow in one row with wide magenta gaps, each a separate plant WITHOUT a pot, standing on an invisible ground line at the bottom, same scale: 1) a tiny green sprout with two leaves, 2) a young stem with leaves and a closed bud, 3) a half-open flower, 4) the flower in full bloom, lush and glossy, with a soft golden glow. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2048x512.
+```
+### 400. Пакетики семян по разделам → `gh_seeds_sheet.png` → `gh_seed_t1` … `gh_seed_t5`
+```
+A sheet of 5 small paper seed packets in one row with wide magenta gaps, vintage botanical style with a blank label area: 1) green meadow packet with a daisy sketch, 2) pink garden packet with a rose sketch, 3) orange orangery packet with a camellia sketch, 4) teal tropics packet with an orchid sketch, 5) deep purple legendary packet with gold foil edges and a glowing star flower sketch. No letters. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 2560x512.
+```
+### 401. Лейка → `gh_watering_can.png`
+```
+An antique copper-and-brass watering can with a rose spout, tilted slightly forward, glossy highlights, a few glittering water drops falling from the spout. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 402. Иконки: нектар, лепесток, семечко дня → `gh_icons_sheet.png` → `gh_icon_nectar`, `gh_icon_petal`, `gh_seed_gift`
+```
+A sheet of 3 game currency icons in one row with wide magenta gaps: 1) a small glass drop-shaped vial of glowing golden nectar with a cork, 2) a single glossy pink rose petal with a dewdrop, 3) a tiny burlap seed pouch tied with a red ribbon and a gift tag shape, one golden seed peeking out. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Wide 1536x512.
+```
+### 403. Книга гербария → `gh_herbarium_book.png`
+```
+A thick antique herbarium book with a green leather cover, gold corner fittings and a pressed flower embossed on the cover, a ribbon bookmark. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 404. Страница гербария → `gh_herbarium_page.png`
+```
+A blank aged parchment page of an antique herbarium, landscape, faint pencil grid of 4 x 2 rounded frames for pressed flowers, delicate vine ornaments in the corners, soft vignette, flat even lighting so content reads on top. No text. Landscape 1536x1024, fill the whole image (no magenta).
+```
+### 405. Жук-гость у редкого цветка → `gh_visitor_bug.png`
+```
+A cute little iridescent beetle with open translucent wings in flight, gold and emerald shell, big friendly eyes, matching our bug heroes. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```
+### 406. Медальон финальной награды (тепличная пчёлка) → `gh_bee_medallion.png`
+```
+A round gold-framed medallion with a cute fluffy bee wearing a tiny wreath of pink flowers, green-and-pink tones, sparkles, legendary reward feel. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Square 1024x1024.
+```

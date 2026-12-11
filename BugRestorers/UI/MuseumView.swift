@@ -280,6 +280,7 @@ struct MuseumView: View {
                     piggySlot
                     parcelSlot
                     goldenSlot
+                    GreenhouseSlot()   // «Теплица» (GreenhouseParts.swift)
                 }
                 .frame(width: HomeLayout.railWidth)
             }

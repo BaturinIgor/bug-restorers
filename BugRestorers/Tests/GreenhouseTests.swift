@@ -240,7 +240,7 @@ final class GreenhouseTests: XCTestCase {
     }
 
     func testPetalsBuyPacksAndNectarBuysLives() {
-        store.update { $0.greenhouse.petals = 45; $0.greenhouse.nectar = 20; $0.lives = 1 }
+        store.update { $0.greenhouse.petals = 45; $0.greenhouse.nectar = 20; $0.lives = 1; $0.lifeRegenAnchor = Date() }
         let offer = gh.config.petalPacks[0]
         XCTAssertTrue(gh.exchangePetals(offer))
         XCTAssertEqual(gh.state.petals, 45 - offer.petals)
