@@ -532,11 +532,20 @@ struct EventBackground: View {
         if let bg = EventArt.background(event) {
             ZStack {
                 Theme.background
+                // Build 103 (winter board: the backdrop jumped once ~0.5 s after opening): the art was sized to this
+                // view's own frame, which settles a beat after the overlay appears (safe-area extension of a
+                // background under the opening transition), so the aspect-filled picture rescaled and moved.
+                // Like `MuseumBackground`, it is now laid out at the full screen size and pinned to the screen,
+                // so the first frame is the final one whatever the host frame does.
                 GeometryReader { geo in
+                    let screen = Self.screenSize ?? geo.size
+                    let f = geo.frame(in: .global)
                     Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
-                        .frame(width: geo.size.width, height: geo.size.height)
+                        .frame(width: screen.width, height: screen.height)
                         .clipped()
+                        .position(x: screen.width / 2 - f.minX, y: screen.height / 2 - f.minY)
                 }
+                .clipped()
                 // keep the light text readable over the snowy scene (its calm centre stays visible)
                 LinearGradient(colors: [Color.black.opacity(0.5), Color.black.opacity(0.15), Color.black.opacity(0.55)],
                                startPoint: .top, endPoint: .bottom)
@@ -545,6 +554,13 @@ struct EventBackground: View {
         } else {
             MuseumBackground()
         }
+    }
+
+    /// Size of the screen the app runs on (nil without a window scene).
+    private static var screenSize: CGSize? {
+        let size = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen.bounds.size
+        guard let size, size.width > 0, size.height > 0 else { return nil }
+        return size
     }
 }
 
