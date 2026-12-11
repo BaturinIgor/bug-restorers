@@ -295,6 +295,37 @@ final class DigBoardEventTests: XCTestCase {
         XCTAssertNil(events.rollBoardDice(e), "no rolls left")
     }
 
+    func testBoardMultiplierSpendsRollsAndMultipliesOnlyTheTile() {
+        XCTAssertEqual(BoardMultiplier.available(rolls: 1), [1])
+        XCTAssertEqual(BoardMultiplier.available(rolls: 6), [1, 2, 3, 5])
+        XCTAssertEqual(BoardMultiplier.available(rolls: 49), [1, 2, 3, 5], "x10 only from 50 rolls")
+        XCTAssertEqual(BoardMultiplier.available(rolls: 50), [1, 2, 3, 5, 10])
+        let now = Date()
+        let e = LiveEventDef(id: "board_m", type: "board", start: now.addingTimeInterval(-3600), end: now.addingTimeInterval(86_400), params: ["laps": .number(15)])
+        events.nowOverride = now
+        events.startTokenEvent(e)
+        economy.earn(.coins, 5_000, source: .other)
+        store.update { $0.events["board_m"]?.tokens = 4 }
+        XCTAssertNil(events.rollBoardDice(e, multiplier: 5), "x5 needs 5 rolls in hand")
+        store.update { $0.events["board_m"]?.tokens = 60 }
+        var checked = 0
+        for _ in 0..<8 {
+            let before = events.eventTokenCount(e)
+            let pos = events.boardState(e).position
+            guard let m = events.rollBoardDice(e, multiplier: 5) else { break }
+            XCTAssertEqual(m.multiplier, 5)
+            XCTAssertEqual(m.from, pos)
+            // Movement is the plain dice value (no multiplier on steps).
+            XCTAssertLessThanOrEqual(m.roll, 6)
+            let spent = before - events.eventTokenCount(e)
+            if !m.extraRoll && m.reward.eventTokens == 0 { XCTAssertEqual(spent, 5) }
+            if m.reward.coins > 0 { XCTAssertEqual(m.reward.coins % 5, 0, "tile coins multiplied") ; checked += 1 }
+        }
+        store.update { $0.events["board_m"]?.tokens = 10 }
+        XCTAssertEqual(events.rollBoardDice(e, multiplier: 7)?.multiplier, 1, "unknown multiplier falls back to x1")
+        _ = checked
+    }
+
     // MARK: Board lap milestones (BoardMilestones.swift)
 
     func testBoardMilestoneLadderAndGrandPrizeIsNeverSold() {

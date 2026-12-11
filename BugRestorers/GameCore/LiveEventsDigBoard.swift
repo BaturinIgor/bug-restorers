@@ -373,6 +373,17 @@ struct BoardMove: Equatable {
     var reward: RewardBundle
     /// Coins lost on a trap.
     var coinsLost: Int = 0
+    /// Roll multiplier used (x1/x2/x3/x5/x10): rolls spent and the tile reward / trap loss multiplied.
+    /// Movement and lap rewards are never multiplied.
+    var multiplier: Int = 1
+}
+
+/// Roll multiplier (Igor, Dec 11: x2, x3, x5, x10; x10 from 50 rolls in hand).
+enum BoardMultiplier {
+    static let all = [1, 2, 3, 5, 10]
+    /// Rolls the player must hold for a multiplier to be offered.
+    static func unlockRolls(_ m: Int) -> Int { m == 10 ? 50 : m }
+    static func available(rolls: Int) -> [Int] { all.filter { rolls >= unlockRolls($0) } }
 }
 
 enum BoardRules {
@@ -730,22 +741,26 @@ extension LiveEvents {
     }
 
     /// Rolls the dice (1 roll), moves the token and grants tile / lap rewards. Nil without rolls.
-    func rollBoardDice(_ e: LiveEventDef) -> BoardMove? {
-        guard e.kind == .board, e.isActive(at: now), eventTokenCount(e) >= 1 else { return nil }
+    func rollBoardDice(_ e: LiveEventDef, multiplier: Int = 1) -> BoardMove? {
+        let mult = BoardMultiplier.all.contains(multiplier) ? multiplier : 1
+        guard e.kind == .board, e.isActive(at: now), eventTokenCount(e) >= BoardMultiplier.unlockRolls(mult) else { return nil }
         startTokenEvent(e)
         var s = boardState(e)
         let lapsBefore = s.laps
         let roll = boardDice(e, index: s.rolls)
         var move = BoardEngine.move(state: &s, roll: roll)
+        move.multiplier = mult
+        move.reward = move.reward.multiplied(by: mult)
         let updated = s
         let extra = move.extraRoll
         mutate(e) { q in
             q.board = updated
-            q.tokens -= 1
-            if extra { q.tokens += 1 }
+            q.tokens -= mult
+            // An extra-roll tile refunds the roll at the same multiplier.
+            if extra { q.tokens += mult }
         }
         if move.tile == .trap {
-            let lose = min(BoardRules.trapCoins, economy.balance(.coins))
+            let lose = min(BoardRules.trapCoins * mult, economy.balance(.coins))
             if lose > 0 && economy.spend(.coins, lose, item: "board_trap") { move.coinsLost = lose }
         }
         if !move.reward.isEmpty { economy.grant(move.reward, source: .event) }

@@ -79,6 +79,8 @@ struct BoardEventView: View {
     @State private var ribbonText: String? = nil
     /// Milestone celebrated last (its packs open when its popup closes).
     @State private var celebratedLap: Int? = nil
+    /// Chosen roll multiplier (x1 by default; falls back when the rolls in hand no longer cover it).
+    @State private var multiplier = 1
 
     private var canBuy: Bool { event.isActive(at: events.now) && events.tokenPacksLeft(event) > 0 }
 
@@ -254,9 +256,25 @@ struct BoardEventView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
-                BoardRollButton(title: L("board.roll"), height: min(62, cell * 1.2), enabled: !rolling,
-                                glowing: !rolling && events.eventTokenCount(event) > 0) { roll() }
-                    .disabled(rolling)
+                let rollsInHand = events.eventTokenCount(event)
+                let mults = BoardMultiplier.available(rolls: rollsInHand)
+                let mult = mults.contains(multiplier) ? multiplier : 1
+                HStack(spacing: cell * 0.15) {
+                    BoardRollButton(title: mult > 1 ? "\(L("board.roll")) x\(mult)" : L("board.roll"),
+                                    height: min(62, cell * 1.2), enabled: !rolling,
+                                    glowing: !rolling && rollsInHand > 0) { roll() }
+                        .disabled(rolling)
+                    if mults.count > 1 {
+                        BoardMultiplierChip(value: mult, size: min(56, cell * 1.1)) {
+                            let i = mults.firstIndex(of: mult) ?? 0
+                            Haptics.shared.selection()
+                            withAnimation(.spring(response: 0.25, dampingFraction: 0.55)) {
+                                multiplier = mults[(i + 1) % mults.count]
+                            }
+                        }
+                        .disabled(rolling)
+                    }
+                }
                 nextLapReward(state: state, cell: cell)
                     .frame(maxWidth: cell * 5.2)
                     .allowsHitTesting(false)
@@ -434,7 +452,9 @@ struct BoardEventView: View {
         finishPresentation()
         let before = events.boardState(event)
         let reachedBefore = Set(before.milestones + before.pendingMilestones)
-        guard let move = events.rollBoardDice(event) else {
+        let mults = BoardMultiplier.available(rolls: events.eventTokenCount(event))
+        let mult = mults.contains(multiplier) ? multiplier : 1
+        guard let move = events.rollBoardDice(event, multiplier: mult) else {
             Haptics.shared.warning()
             AppRouter.shared.showToast(L("board.no_rolls"))
             return
@@ -722,4 +742,33 @@ struct BoardCardInfo: Equatable {
     let title: String
     let reward: RewardBundle?
     let negative: Bool
+}
+
+
+/// Round gold "x2" coin next to the roll button; tap cycles x1 -> x2 -> x3 -> x5 -> x10 (those the rolls cover).
+struct BoardMultiplierChip: View {
+    let value: Int
+    let size: CGFloat
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text("x\(value)")
+                .font(Theme.display(size * (value >= 10 ? 0.34 : 0.4)))
+                .foregroundColor(value > 1 ? .white : Theme.ink)
+                .shadow(color: .black.opacity(value > 1 ? 0.45 : 0), radius: 0, y: 1)
+                .monospacedDigit()
+                .frame(width: size, height: size)
+                .background(
+                    Circle().fill(value > 1
+                                  ? AnyShapeStyle(LinearGradient(colors: [Color(hex: "#FF9A3C"), Color(hex: "#D8461F")], startPoint: .top, endPoint: .bottom))
+                                  : AnyShapeStyle(Theme.goldGradient))
+                )
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 2))
+                .shadow(color: (value > 1 ? Color.orange : Color.black).opacity(0.45), radius: value > 1 ? 8 : 3, y: 2)
+                .scaleEffect(value > 1 ? 1.06 : 1)
+        }
+        .buttonStyle(BoardPressStyle())
+        .accessibilityLabel(Text("x\(value)"))
+    }
 }
