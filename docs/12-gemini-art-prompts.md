@@ -3033,3 +3033,50 @@ A cute little iridescent beetle with open translucent wings in flight, gold and 
 ```
 A round gold-framed medallion with a cute fluffy bee wearing a tiny wreath of pink flowers, green-and-pink tones, sparkles, legendary reward feel. Warm antique museum casual game art, glossy, soft rim light, matching our gold-framed medallions, no text, solid flat magenta #FF00FF background. Square 1024x1024.
 ```
+
+## Часть 17. Лига, золотая божья коровка, поле, картины (407–415)
+
+### 407. Эмблемы лиг (5 шт. одним листом) → `league_sheet.png` → `league_bronze`, `league_silver`, `league_gold`, `league_ruby`, `league_diamond`
+```
+A sheet of 5 league emblems in a row, evenly spaced: 1) bronze shield with laurel wreath, small beetle crest, one bronze star; 2) polished silver shield, laurel wreath, beetle crest, two silver stars; 3) ornate gold shield, laurel wreath, beetle crest, three gold stars, small crown; 4) gold-framed shield inset with a large faceted deep-red ruby, laurel wreath, beetle crest, crown; 5) gold-framed shield with a big sparkling ice-blue diamond, laurel wreath, beetle crest, jeweled crown, sparkles. Warm antique museum casual game art, glossy, soft rim light, matching gold-framed medallions. Centered, isolated on a solid magenta #FF00FF background for cutting, no text.
+```
+
+### 408. Стрелки лиги → `league_arrows.png` → `league_up`, `league_down`
+```
+Two small glossy round badges side by side: a green upward arrow badge with a gold rim, and a red downward arrow badge with a gold rim. Warm antique museum casual game art, glossy, soft rim light, matching gold-framed medallions. Centered, isolated on a solid magenta #FF00FF background for cutting, no text.
+```
+
+### 409. Золотая божья коровка (награда 100-го круга) → `leg_golden_ladybug_master.png`
+```
+A legendary golden ladybug restorer bug, side view like our other bug sprites: solid polished gold shell with six raised dice-pip spots in deep amber enamel, tiny gold filigree edge, black glossy head with sparkling eyes, jeweled antenna tips, cute proud pose, six thin legs. Warm antique museum casual game art, glossy, soft rim light, matching gold-framed medallions. Centered, isolated on a solid magenta #FF00FF background for cutting, no text.
+```
+
+### 410. Иконка грязи для поля → `it_grime.png`
+```
+A small glossy clump of museum grime (moss, mould, dust) on a gilded square plaque with a restorer's brush leaning on it. Warm antique museum casual game art, glossy, soft rim light, matching gold-framed medallions. Centered, isolated on a solid magenta #FF00FF background for cutting, no text.
+```
+
+### 411. Леса для закрытой четверти картины → `ui_scaffold_quarter.png`
+```
+Wooden restoration scaffolding: two poles, two planks, a paint pot and a cream canvas drape hanging from the top right corner, square composition, front view. Warm antique museum casual game art, glossy, soft rim light, matching gold-framed medallions. Centered, isolated on a solid magenta #FF00FF background for cutting, no text.
+```
+
+### 412. Рама под тканью → `ui_draped_frame.png`
+```
+A small ornate gilded picture frame covered by a cream linen cloth tied with a red cord and gold tassel, square, front view. Warm antique museum casual game art, glossy, soft rim light, matching gold-framed medallions. Centered, isolated on a solid magenta #FF00FF background for cutting, no text.
+```
+
+### 413. Золотой блик зала → `hall_glint_gold.png`
+```
+A single four-point golden sparkle star with a soft warm halo. Warm antique museum casual game art, glossy, soft rim light, matching gold-framed medallions. Centered, isolated on a solid magenta #FF00FF background for cutting, no text.
+```
+
+### 414. Лента «Круг пройден» → `board_reward_ribbon.png`
+```
+A short red silk ribbon banner with gold trim for a headline, empty centre. Warm antique museum casual game art, glossy, soft rim light, matching gold-framed medallions. Centered, isolated on a solid magenta #FF00FF background for cutting, no text.
+```
+
+### 415. Золотой обод клетки поля → `board_rim_gold.png`
+```
+A round ornate gold medallion rim ring, hollow transparent centre, sparkle highlights. Warm antique museum casual game art, glossy, soft rim light, matching gold-framed medallions. Centered, isolated on a solid magenta #FF00FF background for cutting, no text.
+```
