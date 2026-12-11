@@ -78,7 +78,7 @@ struct StarReviewView: View {
                 }
                 if controller.launch.context == .campaign {
                     PrimaryButton(L("review.replay"), systemImage: "arrow.counterclockwise", kind: .green,
-                                  fullWidth: true, fontSize: 18) {
+                                  fullWidth: true, fontSize: 18, trailingArt: "ui_star_gold") {
                         controller.replayForStars()
                     }
                 }

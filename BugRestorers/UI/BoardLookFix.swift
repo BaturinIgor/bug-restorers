@@ -279,7 +279,7 @@ enum StreakRibbonArt {
         if UIKitArt.has(lights[i]) {
             KitImage(name: lights[i]).frame(width: height * 0.72, height: height)
         } else {
-            Image(systemName: "flame.fill")
+            PaintedGlyph(systemName: "flame.fill")
                 .font(.system(size: height * 0.7, weight: .bold))
                 .foregroundColor(Theme.accent)
                 .frame(width: height * 0.72, height: height)

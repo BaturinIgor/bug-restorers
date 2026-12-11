@@ -132,7 +132,7 @@ struct SquadSlot: View {
             }
             .overlay(alignment: .topLeading) {
                 if bonus {
-                    Image(systemName: "star.circle.fill")
+                    PaintedGlyph(systemName: "star.circle.fill")
                         .font(.system(size: 18, weight: .bold))
                         .foregroundColor(Theme.coin)
                         .background(Circle().fill(Theme.ink))

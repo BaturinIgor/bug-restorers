@@ -424,7 +424,7 @@ struct HallPaidGlint: View {
             KitImage(name: "it_sparkle").frame(width: size, height: size)
                 .shadow(color: (premium ? Theme.purple : Theme.goldLight).opacity(0.9), radius: 6)
         } else {
-            Image(systemName: "sparkle").font(.system(size: size * 0.8, weight: .bold))
+            PaintedGlyph(systemName: "sparkle").font(.system(size: size * 0.8, weight: .bold))
                 .foregroundColor(premium ? Theme.purple : Theme.goldLight)
         }
     }
@@ -479,7 +479,7 @@ struct HallBeforeAfter: View {
                     Group {
                         if UIKitArt.has("hall_glint_gold") { KitImage(name: "hall_glint_gold") }
                         else if UIKitArt.has("it_sparkle") { KitImage(name: "it_sparkle") }
-                        else { Image(systemName: "sparkle").foregroundColor(Theme.goldLight) }
+                        else { PaintedGlyph(systemName: "sparkle").foregroundColor(Theme.goldLight) }
                     }
                     .frame(width: 22, height: 22)
                     .padding(4)

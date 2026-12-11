@@ -53,7 +53,7 @@ struct DailyTasksView: View {
                     if UIKitArt.has("ui_chest_gold") {
                         KitImage(name: "ui_chest_gold").frame(width: 44, height: 44)
                     } else {
-                        Image(systemName: "shippingbox.fill")
+                        PaintedGlyph(systemName: "shippingbox.fill")
                             .font(.system(size: 28, weight: .bold))
                             .foregroundColor(Theme.goldDark)
                             .frame(width: 44, height: 44)
@@ -155,7 +155,7 @@ struct DailyTasksView: View {
         if UIKitArt.has(name) {
             KitImage(name: name)
         } else {
-            Image(systemName: open ? "shippingbox" : "shippingbox.fill")
+            PaintedGlyph(systemName: open ? "shippingbox" : "shippingbox.fill")
                 .font(.system(size: 30, weight: .bold))
                 .foregroundColor(Theme.goldDark)
         }

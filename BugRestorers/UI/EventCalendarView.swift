@@ -212,7 +212,7 @@ struct EventCalendarMedallion: View {
                 Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
             } else {
                 Circle().fill(LinearGradient(colors: [kind.accent.opacity(0.7), kind.accent], startPoint: .top, endPoint: .bottom))
-                Image(systemName: kind.symbolName)
+                PaintedGlyph(systemName: kind.symbolName)
                     .font(.system(size: size * 0.45, weight: .bold))
                     .foregroundColor(.white)
             }

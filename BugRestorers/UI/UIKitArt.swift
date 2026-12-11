@@ -177,9 +177,111 @@ enum KitRound {
     static func art(for systemName: String, kind: ButtonKind) -> (name: String, showsSymbol: Bool)? {
         switch systemName {
         case "xmark": return ("ui_round_close", false)
-        case "chevron.left", "arrow.left", "arrow.backward": return ("ui_round_back", false)
+        case "chevron.left", "chevron.backward", "arrow.left", "arrow.backward": return ("ui_round_back", false)
         case "play.fill": return ("ui_round_play", false)
+        case "gearshape.fill" where UIKitArt.has("ic_settings"): return ("ic_settings", false)
         default: return kind == .gold ? ("ui_round_gold", true) : nil
+        }
+    }
+}
+
+/// Central SF Symbol -> painted UIArt map: every view that still takes an SF name (PrimaryButton, SymbolArt,
+/// InfoPill, TimerLabel, PaintedGlyph) shows this art instead of the system glyph when the PNG exists.
+/// Unmapped names keep the SF glyph (listed in reports/sf_symbols_left.md for new art).
+enum KitSymbol {
+    static func art(_ systemName: String) -> String? {
+        switch systemName {
+        case "lock.fill", "lock": return "ic_lock"
+        case "checkmark", "checkmark.circle.fill", "checkmark.seal.fill": return "ic_check"
+        case "gift.fill", "gift": return "it_icon_gift"
+        case "crown.fill", "crown": return "it_icon_crown"
+        case "star.fill", "star.circle.fill": return "ui_star_gold"
+        case "heart.fill", "bolt.heart.fill": return "it_heart"
+        case "infinity": return "it_heart_infinite"
+        case "play.fill", "chevron.right.circle.fill": return "ic_play"
+        case "hourglass": return "it_boost_undo_hourglass"
+        case "play.rectangle.fill": return "it_icon_ad_clapper"
+        case "clock.fill": return "ui_badge_clock"
+        case "calendar", "calendar.badge.clock": return "ic_calendar"
+        case "cart.fill": return "ic_shop"
+        case "gearshape.fill": return "ic_settings"
+        case "sparkle", "sparkles": return "it_sparkle"
+        case "trophy.fill", "gamecontroller.fill": return "it_icon_trophy"
+        case "medal.fill": return "fame_medal_gold"
+        case "rosette": return "medal_trophy"
+        case "shippingbox.fill": return "ui_chest_wood"
+        case "shippingbox", "shippingbox.circle.fill", "shippingbox.and.arrow.backward.fill": return "ui_chest_wood_open"
+        case "rectangle.stack.fill": return "it_pack_blue"
+        case "book.fill": return "medal_album"
+        case "book.closed.fill": return "gh_herbarium_book"
+        case "photo.on.rectangle.angled", "photo.artframe", "photo.on.rectangle", "photo.fill": return "medal_frame"
+        case "magnifyingglass": return "it_boost_magnifier"
+        case "key.fill": return "it_icon_key"
+        case "bell.fill", "bell.badge.fill": return "medal_bell"
+        case "flag.checkered": return "medal_checkered"
+        case "building.columns.fill": return "ic_museum"
+        case "speaker.wave.2.fill": return "ic_sound"
+        case "music.note": return "ic_music"
+        case "iphone.radiowaves.left.and.right": return "ic_vibration"
+        case "list.number": return "tab_rating"
+        case "doc.on.doc.fill": return "ui_icon_copy"
+        case "person.crop.circle.badge.plus": return "ic_beetle"
+        case "arrow.up": return "league_up"
+        case "arrow.down": return "league_down"
+        case "paintbrush.pointed.fill": return "medal_brush"
+        case "seal.fill": return "stamp_star"
+        case "flame.fill": return "ui_streak_1"
+        case "puzzlepiece.fill": return "medal_puzzle"
+        case "ticket.fill": return "ev_pass"
+        case "dice.fill": return "dice_front"
+        case "flag.fill": return "medal_flag"
+        case "paintbrush.fill": return "medal_brush"
+        case "ladybug.fill": return "it_boost_jar_ladybug"
+        case "arrow.uturn.backward": return "it_boost_undo_hourglass"
+        case "circle.grid.cross": return "it_boost_net"
+        case "eye.circle": return "it_boost_xray"
+        case "wind": return "it_boost_vacuum"
+        case "rainbow": return "it_boost_rainbow_beetle"
+        case "heart.circle.fill": return "it_heart"
+        case "infinity.circle.fill": return "it_heart_infinite"
+        case "diamond.fill": return "it_gem"
+        case "suit.diamond.fill": return "it_gems_pile"
+        case "dollarsign.circle.fill", "circle.circle.fill": return "it_coin"
+        case "die.face.5.fill": return "dice_front"
+        case "lamp.table.fill": return "decor_lamp"
+        // Decor kinds (DecorPainter.symbol): the museum decor choice popup.
+        case "lightbulb.fill": return "decor_lamp"
+        case "sofa.fill": return "decor_seating"
+        case "signpost.right.fill": return "decor_sign"
+        case "table.furniture.fill": return "decor_desk"
+        case "person.bust.fill": return "decor_statue"
+        case "window.casement": return "decor_window"
+        case "scissors": return "decor_ribbon"
+        case "rectangle.and.pencil.and.ellipsis": return "decor_plaque"
+        case "line.3.horizontal": return "decor_rope"
+        default: return nil
+        }
+    }
+}
+
+/// Drop-in for `Image(systemName:)`: the hidden glyph keeps the size the surrounding `.font` gives it and the
+/// painted art is drawn over it; unmapped names fall back to the glyph.
+struct PaintedGlyph: View {
+    let systemName: String
+    var scale: CGFloat = 1.3
+
+    init(systemName: String, scale: CGFloat = 1.3) {
+        self.systemName = systemName
+        self.scale = scale
+    }
+
+    var body: some View {
+        if let art = KitSymbol.art(systemName), UIKitArt.has(art) {
+            Image(systemName: systemName)
+                .hidden()
+                .overlay(KitImage(name: art).scaleEffect(scale))
+        } else {
+            Image(systemName: systemName)
         }
     }
 }
@@ -405,7 +507,7 @@ struct SymbolArt: View {
     }
 
     var body: some View {
-        if let art, UIKitArt.has(art) {
+        if let art = art ?? KitSymbol.art(systemName), UIKitArt.has(art) {
             KitImage(name: art)
                 .frame(width: size * 1.35, height: size * 1.35)
                 .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1.5)

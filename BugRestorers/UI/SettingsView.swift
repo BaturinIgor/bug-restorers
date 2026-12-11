@@ -415,7 +415,7 @@ struct SettingsIcon: View {
         if let kit, UIKitArt.has(kit) {
             KitImage(name: kit).frame(width: size, height: size)
         } else {
-            Image(systemName: symbol)
+            PaintedGlyph(systemName: symbol)
                 .font(.system(size: size * 0.56, weight: .bold))
                 .foregroundColor(Theme.accentDark)
                 .frame(width: size, height: size)

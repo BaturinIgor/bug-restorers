@@ -334,7 +334,7 @@ struct TrackRewardCell: View {
             if UIKitArt.has(name) {
                 KitImage(name: name)
             } else {
-                Image(systemName: fallback)
+                PaintedGlyph(systemName: fallback)
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(color)
                     .background(Circle().fill(Color.white).padding(1))

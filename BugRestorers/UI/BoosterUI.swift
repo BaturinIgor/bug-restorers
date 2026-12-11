@@ -242,7 +242,7 @@ struct MoreBoostersSheet: View {
                 }
                 .buttonStyle(BulgeButtonStyle(kind: count > 0 ? .green : .blue, fontSize: 15))
             } else {
-                Image(systemName: "lock.fill").foregroundColor(Theme.inkSoft)
+                PaintedGlyph(systemName: "lock.fill").foregroundColor(Theme.inkSoft)
             }
         }
         .padding(10)
@@ -393,7 +393,7 @@ struct GameToasts: View {
 
     private func toast(_ text: String, icon: String, fill: Color) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: icon)
+            PaintedGlyph(systemName: icon)
             Text(text)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -476,7 +476,7 @@ struct PreLevelBoosterPicker: View {
                                           lineWidth: on || recommended ? 3 : 1.5))
                     SymbolArt(b.symbolName, art: b.artName, size: 26, color: Theme.ink, weight: .bold)
                     if on {
-                        Image(systemName: "checkmark.circle.fill")
+                        PaintedGlyph(systemName: "checkmark.circle.fill")
                             .font(.system(size: 18, weight: .bold))
                             .foregroundColor(Theme.green)
                             .offset(x: 26, y: -26)
@@ -554,14 +554,14 @@ struct BossIntroCard: View {
     var body: some View {
         VStack(spacing: 6) {
             HStack(spacing: 8) {
-                Image(systemName: "crown.fill")
+                PaintedGlyph(systemName: "crown.fill")
                     .foregroundColor(Theme.coin)
                 Text(L("boss.intro_title"))
                     .font(Theme.display(20))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(Theme.cream)
-                Image(systemName: "crown.fill")
+                PaintedGlyph(systemName: "crown.fill")
                     .foregroundColor(Theme.coin)
             }
             Text(L("boss.intro_text"))

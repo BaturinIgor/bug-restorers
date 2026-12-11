@@ -229,7 +229,7 @@ struct RaceView: View {
     private var overtakeBadge: some View {
         if overtake > 0 {
             HStack(spacing: 3) {
-                Image(systemName: "arrow.up")
+                PaintedGlyph(systemName: "arrow.up")
                 Text(L("race.overtake"))
             }
             .font(Theme.font(12, .heavy))

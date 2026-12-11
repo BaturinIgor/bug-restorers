@@ -1164,7 +1164,7 @@ struct DeadEndBanner: View {
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: icon)
+                PaintedGlyph(systemName: icon)
                     .font(.system(size: 14, weight: .heavy))
                 Text(title)
                     .font(Theme.font(14, .heavy))

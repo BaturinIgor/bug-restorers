@@ -109,7 +109,7 @@ struct StoryDialogView: View {
                     .transition(.opacity)
                 }
                 Spacer()
-                Image(systemName: index + 1 < beat.lines.count ? "chevron.right.circle.fill" : "checkmark.circle.fill")
+                PaintedGlyph(systemName: index + 1 < beat.lines.count ? "chevron.right.circle.fill" : "checkmark.circle.fill")
                     .font(.system(size: 22, weight: .bold))
                     .foregroundColor(Theme.gold)
                     .opacity(shownChars >= text.count ? 1 : 0)

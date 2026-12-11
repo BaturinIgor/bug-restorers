@@ -60,7 +60,7 @@ struct PackOpenView: View {
                     if result != nil {
                         // Star meter the duplicate stars fly into
                         HStack(spacing: 5) {
-                            Image(systemName: "star.fill")
+                            PaintedGlyph(systemName: "star.fill")
                                 .font(.system(size: 18, weight: .heavy))
                                 .foregroundColor(Theme.coin)
                             CountingText(value: shownStars, font: Theme.font(17, .heavy), color: Theme.textOnDark)
@@ -322,7 +322,7 @@ struct PackOpenView: View {
             .overlay(alignment: .bottom) {
                 if sealed {
                     HStack(spacing: 6) {
-                        Image(systemName: "rectangle.stack.fill")
+                        PaintedGlyph(systemName: "rectangle.stack.fill")
                             .font(.system(size: 14, weight: .heavy))
                         Text(LF("pack.cards_count", cards))
                             .font(Theme.font(17, .heavy))
@@ -426,7 +426,7 @@ struct PackOpenView: View {
                     } else {
                         HStack(spacing: 6) {
                             Text(L("card.duplicate"))
-                            Image(systemName: "star.fill").foregroundColor(Theme.coin)
+                            PaintedGlyph(systemName: "star.fill").foregroundColor(Theme.coin)
                             Text("+\(item.starsGained)")
                         }
                         .font(Theme.display(20))
@@ -501,7 +501,7 @@ struct PackOpenView: View {
                                 CardView(card: item.card, owned: true, isNew: item.isNew, width: cardW, foil: item.foil)
                                 if !item.isNew {
                                     HStack(spacing: 2) {
-                                        Image(systemName: "star.fill").foregroundColor(Theme.coin)
+                                        PaintedGlyph(systemName: "star.fill").foregroundColor(Theme.coin)
                                         Text("+\(item.starsGained)")
                                     }
                                     .font(Theme.font(13, .heavy))
@@ -516,7 +516,7 @@ struct PackOpenView: View {
 
             ForEach(r.completedSets, id: \.self) { setId in
                 let name = album.sets.first(where: { $0.id == setId })?.name ?? setId
-                Label(LF("pack.set_complete", name), systemImage: "checkmark.seal.fill")
+                Label { Text(LF("pack.set_complete", name)) } icon: { PaintedGlyph(systemName: "checkmark.seal.fill") }
                     .font(Theme.font(18, .heavy))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -532,7 +532,7 @@ struct PackOpenView: View {
                     .padding(.horizontal, 16)
             }
             if r.albumCompleted {
-                Label(L("album.complete"), systemImage: "crown.fill")
+                Label { Text(L("album.complete")) } icon: { PaintedGlyph(systemName: "crown.fill") }
                     .font(Theme.font(18, .heavy))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

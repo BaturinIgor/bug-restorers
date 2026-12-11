@@ -135,7 +135,7 @@ struct EventsView: View {
                 KitImage(name: "ev_upcoming").frame(width: 110, height: 110)
                     .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
             } else {
-                Image(systemName: "calendar.badge.clock")
+                PaintedGlyph(systemName: "calendar.badge.clock")
                     .font(.system(size: 44, weight: .bold))
                     .foregroundColor(Theme.gold)
             }
@@ -179,7 +179,7 @@ struct EventCard: View {
                         Circle()
                             .fill(LinearGradient(colors: [kind.accent.opacity(0.7), kind.accent], startPoint: .top, endPoint: .bottom))
                             .frame(width: 56, height: 56)
-                        Image(systemName: kind.symbolName)
+                        PaintedGlyph(systemName: kind.symbolName)
                             .font(.system(size: 24, weight: .bold))
                             .foregroundColor(.white)
                     }
@@ -321,7 +321,7 @@ struct EventTiersList: View {
                         .background(Circle().fill(reached ? Theme.green : Theme.creamDark))
                     RewardRow(reward: tier.reward, iconSize: 16)
                     Spacer()
-                    Image(systemName: claimed || (reached && !p.pendingTiers.contains(tier.id)) ? "checkmark.circle.fill"
+                    PaintedGlyph(systemName: claimed || (reached && !p.pendingTiers.contains(tier.id)) ? "checkmark.circle.fill"
                                       : (reached ? "gift.fill" : "lock.fill"))
                         .foregroundColor(reached ? Theme.green : Theme.inkSoft)
                 }

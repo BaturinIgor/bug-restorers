@@ -266,7 +266,7 @@ struct GalleryView: View {
             .overlay(shape.strokeBorder(current ? Theme.green : Theme.goldDark.opacity(0.5), lineWidth: current ? 3 : 1.5))
             .overlay(alignment: .topTrailing) {
                 if current {
-                    Image(systemName: "checkmark.circle.fill")
+                    PaintedGlyph(systemName: "checkmark.circle.fill")
                         .font(.system(size: 18, weight: .bold))
                         .foregroundColor(Theme.green)
                         .background(Circle().fill(Color.white))

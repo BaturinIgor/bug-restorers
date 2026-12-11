@@ -394,7 +394,7 @@ struct PaintingCompleteView: View {
             if UIKitArt.has("med_fame") {
                 KitImage(name: "med_fame").frame(width: 24, height: 24)
             } else {
-                Image(systemName: "star.circle.fill")
+                PaintedGlyph(systemName: "star.circle.fill")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundColor(Theme.goldDark)
             }
@@ -461,7 +461,7 @@ struct PaintingCompleteView: View {
         if UIKitArt.has(name) {
             KitImage(name: name)
         } else {
-            Image(systemName: chestOpen ? "shippingbox" : "shippingbox.fill")
+            PaintedGlyph(systemName: chestOpen ? "shippingbox" : "shippingbox.fill")
                 .font(.system(size: 30, weight: .bold))
                 .foregroundColor(Theme.goldDark)
         }

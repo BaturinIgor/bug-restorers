@@ -1004,7 +1004,7 @@ struct NotificationsAskView: View {
     var body: some View {
         Popup(title: L("notif.title"), onClose: onClose) {
             VStack(spacing: 14) {
-                Image(systemName: "bell.badge.fill")
+                PaintedGlyph(systemName: "bell.badge.fill")
                     .font(.system(size: 44, weight: .bold))
                     .foregroundColor(Theme.accent)
                 Text(L("notif.body"))

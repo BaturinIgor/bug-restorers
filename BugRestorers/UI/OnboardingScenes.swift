@@ -278,7 +278,7 @@ struct TodayIntroScene: View {
         SceneStage(onSkip: finish) {
             VStack(spacing: 18) {
                 SceneTitle(text: L("onb.today.title"))
-                Image(systemName: "calendar")
+                PaintedGlyph(systemName: "calendar")
                     .font(.system(size: 64, weight: .bold))
                     .foregroundColor(Theme.goldLight)
                 HStack(spacing: 4) {
@@ -333,7 +333,7 @@ struct FirstPacksScene: View {
         SceneStage(onSkip: finish) {
             VStack(spacing: 20) {
                 SceneTitle(text: L(beat == .chest ? "onb.chest.title" : "onb.packs.title"))
-                Image(systemName: open ? "shippingbox.and.arrow.backward.fill" : "shippingbox.fill")
+                PaintedGlyph(systemName: open ? "shippingbox.and.arrow.backward.fill" : "shippingbox.fill")
                     .font(.system(size: 96, weight: .bold))
                     .foregroundColor(Theme.gold)
                     .rotationEffect(.degrees(open || reduceMotion ? 0 : -6))
@@ -387,7 +387,7 @@ struct RaceTeaserScene: View {
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
-                        Image(systemName: "bell.badge.fill").foregroundColor(Theme.accent)
+                        PaintedGlyph(systemName: "bell.badge.fill").foregroundColor(Theme.accent)
                         Text(L("onb.race.notify"))
                             .font(Theme.font(14, .bold))
                             .foregroundColor(Theme.ink)
@@ -434,7 +434,7 @@ struct AttPrePromptScene: View {
                     if UIKitArt.has("ic_museum") {
                         KitImage(name: "ic_museum")
                     } else {
-                        Image(systemName: "building.columns.fill")
+                        PaintedGlyph(systemName: "building.columns.fill")
                             .font(.system(size: 72, weight: .bold))
                             .foregroundColor(Theme.goldLight)
                     }
@@ -665,7 +665,7 @@ struct FirstHardScene: View {
                 .fill(RadialGradient(colors: [Color(hex: "#FF6A4D"), Self.hardRed, Self.hardPurple],
                                      center: UnitPoint(x: 0.4, y: 0.35), startRadius: 2, endRadius: 40))
             Circle().strokeBorder(Theme.goldFrameGradient, lineWidth: 3)
-            Image(systemName: "flame.fill")
+            PaintedGlyph(systemName: "flame.fill")
                 .font(.system(size: 30, weight: .heavy))
                 .foregroundStyle(LinearGradient(colors: [Color(hex: "#FFF1B8"), Theme.coin], startPoint: .top, endPoint: .bottom))
                 .shadow(color: Self.hardRed, radius: 0, x: 0, y: 2)
@@ -756,7 +756,7 @@ struct GoldenDoorsTeaserScene: View {
                     .fill(Theme.goldFrameGradient)
                     .frame(width: 80, height: 170)
                     .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.goldDark, lineWidth: 3))
-                    .overlay(Image(systemName: "crown.fill").foregroundColor(Theme.goldDark).padding(.top, 20), alignment: .top)
+                    .overlay(PaintedGlyph(systemName: "crown.fill").foregroundColor(Theme.goldDark).padding(.top, 20), alignment: .top)
             }
         }
         .shadow(color: Theme.goldLight.opacity(glint ? 0.9 : 0.3), radius: glint ? 24 : 8)

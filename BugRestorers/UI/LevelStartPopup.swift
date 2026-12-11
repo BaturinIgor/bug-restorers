@@ -73,7 +73,7 @@ struct LevelStartPopup: View {
                 // First level of a 201+ mechanic: "New: Lock and key" (mech.<key>.name).
                 if let m = preview.level.newMechanic, TutorialOverlay.mechanics201.contains(m) {
                     HStack(spacing: 6) {
-                        Image(systemName: "sparkles")
+                        PaintedGlyph(systemName: "sparkles")
                         Text(LF("level.new_mechanic", L("mech.\(m).name")))
                     }
                     .font(Theme.font(15, .heavy))
@@ -142,7 +142,7 @@ struct LivesEmptyView: View {
                 ZStack {
                     SymbolArt("heart.fill", art: "it_heart", size: 62, color: Theme.heart)
                     if economy.hasUnlimitedLives {
-                        Image(systemName: "infinity")
+                        PaintedGlyph(systemName: "infinity")
                             .font(.system(size: 26, weight: .heavy))
                             .foregroundColor(.white)
                     } else {
@@ -273,7 +273,7 @@ struct StreakTierPanel: View {
         let list = gifts
         VStack(spacing: 6) {
             HStack(spacing: 6) {
-                Image(systemName: "flame.fill").foregroundColor(Theme.accent)
+                PaintedGlyph(systemName: "flame.fill").foregroundColor(Theme.accent)
                 Text(LF("win.streak", streak))
             }
             .font(Theme.font(15, .heavy))

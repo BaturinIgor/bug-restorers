@@ -157,7 +157,7 @@ struct AchievementsView: View {
                 Circle()
                     .fill(unlocked ? AnyShapeStyle(LinearGradient(colors: [Theme.coin, Theme.gold], startPoint: .top, endPoint: .bottom))
                                    : AnyShapeStyle(Color.black.opacity(0.18)))
-                Image(systemName: a.symbol)
+                PaintedGlyph(systemName: a.symbol)
                     .font(.system(size: size * 0.4, weight: .bold))
                     .foregroundColor(unlocked ? .white : Theme.inkSoft)
             }

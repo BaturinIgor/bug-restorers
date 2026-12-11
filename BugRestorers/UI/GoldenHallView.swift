@@ -177,7 +177,7 @@ struct GoldenHallLocked: View {
         } else if UIKitArt.has("ic_lock") {
             KitImage(name: "ic_lock").frame(width: 56, height: 56)
         } else {
-            Image(systemName: "lock.fill").font(.system(size: 34, weight: .bold)).foregroundColor(Theme.goldDark)
+            PaintedGlyph(systemName: "lock.fill").font(.system(size: 34, weight: .bold)).foregroundColor(Theme.goldDark)
         }
     }
 }
@@ -643,7 +643,7 @@ struct GoldenPaintingPicker: View {
                     .strokeBorder(chosen ? Theme.green : Color.clear, lineWidth: 3))
                 .overlay(alignment: .topTrailing) {
                     if chosen {
-                        Image(systemName: "checkmark.circle.fill")
+                        PaintedGlyph(systemName: "checkmark.circle.fill")
                             .font(.system(size: 20, weight: .bold))
                             .foregroundColor(Theme.green)
                             .background(Circle().fill(Color.white))

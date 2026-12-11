@@ -114,7 +114,7 @@ struct OfferPopup: View {
 
     @ViewBuilder
     private func gemOffer(reward: RewardBundle, price: Int) -> some View {
-        Image(systemName: "gift.fill")
+        PaintedGlyph(systemName: "gift.fill")
             .font(.system(size: 64, weight: .bold))
             .foregroundColor(Theme.accentDark)
         RewardRow(reward: reward, iconSize: 32)

@@ -185,7 +185,7 @@ struct HomeView: View {
                                 .saturation(selected ? 1 : 0.55)
                         } else {
                             // No painted icon (art missing): gold SF Symbol in the socket.
-                            Image(systemName: tab.symbol)
+                            PaintedGlyph(systemName: tab.symbol)
                                 .font(.system(size: icon * 0.62, weight: .heavy))
                                 .foregroundStyle(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom))
                                 .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 1.5)
@@ -197,7 +197,7 @@ struct HomeView: View {
                     .shadow(color: selected ? Theme.goldLight.opacity(0.7) : .clear, radius: 6)
                     .padding(.top, big ? -22 : 0)
                 } else {
-                    Image(systemName: tab.symbol)
+                    PaintedGlyph(systemName: tab.symbol)
                         .font(.system(size: big ? (selected ? 34 : 30) : (selected ? 24 : 20), weight: .bold))
                         .padding(.top, big ? -10 : 0)
                 }
@@ -444,7 +444,7 @@ struct MapView: View {
                 .overlay(alignment: .top) {
                     if streak >= 3 {
                         HStack(spacing: 4) {
-                            Image(systemName: "flame.fill")
+                            PaintedGlyph(systemName: "flame.fill")
                             Text(LF("map.streak", streak))
                         }
                         .font(Theme.font(12, .heavy))
@@ -687,7 +687,7 @@ struct LevelNode: View {
                     .overlay(Circle().strokeBorder(ring, lineWidth: difficulty > 0 ? 5 : 3))
                     .overlay(Circle().inset(by: 6).strokeBorder(Color.white.opacity(0.3), lineWidth: 1.5))
                 if isLocked {
-                    Image(systemName: "lock.fill")
+                    PaintedGlyph(systemName: "lock.fill")
                         .font(.system(size: 20, weight: .bold))
                         .foregroundColor(Theme.textOnDarkSoft)
                 } else {
@@ -708,7 +708,7 @@ struct LevelNode: View {
                 if stars > 0 {
                     HStack(spacing: 0) {
                         ForEach(0..<3, id: \.self) { i in
-                            Image(systemName: "star.fill")
+                            PaintedGlyph(systemName: "star.fill")
                                 .font(.system(size: 13, weight: .bold))
                                 .foregroundColor(i < stars ? Theme.coin : Theme.inkSoft)
                                 .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 1)
@@ -720,7 +720,9 @@ struct LevelNode: View {
             .overlay(alignment: .top) {
                 if difficulty > 0 {
                     HStack(spacing: 2) {
-                        Image(systemName: def.isBoss ? "crown.fill" : (difficulty == 2 ? "flame.fill" : "bolt.fill"))
+                        SymbolArt(def.isBoss ? "crown.fill" : (difficulty == 2 ? "flame.fill" : "bolt.fill"),
+                                  art: def.isBoss ? "it_icon_crown" : (difficulty == 2 ? "ui_diff_very_hard" : "ui_diff_hard"),
+                                  size: 12, color: .white, weight: .heavy)
                         Text(def.isBoss ? L("level.boss") : (difficulty == 2 ? L("level.very_hard") : L("level.hard")))
                     }
                     .font(Theme.font(12, .heavy))

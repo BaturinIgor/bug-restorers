@@ -598,7 +598,7 @@ struct MuseumPlayButton: View {
                                 if UIKitArt.has(icon) {
                                     KitImage(name: icon).frame(width: 18, height: 22)
                                 } else {
-                                    Image(systemName: "flame.fill")
+                                    PaintedGlyph(systemName: "flame.fill")
                                 }
                                 Text(LF("win.streak", st)).lineLimit(1).fixedSize()
                             }
@@ -885,7 +885,7 @@ struct HomeMedallion: View {
                     if UIKitArt.has(art) {
                         KitImage(name: art)
                     } else {
-                        Image(systemName: symbol)
+                        PaintedGlyph(systemName: symbol)
                             .font(.system(size: 22, weight: .bold))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1384,7 +1384,7 @@ struct MuseumTaskSheet: View {
                     // variant's own colours inside the tier frame, not an empty frame on a dark square.
                     ZStack {
                         LinearGradient(colors: [Theme.creamDark, Theme.cream], startPoint: .top, endPoint: .bottom)
-                        Image(systemName: DecorPainter.symbol(DecorPainter.kind(opt.template)))
+                        PaintedGlyph(systemName: DecorPainter.symbol(DecorPainter.kind(opt.template)))
                             .font(.system(size: 24, weight: .bold))
                             .foregroundStyle(DecorPainter.color(opt.params, "color", Theme.goldDark),
                                              DecorPainter.color(opt.params, "color2", Theme.accentDark))
@@ -1439,7 +1439,7 @@ struct MuseumTaskSheet: View {
     @ViewBuilder
     private func actionButton(_ t: MuseumTask, _ v: DecorVariant, owned: Bool, chosen: Bool) -> some View {
         if chosen {
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 26)).foregroundColor(Theme.green)
+            PaintedGlyph(systemName: "checkmark.circle.fill").font(.system(size: 26)).foregroundColor(Theme.green)
         } else if owned {
             Button(L("decor.choose")) { _ = museum.choose(v, for: t) }
                 .buttonStyle(BulgeButtonStyle(kind: .secondary, fontSize: 14))
@@ -1503,8 +1503,8 @@ struct DifficultyBadge: View {
                 Circle().fill(color)
                 Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 2)
                 HStack(spacing: -4) {
-                    Image(systemName: symbol)
-                    if kind == .veryHard { Image(systemName: symbol) }
+                    PaintedGlyph(systemName: symbol)
+                    if kind == .veryHard { PaintedGlyph(systemName: symbol) }
                 }
                 .font(.system(size: kind == .veryHard ? 12 : 15, weight: .heavy))
                 .foregroundColor(.white)

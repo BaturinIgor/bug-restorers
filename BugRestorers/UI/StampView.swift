@@ -95,7 +95,7 @@ struct StampView: View {
                         .frame(width: medal, height: medal)
                         .shadow(color: .black.opacity(0.45), radius: 3, x: 0, y: 2)
                 } else {
-                    Image(systemName: "seal.fill")
+                    PaintedGlyph(systemName: "seal.fill")
                         .font(.system(size: medal * 0.7, weight: .bold))
                         .foregroundColor(Theme.purple)
                 }
@@ -239,11 +239,11 @@ struct StampSlot: View {
                     .frame(width: size * 0.8, height: size * 0.8)
                     .rotationEffect(tilt)
             } else if stamped {
-                Image(systemName: "seal.fill")
+                PaintedGlyph(systemName: "seal.fill")
                     .font(.system(size: size * 0.65, weight: .bold))
                     .foregroundColor(big ? Theme.gold : Theme.purple)
                     .rotationEffect(tilt)
-                Image(systemName: "checkmark")
+                PaintedGlyph(systemName: "checkmark")
                     .font(.system(size: 14, weight: .heavy))
                     .foregroundColor(.white)
             } else {
@@ -269,7 +269,7 @@ struct StampSlot: View {
                 if UIKitArt.has("ui_chest_gold") {
                     KitImage(name: "ui_chest_gold").frame(width: 22, height: 22)
                 } else {
-                    Image(systemName: "gift.fill")
+                    PaintedGlyph(systemName: "gift.fill")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundColor(Theme.accentDark)
                 }
@@ -415,7 +415,7 @@ struct StampTierBadge: View {
     var body: some View {
         switch state {
         case .claimed:
-            Image(systemName: "checkmark")
+            PaintedGlyph(systemName: "checkmark")
                 .font(.system(size: 12, weight: .heavy))
                 .foregroundColor(.white)
                 .frame(width: 24, height: 24)
@@ -423,7 +423,7 @@ struct StampTierBadge: View {
                 .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.5))
                 .shadow(color: .black.opacity(0.3), radius: 1, y: 1)
         case .ready:
-            Image(systemName: "gift.fill")
+            PaintedGlyph(systemName: "gift.fill")
                 .font(.system(size: 12, weight: .heavy))
                 .foregroundColor(.white)
                 .frame(width: 24, height: 24)
@@ -455,7 +455,7 @@ struct StampGrandPrizeCard: View {
                         .frame(width: chest, height: chest)
                         .shadow(color: .black.opacity(0.4), radius: 3, y: 3)
                 } else {
-                    Image(systemName: "gift.fill")
+                    PaintedGlyph(systemName: "gift.fill")
                         .font(.system(size: chest * 0.6, weight: .bold))
                         .foregroundColor(Theme.goldLight)
                 }

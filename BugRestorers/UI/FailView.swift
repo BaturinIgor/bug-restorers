@@ -94,9 +94,17 @@ struct FailView: View {
         VStack(spacing: 2) {
             // Review round 10: one "Give up" (the red link and "Giving up costs 1 life" under it read as two).
             let costsLife = !economy.hasUnlimitedLives && !controller.launch.freeAttempt
-            Button(costsLife ? L("rescue.give_up") + "  −1 ♥" : L("rescue.give_up")) {
+            Button {
                 SoundEngine.shared.play(.click)
                 controller.giveUp()
+            } label: {
+                HStack(spacing: 4) {
+                    Text(L("rescue.give_up"))
+                    if costsLife {
+                        Text("−1")
+                        SymbolArt("heart.fill", art: "it_heart", size: 14, color: Theme.heart)
+                    }
+                }
             }
             .font(Theme.font(16, .heavy))
             .foregroundColor(Theme.red)
@@ -389,9 +397,10 @@ struct PauseView: View {
                     PrimaryButton(L("pause.resume"), systemImage: "play.fill", kind: .green, fullWidth: true) {
                         withAnimation { controller.showPause = false }
                     }
-                    PrimaryButton(controller.bridge.restartCostsLife(controller.session) && !Economy.shared.hasUnlimitedLives
-                                  ? L("pause.restart") + "  −1 ♥" : L("pause.restart"),
-                                  systemImage: "arrow.counterclockwise", kind: .primary, fullWidth: true) {
+                    let restartCosts = controller.bridge.restartCostsLife(controller.session) && !Economy.shared.hasUnlimitedLives
+                    PrimaryButton(restartCosts ? L("pause.restart") + "  −1" : L("pause.restart"),
+                                  systemImage: "arrow.counterclockwise", kind: .primary, fullWidth: true,
+                                  trailingArt: restartCosts ? "it_heart" : nil) {
                         controller.restart()
                     }
                     if controller.launch.context != .tutorial {
@@ -424,14 +433,18 @@ struct PauseView: View {
             AppBootstrap.shared.setSetting(name, !on)
             Haptics.shared.selection()
         } label: {
-            Image(systemName: on ? symbol : off)
+            // Painted icon when there is one (greyed when off, with the red slash); SF on/off glyphs otherwise.
+            let painted = KitSymbol.art(symbol).map { UIKitArt.has($0) } ?? false
+            PaintedGlyph(systemName: on || painted ? symbol : off)
                 .font(.system(size: 22, weight: .bold))
                 .foregroundColor(on ? Theme.ink : Theme.inkSoft.opacity(0.5))
+                .saturation(on ? 1 : 0)
+                .opacity(on ? 1 : 0.6)
                 .frame(width: 58, height: 58)
                 .background(Circle().fill(on ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.creamDark)))
                 .overlay(Circle().strokeBorder(Theme.goldDark, lineWidth: 2))
                 .overlay {
-                    if !on && symbol == off {
+                    if !on && (symbol == off || painted) {
                         Rectangle().fill(Theme.red).frame(width: 3, height: 40).rotationEffect(.degrees(45))
                     }
                 }
@@ -448,7 +461,7 @@ struct NearMissButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: "bolt.heart.fill")
+                PaintedGlyph(systemName: "bolt.heart.fill")
                 VStack(alignment: .leading, spacing: 0) {
                     Text(L("near_miss.title")).font(Theme.font(16, .heavy))
                     Text(L("near_miss.sub")).font(Theme.font(12, .bold)).opacity(0.85)

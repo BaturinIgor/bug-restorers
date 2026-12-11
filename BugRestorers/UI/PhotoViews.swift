@@ -139,7 +139,7 @@ struct PhotoNewView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     PhotosPicker(selection: $item, matching: .images) {
-                        Label(L(image == nil ? "photo.pick" : "photo.pick_other"), systemImage: "photo.fill")
+                        Label { Text(L(image == nil ? "photo.pick" : "photo.pick_other")) } icon: { PaintedGlyph(systemName: "photo.fill") }
                             .font(Theme.font(17, .heavy))
                             .foregroundColor(Theme.ink)
                             .frame(maxWidth: .infinity)
@@ -420,7 +420,7 @@ struct PhotoFragmentsGrid: View {
         } label: {
             VStack(spacing: 3) {
                 HStack(spacing: 4) {
-                    Image(systemName: done ? "checkmark.seal.fill" : "play.fill")
+                    PaintedGlyph(systemName: done ? "checkmark.seal.fill" : "play.fill")
                     Text("\(f + 1)")
                 }
                 .font(Theme.font(14, .heavy))

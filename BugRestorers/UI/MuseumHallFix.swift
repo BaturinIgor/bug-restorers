@@ -471,7 +471,7 @@ struct GoldenLegendPicker: View {
                     .strokeBorder(onShow ? Theme.green : tint.opacity(0.8), lineWidth: onShow ? 3 : 1.5))
                 .overlay(alignment: .topTrailing) {
                     if onShow {
-                        Image(systemName: "checkmark.circle.fill")
+                        PaintedGlyph(systemName: "checkmark.circle.fill")
                             .font(.system(size: 20, weight: .bold))
                             .foregroundColor(Theme.green)
                             .background(Circle().fill(Color.white))
@@ -625,7 +625,7 @@ struct GoldenTaskRow: View {
                 .frame(height: 40)
             if task.done {
                 if chosen {
-                    Image(systemName: "checkmark.circle.fill")
+                    PaintedGlyph(systemName: "checkmark.circle.fill")
                         .font(.system(size: 30, weight: .bold))
                         .foregroundColor(Theme.green)
                         .frame(height: 46)
@@ -658,7 +658,7 @@ struct GoldenTaskRow: View {
                     .padding(22)
                     .shadow(color: .black.opacity(0.3), radius: 2, y: 2)
             } else {
-                Image(systemName: DecorPainter.symbol(DecorPainter.kind(variantDef(v)?.template ?? "")))
+                PaintedGlyph(systemName: DecorPainter.symbol(DecorPainter.kind(variantDef(v)?.template ?? "")))
                     .font(.system(size: 40, weight: .bold))
                     .foregroundColor(rose ? Color(hex: "#B76E79") : Theme.goldDark)
             }
@@ -675,7 +675,7 @@ struct GoldenTaskRow: View {
             .strokeBorder(chosen ? Theme.green : Theme.goldDark.opacity(0.5), lineWidth: chosen ? 4 : 1.5))
         .overlay(alignment: .topTrailing) {
             if chosen {
-                Image(systemName: "checkmark.circle.fill")
+                PaintedGlyph(systemName: "checkmark.circle.fill")
                     .font(.system(size: 24, weight: .bold))
                     .foregroundColor(Theme.green)
                     .background(Circle().fill(Color.white))

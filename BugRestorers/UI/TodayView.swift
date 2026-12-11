@@ -92,7 +92,7 @@ struct TodayArtIcon: View {
                 .frame(width: size, height: size)
                 .shadow(color: .black.opacity(0.3), radius: 2, x: 0, y: 2)
         } else {
-            Image(systemName: symbol)
+            PaintedGlyph(systemName: symbol)
                 .font(.system(size: size * 0.45, weight: .bold))
                 .foregroundColor(tint)
                 .frame(width: size, height: size)
@@ -188,7 +188,7 @@ struct TodayCheckBadge: View {
                 .frame(width: size, height: size)
                 .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
         } else {
-            Image(systemName: "checkmark.circle.fill")
+            PaintedGlyph(systemName: "checkmark.circle.fill")
                 .font(.system(size: size * 0.9, weight: .bold))
                 .foregroundColor(Theme.green)
                 .background(Circle().fill(Color.white).padding(2))
@@ -324,7 +324,7 @@ struct TodayDayTile: View {
             if UIKitArt.has("ui_chest_gold") {
                 KitImage(name: phase == .claimed || phase == .todayClaimed ? "ui_chest_gold_open" : "ui_chest_gold")
             } else {
-                Image(systemName: "shippingbox.fill")
+                PaintedGlyph(systemName: "shippingbox.fill")
                     .font(.system(size: size * 0.68, weight: .bold))
                     .foregroundColor(Theme.goldLight)
             }
@@ -814,7 +814,7 @@ struct TodayStampsRow: View {
                     .grayscale(earned ? 0 : 1)
                     .opacity(earned ? 1 : 0.4)
             } else {
-                Image(systemName: earned ? "seal.fill" : "seal")
+                PaintedGlyph(systemName: earned ? "seal.fill" : "seal")
                     .font(.system(size: side * 0.75, weight: .bold))
                     .foregroundColor(earned ? Theme.purple : Theme.inkSoft.opacity(0.5))
             }

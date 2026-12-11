@@ -254,7 +254,7 @@ struct MuseumDecorPerks: View {
         if UIKitArt.has(art) {
             KitImage(name: art).frame(width: 16, height: 16)
         } else {
-            Image(systemName: fallback).font(.system(size: 11, weight: .bold)).foregroundColor(tint)
+            PaintedGlyph(systemName: fallback).font(.system(size: 11, weight: .bold)).foregroundColor(tint)
         }
     }
 }

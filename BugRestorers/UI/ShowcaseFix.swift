@@ -192,7 +192,7 @@ struct ShowcaseLegendStageCard: View {
                         .saturation(on ? 1 : 0)
                         .opacity(on ? 1 : 0.8)
                 } else {
-                    Image(systemName: on ? "heart.fill" : "heart")
+                    PaintedGlyph(systemName: on ? "heart.fill" : "heart")
                         .font(.system(size: 18, weight: .bold))
                         .foregroundColor(on ? Theme.heart : .white)
                 }

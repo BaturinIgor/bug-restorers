@@ -92,7 +92,7 @@ struct SetChestArt: View {
                     .frame(width: size, height: size)
                     .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 3)
             } else {
-                Image(systemName: open ? "shippingbox.circle.fill" : "shippingbox.fill")
+                PaintedGlyph(systemName: open ? "shippingbox.circle.fill" : "shippingbox.fill")
                     .font(.system(size: size * 0.6, weight: .bold))
                     .foregroundColor(Theme.gold)
             }

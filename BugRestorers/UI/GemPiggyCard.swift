@@ -107,7 +107,7 @@ struct GemPiggyCard: View {
             if let art = Self.art {
                 KitImage(name: art).frame(width: 64, height: 64)
             } else {
-                Image(systemName: "gift.fill")
+                PaintedGlyph(systemName: "gift.fill")
                     .font(.system(size: 40, weight: .heavy))
                     .foregroundColor(Theme.goldLight)
                     .frame(width: 64, height: 64)

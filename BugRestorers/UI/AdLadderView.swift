@@ -146,7 +146,7 @@ struct AdLadderView: View {
                         .frame(width: 26, height: 26)
                         .opacity(0.85)
                 } else {
-                    Image(systemName: "lock.fill").foregroundColor(Theme.inkSoft)
+                    PaintedGlyph(systemName: "lock.fill").foregroundColor(Theme.inkSoft)
                 }
             }
             // Same fixed trailing slot in every row (a claim pill may grow it), so the number, reward and

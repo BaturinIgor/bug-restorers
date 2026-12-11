@@ -109,7 +109,7 @@ struct VIPView: View {
                         .shadow(color: Theme.goldLight.opacity(0.6), radius: 8)
                         .juicePulse(true, amount: 0.03, period: 1.8)
                 } else {
-                    Image(systemName: "crown.fill")
+                    PaintedGlyph(systemName: "crown.fill")
                         .font(.system(size: 44, weight: .heavy))
                         .foregroundStyle(Theme.goldGradient)
                 }

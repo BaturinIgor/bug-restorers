@@ -170,7 +170,7 @@ struct GHReadySparkle: View {
     var body: some View {
         ZStack {
             ForEach(0..<4, id: \.self) { i in
-                Image(systemName: "sparkle")
+                PaintedGlyph(systemName: "sparkle")
                     .font(.system(size: size * (i % 2 == 0 ? 0.16 : 0.11), weight: .bold))
                     .foregroundColor(Theme.goldLight)
                     .shadow(color: .white, radius: 3)

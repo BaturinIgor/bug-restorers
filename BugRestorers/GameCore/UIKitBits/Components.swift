@@ -119,16 +119,19 @@ struct PrimaryButton: View {
     var kind: ButtonKind = .primary
     var fullWidth: Bool = false
     var fontSize: CGFloat = 20
+    /// Painted icon after the title (e.g. "Restart −1" + heart).
+    var trailingArt: String? = nil
     let action: () -> Void
 
     init(_ title: String, systemImage: String? = nil, art: String? = nil, kind: ButtonKind = .primary,
-         fullWidth: Bool = false, fontSize: CGFloat = 20, action: @escaping () -> Void) {
+         fullWidth: Bool = false, fontSize: CGFloat = 20, trailingArt: String? = nil, action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
         self.art = art
         self.kind = kind
         self.fullWidth = fullWidth
         self.fontSize = fontSize
+        self.trailingArt = trailingArt
         self.action = action
     }
 
@@ -140,7 +143,7 @@ struct PrimaryButton: View {
             action()
         } label: {
             HStack(spacing: 8) {
-                if let art, UIKitArt.has(art) {
+                if let art = art ?? systemImage.flatMap({ KitSymbol.art($0) }), UIKitArt.has(art) {
                     KitImage(name: art)
                         .frame(width: fontSize * 1.4, height: fontSize * 1.4)
                         .shadow(color: .black.opacity(0.25), radius: 1.5, x: 0, y: 1.5)
@@ -150,6 +153,11 @@ struct PrimaryButton: View {
                 Text(title)
                     .lineLimit(1)
                     .minimumScaleFactor(0.55)
+                if let trailingArt, UIKitArt.has(trailingArt) {
+                    KitImage(name: trailingArt)
+                        .frame(width: fontSize * 1.2, height: fontSize * 1.2)
+                        .shadow(color: .black.opacity(0.25), radius: 1.5, x: 0, y: 1.5)
+                }
             }
         }
         .buttonStyle(BulgeButtonStyle(kind: kind, fullWidth: fullWidth, fontSize: fontSize))
@@ -180,7 +188,7 @@ struct IconButton: View {
                 ZStack {
                     KitImage(name: art.name)
                     if art.showsSymbol {
-                        Image(systemName: systemName)
+                        PaintedGlyph(systemName: systemName)
                             .font(.system(size: size * 0.4, weight: .heavy, design: .rounded))
                             .foregroundColor(Theme.ink)
                     }
@@ -519,7 +527,7 @@ struct VIPBadge: View {
     var size: CGFloat = 16
     var body: some View {
         HStack(spacing: 3) {
-            Image(systemName: "crown.fill")
+            PaintedGlyph(systemName: "crown.fill")
                 .font(.system(size: size, weight: .heavy))
             Text("VIP")
                 .font(Theme.font(size * 0.85, .heavy))
@@ -548,8 +556,11 @@ struct LivesLabel: View {
         TimelineView(.periodic(from: .now, by: 1)) { _ in
             HStack(spacing: 6) {
                 ZStack {
-                    SymbolArt("heart.fill", art: "it_heart", size: (size + 8) * 0.8, color: Theme.heart)
-                    if economy.hasUnlimitedLives {
+                    let infiniteArt = economy.hasUnlimitedLives && UIKitArt.has("it_heart_infinite")
+                    SymbolArt("heart.fill", art: infiniteArt ? "it_heart_infinite" : "it_heart", size: (size + 8) * 0.8, color: Theme.heart)
+                    if infiniteArt {
+                        EmptyView()
+                    } else if economy.hasUnlimitedLives {
                         Image(systemName: "infinity")
                             .font(.system(size: size * 0.6, weight: .heavy))
                             .foregroundColor(.white)
@@ -620,7 +631,7 @@ struct TimerLabel: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let left = Int(until.timeIntervalSince(context.date).rounded(.up))
             HStack(spacing: 4) {
-                if let systemImage { Image(systemName: systemImage) }
+                if let systemImage { PaintedGlyph(systemName: systemImage) }
                 if let prefix { Text(prefix) }
                 // Fixed width: the widest form of the timer is laid out hidden underneath.
                 let tpl = TimeFormat.templates(left)
@@ -1174,7 +1185,7 @@ struct RewardIcon: View {
                 .frame(width: size, height: size)
                 .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1.5)
             } else {
-                Image(systemName: item.systemImage)
+                PaintedGlyph(systemName: item.systemImage)
                     .font(.system(size: size * 0.8, weight: .bold))
                     .foregroundColor(item.color)
                     .frame(width: size, height: size)

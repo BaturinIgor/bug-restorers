@@ -203,7 +203,7 @@ struct PlaceChestTile: View {
                 if UIKitArt.has(art) {
                     KitImage(name: art).frame(width: chestW, height: chestH)
                 } else {
-                    Image(systemName: "gift.fill")
+                    PaintedGlyph(systemName: "gift.fill")
                         .font(.system(size: large ? 44 : 32, weight: .bold))
                         .foregroundColor(Theme.gold)
                         .frame(width: chestW, height: chestH)
@@ -358,7 +358,7 @@ struct EventHeroCard: View {
                         .frame(height: 96)
                         .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
                 } else {
-                    Image(systemName: kind.symbolName)
+                    PaintedGlyph(systemName: kind.symbolName)
                         .font(.system(size: 54, weight: .bold))
                         .foregroundColor(.white)
                 }
@@ -429,7 +429,7 @@ struct EventTile: View {
                 Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
             } else {
                 Circle().fill(LinearGradient(colors: [kind.accent.opacity(0.7), kind.accent], startPoint: .top, endPoint: .bottom))
-                Image(systemName: kind.symbolName)
+                PaintedGlyph(systemName: kind.symbolName)
                     .font(.system(size: size * 0.42, weight: .bold))
                     .foregroundColor(.white)
             }

@@ -294,7 +294,7 @@ struct AlbumView: View {
             ZStack {
                 LinearGradient(colors: [Color(hex: set.color).opacity(0.7), Color(hex: set.color)],
                                startPoint: .top, endPoint: .bottom)
-                Image(systemName: set.symbol)
+                PaintedGlyph(systemName: set.symbol)
                     .font(.system(size: min(size.width, size.height) * 0.3, weight: .bold))
                     .foregroundColor(.white)
                     .padding(.bottom, size.height * 0.2)

@@ -355,7 +355,7 @@ struct SettingsStateBadge: View {
             } else {
                 ZStack {
                     Circle().fill(isOn ? Theme.green : Color(white: 0.6))
-                    Image(systemName: isOn ? "checkmark" : "xmark")
+                    PaintedGlyph(systemName: isOn ? "checkmark" : "xmark")
                         .font(.system(size: 9, weight: .heavy))
                         .foregroundColor(.white)
                 }
@@ -378,7 +378,7 @@ struct SettingsCopyGlyph: View {
             if UIKitArt.has("ui_icon_copy") {
                 KitImage(name: "ui_icon_copy").frame(width: 26, height: 26)
             } else {
-                Image(systemName: "doc.on.doc.fill")
+                PaintedGlyph(systemName: "doc.on.doc.fill")
                     .font(.system(size: 15, weight: .bold))
                     .foregroundColor(Color(hex: "#5A2A12"))
             }

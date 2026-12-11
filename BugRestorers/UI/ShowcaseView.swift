@@ -266,7 +266,7 @@ struct ShowcaseHeroCard: View {
                         .foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if item.isOwned {
-                        Label(L("showcase.owned"), systemImage: "checkmark.seal.fill")
+                        Label { Text(L("showcase.owned")) } icon: { PaintedGlyph(systemName: "checkmark.seal.fill") }
                             .font(Theme.font(13, .heavy))
                             .foregroundColor(Theme.greenDark)
                     } else {
@@ -302,7 +302,7 @@ struct DreamToggle: View {
             Haptics.shared.selection()
             showcase.setDream(on ? nil : item.id)
         } label: {
-            Label(L(on ? "showcase.dream_on" : "showcase.dream_set"), systemImage: on ? "heart.fill" : "heart")
+            Label { Text(L(on ? "showcase.dream_on" : "showcase.dream_set")) } icon: { PaintedGlyph(systemName: "heart.fill").saturation(on ? 1 : 0).opacity(on ? 1 : 0.6) }
                 .font(Theme.font(13, .heavy))
                 .foregroundColor(on ? Theme.heart : Theme.inkSoft)
         }
@@ -429,7 +429,7 @@ struct ShowcaseItemIcon: View {
             if UIKitArt.has("medal_crown") {
                 KitImage(name: "medal_crown")
             } else {
-                Image(systemName: "crown.fill")
+                PaintedGlyph(systemName: "crown.fill")
                     .font(.system(size: 34, weight: .bold))
                     .foregroundColor(Theme.gold)
             }
@@ -510,7 +510,7 @@ struct OwnedSkinTile: View {
                         if UIKitArt.has("ic_sound") {
                             KitImage(name: "ic_sound").frame(width: 16, height: 16)
                         } else {
-                            Image(systemName: "speaker.wave.2.fill").font(.system(size: 11, weight: .bold))
+                            PaintedGlyph(systemName: "speaker.wave.2.fill").font(.system(size: 11, weight: .bold))
                         }
                         Text(L("outfits.listen"))
                             .lineLimit(1)
@@ -590,7 +590,7 @@ struct ShowcaseItemBody: View {
                 SkinSlotsList(skin: skin)
             }
             if item.isOwned {
-                Label(L("showcase.owned"), systemImage: "checkmark.seal.fill")
+                Label { Text(L("showcase.owned")) } icon: { PaintedGlyph(systemName: "checkmark.seal.fill") }
                     .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.greenDark)
             } else {
@@ -649,7 +649,7 @@ struct SkinSlotsList: View {
     var body: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
             ForEach(rows, id: \.1) { row in
-                Label(L(row.1), systemImage: row.0)
+                Label { Text(L(row.1)) } icon: { PaintedGlyph(systemName: row.0) }
                     .font(Theme.font(13, .bold))
                     .foregroundColor(Theme.ink)
             }

@@ -233,7 +233,7 @@ struct GreenhouseView: View {
         } else if UIKitArt.has("ui_chest_small") {
             KitImage(name: "ui_chest_small")
         } else {
-            Image(systemName: "gift.fill").font(.system(size: 22)).foregroundColor(Theme.goldLight)
+            PaintedGlyph(systemName: "gift.fill").font(.system(size: 22)).foregroundColor(Theme.goldLight)
         }
     }
 
@@ -377,7 +377,7 @@ struct GreenhouseView: View {
             ZStack(alignment: .bottom) {
                 GHPot(ready: false, size: size * 0.62).saturation(0).opacity(0.45)
                 Group {
-                    if UIKitArt.has("ui_lock") { KitImage(name: "ui_lock") } else {
+                    if UIKitArt.has("ic_lock") { KitImage(name: "ic_lock") } else {
                         Image(systemName: "lock.fill").resizable().scaledToFit().foregroundColor(Theme.goldLight).padding(4)
                     }
                 }
@@ -453,7 +453,7 @@ struct GreenhouseView: View {
             VStack(spacing: 4) {
                 Group {
                     if UIKitArt.has(art) { KitImage(name: art) } else {
-                        Image(systemName: symbol).font(.system(size: 22, weight: .bold)).foregroundColor(Theme.goldLight)
+                        PaintedGlyph(systemName: symbol).font(.system(size: 22, weight: .bold)).foregroundColor(Theme.goldLight)
                     }
                 }
                 .frame(width: 34, height: 34)
@@ -652,7 +652,7 @@ struct GHSeedPicker: View {
 
     private var lockedTier: some View {
         VStack(spacing: 8) {
-            Image(systemName: "lock.fill").font(.system(size: 30, weight: .bold)).foregroundColor(Theme.goldDark)
+            PaintedGlyph(systemName: "lock.fill").font(.system(size: 30, weight: .bold)).foregroundColor(Theme.goldDark)
             Text(LF("gh.tier_locked", gh.config.tier(tier).unlockPages, L("gh.tier.\(tier - 1)")))
                 .font(Theme.font(14, .heavy))
                 .foregroundColor(Theme.ink)
@@ -684,7 +684,7 @@ struct GHSeedPicker: View {
                     }
                     .frame(width: 48, height: 48)
                     if done {
-                        Image(systemName: "checkmark.seal.fill").font(.system(size: 14)).foregroundColor(Theme.green)
+                        PaintedGlyph(systemName: "checkmark.seal.fill").font(.system(size: 14)).foregroundColor(Theme.green)
                             .background(Circle().fill(Color.white).padding(2))
                     }
                 }
@@ -774,7 +774,7 @@ struct GHTierTabs: View {
             .overlay(Capsule().strokeBorder(Theme.goldDark.opacity(t == tier ? 0 : 0.35), lineWidth: 1))
             .overlay(alignment: .topTrailing) {
                 if !gh.isTierOpen(t) {
-                    Image(systemName: "lock.fill")
+                    PaintedGlyph(systemName: "lock.fill")
                         .font(.system(size: 9, weight: .bold))
                         .foregroundColor(.white)
                         .frame(width: 18, height: 18)
@@ -850,7 +850,7 @@ struct GHPlotActions: View {
         return GHActionRow(title: L("gh.water"), detail: detail, kind: .green, enabled: ok, action: onWater) {
             GHWaterDrop(size: 44)
         } price: {
-            Image(systemName: plot.watered ? "checkmark" : "drop.fill")
+            PaintedGlyph(systemName: plot.watered ? "checkmark" : "drop.fill")
                 .font(.system(size: 16, weight: .heavy))
             Text(L("gh.free_seed"))
         }
@@ -1072,7 +1072,7 @@ struct GHHerbarium: View {
                             .saturation(n > 0 ? 1 : 0)
                             .opacity(n > 0 ? 1 : 0.35)
                             .overlay(alignment: .topTrailing) {
-                                if done { Image(systemName: "checkmark.seal.fill").foregroundColor(Theme.green).font(.system(size: 14)) }
+                                if done { PaintedGlyph(systemName: "checkmark.seal.fill").foregroundColor(Theme.green).font(.system(size: 14)) }
                             }
                         let name = n > 0 ? L(p.nameKey) : "?"
                         Text(name)

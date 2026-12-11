@@ -386,7 +386,7 @@ struct WinView: View {
                 HStack(spacing: 10) {
                     ForEach(0..<3, id: \.self) { i in
                         let on = step > i
-                        Image(systemName: "star.fill")
+                        PaintedGlyph(systemName: "star.fill")
                             .font(.system(size: i == 1 ? 64 : 50, weight: .heavy))
                             .foregroundColor(i < stars ? Theme.coin : Theme.inkSoft.opacity(0.6))
                             .shadow(color: i < stars ? Theme.coinDark : .clear, radius: 0, x: 0, y: 3)
@@ -891,7 +891,7 @@ struct WinView: View {
             VStack(spacing: 8) {
                 ForEach(updates) { u in
                     HStack(spacing: 8) {
-                        Image(systemName: u.type.symbolName)
+                        PaintedGlyph(systemName: u.type.symbolName)
                             .font(.system(size: 18, weight: .bold))
                             .foregroundColor(u.type.accent)
                             .frame(width: 26)
@@ -945,7 +945,7 @@ struct WinView: View {
                     }
                     if controller.launch.context == .campaign {
                         PrimaryButton(L("win.replay_3"), kind: .secondary,
-                                      fullWidth: true, fontSize: 15) {
+                                      fullWidth: true, fontSize: 15, trailingArt: "ui_star_gold") {
                             controller.replayForStars()
                         }
                     }
