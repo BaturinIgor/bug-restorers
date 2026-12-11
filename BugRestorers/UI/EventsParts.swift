@@ -385,7 +385,37 @@ struct EventTile: View {
     var body: some View {
         Button { event.openFromEventsTab() } label: {
             Group {
-                if wide {
+                if wide, let banner = EventArt.banner(event) {
+                    // Review round 12: a lone tile with painted art (stamps: banner_stamps) shows its banner like
+                    // the hero card, the collected stamps in colour and a Play button (was an empty beige box).
+                    VStack(spacing: 6) {
+                        Color.clear
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 68)
+                            .overlay(Image(uiImage: banner).resizable().interpolation(.medium).scaledToFill())
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(Theme.gold.opacity(0.8), lineWidth: 1.5))
+                        HStack(alignment: .center, spacing: 8) {
+                            title(alignment: .leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            timer
+                                .fixedSize()
+                        }
+                        HStack(alignment: .center, spacing: 10) {
+                            VStack(spacing: 5) {
+                                if kind == .stamp { stampStrip }
+                                bar
+                            }
+                            .frame(maxWidth: .infinity)
+                            if UIKitArt.has("ui_round_play") {
+                                KitImage(name: "ui_round_play")
+                                    .frame(width: 40, height: 40)
+                                    .juicePulse(!finished && !events.progress(for: event).seen, amount: 0.06)
+                            }
+                        }
+                    }
+                } else if wide {
                     HStack(spacing: 12) {
                         medallion(size: 84)
                         VStack(alignment: .leading, spacing: 6) {
@@ -475,13 +505,15 @@ struct EventTile: View {
                         Circle().strokeBorder(StampArt.burgundy, lineWidth: 1.5)
                     }
                 }
-                .frame(minWidth: 0, maxWidth: 22)
+                .frame(minWidth: 0, maxWidth: 26)
                 .aspectRatio(1, contentMode: .fit)
-                .saturation(k <= value ? 1 : 0)
-                .opacity(k <= value ? 1 : 0.3)
+                // Collected stamps in full colour; the missing ones still readable, faded (review round 12).
+                .saturation(k <= value ? 1 : 0.5)
+                .opacity(k <= value ? 1 : 0.45)
+                .shadow(color: .black.opacity(k <= value ? 0.3 : 0), radius: 1, y: 1)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: 22, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: 26, alignment: .leading)
         .accessibilityHidden(true)
     }
 

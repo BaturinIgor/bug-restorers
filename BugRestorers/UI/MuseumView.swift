@@ -467,8 +467,9 @@ struct MuseumView: View {
     // Museum Fame: level number as the caption, "!" when a reward waits.
     @ViewBuilder private var fameSlot: some View {
         if museum.isUnlocked {
-            HomeMedallion(art: "med_fame", symbol: "star.circle.fill", caption: "\(L("fame.title")) \(fame.level)",
-                          badge: fame.hasClaimable && HomeBadgeBudget.allows(.fame) ? .count(1) : .none) {
+            HomeMedallion(art: "med_fame", symbol: "star.circle.fill", caption: L("home.short.fame"),
+                          badge: fame.hasClaimable && HomeBadgeBudget.allows(.fame) ? .count(1) : .none,
+                          counter: LF("gh.locked_short", fame.level)) {
                 fameOpen = true
                 Analytics.log(name: "fame_open", params: ["fame_level": fame.level])
                 Analytics.screen("fame")
@@ -481,11 +482,11 @@ struct MuseumView: View {
     @ViewBuilder private var dreamSlot: some View {
         if let dream = showcase.dream, SkinCatalog.skin(dream.id) != nil {
             HomeMedallion(art: "med_dream", symbol: "sparkles",
-                          caption: showcase.etaDays(dream).map { LF("showcase.eta_days", $0) } ?? L("museum.dream_plaque")) {
+                          caption: showcase.etaDays(dream).map { LF("showcase.eta_days", $0) } ?? L("home.short.dream")) {
                 router.push(.showcaseItem(dream.id))
             }
         } else if gate.isRevealed(.skins) || economy.maxLevel >= 8 {
-            HomeMedallion(art: "med_dream", symbol: "sparkles", caption: L("museum.dream_plaque")) {
+            HomeMedallion(art: "med_dream", symbol: "sparkles", caption: L("home.short.dream")) {
                 router.showToast(L("museum.dream_tip"))
                 if gate.isRevealed(.skins) {
                     router.collectionsSegment = .outfits
@@ -507,8 +508,9 @@ struct MuseumView: View {
     // Cash desk ("Piggy bank"): 1 coin per visitor per hour, capped per day (from level 20).
     @ViewBuilder private var piggySlot: some View {
         if museum.cashUnlocked {
-            HomeMedallion(art: "med_piggy", symbol: "banknote.fill", caption: LF("museum.cash_caption", museum.cash, museum.cashCap),
-                          badge: museum.cash >= museum.cashCap && museum.cashCap > 0 ? .dot : .none) {
+            HomeMedallion(art: "med_piggy", symbol: "banknote.fill", caption: L("museum.cash"),
+                          badge: museum.cash >= museum.cashCap && museum.cashCap > 0 ? .dot : .none,
+                          counter: "\(museum.cash)/\(museum.cashCap)") {
                 let n = museum.collectCash()
                 guard n > 0 else {
                     router.showToast(LF("museum.cash_tip", museum.cashCap))
@@ -534,7 +536,7 @@ struct MuseumView: View {
             }
             .accessibilityLabel(Text(L("parcel.title")))
         case .ready:
-            HomeMedallion(art: "med_chest", symbol: "shippingbox.fill", caption: L("parcel.title"), badge: .count(1), wobble: true) {
+            HomeMedallion(art: "med_chest", symbol: "shippingbox.fill", caption: L("home.short.parcel"), badge: .count(1), wobble: true) {
                 guard let r = parcel.claim() else { return }
                 SoundEngine.shared.play(.packOpen)
                 Haptics.shared.success()
@@ -549,7 +551,8 @@ struct MuseumView: View {
     @ViewBuilder private var goldenSlot: some View {
         if gate.isRevealed(.goldenHallTeaser) || golden.isTeaserVisible {
             HomeMedallion(art: "med_album", symbol: "building.columns.fill",
-                          caption: golden.isUnlocked ? L("golden.title_short") : "\(golden.progress.have)/\(golden.progress.need)") {
+                          caption: L("golden.title_short"),
+                          counter: golden.isUnlocked ? nil : "\(golden.progress.have)/\(golden.progress.need)") {
                 router.push(golden.isUnlocked ? .goldenHall : .goldenDoors)
             }
             .accessibilityLabel(Text(L("golden.title")))
@@ -893,9 +896,14 @@ struct HomePanelTopKey: PreferenceKey {
 }
 
 enum HomeLayout {
-    static let medallion: CGFloat = 52
+    /// iPhone SE class (667 pt tall): smaller medallions so a five-slot rail fits without being scaled under
+    /// the 12 pt text minimum (review round 12: TopFitColumn squeezed captions to ~8 pt).
+    static let compact: Bool = UIScreen.main.bounds.height < 700
+    static let medallion: CGFloat = compact ? 40 : 52
     static let railWidth: CGFloat = 68
-    static let railSpacing: CGFloat = 4
+    static let railSpacing: CGFloat = compact ? 3 : 6
+    /// Caption / rim-badge font: slightly larger on compact, so the rail's worst shrink (0.9) stays >= 12 pt.
+    static let captionSize: CGFloat = compact ? 13.5 : 12
 }
 
 /// Round gold-rimmed medallion button (UIArt med_*): same size everywhere, a badge on the rim and one short
@@ -912,6 +920,9 @@ struct HomeMedallion: View {
     var timerBadgeUntil: Date? = nil
     var badge: BadgeValue = .none
     var wobble: Bool = false
+    /// Short counter ("12/50", "9/12") drawn as a gold badge on the medallion's top-right rim, inside the rail,
+    /// so it never lies on the caption of the medallion above (review round 12).
+    var counter: String? = nil
     let action: () -> Void
 
     var body: some View {
@@ -936,22 +947,27 @@ struct HomeMedallion: View {
                 .frame(width: HomeLayout.medallion, height: HomeLayout.medallion)
                 .shadow(color: .black.opacity(0.35), radius: 2, y: 2)
                 .overlay(alignment: .topTrailing) {
-                    if isCounter, let caption {
-                        // Counters ("4/12", "120/500") sit on the medallion's top-right corner like a badge.
-                        Text(caption)
-                            .font(Theme.display(12))
+                    if let rim = rimCounter {
+                        // Counters ("4/12", "120/500") sit on the medallion's top-right rim like a badge, inside the
+                        // medallion's own height (no overhang onto the slot above).
+                        Text(rim)
+                            .font(Theme.display(HomeLayout.captionSize))
+                            .monospacedDigit()
                             .foregroundColor(.white)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .fixedSize()
                             .padding(.horizontal, 5)
                             .frame(height: 18)
                             .background(Capsule().fill(Theme.goldDark))
                             .overlay(Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.2))
-                            .frame(maxWidth: HomeLayout.medallion)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .offset(x: 8, y: -4)
+                            .offset(x: 8, y: 0)
                     } else {
-                        BadgeMark(value: badge).offset(x: 3, y: -2)
+                        BadgeMark(value: badge).offset(x: 3, y: 0)
+                    }
+                }
+                .overlay(alignment: .topLeading) {
+                    if rimCounter != nil {
+                        BadgeMark(value: badge).offset(x: -3, y: 0)
                     }
                 }
                 .overlay(alignment: .bottom) {
@@ -975,7 +991,7 @@ struct HomeMedallion: View {
                                     Text(timerBadge ?? "")
                                 }
                             }
-                            .font(Theme.display(12))
+                            .font(Theme.display(HomeLayout.captionSize))
                             .monospacedDigit()
                             .foregroundColor(.white)
                             .lineLimit(1)
@@ -991,14 +1007,15 @@ struct HomeMedallion: View {
                     }
                 }
                 .juiceWobble(wobble)
-                if !isCounter {
+                if !isCounter, timerUntil != nil || !(caption ?? "").isEmpty {
                     captionView
-                    // Review round 8: 12 pt minimum; a long caption ("Слава музея 8") takes two lines, never "…".
-                    .font(Theme.font(12, .heavy))
+                    // Review round 8/12: 12 pt minimum; captions are short words, a longer one takes two lines,
+                    // never "…" and never scaled under 12 pt.
+                    .font(Theme.font(HomeLayout.captionSize, .heavy))
                     .foregroundColor(Theme.goldLight)
                     // An event name ("Laboratorio del restauratore") may take a third line rather than "…".
                     .lineLimit(hasTimerBadge ? 3 : 2)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.95)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 1)
@@ -1016,6 +1033,12 @@ struct HomeMedallion: View {
     }
 
     private var hasTimerBadge: Bool { timerBadge != nil || timerBadgeUntil != nil }
+
+    /// The rim counter: the explicit `counter`, or a caption that is a pure counter.
+    private var rimCounter: String? {
+        if let counter, !counter.isEmpty { return counter }
+        return isCounter ? caption : nil
+    }
 
     /// A pure counter caption ("4/12"): digits and separators only, no timer.
     private var isCounter: Bool {

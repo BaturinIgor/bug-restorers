@@ -157,7 +157,8 @@ struct AdLadderView: View {
         // number coin and the lock never sit on the gold border (owner, build 76).
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .frame(minHeight: 60)
+        // One fixed row height for every step (review round 12: uneven rows).
+        .frame(height: 72)
         .background(TodayTileBackground(art: (ready || isNext || isTop) ? "panel_gold" : "ui_reward_tile",
                                         fallback: (ready || isNext || isTop) ? Theme.gold.opacity(0.5) : Theme.cream,
                                         rewardTileScale: TodayTileBackground.thinRim))
@@ -171,12 +172,12 @@ struct AdLadderView: View {
         let all = reward.displayItems
         return Group {
             if all.count == 1, let item = all.first {
-                HStack(spacing: 8) {
-                    rewardItem(item, in: reward, size: big ? 40 : 34, font: 20, inline: true)
-                }
+                // Review round 12: one template for every row (icon over its number), a lone reward too
+                // (rows 1/3 had "x50" beside the coin, rows 5/8/12 under the icons).
+                rewardItem(item, in: reward, size: big ? 36 : 32, font: 16, inline: false)
             } else {
                 ViewThatFits(in: .horizontal) {
-                    itemsLine(all, extra: 0, in: reward, size: big ? 36 : 30, spacing: 14)
+                    itemsLine(all, extra: 0, in: reward, size: big ? 36 : 32, spacing: 14)
                     itemsLine(all, extra: 0, in: reward, size: 28, spacing: 8)
                     itemsLine(Array(all.prefix(2)), extra: max(0, all.count - 2), in: reward, size: 26, spacing: 6)
                 }

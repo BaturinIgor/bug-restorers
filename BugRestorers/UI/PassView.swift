@@ -38,23 +38,23 @@ struct PassView: View {
             VStack(spacing: 8) {
                 EventHeader(event: event, onClose: onClose)
                 VStack(spacing: 8) {
+                    // Review round 12: one progress line instead of three counters ("Keys: 0", "0/3",
+                    // "Tier 0/30"): the tier reached, then the keys toward the next tier on one bar.
                     HStack(spacing: 8) {
-                        EventTokenIcon(size: 20)
-                        Text(LF("pass.keys", p.progress))
+                        let stepText = LF("pass.step", reached, steps)
+                        Text(stepText)
                             .font(Theme.font(16, .heavy))
                             .foregroundColor(Theme.textOnDark)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        Spacer(minLength: 4)
+                            .labelLines(stepText, 1, minScale: 0.8)
+                            .fixedSize()
+                        EventTokenIcon(size: 22)
+                        KitProgressBar(value: reached >= steps ? 1 : Double(p.progress % perStep) / Double(perStep), fill: .gold, height: 20,
+                                       label: reached >= steps ? L("pass.done") : "\(p.progress % perStep)/\(perStep)")
+                            .frame(maxWidth: .infinity)
                         GemLabel(amount: economy.gems, size: 14)
-                        Text(LF("pass.step", reached, steps))
-                            .font(Theme.font(15, .bold))
-                            .foregroundColor(Theme.textOnDarkSoft)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .fixedSize()
                     }
-                    KitProgressBar(value: reached >= steps ? 1 : Double(p.progress % perStep) / Double(perStep), fill: .gold, height: 18,
-                                   label: reached >= steps ? L("pass.done") : "\(p.progress % perStep)/\(perStep)")
+                    .accessibilityElement(children: .combine)
                     PassPrizeBanner(grandPrize: grandPrize(steps: steps),
                                     caption: LF("pass.banner.grand_step", steps),
                                     headline: gold ? L("pass.banner.owned") : L("pass.banner.gold_more"),

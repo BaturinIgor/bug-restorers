@@ -75,22 +75,10 @@ struct TutorialHand: View {
             }
     }
 
-    /// Painted pointer hand (ui_hand_pointer); the outlined SF hand stays as the fallback.
-    @ViewBuilder private var hand: some View {
-        if UIKitArt.has("ui_hand_pointer") {
-            KitImage(name: "ui_hand_pointer")
-                .frame(width: 58, height: 58)
-                .shadow(color: .black.opacity(0.5), radius: 3, x: 1, y: 2)
-        } else {
-            Image(systemName: "hand.point.up.left.fill")
-                .font(.system(size: 44, weight: .bold))
-                .foregroundColor(Theme.cream)
-                .shadow(color: .black.opacity(0.6), radius: 3, x: 1, y: 2)
-                .overlay(
-                    Image(systemName: "hand.point.up.left")
-                        .font(.system(size: 44, weight: .bold))
-                        .foregroundColor(Theme.ink.opacity(0.7))
-                )
-        }
+    /// Painted pointer hand (ui_hand_pointer) only: no SF hand glyph, even as a fallback (review round 12).
+    private var hand: some View {
+        KitImage(name: "ui_hand_pointer")
+            .frame(width: 58, height: 58)
+            .shadow(color: .black.opacity(0.5), radius: 3, x: 1, y: 2)
     }
 }

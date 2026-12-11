@@ -120,12 +120,24 @@ struct AlbumView: View {
             Button {
                 router.push(.starChest)
             } label: {
+                // Review round 12: a named button (painted chest + "Chest") with the sparkles balance as a small
+                // painted pill, instead of two tiny icons and a bare "0" that read as emoji.
                 HStack(spacing: 6) {
-                    SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: 17, color: Theme.ink)
-                    SymbolArt("sparkles", art: BlestkiIcon.artName, size: 13, color: Theme.ink)
-                    Text("\(economy.blestki)")
+                    SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: 18, color: Theme.ink)
+                    Text(L("chest.small"))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.8)
+                    HStack(spacing: 2) {
+                        SymbolArt("sparkles", art: BlestkiIcon.artName, size: 12, color: Theme.ink)
+                        Text("\(economy.blestki)")
+                            .font(Theme.display(13))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                    .padding(.horizontal, 6)
+                    .frame(height: 22)
+                    .background(Capsule().fill(Color.black.opacity(0.12)))
                 }
             }
             .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 16))
@@ -275,15 +287,19 @@ struct AlbumView: View {
                     .colorMultiply(unowned ? Color(hex: "#E9C99A") : .white)
                     .brightness(unowned ? -0.06 : 0)
                 if let star, let ui = UIKitArt.image("card_\(star.id)") {
-                    Group {
-                        if unowned {
-                            Image(uiImage: ui).renderingMode(.template).resizable().interpolation(.high)
-                                .aspectRatio(contentMode: .fit)
-                                .foregroundColor(Color(hex: "#3A2414").opacity(0.82))
-                        } else {
-                            Image(uiImage: ui).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    // Review round 12: a locked set shows its own painted bug softened and blurred under a painted
+                    // lock (was a brown template silhouette that read as a blob).
+                    Image(uiImage: ui).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                        .saturation(unowned ? 0.25 : 1)
+                        .blur(radius: unowned ? 2 : 0)
+                        .opacity(unowned ? 0.6 : 1)
+                        .overlay {
+                            if unowned, let lock = ["ui_badge_lock", "ic_lock"].first(where: { UIKitArt.has($0) }) {
+                                KitImage(name: lock)
+                                    .frame(width: min(40, size.width * 0.28), height: min(40, size.width * 0.28))
+                                    .shadow(color: .black.opacity(0.45), radius: 2, y: 1)
+                            }
                         }
-                    }
                     .padding(.horizontal, size.width * 0.12)
                     .padding(.top, size.height * 0.1)
                     .padding(.bottom, size.height * 0.3)

@@ -245,8 +245,10 @@ struct GreenhouseView: View {
         let rows = Int((Double(maxSlots) / Double(cols)).rounded(.up))
         let cell = width / CGFloat(cols)
         return GeometryReader { g in
-            let h = min(cell * 1.15, g.size.height / CGFloat(max(1, rows)))
-            let size = min(cell, h / 1.15)
+            // Review round 12: the rows share the whole height down to the floor (was: a block of cell-high rows
+            // in the middle with ~35 % empty floor under it); pots grow up to the full cell width.
+            let h = min(cell * 1.6, g.size.height / CGFloat(max(1, rows)))
+            let size = min(cell, h / 1.12)
             VStack(spacing: 0) {
                 ForEach(0..<rows, id: \.self) { r in
                     HStack(spacing: 0) {
@@ -263,7 +265,7 @@ struct GreenhouseView: View {
                     }
                 }
             }
-            .frame(width: g.size.width, height: g.size.height)
+            .frame(width: g.size.width, height: g.size.height, alignment: .bottom)
         }
     }
 
@@ -295,18 +297,10 @@ struct GreenhouseView: View {
                             GHReadySparkle(size: size * 0.8).offset(y: -size * 0.55)
                             if p.tier >= 4 { GHVisitorBug(size: size * 0.24).offset(y: -size * 0.78) }
                         }
-                    } else if UIKitArt.has("ui_round_plus") {
+                    } else {
+                        // Painted plus only (review round 12: no code-drawn green circle / SF glyph).
                         KitImage(name: "ui_round_plus")
                             .frame(width: size * 0.34, height: size * 0.34)
-                            .offset(y: -size * 0.42)
-                            .juicePulse(i == firstEmpty && !reduceMotion, amount: 0.05, period: 1.4)
-                    } else {
-                        Image(systemName: "plus")
-                            .font(.system(size: size * 0.16, weight: .heavy))
-                            .foregroundColor(.white.opacity(0.85))
-                            .frame(width: size * 0.32, height: size * 0.32)
-                            .background(Circle().fill(Theme.green.opacity(0.85)))
-                            .overlay(Circle().strokeBorder(Color.white.opacity(0.8), lineWidth: 1.5))
                             .offset(y: -size * 0.42)
                             .juicePulse(i == firstEmpty && !reduceMotion, amount: 0.05, period: 1.4)
                     }
@@ -380,14 +374,13 @@ struct GreenhouseView: View {
             }
         } label: {
             ZStack(alignment: .bottom) {
-                GHPot(ready: false, size: size * 0.62).saturation(0).opacity(0.45)
-                Group {
-                    if UIKitArt.has("ic_lock") { KitImage(name: "ic_lock") } else {
-                        Image(systemName: "lock.fill").resizable().scaledToFit().foregroundColor(Theme.goldLight).padding(4)
-                    }
-                }
-                .frame(width: size * 0.26, height: size * 0.26)
-                .offset(y: -size * 0.42)
+                // Review round 12: a locked plot is the full, opaque pot (desaturated) with a painted lock badge,
+                // not a half-transparent "ghost" that looked like a render glitch.
+                GHPot(ready: false, size: size * 0.62).saturation(isNext ? 0.6 : 0.3)
+                KitImage(name: UIKitArt.has("ui_badge_lock") ? "ui_badge_lock" : "ic_lock")
+                    .frame(width: size * 0.28, height: size * 0.28)
+                    .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
+                    .offset(y: -size * 0.4)
                 if isNext, let price {
                     HStack(spacing: 3) {
                         if levelOK {
@@ -410,7 +403,6 @@ struct GreenhouseView: View {
                 }
             }
             .frame(width: size, height: size * 1.1)
-            .opacity(isNext ? 1 : 0.6)
         }
         .buttonStyle(GHPressStyle())
         .disabled(!isNext)

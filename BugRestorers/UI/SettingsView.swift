@@ -46,6 +46,8 @@ struct SettingsView: View {
                                 .foregroundColor(Theme.inkSoft)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .fixedSize(horizontal: false, vertical: true)
+                                // Review round 12: text blocks keep 16 pt from the painted frame (was 3-4 pt).
+                                .padding(.horizontal, Self.textInset)
                             languageRow
                         }
 
@@ -113,8 +115,10 @@ struct SettingsView: View {
                                 }
                             }
                             .frame(maxWidth: .infinity)
+                            .padding(.horizontal, Self.textInset)
                             .sheet(isPresented: $showCredits) { CreditsSheet(onClose: { showCredits = false }) }
                             idRow
+                                .padding(.horizontal, Self.textInset)
                         }
                     }
                     .padding(.horizontal, 16)
@@ -172,8 +176,13 @@ struct SettingsView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Extra inset of the text blocks (note, legal links, player ID) inside a section: with the panel padding
+    /// and the painted rim they stand 16 pt clear of the frame.
+    static let textInset: CGFloat = 12
+
     private func section<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         VStack(spacing: 10) { content() }
+            .padding(.horizontal, 4)
             .creamPanel(padding: 10)
     }
 

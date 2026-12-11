@@ -289,6 +289,8 @@ enum KitSymbol {
         // Art 426.
         case "nosign": return "it_no_ads"
         case "rectangle.on.rectangle.angled": return "ev_double"
+        case "banknote.fill": return "med_piggy"
+        case "globe": return "ic_language"
         default: return nil
         }
     }

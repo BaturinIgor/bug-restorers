@@ -90,6 +90,8 @@ struct FameMedal: View {
     let tier: FameTier
     var size: CGFloat
     var dimmed = false
+    /// Painted lock on a dimmed (not yet reached) medal.
+    var showsLock = true
 
     var body: some View {
         Group {
@@ -103,8 +105,17 @@ struct FameMedal: View {
             }
         }
         .frame(width: size, height: size)
-        .saturation(dimmed ? 0 : 1)
-        .opacity(dimmed ? 0.45 : 1)
+        // Review round 12: locked medals were grey ghosts; now still in colour, softened, with a painted lock.
+        .saturation(dimmed ? 0.55 : 1)
+        .opacity(dimmed ? 0.6 : 1)
+        .overlay(alignment: .bottomTrailing) {
+            if dimmed, showsLock, let lock = ["ui_badge_lock", "ic_lock"].first(where: { UIKitArt.has($0) }) {
+                KitImage(name: lock)
+                    .frame(width: max(12, size * 0.42), height: max(12, size * 0.42))
+                    .shadow(color: .black.opacity(0.35), radius: 1, y: 1)
+                    .offset(x: size * 0.12, y: size * 0.08)
+            }
+        }
         .accessibilityLabel(Text(L(tier.titleKey)))
     }
 
@@ -216,9 +227,30 @@ struct FameView: View {
                         .creamPanel()
                     }
 
-                    // Shown only when something is claimable (no dead grey button).
+                    // Shown only when something is claimable (no dead grey button), with what it gives above it
+                    // (review round 12: a big "Claim" with nothing next to it read as a mistake).
                     if fame.hasClaimable {
-                        PrimaryButton(L("fame.claim"), art: "ui_chest_gold", kind: .green, fullWidth: true) {
+                        let ready = Array(fame.claimableLevels.suffix(3))
+                        if !ready.isEmpty {
+                            VStack(spacing: 8) {
+                                Text(L("fame.ready_rewards"))
+                                    .font(Theme.heading(17))
+                                    .foregroundColor(Theme.ink)
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                HStack(spacing: 8) {
+                                    ForEach(ready, id: \.self) { l in
+                                        CompactRewardTile(caption: LF("fame.level", l), reward: fame.levelReward(l),
+                                                          highlighted: true)
+                                    }
+                                }
+                                .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .creamPanel()
+                        }
+                        PrimaryButton(claimTitle, art: "ui_chest_gold", kind: .green, fullWidth: true) {
                             guard fame.hasClaimable else { Haptics.shared.warning(); return }
                             let r = fame.claimAll()
                             Haptics.shared.success()
@@ -239,6 +271,13 @@ struct FameView: View {
         .museumBackground("bg_today")
         .presentationDetents([.large])
         .onAppear { Analytics.screen("fame") }
+    }
+
+    /// "Claim: level 8" for one waiting level, plain "Claim" for several or a prestige pack.
+    private var claimTitle: String {
+        let levels = fame.claimableLevels
+        if levels.count == 1, fame.claimablePrestige == 0, let l = levels.first { return LF("fame.claim_level", l) }
+        return L("fame.claim")
     }
 
     /// One coming fame level: a compact painted tile, the level on top, big reward art under it

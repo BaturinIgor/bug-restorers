@@ -248,7 +248,11 @@ struct PassPrizeBanner: View {
         HStack(spacing: 12) {
             ZStack {
                 ShopGlow().frame(width: 120, height: 100)
-                if let prize {
+                // Review round 12: an outfit grand prize shows the painted bug in that outfit, not a plain medal.
+                if let sid = grandPrize.skins.first, let skin = SkinCatalog.skin(sid) {
+                    SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant, spriteFallback: true)
+                        .frame(width: 72, height: 72)
+                } else if let prize {
                     RewardIcon(item: prize, size: 54)
                 } else if UIKitArt.has("ui_chest_gold") {
                     KitImage(name: "ui_chest_gold").frame(width: 60, height: 60)
@@ -256,14 +260,15 @@ struct PassPrizeBanner: View {
             }
             .frame(width: 76, height: 76)
             .overlay(alignment: .bottom) {
-                if let prize {
+                // "x1" under a single prize said nothing and sat on the frame; only real amounts are shown.
+                if let prize, prize.amount != "x1", grandPrize.skins.isEmpty {
                     Text(prize.amount)
                         .font(Theme.display(15))
                         .foregroundColor(.white)
                         .shadow(color: .black.opacity(0.6), radius: 0, y: 1)
                         .lineLimit(1)
                         .fixedSize()
-                        .offset(y: 6)
+                        .offset(y: 2)
                 }
             }
             VStack(alignment: .leading, spacing: 4) {

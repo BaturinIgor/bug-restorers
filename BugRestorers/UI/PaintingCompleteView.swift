@@ -81,13 +81,12 @@ struct PaintingCompleteView: View {
                         .opacity(panelIn ? 1 : 0)
                         .offset(y: panelIn || reduceMotion ? 0 : 30)
 
-                    Text(p.localizedFact)
+                    // Balanced lines (review round 12: a dangling "на холсте." on its own line).
+                    BalancedText(p.localizedFact, maxLines: compact ? 3 : 4)
                         .font(Theme.font(13, .bold))
                         .foregroundColor(Theme.ink)
                         .multilineTextAlignment(.center)
-                        .lineLimit(compact ? 3 : 4)
                         .minimumScaleFactor(0.93)
-                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: 360)
                         .creamPanel(padding: 10)
                         .padding(.horizontal, 20)
@@ -441,11 +440,9 @@ struct PaintingCompleteView: View {
                 .scaleEffect(chestOpen ? 1 : 0.6, anchor: .leading)
                 .opacity(chestOpen ? 1 : 0)
                 if let line = hallProgressLine(p) {
-                    Text(line)
+                    BalancedText(line, maxLines: 2)
                         .font(Theme.font(12, .bold))
                         .foregroundColor(Theme.inkSoft)
-                        .labelLines(line, 2, minScale: 1)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
