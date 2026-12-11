@@ -150,6 +150,15 @@ class Rec:
             self.ev = ev
             self.start = {e['level']: e['vt'] for e in starts}
             return
+        if self.fit >= 0.8:
+            # Good global fit: the clock did not drift here; only refine each level within +-1.5 s.
+            self.loff = {lv: find_offset(self.src, [e for e in ev if e.get('level') == lv], self.S,
+                                         self.off - 1.5, self.off + 1.5)[0] for lv in self.levels}
+            for e in ev:
+                e['vt'] = e['rt'] + self.loff.get(e.get('level'), self.off)
+            self.ev = ev
+            self.start = {e['level']: e['vt'] for e in starts}
+            return
         mv0 = [e for e in ev if e['ev'] == 'move' and e.get('level') in self.levels]
         self.ev_mid = mv0[len(mv0) // 2]['rt'] + self.off + 0.3   # surely a game frame (a bite in progress)
         self.loff = {}
