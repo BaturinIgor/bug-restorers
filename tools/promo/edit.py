@@ -70,8 +70,9 @@ def main(raw, spec_path, out):
     off = spec.get('offset', 0.0)
     ev = [json.loads(l) for l in open(os.path.join(raw, 'events.jsonl')) if l.strip()]
     lo = {int(k): v for k, v in spec.get('level_offsets', {}).items()}   # the recorder's clock drifts per level
+    vmap = spec.get('vt_map', {})   # exact video times from the recording's sync marker (formats.py)
     for e in ev:
-        e['vt'] = e['t'] - rec0 + lo.get(e.get('level'), off)
+        e['vt'] = vmap.get(f"{e['t']:.3f}", e['t'] - rec0 + lo.get(e.get('level'), off))
     moves = [e for e in ev if e['ev'] == 'move']
     TS = spec.get('time_scale', 1.0)  # PromoClock scale of the recording (eat offsets are in game time)
 
