@@ -70,31 +70,38 @@ struct HomeGrimyPainting: View {
                 .allowsHitTesting(false)
             }
             // Warm gallery light from above.
-            RadialGradient(colors: [Theme.goldLight.opacity(0.18), .clear],
+            RadialGradient(colors: [Theme.goldLight.opacity(0.22), .clear],
                            center: UnitPoint(x: 0.5, y: 0.1), startRadius: 0, endRadius: max(size.width, size.height) * 0.8)
                 .blendMode(.screen)
                 .allowsHitTesting(false)
         }
         .frame(width: max(0, size.width), height: max(0, size.height))
         .clipped()
+        // A painting is not mirrored in RTL: the fragment grid, the grime mask and the tags stay in picture
+        // order (review round 9: in Arabic the lock sat on a clean fragment).
+        .environment(\.layoutDirection, .leftToRight)
     }
 
+    /// Old varnish over the same picture: sepia, a pale dust veil and a light dust texture, so about half of the
+    /// painting still reads through (review round 9: the dark grime read as a flat black block).
     @ViewBuilder private func grime(fill: CGSize) -> some View {
         ZStack {
             PaintingThumb(painting: painting, revealed: [0, 1, 2, 3])
                 .frame(width: fill.width, height: fill.height)
-                .saturation(0.12)
-                .brightness(-0.16)
-                .blur(radius: 1.2)
+                .saturation(0)
+                .colorMultiply(Color(hex: "#E6CC9C"))
+                .contrast(0.8)
+                .brightness(0.04)
+                .blur(radius: 0.6)
                 .position(x: size.width / 2, y: size.height / 2)
-            // Old varnish: warm brown multiply.
-            Color(hex: "#6B4A2A").opacity(0.55).blendMode(.multiply)
+            // Pale dust film (lightens, unlike the old dark multiply).
+            Color(hex: "#CDB083").opacity(0.24)
             if let dust = UIKitArt.image("tile_dust") {
                 Image(uiImage: dust).resizable(resizingMode: .tile)
                     .blendMode(.multiply)
-                    .opacity(0.85)
+                    .opacity(0.4)
             }
-            LinearGradient(colors: [Color.white.opacity(0.10), Color.black.opacity(0.28)],
+            LinearGradient(colors: [Color.white.opacity(0.10), Color.black.opacity(0.12)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
         }
         .frame(width: size.width, height: size.height)
@@ -102,26 +109,45 @@ struct HomeGrimyPainting: View {
         .allowsHitTesting(false)
     }
 
+    /// Small parchment tag on a string with a red wax seal holding the painted padlock.
     @ViewBuilder private func seal(side: CGFloat) -> some View {
-        let d = max(18, min(40, side * 0.34))
-        ZStack {
-            Circle()
-                .fill(RadialGradient(colors: [Theme.goldLight.opacity(0.55), .clear], center: .center,
-                                     startRadius: 0, endRadius: d * 0.9))
-                .frame(width: d * 1.8, height: d * 1.8)
-            Circle()
-                .fill(Color.black.opacity(0.45))
-                .overlay(Circle().strokeBorder(Theme.goldLight.opacity(0.8), lineWidth: 1.2))
-                .frame(width: d, height: d)
-            if UIKitArt.has("it_icon_lock") {
-                KitImage(name: "it_icon_lock").frame(width: d * 0.66, height: d * 0.66)
-            } else {
-                Text("?")
-                    .font(Theme.display(d * 0.6))
-                    .foregroundColor(Theme.goldLight)
+        let d = max(22, min(42, side * 0.32))
+        let lockArt = UIKitArt.has("it_icon_lock") ? "it_icon_lock" : (UIKitArt.has("ui_badge_lock") ? "ui_badge_lock" : nil)
+        VStack(spacing: 0) {
+            // The string the tag hangs from.
+            Capsule()
+                .fill(Color(hex: "#7A5530"))
+                .frame(width: 1.5, height: d * 0.28)
+            ZStack(alignment: .top) {
+                RoundedRectangle(cornerRadius: d * 0.14, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(hex: "#F6E7C4"), Color(hex: "#DCC08C")],
+                                         startPoint: .top, endPoint: .bottom))
+                    .overlay(RoundedRectangle(cornerRadius: d * 0.14, style: .continuous)
+                        .strokeBorder(Color(hex: "#8A6232"), lineWidth: 1))
+                    .frame(width: d * 1.05, height: d * 1.3)
+                Circle()
+                    .fill(Color(hex: "#7A5530"))
+                    .frame(width: d * 0.12, height: d * 0.12)
+                    .padding(.top, d * 0.08)
+                ZStack {
+                    Circle()
+                        .fill(RadialGradient(colors: [Color(hex: "#C8402F"), Color(hex: "#7E1C14")],
+                                             center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: d * 0.45))
+                        .overlay(Circle().strokeBorder(Color(hex: "#5E140E").opacity(0.8), lineWidth: 1))
+                        .frame(width: d * 0.82, height: d * 0.82)
+                    if let lockArt {
+                        KitImage(name: lockArt).frame(width: d * 0.54, height: d * 0.54)
+                    } else {
+                        Text("?")
+                            .font(Theme.display(d * 0.46))
+                            .foregroundColor(Theme.goldLight)
+                    }
+                }
+                .padding(.top, d * 0.32)
             }
         }
-        .shadow(color: .black.opacity(0.5), radius: 2, y: 1)
+        .rotationEffect(.degrees(-6), anchor: .top)
+        .shadow(color: .black.opacity(0.45), radius: 2, y: 1.5)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -214,5 +240,43 @@ struct MuseumRestoredBanner: View {
         }
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Small engraved brass plate (museum label) for a short number such as the "3/4" restoration progress.
+struct HomeBrassPlate: View {
+    let text: String
+    var height: CGFloat = 24
+
+    var body: some View {
+        Text(text)
+            .font(Theme.display(max(12, height * 0.6)))
+            .monospacedDigit()
+            .foregroundColor(Color(hex: "#3E2410"))
+            .shadow(color: Color.white.opacity(0.45), radius: 0, y: 1)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, height * 0.55)
+            .frame(height: height)
+            .background(
+                RoundedRectangle(cornerRadius: height * 0.22, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(hex: "#F4DC97"), Color(hex: "#D4A94E"), Color(hex: "#A97A2C")],
+                                         startPoint: .top, endPoint: .bottom))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: height * 0.22, style: .continuous)
+                    .strokeBorder(Color(hex: "#6E4A1C"), lineWidth: 1.2)
+            )
+            .overlay(alignment: .leading) { rivet.padding(.leading, height * 0.2) }
+            .overlay(alignment: .trailing) { rivet.padding(.trailing, height * 0.2) }
+            .shadow(color: .black.opacity(0.45), radius: 3, y: 2)
+            .fixedSize()
+    }
+
+    private var rivet: some View {
+        Circle()
+            .fill(RadialGradient(colors: [Color(hex: "#FFF1C2"), Color(hex: "#8A5E22")],
+                                 center: UnitPoint(x: 0.35, y: 0.35), startRadius: 0, endRadius: height * 0.1))
+            .frame(width: height * 0.16, height: height * 0.16)
     }
 }

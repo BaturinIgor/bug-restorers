@@ -105,8 +105,16 @@ struct HallRevealStage: View {
     /// Patch already paid for whose reveal has not played yet (kept dusty until it does).
     var hiddenIndex: Int? = nil
     var reveal: MuseumReveal? = nil
+    /// Painted object (decor_*) of the task whose patch is being revealed: it pops into the patch centre, then
+    /// fades into the restored picture (review round 9: "the player must see the benches appear").
+    var objectArt: String? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var grow: CGFloat = 1
+    @State private var popArt: String?
+    @State private var popIndex = 0
+    @State private var popScale: CGFloat = 0.2
+    @State private var popOpacity: Double = 0
+    @State private var popBurst = 0
     @State private var playing: Int?
     @State private var fxIndex = 0
     @State private var burst = 0
@@ -125,6 +133,9 @@ struct HallRevealStage: View {
                 }
                 if patches.indices.contains(fxIndex), let b = patches[fxIndex].first {
                     effects(b)
+                }
+                if let popArt, patches.indices.contains(popIndex), let b = patches[popIndex].first {
+                    objectPop(popArt, at: b, size: size)
                 }
             }
             .frame(width: size.width, height: size.height)
@@ -176,6 +187,56 @@ struct HallRevealStage: View {
         .allowsHitTesting(false)
     }
 
+    /// The restored object's painted art, scaling in at the patch centre on a warm glow, with sparkles.
+    private func objectPop(_ art: String, at b: HallPatch, size: CGSize) -> some View {
+        let side = max(64, min(150, min(b.solid * 1.25, size.width * 0.42)))
+        // Keep the object inside the stage even when the patch sits at its edge.
+        let x = min(max(b.center.x, side * 0.6), max(side * 0.6, size.width - side * 0.6))
+        let y = min(max(b.center.y, side * 0.6), max(side * 0.6, size.height - side * 0.6))
+        return ZStack {
+            RadialGradient(colors: [Theme.goldLight.opacity(0.65), Theme.goldLight.opacity(0.2), .clear],
+                           center: .center, startRadius: 0, endRadius: side * 0.75)
+                .frame(width: side * 1.5, height: side * 1.5)
+            KitImage(name: art)
+                .frame(width: side, height: side)
+                .shadow(color: .black.opacity(0.45), radius: 6, y: 4)
+                .shadow(color: Theme.goldLight.opacity(0.7), radius: 10)
+            SparkBurst(trigger: popBurst, count: 18, color: Theme.goldLight, speed: 150)
+                .frame(width: 12, height: 12)
+        }
+        .scaleEffect(popScale)
+        .opacity(popOpacity)
+        .position(x: x, y: y)
+        .allowsHitTesting(false)
+    }
+
+    private func startPop(_ r: MuseumReveal) {
+        guard let art = objectArt, UIKitArt.has(art) else { return }
+        popArt = art
+        popIndex = r.index
+        popScale = 0.2
+        popOpacity = 0
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            guard popArt == art, popIndex == r.index else { return }
+            popBurst += 1
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) {
+                popScale = 1
+                popOpacity = 1
+            }
+        }
+        // ~1.5 s on screen, then it melts into the restored picture.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.75) {
+            guard popArt == art, popIndex == r.index else { return }
+            withAnimation(.easeIn(duration: 0.6)) {
+                popScale = 0.85
+                popOpacity = 0
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.45) {
+            if popArt == art, popIndex == r.index, popOpacity == 0 { popArt = nil }
+        }
+    }
+
     private func start(_ r: MuseumReveal?) {
         // Only a reveal that started just now (a page re-created later must not replay it).
         guard let r, r.index >= 0, r.index < max(1, total), Date().timeIntervalSince(r.at) < 0.6 else { return }
@@ -183,6 +244,7 @@ struct HallRevealStage: View {
         fxIndex = r.index
         playing = r.index
         grow = 0
+        startPop(r)
         // Next run loop: the patch is laid out at 0 first, so the growth animates from there.
         DispatchQueue.main.async {
             burst += 1

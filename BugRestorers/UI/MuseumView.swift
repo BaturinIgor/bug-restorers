@@ -457,7 +457,8 @@ struct MuseumView: View {
         if gate.isRevealed(.events) {
             if let race = events.tutorialRaceStartsAt, events.tutorialRace == nil || events.tutorialRaceReady {
                 HomeMedallion(art: EventArt.medallionName(LiveEventType.race) ?? "med_events", symbol: "flag.checkered",
-                              caption: events.tutorialRaceReady ? L("race.ready_short") : TimeFormat.short(Int(max(0, race.timeIntervalSinceNow))),
+                              caption: events.tutorialRaceReady ? L("race.ready_short") : LiveEventType.race.title,
+                              timerBadge: events.tutorialRaceReady ? nil : TimeFormat.short(Int(max(0, race.timeIntervalSinceNow))),
                               badge: events.tutorialRaceReady && HomeBadgeBudget.allows(.eventSlot) ? .count(1) : .none,
                               wobble: events.tutorialRaceReady) {
                     if events.tutorialRaceReady { events.startTutorialRace() }
@@ -465,7 +466,9 @@ struct MuseumView: View {
                 }
             } else if let e = urgentEvent {
                 let kind = e.kind ?? .race
-                HomeMedallion(art: EventArt.medallionName(e) ?? "med_events", symbol: kind.symbolName, caption: TimeFormat.short(Int(events.timeLeft(e))),
+                // Review round 9: the caption names the event, the time left is a badge on the rim.
+                HomeMedallion(art: EventArt.medallionName(e) ?? "med_events", symbol: kind.symbolName, caption: kind.title,
+                              timerBadge: TimeFormat.short(Int(events.timeLeft(e))),
                               badge: events.progress(for: e).seen || !HomeBadgeBudget.allows(.eventSlot) ? .none : .count(1)) {
                     events.markSeen(e)
                     router.push(.event(e.id))
@@ -781,13 +784,18 @@ struct MuseumRoomPage: View {
             let total = max(1, museum.tasks(roomId: def.id).count)
             let st = museum.state(def.id)
             let pending = museum.lastRevealed.flatMap { $0.roomId == def.id ? $0.index : nil }
+            let stageReveal: MuseumReveal? = reveal?.roomId == def.id ? reveal : nil
+            let objectArt: String? = stageReveal.flatMap { (r: MuseumReveal) -> String? in
+                museum.tasks(roomId: def.id).first(where: { $0.index == r.index })
+                    .flatMap { DecorPainter.artName(template: $0.template) }
+            }
             GeometryReader { g in
                 // Review round 8: the stage reaches up to the screen top (under the top bar and the status bar,
                 // the home clips are open at the top), so there is no black band above the HUD.
                 let over = min(240, max(0, g.frame(in: .global).minY))
                 HallRevealStage(dusty: dusty, clean: clean, total: total, done: min(max(0, st.tasksDone), total),
                                 completed: st.completed, hiddenIndex: pending,
-                                reveal: reveal?.roomId == def.id ? reveal : nil)
+                                reveal: stageReveal, objectArt: objectArt)
                 .frame(width: g.size.width, height: g.size.height + over)
                 .clipped()
                 .overlay(LinearGradient(colors: [Color.black.opacity(0.45), .clear, .clear, Color.black.opacity(0.45)],
@@ -927,6 +935,8 @@ struct HomeMedallion: View {
     let symbol: String
     var caption: String?
     var timerUntil: Date? = nil
+    /// Time left ("4d 08h") as a small badge on the medallion's lower rim, so the caption can name the event.
+    var timerBadge: String? = nil
     var badge: BadgeValue = .none
     var wobble: Bool = false
     let action: () -> Void
@@ -971,13 +981,36 @@ struct HomeMedallion: View {
                         BadgeMark(value: badge).offset(x: 3, y: -2)
                     }
                 }
+                .overlay(alignment: .bottom) {
+                    if let timerBadge {
+                        HStack(spacing: 2) {
+                            if UIKitArt.has("ui_badge_clock") {
+                                KitImage(name: "ui_badge_clock").frame(width: 13, height: 13)
+                            }
+                            Text(timerBadge)
+                                .font(Theme.display(12))
+                                .monospacedDigit()
+                                .foregroundColor(.white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .padding(.horizontal, 5)
+                        .frame(height: 18)
+                        .background(Capsule().fill(Color(hex: "#7E1C14")))
+                        .overlay(Capsule().strokeBorder(Theme.goldLight.opacity(0.9), lineWidth: 1.2))
+                        .frame(maxWidth: HomeLayout.railWidth)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .offset(y: 7)
+                    }
+                }
                 .juiceWobble(wobble)
                 if !isCounter {
                     captionView
                     // Review round 8: 12 pt minimum; a long caption ("Слава музея 8") takes two lines, never "…".
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.goldLight)
-                    .lineLimit(2)
+                    // An event name ("Laboratorio del restauratore") may take a third line rather than "…".
+                    .lineLimit(timerBadge == nil ? 2 : 3)
                     .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 5)
@@ -986,6 +1019,7 @@ struct HomeMedallion: View {
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black.opacity(0.55)))
                     .frame(maxWidth: HomeLayout.railWidth)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, timerBadge == nil ? 0 : 8)
                 }
             }
             .frame(width: HomeLayout.railWidth)
@@ -1078,14 +1112,10 @@ struct HomeFeaturedFrame: View {
                     .position(innerCenter)
                 frameArt
                 if !cur.complete {
-                    // Restoration progress on the frame's brass plate.
-                    Text("\(cur.revealed.count)/4")
-                        .font(Theme.font(max(12, h * 0.045), .heavy))
-                        .monospacedDigit()
-                        .foregroundColor(Color(hex: "#4A2A10"))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .position(x: w * 0.5, y: h * 0.885)
+                    // Restoration progress on its own brass plate under the frame (review round 9: the number sat
+                    // on the frame's carved ornament).
+                    HomeBrassPlate(text: "\(cur.revealed.count)/4", height: max(22, h * 0.085))
+                        .position(x: w * 0.5, y: h + max(11, h * 0.0425) + 2)
                 }
             }
             if cur.complete {
