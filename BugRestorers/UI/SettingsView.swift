@@ -89,16 +89,25 @@ struct SettingsView: View {
                                     Link(destination: AppLinks.terms) { legalText(L("settings.terms")) }
                                         .frame(maxWidth: .infinity)
                                 }
-                                Button { showCredits = true } label: { legalText(L("settings.credits")) }
+                                HStack(alignment: .top, spacing: 8) {
+                                    Button { showCredits = true } label: { legalText(L("settings.credits")) }
+                                        .buttonStyle(.plain)
+                                        .frame(maxWidth: .infinity)
+                                    // Delete my data: a quiet text link in the legal block (was a huge red button
+                                    // that dominated the screen); the confirmation alert stays.
+                                    Button {
+                                        SoundEngine.shared.play(.click)
+                                        confirmDelete = true
+                                    } label: {
+                                        legalText(L("settings.delete"), color: Theme.redDark)
+                                    }
                                     .buttonStyle(.plain)
+                                    .frame(maxWidth: .infinity)
+                                }
                             }
                             .frame(maxWidth: .infinity)
                             .sheet(isPresented: $showCredits) { CreditsSheet(onClose: { showCredits = false }) }
                             idRow
-                        }
-
-                        PrimaryButton(L("settings.delete"), systemImage: "trash.fill", kind: .red, fullWidth: true, fontSize: 16) {
-                            confirmDelete = true
                         }
                     }
                     .padding(.horizontal, 16)
@@ -138,10 +147,10 @@ struct SettingsView: View {
         return lang == .system ? L("settings.lang_system") : lang.nativeName
     }
 
-    private func legalText(_ title: String) -> some View {
+    private func legalText(_ title: String, color: Color = Theme.accentDark) -> some View {
         Text(title)
             .font(Theme.font(13, .bold))
-            .foregroundColor(Theme.accentDark)
+            .foregroundColor(color)
             .underline()
             .multilineTextAlignment(.center)
             .lineLimit(2)

@@ -101,51 +101,13 @@ struct SetChestArt: View {
     }
 }
 
-/// Page dots with round arrows either side (paged album / gallery walls).
+/// Page dots with painted gold arrows either side (paged gallery walls; GoldPagerFix.swift).
 struct CollectionPageControl: View {
     @Binding var page: Int
     let count: Int
 
     var body: some View {
-        if count > 1 {
-            HStack(spacing: 12) {
-                arrow(back: true)
-                HStack(spacing: 6) {
-                    ForEach(0..<count, id: \.self) { i in
-                        Capsule()
-                            .fill(i == page ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.white.opacity(0.4)))
-                            .frame(width: i == page ? 20 : 8, height: 8)
-                            .overlay(Capsule().strokeBorder(Color.black.opacity(0.25), lineWidth: 1))
-                    }
-                }
-                arrow(back: false)
-            }
-            .animation(.easeInOut(duration: 0.2), value: page)
-        }
-    }
-
-    private func arrow(back: Bool) -> some View {
-        let enabled = back ? page > 0 : page < count - 1
-        return Button {
-            Haptics.shared.selection()
-            withAnimation(.easeInOut(duration: 0.25)) { page = max(0, min(count - 1, page + (back ? -1 : 1))) }
-        } label: {
-            ZStack {
-                if UIKitArt.has("ui_round_back") {
-                    KitImage(name: "ui_round_back")
-                        .scaleEffect(x: back ? 1 : -1, y: 1)
-                } else {
-                    Circle().fill(Theme.goldGradient)
-                    Image(systemName: back ? "chevron.left" : "chevron.right")
-                        .font(.system(size: 14, weight: .heavy))
-                        .foregroundColor(Theme.ink)
-                }
-            }
-            .frame(width: 34, height: 34)
-        }
-        .buttonStyle(.plain)
-        .opacity(enabled ? 1 : 0.35)
-        .disabled(!enabled)
+        GoldPagerBar(page: $page, count: count, arrowSize: 34)
     }
 }
 

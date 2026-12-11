@@ -30,58 +30,15 @@ struct EvFitOrScroll<Content: View>: View {
 
 // MARK: - Pager
 
-/// Round painted arrows with page dots between them; nothing for a single page.
+/// Painted gold arrows with gold page dots between them (GoldPagerFix.swift); nothing for a single page.
 struct EvPagerBar: View {
     @Binding var page: Int
     let count: Int
-    /// Dots on a light (cream) panel.
+    /// Dots on a light (cream) panel (the gold dots read on both now; kept for the call sites).
     var onLight = false
 
     var body: some View {
-        if count > 1 {
-            HStack(spacing: 14) {
-                arrow(back: true)
-                HStack(spacing: 6) {
-                    ForEach(0..<count, id: \.self) { i in
-                        Circle()
-                            .fill(i == page ? Theme.goldLight : (onLight ? Theme.ink.opacity(0.25) : Color.white.opacity(0.4)))
-                            .overlay(Circle().strokeBorder(Theme.goldDark.opacity(i == page ? 0.8 : 0), lineWidth: 1))
-                            .frame(width: i == page ? 11 : 7, height: i == page ? 11 : 7)
-                    }
-                }
-                arrow(back: false)
-            }
-            .animation(.spring(response: 0.3, dampingFraction: 0.8), value: page)
-        }
-    }
-
-    private func arrow(back: Bool) -> some View {
-        let target = back ? page - 1 : page + 1
-        let enabled = target >= 0 && target < count
-        return Button {
-            guard enabled else { return }
-            SoundEngine.shared.play(.click)
-            Haptics.shared.selection()
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { page = target }
-        } label: {
-            Group {
-                if UIKitArt.has("ui_round_back") {
-                    KitImage(name: "ui_round_back")
-                        .scaleEffect(x: back ? 1 : -1, y: 1)
-                } else {
-                    Image(systemName: back ? "chevron.backward" : "chevron.forward")
-                        .font(.system(size: 15, weight: .heavy))
-                        .foregroundColor(.white)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(Theme.accent))
-                }
-            }
-            .frame(width: 36, height: 36)
-            .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .opacity(enabled ? 1 : 0.35)
-        .disabled(!enabled)
+        GoldPagerBar(page: $page, count: count)
     }
 }
 

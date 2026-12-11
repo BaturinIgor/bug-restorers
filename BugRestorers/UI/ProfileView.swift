@@ -48,12 +48,19 @@ struct ProfileView: View {
                     .creamPanel()
 
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                        stat("flag.checkered", L("profile.levels"), "\(max(0, st.maxLevel - 1))")
-                        stat("star.fill", L("profile.stars"), "\(st.totalStars)")
-                        stat("photo.artframe", L("profile.paintings"), "\(st.completedPaintings.count)")
-                        stat("rectangle.stack.fill", L("profile.cards"), "\(album.uniqueOwnedCount)/\(album.totalCards)")
-                        stat("trophy.fill", L("profile.races"), "\(st.racesWon)")
-                        stat("flame.fill", L("profile.streak"), "\(st.daily.loginStreak)")
+                        // Painted medals tinted bronze / silver / gold by how far the player is; zero = dark silhouette.
+                        stat("flag.checkered", L("profile.levels"), CoinLabel.format(max(0, st.maxLevel - 1)),
+                             tierValue: max(0, st.maxLevel - 1), silver: 50, gold: 150)
+                        stat("star.fill", L("profile.stars"), CoinLabel.format(st.totalStars),
+                             tierValue: st.totalStars, silver: 150, gold: 450)
+                        stat("photo.artframe", L("profile.paintings"), CoinLabel.format(st.completedPaintings.count),
+                             tierValue: st.completedPaintings.count, silver: 10, gold: 30)
+                        stat("rectangle.stack.fill", L("profile.cards"), "\(album.uniqueOwnedCount)/\(album.totalCards)",
+                             tierValue: album.uniqueOwnedCount, silver: 50, gold: max(51, album.totalCards))
+                        stat("trophy.fill", L("profile.races"), CoinLabel.format(st.racesWon),
+                             tierValue: st.racesWon, silver: 5, gold: 20)
+                        stat("flame.fill", L("profile.streak"), CoinLabel.format(st.daily.loginStreak),
+                             tierValue: st.daily.loginStreak, silver: 7, gold: 30)
                     }
 
                     PrimaryButton(L("profile.achievements"), systemImage: "rosette", art: "medal_trophy", kind: .blue, fullWidth: true, fontSize: 18) {
@@ -122,25 +129,36 @@ struct ProfileView: View {
         "rectangle.stack.fill": "medal_cards", "trophy.fill": "medal_trophy", "flame.fill": "medal_calendar",
     ]
 
-    private func stat(_ symbol: String, _ title: String, _ value: String) -> some View {
+    private func stat(_ symbol: String, _ title: String, _ value: String,
+                      tierValue: Int, silver: Int, gold: Int) -> some View {
         VStack(spacing: 4) {
-            SymbolArt(symbol, art: ProfileView.statArt[symbol], size: 28, color: Theme.accentDark)
-                .frame(height: 40)
+            Group {
+                if let art = ProfileView.statArt[symbol], UIKitArt.has(art) {
+                    TieredMedalArt(art: art, tier: MedalTier.forValue(tierValue, silver: silver, gold: gold),
+                                   locked: tierValue <= 0, size: 44)
+                } else {
+                    SymbolArt(symbol, art: ProfileView.statArt[symbol], size: 28, color: Theme.accentDark)
+                }
+            }
+            .frame(height: 46)
             Text(value)
                 .font(Theme.display(20))
                 .foregroundColor(Theme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(title)
-                .font(Theme.font(11, .bold))
+                .font(Theme.font(12, .bold))
                 .foregroundColor(Theme.inkSoft)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+                .frame(height: 32)
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 6)
         .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.creamGradient))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.gold, lineWidth: 1.5))
+        // Painted reward tile (not a flat cream card).
+        .background(TodayTileBackground(art: "ui_reward_tile", fallback: Theme.cream))
+        .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
     }
 }

@@ -196,6 +196,140 @@ extension Achievement {
     }
 }
 
+// MARK: - Medal tiers (build 76 review: every medal read as the same grey disc)
+
+/// Bronze / silver / gold look of a painted medal_* (the art itself is gold): bronze is the gold art multiplied
+/// by a copper tone, silver the desaturated art under a cool white. Locked = the same art as a dark silhouette.
+enum MedalTier: Int, Comparable {
+    case bronze, silver, gold
+
+    static func < (a: MedalTier, b: MedalTier) -> Bool { a.rawValue < b.rawValue }
+
+    /// Glow behind an earned medal.
+    var glow: Color {
+        switch self {
+        case .bronze: return Color(hex: "#E08A4A")
+        case .silver: return Color(hex: "#CFE3FF")
+        case .gold: return Theme.gold
+        }
+    }
+
+    /// Tier for a stat value against the thresholds of silver and gold (profile stat medals).
+    static func forValue(_ v: Int, silver: Int, gold: Int) -> MedalTier {
+        v >= gold ? .gold : (v >= silver ? .silver : .bronze)
+    }
+}
+
+/// A painted medal tinted by tier; `locked` draws it as a dark, colourless silhouette of the same art.
+struct TieredMedalArt: View {
+    let art: String
+    let tier: MedalTier
+    var locked = false
+    var size: CGFloat = 58
+    var glow = true
+
+    var body: some View {
+        KitImage(name: art)
+            .frame(width: size, height: size)
+            .modifier(MedalTierTint(tier: tier, locked: locked))
+            .shadow(color: (!locked && glow) ? tier.glow.opacity(0.65) : .black.opacity(0.25),
+                    radius: (!locked && glow) ? 6 : 2, y: (!locked && glow) ? 0 : 1.5)
+    }
+}
+
+/// The tint itself (colorMultiply / saturation / brightness on the painted art).
+struct MedalTierTint: ViewModifier {
+    let tier: MedalTier
+    var locked = false
+
+    func body(content: Content) -> some View {
+        if locked {
+            content
+                .saturation(0)
+                .brightness(-0.6)
+                .opacity(0.9)
+        } else {
+            switch tier {
+            case .gold:
+                content
+            case .silver:
+                content
+                    .saturation(0)
+                    .brightness(0.06)
+                    .colorMultiply(Color(hex: "#EEF3FA"))
+                    .contrast(1.08)
+            case .bronze:
+                content
+                    .saturation(0.55)
+                    .colorMultiply(Color(hex: "#E7A577"))
+                    .contrast(1.05)
+            }
+        }
+    }
+}
+
+extension Achievement {
+    /// Bronze for the easy goals, silver for the medium ones, gold for the hard / very hard (same tiers as the
+    /// gem reward, `gemMultiplier`).
+    var medalTier: MedalTier {
+        switch gemMultiplier {
+        case ..<2: return .bronze
+        case 2..<5: return .silver
+        default: return .gold
+        }
+    }
+}
+
+/// Category tabs of the achievements screen (each fits one 3x3 grid, so there is no pager): the path
+/// (levels and stars), the collections (paintings and album) and the daily / event goals.
+enum AchievementCategory: Int, CaseIterable, Identifiable {
+    case path, collections, daily
+
+    var id: Int { rawValue }
+
+    var achievements: [Achievement] {
+        Achievement.allCases.filter { $0.category == self }
+    }
+
+    /// Existing tab titles (no new strings).
+    var title: String {
+        switch self {
+        case .path: return L("tab.map")
+        case .collections: return L("tab.collections")
+        case .daily: return L("today.title")
+        }
+    }
+
+    var art: String {
+        switch self {
+        case .path: return "medal_checkered"
+        case .collections: return "medal_frame"
+        case .daily: return "medal_calendar"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .path: return "flag.checkered"
+        case .collections: return "photo.artframe"
+        case .daily: return "calendar"
+        }
+    }
+}
+
+extension Achievement {
+    var category: AchievementCategory {
+        switch self {
+        case .firstWin, .levels10, .levels50, .levels100, .levels200, .stars3x10, .stars3x50:
+            return .path
+        case .firstSet, .uniqueCards50, .albumComplete, .firstPainting, .paintings10, .paintings25, .paintings50:
+            return .collections
+        case .login7Days, .ads25Day, .dailyPuzzle7, .raceWinFirst, .raceWin10, .starChestFirst:
+            return .daily
+        }
+    }
+}
+
 /// ON / OFF badge of a settings switch tile: painted green check when on (ui_badge_check), a grey dot when off.
 struct SettingsStateBadge: View {
     let isOn: Bool

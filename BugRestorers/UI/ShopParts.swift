@@ -71,57 +71,14 @@ struct ShopPager<Page: Hashable, Content: View>: View {
     }
 }
 
-/// "‹ • • • ›": painted round arrows around gold dots; tapping a dot jumps to its page.
+/// "‹ • • • ›": painted gold arrows around gold dots (GoldPagerFix.swift); tapping a dot jumps to its page.
 struct PagerDots: View {
     let count: Int
     @Binding var index: Int
 
     var body: some View {
-        HStack(spacing: 10) {
-            arrow(back: true)
-            HStack(spacing: 6) {
-                ForEach(0..<count, id: \.self) { i in
-                    Capsule()
-                        .fill(i == index ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.white.opacity(0.35)))
-                        .frame(width: i == index ? 22 : 9, height: 9)
-                        .overlay(Capsule().strokeBorder(Color.black.opacity(0.25), lineWidth: 1))
-                        .onTapGesture { go(i) }
-                }
-            }
-            arrow(back: false)
-        }
-        .frame(height: 30)
-        .animation(.easeOut(duration: 0.2), value: index)
-    }
-
-    private func go(_ i: Int) {
-        let t = min(max(0, i), count - 1)
-        guard t != index else { return }
-        Haptics.shared.selection()
-        withAnimation(.easeOut(duration: 0.25)) { index = t }
-    }
-
-    private func arrow(back: Bool) -> some View {
-        let enabled = back ? index > 0 : index < count - 1
-        return Button { go(index + (back ? -1 : 1)) } label: {
-            Group {
-                if UIKitArt.has("ui_round_back") {
-                    KitImage(name: "ui_round_back")
-                        .scaleEffect(x: back ? 1 : -1, y: 1)
-                } else {
-                    Image(systemName: back ? "chevron.backward.circle.fill" : "chevron.forward.circle.fill")
-                        .font(.system(size: 24, weight: .bold))
-                        .foregroundColor(Theme.goldLight)
-                }
-            }
-            .frame(width: 30, height: 30)
-            .flipsForRightToLeftLayoutDirection(true)
-        }
-        .buttonStyle(.plain)
-        .opacity(enabled ? 1 : 0.3)
-        .disabled(!enabled)
-        .frame(minWidth: 44, minHeight: 44)
-        .contentShape(Rectangle())
+        GoldPagerBar(page: $index, count: count, arrowSize: 30)
+            .frame(height: 30)
     }
 }
 

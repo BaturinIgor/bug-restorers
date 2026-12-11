@@ -318,8 +318,10 @@ struct MuseumBackground: View {
                     .position(x: screen.width / 2 - f.minX, y: screen.height / 2 - f.minY)
             }
             .overlay(LinearGradient(colors: [Color.black.opacity(0.10), Color.black.opacity(0.30)], startPoint: .top, endPoint: .bottom))
-            .ignoresSafeArea()
+            // Clip BEFORE ignoring the safe area: `.clipped()` after `.ignoresSafeArea()` clipped to the safe
+            // frame and left black bands behind the status bar and the home indicator (build 76 review).
             .clipped()
+            .ignoresSafeArea()
         } else {
             wallpaper
         }

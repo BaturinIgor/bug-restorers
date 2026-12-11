@@ -2,7 +2,7 @@
 //  AchievementsView.swift
 //  UI
 //
-//  In-game achievements: a paged 3x3 grid of medals (title, progress, gem reward); the description opens
+//  In-game achievements: category tabs, each a 3x3 grid of medals (title, progress, gem reward); the description opens
 //  in a popup on tap. Unlocking (and the gem grant) still happens in GameCenterService;
 //  this screen only shows progress so players always see the next goal.
 //
@@ -13,23 +13,20 @@ struct AchievementsView: View {
     let onClose: () -> Void
     @ObservedObject private var store = SaveStore.shared
     @ObservedObject private var gameCenter = GameCenterService.shared
-    @State private var page = 0
+    @State private var category: AchievementCategory = .path
+    @State private var didPickCategory = false
     @State private var detail: Achievement?
-
-    /// A 3x3 page of medals (paged grid instead of an endless list); the description opens on tap.
-    private let perPage = 9
 
     var body: some View {
         let all = Achievement.allCases
-        // Unfinished first (closest to done on top), unlocked at the end.
-        let sorted = all.sorted { a, b in
+        let doneCount = all.filter { gameCenter.isUnlocked($0) }.count
+        // Unfinished first (closest to done on top), unlocked at the end; one category (<= 9) per tab, so the
+        // 3x3 grid never needs a pager.
+        let shown = category.achievements.sorted { a, b in
             let ua = gameCenter.isUnlocked(a), ub = gameCenter.isUnlocked(b)
             if ua != ub { return !ua }
             return ratio(a) > ratio(b)
         }
-        let doneCount = all.filter { gameCenter.isUnlocked($0) }.count
-        let pages = max(1, Int(ceil(Double(sorted.count) / Double(perPage))))
-        let p = min(page, pages - 1)
 
         ZStack {
             VStack(spacing: 10) {
@@ -43,16 +40,18 @@ struct AchievementsView: View {
                         }
                         .padding(.horizontal, 4)
 
+                        categoryTabs
+
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-                            ForEach(Array(sorted.dropFirst(p * perPage).prefix(perPage)), id: \.rawValue) { a in
+                            ForEach(shown, id: \.rawValue) { a in
                                 cell(a, reward: gameCenter.rewardGems(a))
                             }
                         }
-                        .id(p)
+                        .id(category)
                         .transition(.opacity)
-                        .evPagerSwipe(page: $page, count: pages)
-
-                        EvPagerBar(page: $page, count: pages)
+                        .evPagerSwipe(page: Binding(get: { category.rawValue },
+                                                    set: { category = AchievementCategory(rawValue: $0) ?? category }),
+                                      count: AchievementCategory.allCases.count)
 
                         if gameCenter.isAuthenticated {
                             PrimaryButton("Game Center", systemImage: "gamecontroller.fill", art: "medal_trophy", kind: .secondary,
@@ -78,7 +77,53 @@ struct AchievementsView: View {
         .onAppear {
             Analytics.screen("achievements")
             gameCenter.evaluateAchievements()
+            // Open on the category with the goal closest to done (the next thing to chase).
+            if !didPickCategory {
+                didPickCategory = true
+                let open = all.filter { !gameCenter.isUnlocked($0) }
+                if let best = open.max(by: { ratio($0) < ratio($1) }) { category = best.category }
+            }
         }
+    }
+
+    /// Category tabs (path / collections / daily) with each tab's earned count: painted medal + title.
+    private var categoryTabs: some View {
+        ShopTabsLayout(spacing: 6) {
+            ForEach(AchievementCategory.allCases) { c in
+                let list = c.achievements
+                let done = list.filter { gameCenter.isUnlocked($0) }.count
+                let on = c == category
+                Button {
+                    guard c != category else { return }
+                    SoundEngine.shared.play(.click)
+                    Haptics.shared.selection()
+                    withAnimation(.easeOut(duration: 0.2)) { category = c }
+                } label: {
+                    HStack(spacing: 5) {
+                        SymbolArt(c.symbol, art: c.art, size: on ? 26 : 22, color: on ? Theme.ink : Theme.textOnDark)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(c.title)
+                                .font(Theme.font(13, .heavy))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                            Text("\(done)/\(list.count)")
+                                .font(Theme.display(12))
+                                .opacity(0.85)
+                        }
+                    }
+                    .foregroundColor(on ? Theme.ink : Theme.textOnDark)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .modifier(ShopTabFace(selected: on))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func ratio(_ a: Achievement) -> Double {
@@ -88,13 +133,9 @@ struct AchievementsView: View {
     @ViewBuilder
     private func medal(_ a: Achievement, unlocked: Bool, size: CGFloat) -> some View {
         if UIKitArt.has(a.distinctMedalArt) {
-            // Each achievement has its own painted medal; locked ones are the same art, dimmed and
-            // half-desaturated (fully grey medals all looked the same).
-            KitImage(name: a.distinctMedalArt)
-                .frame(width: size, height: size)
-                .saturation(unlocked ? 1 : 0.35)
-                .opacity(unlocked ? 1 : 0.78)
-                .shadow(color: unlocked ? Theme.gold.opacity(0.6) : .clear, radius: 6)
+            // Each achievement has its own painted medal, tinted bronze / silver / gold by difficulty; a locked
+            // one is the same art as a dark silhouette (grey half-desaturated medals all looked the same).
+            TieredMedalArt(art: a.distinctMedalArt, tier: a.medalTier, locked: !unlocked, size: size)
         } else {
             ZStack {
                 Circle()

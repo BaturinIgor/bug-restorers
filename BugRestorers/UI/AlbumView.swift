@@ -27,8 +27,8 @@ struct AlbumView: View {
             VStack(spacing: 10) {
                 header
                 actions
-                // The sets as a paged carousel of big painted covers (2x2 on iPhone SE, 2x3 on tall phones,
-                // more columns on iPad): no endless scroll.
+                // The sets as big painted covers on one page per tab (2x2 on iPhone SE, 2x3 on tall phones,
+                // more columns on iPad), the groups as tabs (no arrows / dots pager, no endless scroll).
                 GeometryReader { geo in
                     pager(size: geo.size)
                 }
@@ -36,6 +36,13 @@ struct AlbumView: View {
             .padding(.horizontal, 16)
             .padding(.top, 6)
             .padding(.bottom, 8)
+        }
+        // On its own the album gets the painted collections room (it was pure black); inside the Collections tab
+        // the tab's own backdrop shows through.
+        .background {
+            if onClose != nil {
+                MuseumBackground(scene: UIKitArt.has("bg_collections") ? "bg_collections" : nil)
+            }
         }
     }
 
@@ -133,24 +140,39 @@ struct AlbumView: View {
 
     private func pager(size: CGSize) -> some View {
         let spacing: CGFloat = 12
-        let controlsH: CGFloat = 44
         let cols = size.width > 700 ? 4 : (size.width > 520 ? 3 : 2)
-        let areaH = max(120, size.height - controlsH)
-        let rows = max(1, min(3, Int((areaH + spacing) / (135 + spacing))))
-        let perPage = cols * rows
-        let setPages = album.sets.collectionPages(of: perPage)
+        let maxRows = max(1, min(3, Int((size.height + spacing) / (135 + spacing))))
+        let setsAll = album.sets
+        // Fewest tabs that hold every set; the rows of a tab are as many as its sets need (no half-empty grid
+        // on a 2-tab album of 12: 2x3 + 2x3).
+        let perTabMax = cols * maxRows
+        let groupCount = max(1, Int(ceil(Double(setsAll.count) / Double(perTabMax))))
+        let perTab = max(1, Int(ceil(Double(setsAll.count) / Double(groupCount))))
+        let groups = setsAll.collectionPages(of: perTab)
         let winter = showsWinter
-        let count = setPages.count + (winter ? 1 : 0)
+        let count = groups.count + (winter ? 1 : 0)
+        let showTabs = count > 1
+        let tabsH: CGFloat = showTabs ? 50 : 0
+        let areaH = max(120, size.height - tabsH - (showTabs ? 8 : 0))
+        let rows = max(1, Int(ceil(Double(groups.first?.count ?? 1) / Double(cols))))
         let tileW = (size.width - CGFloat(cols - 1) * spacing) / CGFloat(cols)
-        let tileH = (areaH - CGFloat(rows - 1) * spacing) / CGFloat(rows)
+        let tileH = min((areaH - CGFloat(rows - 1) * spacing) / CGFloat(rows), tileW * 1.45)
         let current = min(page, max(0, count - 1))
-        return VStack(spacing: 6) {
+        return VStack(spacing: 8) {
+            if showTabs {
+                AlbumGroupTabs(groups: groups, winter: winter, current: current) { i in
+                    SoundEngine.shared.play(.click)
+                    Haptics.shared.selection()
+                    withAnimation(.easeInOut(duration: 0.25)) { page = i }
+                }
+                .frame(height: tabsH)
+            }
             TabView(selection: Binding(get: { current }, set: { page = $0 })) {
                 if winter {
                     winterTale(size: CGSize(width: size.width, height: areaH))
                         .tag(0)
                 }
-                ForEach(Array(setPages.enumerated()), id: \.offset) { idx, sets in
+                ForEach(Array(groups.enumerated()), id: \.offset) { idx, sets in
                     VStack(spacing: spacing) {
                         ForEach(Array(sets.collectionPages(of: cols).enumerated()), id: \.offset) { _, row in
                             HStack(spacing: spacing) {
@@ -172,8 +194,6 @@ struct AlbumView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .frame(height: areaH)
-            CollectionPageControl(page: Binding(get: { current }, set: { page = $0 }), count: count)
-                .frame(height: controlsH - 6)
         }
     }
 
@@ -237,7 +257,9 @@ struct AlbumView: View {
     // MARK: Set cover
 
     /// Set scene (art 226-237) with its best hand-painted portrait (238-269); colour + symbol fallback.
-    @ViewBuilder private func setScene(_ set: CardSetDef, size: CGSize) -> some View {
+    /// `unowned`: no card of the set yet: the scene in sepia and its bug as a dark silhouette (a teaser),
+    /// full colour from the first card on.
+    @ViewBuilder private func setScene(_ set: CardSetDef, size: CGSize, unowned: Bool = false) -> some View {
         if let bg = UIKitArt.image("card_bg_\(set.id)") {
             let star = album.cards(inSet: set.id).sorted { $0.rarity > $1.rarity }
                 .first { UIKitArt.has("card_\($0.id)") }
@@ -245,12 +267,23 @@ struct AlbumView: View {
                 Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
                     .frame(width: size.width, height: size.height)
                     .clipped()
+                    .grayscale(unowned ? 1 : 0)
+                    .colorMultiply(unowned ? Color(hex: "#E9C99A") : .white)
+                    .brightness(unowned ? -0.06 : 0)
                 if let star, let ui = UIKitArt.image("card_\(star.id)") {
-                    Image(uiImage: ui).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                        .padding(.horizontal, size.width * 0.12)
-                        .padding(.top, size.height * 0.1)
-                        .padding(.bottom, size.height * 0.3)
-                        .shadow(color: .black.opacity(0.35), radius: 3, y: 3)
+                    Group {
+                        if unowned {
+                            Image(uiImage: ui).renderingMode(.template).resizable().interpolation(.high)
+                                .aspectRatio(contentMode: .fit)
+                                .foregroundColor(Color(hex: "#3A2414").opacity(0.82))
+                        } else {
+                            Image(uiImage: ui).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                        }
+                    }
+                    .padding(.horizontal, size.width * 0.12)
+                    .padding(.top, size.height * 0.1)
+                    .padding(.bottom, size.height * 0.3)
+                    .shadow(color: .black.opacity(0.35), radius: 3, y: 3)
                 }
             }
         } else {
@@ -279,7 +312,7 @@ struct AlbumView: View {
             router.push(.albumSet(set.id))
         } label: {
             ZStack(alignment: .bottom) {
-                setScene(set, size: size)
+                setScene(set, size: size, unowned: owned == 0)
                     .frame(width: size.width, height: size.height)
                 // name plate across the bottom: the full set name, two lines and shrinking rather than clipped
                 Text(set.name)
