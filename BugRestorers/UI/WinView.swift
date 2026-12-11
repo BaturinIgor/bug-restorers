@@ -93,9 +93,9 @@ struct WinView: View {
     /// Kit victory banner (art 214): title on the ribbon, gold stars land in the three sockets, sunburst behind.
     private func winBanner(width w: CGFloat) -> some View {
         let h = w * 424 / 768
-        let sockets: [(CGFloat, CGFloat, CGFloat)] = [(0.2991, 0.3366, 0.1304), (0.4993, 0.2516, 0.1781), (0.6996, 0.3381, 0.1328)]   // fitted (IoU) to the INNER brown star of each socket of ui_win_banner, +6% so the star edge lies on the inner perimeter
-        // The side sockets are drawn tilted outwards (measured tip angles -10° / +11°): the stars lean the same way.
-        let tilts: [Double] = [-9.7, 0, 12.0]
+        // Build 66 feedback: a generic star never matched the sockets. The won star is now cut from each socket's own
+        // inner shape (tools/make_win_star_fills.py → ui_win_star_fill_N), placed at its exact frame (x, y, w, h).
+        let fills: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [(0.2305, 0.217, 0.1328, 0.2429), (0.4115, 0.0896, 0.1771, 0.3019), (0.6367, 0.217, 0.1328, 0.2429)]
         return ZStack(alignment: .topLeading) {
             // Warm glow + gold rays, added (not dimmed) over the dark backdrop so they read bright gold, not olive.
             sunRays(size: w * 1.15)
@@ -103,14 +103,21 @@ struct WinView: View {
             KitImage(name: "ui_win_banner").frame(width: w, height: h)
             ForEach(0..<3, id: \.self) { i in
                 let on = step > i && i < stars
-                let (x, y, sz) = sockets[i]
-                KitStar(kind: .gold, size: w * sz)
+                let (fx, fy, fw, fh) = fills[i]
+                let sz = fw * w
+                Group {
+                    if UIKitArt.has("ui_win_star_fill_\(i)") {
+                        KitImage(name: "ui_win_star_fill_\(i)").frame(width: fw * w, height: fh * h)
+                    } else {
+                        KitStar(kind: .gold, size: sz)
+                    }
+                }
                     .scaleEffect(on ? 1 : (reduceMotion ? 1 : 2.2))
-                    .rotationEffect(.degrees(on || reduceMotion ? tilts[i] : tilts[i] - 30))
+                    .rotationEffect(.degrees(on || reduceMotion ? 0 : -30))
                     .opacity(on ? 1 : 0)
-                    .background(RingFlash(trigger: landed[i], color: Theme.goldLight).frame(width: w * sz * 1.4, height: w * sz * 1.4))
+                    .background(RingFlash(trigger: landed[i], color: Theme.goldLight).frame(width: sz * 1.4, height: sz * 1.4))
                     .overlay(SparkBurst(trigger: landed[i], count: 10, color: Theme.goldLight, speed: 150))
-                    .position(x: w * x, y: h * y)
+                    .position(x: w * (fx + fw / 2), y: h * (fy + fh / 2))
             }
             Text(title)
                 .font(Theme.heading(26))
