@@ -186,10 +186,14 @@ struct ShopView: View {
         var out: [Page] = []
         // Hero offer page in front of the first tab: the starter bundle until bought, then the personalised
         // offer (recent fails / low lives / one card left / low coins / daily "Popular" - "Best value").
-        if t == visibleTabs.first, showStarterHero || heroOffer != nil { out.append(.hero) }
+        // Gems tab: the gem packs come first (above the fold, with a compact offer banner under them when it
+        // fits); the full theatrical hero is its own second page.
+        let hero = t == visibleTabs.first && (showStarterHero || heroOffer != nil)
+        if hero && t != .gems { out.append(.hero) }
         switch t {
         case .gems:
             out.append(.gems)
+            if hero { out.append(.hero) }
             out += chunks(gemRows).indices.map { Page.gemSpend($0) }
         case .coins:
             out.append(.coins)
@@ -245,6 +249,7 @@ struct ShopView: View {
         .background(ShopBackdrop())
         .onAppear {
             if onClose != nil { Analytics.screen("shop") }
+            startStarterClock()
             Task { await storeService.loadProductsIfNeeded() }
         }
         // QA: these screens used to be `.fullScreenCover`s, so the pack opening / shop they push through
@@ -420,6 +425,30 @@ struct ShopView: View {
 
     /// Six glossy gem packs, 3 per row, with the first-purchase banner and the VIP daily gift above.
     private var gemsPage: some View {
+        ViewThatFits(in: .vertical) {
+            VStack(spacing: 14) {
+                gemsGrid
+                gemsOfferBanner
+            }
+            gemsGrid
+        }
+    }
+
+    /// Compact offer banner under the gem packs (the full hero is the next page); none for a gem-pack offer,
+    /// which is already a tile above it.
+    @ViewBuilder private var gemsOfferBanner: some View {
+        if shownTab == visibleTabs.first {
+            if showStarterHero {
+                ShopOfferBanner(product: .starterPack, ribbon: L("offer.starter"),
+                                ends: storeService.starterOfferExpiresAt, placement: "shop_starter_hero")
+            } else if let offer = heroOffer, !offer.product.isGemPack {
+                ShopOfferBanner(product: offer.product, ribbon: offer.ribbon, ends: offer.ends,
+                                placement: "shop_hero_\(offer.reason.rawValue)")
+            }
+        }
+    }
+
+    private var gemsGrid: some View {
         let packs = gemsItems.packs
         return VStack(spacing: 12) {
             if economy.isVIP && economy.canClaimVIPDaily {
@@ -603,10 +632,18 @@ struct ShopView: View {
         ShopHeroOffer.pick(gemsRevealed: gemsRevealed, packsRevealed: visibleTabs.contains(.packs))
     }
 
+    /// Starts the starter offer's real window (RC `offers` starter `durationH`, 48 h) the first time the shop
+    /// shows it, so its countdown is visible here too (it used to start only with the offer popup).
+    private func startStarterClock() {
+        guard showStarterHero, storeService.starterOfferExpiresAt == nil else { return }
+        save.update { $0.purchases.starterOfferFirstShownAt = Date() }
+    }
+
     /// True when the current tab sells card packs (random cards): the odds note goes under the pager.
+    /// The Gems tab sells none (its hero / banner carry the "%" odds chip on their own card pack).
     private var tabSellsPacks: Bool {
         let heroPacks: Bool = {
-            guard shownTab == visibleTabs.first else { return false }
+            guard shownTab == visibleTabs.first, shownTab != .gems else { return false }
             if showStarterHero { return true }
             guard let o = heroOffer else { return false }
             return PackType.allCases.contains { o.product.contents.packCount($0) > 0 }
@@ -653,65 +690,57 @@ struct ShopView: View {
 
     enum HeroSize { case full, compact, mini }
 
-    /// Starter hero: ribbon, glowing chest on a sunburst with the value stamp (base-price value vs price),
-    /// countdown, contents grid (odds "%" only on the card pack, the one random item) and the buy button.
+    /// Starter hero on the wood / gold stage: ribbon, painted chest on a glow, name, countdown (the real offer
+    /// window), "+N% value" ribbon, contents grid (odds "%" only on the card pack, the one random item) and the
+    /// price anchor (base-price worth crossed out) next to the buy button.
     private func starterHero(_ size: HeroSize) -> some View {
-        let contents = ProductID.starterPack.contents
-        let art = ["ui_chest_gold_open", "ui_chest_gold", "it_pack_gold"].first { UIKitArt.has($0) }
-        let artSide: CGFloat = size == .full ? 120 : (size == .compact ? 84 : 60)
-        let chest = ZStack {
-            ShopGlow().frame(width: artSide * 1.6, height: artSide * 1.45)
-            if let art {
-                KitImage(name: art)
-                    .frame(width: artSide, height: artSide)
-                    .shadow(color: Color(hex: "#FFC94A").opacity(0.8), radius: 12)
-            } else {
-                SymbolArt(ProductID.starterPack.symbolName, art: ProductID.starterPack.artName, size: artSide * 0.55,
-                          color: Theme.accentDark, weight: .bold)
-            }
-        }
-        .frame(width: artSide, height: artSide)
-        .overlay(alignment: .topTrailing) {
-            if let badge = ShopValue.badge(.starterPack) {
-                ShopValueBadge(text: badge, color: Theme.green, size: size == .mini ? 38 : 50)
-                    .directionalOffset(x: size == .mini ? 12 : 30, y: -4)
-            }
-        }
-        .juicePulse(size != .mini, amount: 0.03, period: 2.0)
+        let p = ProductID.starterPack
+        let artSide: CGFloat = size == .full ? 116 : (size == .compact ? 84 : 60)
+        let chest = ShopOfferArt(product: p, art: ShopOfferArt.art(for: p), side: artSide, pulse: size != .mini,
+                                 oddsChip: false)
         let name = Text(L("product.starter_pack"))
             .font(Theme.heading(size == .mini ? 20 : 24))
             .foregroundColor(.white)
-            .shadow(color: .black.opacity(0.45), radius: 0, y: 2)
+            .shadow(color: .black.opacity(0.5), radius: 0, y: 2)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
+        let exp = storeService.starterOfferExpiresAt
+        let pct = ShopValue.valuePercent(p)
         return VStack(spacing: size == .full ? 10 : 8) {
             KitRibbon(title: L("offer.starter"), fontSize: size == .mini ? 17 : 20)
-                .padding(.top, -26)
+                .padding(.top, -36)
             if size == .mini {
                 HStack(spacing: 12) {
                     chest
                     VStack(alignment: .leading, spacing: 6) {
                         name
-                        if let exp = storeService.starterOfferExpiresAt { ShopCountdownPill(until: exp) }
+                        HStack(spacing: 6) {
+                            if let exp { ShopCountdownPill(until: exp, fontSize: 13) }
+                            if let pct { ShopValueRibbon(percent: pct, fontSize: 13) }
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                chest.frame(maxWidth: .infinity)
+                chest
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .topTrailing) {
+                        if let pct { ShopValueRibbon(percent: pct, fontSize: size == .full ? 16 : 14) }
+                    }
+                    .overlay(alignment: .topLeading) {
+                        if let exp { ShopCountdownPill(until: exp, fontSize: 15) }
+                    }
                 name
-                if let exp = storeService.starterOfferExpiresAt { ShopCountdownPill(until: exp, fontSize: 15) }
             }
-            ShopContentsGrid(reward: contents, columns: 4, iconSize: size == .full ? 30 : 24)
+            ShopContentsGrid(reward: p.contents, columns: 4, iconSize: size == .full ? 30 : 24)
                 .padding(.horizontal, 8)
                 .padding(.vertical, size == .full ? 10 : 7)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.creamGradient))
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.gold, lineWidth: 1.5))
-            BuyButton(product: .starterPack, placement: "shop_starter_hero")
-                .juiceGlint(true, period: 3)
+            ShopAnchoredBuy(product: p, placement: "shop_starter_hero", compact: size == .mini)
         }
-        .padding(12)
-        .padding(.top, 12)
-        .glossyTile(.purple, cornerRadius: 22, highlight: true)
+        .padding(.top, 10)
+        .shopStage()
         .padding(.top, 16)
     }
 

@@ -11,6 +11,7 @@
 //
 
 import SwiftUI
+import StoreKit
 
 // MARK: - Backdrop
 
@@ -100,6 +101,30 @@ enum ShopValue {
         return v
     }
 
+    /// Contents value at base prices divided by the price (1 = no saving); 0 when not applicable.
+    static func ratio(_ p: ProductID) -> Double {
+        let price = p.fallbackPriceUSD
+        guard price > 0, !p.contents.isEmpty, !p.isGemPack else { return 0 }
+        return usd(p.contents) / price
+    }
+
+    /// "+200%" value over the price, rounded down to tens (never overstated); nil below +30%.
+    static func valuePercent(_ p: ProductID) -> Int? {
+        let r = ratio(p)
+        guard r > 1 else { return nil }
+        let pct = Int(((r - 1) * 100).rounded(.down)) / 10 * 10
+        return pct >= 30 ? pct : nil
+    }
+
+    /// Crossed-out "worth" price in the storefront currency: the StoreKit price times the base-price ratio
+    /// (rounded down). Nil before StoreKit prices load (never a hard-coded USD price) or without a saving.
+    static func worthPrice(_ p: ProductID) -> String? {
+        guard valuePercent(p) != nil, let product = StoreService.shared.products[p] else { return nil }
+        let v = NSDecimalNumber(decimal: product.price).doubleValue * ratio(p)
+        guard v > 0 else { return nil }
+        return product.priceFormatStyle.format(Decimal((v * 100).rounded(.down) / 100))
+    }
+
     /// "+25%" (gem packs: their own bonus), "x3" when the contents are worth 2x or more of the price,
     /// "+38%" from +10%; nil otherwise (base packs, flags, subscriptions).
     static func badge(_ p: ProductID) -> String? {
@@ -116,7 +141,7 @@ enum ShopValue {
 // MARK: - Personalised hero offer
 
 struct ShopHeroOffer: Equatable {
-    enum Reason: String { case fail, lives, album, coins, rotation }
+    enum Reason: String { case fail, lives, first, album, coins, rotation }
 
     let product: ProductID
     let reason: Reason
@@ -145,16 +170,22 @@ struct ShopHeroOffer: Equatable {
             return ShopHeroOffer(product: .livesUnlimited1h, reason: .lives, ribbon: L("offer.lives_out"),
                                  tint: .purple, ends: ends)
         }
-        // 3. One card left in an album set: packs (joker bundle for a 4-5 star card when it is on sale).
+        // 3. Never paid yet (starter bought-out or expired): the cheapest existing pack as a first deal
+        //    (gem pack with its x2 first-purchase bonus once gems are revealed, else the small coin pack).
+        if !state.isPayer {
+            let p: ProductID = gemsRevealed && store.firstPurchaseBonusAvailable(.gemsXS) ? .gemsXS : .coinsS
+            return ShopHeroOffer(product: p, reason: .first, ribbon: L("offer.starter"), tint: .gold, ends: ends)
+        }
+        // 4. One card left in an album set: packs (joker bundle for a 4-5 star card when it is on sale).
         if packsRevealed, let missing = Album.shared.lastMissingCards().first {
             let p: ProductID = missing.rarity >= 4 && store.isProductEnabled(.jokerBundle) ? .jokerBundle : .packRare
             return ShopHeroOffer(product: p, reason: .album, ribbon: L("offer.set_last_card"), tint: .blue, ends: ends)
         }
-        // 4. Short of coins.
+        // 5. Short of coins.
         if economy.coins < 500 {
             return ShopHeroOffer(product: .coinsM, reason: .coins, ribbon: L("offer.low_coins"), tint: .gold, ends: ends)
         }
-        // 5. Daily rotation of "Popular" / "Best value".
+        // 6. Daily rotation of "Popular" / "Best value".
         var list: [(ProductID, String, ShopTint)] = []
         if gemsRevealed {
             list.append((.gemsM, L("shop.gems.popular"), .blue))
@@ -265,78 +296,55 @@ struct ShopCountdownPill: View {
 
 // MARK: - Personalised hero card
 
-/// Hero card of the personalised offer: ribbon, painted art on a sunburst with the value stamp, name, contents
-/// (or the short description), countdown to the daily rotation and the buy button.
+/// Hero card of the personalised offer on the wood / gold stage: ribbon, painted art on a glow with the value
+/// stamp, name, contents (or the short description), countdown, value ribbon and the anchored buy row.
 struct ShopHeroOfferCard: View {
     let offer: ShopHeroOffer
     var artSize: CGFloat = 96
 
-    private var art: String? {
-        let p = offer.product
-        var c: [String] = []
-        if let coin = ProductTile.coinArt(p) { c.append(coin) }
-        if p.isGemPack, let i = ProductID.gemPacks.firstIndex(of: p) { c.append("gems_\(i + 1)") }
-        switch p {
-        case .packRare: c += ["ui_pack_purple", "it_pack_blue"]
-        case .livesUnlimited1h: c.append("it_heart_infinite")
-        case .offerBossS, .offerBossM, .offerBossL: c += ["ui_chest_gold_open", "ui_chest_gold"]
-        case .jokerBundle: c += ["it_pack_gold", "medal_cards"]
-        default: break
-        }
-        if let a = p.artName { c.append(a) }
-        return c.first { UIKitArt.has($0) }
-    }
-
     var body: some View {
         let p = offer.product
+        let grid = p.contents.displayItems.count > 1
         VStack(spacing: 8) {
             KitRibbon(title: offer.ribbon, fontSize: 18)
-                .padding(.top, -24)
+                .padding(.top, -34)
             HStack(spacing: 10) {
-                ZStack {
-                    ShopGlow().frame(width: artSize * 1.5, height: artSize * 1.4)
-                    if let art {
-                        KitImage(name: art)
-                            .frame(width: artSize * 0.86, height: artSize * 0.86)
-                            .shadow(color: Color(hex: "#FFC94A").opacity(0.7), radius: 10)
-                    } else {
-                        SymbolArt(p.symbolName, art: p.artName, size: artSize * 0.5, color: Theme.accentDark, weight: .bold)
+                ShopOfferArt(product: p, art: ShopOfferArt.art(for: p), side: artSize, oddsChip: !grid)
+                    .overlay(alignment: .topLeading) {
+                        // The stamp only where the value ribbon below is not shown (gem packs: their bonus).
+                        if ShopValue.valuePercent(p) == nil, let badge = ShopValue.badge(p) {
+                            ShopValueBadge(text: badge, color: Theme.green, size: 44).directionalOffset(x: -8, y: -6)
+                        }
                     }
-                }
-                .frame(width: artSize, height: artSize)
-                .overlay(alignment: .topLeading) {
-                    if let badge = ShopValue.badge(p) {
-                        ShopValueBadge(text: badge, color: Theme.green, size: 44).directionalOffset(x: -8, y: -6)
-                    }
-                }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(L("product.\(p.rawValue)"))
                         .font(Theme.heading(20))
-                        .foregroundColor(offer.tint.text)
-                        .shadow(color: offer.tint.text == .white ? .black.opacity(0.45) : .clear, radius: 0, y: 1.5)
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.5), radius: 0, y: 1.5)
                         .lineLimit(2)
                         .minimumScaleFactor(0.7)
                         .fixedSize(horizontal: false, vertical: true)
-                    if p.contents.displayItems.count > 1 {
-                        ShopContentsGrid(reward: p.contents, columns: 2, iconSize: 22, textColor: offer.tint.text)
+                    if grid {
+                        ShopContentsGrid(reward: p.contents, columns: 2, iconSize: 22, textColor: .white)
                     } else {
                         Text(L("product.\(p.rawValue).desc"))
                             .font(Theme.font(13, .bold))
-                            .foregroundColor(offer.tint.text.opacity(0.92))
+                            .foregroundColor(Color.white.opacity(0.92))
                             .lineLimit(2)
                             .minimumScaleFactor(0.92)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    ShopCountdownPill(until: offer.ends, fontSize: 13)
+                    HStack(spacing: 6) {
+                        ShopCountdownPill(until: offer.ends, fontSize: 13)
+                        if let pct = ShopValue.valuePercent(p) { ShopValueRibbon(percent: pct, fontSize: 13) }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            BuyButton(product: p, placement: "shop_hero_\(offer.reason.rawValue)")
-                .juiceGlint(true, period: 3)
+            ShopAnchoredBuy(product: p, placement: "shop_hero_\(offer.reason.rawValue)")
         }
-        .padding(12)
-        .padding(.top, 10)
-        .glossyTile(offer.tint, cornerRadius: 22, highlight: true)
+        .padding(.top, 8)
+        .shopStage()
         .padding(.top, 16)
     }
 }
@@ -354,15 +362,22 @@ struct ShopUpsellStrip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
+                // Round medallion on a soft round glow (the square sunburst read as a dark box behind it).
                 ZStack {
-                    ShopGlow().frame(width: 70, height: 60)
+                    Circle()
+                        .fill(RadialGradient(colors: [Color(hex: "#FFF3B0").opacity(0.75), Color(hex: "#FFF3B0").opacity(0)],
+                                             center: .center, startRadius: 4, endRadius: 28))
+                        .frame(width: 56, height: 56)
                     if UIKitArt.has(art) {
-                        KitImage(name: art).frame(width: 44, height: 44)
+                        KitImage(name: art)
+                            .frame(width: 46, height: 46)
+                            .clipShape(Circle())
+                            .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
                     } else {
                         VIPBadge(size: 14)
                     }
                 }
-                .frame(width: 48, height: 44)
+                .frame(width: 50, height: 46)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
                         .font(Theme.heading(16))
@@ -388,5 +403,191 @@ struct ShopUpsellStrip: View {
             .glossyTile(tint, cornerRadius: 16)
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Theatrical offer stage (wood + gold)
+
+extension View {
+    /// Painted wooden frame (ui_panel_popup 9-slice) with a deep velvet stage inside and a gold inner rim:
+    /// the hero offer matches the brown / gold shop instead of a flat purple tile.
+    @ViewBuilder
+    func shopStage(cornerRadius: CGFloat = 16, rim: CGFloat = 22) -> some View {
+        let inner = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let velvet = inner
+            .fill(RadialGradient(colors: [Color(hex: "#8E2E36"), Color(hex: "#5A1A22"), Color(hex: "#34100F")],
+                                 center: .top, startRadius: 10, endRadius: 360))
+            .overlay(inner.strokeBorder(Theme.goldFrameGradient, lineWidth: 2.5))
+            .overlay(inner.strokeBorder(Color.black.opacity(0.35), lineWidth: 1).padding(2.5))
+        if UIKitArt.has("ui_panel_popup") {
+            self
+                .padding(rim)
+                .background(
+                    ZStack {
+                        SlicedArt(name: "ui_panel_popup", caps: KitPanel.popup.caps, scale: KitPanel.popup.scale)
+                        velvet.padding(14)
+                    }
+                )
+                .shadow(color: Color.black.opacity(0.45), radius: 8, y: 4)
+        } else {
+            self
+                .padding(rim)
+                .background(
+                    ZStack {
+                        RoundedRectangle(cornerRadius: cornerRadius + 6, style: .continuous)
+                            .fill(LinearGradient(colors: [Color(hex: "#8A5A33"), Color(hex: "#5B3519")],
+                                                 startPoint: .top, endPoint: .bottom))
+                        velvet.padding(14)
+                    }
+                )
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius + 6, style: .continuous)
+                    .strokeBorder(Theme.goldFrameGradient, lineWidth: 3))
+                .shadow(color: Color.black.opacity(0.45), radius: 8, y: 4)
+        }
+    }
+}
+
+/// Price anchor: the base-price worth crossed out in red, next to the real price on the buy button.
+struct ShopWorthPrice: View {
+    let worth: String
+    var fontSize: CGFloat = 17
+
+    var body: some View {
+        Text(worth)
+            .font(Theme.display(fontSize))
+            .foregroundColor(Color.white.opacity(0.75))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .overlay(
+                Capsule().fill(Theme.red).frame(height: 2.5)
+                    .rotationEffect(.degrees(-12))
+                    .shadow(color: .black.opacity(0.4), radius: 0, y: 1)
+            )
+            .fixedSize(horizontal: true, vertical: false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// "+200% value" slanted gold ribbon (numbers computed by ShopValue from base prices).
+struct ShopValueRibbon: View {
+    let percent: Int
+    var fontSize: CGFloat = 15
+
+    var body: some View {
+        Text(LF("shop.value_more", percent))
+            .font(Theme.display(fontSize))
+            .foregroundColor(Theme.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .background(
+                Capsule()
+                    .fill(Theme.goldGradient)
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5))
+                    .shadow(color: .black.opacity(0.4), radius: 2, y: 2)
+            )
+            .rotationEffect(.degrees(-6))
+    }
+}
+
+/// Price row of an offer: crossed-out worth + the buy button (the worth hides until StoreKit prices load).
+struct ShopAnchoredBuy: View {
+    let product: ProductID
+    let placement: String
+    var compact = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let worth = ShopValue.worthPrice(product) {
+                ShopWorthPrice(worth: worth, fontSize: compact ? 15 : 18)
+            }
+            BuyButton(product: product, placement: placement)
+                .juiceGlint(true, period: 3)
+        }
+    }
+}
+
+/// Painted art of an offer on a round glow, with the "%" odds chip on it when the offer holds card packs.
+struct ShopOfferArt: View {
+    let product: ProductID
+    let art: String?
+    let side: CGFloat
+    var pulse = true
+    /// False when a contents grid next to the art already carries the pack's "%" chip.
+    var oddsChip = true
+
+    var body: some View {
+        ZStack {
+            ShopGlow().frame(width: side * 1.5, height: side * 1.4).clipShape(Circle())
+            if let art {
+                KitImage(name: art)
+                    .frame(width: side, height: side)
+                    .shadow(color: Color(hex: "#FFC94A").opacity(0.8), radius: 12)
+            } else {
+                SymbolArt(product.symbolName, art: product.artName, size: side * 0.55, color: Theme.goldLight, weight: .bold)
+            }
+        }
+        .frame(width: side, height: side)
+        .juicePulse(pulse, amount: 0.03, period: 2.0)
+        .overlay(alignment: .bottomTrailing) {
+            // Loot-box rule: the odds sit on the random item itself.
+            if oddsChip, let pack = PackType.allCases.first(where: { product.contents.packCount($0) > 0 }) {
+                PackOddsChip(type: pack).directionalOffset(x: 6, y: 6)
+            }
+        }
+    }
+
+    /// Painted art for any shop product (offer chests, coin / gem piles, packs, hearts).
+    static func art(for p: ProductID) -> String? {
+        var c: [String] = []
+        if p == .starterPack { c += ["ui_chest_gold_open", "ui_chest_gold", "it_pack_gold"] }
+        if let coin = ProductTile.coinArt(p) { c.append(coin) }
+        if p.isGemPack, let i = ProductID.gemPacks.firstIndex(of: p) { c.append("gems_\(i + 1)") }
+        switch p {
+        case .packRare: c += ["ui_pack_purple", "it_pack_blue"]
+        case .livesUnlimited1h: c.append("it_heart_infinite")
+        case .offerBossS, .offerBossM, .offerBossL: c += ["ui_chest_gold_open", "ui_chest_gold"]
+        case .jokerBundle: c += ["it_pack_gold", "medal_cards"]
+        default: break
+        }
+        if let a = p.artName { c.append(a) }
+        return c.first { UIKitArt.has($0) }
+    }
+}
+
+/// Compact hero banner under the gem packs (Gems tab): stage card with the art, name, countdown, value
+/// ribbon and the anchored price; the full theatrical card is the next pager page.
+struct ShopOfferBanner: View {
+    let product: ProductID
+    let ribbon: String
+    let ends: Date?
+    let placement: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ShopOfferArt(product: product, art: ShopOfferArt.art(for: product), side: 62, pulse: false)
+                .overlay(alignment: .topLeading) {
+                    if let badge = ShopValue.badge(product) {
+                        ShopValueBadge(text: badge, color: Theme.green, size: 34).directionalOffset(x: -10, y: -10)
+                    }
+                }
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 6) {
+                    Text(ribbon)
+                        .font(Theme.heading(16))
+                        .foregroundColor(Theme.goldLight)
+                        .shadow(color: .black.opacity(0.5), radius: 0, y: 1.5)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    if let ends { ShopCountdownPill(until: ends, fontSize: 13) }
+                }
+                ShopAnchoredBuy(product: product, placement: placement, compact: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .shopStage(cornerRadius: 12, rim: 18)
     }
 }
