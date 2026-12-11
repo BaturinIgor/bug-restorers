@@ -37,6 +37,7 @@ struct CardView: View {
                 scene(setColor: setColor, size: CGSize(width: innerW, height: sceneH))
                     .frame(width: innerW, height: sceneH)
                     .clipped()
+                    .contentShape(Rectangle()) // overflow of the .fill art must not catch taps (Igor, build 76)
                 // name plate: stars + the full name (two lines, shrinks instead of clipping)
                 VStack(spacing: width * 0.015) {
                     RarityStars(rarity: card.rarity, size: max(7, width * 0.075))
@@ -97,6 +98,7 @@ struct CardView: View {
                 Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
                     .frame(width: size.width, height: size.height)
                     .clipped()
+                    .contentShape(Rectangle()) // overflow of the .fill art must not catch taps (Igor, build 76)
                     .saturation(owned ? 1 : 0.2)
             } else {
                 LinearGradient(colors: [setColor.opacity(0.35), setColor.opacity(0.75)], startPoint: .top, endPoint: .bottom)
@@ -198,15 +200,21 @@ struct CardDetailView: View {
     var body: some View {
         let card = album.card(id: cardId)
         VStack(spacing: 8) {
+            // Stays above the page (the card's sunburst used to spread over the back button).
             ScreenHeader(title: card?.name ?? "", onBack: onClose)
+                .zIndex(1)
             if let card {
                 GeometryReader { geo in
                     // The card takes what the info panel and the button leave (~330 pt), so the whole page fits
                     // from iPhone SE up without a scroll; a scroll appears only for huge Dynamic Type.
-                    let cw = max(120, min(240, geo.size.width * 0.62, (geo.size.height - 330) / 1.36))
+                    // Igor (build 76): the page ran off the right edge. The 1.7x sunburst sat in the card's ZStack
+                    // and widened the whole column past the screen; it is a background now and the column is
+                    // pinned to the screen width with 16 pt margins.
+                    let pageW = max(0, min(520, geo.size.width))
+                    let cw = max(110, min(240, (pageW - 32) * 0.62, (geo.size.height - 330) / 1.36))
                     CollectionsFit {
                         content(card, cardWidth: cw)
-                            .frame(maxWidth: 520)
+                            .frame(width: pageW)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -227,29 +235,32 @@ struct CardDetailView: View {
         let owned = album.isOwned(card.id)
         let foil = owned && Foil.owns(card.id)
         VStack(spacing: 12) {
-            ZStack {
-                // painted sunburst behind an owned card, brighter for the rare ones
-                if owned, UIKitArt.has("ui_sunburst") {
-                    KitImage(name: "ui_sunburst")
-                        .frame(width: cardWidth * 1.7, height: cardWidth * 1.7)
-                        .opacity(card.rarity >= 4 ? 0.9 : 0.5)
-                        .accessibilityHidden(true)
+            CardView(card: card, owned: owned, width: cardWidth)
+                // foil copies sweep their rainbow shine (CardView); every other owned card gets a gloss glint
+                .juiceGlint(owned && !foil, period: 3.2, opacity: 0.45)
+                .frame(height: cardWidth * 1.36 + 8)
+                // painted sunburst behind an owned card, brighter for the rare ones; a background, so it never
+                // widens the page nor catches taps
+                .background {
+                    if owned, UIKitArt.has("ui_sunburst") {
+                        KitImage(name: "ui_sunburst")
+                            .frame(width: cardWidth * 1.7, height: cardWidth * 1.7)
+                            .opacity(card.rarity >= 4 ? 0.9 : 0.5)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                 }
-                CardView(card: card, owned: owned, width: cardWidth)
-                    // foil copies sweep their rainbow shine (CardView); every other owned card gets a gloss glint
-                    .juiceGlint(owned && !foil, period: 3.2, opacity: 0.45)
-            }
-            .frame(height: cardWidth * 1.36 + 8)
 
             VStack(spacing: 7) {
-                HStack {
+                HStack(spacing: 8) {
                     Text(species.displayName)
                         .font(Theme.display(20))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .foregroundColor(Theme.ink)
-                    Spacer()
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     RarityStars(rarity: card.rarity, size: 16)
+                        .fixedSize()
                 }
                 Text(species.ruleText)
                     .font(Theme.font(14, .semibold))
@@ -263,20 +274,25 @@ struct CardDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(8)
                     .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.55)))
-                HStack {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(LF("card.species_level", level))
                         .font(Theme.font(16, .heavy))
                         .foregroundColor(Theme.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Spacer()
+                        .layoutPriority(1)
+                    // two lines rather than "…" in long languages
                     Text(LF("card.unique", album.uniqueCards(ofSpecies: card.species)))
                         .font(Theme.font(13, .bold))
                         .foregroundColor(Theme.inkSoft)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.trailing)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 ProgressBar(value: Double(level) / 5, height: 14, tint: Theme.accent)
+                    .frame(maxWidth: .infinity)
                 HStack(alignment: .firstTextBaseline) {
                     Text(level >= 5 ? L("card.bonus_gold") : (level >= 3 ? L("card.bonus_charge") : L("card.bonus_next")))
                         .font(Theme.font(14, .bold))
@@ -306,7 +322,7 @@ struct CardDetailView: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.bottom, 16)
     }
 }

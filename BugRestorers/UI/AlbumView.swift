@@ -23,6 +23,7 @@ struct AlbumView: View {
         VStack(spacing: 0) {
             if let onClose {
                 ScreenHeader(title: CollectionsSegment.album.title, onBack: onClose)
+                    .zIndex(1)
             }
             VStack(spacing: 10) {
                 header
@@ -87,6 +88,7 @@ struct AlbumView: View {
                 Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
                     .frame(width: geo.size.width, height: geo.size.height)
                     .clipped()
+                    .contentShape(Rectangle()) // overflow of the .fill art must not catch taps (Igor, build 76)
                     .overlay(Color.black.opacity(0.4))
             }
             .clipShape(shape)
@@ -239,6 +241,7 @@ struct AlbumView: View {
                 Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
                     .frame(width: size.width, height: size.height)
                     .clipped()
+                    .contentShape(Rectangle()) // overflow of the .fill art must not catch taps (Igor, build 76)
                     .overlay(Color.black.opacity(0.25))
             } else {
                 LinearGradient(colors: [Color(hex: "#2E5D9A"), Color(hex: "#BFE6FF")], startPoint: .top, endPoint: .bottom)
@@ -267,6 +270,7 @@ struct AlbumView: View {
                 Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
                     .frame(width: size.width, height: size.height)
                     .clipped()
+                    .contentShape(Rectangle()) // overflow of the .fill art must not catch taps (Igor, build 76)
                     .grayscale(unowned ? 1 : 0)
                     .colorMultiply(unowned ? Color(hex: "#E9C99A") : .white)
                     .brightness(unowned ? -0.06 : 0)
@@ -379,7 +383,11 @@ struct AlbumSetView: View {
         let set = album.sets.first(where: { $0.id == setId })
         let cards = album.cards(inSet: setId)
         VStack(spacing: 8) {
+            // Igor (build 76): "back does nothing" on the set page. The hero's .fill scene art overflowed its
+            // band (clipped draws, but still hit-tests) and, coming later in the VStack, sat above the back button.
+            // The header now stays on top and the art no longer catches taps.
             ScreenHeader(title: set?.name ?? "", onBack: onClose)
+                .zIndex(1)
             GeometryReader { geo in
                 // The whole set as one illustrated album page: the hero band (progress ring, big reward chest),
                 // jokers, then the 3x3 card slots sized to fit what is left, so nothing scrolls.
@@ -467,6 +475,7 @@ struct AlbumSetView: View {
                         Image(uiImage: bg).resizable().interpolation(.medium).aspectRatio(contentMode: .fill)
                             .frame(width: geo.size.width, height: geo.size.height)
                             .clipped()
+                            .contentShape(Rectangle()) // overflow of the .fill art must not catch taps (Igor, build 76)
                     } else {
                         Color(hex: set.color)
                     }
@@ -475,6 +484,7 @@ struct AlbumSetView: View {
                 }
             }
             .clipShape(shape)
+            .allowsHitTesting(false)
         }
         .overlay {
             if UIKitArt.has("it_frame_gold") {

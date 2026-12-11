@@ -85,6 +85,7 @@ struct SetChestArt: View {
                 KitImage(name: "ui_sunburst")
                     .frame(width: size * 1.45, height: size * 1.45)
                     .opacity(open ? 0.85 : 0.55)
+                    .allowsHitTesting(false) // the rays spill past the chest; never over a neighbour's tap
             }
             if UIKitArt.has(name) {
                 KitImage(name: name)

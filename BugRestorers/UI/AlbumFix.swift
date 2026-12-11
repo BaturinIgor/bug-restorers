@@ -87,6 +87,7 @@ struct AlbumGroupTabs: View {
                 }
                 .frame(width: 28, height: 28)
                 .clipShape(Circle())
+                .contentShape(Circle()) // overflow of the .fill art must not catch taps (Igor, build 76)
                 .overlay(Circle().strokeBorder(Theme.goldLight, lineWidth: 1.5))
                 .shadow(color: .black.opacity(0.3), radius: 1, y: 1)
             }
