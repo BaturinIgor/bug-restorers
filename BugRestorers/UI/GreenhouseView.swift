@@ -786,7 +786,7 @@ struct GHHerbarium: View {
     private func page(_ t: Int) -> some View {
         ZStack {
             if UIKitArt.has("gh_herbarium_page") {
-                KitImage(name: "gh_herbarium_page").scaledToFill()
+                Color.clear.overlay(KitImage(name: "gh_herbarium_page").scaledToFill()).clipped()
             } else {
                 RoundedRectangle(cornerRadius: 10).fill(Color(hex: "#F6EBD0"))
                     .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(hex: "#C9A45C"), lineWidth: 1.5))
@@ -803,14 +803,14 @@ struct GHHerbarium: View {
                                 if done { Image(systemName: "checkmark.seal.fill").foregroundColor(Theme.green).font(.system(size: 14)) }
                             }
                         Text(n > 0 ? L(p.nameKey) : "?")
-                            .font(Theme.font(11, .heavy))
+                            .font(Theme.font(12, .heavy))
                             .foregroundColor(Theme.ink)
                             .lineLimit(2)
                             .minimumScaleFactor(0.7)
                             .multilineTextAlignment(.center)
                             .frame(height: 26)
                         Text("\(min(n, gh.need(p)))/\(gh.need(p))")
-                            .font(Theme.display(11))
+                            .font(Theme.display(12))
                             .foregroundColor(done ? Theme.greenDark : Theme.inkSoft)
                     }
                 }
