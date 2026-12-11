@@ -221,6 +221,8 @@ final class GameCenterService: ObservableObject {
 
     /// Checks every achievement condition against the save.
     func evaluateAchievements() {
+        // Sets complete by their cards count even if they were never recorded (round 12: "First set 0/1").
+        if store === SaveStore.shared { Album.shared.reconcileCompletedSets() }
         let s = store.state
         let wins = s.levelsCompletedTotal
         if wins >= 1 { unlock(.firstWin) }

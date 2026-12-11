@@ -138,6 +138,14 @@ struct LivesEmptyView: View {
     @ObservedObject private var storeService = StoreService.shared
     @State private var buying = false
 
+    /// VIP is on in RC, not owned, and its shop tab is already revealed (RC shop_reveal_levels.vip_passes).
+    private var showsVIPLink: Bool {
+        let rc = RemoteConfigService.shared
+        guard rc.bool(.vipEnabled), !economy.isVIP else { return false }
+        let reveal = rc.json(.shopRevealLevels, as: ShopReveal.self) ?? ShopReveal()
+        return reveal.vipPassesOpen(maxLevel: economy.maxLevel)
+    }
+
     var body: some View {
         Popup(title: L("lives.title"), onClose: onClose) {
             VStack(spacing: 14) {
@@ -217,8 +225,9 @@ struct LivesEmptyView: View {
                     }
                 }
 
-                // Review round 10: unlimited lives are not sold on a full heart bar (an hour of nothing).
-                if economy.lives < economy.maxLives && !economy.hasUnlimitedLives {
+                // Round-12 review: lives sold 0% of IAP because the hour of unlimited lives hid on a full bar.
+                // Now always offered while it is not running (a full bar still burns no life for an hour).
+                if !economy.hasUnlimitedLives {
                     Button {
                         guard !buying else { return }
                         buying = true
@@ -236,6 +245,29 @@ struct LivesEmptyView: View {
                     }
                     .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 17))
                     .disabled(buying)
+                }
+
+                // VIP link (more lives, faster regen) for players who can already see the VIP tab.
+                if showsVIPLink {
+                    Button {
+                        onClose()
+                        AppRouter.shared.openShop(source: "lives_vip")
+                    } label: {
+                        HStack(spacing: 6) {
+                            SymbolArt("crown.fill", art: "it_icon_crown", size: 18, color: Theme.goldDark)
+                            Text(LF("vip.benefit.lives", RemoteConfigService.shared.int(.vipExtraLives),
+                                    RemoteConfigService.shared.int(.vipRegenMin)))
+                                .font(Theme.font(13, .heavy))
+                                .foregroundColor(Theme.accentDark)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            PaintedGlyph(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .heavy))
+                                .foregroundColor(Theme.accentDark)
+                        }
+                        .padding(.horizontal, 6)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }

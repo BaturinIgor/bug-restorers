@@ -93,7 +93,7 @@ jobs:
           set -o pipefail
           xcodebuild build -project BugRestorers.xcodeproj -scheme BugRestorers -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -clonedSourcePackagesDirPath ~/spm \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | xcbeautify --renderer github-actions
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/build.log" | xcbeautify --renderer github-actions
 
       - name: Unit tests
         if: inputs.mode == 'test'
@@ -103,7 +103,7 @@ jobs:
           SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           xcodebuild test -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
             -clonedSourcePackagesDirPath ~/spm -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/test.log" | xcbeautify --renderer github-actions
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/test.log" | xcbeautify --renderer github-actions
 
       - name: Screenshots in 20 languages
         if: inputs.mode == 'screens'
@@ -117,7 +117,7 @@ jobs:
           export TEST_RUNNER_SCREENSHOT_NAMES="${{ inputs.names }}"
           xcodebuild test -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
             -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/ScreenshotTests \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions
           ls "$RUNNER_TEMP/screens" | wc -l
 
       - name: Push screenshots to branch `screens`

@@ -225,6 +225,7 @@ final class Album: ObservableObject {
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
         ensureSeason()
+        reconcileCompletedSets()
     }
 
     // MARK: Loading
@@ -310,6 +311,21 @@ final class Album: ObservableObject {
         guard seasonEnd != nil else { return false }
         let left = secondsLeftInSeason(now: now)
         return left > 0 && left <= Double(rc.int(.goldBlockLastDays)) * 86_400
+    }
+
+    /// Records sets that are complete by their cards but missing from `completedSets` (cards granted outside
+    /// `applyCard`, e.g. older saves or a seeded save). Round-12 review: "First set 0/1" while three sets were
+    /// 9/9 in the album, because the achievement reads `completedSets` and the album reads the cards.
+    /// Only the record (no set rewards are paid here, so nothing can be paid twice). Returns the added set ids.
+    @discardableResult
+    func reconcileCompletedSets() -> [String] {
+        let done = store.state.album.completedSets
+        let missing = sets.map(\.id).filter { !done.contains($0) && isSetComplete($0) }
+        guard !missing.isEmpty else { return [] }
+        store.update { s in
+            for id in missing where !s.album.completedSets.contains(id) { s.album.completedSets.append(id) }
+        }
+        return missing
     }
 
     /// Resets per-season progress when Remote Config switches to a new season id.

@@ -50,14 +50,14 @@ final class ScreenshotTests: XCTestCase {
             onHome("level_start", LevelStartPopup(request: .campaign(CampaignCursor.current), onClose: {})),
             ("museum", AnyView(MuseumView())),
             ("album", AnyView(AlbumView(onClose: {}))),
-            ("event_dig", AnyView(DigEventView(event: Self.digFixture, onClose: {}))),
-            ("event_board", AnyView(BoardEventView(event: Self.boardFixture, onClose: {}))),
-            ("event_merge", AnyView(MergeEventView(event: Self.mergeFixture, onClose: {}))),
+            ("event_dig", AnyView(DigEventView(event: Self.live(.dig, Self.digFixture), onClose: {}))),
+            ("event_board", AnyView(BoardEventView(event: Self.live(.board, Self.boardFixture), onClose: {}))),
+            ("event_merge", AnyView(MergeEventView(event: Self.live(.merge, Self.mergeFixture), onClose: {}))),
             ("fame", AnyView(FameView())),
             // Audit 4.26: screens CI never captured (where "cheap" screens hide).
             ("events", AnyView(EventsView())),
             ("race", AnyView(RaceView(event: Self.raceFixture, onClose: {}))),
-            ("pass", AnyView(PassView(event: Self.passFixture, onClose: {}))),
+            ("pass", AnyView(PassView(event: Self.live(.pass, Self.passFixture), onClose: {}))),
             onHome("monthly_pass", MonthlyPassView(onClose: {})),
             onHome("out_of_lives", LivesEmptyView(retry: nil, onClose: {})),
             ("onboarding_museum", AnyView(BeatSceneView(beat: .museumIntro, onClose: {}).museumBackground())),
@@ -130,6 +130,12 @@ final class ScreenshotTests: XCTestCase {
                                                    start: Date().addingTimeInterval(-1 * 86_400), end: Date().addingTimeInterval(8 * 86_400 + 3 * 3_600),
                                                    params: ["gears_per_win": .number(5)])
 
+    /// The running calendar event of `type` when there is one, else the fixture. Round-12 review: the home medallion
+    /// and the Events card showed the live board event (3d 14h) while this screen showed the fixture (5d 14h).
+    @MainActor private static func live(_ type: LiveEventType, _ fixture: LiveEventDef) -> LiveEventDef {
+        LiveEvents.shared.activeEvents(of: type).first ?? fixture
+    }
+
     private static let raceFixture = LiveEventDef(id: "shot_race", type: LiveEventType.race.rawValue,
                                                   start: Date().addingTimeInterval(-3_600), end: Date().addingTimeInterval(20 * 3_600),
                                                   params: [:])
@@ -140,7 +146,7 @@ final class ScreenshotTests: XCTestCase {
     /// A few workshop items (one merged) so the merge board is not empty; same state for every language.
     private func seedMergeFixture() {
         let ev = LiveEvents.shared
-        let e = Self.mergeFixture
+        let e = Self.live(.merge, Self.mergeFixture)
         guard ev.progress(for: e).merge == nil else { return }
         ev.startTokenEvent(e)
         // The fresh workbench already holds the 9 starter items; two taps + one merge on top of them.

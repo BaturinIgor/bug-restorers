@@ -160,6 +160,19 @@ final class AlbumTests: XCTestCase {
         XCTAssertEqual(economy.gems, rc.int(.gemsAlbumSet), "a set also gives gems (gems_album_set) once")
     }
 
+    func testReconcileRecordsSetsCompletedOutsidePacks() {
+        // Cards written straight into the save (older saves, the screenshot seed): no record, no reward yet.
+        store.update { s in for i in 0..<9 { s.album.cards["s2_\(i)"] = 1 } }
+        XCTAssertTrue(album.isSetComplete("s2"))
+        XCTAssertEqual(store.state.album.completedSets, [])
+        XCTAssertEqual(album.reconcileCompletedSets(), ["s2"])
+        XCTAssertEqual(store.state.album.completedSets, ["s2"])
+        XCTAssertEqual(economy.coins, 0, "reconcile only records, it pays nothing")
+        XCTAssertEqual(album.reconcileCompletedSets(), [], "idempotent")
+        let gc = GameCenterService(store: store)
+        XCTAssertEqual(gc.progress(.firstSet), 1, "the First set achievement counts it")
+    }
+
     func testSetCompletionSignalsYearAlbum() {
         let passes = Passes(store: store, rc: rc, economy: economy)
         for i in 0..<9 { album.grantCard("s1_\(i)", source: "test") }
