@@ -97,28 +97,37 @@ struct VIPView: View {
     // MARK: Sections
 
     private var hero: some View {
-        VStack(spacing: 4) {
-            if let art = ["med_vip", "it_icon_crown"].first(where: { UIKitArt.has($0) }) {
-                KitImage(name: art)
-                    .frame(width: 84, height: 84)
-                    .shadow(color: Theme.goldLight.opacity(0.7), radius: 12)
-                    .background(ShopGlow().frame(width: 170, height: 130))
-            } else {
-                Image(systemName: "crown.fill")
-                    .font(.system(size: 44, weight: .heavy))
-                    .foregroundStyle(Theme.goldGradient)
+        VStack(spacing: 2) {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [Theme.goldLight.opacity(0.55), Theme.goldLight.opacity(0)],
+                                         center: .center, startRadius: 4, endRadius: 62))
+                    .frame(width: 124, height: 124)
+                if let art = ["med_vip", "it_icon_crown"].first(where: { UIKitArt.has($0) }) {
+                    KitImage(name: art)
+                        .frame(width: 76, height: 76)
+                        .shadow(color: Theme.goldLight.opacity(0.6), radius: 8)
+                        .juicePulse(true, amount: 0.03, period: 1.8)
+                } else {
+                    Image(systemName: "crown.fill")
+                        .font(.system(size: 44, weight: .heavy))
+                        .foregroundStyle(Theme.goldGradient)
+                }
             }
+            .frame(height: 96)
             Text(L("vip.title"))
-                .font(Theme.heading(26))
+                .font(Theme.heading(28))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .foregroundColor(Theme.textOnDark)
+                .foregroundStyle(Theme.goldGradient)
+                .shadow(color: .black.opacity(0.5), radius: 2, y: 2)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
+                .padding(.horizontal, 44)
             Text(L("vip.subtitle"))
                 .font(Theme.font(13, .semibold))
                 .foregroundColor(Theme.textOnDarkSoft)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -195,27 +204,36 @@ struct VIPView: View {
         perks.append(("paintbrush.pointed.fill", L("vip.benefit.skin")))
         perks.append(("crown.fill", L("vip.benefit.frame")))
         perks.append(("play.rectangle.fill", LF("vip.benefit.ladder", RemoteConfigService.shared.int(.vipAdLadderMultiplier))))
-        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 8, alignment: .leading),
-                                   GridItem(.flexible(), spacing: 8, alignment: .leading)],
-                         alignment: .leading, spacing: 6) {
+        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 8),
+                                   GridItem(.flexible(), spacing: 8)],
+                         spacing: 8) {
             ForEach(Array(perks.enumerated()), id: \.offset) { _, perk in benefit(perk.0, perk.1) }
         }
-        .padding(10)
-        .glossyTile(.cream, cornerRadius: 16)
     }
 
+    /// One perk = its own small cream card: painted icon in a round gold socket + caption, equal heights.
     private func benefit(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: 6) {
-            SymbolArt(symbol, art: Self.perkArt(symbol), size: 18, color: Theme.accentDark)
-                .frame(width: 28, height: 28)
-            // 12 pt floor, up to 3 lines (ru "+2 к запасу жизней, новая жизнь каждые 20 мин" was cut to "20…").
+        HStack(spacing: 8) {
+            ZStack {
+                Circle().fill(Color(hex: "#FFF6E2"))
+                Circle().strokeBorder(Theme.goldFrameGradient, lineWidth: 2)
+                SymbolArt(symbol, art: Self.perkArt(symbol), size: 18, color: Theme.accentDark)
+                    .frame(width: 26, height: 26)
+            }
+            .frame(width: 38, height: 38)
+            // 12 pt floor; wraps (ru "+2 к запасу жизней, новая жизнь каждые 20 мин"), never "…".
             Text(text)
                 .font(Theme.font(12, .bold))
                 .foregroundColor(Theme.ink)
-                .lineLimit(3)
+                .lineLimit(4)
+                .minimumScaleFactor(0.85)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: 62, maxHeight: .infinity, alignment: .leading)
+        .glossyTile(.cream, cornerRadius: 14)
     }
 
     /// Painted icon for a perk symbol (nil = keep the SF Symbol).
@@ -241,11 +259,74 @@ struct VIPView: View {
     }
 
     private var plans: some View {
-        VStack(spacing: 8) {
+        HStack(alignment: .top, spacing: 10) {
             ForEach(visiblePlans) { pid in
-                planRow(pid)
+                planCard(pid)
             }
         }
+        .padding(.top, 10)   // room for the badge riding on the top edge
+    }
+
+    /// Plan as a centred card (modern paywall pattern): name, big price, per-week, trial; the selected
+    /// card is gold, glows and carries a check; "best value" rides on the top edge.
+    private func planCard(_ pid: ProductID) -> some View {
+        let isSelected = selected == pid
+        let isCurrent = economy.isVIP && economy.vipState.productId == pid.rawValue
+        let trial = storeService.trialDaysIfEligible(pid)
+        return Button {
+            selected = pid
+            Haptics.shared.selection()
+        } label: {
+            VStack(spacing: 4) {
+                Text(L("vip.plan.\(pid.rawValue)"))
+                    .font(Theme.heading(20))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(priceLine(pid))
+                    .font(Theme.display(20))
+                    .foregroundColor(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                if let perWeek = storeService.pricePerWeek(pid), pid != .vipWeekly {
+                    Text(LF("vip.per_week", perWeek))
+                        .font(Theme.font(12, .heavy))
+                        .foregroundColor(Theme.accentDark)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Color.white.opacity(0.55)))
+                }
+                if let trial {
+                    Text(LF("vip.trial_days", trial))
+                        .font(Theme.font(12, .heavy))
+                        .foregroundColor(Theme.greenDark)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, 16)
+            .padding(.bottom, 10)
+            .frame(maxWidth: .infinity, minHeight: 132, alignment: .top)
+            .glossyTile(isSelected ? .gold : .cream, cornerRadius: 18, highlight: isSelected)
+            .scaleEffect(isSelected ? 1.0 : 0.96)
+            .overlay(alignment: .topTrailing) {
+                if isSelected, UIKitArt.has("ui_badge_check") {
+                    KitImage(name: "ui_badge_check").frame(width: 26, height: 26).offset(x: 6, y: -6)
+                }
+            }
+            .overlay(alignment: .top) {
+                HStack(spacing: 4) { planBadges(pid, isCurrent: isCurrent) }
+                    .offset(y: -11)
+            }
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func planName(_ pid: ProductID) -> some View {
@@ -278,69 +359,6 @@ struct VIPView: View {
                 .padding(.vertical, 2)
                 .background(Capsule().fill(Theme.goldGradient))
         }
-    }
-
-    private func planRow(_ pid: ProductID) -> some View {
-        let isSelected = selected == pid
-        let isCurrent = economy.isVIP && economy.vipState.productId == pid.rawValue
-        let trial = storeService.trialDaysIfEligible(pid)
-        return Button {
-            selected = pid
-            Haptics.shared.selection()
-        } label: {
-            HStack(spacing: 12) {
-                Group {
-                    if isSelected, UIKitArt.has("ui_badge_check") {
-                        KitImage(name: "ui_badge_check")
-                    } else {
-                        Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundColor(isSelected ? Theme.green : Theme.inkSoft)
-                    }
-                }
-                .frame(width: 28, height: 28)
-                VStack(alignment: .leading, spacing: 2) {
-                    // Plan name and its badges on one row when they fit, else the badges go under the name
-                    // (pt-BR "Anual" was squeezed to "A…" by "Melhor custo-benefício").
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 6) {
-                            planName(pid)
-                            planBadges(pid, isCurrent: isCurrent)
-                        }
-                        VStack(alignment: .leading, spacing: 3) {
-                            planName(pid)
-                            HStack(spacing: 6) { planBadges(pid, isCurrent: isCurrent) }
-                        }
-                    }
-                    if let perWeek = storeService.pricePerWeek(pid), pid != .vipWeekly {
-                        Text(LF("vip.per_week", perWeek))
-                            .font(Theme.font(12, .semibold))
-                            .foregroundColor(Theme.inkSoft)
-                    }
-                    if let trial {
-                        Text(LF("vip.trial_then", trial, priceLine(pid)))
-                            .font(Theme.font(12, .bold))
-                            .foregroundColor(Theme.greenDark)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Spacer(minLength: 4)
-                // The billed amount and period: the most prominent price.
-                Text(priceLine(pid))
-                    .font(Theme.font(17, .heavy))
-                    .foregroundColor(Theme.ink)
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .layoutPriority(1)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity)
-            .glossyTile(isSelected ? .gold : .cream, cornerRadius: 16, highlight: isSelected)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var cta: some View {
