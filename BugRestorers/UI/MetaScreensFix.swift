@@ -162,29 +162,33 @@ extension SupportTopic {
 }
 
 extension Achievement {
-    /// A distinct painted medal per achievement (16 medals for 20 achievements: only the two-step pairs share
-    /// one), so a page of the grid never shows nine look-alike medals. Falls back to `medalArt`.
+    /// A distinct painted medal per achievement (19 medals for 20 achievements: only the 3-star pair shares one),
+    /// so a page of the grid never shows look-alike medals. The newer medals (quill, sun, key, bell) list the
+    /// medal they replaced as the next candidate; `medalArt` is the last fallback.
     var distinctMedalArt: String {
-        let name: String
+        let names: [String]
         switch self {
-        case .firstWin: name = "medal_flag"
-        case .levels10: name = "medal_checkered"
-        case .levels50: name = "medal_heart"
-        case .levels100: name = "medal_beetle"
-        case .levels200: name = "medal_crown"
-        case .firstSet, .uniqueCards50: name = "medal_cards"
-        case .albumComplete: name = "medal_album"
-        case .login7Days: name = "medal_calendar"
-        case .ads25Day: name = "medal_play"
-        case .firstPainting, .paintings50: name = "medal_frame"
-        case .paintings10: name = "medal_brush"
-        case .paintings25: name = "medal_magnifier"
-        case .stars3x10, .stars3x50: name = "medal_stars"
-        case .raceWinFirst, .raceWin10: name = "medal_trophy"
-        case .starChestFirst: name = "medal_chest"
-        case .dailyPuzzle7: name = "medal_puzzle"
+        case .firstWin: names = ["medal_flag"]
+        case .levels10: names = ["medal_checkered"]
+        case .levels50: names = ["medal_key", "medal_heart"]          // levels unlock the next halls
+        case .levels100: names = ["medal_beetle"]
+        case .levels200: names = ["medal_crown"]
+        case .firstSet: names = ["medal_cards"]
+        case .uniqueCards50: names = ["medal_heart", "medal_cards"]
+        case .albumComplete: names = ["medal_album"]
+        case .login7Days: names = ["medal_sun", "medal_calendar"]     // daily login streak
+        case .ads25Day: names = ["medal_play"]
+        case .firstPainting: names = ["medal_frame"]
+        case .paintings10: names = ["medal_brush"]
+        case .paintings25: names = ["medal_magnifier"]
+        case .paintings50: names = ["medal_quill", "medal_frame"]     // the curator's quill
+        case .stars3x10, .stars3x50: names = ["medal_stars"]
+        case .raceWinFirst: names = ["medal_bell", "medal_trophy"]    // event race
+        case .raceWin10: names = ["medal_trophy"]
+        case .starChestFirst: names = ["medal_chest"]
+        case .dailyPuzzle7: names = ["medal_puzzle", "medal_calendar"]
         }
-        return UIKitArt.has(name) ? name : medalArt
+        return names.first { UIKitArt.has($0) } ?? medalArt
     }
 }
 
@@ -346,7 +350,7 @@ struct SettingsStateBadge: View {
     }
 }
 
-/// Copy-ID button face: the painted gold round button with the copy glyph on it (no painted copy icon yet).
+/// Copy-ID button face: the painted gold round button with the painted copy icon (ui_icon_copy) on it.
 struct SettingsCopyGlyph: View {
     var body: some View {
         ZStack {
@@ -355,9 +359,13 @@ struct SettingsCopyGlyph: View {
             } else {
                 Circle().fill(Theme.goldGradient)
             }
-            Image(systemName: "doc.on.doc.fill")
-                .font(.system(size: 15, weight: .bold))
-                .foregroundColor(Color(hex: "#5A2A12"))
+            if UIKitArt.has("ui_icon_copy") {
+                KitImage(name: "ui_icon_copy").frame(width: 26, height: 26)
+            } else {
+                Image(systemName: "doc.on.doc.fill")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundColor(Color(hex: "#5A2A12"))
+            }
         }
         .frame(width: 40, height: 40)
         .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1.5)

@@ -1243,7 +1243,9 @@ struct BundleCard: View {
     private var art: String? {
         let candidates: [String]
         switch product {
-        case .packRare: candidates = ["ui_pack_purple", product.artName ?? "", "it_pack_blue"]
+        case .packRare: candidates = ["ui_bundle_album", "ui_pack_purple", product.artName ?? "", "it_pack_blue"]
+        case .jokerBundle: candidates = ["ui_bundle_album", "it_pack_gold", product.artName ?? ""]
+        case .offerBossS, .offerBossM, .offerBossL, .nearMiss: candidates = ["ui_bundle_rescue", product.artName ?? ""]
         case .livesUnlimited1h: candidates = ["it_heart_infinite", product.artName ?? ""]
         case .noAds: candidates = [product.artName ?? "", "it_icon_ad_clapper"]
         default: candidates = [product.artName ?? ""]

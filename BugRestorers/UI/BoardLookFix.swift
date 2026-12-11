@@ -158,6 +158,20 @@ struct GrimeBadgeIcon: View {
     private static let fallback = [0, 3, 4, 5]
 
     var body: some View {
+        if UIKitArt.has("ui_icon_grime") {
+            // Painted grime medallion (art 2026-12): drawn slightly larger than the mosaic, which carried the
+            // brush overhang, so both read at the same weight next to the count.
+            KitImage(name: "ui_icon_grime")
+                .frame(width: size * 1.2, height: size * 1.2)
+                .shadow(color: .black.opacity(0.35), radius: 1.5, x: 0, y: 1)
+                .accessibilityHidden(true)
+        } else {
+            mosaic
+        }
+    }
+
+    /// Code fallback: 2x2 grime tiles with the restorer's brush.
+    @ViewBuilder private var mosaic: some View {
         let half = size / 2
         let shape = RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
         VStack(spacing: 0) {

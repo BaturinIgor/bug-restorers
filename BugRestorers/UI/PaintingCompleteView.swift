@@ -203,14 +203,24 @@ struct PaintingCompleteView: View {
             .scaleEffect(frameOn || reduceMotion ? 1 : 1.35)
             .opacity(frameOn ? 1 : 0)
         )
-        .overlay(alignment: .bottomTrailing) {
-            RestoredStamp(text: L("complete.stamp"))
-                .scaleEffect(0.8)
-                .rotationEffect(.degrees(stamped ? -10 : -16))
-                .scaleEffect(stamped || reduceMotion ? 1 : 2.2)
-                .opacity(stamped && !hung ? 1 : 0)
-                .offset(x: 10, y: 14)
-                .allowsHitTesting(false)
+        .overlay(alignment: UIKitArt.has("ribbon_restored") ? Alignment.bottom : Alignment.bottomTrailing) {
+            // Painted «Restored» ribbon across the bottom rail of the frame (art 2026-12); the ink stamp fallback.
+            if UIKitArt.has("ribbon_restored") {
+                RestoredRibbon(text: L("complete.stamp"), width: min(300, pw + border * 2 + 24))
+                    .rotationEffect(.degrees(stamped ? -3 : -9))
+                    .scaleEffect(stamped || reduceMotion ? 1 : 2.2)
+                    .opacity(stamped && !hung ? 1 : 0)
+                    .offset(y: 22)
+                    .allowsHitTesting(false)
+            } else {
+                RestoredStamp(text: L("complete.stamp"))
+                    .scaleEffect(0.8)
+                    .rotationEffect(.degrees(stamped ? -10 : -16))
+                    .scaleEffect(stamped || reduceMotion ? 1 : 2.2)
+                    .opacity(stamped && !hung ? 1 : 0)
+                    .offset(x: 10, y: 14)
+                    .allowsHitTesting(false)
+            }
         }
         .overlay(RingFlash(trigger: dust, color: Theme.cream).frame(width: pw * 1.2, height: pw * 1.2))
         .overlay(SparkBurst(trigger: confetti, count: 80, speed: 480, confetti: true))

@@ -549,10 +549,10 @@ struct ShopOfferArt: View {
         if let coin = ProductTile.coinArt(p) { c.append(coin) }
         if p.isGemPack, let i = ProductID.gemPacks.firstIndex(of: p) { c.append("gems_\(i + 1)") }
         switch p {
-        case .packRare: c += ["ui_pack_purple", "it_pack_blue"]
+        case .packRare: c += ["ui_bundle_album", "ui_pack_purple", "it_pack_blue"]
         case .livesUnlimited1h: c.append("it_heart_infinite")
-        case .offerBossS, .offerBossM, .offerBossL: c += ["ui_chest_gold_open", "ui_chest_gold"]
-        case .jokerBundle: c += ["it_pack_gold", "medal_cards"]
+        case .offerBossS, .offerBossM, .offerBossL: c += ["ui_bundle_rescue", "ui_chest_gold_open", "ui_chest_gold"]
+        case .jokerBundle: c += ["ui_bundle_album", "it_pack_gold", "medal_cards"]
         default: break
         }
         if let a = p.artName { c.append(a) }

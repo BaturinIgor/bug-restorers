@@ -99,7 +99,14 @@ struct SettingsView: View {
                                         SoundEngine.shared.play(.click)
                                         confirmDelete = true
                                     } label: {
-                                        legalText(L("settings.delete"), color: Theme.redDark)
+                                        HStack(spacing: 4) {
+                                            if UIKitArt.has("ui_icon_delete") {
+                                                KitImage(name: "ui_icon_delete")
+                                                    .frame(width: 20, height: 20)
+                                                    .accessibilityHidden(true)
+                                            }
+                                            legalText(L("settings.delete"), color: Theme.redDark)
+                                        }
                                     }
                                     .buttonStyle(.plain)
                                     .frame(maxWidth: .infinity)
@@ -381,7 +388,9 @@ struct SettingsIcon: View {
         case "crown.fill": return "it_icon_crown"
         case "gamecontroller.fill", "trophy.fill": return "ic_trophy"
         case "arrow.clockwise": return "icon_exchange"
-        case "envelope.fill": return "ic_beetle"
+        case "envelope.fill": return UIKitArt.has("ui_icon_mail") ? "ui_icon_mail" : "ic_beetle"
+        case "doc.on.doc.fill": return "ui_icon_copy"
+        case "trash.fill", "trash": return "ui_icon_delete"
         case "lock.shield.fill", "lock.fill": return "it_icon_lock"
         case "key.fill": return "it_icon_key"
         case "calendar": return "it_icon_calendar"

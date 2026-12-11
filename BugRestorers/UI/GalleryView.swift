@@ -394,6 +394,14 @@ struct PaintingDetailView: View {
                 VStack(spacing: 14) {
                     FramedPainting(painting: p, revealed: shown, frame: 14)
                         .frame(maxWidth: 300, maxHeight: max(180, geo.size.height - (complete ? 330 : 220)))
+                        .overlay(alignment: .bottom) {
+                            // Painted «Restored» ribbon over the bottom rail of a finished painting's frame.
+                            if complete && UIKitArt.has("ribbon_restored") {
+                                RestoredRibbon(text: L("complete.stamp"), width: 230)
+                                    .offset(y: 10)
+                                    .allowsHitTesting(false)
+                            }
+                        }
                     VStack(spacing: 6) {
                         Text(p.localizedTitle)
                             .font(Theme.heading(24))

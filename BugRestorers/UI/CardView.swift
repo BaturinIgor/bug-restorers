@@ -127,11 +127,7 @@ struct CardView: View {
                 .colorMultiply(.black)
                 .opacity(0.72)
                 .shadow(color: Theme.cream.opacity(0.35), radius: 2)
-                Text(verbatim: "?")
-                    .font(Theme.display(width * 0.14))
-                    .foregroundColor(Theme.cream)
-                    .frame(width: width * 0.22, height: width * 0.22)
-                    .background(Circle().fill(Color.black.opacity(0.55)))
+                UnknownSeal(size: width * 0.22)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(width * 0.04)
             }
