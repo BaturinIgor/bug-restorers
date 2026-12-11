@@ -3,8 +3,8 @@
 //  UI
 //
 //  Review round 8 fixes for the home (museum) screen:
-//  - the featured painting fills the frame opening (no black mat) and its unrestored fragments are the painting
-//    itself under grime (desaturated, darkened, dust texture) with a small lock seal, not flat maroon blocks;
+//  - the featured painting fills the frame opening (no black mat) and stays in full colour: unrestored fragments
+//    are under a semi-transparent grime, the later ones with scaffolding (PaintingHeroFix), not flat blocks;
 //  - the hall art runs under the HUD and the status bar (clip shape open at the top);
 //  - the task button names what the stars buy (painted decor thumbnail + task title);
 //  - a ribbon banner names the restored object when a hall patch is revealed.
@@ -24,25 +24,32 @@ struct OpenTopClip: Shape {
     }
 }
 
-/// The featured painting, aspect-filled into `size` (the frame opening). Fragments (2x2 quadrants of the painting)
-/// not in `revealed` show the same picture under old grime: grey, dark, a dust texture on top and a small gold lock
-/// seal, so the player sees the painting waiting under the dirt instead of a flat coloured block.
+/// The featured painting, aspect-filled into `size` (the frame opening), always in full colour (audit Dec 11 #1).
+/// Restored fragments are clean with a thin gold outline; the fragment the next level restores is under a light
+/// semi-transparent grime with a dashed gold outline; the fragments after it are under the same grime with wooden
+/// scaffolding and a canvas drape (was: a sepia copy and a black block with a lock).
 struct HomeGrimyPainting: View {
     let painting: Painting
     let revealed: Set<Int>
     let size: CGSize
+    /// The fragment the next level restores (nil: the first one not restored).
+    var next: Int? = nil
 
     var body: some View {
         let aspect = CGFloat(max(1, painting.width)) / CGFloat(max(1, painting.height))
         let fill = Self.fillSize(aspect: aspect, in: size)
         let origin = CGPoint(x: (size.width - fill.width) / 2, y: (size.height - fill.height) / 2)
+        let paintingRect = CGRect(origin: origin, size: fill)
         let dirty = (0..<4).filter { !revealed.contains($0) }
+        let nextQ: Int? = next.flatMap { dirty.contains($0) ? $0 : nil } ?? dirty.first
+        let later = dirty.filter { $0 != nextQ }
         ZStack {
             PaintingThumb(painting: painting, revealed: [0, 1, 2, 3])
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
             if !dirty.isEmpty {
-                grime(fill: fill)
+                PaintingGrimeVeil()
+                    .frame(width: size.width, height: size.height)
                     .mask(
                         Canvas { ctx, _ in
                             for q in dirty {
@@ -51,19 +58,22 @@ struct HomeGrimyPainting: View {
                         }
                         .frame(width: size.width, height: size.height)
                     )
-                ForEach(dirty, id: \.self) { q in
-                    let r = Self.quadrant(q, origin: origin, fill: fill)
-                        .intersection(CGRect(origin: .zero, size: size))
-                    if !r.isNull, r.width > 8, r.height > 8 {
-                        seal(side: min(r.width, r.height))
-                            .position(x: r.midX, y: r.midY)
+                PaintingScaffold(quadrants: later, paintingRect: paintingRect)
+                    .frame(width: size.width, height: size.height)
+                // Clean fragments: thin gold outline; the next one: dashed gold outline.
+                Canvas { ctx, canvasSize in
+                    let bounds = CGRect(origin: .zero, size: canvasSize)
+                    for q in 0..<4 where revealed.contains(q) {
+                        let r = Self.quadrant(q, origin: origin, fill: fill).intersection(bounds).insetBy(dx: 1, dy: 1)
+                        guard !r.isNull else { continue }
+                        ctx.stroke(Path(r), with: .color(Theme.goldLight.opacity(0.75)), lineWidth: 1.5)
                     }
-                }
-                // Thin seams between the clean and the dirty parts.
-                Canvas { ctx, _ in
-                    for q in dirty {
-                        ctx.stroke(Path(Self.quadrant(q, origin: origin, fill: fill)),
-                                   with: .color(Theme.goldLight.opacity(0.28)), lineWidth: 1)
+                    if let q = nextQ {
+                        let r = Self.quadrant(q, origin: origin, fill: fill).intersection(bounds).insetBy(dx: 2, dy: 2)
+                        if !r.isNull {
+                            ctx.stroke(Path(r), with: .color(Theme.goldLight),
+                                       style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                        }
                     }
                 }
                 .frame(width: size.width, height: size.height)
@@ -77,79 +87,9 @@ struct HomeGrimyPainting: View {
         }
         .frame(width: max(0, size.width), height: max(0, size.height))
         .clipped()
-        // A painting is not mirrored in RTL: the fragment grid, the grime mask and the tags stay in picture
+        // A painting is not mirrored in RTL: the fragment grid, the grime mask and the scaffolding stay in picture
         // order (review round 9: in Arabic the lock sat on a clean fragment).
         .environment(\.layoutDirection, .leftToRight)
-    }
-
-    /// Old varnish over the same picture: sepia, a pale dust veil and a light dust texture, so about half of the
-    /// painting still reads through (review round 9: the dark grime read as a flat black block).
-    @ViewBuilder private func grime(fill: CGSize) -> some View {
-        ZStack {
-            PaintingThumb(painting: painting, revealed: [0, 1, 2, 3])
-                .frame(width: fill.width, height: fill.height)
-                .saturation(0)
-                .colorMultiply(Color(hex: "#E6CC9C"))
-                .contrast(0.8)
-                .brightness(0.04)
-                .blur(radius: 0.6)
-                .position(x: size.width / 2, y: size.height / 2)
-            // Pale dust film (lightens, unlike the old dark multiply).
-            Color(hex: "#CDB083").opacity(0.24)
-            if let dust = UIKitArt.image("tile_dust") {
-                Image(uiImage: dust).resizable(resizingMode: .tile)
-                    .blendMode(.multiply)
-                    .opacity(0.4)
-            }
-            LinearGradient(colors: [Color.white.opacity(0.10), Color.black.opacity(0.12)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-        }
-        .frame(width: size.width, height: size.height)
-        .clipped()
-        .allowsHitTesting(false)
-    }
-
-    /// Small parchment tag on a string with a red wax seal holding the painted padlock.
-    @ViewBuilder private func seal(side: CGFloat) -> some View {
-        let d = max(22, min(42, side * 0.32))
-        let lockArt = UIKitArt.has("it_icon_lock") ? "it_icon_lock" : (UIKitArt.has("ui_badge_lock") ? "ui_badge_lock" : nil)
-        VStack(spacing: 0) {
-            // The string the tag hangs from.
-            Capsule()
-                .fill(Color(hex: "#7A5530"))
-                .frame(width: 1.5, height: d * 0.28)
-            ZStack(alignment: .top) {
-                RoundedRectangle(cornerRadius: d * 0.14, style: .continuous)
-                    .fill(LinearGradient(colors: [Color(hex: "#F6E7C4"), Color(hex: "#DCC08C")],
-                                         startPoint: .top, endPoint: .bottom))
-                    .overlay(RoundedRectangle(cornerRadius: d * 0.14, style: .continuous)
-                        .strokeBorder(Color(hex: "#8A6232"), lineWidth: 1))
-                    .frame(width: d * 1.05, height: d * 1.3)
-                Circle()
-                    .fill(Color(hex: "#7A5530"))
-                    .frame(width: d * 0.12, height: d * 0.12)
-                    .padding(.top, d * 0.08)
-                ZStack {
-                    Circle()
-                        .fill(RadialGradient(colors: [Color(hex: "#C8402F"), Color(hex: "#7E1C14")],
-                                             center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: d * 0.45))
-                        .overlay(Circle().strokeBorder(Color(hex: "#5E140E").opacity(0.8), lineWidth: 1))
-                        .frame(width: d * 0.82, height: d * 0.82)
-                    if let lockArt {
-                        KitImage(name: lockArt).frame(width: d * 0.54, height: d * 0.54)
-                    } else {
-                        Text("?")
-                            .font(Theme.display(d * 0.46))
-                            .foregroundColor(Theme.goldLight)
-                    }
-                }
-                .padding(.top, d * 0.32)
-            }
-        }
-        .rotationEffect(.degrees(-6), anchor: .top)
-        .shadow(color: .black.opacity(0.45), radius: 2, y: 1.5)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     static func fillSize(aspect: CGFloat, in size: CGSize) -> CGSize {

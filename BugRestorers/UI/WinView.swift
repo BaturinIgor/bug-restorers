@@ -50,6 +50,8 @@ struct WinView: View {
     @State private var cardIn = false
     @State private var rewardShown = 0
     @State private var fragLit = false
+    /// The restored fragment wiping clean on the whole painting (0 -> 1).
+    @State private var fragWipe: CGFloat = 0
     @State private var fragPop = false
     @State private var buttonsIn = false
     @State private var cardBurst = 0
@@ -457,6 +459,7 @@ struct WinView: View {
         cardIn = true
         buttonsIn = true
         fragLit = true
+        fragWipe = 1
         fragPop = false
         rewardShown = 4
         if let r = bridge.winResult { rewardCoins = Double(bridge.doubled ? r.levelCoins * 2 : r.levelCoins) }
@@ -504,6 +507,11 @@ struct WinView: View {
             withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.72)) { cardIn = true }
             SoundEngine.shared.play(.whoosh, volume: 0.45)
             if stars >= 3 && !reduceMotion { at(0.3) { cardBurst += 1 } }
+            // The restored fragment wipes clean on the whole painting.
+            at(reduceMotion ? 0.1 : 0.35) {
+                withAnimation(reduceMotion ? .easeOut(duration: 0.25) : .easeInOut(duration: 0.8)) { fragWipe = 1 }
+                if !reduceMotion { SoundEngine.shared.play(.sparkle, volume: 0.4) }
+            }
         }
         // Rewards, one after another.
         let slots = rewardSlots
@@ -594,17 +602,31 @@ struct WinView: View {
         }
     }
 
+    /// Campaign: the whole painting (audit Dec 11 #1), so the restored fragment shows where it belongs.
+    private var wholePainting: (image: CGImage, doneBefore: Set<Int>, current: Int)? {
+        guard controller.launch.context.isCampaign, let art = controller.art else { return nil }
+        let current = max(0, min(3, controller.launch.level.fragment))
+        let done = Set(Economy.shared.fragmentsDone(paintingId: controller.launch.painting.id))
+            .subtracting([current]).filter { $0 >= 0 && $0 < 4 }
+        return (art.image, done, current)
+    }
+
     /// The restored painting, ~60% of the screen width (height capped for tall paintings), gold frame,
-    /// with a light shine sweeping across it.
+    /// with a light shine sweeping across it. Campaign: the whole painting with the new fragment wiping clean
+    /// (was a crop of one quarter, often a flat beige patch of sky).
     private func paintingPreview(maxWidth: CGFloat, maxHeight: CGFloat) -> some View {
         let lv = controller.launch.level
         let pixels = controller.launch.pixels
-        let ratio = CGFloat(lv.height) / CGFloat(max(1, lv.width))
+        let whole = wholePainting
+        let ratio: CGFloat = whole.map { CGFloat($0.image.height) / CGFloat(max(1, $0.image.width)) }
+            ?? CGFloat(lv.height) / CGFloat(max(1, lv.width))
         let w = min(maxWidth, maxHeight / max(0.01, ratio))
+        // Otherwise the decoded board piece (prepared once at level start); cropping in body made a new CGImage on
+        // every re-render of this screen, so the JPEG was decoded again during the coin flight.
         return Group {
-            // The decoded board piece (prepared once at level start); cropping in body made a new CGImage on
-            // every re-render of this screen, so the JPEG was decoded again during the coin flight.
-            if let crop = controller.artPiece?.image ?? Self.cropped(controller.art) {
+            if let whole {
+                WinWholePainting(image: whole.image, doneBefore: whole.doneBefore, current: whole.current, wipe: fragWipe)
+            } else if let crop = controller.artPiece?.image ?? Self.cropped(controller.art) {
                 // Igor (Dec 9): the real painting, not the pixel grid.
                 Image(decorative: crop, scale: 1)
                     .resizable()

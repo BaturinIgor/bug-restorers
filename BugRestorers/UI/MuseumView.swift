@@ -888,18 +888,14 @@ struct MuseumRoomPage: View {
     }
 }
 
-/// Empty frame silhouette "Levels 41-44".
+/// A painting still to come "Levels 41-44": a gilded frame under a tied cloth (audit Dec 11 #1: was a black square).
 struct FrameSilhouette: View {
     let firstLevel: Int
     var size: CGFloat = 64
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(Color.black.opacity(0.28))
-            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .strokeBorder(Theme.goldLight.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [5, 4])))
-            .frame(width: size * 1.16, height: size * 1.16)
-            .overlay(
+        DrapedFrameSlot(side: size * 1.16)
+            .overlay(alignment: .bottom) {
                 Text(LF("museum.frame_levels", firstLevel, firstLevel + 3))
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(.white)
@@ -910,7 +906,7 @@ struct FrameSilhouette: View {
                     .padding(.vertical, 3)
                     .background(Capsule().fill(Color.black.opacity(0.55)))
                     .padding(3)
-            )
+            }
     }
 }
 
@@ -1134,9 +1130,18 @@ struct HomeFeaturedFrame: View {
     }
 
     /// The painting filling the opening (review round 8: the fitted painting left black bands in the frame); the
-    /// fragments still to restore are the same picture under grime with a lock seal (HomeGrimyPainting).
+    /// fragments still to restore are the same picture in colour under grime and scaffolding (HomeGrimyPainting).
     private func paintingView(_ p: Painting, revealed: Set<Int>, size: CGSize) -> some View {
-        HomeGrimyPainting(painting: p, revealed: revealed, size: CGSize(width: max(0, size.width), height: max(0, size.height)))
+        HomeGrimyPainting(painting: p, revealed: revealed, size: CGSize(width: max(0, size.width), height: max(0, size.height)),
+                          next: nextFragment(of: p))
+    }
+
+    /// The fragment of `p` the next level restores (nil when the next level is another painting's).
+    private func nextFragment(of p: Painting) -> Int? {
+        let count = LevelStore.shared.count
+        guard count > 0, economy.maxLevel <= count else { return nil }
+        let lv = LevelStore.shared.level(economy.maxLevel)
+        return lv.paintingId == p.id ? lv.fragment : nil
     }
 
     @ViewBuilder private var frameArt: some View {
