@@ -37,9 +37,12 @@ final class PromoRecordTests: XCTestCase {
             w.windowLevel = .alert + 10
             window = w
         }
-        let host = UIHostingController(rootView: AnyView(view.ignoresSafeArea(.keyboard)))
+        // Ambient decor off so the CI simulator (no GPU) spends every frame on the board.
+        let host = UIHostingController(rootView: AnyView(view.ignoresSafeArea(.keyboard).environment(\.decorPaused, true)))
         window?.rootViewController = host
         window?.makeKeyAndVisible()
+        // Hide the app's own windows underneath: they keep animating the home screen otherwise.
+        for w in window?.windowScene?.windows ?? [] where w !== window { w.isHidden = true }
     }
 
     func testRecordPromo() async throws {

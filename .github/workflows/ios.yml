@@ -136,13 +136,15 @@ jobs:
           export TEST_RUNNER_PROMO_DIR="$OUT"
           export TEST_RUNNER_PROMO_PAINTINGS="${{ inputs.promo_paintings }}"
           # Build for testing first so the recording is not mostly the build.
-          xcodebuild build-for-testing -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
+          # Optimised build: the debug build renders the board too slowly on the GPU-less runner (dropped frames).
+          REL="-configuration Release ENABLE_TESTABILITY=YES"
+          xcodebuild build-for-testing -project BugRestorers.xcodeproj -scheme BugRestorers $REL -destination "id=$SIM" \
             -clonedSourcePackagesDirPath ~/spm CODE_SIGNING_ALLOWED=NO 2>&1 | xcbeautify --renderer github-actions
           xcrun simctl io "$SIM" recordVideo --codec h264 --force "$OUT/screen.mp4" &
           REC=$!
           sleep 2
           python3 -c "import time; print(time.time())" > "$OUT/record_start.txt"
-          xcodebuild test-without-building -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
+          xcodebuild test-without-building -project BugRestorers.xcodeproj -scheme BugRestorers $REL -destination "id=$SIM" \
             -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/PromoRecordTests \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/promo.log" | xcbeautify --renderer github-actions || true
           kill -INT $REC; wait $REC || true
