@@ -169,7 +169,7 @@ struct LivesEmptyView: View {
                     } else {
                         PrimaryButton(L("common.play"), systemImage: "play.fill", kind: .green, fullWidth: true) {
                             onClose()
-                            AppRouter.shared.playCampaign(min(economy.maxLevel, max(1, LevelStore.shared.count)))
+                            AppRouter.shared.playCampaign(CampaignCursor.current)
                         }
                     }
                 }

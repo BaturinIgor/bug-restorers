@@ -33,7 +33,8 @@ final class ScreenshotTests: XCTestCase {
             ("daily_tasks", onHome(DailyTasksView(onClose: {}))),
             ("ad_ladder", onHome(AdLadderView(onClose: {}))),
             ("support", onHome(SupportView(onClose: {}))),
-            ("level_start", onHome(LevelStartPopup(request: .campaign(12), onClose: {}))),
+            // Same level as the home "Play · N" button behind it (was a hard-coded 12 under "Play 40").
+            ("level_start", onHome(LevelStartPopup(request: .campaign(CampaignCursor.current), onClose: {}))),
             ("museum", AnyView(MuseumView())),
             ("album", AnyView(AlbumView(onClose: {}))),
             ("event_dig", AnyView(DigEventView(event: Self.digFixture, onClose: {}))),

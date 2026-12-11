@@ -34,6 +34,10 @@ struct WinView: View {
     @State private var landed = [0, 0, 0]
     @State private var shownCoins: Double = 0
     @State private var counterBump = false
+    /// Sparks on the coin counter each time the coin flight lands.
+    @State private var coinLand = 0
+    /// Where the coin reward tile sits (the coins fly from it into the counter).
+    @State private var coinTileCenter: CGPoint?
     @State private var flightStart: Date?
     @State private var flightCount = 0
     @State private var settled = false
@@ -146,11 +150,12 @@ struct WinView: View {
             }
 
             VStack(spacing: compact ? 8 : 12) {
-                header(width: min(geo.size.width - 40, compact ? 300 : 350))
+                header(width: min(geo.size.width - 40, compact ? 290 : 330))
 
                 VStack(spacing: compact ? 8 : 11) {
                     paintingPreview(maxWidth: min(geo.size.width * 0.56, 260),
-                                    maxHeight: geo.size.height * (compact ? 0.2 : 0.24))
+                                    // Review 8: a little smaller so the bigger reward tiles fit without scrolling.
+                                    maxHeight: geo.size.height * (compact ? 0.16 : 0.2))
                     fragmentProgress
                     rewards
                     if !quickWin {
@@ -184,13 +189,16 @@ struct WinView: View {
                 HStack {
                     Spacer()
                     HStack(spacing: 6) {
-                        CoinIcon(size: 24)
-                        CountingText(value: shownCoins, font: Theme.display(18), color: Theme.textOnDark)
+                        CoinIcon(size: 26)
+                        // Review 8: the HUD number format (12.3K), not "12 345".
+                        CompactCountingText(value: shownCoins, font: Theme.display(19), color: Theme.textOnDark)
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(Color.black.opacity(0.45)))
                     .overlay(Capsule().strokeBorder(Theme.gold, lineWidth: 1.5))
+                    .shadow(color: Theme.goldLight.opacity(counterBump ? 0.9 : 0), radius: 10)
+                    .overlay(SparkBurst(trigger: coinLand, count: 12, color: Theme.goldLight, speed: 110))
                     .scaleEffect(counterBump ? 1.2 : 1)
                     .padding(.trailing, 16)
                 }
@@ -201,10 +209,15 @@ struct WinView: View {
 
             if let start = flightStart, !reduceMotion {
                 FlyingSprites(count: flightCount,
-                              from: CGPoint(x: geo.size.width / 2, y: geo.size.height * 0.45),
+                              from: coinTileCenter ?? CGPoint(x: geo.size.width / 2, y: geo.size.height * 0.6),
                               to: CGPoint(x: geo.size.width - 80, y: 26),
-                              start: start)
+                              start: start,
+                              size: 30)
             }
+        }
+        .coordinateSpace(name: "win")
+        .onPreferenceChange(WinCoinTileKey.self) { p in
+            if let p { coinTileCenter = p }
         }
         }
         .onChange(of: bridge.doubled) { d in
@@ -358,23 +371,28 @@ struct WinView: View {
 
     // MARK: Fragment progress
 
-    /// Campaign paintings have 4 fragments: "Fragment 3/4" with 4 segments; the earlier ones are gold,
-    /// the one restored now lights up after the rewards.
+    /// Campaign paintings have 4 fragments: "Fragment 3/4" with 4 segments. Review 8: the segments count the
+    /// fragments done (the first `done` segments are lit, the newest one lights up after the rewards), so the
+    /// label and the bar always agree (was: label "1/4" with the 3rd segment lit when earlier fragments were
+    /// not done yet).
     @ViewBuilder private var fragmentProgress: some View {
         if controller.launch.context.isCampaign {
             let total = 4
             let current = max(0, min(total - 1, controller.launch.level.fragment))
-            let before = Set(Economy.shared.fragmentsDone(paintingId: controller.launch.painting.id)).subtracting([current])
+            let doneBefore = Set(Economy.shared.fragmentsDone(paintingId: controller.launch.painting.id))
+                .subtracting([current]).filter { $0 >= 0 && $0 < total }.count
+            // Segment index of the fragment restored now (= fragments done before it).
+            let newIndex = min(total - 1, doneBefore)
             VStack(spacing: 5) {
-                Text(LF("game.fragment", min(total, before.count + 1), total))
+                Text(LF("game.fragment", min(total, doneBefore + 1), total))
                     .font(Theme.display(15))
                     .foregroundColor(Theme.inkSoft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 HStack(spacing: 5) {
                     ForEach(0..<total, id: \.self) { i in
-                        let isNew = i == current
-                        let filled = before.contains(i) || (isNew && fragLit)
+                        let isNew = i == newIndex
+                        let filled = i < newIndex || (isNew && fragLit)
                         Capsule()
                             .fill(Color(hex: "#5A3A2A").opacity(0.35))
                             .overlay(
@@ -570,6 +588,7 @@ struct WinView: View {
             flightStart = nil
             shownCoins = Double(economy.coins)
             withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) { counterBump = true }
+            coinLand += 1
             at(0.15) { withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { counterBump = false } }
         }
     }
@@ -712,64 +731,72 @@ struct WinView: View {
         controller.launch.context.isCampaign && r.isFirstCompletion && r.chest == nil && !r.isTryOn && !r.isReplayNoGain
     }
 
-    /// One uncluttered row: coins (count up from 0), museum stars (fly up), event tokens, level chest n/10.
+    /// One uncluttered row of painted reward tiles (review 8: the old inline row read tiny): coins (count up
+    /// from 0, the coin flight starts from this tile), museum stars (fly up), event tokens, level chest n/10.
     private func rewardChips(_ r: LevelWinResult) -> some View {
         let museumStars = Museum.shared.isUnlocked ? r.museumStarsGained : 0
         let tokens = r.reward.eventTokens
-        return HStack(spacing: 16) {
-            HStack(spacing: 6) {
-                CoinIcon(size: 30)
+        return HStack(spacing: 8) {
+            WinRewardTile(highlight: true) {
+                CoinIcon(size: 36)
+                    .overlay(SparkBurst(trigger: slotShown(0) ? 1 : 0, count: 12, color: Theme.goldLight, speed: 120))
+            } value: {
                 HStack(spacing: 0) {
-                    Text("+").font(Theme.display(26)).foregroundColor(Theme.ink)
-                    CountingText(value: rewardCoins, font: Theme.display(26), color: Theme.ink)
+                    Text("+").font(Theme.display(24)).foregroundColor(Theme.ink)
+                    CountingText(value: rewardCoins, font: Theme.display(24), color: Theme.ink)
                 }
                 .environment(\.layoutDirection, .leftToRight)   // "+120", not "120+", in RTL too
             }
+            .background(GeometryReader { g in
+                Color.clear.preference(key: WinCoinTileKey.self,
+                                       value: CGPoint(x: g.frame(in: .named("win")).midX, y: g.frame(in: .named("win")).minY + 24))
+            })
             .modifier(ChipPop(on: slotShown(0)))
             if museumStars > 0 {
-                HStack(spacing: 4) {
-                    KitStar(kind: .gold, size: 26)
+                WinRewardTile {
+                    KitStar(kind: .gold, size: 34)
                         .overlay {
                             // Earned stars fly up toward the top of the screen.
                             ForEach(0..<min(3, museumStars), id: \.self) { i in
-                                KitStar(kind: .gold, size: 20)
+                                KitStar(kind: .gold, size: 26)
                                     .offset(x: CGFloat(i - 1) * 14 * (starsFly ? 1 : 0), y: starsFly ? -300 - CGFloat(i) * 30 : 0)
                                     .scaleEffect(starsFly ? 0.6 : 1)
                                     .opacity(starsFly ? 0 : (slotShown(1) ? 1 : 0))
                                     .allowsHitTesting(false)
                             }
                         }
+                } value: {
                     Text("+\(museumStars)")
-                        .font(Theme.display(20))
-                        .lineLimit(1)
+                        .font(Theme.display(24))
                         .foregroundColor(Theme.ink)
                 }
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(LF("win.museum_stars", museumStars)))
                 .modifier(ChipPop(on: slotShown(1)))
             }
             if tokens > 0 {
-                HStack(spacing: 4) {
-                    EventTokenIcon(size: 20)
+                WinRewardTile {
+                    EventTokenIcon(size: 32)
+                } value: {
                     Text("+\(tokens)")
-                        .font(Theme.display(20))
-                        .lineLimit(1)
+                        .font(Theme.display(24))
                         .foregroundColor(Theme.ink)
                 }
                 .modifier(ChipPop(on: slotShown(2)))
             }
             if showsChestProgress(r) {
-                HStack(spacing: 4) {
-                    SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: 20, color: Theme.goldDark)
+                WinRewardTile {
+                    SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: 34, color: Theme.goldDark)
+                } value: {
                     Text("\(r.level % chestEvery)/\(chestEvery)")
-                        .font(Theme.font(16, .heavy))
+                        .font(Theme.display(20))
                         .foregroundColor(Theme.inkSoft)
                         .monospacedDigit()
                 }
                 .modifier(ChipPop(on: slotShown(3)))
             }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private var eventProgress: some View {

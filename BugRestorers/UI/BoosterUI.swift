@@ -334,7 +334,7 @@ struct XRaySecondMark: View {
             RoundedRectangle(cornerRadius: cell * 0.2, style: .continuous)
                 .strokeBorder(Theme.blue, style: StrokeStyle(lineWidth: 3, dash: [cell * 0.15, cell * 0.1]))
             Text("2")
-                .font(Theme.font(max(11, cell * 0.4), .heavy))
+                .font(Theme.font(max(12, cell * 0.4), .heavy))
                 .foregroundColor(.white)
                 .padding(4)
                 .background(Circle().fill(Theme.blueDark))
@@ -483,23 +483,24 @@ struct PreLevelBoosterPicker: View {
             .buttonStyle(.plain)
             if recommended {
                 Text(L("level.recommended"))
-                    .font(Theme.font(10, .heavy))
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(.white)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 1)
                     .background(Capsule().fill(Theme.red))
             }
+            // Review 8: captions >= 12 pt ("Сеть" read at 11 pt under the tile).
             Text(b.displayName)
-                .font(Theme.font(11, .heavy))
+                .font(Theme.font(14, .heavy))
                 .foregroundColor(Theme.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.7)
             Text(L(b.ruleKey))
-                .font(Theme.font(10, .semibold))
+                .font(Theme.font(12, .semibold))
                 .foregroundColor(Theme.inkSoft)
                 .multilineTextAlignment(.center)
                 .lineLimit(5)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.75)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 140)
             if count > 0 {
@@ -570,8 +571,8 @@ struct BossIntroCard: View {
             }
             if economy.bossFailStreak(level: level) > 0 {
                 Text(LF("boss.fail_streak", economy.bossFailStreak(level: level)))
-                    .font(Theme.font(11, .bold))
-                    .foregroundColor(Theme.cream.opacity(0.7))
+                    .font(Theme.font(12, .bold))
+                    .foregroundColor(Theme.cream.opacity(0.75))
             }
         }
         .padding(12)

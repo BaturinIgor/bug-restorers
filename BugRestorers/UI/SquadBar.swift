@@ -99,10 +99,13 @@ struct SquadSlot: View {
                         }
                     }
                 Text(species.displayName)
-                    .font(Theme.font(10, .heavy))
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(selected ? Theme.ink : Theme.textOnDark)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    // Review 8: >= 12 pt; long names ("Kumbang Sungut") take 2 lines instead of shrinking.
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: 70)
             .padding(.vertical, 6)

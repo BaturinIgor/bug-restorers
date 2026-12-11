@@ -107,7 +107,7 @@ struct FailView: View {
     }
 }
 
-/// "Almost! 3 cells left" / "Cleared 87%" and the progress bar.
+/// "Almost! 3 cells left" and "Cells left N" with the cleaned bar (the game screen's strip).
 struct RescueHeader: View {
     let info: RescueInfo
     /// Campaign level (0 = none): picks the villain who teases a near miss (Story.swift).
@@ -156,11 +156,11 @@ struct RescueHeader: View {
                 .foregroundColor(Theme.accentDark)
                 .juicePulse(true, amount: 0.04, period: 0.8)
             }
-            Text(LF("rescue.cleared", shownPct))
-                .font(Theme.font(16, .heavy))
-                .foregroundColor(Theme.ink)
-            ProgressBar(value: Double(shownPct) / 100, height: 14, tint: info.near ? Theme.accent : Theme.green)
-                .frame(height: 14)
+            // Review 8: one concept with the game screen — "Cells left N" + the cleaned bar (was "Cleared 36%"
+            // here while the level showed "Cells left 21").
+            CellsLeftStrip(left: info.cellsLeft, total: info.totalCells, onDark: false,
+                           tint: info.near ? .gold : .green)
+                .accessibilityValue(Text("\(info.cellsLeft), " + LF("rescue.cleared", shownPct)))
         }
     }
 }
@@ -199,7 +199,7 @@ struct RescuePreviewCard: View {
                 }
                 if !ghost.isEmpty {
                     Text(LF("rescue.ghost_hint", ghost.count))
-                        .font(Theme.font(11, .bold))
+                        .font(Theme.font(12, .bold))
                         .foregroundColor(Theme.greenDark)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -269,7 +269,9 @@ struct RescueButtons: View {
                             Text(L("rescue.ad"))
                             Spacer(minLength: 4)
                             Text(LF("ads.left_today", ads.rewardedLeftToday))
-                                .font(Theme.font(11, .bold))
+                                .font(Theme.font(12, .bold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
                         }
                     }
                     // Green: the video button; the owned-ladybug button below is blue, coins / gems orange.
@@ -420,7 +422,7 @@ struct NearMissButton: View {
                 Image(systemName: "bolt.heart.fill")
                 VStack(alignment: .leading, spacing: 0) {
                     Text(L("near_miss.title")).font(Theme.font(16, .heavy))
-                    Text(L("near_miss.sub")).font(Theme.font(11, .bold)).opacity(0.85)
+                    Text(L("near_miss.sub")).font(Theme.font(12, .bold)).opacity(0.85)
                 }
                 Spacer(minLength: 6)
                 Text(store.displayPrice(.nearMiss)).font(Theme.font(17, .heavy)).monospacedDigit()

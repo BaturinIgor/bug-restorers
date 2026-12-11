@@ -912,7 +912,9 @@ struct GameScreen: View {
                     // The grid is the real board ("left/right" in tutorials): never mirror it in RTL.
                     .environment(\.layoutDirection, .leftToRight)
                     .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                    .padding(.horizontal, session.board.width >= 10 ? 0 : 6)
+                    // Review 8: the gilded frame kept off the screen edges (board <= screen - 24 pt); 10x10 keeps a
+                    // slimmer 6 pt margin so its cells stay readable on a 375 pt iPhone.
+                    .padding(.horizontal, session.board.width >= 10 ? 6 : 12)
                     .layoutPriority(-1)
                     .overlay(alignment: .bottom) {
                         if session.isDeadEnd && session.phase == .playing && controller.anim == nil {
@@ -922,6 +924,11 @@ struct GameScreen: View {
                                 .transition(.move(edge: .bottom).combined(with: .opacity))
                         }
                     }
+                // Review 8: "Cells left" + the cleaned bar moved from the crowded header to the free strip under
+                // the board (the header overflowed in ru / uk / ar); same concept as the rescue screen.
+                CellsLeftStrip(left: session.board.grimeLeft, total: session.totalCells)
+                    .padding(.horizontal, 16)
+                    .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 10) {
                     SquadBar(controller: controller, session: session)
                         .padding(.horizontal, 8)
@@ -1027,8 +1034,10 @@ struct GameScreen: View {
             VStack(alignment: .leading, spacing: 1) {
                 if controller.launch.isHardRestoration {
                     Text(L(controller.launch.isBoss ? "level.boss" : "level.hard_restoration"))
-                        .font(Theme.font(11, .heavy))
+                        .font(Theme.font(12, .heavy))
                         .foregroundColor(Theme.cream)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 1)
                         .background(Capsule().fill(controller.launch.isBoss ? Theme.redDark : Theme.hardLabel))
@@ -1036,20 +1045,21 @@ struct GameScreen: View {
                 Text(controller.launch.title)
                     .font(Theme.font(17, .heavy))
                     .foregroundColor(Theme.textOnDark)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(controller.launch.subtitle)
                     .font(Theme.font(13, .bold))
                     .foregroundColor(Theme.textOnDarkSoft)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.7)
             }
-            .frame(minWidth: 96, alignment: .leading)
-            Spacer(minLength: 4)
-            cellsLeftBox.fixedSize()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Review 8: only pause | title | moves in the header (the "Cells left" chip lives under the board),
+            // so the row fits a 375 pt screen in all 20 languages and the pause button never shifts.
             movesBox.fixedSize()
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 12)
     }
 
     private var movesBox: some View {
@@ -1057,9 +1067,8 @@ struct GameScreen: View {
         return VStack(spacing: 2) {
             HStack(spacing: 2) {
                 ForEach(0..<3, id: \.self) { i in
-                    Image(systemName: i < stars ? "star.fill" : "star")
-                        .font(.system(size: 13, weight: .heavy))
-                        .foregroundColor(i < stars ? Theme.coin : Theme.textOnDarkSoft)
+                    // Painted kit stars (SF fallback inside KitStar), like the win screen.
+                    KitStar(kind: i < stars ? .gold : .empty, size: 16)
                 }
             }
             // One line on a 390 pt screen (round 3: "Moves 0 / 17" wrapped on level 201).
@@ -1068,7 +1077,6 @@ struct GameScreen: View {
                 .foregroundColor(Theme.textOnDark)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
                 .fixedSize(horizontal: true, vertical: false)
         }
         .padding(.horizontal, 10)
@@ -1079,27 +1087,6 @@ struct GameScreen: View {
             ComboBadge(combo: controller.combo, pulse: controller.comboPulse, breakID: controller.comboBreak)
                 .offset(y: 16)
         }
-    }
-
-    /// Grime cells still on the board (a cell with 2 layers counts once).
-    private var cellsLeftBox: some View {
-        VStack(spacing: 1) {
-            Text(L("game.cells_left"))
-                .font(Theme.font(11, .bold))
-                .foregroundColor(Theme.textOnDarkSoft)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(maxWidth: 74)
-            Text("\(session.board.grimeLeft)")
-                .font(Theme.font(17, .heavy))
-                .foregroundColor(Theme.textOnDark)
-                .monospacedDigit()
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.35)))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.gold.opacity(0.7), lineWidth: 1.5))
-        .accessibilityElement(children: .combine)
     }
 
     /// Live tier popup: upgrades Yum -> Glutton -> Feast during the move, with the running cell count.
@@ -1180,9 +1167,9 @@ struct DeadEndBanner: View {
                     .minimumScaleFactor(0.6)
                 if free {
                     Text(L("game.free"))
-                        .font(Theme.font(11, .heavy))
+                        .font(Theme.font(12, .heavy))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.7)
                         .layoutPriority(1)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
