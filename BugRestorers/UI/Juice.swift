@@ -344,10 +344,9 @@ struct WobbleModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         if active && !reduceMotion {
-            // Ticks only during the 0.6 s wobble of each period (was 30 fps re-evaluating the content all the time).
-            TimelineView(GlintSchedule(period: period, sweep: 0.6)) { tl in
-                let t = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period)
-                let a = t < 0.6 ? angle * sin(t / 0.6 * 3 * 2 * .pi) * (1 - t / 0.6) : 0
+            // Ticks (30 fps) only during the 0.6 s wobble of each period, and only while on screen and active.
+            PeriodicBurst(period: period, sweep: 0.6) { t in
+                let a: Double = t.map { (x: Double) -> Double in angle * sin(x / 0.6 * 6 * Double.pi) * (1 - x / 0.6) } ?? 0
                 content.rotationEffect(.degrees(a))
             }
         } else {
@@ -382,29 +381,42 @@ struct PulseModifier: ViewModifier {
     }
 }
 
-/// A light band sweeping across the view every `period` seconds (share button, holo cards).
-/// 30 fps dates while `phase < sweep` (phase = reference time mod `period`), one more frame to hide the glint,
-/// then nothing until the next period starts.
-struct GlintSchedule: TimelineSchedule {
+/// Plays a short burst of `sweep` seconds every `period` seconds (aligned to the reference clock, so glints on one
+/// screen stay in sync). Uses only the built-in `.animation(minimumInterval: 1/30, paused:)` schedule: the timeline
+/// is paused between bursts, off screen (`.task` is cancelled on disappear) and while the app is not active.
+/// Replaces the custom `GlintSchedule` TimelineSchedule (audit 13.1: a custom schedule once walked millions of
+/// entries on the main thread and froze the win screen, TF 43-63). `content` gets the burst time 0..<sweep, or nil
+/// between bursts.
+struct PeriodicBurst<Content: View>: View {
     let period: Double
     let sweep: Double
+    @ViewBuilder let content: (Double?) -> Content
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var burstStart: Date?
 
-    func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
-        let period = max(0.1, self.period)
-        let sweep = self.sweep
-        var t = startDate.timeIntervalSinceReferenceDate
-        return AnyIterator {
-            let current = t
-            // Cycle index, not truncatingRemainder: at a cycle start the remainder could come out as
-            // period - 1e-7, so "current - phase + period" advanced by 1e-7 s and SwiftUI walked millions of
-            // entries on the main thread: the win screen froze, then iOS killed the app (TF 43-63 "crash").
-            let n = (current / period).rounded(.down)
-            let phase = current - n * period
-            var next = phase < sweep ? current + 1.0 / 30 : (n + 1) * period
-            if next < current + 1.0 / 60 { next = current + 1.0 / 30 }
-            t = next
-            return Date(timeIntervalSinceReferenceDate: current)
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: burstStart == nil)) { tl in
+            content(phase(at: tl.date))
         }
+        .task(id: scenePhase == .active) {
+            guard scenePhase == .active else { burstStart = nil; return }
+            let period = max(0.2, self.period)
+            while !Task.isCancelled {
+                let now = Date().timeIntervalSinceReferenceDate
+                let next = ((now / period).rounded(.down) + 1) * period
+                do { try await Task.sleep(nanoseconds: UInt64(max(0.01, next - now) * 1_000_000_000)) } catch { break }
+                burstStart = Date(timeIntervalSinceReferenceDate: next)
+                do { try await Task.sleep(nanoseconds: UInt64(min(sweep, period - 0.05) * 1_000_000_000)) } catch { break }
+                burstStart = nil
+            }
+            burstStart = nil
+        }
+    }
+
+    private func phase(at date: Date) -> Double? {
+        guard let start = burstStart else { return nil }
+        let t = date.timeIntervalSince(start)
+        return t < sweep ? max(0, t) : nil
     }
 }
 
@@ -418,17 +430,15 @@ struct GlintModifier: ViewModifier {
         if active && !reduceMotion {
             content.overlay(
                 GeometryReader { geo in
-                    // Ticks only during the 0.7 s sweep (30 fps) and sleeps until the next period: it used to redraw
-                    // the masked overlay at 30 fps all the time (win screen painting, "Next" buttons...).
-                    TimelineView(GlintSchedule(period: period, sweep: 0.7)) { tl in
-                        let t = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period)
-                        let k = min(1, t / 0.7)
+                    // Ticks only during the 0.7 s sweep (30 fps) and is paused until the next period (built-in schedule).
+                    PeriodicBurst(period: period, sweep: 0.7) { t in
+                        let k: Double = min(1, (t ?? 0) / 0.7)
                         LinearGradient(colors: [Color.white.opacity(0), Color.white.opacity(opacity), Color.white.opacity(0)],
                                        startPoint: .leading, endPoint: .trailing)
                             .frame(width: geo.size.width * 0.35)
                             .rotationEffect(.degrees(20))
                             .offset(x: -geo.size.width * 0.5 + geo.size.width * 1.6 * CGFloat(k))
-                            .opacity(t < 0.7 ? 1 : 0)
+                            .opacity(t == nil ? 0 : 1)
                     }
                 }
                 .mask { content }
@@ -460,9 +470,12 @@ struct BurstRays: View {
     var rays: Int = 12
     var spinning = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var onScreen = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !spinning || reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 30,
+                                paused: !spinning || reduceMotion || !onScreen || scenePhase != .active)) { tl in
             Canvas { ctx, size in
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
                 let r = min(size.width, size.height) / 2
@@ -481,6 +494,8 @@ struct BurstRays: View {
             }
         }
         .allowsHitTesting(false)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
         .accessibilityHidden(true)
     }
 }
@@ -488,9 +503,11 @@ struct BurstRays: View {
 /// Holographic foil for 4-5 star cards: a rainbow band crossing diagonally every 1.6 s plus twinkles.
 struct HoloFoil: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var onScreen = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !onScreen || scenePhase != .active)) { tl in
             Canvas { ctx, size in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 let k = CGFloat((t / 1.6).truncatingRemainder(dividingBy: 1))
@@ -521,6 +538,8 @@ struct HoloFoil: View {
             }
         }
         .allowsHitTesting(false)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
         .accessibilityHidden(true)
     }
 }
@@ -528,9 +547,11 @@ struct HoloFoil: View {
 /// Flames licking around a round button (first-try streak >= 3). 9 tongues flickering at 24 fps.
 struct StreakFlames: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var onScreen = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: reduceMotion || !onScreen || scenePhase != .active)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                 let w = size.width
@@ -554,6 +575,8 @@ struct StreakFlames: View {
             }
         }
         .allowsHitTesting(false)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
         .accessibilityHidden(true)
     }
 }

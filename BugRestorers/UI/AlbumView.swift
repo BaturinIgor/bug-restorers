@@ -571,7 +571,7 @@ struct JokerPanel: View {
             Spacer(minLength: 0)
             if economy.jokerExpiryReminderDue {
                 Text(L("joker.expiring"))
-                    .font(Theme.font(11, .heavy))
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(.white)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)

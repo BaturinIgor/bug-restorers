@@ -124,7 +124,7 @@ V2 = {
     'popup_session_start_max': (N, '1', 'Automatic popups at session start'),
     'home_badges_max': (N, '2', 'Badges on the home screen at once'),
     # ---- docs/10 5.6 new keys
-    'onboarding': (J, '{"enabled":true,"quick_win_levels":3,"museum_intro_skippable":false,"att_after_level":6,"tryon_level":8,"tryon_skin":"leg_starry_ant","tryon_retry_after_level":12,"first_pack_guarantee":{"species":"ant","rarity":2},"first_hard_level":13,"first_hard_gift":{"boosters":{"magnifier":2,"undo":2,"ladybug":1}},"first_rescue_free":true,"race_teaser_level":17,"race_teaser_fallback_min":22,"golden_teaser_fallback_min":26,"parcel_level":19,"parcel_fallback_min":26,"next_bug_hint":true,"session_gap_min":5,"session_max_min":45}',
+    'onboarding': (J, '{"enabled":true,"quick_win_levels":3,"museum_intro_skippable":false,"att_min_level":22,"att_min_session":2,"tryon_level":8,"tryon_skin":"leg_starry_ant","tryon_retry_after_level":12,"first_pack_guarantee":{"species":"ant","rarity":2},"first_hard_level":13,"first_hard_gift":{"boosters":{"magnifier":2,"undo":2,"ladybug":1}},"first_rescue_free":true,"race_teaser_level":17,"race_teaser_fallback_min":22,"golden_teaser_fallback_min":26,"parcel_level":19,"parcel_fallback_min":26,"next_bug_hint":true,"session_gap_min":5,"session_max_min":45}',
                    'First session (10 section 2); enabled=false restores 09'),
     'day2_gift': (J, '{"reward":{"packs":{"rare":1},"coins":150,"decor":"poster_starry_night"},"min_hours":8,"ready_hour":6}', 'Day-2 parcel'),
     'race_tutorial': (J, '{"delay_min":10,"wait_hours":24,"goal":4,"duration_min":60,"bot_skill":[0.45,0.55,0.65,0.75],"rewards":[{"packs":{"gold":1},"coins":100},{"packs":{"rare":1}},{"coins":50},{"coins":50},{"coins":50}]}',

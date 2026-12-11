@@ -25,16 +25,18 @@ import GoogleMobileAds
 
 // MARK: - Ad unit ids
 
-/// ==== REPLACE BEFORE RELEASE ====
-/// Google's public TEST ad unit ids. Put your real AdMob ids here for release builds
-/// (and the real GADApplicationIdentifier in Info.plist). Never click your own live ads.
+/// DEBUG builds use Google's public TEST unit ids (never click your own live ads); Release uses the real
+/// dawnwell / Bug Restorers AdMob units (GADApplicationIdentifier comes from ADMOB_APP_ID in project.yml).
 struct AdUnitIDs {
     #if DEBUG
     static let rewarded = "ca-app-pub-3940256099942544/1712485313"      // Google TEST rewarded
     #else
     static let rewarded = "ca-app-pub-9867750696429328/3535680933"      // dawnwell / Bug Restorers rewarded
     #endif
-    /// TODO: real interstitial unit not created yet (Google TEST id shows test ads only).
+    /// Google TEST interstitial id in every build: no real interstitial unit exists yet. Safe for release only
+    /// because interstitials are off (RC ads_inter_daily_cap 0 -> `AdsService.interstitialsEnabled` false, so
+    /// none is loaded or shown, and No Ads is not sold). Create the real unit in AdMob and put it here (Release
+    /// branch) BEFORE raising ads_inter_daily_cap above 0.
     static let interstitial = "ca-app-pub-3940256099942544/4411468910"
 }
 
@@ -455,6 +457,11 @@ final class AdsService: ObservableObject {
         #if canImport(GoogleMobileAds)
         guard started, !interstitialLoading, interstitialAd == nil else { return }
         // Do not waste requests for players who can never see interstitials.
+        guard AdsService.interstitialsEnabled else { return }
+        #if !DEBUG
+        // Never request Google's TEST unit from a Release build (audit 9.1): no real interstitial unit yet.
+        if AdUnitIDs.interstitial.hasPrefix("ca-app-pub-3940256099942544/") { return }
+        #endif
         if store.state.purchases.noAds { return }
         if store.state.vip.isActive(at: Date()) { return }
         interstitialLoading = true

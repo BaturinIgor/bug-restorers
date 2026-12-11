@@ -278,7 +278,7 @@ struct TrackRewardCell: View {
                         HStack(spacing: 2) {
                             RewardItemIcon(item: items[1], size: 11)
                             Text(items[1].amount)
-                                .font(Theme.display(10))
+                                .font(Theme.display(12))
                                 .foregroundColor(tint.text)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.5)

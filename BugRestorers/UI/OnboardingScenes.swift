@@ -109,6 +109,7 @@ struct BeatSceneView: View {
         case .lobbyOpen: RoomOpenedScene(roomId: Museum.shared.roomDefs.first?.id ?? "lobby", onClose: onClose)
         case .goldenDoors: GoldenDoorsTeaserScene(onClose: onClose)
         case .photoIntro: PhotoIntroScene(onClose: onClose)
+        case .att: AttPrePromptScene(onClose: onClose)
         default:
             Color.clear.onAppear {
                 OnboardingDirector.shared.markShown(beat)
@@ -262,7 +263,7 @@ struct TodayIntroScene: View {
     private func dayTile(_ i: Int) -> some View {
         VStack(spacing: 3) {
             Text(LF("daily.day", i + 1))
-                .font(Theme.font(10, .heavy))
+                .font(Theme.font(12, .heavy))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .foregroundColor(i == 1 ? Theme.ink : Theme.textOnDarkSoft)
@@ -373,6 +374,50 @@ struct RaceTeaserScene: View {
             Task { @MainActor in _ = await NotificationsService.shared.requestPermission() }
         }
         onClose()
+    }
+}
+
+/// Our own friendly pre-prompt before the system ATT dialog (audit 1.2 / #12): session >= 2, level >= 22, after a win.
+/// One honest "Continue" button that always leads to the system prompt (no fake Allow / Don't allow, no reward for
+/// either answer: App Review 5.1.1(iv)); not skippable for the same reason.
+struct AttPrePromptScene: View {
+    let onClose: () -> Void
+    @State private var done = false
+
+    var body: some View {
+        SceneStage(skippable: false, onSkip: finish) {
+            VStack(spacing: 18) {
+                SceneTitle(text: L("att.pre.title"))
+                Group {
+                    if UIKitArt.has("ic_museum") {
+                        KitImage(name: "ic_museum")
+                    } else {
+                        Image(systemName: "building.columns.fill")
+                            .font(.system(size: 72, weight: .bold))
+                            .foregroundColor(Theme.goldLight)
+                    }
+                }
+                .frame(width: 120, height: 120)
+                Text(L("att.pre.text"))
+                    .font(Theme.font(16, .semibold))
+                    .foregroundColor(Theme.textOnDark)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                PrimaryButton(L("consent.continue"), kind: .green, fullWidth: true) { finish() }
+            }
+        }
+    }
+
+    private func finish() {
+        guard !done else { return }
+        done = true
+        OnboardingDirector.shared.markShown(.att)
+        onClose()
+        // The system dialog only shows while the app is active and no sheet is animating: a short delay.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            await ConsentService.shared.requestTrackingIfNeeded()
+        }
     }
 }
 

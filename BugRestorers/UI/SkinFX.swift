@@ -796,9 +796,12 @@ struct SkinBugView: View {
     /// (showcase / shop tiles, where a vector bug looks off next to the painted ones).
     var spriteFallback = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    /// Paused off screen / hidden tab / background (audit 13.2: showcase grids kept many of these ticking).
+    @State private var onScreen = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion || !onScreen || scenePhase != .active)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                 let rect = CGRect(origin: .zero, size: size).insetBy(dx: size.width * 0.06, dy: size.height * 0.06)
@@ -832,6 +835,8 @@ struct SkinBugView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
         .accessibilityLabel(Text(skin.map { $0.name } ?? species.displayName))
     }
 }
@@ -841,10 +846,12 @@ struct SkinBugView: View {
 struct SkinPreviewField: View {
     let skin: SkinDef
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var onScreen = false
     private static let loop: Double = 2.6
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !onScreen || scenePhase != .active)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 1.2 : tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: SkinPreviewField.loop)
                 draw(ctx, size: size, t: t)
@@ -853,6 +860,8 @@ struct SkinPreviewField: View {
         .aspectRatio(1, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 3))
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
         .accessibilityHidden(true)
     }
 

@@ -370,7 +370,7 @@ struct VIPView: View {
 
     private var terms: some View {
         Text(LF("vip.terms", L("vip.group_name")))
-            .font(Theme.font(9.5, .medium))
+            .font(Theme.font(12, .medium))
             .foregroundColor(Theme.textOnDarkSoft)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)

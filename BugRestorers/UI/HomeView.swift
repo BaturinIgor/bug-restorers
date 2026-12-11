@@ -550,7 +550,7 @@ struct SideButton: View {
                         .juiceWobble(wobble)
                 }
                 Text(title)
-                    .font(Theme.font(10, .heavy))
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.textOnDark)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -714,7 +714,7 @@ struct LevelNode: View {
                         Image(systemName: def.isBoss ? "crown.fill" : (difficulty == 2 ? "flame.fill" : "bolt.fill"))
                         Text(def.isBoss ? L("level.boss") : (difficulty == 2 ? L("level.very_hard") : L("level.hard")))
                     }
-                    .font(Theme.font(10, .heavy))
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(.white)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)

@@ -299,7 +299,7 @@ struct RaceTrack: View {
                     .rotationEffect(.degrees(90))
                     .offset(x: max(0, geo.size.width * p - 20))
                 Text(label)
-                    .font(Theme.font(10, .heavy))
+                    .font(Theme.font(12, .heavy))
                     .foregroundColor(.white)
                     .shadow(color: .black.opacity(0.6), radius: 1)
                     .frame(maxWidth: .infinity, alignment: .trailing)

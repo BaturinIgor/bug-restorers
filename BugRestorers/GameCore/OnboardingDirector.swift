@@ -10,6 +10,9 @@
 
 import Foundation
 import Combine
+#if canImport(AppTrackingTransparency)
+import AppTrackingTransparency
+#endif
 
 enum BeatID: String, CaseIterable, Codable {
     case topBar, museumIntro, att, tryOnOffer, today, firstPacks, raceTeaser, lobbyOpen, goldenDoors,
@@ -36,14 +39,19 @@ enum BeatID: String, CaseIterable, Codable {
     }
 
     /// Full-screen scene (<= 15 s) or a toast (<= 3 s).
+    /// Audit 1.3 / #12: at most 4 full-screen beats before level 22 (museum, special guest, first packs, first race;
+    /// plus the "painting complete" moment). Today, the level-20 chest, the lobby opening and the golden doors are
+    /// toasts now (`toastText`); the chest's packs still open right after through the pack screen.
+    /// `.att` is our own friendly pre-prompt scene, which then asks the system (`AttPrePromptScene`).
     var isScene: Bool {
         switch self {
-        case .topBar, .parcel, .nextBug, .adLadder, .att: return false
+        case .topBar, .parcel, .nextBug, .adLadder, .today, .chest, .lobbyOpen, .goldenDoors: return false
         default: return true
         }
     }
 
-    var isSystemPrompt: Bool { self == .att }
+    /// No beat fires the system prompt straight away any more: ATT goes through the pre-prompt scene.
+    var isSystemPrompt: Bool { false }
 
     /// End-of-session hooks (cliffhanger_shown).
     var cliffhangerKind: String? {
@@ -195,7 +203,6 @@ final class OnboardingDirector: ObservableObject {
         switch level {
         case 3: out.append(.topBar)
         case 4: out.append(.museumIntro)
-        case cfg.int("att_after_level", 6): out.append(.att)
         case cfg.int("tryon_level", 8) - 1: out.append(.tryOnOffer)
         case 9: out += [.today, .nextBug]
         case 10: out.append(.firstPacks)
@@ -211,6 +218,35 @@ final class OnboardingDirector: ObservableObject {
             out.append(.tryOnOffer)
         }
         return out
+    }
+
+    /// ATT (audit 1.2 / #12): never in the first session, only from session `att_min_session` (2) and level
+    /// `att_min_level` (22), after a win. A new RC key on purpose: the old `att_after_level` = 6 on the server
+    /// must not bring the prompt back into the first session.
+    func attDue(level: Int) -> Bool {
+        guard !store.state.attAsked else { return false }
+        #if canImport(AppTrackingTransparency)
+        // Already decided in iOS settings ("Allow Apps to Request to Track" off): no pre-prompt for nothing.
+        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return false }
+        #endif
+        let minLevel = max(20, cfg.int("att_min_level", 22))
+        let minSession = max(2, cfg.int("att_min_session", 2))
+        return level >= minLevel && sessionNumber >= minSession && !isFirstSession
+    }
+
+    /// Text of a beat that is a toast now instead of a full-screen scene (nil: the router's own toast or none).
+    func toastText(_ id: BeatID) -> String? {
+        switch id {
+        case .today: return L("onb.today.text")
+        case .chest: return L("onb.chest.title")
+        case .lobbyOpen:
+            guard let room = Museum.shared.roomDefs.first else { return nil }
+            return LF("museum.room_open", Museum.shared.roomTitle(room.id))
+        case .goldenDoors:
+            let p = GoldenHall.shared.progress
+            return "\(L("golden.title")) \(p.have)/\(p.need)"
+        default: return nil
+        }
     }
 
     /// Time insurances of docs/10 2.6 (first session only).
@@ -235,6 +271,7 @@ final class OnboardingDirector: ObservableObject {
         var queue = store.state.onboarding.queuedBeats.compactMap { BeatID(rawValue: $0) }
         var byTime = Set(store.state.onboarding.byTimeBeats)
         for b in beats(forWin: level) where !wasShown(b) && !queue.contains(b) { queue.append(b) }
+        if attDue(level: level), !wasShown(.att), !queue.contains(.att) { queue.append(.att) }
         for b in timeBeats() where !wasShown(b) && !queue.contains(b) {
             queue.append(b)
             byTime.insert(b.rawValue)
@@ -265,6 +302,10 @@ final class OnboardingDirector: ObservableObject {
             Analytics.log(.cliffhangerShown(kind: kind, level: level, tSec: secondsSinceInstall, byTime: byTime))
         }
         Analytics.setUserProperty(.onboardingLastBeat, id.analyticsName)
+        // Demoted beats (toasts): the router only knows the toasts of topBar/parcel/nextBug/adLadder.
+        if self === OnboardingDirector.shared, !id.isScene, let text = toastText(id) {
+            AppRouter.shared.showToast(text)
+        }
         switch id {
         case .raceTeaser: LiveEvents.shared.scheduleTutorialRace()
         case .parcel: Parcel.shared.announce()

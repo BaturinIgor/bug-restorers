@@ -347,7 +347,7 @@ struct GalleryView: View {
                             Text(LF("map.painting_progress", frags.count, 4))
                         }
                     }
-                    .font(Theme.font(11, .bold))
+                    .font(Theme.font(12, .bold))
                     .foregroundColor(Theme.textOnDarkSoft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

@@ -296,9 +296,13 @@ struct VisitorsLayer: View {
     var royal = false
     var floorY: CGFloat = 0.78
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    /// Paused off screen (other tab, covered by a full-screen cover) and in the background (audit 13.2).
+    @State private var onScreen = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { tl in
+        // 15 fps is plenty for strolling visitors (was 30 fps on the home screen all the time).
+        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || !onScreen || scenePhase != .active)) { tl in
             Canvas { ctx, size in
                 let t = reduceMotion ? 3.0 : tl.date.timeIntervalSinceReferenceDate
                 draw(ctx, size: size, t: t, now: tl.date)
@@ -306,6 +310,8 @@ struct VisitorsLayer: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
     }
 
     private func draw(_ ctx: GraphicsContext, size: CGSize, t: Double, now: Date) {
@@ -475,10 +481,12 @@ enum ShowcaseArt {
 struct LegendaryFrameOverlay: View {
     let frameId: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var onScreen = false
 
     var body: some View {
         if let id = frameId {
-            TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { tl in
+            TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || !onScreen || scenePhase != .active)) { tl in
                 Canvas { ctx, size in
                     let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
                     // cosmetics carry no palette: the painter uses its own colours per frame id
@@ -486,6 +494,8 @@ struct LegendaryFrameOverlay: View {
                     LegendaryFramePainter.draw(ctx, size: size, frameId: id, colors: colors, t: t)
                 }
             }
+            .onAppear { onScreen = true }
+            .onDisappear { onScreen = false }
         }
     }
 }

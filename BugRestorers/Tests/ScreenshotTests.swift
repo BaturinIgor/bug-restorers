@@ -42,8 +42,28 @@ final class ScreenshotTests: XCTestCase {
             ("event_dig", AnyView(DigEventView(event: Self.digFixture, onClose: {}))),
             ("event_board", AnyView(BoardEventView(event: Self.boardFixture, onClose: {}))),
             ("event_merge", AnyView(MergeEventView(event: Self.mergeFixture, onClose: {}))),
-            ("fame", AnyView(FameView()))
+            ("fame", AnyView(FameView())),
+            // Audit 4.26: screens CI never captured (where "cheap" screens hide).
+            ("events", AnyView(EventsView())),
+            ("race", AnyView(RaceView(event: Self.raceFixture, onClose: {}))),
+            ("pass", AnyView(PassView(event: Self.passFixture, onClose: {}))),
+            onHome("monthly_pass", MonthlyPassView(onClose: {})),
+            onHome("out_of_lives", LivesEmptyView(retry: nil, onClose: {})),
+            ("onboarding_museum", AnyView(BeatSceneView(beat: .museumIntro, onClose: {}).museumBackground())),
+            ("onboarding_att", AnyView(BeatSceneView(beat: .att, onClose: {}).museumBackground()))
         ]
+        if let id = PaintingStore.shared.paintings.first?.id {
+            list.append(("painting_complete", AnyView(PaintingCompleteView(paintingId: id, onClose: {}))))
+        }
+        // One rare pack waiting, so the pack screen shows a pack to open (re-seeded for every language).
+        SaveStore.shared.update { s in
+            if (s.pendingPacks[PackType.rare.rawValue] ?? 0) < 1 { s.pendingPacks[PackType.rare.rawValue] = 1 }
+        }
+        list.append(("pack_open", AnyView(PackOpenView(onClose: {}))))
+        let offers = StoreService.shared.offers
+        if let offer = offers.first(where: { $0.product == ProductID.starterPack.rawValue }) ?? offers.first {
+            list.append(onHome("offer", OfferPopup(offer: offer, onClose: {})))
+        }
         if let c = gameFixture {
             list.append(("game", AnyView(GameScreen(controller: c, session: c.session, bridge: c.bridge))))
             // In the app the fail popup sits over the game board (GameView zIndex 21), not on black.
@@ -95,6 +115,13 @@ final class ScreenshotTests: XCTestCase {
     private static let mergeFixture = LiveEventDef(id: "shot_merge", type: LiveEventType.merge.rawValue,
                                                    start: Date().addingTimeInterval(-1 * 86_400), end: Date().addingTimeInterval(8 * 86_400 + 3 * 3_600),
                                                    params: ["gears_per_win": .number(5)])
+
+    private static let raceFixture = LiveEventDef(id: "shot_race", type: LiveEventType.race.rawValue,
+                                                  start: Date().addingTimeInterval(-3_600), end: Date().addingTimeInterval(20 * 3_600),
+                                                  params: [:])
+    private static let passFixture = LiveEventDef(id: "shot_pass", type: LiveEventType.pass.rawValue,
+                                                  start: Date().addingTimeInterval(-2 * 86_400), end: Date().addingTimeInterval(12 * 86_400),
+                                                  params: [:])
 
     /// A few workshop items (one merged) so the merge board is not empty; same state for every language.
     private func seedMergeFixture() {

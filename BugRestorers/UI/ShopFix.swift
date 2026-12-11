@@ -234,7 +234,10 @@ struct ShopContentsGrid: View {
                 .foregroundColor(textColor)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                // ar/ja starter pack showed "2,0…" at 0.7 (audit 4.7 / 14): the number wins the width, then shrinks.
+                .minimumScaleFactor(0.5)
+                .allowsTightening(true)
+                .layoutPriority(1)
         }
         .frame(maxWidth: .infinity)
     }

@@ -71805,7 +71805,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サブスクリプションを管理"
+            "value": "サブスク管理"
           }
         },
         "ko": {
@@ -100680,7 +100680,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サブスクリプションを管理"
+            "value": "サブスク管理"
           }
         },
         "ko": {
@@ -207150,7 +207150,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Museumsruhm"
+            "value": "Ruhm"
           }
         },
         "es": {
@@ -207180,7 +207180,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "美術館の名声"
+            "value": "名声"
           }
         },
         "ko": {
@@ -207192,7 +207192,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Museumroem"
+            "value": "Roem"
           }
         },
         "pl": {
@@ -207216,7 +207216,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ชื่อเสียงพิพิธภัณฑ์"
+            "value": "ชื่อเสียง"
           }
         },
         "tr": {
@@ -212228,7 +212228,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "金のブラシ"
+            "value": "金ブラシ"
           }
         },
         "ko": {
@@ -230641,6 +230641,256 @@
           "stringUnit": {
             "state": "translated",
             "value": "曇花"
+          }
+        }
+      }
+    },
+    "att.pre.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help the museum"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помоги музею"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساعد المتحف"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilf dem Museum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda al museo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide le musée"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bantu museum"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiuta il museo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "美術館を応援しよう"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미술관을 도와주세요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help het museum"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomóż muzeum"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajude o museu"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hjälp museet"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ช่วยพิพิธภัณฑ์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müzeye yardım et"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Допоможи музею"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giúp bảo tàng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持博物馆"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持博物館"
+          }
+        }
+      }
+    },
+    "att.pre.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ads keep the restorations free. Next, iOS will ask if ads may be picked to suit you. Your answer never changes the game."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Реклама помогает реставрировать бесплатно. Сейчас iOS спросит, можно ли подбирать рекламу под тебя. Ответ никак не влияет на игру."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإعلانات تبقي الترميم مجانيًا. سيسألك iOS الآن إن كان يمكن اختيار إعلانات تناسبك. إجابتك لا تغيّر شيئًا في اللعبة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werbung hält die Restaurierungen kostenlos. Gleich fragt iOS, ob Werbung zu dir passend ausgewählt werden darf. Deine Antwort ändert nichts am Spiel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los anuncios mantienen gratis las restauraciones. Ahora iOS te preguntará si pueden elegirse anuncios a tu gusto. Tu respuesta no cambia el juego."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La publicité garde les restaurations gratuites. iOS va te demander si les pubs peuvent être choisies pour toi. Ta réponse ne change rien au jeu."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iklan membuat restorasi tetap gratis. Berikutnya iOS akan bertanya apakah iklan boleh dipilih sesuai kamu. Jawabanmu tidak mengubah permainan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pubblicità mantiene gratis i restauri. Ora iOS ti chiederà se gli annunci possono essere scelti per te. La tua risposta non cambia il gioco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告のおかげで修復は無料で楽しめます。このあとiOSが、あなたに合った広告を選んでよいか確認します。どちらを選んでもゲームは変わりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "광고 덕분에 복원을 무료로 즐길 수 있어요. 이제 iOS가 맞춤 광고를 허용할지 물어봐요. 어떤 답을 해도 게임은 그대로예요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advertenties houden de restauraties gratis. iOS vraagt zo of advertenties op jou afgestemd mogen worden. Je antwoord verandert niets aan het spel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reklamy sprawiają, że renowacje są darmowe. Teraz iOS zapyta, czy reklamy mogą być dobierane pod ciebie. Odpowiedź nie zmienia gry."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os anúncios mantêm as restaurações grátis. Agora o iOS vai perguntar se os anúncios podem ser escolhidos para você. Sua resposta não muda o jogo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reklam håller restaureringarna gratis. Nu frågar iOS om reklam får väljas efter dig. Ditt svar ändrar inget i spelet."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โฆษณาช่วยให้การบูรณะเล่นได้ฟรี ต่อไป iOS จะถามว่าเลือกโฆษณาที่เหมาะกับคุณได้ไหม คำตอบของคุณไม่เปลี่ยนแปลงเกม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reklamlar restorasyonları ücretsiz tutar. Şimdi iOS, reklamların sana göre seçilip seçilemeyeceğini soracak. Cevabın oyunu değiştirmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Реклама допомагає реставрувати безкоштовно. Зараз iOS запитає, чи можна добирати рекламу під тебе. Відповідь ніяк не впливає на гру."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quảng cáo giúp việc phục chế luôn miễn phí. Tiếp theo iOS sẽ hỏi có được chọn quảng cáo hợp với bạn không. Câu trả lời không thay đổi trò chơi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "广告让修复保持免费。接下来 iOS 会询问是否可以为你挑选合适的广告。你的选择不会影响游戏。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "廣告讓修復保持免費。接下來 iOS 會詢問是否可以為你挑選合適的廣告。你的選擇不會影響遊戲。"
           }
         }
       }

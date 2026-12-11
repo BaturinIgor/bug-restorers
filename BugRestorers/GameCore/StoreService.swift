@@ -233,7 +233,9 @@ final class StoreService: ObservableObject {
         let s = store.state
         switch id {
         case .noAds:
-            return !s.purchases.noAds
+            // Audit 9.2: never sold while interstitials are off (RC ads_inter_daily_cap 0): it would sell nothing.
+            // Hides it from offers too (isEligible); restore still applies an owned entitlement.
+            return !s.purchases.noAds && AdsService.interstitialsEnabled
         case .eventPass:
             if let pass = LiveEvents.shared.activePass { return !LiveEvents.shared.hasGoldTrack(pass) }
             return !s.purchases.pendingPassGold && !s.purchases.pendingPassPlatinum

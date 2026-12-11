@@ -177,7 +177,7 @@ struct PhotoNewView: View {
                 } label: {
                     VStack(spacing: 2) {
                         Text(PhotoBridge.difficultyName(d)).font(Theme.font(14, .heavy))
-                        Text("\(d.size)x\(d.size)").font(Theme.font(11, .bold))
+                        Text("\(d.size)x\(d.size)").font(Theme.font(12, .bold))
                     }
                     .foregroundColor(difficulty == d ? Theme.ink : Theme.textOnDarkSoft)
                     .frame(maxWidth: .infinity)
@@ -423,10 +423,10 @@ struct PhotoFragmentsGrid: View {
                 }
                 .font(Theme.font(14, .heavy))
                 if done && mine > 0 {
-                    Text(LF("photo.moves", mine)).font(Theme.font(11, .bold))
+                    Text(LF("photo.moves", mine)).font(Theme.font(12, .bold))
                 }
                 if let theirs, theirs > 0 {
-                    Text(LF("photo.sender_moves", theirs)).font(Theme.font(11, .bold))
+                    Text(LF("photo.sender_moves", theirs)).font(Theme.font(12, .bold))
                 }
             }
             .foregroundColor(done ? Theme.greenDark : Theme.ink)

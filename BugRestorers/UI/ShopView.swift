@@ -889,7 +889,7 @@ struct ShopView: View {
                         .minimumScaleFactor(0.6)
                     if let badge {
                         Text(badge)
-                            .font(Theme.font(11, .heavy))
+                            .font(Theme.font(12, .heavy))
                             .foregroundColor(Theme.ink)
                             .lineLimit(1)
                             .fixedSize()
@@ -1186,7 +1186,7 @@ struct ProductTile: View {
                 .minimumScaleFactor(0.6)
             if product.contents.isEmpty {
                 Text(L("product.\(product.rawValue).desc"))
-                    .font(Theme.font(11, .semibold))
+                    .font(Theme.font(12, .semibold))
                     .foregroundColor(Theme.inkSoft)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)

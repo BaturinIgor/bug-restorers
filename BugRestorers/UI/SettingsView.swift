@@ -434,7 +434,7 @@ struct CreditsSheet: View {
             ScreenHeader(title: L("settings.credits"), onBack: onClose)
             ScrollView {
                 Text(text)
-                    .font(.system(size: 11, weight: .regular, design: .monospaced))
+                    .font(.system(size: 12, weight: .regular, design: .monospaced))
                     .foregroundColor(Theme.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .textSelection(.enabled)
