@@ -1372,9 +1372,16 @@ struct BuyButton: View {
                     Text(title)
                     Spacer(minLength: 4)
                     Text(priceText ?? storeService.displayPrice(product))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.55)
+                        .layoutPriority(1)
                 }
             } else {
+                // Long local prices ("S$ 149.98", "1 490,00 ₽") must shrink, never end in "…".
                 Text(storeService.displayPrice(product))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+                    .allowsTightening(true)
             }
         }
         .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 17))

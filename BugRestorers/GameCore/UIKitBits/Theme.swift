@@ -250,8 +250,11 @@ struct BulgeButtonStyle: ButtonStyle {
             .foregroundColor(kind.text)
             .shadow(color: kind.shadow.opacity(kind == .secondary ? 0 : 0.6), radius: 0, x: 0, y: 1.5)
             .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .padding(.horizontal, 20)
+            .minimumScaleFactor(0.5)
+            .allowsTightening(true)
+            // 20 pt side padding left only ~70 pt for a price on a 3-column shop tile, so
+            // "S$ 149.98" ended in "…". 12 pt keeps the pill look and fits every price.
+            .padding(.horizontal, 12)
             .padding(.vertical, 12)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 50)
             .modifier(BulgeFace(kind: kind, cornerRadius: cornerRadius, pressed: pressed, depth: depth))
