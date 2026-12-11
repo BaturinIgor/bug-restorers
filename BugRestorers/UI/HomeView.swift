@@ -16,6 +16,8 @@ struct HomeView: View {
     @ObservedObject private var gate = FeatureGate.shared
     @ObservedObject private var badges = Badges.shared
     @ObservedObject private var album = Album.shared
+    /// "Admire the hall" (HallAdmire.swift): the top bar and the tab bar step aside on the museum tab.
+    @ObservedObject private var admire = HallAdmire.shared
     @State private var flying: Set<HomeTab> = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -31,6 +33,10 @@ struct HomeView: View {
                        onSettingsTap: { router.push(.settings) },
                        onGemsTap: { router.openShop(source: "topbar_gems") },
                        onVIPTap: { router.openShop(source: "vip") })
+                    // Admire mode: kept in the layout (the hall does not jump) but slid up and faded out.
+                    .offset(y: admiring ? -60 : 0)
+                    .opacity(admiring ? 0 : 1)
+                    .allowsHitTesting(!admiring)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
 
@@ -63,10 +69,11 @@ struct HomeView: View {
                 .clipShape(OpenTopClip(open: router.homeTab == .museum))
                 .zIndex(-1)
 
-            if visibleTabs.count > 1 {
+            if visibleTabs.count > 1 && !admiring {
                 tabBar
                     .fixedSize(horizontal: false, vertical: true)
                     .layoutPriority(1)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .onAppear {
@@ -76,6 +83,7 @@ struct HomeView: View {
         }
         .onChange(of: economy.maxLevel) { _ in announceTabs() }
         .onChange(of: router.homeTab) { tab in
+            if tab != .museum { admire.reset() }
             switch tab {
             case .museum: Analytics.screen("home")
             case .collections:
@@ -94,6 +102,8 @@ struct HomeView: View {
             }
         }
     }
+
+    private var admiring: Bool { admire.active && router.homeTab == .museum }
 
     /// Newly revealed tabs fly into the bar from below (doc 10: "вкладка влетает в нижнюю панель").
     private func announceTabs() {

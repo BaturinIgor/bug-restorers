@@ -29,6 +29,8 @@ struct MuseumView: View {
     @ObservedObject private var showcase = Showcase.shared
     @ObservedObject private var golden = GoldenHall.shared
     @ObservedObject private var parcel = Parcel.shared
+    /// "Admire the hall" mode (HallAdmire.swift): the chrome fades out, the hall stays.
+    @ObservedObject private var admire = HallAdmire.shared
     private var router: AppRouter { AppRouter.shared }
 
     @State private var page: String = ""
@@ -44,6 +46,8 @@ struct MuseumView: View {
     @State private var deferredRoomDone: String?
     /// "Hooray! <object>" banner of the patch being revealed (names what the stars bought).
     @State private var restored: MuseumRestoredInfo?
+    /// Size of the home area (the hall photo is rendered at it).
+    @State private var hallSize: CGSize = .zero
 
     private var tasksDoneTotal: Int { museum.rooms.reduce(0) { $0 + $1.tasksDone } }
 
@@ -53,7 +57,9 @@ struct MuseumView: View {
             MuseumBackground(scene: "bg_home")
             rooms
             controls
-            if let restored {
+                .opacity(admire.active ? 0 : 1)
+                .allowsHitTesting(!admire.active)
+            if let restored, !admire.active {
                 MuseumRestoredBanner(info: restored)
                     .id(restored.stamp)
                     .padding(.horizontal, 24)
@@ -63,7 +69,17 @@ struct MuseumView: View {
                     .transition(.opacity)
                     .zIndex(3)
             }
+            if admire.active {
+                HallAdmireOverlay(onPhoto: takeHallPhoto)
+                    .transition(.opacity)
+                    .zIndex(4)
+            }
         }
+        .background(GeometryReader { g in
+            Color.clear
+                .onAppear { hallSize = g.size }
+                .onChange(of: g.size) { v in hallSize = v }
+        })
         .coordinateSpace(name: "home")
         .onPreferenceChange(HomePanelTopKey.self) { v in
             if abs(v - panelTop) > 1 { panelTop = v }
@@ -75,6 +91,7 @@ struct MuseumView: View {
             checkRoomDone()
             if let r = museum.lastRevealed { scheduleReveal(r) }
         }
+        .onDisappear { admire.reset() }
         .onChange(of: tasksDoneTotal) { n in
             // A task was performed: a newcomer enters with "!" and the sparkle (doc 09 1.2).
             if lastTasksDone >= 0 && n > lastTasksDone {
@@ -95,6 +112,20 @@ struct MuseumView: View {
                 hallList = false
             }
         }
+    }
+
+    /// "Take a photo" in admire mode: the current hall without the chrome, shared as an image.
+    private func takeHallPhoto() {
+        let def = museum.roomDefs.first { $0.id == page }
+        let wallBottom: CGFloat? = panelTop > 0 ? panelTop : nil
+        let hall = ZStack {
+            MuseumBackground(scene: "bg_home")
+            if let def {
+                MuseumRoomPage(def: def, part: .backdrop)
+                MuseumRoomPage(def: def, part: .content, wallBottom: wallBottom)
+            }
+        }
+        HallPhoto.share(hallId: def?.id ?? page, hall, size: hallSize)
     }
 
     private func checkRoomDone() {
@@ -180,10 +211,13 @@ struct MuseumView: View {
 
     private var controls: some View {
         VStack(spacing: 0) {
-            roomTitle
-                .padding(.top, 6)
-                .padding(.horizontal, 10)
-                .frame(maxWidth: .infinity)
+            HStack(spacing: 8) {
+                roomTitle
+                HallAdmireButton(hall: page)
+            }
+            .padding(.top, 6)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity)
             // Rails top-aligned on one grid: every slot is the same medallion size and spacing.
             HStack(alignment: .top, spacing: 0) {
                 VStack(spacing: HomeLayout.railSpacing) {
