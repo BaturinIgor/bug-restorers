@@ -193,7 +193,9 @@ struct LeagueView: View {
                     .frame(width: g.size.width, height: g.size.height, alignment: .center)
                 }
                 HStack(spacing: 10) {
-                    PrimaryButton(L("league.full_list"), systemImage: "list.number", kind: .secondary,
+                    // Round 11: the cream button read as disabled next to the green one; blue with the painted
+                    // rating icon is clearly active (and no SF glyph on a painted button).
+                    PrimaryButton(L("league.full_list"), art: "tab_rating", kind: .blue,
                                   fullWidth: true, fontSize: 18) {
                         withAnimation(.easeOut(duration: 0.2)) { showFullList = true }
                     }
@@ -437,13 +439,8 @@ struct LeagueRow: View {
                 .foregroundColor(Theme.ink)
                 .labelLines(name, 2, minScale: 0.8)
             Spacer(minLength: 4)
-            // Arrow slot always reserved and a fixed score column: the scores line up row to row.
-            ZStack {
-                if e.zone != .stay {
-                    LeagueZoneArrow(up: e.zone == .promote, size: 12)
-                }
-            }
-            .frame(width: 14)
+            // Round 11: no small zone arrow mid-row (it read as a meaningless green dot); the zone is told by the
+            // tinted place circle, the side stripe and the labelled promotion / relegation lines (with tips).
             Text(CoinLabel.format(e.score))
                 .font(Theme.display(16))
                 .foregroundColor(Theme.accentDark)

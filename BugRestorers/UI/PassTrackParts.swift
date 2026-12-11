@@ -25,7 +25,11 @@ struct PassRewardTile: View {
 
     var body: some View {
         let items = reward?.displayItems ?? []
-        Button(action: action) {
+        // Round 11: no `.disabled` here — a disabled plain button is drawn at half opacity, which made every
+        // future reward look switched off. Only claimed (tick) and locked premium (lock) tiles are dimmed.
+        Button {
+            if state == .claimable { action() }
+        } label: {
             ViewThatFits(in: .horizontal) {
                 itemsRow(Array(items.prefix(3)), extra: max(0, items.count - 3), iconSize: 30)
                 itemsRow(Array(items.prefix(2)), extra: max(0, items.count - 2), iconSize: 28)
@@ -41,9 +45,10 @@ struct PassRewardTile: View {
                 if state == .claimed {
                     RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.32))
                 } else if state == .locked {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.10))
+                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.08))
                 }
             }
+            .saturation(state == .locked ? 0.85 : 1)
             .overlay(alignment: .topTrailing) { badge.offset(x: 5, y: -5) }
             .overlay(alignment: .bottom) {
                 if state == .claimable {
@@ -63,7 +68,7 @@ struct PassRewardTile: View {
             .juicePulse(state == .claimable, amount: 0.04, period: 1.3)
         }
         .buttonStyle(.plain)
-        .disabled(state != .claimable)
+        .accessibilityAddTraits(state == .claimable ? .isButton : [])
     }
 
     private func itemsRow(_ items: [RewardItem], extra: Int, iconSize: CGFloat) -> some View {
@@ -162,14 +167,18 @@ struct PassTrackList<Cell: View>: View {
             if let art = col.art, UIKitArt.has(art) {
                 KitImage(name: art).frame(width: 24, height: 24)
             }
+            // Round 11: one label shape and one font for every track (Nunito, never below 13.5 pt).
             Text(col.title)
-                .font(Theme.heading(15))
+                .font(Theme.display(15))
                 .foregroundColor(col.tint.text)
-                .labelLines(col.title, 1, minScale: 0.8)
+                .shadow(color: col.tint.text == .white ? .black.opacity(0.45) : .clear, radius: 0, y: 1)
+                .labelLines(col.title, 2, minScale: 0.9)
+                .multilineTextAlignment(.center)
         }
         .padding(.horizontal, 6)
+        .padding(.vertical, 4)
         .frame(maxWidth: .infinity)
-        .frame(height: 36)
+        .frame(minHeight: 36)
         .glossyTile(col.tint, cornerRadius: 10)
     }
 

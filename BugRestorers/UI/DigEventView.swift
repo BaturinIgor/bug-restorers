@@ -66,48 +66,74 @@ struct DigEventView: View {
         .onDisappear { SoundEngine.shared.playEventMusic(theme: nil) }
     }
 
-    /// The exhibits of this floor: silhouettes until found.
+    /// The exhibits of this floor: silhouettes until found, each with its name (round 11: nameless black
+    /// silhouettes said nothing). The "Exhibits:" caption is dropped when 4 names need the whole width.
     private func exhibitStrip(state: DigProgress) -> some View {
         let layout = events.digLayout(event)
-        return HStack(spacing: 8) {
-            Text(L("dig.exhibits"))
-                .font(Theme.heading(15))
-                .foregroundColor(Theme.goldLight)
-                .shadow(color: .black.opacity(0.7), radius: 1.5, y: 1)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Spacer(minLength: 0)
-            ForEach(Array(layout.exhibits.enumerated()), id: \.offset) { i, ex in
-                let found = state.found.contains(i)
-                ZStack {
-                    Circle()
-                        .fill(RadialGradient(colors: [found ? Theme.goldLight.opacity(0.9) : Color.white.opacity(0.18), .clear],
-                                             center: .center, startRadius: 2, endRadius: 24))
-                    DigArt(name: ex.exhibit.art, fallback: "questionmark.circle.fill", tint: Theme.gold)
-                        .frame(width: 40, height: 40)
-                        .colorMultiply(found ? .white : Color(white: 0.12))
-                        .opacity(found ? 1 : 0.75)
-                        .shadow(color: found ? .clear : Theme.gold.opacity(0.55), radius: 2)
-                }
-                .frame(width: 46, height: 46)
-                .overlay(alignment: .bottomTrailing) {
-                    if found {
-                        if UIKitArt.has("ui_badge_check") {
-                            KitImage(name: "ui_badge_check").frame(width: 18, height: 18)
-                        } else {
-                            Circle().fill(Theme.green).frame(width: 14, height: 14)
-                                .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
-                        }
-                    }
-                }
-                .modifier(PopBounce(trigger: found ? 1 : 0))
-            }
-            Spacer(minLength: 0)
+        return ViewThatFits(in: .horizontal) {
+            exhibitRow(layout: layout, state: state, caption: true)
+            exhibitRow(layout: layout, state: state, caption: false)
         }
         .padding(.horizontal, 12)
-        .frame(height: 52)
-        .background(Capsule().fill(Color.black.opacity(0.5)))
-        .overlay(Capsule().strokeBorder(Theme.goldFrameGradient, lineWidth: 1.5))
+        .padding(.vertical, 4)
+        .frame(minHeight: 62)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.black.opacity(0.5)))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 1.5))
+    }
+
+    private func exhibitRow(layout: DigFloorLayout, state: DigProgress, caption: Bool) -> some View {
+        HStack(spacing: 8) {
+            if caption {
+                Text(L("dig.exhibits"))
+                    .font(Theme.heading(15))
+                    .foregroundColor(Theme.goldLight)
+                    .shadow(color: .black.opacity(0.7), radius: 1.5, y: 1)
+                    .lineLimit(1)
+                    .fixedSize()
+                Spacer(minLength: 0)
+            }
+            ForEach(Array(layout.exhibits.enumerated()), id: \.offset) { i, ex in
+                exhibitBadge(ex.exhibit, found: state.found.contains(i))
+            }
+            if caption { Spacer(minLength: 0) }
+        }
+    }
+
+    private func exhibitBadge(_ exhibit: DigExhibit, found: Bool) -> some View {
+        let name = L("dig.exhibit.\(exhibit.rawValue)")
+        return VStack(spacing: 1) {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [found ? Theme.goldLight.opacity(0.9) : Color.white.opacity(0.18), .clear],
+                                         center: .center, startRadius: 2, endRadius: 20))
+                DigArt(name: exhibit.art, fallback: "questionmark.circle.fill", tint: Theme.gold)
+                    .frame(width: 34, height: 34)
+                    .colorMultiply(found ? .white : Color(white: 0.12))
+                    .opacity(found ? 1 : 0.75)
+                    .shadow(color: found ? .clear : Theme.gold.opacity(0.55), radius: 2)
+            }
+            .frame(width: 38, height: 38)
+            .overlay(alignment: .bottomTrailing) {
+                if found {
+                    if UIKitArt.has("ui_badge_check") {
+                        KitImage(name: "ui_badge_check").frame(width: 16, height: 16)
+                    } else {
+                        Circle().fill(Theme.green).frame(width: 13, height: 13)
+                            .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
+                    }
+                }
+            }
+            Text(name)
+                .font(Theme.font(12, .heavy))
+                .foregroundColor(found ? Theme.goldLight : .white)
+                .shadow(color: .black.opacity(0.7), radius: 1, y: 1)
+                .multilineTextAlignment(.center)
+                .labelLines(name, 2, minScale: 0.9)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(minWidth: 52, maxWidth: 84)
+        .modifier(PopBounce(trigger: found ? 1 : 0))
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Field

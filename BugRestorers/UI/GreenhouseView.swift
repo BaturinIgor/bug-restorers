@@ -197,11 +197,14 @@ struct GreenhouseView: View {
                             .minimumScaleFactor(0.7)   // shrinks next to the reward note instead of "Herba…"
                         Spacer(minLength: 4)
                         if let m = gh.nextMilestone {
-                            Text(LF("gh.next_reward", m.pages))
+                            let note = LF("gh.next_reward", m.pages)
+                            // Round 11: 12 pt never shrinks below ~11 pt; wraps to a second line instead.
+                            Text(note)
                                 .font(Theme.font(12, .heavy))
                                 .foregroundColor(Theme.goldLight)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
+                                .multilineTextAlignment(.trailing)
+                                .labelLines(note, 2, minScale: 0.9)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     ProgressBar(value: Double(gh.pagesDone) / Double(max(1, gh.pagesTotal)), height: 16,
@@ -344,11 +347,13 @@ struct GreenhouseView: View {
                 .monospacedDigit()
                 .foregroundColor(.white)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.9)
                 .allowsTightening(true)
         }
         .padding(.horizontal, 6)
-        .frame(width: width, height: 22)
+        // Round 11: one width for every state, but a long word widens the pill instead of shrinking to 8 pt.
+        .frame(minWidth: width, minHeight: 22)
+        .fixedSize()
         .background(Capsule().fill(fill))
         .overlay(Capsule().strokeBorder(Theme.goldLight.opacity(0.8), lineWidth: 1))
     }
@@ -390,9 +395,10 @@ struct GreenhouseView: View {
                     .font(Theme.display(13))
                     .foregroundColor(.white)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.9)
                     .padding(.horizontal, 8)
                     .frame(height: 22)
+                    .fixedSize()
                     .background(Capsule().fill(levelOK ? Theme.greenDark : Color.black.opacity(0.55)))
                     .overlay(Capsule().strokeBorder(Theme.goldLight.opacity(0.8), lineWidth: 1))
                     .offset(y: size * 0.04)
@@ -707,16 +713,21 @@ struct GHSeedPicker: View {
                 }
                 .font(Theme.display(12))
                 .foregroundColor(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.9)
                 .padding(.horizontal, 6)
-                .frame(height: 20)
-                .background(Capsule().fill(free > 0 ? Theme.green : (afford ? Theme.goldDark : Color.gray)))
+                .padding(.vertical, 2)
+                .frame(minHeight: 20)
+                .fixedSize(horizontal: false, vertical: true)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(free > 0 ? Theme.green : (afford ? Theme.goldDark : Color.gray)))
                 Text(TimeFormat.short(Int(GreenhouseRules.growSeconds(p, config: gh.config))))
                     .font(Theme.font(12, .bold))
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.9)
                     .foregroundColor(Theme.inkSoft)
                     .lineLimit(1)
+                    .fixedSize()
             }
             .padding(6)
             .frame(maxWidth: .infinity)
@@ -938,13 +949,15 @@ struct GHActionRow<Icon: View, Price: View>: View {
                 Text(detail)
                     .font(Theme.font(13, .bold))
                     .foregroundColor(Theme.inkSoft)
-                    .labelLines(detail, 2, minScale: 0.8)
+                    .labelLines(detail, 2, minScale: 0.9)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     if let hint {
                         Text(hint)
                             .font(Theme.font(12, .heavy))
                             .foregroundColor(Theme.redDark)
-                            .labelLines(hint, 2, minScale: 0.8)
+                            .labelLines(hint, 2, minScale: 0.9)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 4)
                     Button {
@@ -1065,16 +1078,16 @@ struct GHHerbarium: View {
                         Text(name)
                             .font(Theme.font(12, .heavy))
                             .foregroundColor(Theme.ink)
-                            .labelLines(name, 2, minScale: 0.7)
+                            .labelLines(name, 2, minScale: 0.9)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 2)
-                            .frame(height: 30)
+                            .frame(minHeight: 32)
                         Text("\(min(n, gh.need(p)))/\(gh.need(p))")
                             .font(Theme.display(12))
                             .foregroundColor(done ? Theme.greenDark : Theme.inkSoft)
                     }
                     .padding(.vertical, 6)
-                    .frame(maxWidth: .infinity, minHeight: 108, maxHeight: 108)
+                    .frame(maxWidth: .infinity, minHeight: 112, maxHeight: 112)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(done ? 0.55 : 0.35)))
                     .overlay(RoundedRectangle(cornerRadius: 8)
                         .strokeBorder(done ? Theme.green.opacity(0.7) : Color(hex: "#C9A45C").opacity(0.6), lineWidth: done ? 1.5 : 1))

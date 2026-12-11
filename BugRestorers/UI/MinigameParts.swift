@@ -249,10 +249,10 @@ struct MinigameRewardTrack: View {
         let window = Array(tiers[lo..<min(tiers.count, lo + Self.perPage)])
         let prev = lo > 0 ? tiers[lo - 1].threshold : 0
         HStack(spacing: 6) {
-            if pages > 1 {
+            // Round 11: no dimmed arrow on the first / last page (it read as an empty grey placeholder circle);
+            // an arrow is shown only when there is a page to go to.
+            if pages > 1 && current > 0 {
                 MinigameRoundButton(glyph: "‹", size: 28) { page = max(0, current - 1) }
-                    .opacity(current > 0 ? 1 : 0.35)
-                    .disabled(current == 0)
             }
             GeometryReader { geo in
                 let n = max(1, window.count)
@@ -274,6 +274,16 @@ struct MinigameRewardTrack: View {
                         } label: {
                             VStack(spacing: 0) {
                                 MinigameChest(tier: tier, isLast: tier.id == tiers.last?.id, look: look, size: c)
+                                    // Round 11: every chest shows what is inside (its best item) on its corner;
+                                    // tap opens the full list.
+                                    .overlay(alignment: .bottomTrailing) {
+                                        if look != .open, let item = PassPrizeBanner.highlight(tier.reward) {
+                                            RewardIcon(item: item, size: max(16, c * 0.42))
+                                                .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
+                                                .offset(x: c * 0.12, y: c * 0.04)
+                                                .allowsHitTesting(false)
+                                        }
+                                    }
                                 Text("\(tier.threshold)")
                                     .font(Theme.display(12))
                                     .foregroundColor(reached ? Theme.goldLight : .white)
@@ -288,10 +298,8 @@ struct MinigameRewardTrack: View {
                     }
                 }
             }
-            if pages > 1 {
+            if pages > 1 && current < pages - 1 {
                 MinigameRoundButton(glyph: "›", size: 28) { page = min(pages - 1, current + 1) }
-                    .opacity(current < pages - 1 ? 1 : 0.35)
-                    .disabled(current >= pages - 1)
             }
             if !claimable.isEmpty {
                 PrimaryButton(L("common.claim"), art: "ui_gift", kind: .green, fontSize: 15) {

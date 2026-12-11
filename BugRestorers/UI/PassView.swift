@@ -61,7 +61,10 @@ struct PassView: View {
                                     total: goldTotal)
                     purchaseButtons(gold: gold, platinum: platinum)
                     if reached < steps && event.isActive(at: events.now) {
-                        GemPriceButton(price: events.passSkipCostGems, kind: .primary, fontSize: 15, fullWidth: true,
+                        // Round 11: one hero button per screen. While the gold track is on sale its BuyButton
+                        // is the hero, so "next tier" is a smaller cream secondary button.
+                        GemPriceButton(price: events.passSkipCostGems, kind: gold ? .primary : .secondary,
+                                       fontSize: gold ? 15 : 13, fullWidth: gold,
                                        title: L("pass.skip_tier")) {
                             events.skipPassTierWithGems(event)
                         } onShort: {

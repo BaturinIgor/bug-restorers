@@ -90,6 +90,9 @@ struct EventCalendarView: View {
         let fmt = DateFormatter()
         fmt.locale = Loc.locale
         fmt.setLocalizedDateFormatFromTemplate("EEE")
+        let narrow = DateFormatter()
+        narrow.locale = Loc.locale
+        narrow.setLocalizedDateFormatFromTemplate("EEEEE")
         let dates = dayDates(origin: origin, cal: cal)
         return HStack(spacing: 0) {
             ForEach(0..<dates.count, id: \.self) { i in
@@ -101,11 +104,13 @@ struct EventCalendarView: View {
                         .foregroundColor(today ? .white : Theme.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                    Text(fmt.string(from: d))
-                        .font(Theme.font(12, .bold))
-                        .foregroundColor(today ? .white : Theme.inkSoft)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                    // Round 11: no shrinking to 7 pt; the one-letter weekday ("Пн" -> "П") when "EEE" is too wide.
+                    ViewThatFits(in: .horizontal) {
+                        Text(fmt.string(from: d)).fixedSize()
+                        Text(narrow.string(from: d)).lineLimit(1).minimumScaleFactor(0.9)
+                    }
+                    .font(Theme.font(12, .bold))
+                    .foregroundColor(today ? .white : Theme.inkSoft)
                 }
                 .padding(.vertical, 2)
                 .frame(width: dayWidth - 4)

@@ -123,27 +123,28 @@ struct MergeEventView: View {
             }
             .frame(height: 36)
             Button {
+                // Not ready: `deliver` answers with a warning haptic (no `.disabled`, which greys the pill out).
                 deliver(slot)
             } label: {
-                VStack(spacing: 0) {
+                HStack(spacing: 3) {
                     Text(ready ? L("merge.deliver") : LF("merge.order_points", order.points))
                         .font(Theme.display(13))
-                        .foregroundColor(.white)
-                        .shadow(color: .black.opacity(0.35), radius: 0.5, y: 1)
+                        .foregroundColor(ready ? .white : Theme.ink)
+                        .shadow(color: ready ? .black.opacity(0.35) : .clear, radius: 0.5, y: 1)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.9)
                 }
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 5)
                 .frame(maxWidth: .infinity)
                 .frame(height: 24)
-                // Locked: solid dark grey so the white label stays readable (was faded grey on cream).
-                .background(Capsule().fill(LinearGradient(colors: ready ? [Color(hex: "#8EE05A"), Theme.green]
-                                                                       : [Theme.inkSoft, Theme.inkSoft],
-                                                          startPoint: .top, endPoint: .bottom)))
-                .overlay(Capsule().strokeBorder(Color.white.opacity(ready ? 0.7 : 0.2), lineWidth: 1))
+                // Round 11: the order's reward is a gold pill (it is a prize, not a disabled button); green once
+                // the order can be delivered.
+                .background(Capsule().fill(ready ? AnyShapeStyle(LinearGradient(colors: [Color(hex: "#8EE05A"), Theme.green],
+                                                                                  startPoint: .top, endPoint: .bottom))
+                                                 : AnyShapeStyle(Theme.goldGradient)))
+                .overlay(Capsule().strokeBorder(ready ? Color.white.opacity(0.7) : Theme.goldDark, lineWidth: 1))
             }
             .buttonStyle(.plain)
-            .disabled(!ready)
             .accessibilityLabel(Text(L("merge.deliver") + ", " + LF("merge.order_points", order.points)))
         }
         .padding(5)
@@ -243,21 +244,19 @@ struct MergeEventView: View {
                 Button {
                     spawn(chain)
                 } label: {
-                    VStack(spacing: 0) {
+                    VStack(spacing: 1) {
+                        // Round 11: the price badge sits under the art (it used to cover the generator's corner).
                         DigArt(name: chain.generatorArt, fallback: "shippingbox.fill", tint: Theme.accentDark)
-                            .frame(width: 50, height: 50)
+                            .frame(width: 42, height: 42)
                             .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1.5)
                             .modifier(PopBounce(trigger: genPop[chain.rawValue] ?? 0))
-                            .overlay(alignment: .bottomTrailing) {
-                                HStack(spacing: 1) {
-                                    Text("1").font(Theme.display(12)).foregroundColor(.white)
-                                    EventTokenIcon(size: 13, event: event)
-                                }
-                                .padding(.horizontal, 3)
-                                .background(Capsule().fill(Theme.accentDark))
-                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.6), lineWidth: 1))
-                                .offset(x: 4, y: 2)
-                            }
+                        HStack(spacing: 1) {
+                            Text("1").font(Theme.display(12)).foregroundColor(.white)
+                            EventTokenIcon(size: 13, event: event)
+                        }
+                        .padding(.horizontal, 4)
+                        .background(Capsule().fill(Theme.accentDark))
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.6), lineWidth: 1))
                         Text(L(chain.titleKey))
                             .font(Theme.font(12, .heavy))
                             .foregroundColor(Theme.ink)

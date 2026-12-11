@@ -112,10 +112,15 @@ struct BoardEventView: View {
                         Spacer(minLength: 6)
                         board(state: state, side: side)
                         Spacer(minLength: 6)
-                        BoardRewardTicker(entries: ticker, height: Self.tickerHeight)
-                            .frame(width: side)
-                            .boardFrame("ticker", space: Self.space)
-                        Spacer(minLength: 6)
+                        // Round 11: the strip appears with the first reward of the visit (no "rewards will
+                        // appear here" placeholder); before that the lap chests sit right under the board.
+                        if !ticker.isEmpty {
+                            BoardRewardTicker(entries: ticker, height: Self.tickerHeight)
+                                .frame(width: side)
+                                .boardFrame("ticker", space: Self.space)
+                                .transition(.opacity)
+                            Spacer(minLength: 6)
+                        }
                         // Lap tiers + lap milestones up to the lap-100 grand prize (BoardMilestonesView.swift).
                         BoardMilestoneTrack(event: event, pulse: trackPulse) { stop in
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { stopPopup = stop }
@@ -285,9 +290,8 @@ struct BoardEventView: View {
                     .opacity(mults.count < 2 ? 0.5 : 1)
                 }
                 .frame(width: cell * 3.9 + cell * 0.15 + chipSide * 1.1)
-                nextLapReward(state: state, cell: cell)
-                    .frame(maxWidth: cell * 5.2)
-                    .allowsHitTesting(false)
+                // Round 11: the "next lap reward" plate is gone from the centre: the lap chest track under the
+                // board already shows it (it was shown twice).
             }
             .frame(width: cell * 6, height: cell * 6)
             .position(mid)
@@ -389,42 +393,6 @@ struct BoardEventView: View {
         let goal = BoardRules.lapsGoal(event)
         let next = min(goal, state.laps + 1)
         return next >= goal ? L("board.grand_prize") : LF("board.lap_reward", next)
-    }
-
-    /// Reward of the next lap: painted reward tile (winter / Valentine: the event's reward scene).
-    private func nextLapReward(state: DiceBoardProgress, cell: CGFloat) -> some View {
-        let themed = EventArt.rewardPanel(event) != nil
-        return HStack(spacing: 8) {
-            if UIKitArt.has("board_start") {
-                KitImage(name: "board_start").frame(width: cell * 0.62, height: cell * 0.62)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                // Review round 10: "Награда за круг 1" ran into the painted rim (12 pt padding on a 15 pt rim).
-                // Thin-rim tile (11 pt) + 16 pt sides, and the title wraps to a second line instead of touching it.
-                let title = lapTitle(state: state)
-                Text(title)
-                    .font(Theme.font(13, .heavy))
-                    .foregroundColor(themed ? .white : Theme.ink)
-                    .shadow(color: .black.opacity(themed ? 0.6 : 0), radius: 1, y: 1)
-                    .labelLines(title, 2, minScale: 0.93)
-                    .fixedSize(horizontal: false, vertical: true)
-                RewardRow(reward: lapReward(state: state), iconSize: 16, textColor: themed ? .white : Theme.ink)
-            }
-            .layoutPriority(1)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(
-            ZStack {
-                if themed {
-                    WinterRewardPanelBackground(event: event, cornerRadius: 12)
-                } else {
-                    TodayTileBackground(art: "ui_reward_tile", fallback: Theme.cream, rewardTileScale: TodayTileBackground.thinRim)
-                }
-            }
-        )
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: themed ? 1.5 : 0))
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     @ViewBuilder private func lapRibbon(cell: CGFloat) -> some View {
