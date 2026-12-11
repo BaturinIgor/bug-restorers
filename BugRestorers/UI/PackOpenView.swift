@@ -62,7 +62,6 @@ struct PackOpenView: View {
                         HStack(spacing: 5) {
                             PaintedGlyph(systemName: "star.fill")
                                 .font(.system(size: 18, weight: .heavy))
-                                .foregroundColor(Theme.coin)
                             CountingText(value: shownStars, font: Theme.font(17, .heavy), color: Theme.textOnDark)
                         }
                         .padding(.horizontal, 12)
@@ -143,9 +142,8 @@ struct PackOpenView: View {
     private var emptyState: some View {
         VStack(spacing: 14) {
             Spacer()
-            Image(systemName: "rectangle.stack.badge.minus")
+            PaintedGlyph(systemName: "rectangle.stack.badge.minus")
                 .font(.system(size: 56, weight: .bold))
-                .foregroundColor(Theme.gold)
             Text(L("pack.none"))
                 .font(Theme.bodyFont)
                 .foregroundColor(Theme.textOnDark)
@@ -426,7 +424,7 @@ struct PackOpenView: View {
                     } else {
                         HStack(spacing: 6) {
                             Text(L("card.duplicate"))
-                            PaintedGlyph(systemName: "star.fill").foregroundColor(Theme.coin)
+                            PaintedGlyph(systemName: "star.fill")
                             Text("+\(item.starsGained)")
                         }
                         .font(Theme.display(20))
@@ -501,7 +499,7 @@ struct PackOpenView: View {
                                 CardView(card: item.card, owned: true, isNew: item.isNew, width: cardW, foil: item.foil)
                                 if !item.isNew {
                                     HStack(spacing: 2) {
-                                        PaintedGlyph(systemName: "star.fill").foregroundColor(Theme.coin)
+                                        PaintedGlyph(systemName: "star.fill")
                                         Text("+\(item.starsGained)")
                                     }
                                     .font(Theme.font(13, .heavy))

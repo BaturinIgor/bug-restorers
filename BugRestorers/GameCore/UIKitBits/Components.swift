@@ -368,9 +368,8 @@ struct CoinLabel: View {
                 .fixedSize()
             if let onPlus {
                 Button(action: onPlus) {
-                    Image(systemName: "plus.circle.fill")
+                    PaintedGlyph(systemName: "plus.circle.fill")
                         .font(.system(size: size + 2, weight: .bold))
-                        .foregroundColor(Theme.green)
                 }
                 .buttonStyle(.plain)
             }
@@ -507,9 +506,8 @@ struct GemLabel: View {
                 .fixedSize()
             if let onPlus {
                 Button(action: onPlus) {
-                    Image(systemName: "plus.circle.fill")
+                    PaintedGlyph(systemName: "plus.circle.fill")
                         .font(.system(size: size + 2, weight: .bold))
-                        .foregroundColor(Theme.green)
                 }
                 .buttonStyle(.plain)
             }
@@ -871,18 +869,25 @@ struct ProgressBar: View {
     }
 }
 
-/// 1...5 stars in the rarity color.
+/// 1...5 stars in the rarity color: painted ui_star_rarity_1..5 (silver, green, blue, purple, gold), SF fallback.
 struct RarityStars: View {
     let rarity: Int
     var size: CGFloat = 12
 
     var body: some View {
+        let tier = max(1, min(5, rarity))
+        let art = "ui_star_rarity_\(tier)"
         HStack(spacing: 1) {
-            ForEach(0..<max(1, min(5, rarity)), id: \.self) { _ in
-                Image(systemName: "star.fill")
-                    .font(.system(size: size, weight: .bold))
-                    .foregroundColor(Theme.rarityColor(rarity))
-                    .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 1)
+            ForEach(0..<tier, id: \.self) { _ in
+                if UIKitArt.has(art) {
+                    KitImage(name: art)
+                        .frame(width: size * 1.2, height: size * 1.2)
+                } else {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: size, weight: .bold))
+                        .foregroundColor(Theme.rarityColor(rarity))
+                        .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 1)
+                }
             }
         }
     }

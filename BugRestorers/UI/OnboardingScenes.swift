@@ -479,9 +479,8 @@ struct PhotoIntroScene: View {
         SceneStage(onSkip: { finish(open: false) }) {
             VStack(spacing: 18) {
                 SceneTitle(text: L("onb.photo.title"))
-                Image(systemName: "camera.macro")
+                PaintedGlyph(systemName: "camera.macro")
                     .font(.system(size: 80, weight: .bold))
-                    .foregroundColor(Theme.goldLight)
                 Text(L("onb.photo.text"))
                     .font(Theme.font(16, .semibold))
                     .foregroundColor(Theme.textOnDark)
@@ -730,7 +729,7 @@ struct GoldenDoorsTeaserScene: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let next = Museum.shared.roomDefs.dropFirst().first {
                     HStack(spacing: 8) {
-                        Image(systemName: "hammer.fill").foregroundColor(Theme.goldLight)
+                        PaintedGlyph(systemName: "hammer.fill")
                         Text(LF("golden.next_room", Museum.shared.roomTitle(next.id), next.levels.lowerBound))
                             .font(Theme.font(14, .bold))
                             .foregroundColor(Theme.textOnDarkSoft)

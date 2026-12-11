@@ -557,7 +557,13 @@ struct SkinRevealRarityBadge: View {
         let tint = SkinText.rarityColor(rarity)
         HStack(spacing: 6 * scale) {
             HStack(spacing: 1) {
-                ForEach(0..<stars, id: \.self) { _ in KitStar(kind: .gold, size: 17 * scale) }
+                ForEach(0..<stars, id: \.self) { _ in
+                    if UIKitArt.has("ui_star_rarity_\(stars)") {
+                        KitImage(name: "ui_star_rarity_\(stars)").frame(width: 17 * scale, height: 17 * scale)
+                    } else {
+                        KitStar(kind: .gold, size: 17 * scale)
+                    }
+                }
             }
             Text(SkinText.rarity(rarity))
                 .font(Theme.heading(max(14, 17 * scale)))

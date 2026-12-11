@@ -244,10 +244,8 @@ struct GHWateringCan: View {
             if tilt {
                 ForEach(0..<7, id: \.self) { i in
                     let dx = CGFloat([0, -3, 3, -1, 2, -4, 1][i])
-                    Image(systemName: "drop.fill")
+                    PaintedGlyph(systemName: "drop.fill")
                         .font(.system(size: 7 + CGFloat(i % 3), weight: .bold))
-                        .foregroundStyle(LinearGradient(colors: [Color(hex: "#DFF3FF"), Color(hex: "#5BB3EE")],
-                                                        startPoint: .top, endPoint: .bottom))
                         .shadow(color: Color(hex: "#2B6CB0").opacity(0.35), radius: 0, y: 1)
                         .offset(x: -size * 0.08 + dx - 4, y: size * 0.9 + (pour ? size * 0.75 : 0))
                         .opacity(pour ? 0 : 1)

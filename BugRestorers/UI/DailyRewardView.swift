@@ -115,10 +115,8 @@ struct DailyRewardView: View {
         .background(SoftGlow().frame(width: 84, height: 84))
         .juicePulse(true, amount: 0.05, period: 1.6)
         .overlay(alignment: .bottomTrailing) {
-            Image(systemName: "info.circle.fill")
+            PaintedGlyph(systemName: "info.circle.fill")
                 .font(.system(size: 14, weight: .bold))
-                .foregroundColor(Theme.accentDark)
-                .background(Circle().fill(Color.white))
                 .offset(x: 6, y: 2)
                 .accessibilityHidden(true)
         }

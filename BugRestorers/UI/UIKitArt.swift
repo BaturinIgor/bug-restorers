@@ -180,6 +180,7 @@ enum KitRound {
         case "chevron.left", "chevron.backward", "arrow.left", "arrow.backward": return ("ui_round_back", false)
         case "play.fill": return ("ui_round_play", false)
         case "gearshape.fill" where UIKitArt.has("ic_settings"): return ("ic_settings", false)
+        case "pause.fill" where UIKitArt.has("ui_round_pause"): return ("ui_round_pause", false)
         default: return kind == .gold ? ("ui_round_gold", true) : nil
         }
     }

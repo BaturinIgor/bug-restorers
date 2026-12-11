@@ -1136,9 +1136,8 @@ struct DeadEndBanner: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "exclamationmark.triangle.fill")
+                PaintedGlyph(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 16, weight: .heavy))
-                    .foregroundColor(Theme.accent)
                 Text(L("game.dead_end"))
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(Theme.textOnDark)

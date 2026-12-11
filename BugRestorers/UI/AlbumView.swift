@@ -598,9 +598,8 @@ struct JokerPanel: View {
 
 struct JokerMark: View {
     var body: some View {
-        Image(systemName: "theatermasks.fill")
+        PaintedGlyph(systemName: "theatermasks.fill")
             .font(.system(size: 16, weight: .heavy))
-            .foregroundColor(Theme.ink)
             .padding(6)
             .background(Circle().fill(Theme.goldGradient))
             .overlay(Circle().strokeBorder(Theme.goldDark, lineWidth: 1.5))

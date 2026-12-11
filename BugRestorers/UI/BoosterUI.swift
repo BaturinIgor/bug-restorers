@@ -156,13 +156,17 @@ struct MoreBoostersButton: View {
             action()
         } label: {
             ZStack {
-                Circle()
-                    .fill(Theme.goldGradient)
-                    .background(Circle().fill(Theme.goldDark).offset(y: 3))
-                    .overlay(Circle().strokeBorder(Theme.goldDark, lineWidth: 2))
-                Image(systemName: "plus")
-                    .font(.system(size: 24, weight: .heavy))
-                    .foregroundColor(Theme.ink)
+                if UIKitArt.has("ui_round_plus") {
+                    KitImage(name: "ui_round_plus")
+                } else {
+                    Circle()
+                        .fill(Theme.goldGradient)
+                        .background(Circle().fill(Theme.goldDark).offset(y: 3))
+                        .overlay(Circle().strokeBorder(Theme.goldDark, lineWidth: 2))
+                    Image(systemName: "plus")
+                        .font(.system(size: 24, weight: .heavy))
+                        .foregroundColor(Theme.ink)
+                }
             }
             .frame(width: 58, height: 58)
             .overlay(alignment: .topTrailing) {
@@ -597,7 +601,7 @@ struct BossIntroCard: View {
 struct MercyPlaque: View {
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "hand.raised.fill")
+            PaintedGlyph(systemName: "hand.raised.fill")
             Text(L("boss.mercy"))
                 .fixedSize(horizontal: false, vertical: true)
         }

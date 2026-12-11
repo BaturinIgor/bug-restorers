@@ -46,8 +46,7 @@ struct SquadBar: View {
             ZStack {
                 if let tip = controller.ruleTip {
                     HStack(spacing: 8) {
-                        Image(systemName: "info.circle.fill")
-                            .foregroundColor(Theme.accentDark)
+                        PaintedGlyph(systemName: "info.circle.fill")
                         Text(tip.ruleText)
                             .font(Theme.font(14, .bold))
                             .foregroundColor(Theme.ink)

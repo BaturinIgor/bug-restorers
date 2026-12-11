@@ -742,9 +742,8 @@ struct WinView: View {
             }
             if controller.comboBonus > 0 {
                 HStack(spacing: 6) {
-                    Image(systemName: "bolt.fill")
+                    PaintedGlyph(systemName: "bolt.fill")
                         .font(.system(size: 15, weight: .heavy))
-                        .foregroundColor(Theme.accent)
                     Text(LF("win.combo_bonus", controller.comboBonus))
                         .font(Theme.font(16, .heavy))
                         .foregroundColor(Theme.accentDark)

@@ -24,18 +24,16 @@ struct StarSlipToast: View {
             onUndo()
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: "star.leadinghalf.filled")
+                PaintedGlyph(systemName: "star.leadinghalf.filled")
                     .font(.system(size: 16, weight: .heavy))
-                    .foregroundColor(Theme.coinDark)
                 Text(L("game.star_slip"))
                     .font(Theme.font(15, .heavy))
                     .foregroundColor(Theme.ink)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                     .multilineTextAlignment(.leading)
-                Image(systemName: "arrow.uturn.backward.circle.fill")
+                PaintedGlyph(systemName: "arrow.uturn.backward.circle.fill")
                     .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(Theme.accentDark)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 9)

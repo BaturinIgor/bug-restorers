@@ -661,9 +661,8 @@ struct ScaffoldingPlaque: View {
                     .frame(width: 48, height: 48)
                     .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
             } else {
-                Image(systemName: "hammer.fill")
+                PaintedGlyph(systemName: "hammer.fill")
                     .font(.system(size: 28, weight: .bold))
-                    .foregroundColor(Theme.goldLight)
             }
             Text(LF("museum.room_starts", startsAtLevel))
                 .font(Theme.font(16, .heavy))

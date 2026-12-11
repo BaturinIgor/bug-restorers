@@ -455,7 +455,7 @@ struct PhotoShareButton: View {
             shareItem = PhotoStudio.shared.challengeURL(photoId: photoId, senderName: PhotoBridge.senderName)
                 .map { ShareURLItem(url: $0) }
         } label: {
-            Label(L("photo.share_challenge"), systemImage: "square.and.arrow.up")
+            Label { Text(L("photo.share_challenge")) } icon: { PaintedGlyph(systemName: "square.and.arrow.up") }
                 .font(Theme.font(16, .heavy))
                 .foregroundColor(Theme.ink)
                 .frame(maxWidth: .infinity)

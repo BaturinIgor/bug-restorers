@@ -424,9 +424,8 @@ struct MapView: View {
 
     private var comingSoon: some View {
         VStack(spacing: 6) {
-            Image(systemName: "hammer.fill")
+            PaintedGlyph(systemName: "hammer.fill")
                 .font(.system(size: 26, weight: .bold))
-                .foregroundColor(Theme.gold)
             Text(L("map.coming_soon"))
                 .font(Theme.font(15, .bold))
                 .foregroundColor(Theme.textOnDarkSoft)

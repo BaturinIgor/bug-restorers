@@ -667,9 +667,8 @@ struct HandPointer: View {
     @State private var tap = false
 
     var body: some View {
-        Image(systemName: "hand.point.up.left.fill")
+        PaintedGlyph(systemName: "hand.point.up.left.fill")
             .font(.system(size: 34, weight: .bold))
-            .foregroundColor(Theme.cream)
             .shadow(color: .black.opacity(0.6), radius: 3, x: 0, y: 2)
             .rotationEffect(.degrees(-20))
             .offset(x: tap ? -6 : 0, y: tap ? -6 : 0)

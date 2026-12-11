@@ -295,6 +295,11 @@ struct GreenhouseView: View {
                             GHReadySparkle(size: size * 0.8).offset(y: -size * 0.55)
                             if p.tier >= 4 { GHVisitorBug(size: size * 0.24).offset(y: -size * 0.78) }
                         }
+                    } else if UIKitArt.has("ui_round_plus") {
+                        KitImage(name: "ui_round_plus")
+                            .frame(width: size * 0.34, height: size * 0.34)
+                            .offset(y: -size * 0.42)
+                            .juicePulse(i == firstEmpty && !reduceMotion, amount: 0.05, period: 1.4)
                     } else {
                         Image(systemName: "plus")
                             .font(.system(size: size * 0.16, weight: .heavy))
@@ -341,7 +346,7 @@ struct GreenhouseView: View {
 
     private func pill(_ text: String, fill: Color, drop: Bool = false, width: CGFloat) -> some View {
         HStack(spacing: 3) {
-            if drop { Image(systemName: "drop.fill").font(.system(size: 10, weight: .bold)).foregroundColor(Color(hex: "#9FD8FF")) }
+            if drop { PaintedGlyph(systemName: "drop.fill").font(.system(size: 10, weight: .bold)) }
             Text(text)
                 .font(Theme.display(13))
                 .monospacedDigit()
@@ -1015,9 +1020,8 @@ struct GHWaterDrop: View {
                 Circle()
                     .fill(LinearGradient(colors: [Color(hex: "#BFE6FF"), Color(hex: "#4A9BE0")], startPoint: .top, endPoint: .bottom))
                     .overlay(Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 2))
-                Image(systemName: "drop.fill")
+                PaintedGlyph(systemName: "drop.fill")
                     .font(.system(size: size * 0.48, weight: .bold))
-                    .foregroundColor(.white)
                     .shadow(color: Color(hex: "#2B6CB0").opacity(0.6), radius: 0, x: 0, y: 1)
             }
             .frame(width: size, height: size)
