@@ -124,7 +124,7 @@ struct PurchaseFailBanner: View {
             Button {
                 StoreService.shared.lastFailure = nil
             } label: {
-                Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundColor(Theme.inkSoft)
+                KitImage(name: "ui_round_close").frame(width: 26, height: 26)
             }
         }
         .padding(12)

@@ -398,9 +398,13 @@ struct KitToggleStyle: ToggleStyle {
                         .fill(Color.white)
                         .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
                         .overlay {
-                            Image(systemName: on ? "checkmark" : "xmark")
-                                .font(.system(size: on ? 14 : 11, weight: .heavy))
-                                .foregroundColor(on ? Theme.green : Color(white: 0.55))
+                            if on && UIKitArt.has("ic_check") {
+                                KitImage(name: "ic_check").padding(4)
+                            } else {
+                                Image(systemName: on ? "checkmark" : "xmark")
+                                    .font(.system(size: on ? 14 : 11, weight: .heavy))
+                                    .foregroundColor(on ? Theme.green : Color(white: 0.55))
+                            }
                         }
                         .padding(3)
                 }

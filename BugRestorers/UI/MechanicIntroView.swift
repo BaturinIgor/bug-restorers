@@ -323,6 +323,7 @@ enum MechanicDemoPainter {
         case "varnish": return "it_sparkle"
         case "lock": return "ic_lock"
         case "key": return "it_icon_key"
+        case "resin": return "tile_resin"
         default: return nil
         }
     }
