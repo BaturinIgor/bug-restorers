@@ -261,7 +261,10 @@ struct KitRibbon: View {
             .foregroundColor(.white)
             .shadow(color: Color(hex: "#5A1420"), radius: 0, x: 0, y: 2)
             .lineLimit(1)
-            .minimumScaleFactor(0.55)
+            // Long popup titles (ru golden-hall task "Парадная лестница и струнный квартет", 36 chars) ended
+            // in "…" at 0.55; they shrink a little further and tighten instead.
+            .minimumScaleFactor(0.5)
+            .allowsTightening(true)
             .frame(maxWidth: 206)
             // Clear of the folded tails: ru "Ежедневная награда" at 54 nearly touched the banner ends.
             .padding(.horizontal, 62)
