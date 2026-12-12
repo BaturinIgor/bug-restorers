@@ -881,14 +881,31 @@ def cmd_gc_version():
         "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
     say(f"- Game Center enabled for version: {r['data']['id']}")
 
+def cmd_iap_submit(limit=None):
+    """POST inAppPurchaseSubmissions / subscriptionSubmissions for READY_TO_SUBMIT products (throttled)."""
+    rows, subs = _iap_rows()
+    n = 0
+    for r in rows + subs:
+        if r["state"] != "READY_TO_SUBMIT": continue
+        kind, rel, rtype = (("inAppPurchaseSubmissions", "inAppPurchaseV2", "inAppPurchases") if r["kind"] == "iap"
+                            else ("subscriptionSubmissions", "subscription", "subscriptions"))
+        time.sleep(2)
+        try:
+            call("POST", f"/{kind}", {"data": {"type": kind, "relationships": {rel: {"data": {"type": rtype, "id": r["id"]}}}}})
+            say(f"- {r['pid']}: submitted")
+        except RuntimeError as e:
+            say(f"- {r['pid']}: ERROR {str(e)[:700]}")
+        n += 1
+        if limit and n >= int(limit): break
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
     try:
         if c in ("meta_push", "shots_push"):
             {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
-        elif c in ("attach_build", "submit"):
-            {"attach_build": cmd_attach_build, "submit": cmd_submit}[c](args[0] if args else None)
+        elif c in ("attach_build", "submit", "iap_submit"):
+            {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit}[c](args[0] if args else None)
         else:
             {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
