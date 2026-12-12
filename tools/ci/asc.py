@@ -13,7 +13,7 @@ Commands:
   attach_build <n> - waits for build <n> to be VALID (30 min), attaches it to the editable version
   submit [yes]  - submits READY_TO_SUBMIT products + the version to App Review; without `yes` a dry run
 Prints a markdown report (also appended to $GITHUB_STEP_SUMMARY)."""
-import os, sys, time, json
+import json, os, sys, time, json
 import jwt, requests
 
 API = "https://api.appstoreconnect.apple.com/v1"
@@ -39,7 +39,10 @@ def call(method, path, body=None, params=None):
             time.sleep(5 * (attempt + 1))
     if r.status_code >= 400:
         errs = r.json().get("errors", []) if r.text else []
-        raise RuntimeError(f"{method} {path} -> {r.status_code}: " + "; ".join(e.get("detail", e.get("title", "")) for e in errs))
+        msg = "; ".join(e.get("detail", e.get("title", "")) for e in errs)
+        assoc = [json.dumps(e.get("meta", {}).get("associatedErrors", {}))[:1500] for e in errs if e.get("meta")]
+        if assoc: msg += " | associated: " + " ".join(assoc)
+        raise RuntimeError(f"{method} {path} -> {r.status_code}: " + msg)
     return r.json() if r.text else {}
 
 def find_bundle(bid):
@@ -127,7 +130,10 @@ def call2(method, path, body=None, params=None):
                          headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"}, timeout=60)
     if r.status_code >= 400:
         errs = r.json().get("errors", []) if r.text else []
-        raise RuntimeError(f"{method} {path} -> {r.status_code}: " + "; ".join(e.get("detail", e.get("title", "")) for e in errs))
+        msg = "; ".join(e.get("detail", e.get("title", "")) for e in errs)
+        assoc = [json.dumps(e.get("meta", {}).get("associatedErrors", {}))[:1500] for e in errs if e.get("meta")]
+        if assoc: msg += " | associated: " + " ".join(assoc)
+        raise RuntimeError(f"{method} {path} -> {r.status_code}: " + msg)
     return r.json() if r.text else {}
 
 def paged(path, params=None):
