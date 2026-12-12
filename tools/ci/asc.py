@@ -965,14 +965,38 @@ def cmd_resubmit():
             return
     say("- no UNRESOLVED_ISSUES submission")
 
+def cmd_app_avail(confirm=None):
+    """Show app availability (v2); with `yes` and none set, make the app available in all territories."""
+    aid = app_id()
+    r = requests.get(API2 + f"/v1/apps/{aid}/appAvailabilityV2", headers={"Authorization": "Bearer " + token()}, timeout=60)
+    say(f"- GET appAvailabilityV2: {r.status_code}")
+    n = 0
+    if r.status_code == 200 and r.json().get("data"):
+        av = r.json()["data"]
+        say(f"- availableInNewTerritories={av['attributes'].get('availableInNewTerritories')}")
+        rr = requests.get(API2 + f"/v2/appAvailabilities/{av['id']}/territoryAvailabilities", params={"limit": 200},
+                          headers={"Authorization": "Bearer " + token()}, timeout=60).json()
+        avail = [x for x in rr.get("data", []) if x["attributes"].get("available")]
+        n = len(avail)
+        say(f"- territories listed {len(rr.get('data', []))}, available {n}; states {sorted(set(str(x['attributes'].get('contentStatuses')) for x in rr.get('data', [])))[:5]}")
+    if n == 0 and confirm == "yes":
+        terr = territories()
+        body = {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True},
+                         "relationships": {"app": {"data": {"type": "apps", "id": aid}},
+                                           "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": f"${{{t}}}"} for t in terr]}}},
+                "included": [{"type": "territoryAvailabilities", "id": f"${{{t}}}", "attributes": {"available": True},
+                              "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in terr]}
+        call2("POST", "/v2/appAvailabilities", body)
+        say(f"- app made available in {len(terr)} territories")
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
     try:
         if c in ("meta_push", "shots_push"):
             {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
-        elif c in ("attach_build", "submit", "iap_submit"):
-            {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit}[c](args[0] if args else None)
+        elif c in ("attach_build", "submit", "iap_submit", "app_avail"):
+            {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail}[c](args[0] if args else None)
         else:
             {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
