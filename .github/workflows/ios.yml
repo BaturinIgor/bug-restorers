@@ -110,7 +110,9 @@ jobs:
         working-directory: BugRestorers
         run: |
           set -o pipefail
-          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          # The 6.9in store set needs a Pro Max simulator: screens that read UIScreen width leave a black strip otherwise.
+          WANT=iPhone; case ",${{ inputs.sizes }}," in *,store,*) WANT="Pro Max";; esac
+          SIM=$(xcrun simctl list devices available -j | WANT="$WANT" python3 -c "import json,sys,os; w=os.environ['WANT']; d=json.load(sys.stdin)['devices']; c=[x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone') and w in x['name']]; print(c[0])")
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screens"
           export TEST_RUNNER_SCREENSHOT_LANGS="${{ inputs.langs }}"
           export TEST_RUNNER_SCREENSHOT_SIZES="${{ inputs.sizes }}"
