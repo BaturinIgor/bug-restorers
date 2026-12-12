@@ -824,6 +824,12 @@ def cmd_submit(confirm=None):
     v2 = call("GET", f"/appStoreVersions/{v['id']}")["data"]["attributes"]
     say(f"- version state now {v2.get('appStoreState')}")
 
+def cmd_set_version(vs="1.0.0"):
+    """Make the store version string match the build's CFBundleShortVersionString."""
+    v, _ = editable_version()
+    call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {"versionString": vs}}})
+    say(f"- version string -> {vs}")
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
@@ -835,7 +841,7 @@ if __name__ == "__main__":
         else:
             {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
-             "meta_show": cmd_meta_show}[c]()
+             "meta_show": cmd_meta_show, "set_version": cmd_set_version}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
