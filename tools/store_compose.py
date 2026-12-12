@@ -71,5 +71,5 @@ if __name__=='__main__':
     outroot=sys.argv[1]; locs=sys.argv[2].split(',') if len(sys.argv)>2 else list(CAP['locales'])
     for loc in locs:
         d=f'{outroot}/{loc}/APP_IPHONE_67'; os.makedirs(d,exist_ok=True)
-        for i,k in enumerate(CAP['order']): compose(loc,k,f'{d}/{i+1:02d}_{k}.jpg')
+        for i,k in enumerate([k for k in CAP['order'] if k!='league']): compose(loc,k,f'{d}/{i+1:02d}_{k}.jpg')
         print(loc)
