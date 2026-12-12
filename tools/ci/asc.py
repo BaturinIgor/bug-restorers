@@ -931,6 +931,20 @@ def cmd_sub_items():
     r = requests.get(API + f"/builds/{b['id']}", params={"include": "buildBundles"}, headers={"Authorization": "Bearer " + token()}, timeout=60)
     say(f"- build attrs: {json.dumps(r.json().get('data',{}).get('attributes',{}))[:800]}")
 
+def cmd_resubmit():
+    """Re-sends the review submission in UNRESOLVED_ISSUES (it already holds the
+    version + IAPs) after a new build was attached, e.g. after an INVALID_BINARY."""
+    aid = app_id()
+    subs = call("GET", "/reviewSubmissions", params={"filter[app]": aid, "limit": 20}).get("data", [])
+    for x in subs:
+        if x["attributes"].get("state") == "UNRESOLVED_ISSUES":
+            items = call("GET", f"/reviewSubmissions/{x['id']}/items", params={"limit": 50}).get("data", [])
+            say(f"- resubmitting {x['id'][:8]} with {len(items)} items")
+            r = call("PATCH", f"/reviewSubmissions/{x['id']}", {"data": {"type": "reviewSubmissions", "id": x["id"], "attributes": {"submitted": True}}})
+            say(f"- now: {r.get('data',{}).get('attributes',{}).get('state')}")
+            return
+    say("- no UNRESOLVED_ISSUES submission")
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
@@ -942,7 +956,7 @@ if __name__ == "__main__":
         else:
             {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
-             "meta_show": cmd_meta_show, "set_version": cmd_set_version, "store_basics": cmd_store_basics, "gc_version": cmd_gc_version, "cancel_review": cmd_cancel_review, "versions": cmd_versions, "sub_items": cmd_sub_items}[c]()
+             "meta_show": cmd_meta_show, "set_version": cmd_set_version, "store_basics": cmd_store_basics, "gc_version": cmd_gc_version, "cancel_review": cmd_cancel_review, "versions": cmd_versions, "sub_items": cmd_sub_items, "resubmit": cmd_resubmit}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
