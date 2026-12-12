@@ -898,6 +898,17 @@ def cmd_iap_submit(limit=None):
         n += 1
         if limit and n >= int(limit): break
 
+def cmd_cancel_review():
+    """Withdraw the waiting reviewSubmission (to add first-time IAPs), version goes back to editable."""
+    ex = call("GET", "/reviewSubmissions", params={"filter[app]": app_id(), "filter[platform]": "IOS"}).get("data", [])
+    for x in ex:
+        st = x["attributes"].get("state")
+        if st in ("WAITING_FOR_REVIEW", "READY_FOR_REVIEW"):
+            call("PATCH", f"/reviewSubmissions/{x['id']}", {"data": {"type": "reviewSubmissions", "id": x["id"], "attributes": {"canceled": True}}})
+            say(f"- reviewSubmission {x['id']} ({st}) canceled")
+        else:
+            say(f"- reviewSubmission {x['id']}: {st}")
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
@@ -909,7 +920,7 @@ if __name__ == "__main__":
         else:
             {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
-             "meta_show": cmd_meta_show, "set_version": cmd_set_version, "store_basics": cmd_store_basics, "gc_version": cmd_gc_version}[c]()
+             "meta_show": cmd_meta_show, "set_version": cmd_set_version, "store_basics": cmd_store_basics, "gc_version": cmd_gc_version, "cancel_review": cmd_cancel_review}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
