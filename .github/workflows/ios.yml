@@ -158,6 +158,31 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/archive.log" | xcbeautify --renderer github-actions
 
+      - name: Check privacy manifests (ITMS-91064)
+        if: inputs.mode == 'testflight'
+        run: |
+          APP=$(find "$RUNNER_TEMP/BugRestorers.xcarchive/Products/Applications" -maxdepth 1 -name "*.app" | head -1)
+          echo "== all privacy manifests in the app"
+          find "$APP" -name "*.xcprivacy" | while read f; do
+            t=$(plutil -extract NSPrivacyTracking raw -o - "$f" 2>/dev/null || echo "-")
+            d=$(plutil -extract NSPrivacyTrackingDomains raw -o - "$f" 2>/dev/null || echo "-")
+            echo "${f#$APP/}  tracking=$t  domains=$d"
+          done
+          ROOT="$APP/PrivacyInfo.xcprivacy"
+          if ! cmp -s "$ROOT" BugRestorers/Resources/PrivacyInfo.xcprivacy; then
+            echo "::warning::app-root PrivacyInfo.xcprivacy differs from ours; replacing it"
+            plutil -p "$ROOT" | head -20 || true
+            cp BugRestorers/Resources/PrivacyInfo.xcprivacy "$ROOT"
+          fi
+          # Every manifest with tracking domains must say NSPrivacyTracking=true
+          bad=0
+          while read f; do
+            n=$(plutil -extract NSPrivacyTrackingDomains raw -o - "$f" 2>/dev/null || echo 0)
+            t=$(plutil -extract NSPrivacyTracking raw -o - "$f" 2>/dev/null || echo false)
+            if [ "$n" != "0" ] && [ "$t" != "true" ]; then echo "::error::$f has $n tracking domains but NSPrivacyTracking=$t"; bad=1; fi
+          done < <(find "$APP" -name "*.xcprivacy")
+          exit $bad
+
       - name: Upload to App Store Connect (TestFlight)
         if: inputs.mode == 'testflight'
         env:
