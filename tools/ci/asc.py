@@ -955,6 +955,10 @@ def cmd_resubmit():
     for x in subs:
         if x["attributes"].get("state") == "UNRESOLVED_ISSUES":
             items = call("GET", f"/reviewSubmissions/{x['id']}/items", params={"limit": 50}).get("data", [])
+            for it in items:  # a REJECTED version item must be marked resolved first
+                if it["attributes"].get("state") == "REJECTED":
+                    call("PATCH", f"/reviewSubmissionItems/{it['id']}", {"data": {"type": "reviewSubmissionItems", "id": it["id"], "attributes": {"resolved": True}}})
+                    say(f"- item {it['id'][:8]} REJECTED -> resolved")
             say(f"- resubmitting {x['id'][:8]} with {len(items)} items")
             r = call("PATCH", f"/reviewSubmissions/{x['id']}", {"data": {"type": "reviewSubmissions", "id": x["id"], "attributes": {"submitted": True}}})
             say(f"- now: {r.get('data',{}).get('attributes',{}).get('state')}")
