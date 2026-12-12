@@ -940,8 +940,11 @@ def cmd_resubmit():
         if x["attributes"].get("state") == "READY_FOR_REVIEW":
             n = len(call("GET", f"/reviewSubmissions/{x['id']}/items").get("data", []))
             if n == 0:
-                call("PATCH", f"/reviewSubmissions/{x['id']}", {"data": {"type": "reviewSubmissions", "id": x["id"], "attributes": {"canceled": True}}})
-                say(f"- empty draft {x['id'][:8]} canceled")
+                try:
+                    call("PATCH", f"/reviewSubmissions/{x['id']}", {"data": {"type": "reviewSubmissions", "id": x["id"], "attributes": {"canceled": True}}})
+                    say(f"- empty draft {x['id'][:8]} canceled")
+                except Exception as e:
+                    say(f"- empty draft {x['id'][:8]} not canceled: {str(e)[:200]}")
     for x in subs:
         if x["attributes"].get("state") == "UNRESOLVED_ISSUES":
             items = call("GET", f"/reviewSubmissions/{x['id']}/items", params={"limit": 50}).get("data", [])
