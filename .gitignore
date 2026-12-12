@@ -17,3 +17,4 @@ art/_старое/
 
 # Gemini sources live in the private repo BaturinIgor/AI-arts
 art/raw/
+__pycache__/
