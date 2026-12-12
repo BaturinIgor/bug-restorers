@@ -189,6 +189,12 @@ jobs:
             fi
             if [ "$t" = "missing" ]; then echo "--- ${f#$APP/}"; plutil -p "$f" | head -30; fi
           done < <(find "$APP" -name "*.xcprivacy")
+          # TN3181: NSPrivacyTracking=true needs a NON-empty domains list
+          while read f; do
+            t=$(plutil -extract NSPrivacyTracking raw -o - "$f" 2>/dev/null || echo missing)
+            n=$(plutil -extract NSPrivacyTrackingDomains raw -o - "$f" 2>/dev/null || echo 0)
+            if [ "$t" = "true" ] && [ "$n" = "0" ]; then echo "::error::${f#$APP/}: NSPrivacyTracking=true but no tracking domains (TN3181)"; exit 1; fi
+          done < <(find "$APP" -name "*.xcprivacy")
           # Every manifest with tracking domains must say NSPrivacyTracking=true
           bad=0
           while read f; do

@@ -10,11 +10,13 @@
 -->
 <plist version="1.0">
 <dict>
-	<!-- ATT is requested and AdMob may use the IDFA for personalized ads. -->
+	<!-- TN3181: NSPrivacyTracking=true with no NSPrivacyTrackingDomains is INVALID
+	     (ITMS-91064 on builds 146/148/149). Our own code connects to no tracking
+	     domain; listing Google ad domains would make iOS block them without ATT
+	     consent and break non-personalised ads. So: false, and no domains key.
+	     Tracking is still declared in App Store Connect > App Privacy. -->
 	<key>NSPrivacyTracking</key>
-	<true/>
-	<!-- No NSPrivacyTrackingDomains key: an EMPTY array makes App Store
-	     validation fail with ITMS-91064 (Dec 12 2026, builds 146 and 148). -->
+	<false/>
 
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
