@@ -925,7 +925,14 @@ def cmd_sub_items():
     for x in call("GET", "/reviewSubmissions", params={"filter[app]": aid, "limit": 3}).get("data", []):
         if x["attributes"].get("state") != "UNRESOLVED_ISSUES": continue
         r = requests.get(API + f"/reviewSubmissions/{x['id']}/items", headers={"Authorization": "Bearer " + token()}, timeout=60)
-        say(f"- items of {x['id'][:8]}: {r.text[:2500]}")
+        from collections import Counter
+        c = Counter()
+        for it in r.json().get("data", []):
+            kinds = [k for k, v in (it.get("relationships") or {}).items() if (v.get("data") if isinstance(v, dict) else None)]
+            st = it["attributes"].get("state")
+            c[(st, ",".join(kinds))] += 1
+            if "appStoreVersion" in kinds: say(f"- VERSION ITEM {it['id']}: {json.dumps(it['attributes'])}")
+        say(f"- items of {x['id'][:8]}: {dict(c)}")
     v = call("GET", f"/apps/{aid}/appStoreVersions", params={"limit": 1}).get("data", [])[0]
     b = call("GET", f"/appStoreVersions/{v['id']}/build").get("data")
     r = requests.get(API + f"/builds/{b['id']}", params={"include": "buildBundles"}, headers={"Authorization": "Bearer " + token()}, timeout=60)
