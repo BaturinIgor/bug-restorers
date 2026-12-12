@@ -920,6 +920,17 @@ def cmd_versions():
     for b in call("GET", "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 3}).get("data", []):
         say(f"- build {b['attributes'].get('version')} processing={b['attributes'].get('processingState')}")
 
+def cmd_sub_items():
+    aid = app_id()
+    for x in call("GET", "/reviewSubmissions", params={"filter[app]": aid, "limit": 3}).get("data", []):
+        if x["attributes"].get("state") != "UNRESOLVED_ISSUES": continue
+        r = requests.get(API + f"/reviewSubmissions/{x['id']}/items", headers={"Authorization": "Bearer " + token()}, timeout=60)
+        say(f"- items of {x['id'][:8]}: {r.text[:2500]}")
+    v = call("GET", f"/apps/{aid}/appStoreVersions", params={"limit": 1}).get("data", [])[0]
+    b = call("GET", f"/appStoreVersions/{v['id']}/build").get("data")
+    r = requests.get(API + f"/builds/{b['id']}", params={"include": "buildBundles"}, headers={"Authorization": "Bearer " + token()}, timeout=60)
+    say(f"- build attrs: {json.dumps(r.json().get('data',{}).get('attributes',{}))[:800]}")
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
@@ -931,7 +942,7 @@ if __name__ == "__main__":
         else:
             {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
-             "meta_show": cmd_meta_show, "set_version": cmd_set_version, "store_basics": cmd_store_basics, "gc_version": cmd_gc_version, "cancel_review": cmd_cancel_review, "versions": cmd_versions}[c]()
+             "meta_show": cmd_meta_show, "set_version": cmd_set_version, "store_basics": cmd_store_basics, "gc_version": cmd_gc_version, "cancel_review": cmd_cancel_review, "versions": cmd_versions, "sub_items": cmd_sub_items}[c]()
         code = 0
     except Exception as e:
         say(f"- ERROR: {e}"); code = 1
