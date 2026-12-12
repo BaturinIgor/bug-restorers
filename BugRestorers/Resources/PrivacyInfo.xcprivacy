@@ -13,9 +13,8 @@
 	<!-- ATT is requested and AdMob may use the IDFA for personalized ads. -->
 	<key>NSPrivacyTracking</key>
 	<true/>
-	<!-- Tracking domains are declared in the Google SDK manifests. -->
-	<key>NSPrivacyTrackingDomains</key>
-	<array/>
+	<!-- No NSPrivacyTrackingDomains key: an EMPTY array makes App Store
+	     validation fail with ITMS-91064 (Dec 12 2026, builds 146 and 148). -->
 
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
