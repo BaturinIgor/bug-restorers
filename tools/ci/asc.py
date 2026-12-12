@@ -936,6 +936,12 @@ def cmd_resubmit():
     version + IAPs) after a new build was attached, e.g. after an INVALID_BINARY."""
     aid = app_id()
     subs = call("GET", "/reviewSubmissions", params={"filter[app]": aid, "limit": 20}).get("data", [])
+    for x in subs:  # an EMPTY draft submission blocks the resubmit: drop it
+        if x["attributes"].get("state") == "READY_FOR_REVIEW":
+            n = len(call("GET", f"/reviewSubmissions/{x['id']}/items").get("data", []))
+            if n == 0:
+                call("PATCH", f"/reviewSubmissions/{x['id']}", {"data": {"type": "reviewSubmissions", "id": x["id"], "attributes": {"canceled": True}}})
+                say(f"- empty draft {x['id'][:8]} canceled")
     for x in subs:
         if x["attributes"].get("state") == "UNRESOLVED_ISSUES":
             items = call("GET", f"/reviewSubmissions/{x['id']}/items", params={"limit": 50}).get("data", [])
