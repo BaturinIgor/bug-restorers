@@ -798,6 +798,8 @@ def cmd_submit(confirm=None):
         kind, rel, rtype = (("inAppPurchaseSubmissions", "inAppPurchaseV2", "inAppPurchases") if r["kind"] == "iap"
                             else ("subscriptionSubmissions", "subscription", "subscriptions"))
         if not real: say(f"- would POST /{kind} for {r['pid']}"); continue
+        if "noiap" in sys.argv[1:] or "noiap" in " ".join(sys.argv[1:]): continue
+        time.sleep(1.5)
         try:
             call("POST", f"/{kind}", {"data": {"type": kind, "relationships": {rel: {"data": {"type": rtype, "id": r["id"]}}}}})
             say(f"- {r['pid']}: submitted ({kind})")
