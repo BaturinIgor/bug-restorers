@@ -7,6 +7,11 @@ Commands:
   meta_show     - store listing: version state, locales present, text lengths
   meta_push [locales] - l10n/appstore_metadata.json -> appInfo + version localizations (never submits)
   shots_push [locales] - $SHOTS_DIR/<locale>/<APP_IPHONE_67|APP_IPAD_PRO_3GEN_129>/*.png -> screenshot sets (replaces)
+  review_prep   - App Review notes, demoAccountRequired=false, copyright (contact untouched)
+  iap_status    - every IAP/subscription: state, review shot, localizations, prices, territories, blockers
+  iap_shots     - review screenshot for each product lacking one (store/review/map.json, branch store-review-shots)
+  attach_build <n> - waits for build <n> to be VALID (30 min), attaches it to the editable version
+  submit [yes]  - submits READY_TO_SUBMIT products + the version to App Review; without `yes` a dry run
 Prints a markdown report (also appended to $GITHUB_STEP_SUMMARY)."""
 import os, sys, time, json
 import jwt, requests
@@ -608,14 +613,227 @@ def cmd_review_show():
     b = call("GET", f"/appStoreVersions/{v['id']}/build").get("data")
     say(f"- build attached: {b['attributes'].get('version') if b else 'NONE'}")
 
+# ---- App Review prep / IAP status / IAP review shots / build attach / submit ----
+REVIEW_NOTES = """No login or demo account is needed: the game starts immediately, all progress is stored on the device (optional iCloud sync).
+
+The game is free to play. It offers optional consumable and non-consumable in-app purchases and optional auto-renewable VIP subscriptions (weekly / monthly / yearly, one subscription group).
+- Shop: tap the Shop tab at the bottom-left of the home screen. All coin, gem, pack and bundle purchases are there.
+- VIP subscriptions: Shop tab > VIP. The paywall shows price, period, trial terms, Terms of Use, Privacy Policy, Restore Purchases and Manage Subscription links.
+- Card packs: the odds of every pack are shown in the shop via the "i" (odds) button on each pack.
+
+Ads: rewarded video ads are optional and are shown only when the player taps a "watch ad" button for a bonus. There are no forced ads.
+App Tracking Transparency: the ATT prompt is not shown on first launch; it appears after a few play sessions.
+Game Center is optional (leaderboards and achievements); the game is fully playable without signing in.
+There is no user-generated content, chat or social feature between players."""
+
+def cmd_review_prep():
+    v, _ = editable_version()
+    if not v: raise RuntimeError("no editable appStoreVersion")
+    d = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail").get("data")
+    if not d: raise RuntimeError("no appStoreReviewDetail yet (fill the review contact in App Store Connect first)")
+    r = call("PATCH", f"/appStoreReviewDetails/{d['id']}", {"data": {"type": "appStoreReviewDetails", "id": d["id"],
+        "attributes": {"demoAccountRequired": False, "notes": REVIEW_NOTES}}})["data"]["attributes"]
+    say(f"- review detail: demoAccountRequired={r.get('demoAccountRequired')}, notes {len(r.get('notes') or '')} chars (contact untouched)")
+    if "copyright" in v["attributes"]:
+        a = call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"],
+            "attributes": {"copyright": "2026 dawnwell"}}})["data"]["attributes"]
+        say(f"- version {a.get('versionString')}: copyright {a.get('copyright')!r}")
+    else:
+        say("- copyright field not on appStoreVersions in this API version; not set")
+    cmd_review_show()
+
+def _total(path, params=None):
+    """Count of a to-many relationship (uses meta.paging.total, falls back to len)."""
+    p = dict(params or {}); p["limit"] = 1
+    j = call2("GET", path, params=p)
+    return (j.get("meta") or {}).get("paging", {}).get("total", len(j.get("data", [])))
+
+def _get_one(path):
+    try:
+        return call2("GET", path).get("data")
+    except RuntimeError as e:
+        if "404" in str(e): return None
+        raise
+
+def _shot_state(s):
+    if not s: return "none"
+    return ((s["attributes"].get("assetDeliveryState") or {}).get("state")) or "?"
+
+def _iap_rows():
+    aid = app_id()
+    rows = []
+    for x in paged(f"/v1/apps/{aid}/inAppPurchasesV2"):
+        i = x["id"]; a = x["attributes"]
+        sched = _get_one(f"/v2/inAppPurchases/{i}/iapPriceSchedule")
+        prices = _total(f"/v1/inAppPurchasePriceSchedules/{sched['id']}/manualPrices") if sched else 0
+        av = _get_one(f"/v2/inAppPurchases/{i}/inAppPurchaseAvailability")
+        terr = _total(f"/v1/inAppPurchaseAvailabilities/{av['id']}/availableTerritories") if av else 0
+        rows.append({"kind": "iap", "id": i, "pid": a.get("productId"), "state": a.get("state"), "type": a.get("inAppPurchaseType"),
+                     "shot": _get_one(f"/v2/inAppPurchases/{i}/appStoreReviewScreenshot"),
+                     "locs": _total(f"/v2/inAppPurchases/{i}/inAppPurchaseLocalizations"),
+                     "prices": prices, "terr": terr, "reviewNote": bool(a.get("reviewNote"))})
+    subs = []
+    for g in paged(f"/v1/apps/{aid}/subscriptionGroups"):
+        gl = _total(f"/v1/subscriptionGroups/{g['id']}/subscriptionGroupLocalizations")
+        for x in paged(f"/v1/subscriptionGroups/{g['id']}/subscriptions"):
+            i = x["id"]; a = x["attributes"]
+            av = _get_one(f"/v1/subscriptions/{i}/subscriptionAvailability")
+            terr = _total(f"/v1/subscriptionAvailabilities/{av['id']}/availableTerritories") if av else 0
+            subs.append({"kind": "sub", "id": i, "pid": a.get("productId"), "state": a.get("state"), "type": a.get("subscriptionPeriod"),
+                         "group": g["attributes"].get("referenceName"), "groupLocs": gl,
+                         "shot": _get_one(f"/v1/subscriptions/{i}/appStoreReviewScreenshot"),
+                         "locs": _total(f"/v1/subscriptions/{i}/subscriptionLocalizations"),
+                         "prices": _total(f"/v1/subscriptions/{i}/prices"), "terr": terr,
+                         "reviewNote": bool(a.get("reviewNote"))})
+    return rows, subs
+
+def _blockers(r):
+    out = []
+    if r["state"] == "MISSING_METADATA":
+        if not r["shot"]: out.append("no review screenshot")
+        elif _shot_state(r["shot"]) != "COMPLETE": out.append(f"review screenshot {_shot_state(r['shot'])}")
+        if not r["locs"]: out.append("no localizations")
+        if not r["prices"]: out.append("no price")
+        if not r["terr"]: out.append("no territories")
+        if r["kind"] == "sub" and not r["groupLocs"]: out.append("subscription group has no localization")
+        if not out: out.append("MISSING_METADATA but all checked fields present (check ASC page: e.g. tax category / agreements)")
+    elif r["state"] in ("REJECTED", "DEVELOPER_ACTION_NEEDED", "DEVELOPER_REMOVED_FROM_SALE", "REMOVED_FROM_SALE"):
+        out.append(f"state {r['state']}")
+    return out
+
+def cmd_iap_status():
+    rows, subs = _iap_rows()
+    from collections import Counter
+    for title, lst in (("In-app purchases", rows), ("Subscriptions", subs)):
+        say(f"#### {title}: {len(lst)} " + str(dict(Counter(r['state'] for r in lst))))
+        for r in lst:
+            b = _blockers(r)
+            say(f"- {r['pid']} [{r['type']}] {r['state']} shot={_shot_state(r['shot'])} locs={r['locs']} prices={r['prices']} "
+                f"territories={r['terr']}" + (f" group={r['group']}(locs {r['groupLocs']})" if r['kind'] == 'sub' else "")
+                + (f"  BLOCKER: {', '.join(b)}" if b else ""))
+    nb = sum(1 for r in rows + subs if _blockers(r))
+    say(f"- blockers: {nb} of {len(rows) + len(subs)} products; READY_TO_SUBMIT: {sum(1 for r in rows + subs if r['state'] == 'READY_TO_SUBMIT')}")
+
+def cmd_iap_shots():
+    """App Review screenshot for every IAP/subscription without one, from store/review/ (map.json: {productId: file, default: file})."""
+    import hashlib
+    root = os.environ.get("REVIEW_SHOTS_DIR") or "store/review"
+    m = json.load(open(os.path.join(root, "map.json")))
+    rows, subs = _iap_rows()
+    done = skipped = failed = 0
+    for r in rows + subs:
+        if r["shot"] and _shot_state(r["shot"]) in ("COMPLETE", "UPLOAD_COMPLETE"):
+            skipped += 1; continue
+        fn = m.get(r["pid"]) or m.get("default")
+        if not fn: say(f"- {r['pid']}: no file mapped"); failed += 1; continue
+        try:
+            if r["shot"]:   # a broken/unfinished one: replace it
+                call("DELETE", (f"/inAppPurchaseAppStoreReviewScreenshots/" if r["kind"] == "iap" else "/subscriptionAppStoreReviewScreenshots/") + r["shot"]["id"])
+            data = open(os.path.join(root, fn), "rb").read()
+            kind, rel, rtype = (("inAppPurchaseAppStoreReviewScreenshots", "inAppPurchaseV2", "inAppPurchases") if r["kind"] == "iap"
+                                else ("subscriptionAppStoreReviewScreenshots", "subscription", "subscriptions"))
+            s = call("POST", f"/{kind}", {"data": {"type": kind, "attributes": {"fileName": os.path.basename(fn), "fileSize": len(data)},
+                "relationships": {rel: {"data": {"type": rtype, "id": r["id"]}}}}})["data"]
+            for op in s["attributes"].get("uploadOperations") or []:
+                hdr = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
+                up = requests.request(op["method"], op["url"], data=data[op["offset"]: op["offset"] + op["length"]], headers=hdr, timeout=120)
+                if up.status_code >= 400: raise RuntimeError(f"upload -> {up.status_code}")
+            call("PATCH", f"/{kind}/{s['id']}", {"data": {"type": kind, "id": s["id"],
+                "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+            say(f"- {r['pid']}: uploaded {fn}"); done += 1
+        except Exception as e:
+            say(f"- {r['pid']}: ERROR {e}"); failed += 1
+    say(f"- uploaded {done}, already had one {skipped}, failed {failed}")
+    if failed: raise RuntimeError(f"{failed} screenshot failures")
+
+def cmd_attach_build(number=None):
+    if not number: raise RuntimeError("usage: attach_build <buildNumber>")
+    aid = app_id()
+    v, _ = editable_version()
+    if not v: raise RuntimeError("no editable appStoreVersion")
+    deadline = time.time() + 30 * 60; b = None
+    while True:
+        d = call("GET", "/builds", params={"filter[app]": aid, "filter[version]": number, "include": "preReleaseVersion", "limit": 5})
+        pre = {x["id"]: x["attributes"].get("version") for x in d.get("included", []) if x["type"] == "preReleaseVersions"}
+        b = d["data"][0] if d.get("data") else None
+        st = b["attributes"].get("processingState") if b else "NOT_FOUND"
+        if st == "VALID": break
+        if st in ("FAILED", "INVALID"): raise RuntimeError(f"build {number} is {st}")
+        if time.time() > deadline: raise RuntimeError(f"build {number} still {st} after 30 min")
+        print(f"  build {number}: {st}, waiting", flush=True); time.sleep(60)
+    a = b["attributes"]
+    short = pre.get((b.get("relationships", {}).get("preReleaseVersion", {}).get("data") or {}).get("id"), "?")
+    enc = a.get("usesNonExemptEncryption")
+    say(f"- build {short} ({number}) VALID, expired {a.get('expired')}, usesNonExemptEncryption {enc}"
+        + (" (Info.plist ITSAppUsesNonExemptEncryption=false answers it)" if enc is False else
+           " (NOT answered: run `compliance`)" if enc is None else ""))
+    if short != "?" and short != v["attributes"].get("versionString"):
+        say(f"- WARNING: build marketing version {short} != store version {v['attributes'].get('versionString')}")
+    call("PATCH", f"/appStoreVersions/{v['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
+    cur = call("GET", f"/appStoreVersions/{v['id']}/build").get("data")
+    say(f"- version {v['attributes'].get('versionString')}: build attached = {cur['attributes'].get('version') if cur else 'NONE'}")
+
+def cmd_submit(confirm=None):
+    """Submits IAPs/subscriptions that are READY_TO_SUBMIT plus the editable version to App Review.
+    Runs only as `submit yes`; anything else is a dry run."""
+    real = confirm == "yes"
+    say(f"- mode: {'SUBMIT' if real else 'DRY RUN (use `submit yes`)'}")
+    aid = app_id()
+    v, _ = editable_version()
+    if not v: raise RuntimeError("no editable appStoreVersion")
+    va = v["attributes"]
+    bld = call("GET", f"/appStoreVersions/{v['id']}/build").get("data")
+    say(f"- version {va.get('versionString')} {va.get('appStoreState')} release {va.get('releaseType')} build {bld['attributes'].get('version') if bld else 'NONE'}")
+    if not bld: raise RuntimeError("no build attached (run attach_build <n>)")
+    rows, subs = _iap_rows()
+    for r in rows + subs:
+        if r["state"] != "READY_TO_SUBMIT":
+            say(f"- {r['pid']}: {r['state']}, not submitted" + (f" ({', '.join(_blockers(r))})" if _blockers(r) else "")); continue
+        kind, rel, rtype = (("inAppPurchaseSubmissions", "inAppPurchaseV2", "inAppPurchases") if r["kind"] == "iap"
+                            else ("subscriptionSubmissions", "subscription", "subscriptions"))
+        if not real: say(f"- would POST /{kind} for {r['pid']}"); continue
+        try:
+            call("POST", f"/{kind}", {"data": {"type": kind, "relationships": {rel: {"data": {"type": rtype, "id": r["id"]}}}}})
+            say(f"- {r['pid']}: submitted ({kind})")
+        except RuntimeError as e:
+            say(f"- {r['pid']}: submission ERROR {e}")
+    open_states = ["READY_FOR_REVIEW", "WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES"]
+    ex = call("GET", "/reviewSubmissions", params={"filter[app]": aid, "filter[platform]": "IOS",
+                                                   "filter[state]": ",".join(open_states), "limit": 5}).get("data", [])
+    for x in ex: say(f"- existing reviewSubmission {x['id']}: {x['attributes'].get('state')}")
+    if any(x["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW") for x in ex):
+        say("- already submitted, nothing to do"); return
+    if not real:
+        say("- would create reviewSubmission (IOS), add item appStoreVersion, PATCH submitted=true"); return
+    rs = next((x for x in ex if x["attributes"].get("state") == "READY_FOR_REVIEW"), None)
+    if not rs:
+        rs = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
+        say(f"- reviewSubmission created {rs['id']}")
+    items = call("GET", f"/reviewSubmissions/{rs['id']}/items", params={"include": "appStoreVersion", "limit": 50}).get("data", [])
+    if not any(((i.get("relationships", {}).get("appStoreVersion") or {}).get("data") or {}).get("id") == v["id"] for i in items):
+        it = call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}},
+            "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})["data"]
+        say(f"- item added {it['id']} (appStoreVersion {va.get('versionString')})")
+    else:
+        say("- version already an item of this submission")
+    s = call("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"],
+        "attributes": {"submitted": True}}})["data"]
+    say(f"- reviewSubmission {rs['id']}: {s['attributes'].get('state')}")
+    v2 = call("GET", f"/appStoreVersions/{v['id']}")["data"]["attributes"]
+    say(f"- version state now {v2.get('appStoreState')}")
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
     try:
         if c in ("meta_push", "shots_push"):
             {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
+        elif c in ("attach_build", "submit"):
+            {"attach_build": cmd_attach_build, "submit": cmd_submit}[c](args[0] if args else None)
         else:
-            {"status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
+            {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
              "meta_show": cmd_meta_show}[c]()
         code = 0

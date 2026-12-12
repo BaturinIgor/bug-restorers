@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "status | builds | bundle | testflight | iaps | subs | gamecenter | meta_show | meta_push [locales] | shots_push [locales]"
+        description: "status | builds | bundle | testflight | iaps | subs | gamecenter | meta_show | meta_push [locales] | shots_push [locales] | review_show | review_prep | iap_status | iap_shots | attach_build <n> | submit [yes]"
         required: true
         default: status
 jobs:
@@ -35,6 +35,12 @@ jobs:
           git fetch -q --depth 1 origin store-shots
           mkdir -p store/screens && git --work-tree=store/screens checkout FETCH_HEAD -- .
           find store/screens -name "*.jpg" | wc -l
+      - name: IAP review screenshots (branch store-review-shots)
+        if: startsWith(inputs.command, 'iap_shots')
+        run: |
+          git fetch -q --depth 1 origin store-review-shots
+          mkdir -p store/review && git --work-tree=store/review checkout FETCH_HEAD -- .
+          ls store/review | head -50
       - name: Run
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
