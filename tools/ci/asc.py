@@ -70,7 +70,7 @@ def cmd_bundle():
     b, caps = find_bundle(bid)
     if not b:
         b = call("POST", "/bundleIds", {"data": {"type": "bundleIds", "attributes": {
-            "identifier": bid, "name": "Bug Restorers", "platform": "IOS"}}})["data"]
+            "identifier": bid, "name": os.environ.get("BUNDLE_NAME", "Bug Restorers"), "platform": "IOS"}}})["data"]
         say(f"- Registered bundle id `{bid}` (id {b['id']})")
     else:
         say(f"- Bundle id `{bid}` already registered (id {b['id']})")
