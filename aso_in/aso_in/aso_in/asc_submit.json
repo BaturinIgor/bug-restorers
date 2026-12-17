@@ -1,0 +1,82 @@
+{
+ "6844979693": {
+  "version": "1.0.1",
+  "steps": [
+   "build 151",
+   "build attached",
+   "what's new filled",
+   "already in submission",
+   "ERROR PATCH /reviewSubmissions/2beabb38-7e4c-4492-b04d-6757437b1e7d -> 409: reviewSubmissions with id 2beabb38-7e4c-4492-b04d-6757437b1e7d does not have any items."
+  ]
+ },
+ "6829664688": {
+  "version": "1.3.3",
+  "steps": [
+   "no processed build yet: "
+  ]
+ },
+ "6835631114": {
+  "version": "1.2.2",
+  "steps": [
+   "build 23",
+   "build attached",
+   "what's new filled",
+   "already in submission",
+   "ERROR PATCH /reviewSubmissions/1eecb5b2-c1ff-45f4-996d-4b1d59b2b8ef -> 409: reviewSubmissions with id 1eecb5b2-c1ff-45f4-996d-4b1d59b2b8ef does not have any items."
+  ]
+ },
+ "6829664428": {
+  "version": "1.1.1",
+  "steps": [
+   "build 93",
+   "build attached",
+   "what's new filled",
+   "already in submission",
+   "ERROR PATCH /reviewSubmissions/df9c211e-7c25-4bb0-a881-15a7884727f6 -> 409: reviewSubmissions with id df9c211e-7c25-4bb0-a881-15a7884727f6 does not have any items."
+  ]
+ },
+ "6839416707": {
+  "version": "1.0.1",
+  "steps": [
+   "no processed build yet: "
+  ]
+ },
+ "6840007777": {
+  "version": "1.0.1",
+  "steps": [
+   "no processed build yet: "
+  ]
+ },
+ "6831041474": {
+  "version": "1.8.1",
+  "steps": [
+   "no processed build yet: "
+  ]
+ },
+ "6836491975": {
+  "version": "1.4.1",
+  "steps": [
+   "build 12",
+   "build attached",
+   "what's new filled",
+   "SUBMITTED to App Review"
+  ],
+  "state": "WAITING_FOR_REVIEW"
+ },
+ "6836509249": {
+  "version": "1.0.2",
+  "steps": [
+   "no processed build yet: "
+  ]
+ },
+ "6838479482": {
+  "version": "1.0.1",
+  "steps": [
+   "build 6",
+   "build attached",
+   "what's new filled",
+   "already in submission",
+   "ERROR PATCH /reviewSubmissions/03a399e7-0b23-4c8c-9129-de83dd18007e -> 409: reviewSubmissions with id 03a399e7-0b23-4c8c-9129-de83dd18007e does not have any items."
+  ]
+ }
+}

@@ -2,12 +2,7 @@
  "6844979693": {
   "version": "1.0.1",
   "steps": [
-   "build 151",
-   "build attached",
-   "what's new filled",
-   "en-GB filled ['supportUrl']",
-   "en-GB filled ['privacyPolicyUrl']",
-   "SUBMITTED to App Review"
+   "state WAITING_FOR_REVIEW: nothing to do"
   ],
   "state": "WAITING_FOR_REVIEW"
  },
@@ -21,24 +16,14 @@
  "6835631114": {
   "version": "1.2.2",
   "steps": [
-   "build 23",
-   "build attached",
-   "what's new filled",
-   "en-GB filled ['supportUrl']",
-   "en-GB filled ['privacyPolicyUrl']",
-   "SUBMITTED to App Review"
+   "state WAITING_FOR_REVIEW: nothing to do"
   ],
   "state": "WAITING_FOR_REVIEW"
  },
  "6829664428": {
   "version": "1.1.1",
   "steps": [
-   "build 93",
-   "build attached",
-   "what's new filled",
-   "en-GB filled ['marketingUrl', 'supportUrl']",
-   "en-GB filled ['privacyPolicyUrl']",
-   "SUBMITTED to App Review"
+   "state WAITING_FOR_REVIEW: nothing to do"
   ],
   "state": "WAITING_FOR_REVIEW"
  },
@@ -57,8 +42,14 @@
  "6831041474": {
   "version": "1.8.1",
   "steps": [
-   "no processed build yet: "
-  ]
+   "build 23",
+   "build attached",
+   "what's new filled",
+   "en-GB filled ['marketingUrl', 'supportUrl']",
+   "en-GB filled ['privacyPolicyUrl']",
+   "SUBMITTED to App Review"
+  ],
+  "state": "WAITING_FOR_REVIEW"
  },
  "6836491975": {
   "version": "1.4.1",
@@ -70,18 +61,19 @@
  "6836509249": {
   "version": "1.0.2",
   "steps": [
-   "no processed build yet: "
-  ]
- },
- "6838479482": {
-  "version": "1.0.1",
-  "steps": [
-   "build 6",
+   "build 505081",
    "build attached",
    "what's new filled",
    "en-GB filled ['supportUrl']",
    "en-GB filled ['privacyPolicyUrl']",
    "SUBMITTED to App Review"
+  ],
+  "state": "WAITING_FOR_REVIEW"
+ },
+ "6838479482": {
+  "version": "1.0.1",
+  "steps": [
+   "state WAITING_FOR_REVIEW: nothing to do"
   ],
   "state": "WAITING_FOR_REVIEW"
  }
