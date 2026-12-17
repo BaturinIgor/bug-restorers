@@ -2,291 +2,348 @@
  "bugrestorers": {
   "app": "6844979693",
   "done": [
-   "created version 1.0.1 (draft, not submitted)",
-   "en-US keywords",
-   "pt-BR keywords",
-   "uk keywords",
-   "id keywords",
-   "nl-NL keywords",
-   "sv keywords",
-   "it keywords",
-   "tr keywords",
-   "ja keywords",
-   "es-MX keywords",
-   "zh-Hant keywords",
-   "ko keywords",
-   "zh-Hans keywords",
-   "th keywords",
-   "de-DE keywords",
-   "ar-SA keywords",
-   "pl keywords",
-   "ru keywords",
-   "es-ES keywords",
-   "vi keywords",
-   "fr-FR keywords",
-   "en-GB NEW locale name/subtitle"
+   "using editable version 1.0.1",
+   "en-GB keywords +desc"
   ],
-  "errors": [
-   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
-  ],
-  "version": "1.0.1"
+  "errors": [],
+  "version": "1.0.1",
+  "draft_keywords": {
+   "zh-Hant": "益智遊戲,puzzle,美術館,油畫,益智,解謎,燒腦,梵谷,莫內,像素,藝術,休閒,收集,消除,裝修,昆蟲",
+   "id": "teka,teki,silang,museum,mahakarya,restorasi,teka-teki,asah,otak,logika,galeri,kumbang,santai,koleksi",
+   "es-ES": "juego,pintar,rompecabezas,museo,pintura,obra,maestra,restauración,lógica,galería,insecto,mente",
+   "ar-SA": "لوحات,سيارات,المنطق,ألوان,منطقية,دمج,البكسل,متحف,ترميم,ذكاء,منطق,معرض,خنفساء,تحفة,حشرات,استرخاء",
+   "pl": "łamigłówki,gra,malowanie,muzeum,arcydzieło,malarstwo,renowacja,logiczne,galeria,sztuka,owady,puzzle",
+   "ja": "脳トレ,絵画,名画,パズル,写真,美術館,修復,ロジック,ゴッホ,モネ,癒し,ギャラリー,謎解き",
+   "th": "เกมวาดภาพ,เกมฝึกสมอง,ปริศนา,ฝึกสมอง,พิพิธภัณฑ์,ผ่อนคลาย",
+   "nl-NL": "puzzelwoordenboek,puzzel,museum,meesterwerk,restauratie,logica,breinbreker,galerij,insecten,kunst",
+   "vi": "trí,tuệ,màu,bảo tàng,giải đố,trí tuệ,côn trùng,nghệ thuật,thư giãn,kiệt tác,sưu tập",
+   "zh-Hans": "名画,益智游戏,美术馆,油画,益智,解谜,烧脑,梵高,莫奈,像素,艺术,休闲,收集,消除,装修,昆虫",
+   "sv": "pussel,barn,vuxna,målning,museum,mästerverk,konst,logik,hjärngympa,galleri,insekter,avkoppling",
+   "pt-BR": "jogo,infantil,pintar,unha,arte,museu,quadro,obra-prima,lógica,galeria,inseto,besouro,relaxante",
+   "en-US": "logic puzzles,painting,masterpiece,museum,gallery,relaxing,cozy,brain teaser,insect,beetle,monet",
+   "fr-FR": "casse-tête,jeu,peinture,jigsaw,sudoku,casse,tête,coloring,blocs,musée,tableau,célèbre,restauration",
+   "tr": "boyama,zeka,yetişkin,müze,resim,şaheser,restorasyon,mantık,galeri,piksel,koleksiyon",
+   "de-DE": "malen,spiele,logikrätsel,spiel,museum,meisterwerk,logik,denkspiel,rätsel,galerie,malerei",
+   "es-MX": "juego,pintar,arte,museo,cuadros,obra,maestra,galería,insectos,lógica,mente,relajante,acertijo,tile",
+   "ru": "головоломки,головоломка,музей,шедевр,антистресс,живопись,мозг",
+   "it": "rompicapo,gioco,pittura,rilassante,logica,museo,quadri,capolavoro,restauro,galleria,insetti",
+   "ko": "그림,두뇌,색칠,미술관,논리,고흐,모네,곤충,힐링,갤러리,수집,예술,미술,브레인",
+   "uk": "головоломки,музей,шедевр,головоломка,галерея,живопис,антистрес",
+   "en-GB": "art games,paintings,artwork,classic art,old masters,restoration,clean,logic,brain,bugs,cosy,calm"
+  },
+  "draft_missing_desc": [],
+  "draft_categories": [
+   "GAMES"
+  ]
  },
  "sortelier": {
   "app": "6829664688",
   "done": [
-   "created version 1.3.3 (draft, not submitted)",
-   "en-US name/subtitle",
-   "en-US keywords",
-   "es-ES keywords",
-   "pt-BR keywords",
-   "id keywords",
-   "pl keywords",
-   "tr keywords",
-   "ja keywords",
-   "vi keywords",
-   "fr-FR keywords",
-   "ko keywords",
-   "hi keywords",
-   "ar-SA keywords",
-   "ru keywords",
-   "it keywords",
-   "zh-Hans keywords",
-   "de-DE keywords",
-   "th keywords",
-   "es-MX keywords",
-   "zh-Hant keywords",
-   "en-GB NEW locale name/subtitle"
+   "using editable version 1.3.3",
+   "en-GB keywords +desc"
   ],
-  "errors": [
-   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
-  ],
-  "version": "1.3.3"
+  "errors": [],
+  "version": "1.3.3",
+  "draft_keywords": {
+   "it": "gioco,cucinare,puzzle,oggetti,rompicapo,ricette,cibo,scaffali,chef,ristorante,casual,logica",
+   "tr": "eşleştirme,sıralama,oyunları,eşya,bulmacası,bulmaca,tarif,raf,mutfak,şef,restoran",
+   "fr-FR": "jeu,tri,chef,puzzle,casse-tête,recettes,étagères,restaurant,nourriture,logique,casual,boulangerie",
+   "ja": "3マッチパズル,料理ゲーム無料,仕分け,パズル,料理,ゲーム,レシピ,キッチン,シェフ,レストラン,ソート,脳トレ,カジュアル,食べ物,整理整頓,ほのぼの",
+   "ko": "정리,물건,매치3퍼즐,캔디,관리,수납,농장,3d,음식,레시피,주방,셰프,식당,정렬,두뇌,캐주얼,힐링,쿠킹,분류,선반",
+   "ar-SA": "ترتيب,طبخ,فرز,العاب,ثلاثة,بدون,طبخة,منزل,طبخات,الأغراض,وصفات,الألوان,لغز",
+   "es-ES": "juego,ordenar,combinar,asmr,objetos,puzzle,rompecabezas,clasificar,cocinar,comida,recetas,chef",
+   "en-US": "goods sort,cooking games,sorting,triple,kitchen,chef,restaurant,recipe,shelf,organize,cozy,offline",
+   "zh-Hans": "烹饪游戏,分类,益智,烹饪,美食,食谱,货架,厨房,厨师,餐厅,消除,休闲,烧脑,整理,做饭,模拟经营",
+   "id": "sortir,masakan,barang,offline,game,puzzle,memasak,kuliner,makanan,resep,rak,dapur,koki",
+   "vi": "sắp,ghép,hàng,sắp xếp,phân loại,giải đố,nấu ăn,món ăn,công thức,đầu bếp,kệ",
+   "pl": "sortowanie,towarów,gra,układanki,układanka,łamigłówka,jedzenie,przepisy,półki,kuchnia,casual",
+   "de-DE": "kochspiele,spiele,waren,sortierspiele,sortierspiel,kochspiel,spiel,essen",
+   "ru": "сортировка,готовка,еды,товаров,дом,дизайн,дома,головоломка,еда,рецепты,полки,кухня,шеф",
+   "es-MX": "juego,combinar,ordenar,asmr,objetos,puzzle,rompecabezas,clasificar,cocinar,comida,recetas,chef",
+   "hi": "पहेली,खाना बनाना,कुकिंग गेम,रेसिपी,रसोई,शेफ,रेस्टोरेंट,फूड गेम,दिमागी खेल,मैच 3",
+   "th": "เกมทำอาหาร,เกมจัดของ,ปริศนา,อาหาร,สูตรอาหาร,เชฟ,ร้านอาหาร,ห้องครัว,จับคู่,เกมสมอง,คัดแยก",
+   "pt-BR": "organizar,jogo,combinar,cozinhar,offline,rotina,comida,puzzle",
+   "zh-Hant": "料理遊戲,分類,益智,烹飪,美食,食譜,貨架,廚房,廚師,餐廳,消除,休閒,燒腦,整理,做菜,模擬經營",
+   "en-GB": "sort games,cooking game,goods,tidy,organise,shelves,cafe,baking,bakery,diner,relaxing,casual,brain"
+  },
+  "draft_missing_desc": [],
+  "draft_categories": [
+   "GAMES"
+  ]
  },
  "hearthmend": {
   "app": "6835631114",
   "done": [
-   "created version 1.2.2 (draft, not submitted)",
-   "en-US name/subtitle",
-   "en-US keywords",
-   "es-ES keywords",
-   "ja keywords",
-   "fr-FR keywords",
-   "ru keywords",
-   "it keywords",
-   "ko keywords",
-   "pl keywords",
-   "uk keywords",
-   "zh-Hans keywords",
-   "de-DE keywords",
-   "tr keywords",
-   "pt-BR keywords",
-   "en-GB NEW locale name/subtitle"
+   "using editable version 1.2.2",
+   "en-GB keywords +desc"
   ],
-  "errors": [
-   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
-  ],
-  "version": "1.2.2"
+  "errors": [],
+  "version": "1.2.2",
+  "draft_keywords": {
+   "en-GB": "merge 2,merging,cosy,village builder,restore,house,decor,farming,harvest,magic,fantasy,idle,casual",
+   "ru": "дизайн,дома,мердж,hay,остров,соединять,объединять,пиксель,головоломка,сад,огород,дом,ремонт",
+   "pt-BR": "jogo,decorar,relaxante,mesclar,fundir,combinar,pixel,quebra-cabeça,jardim,reforma,ilha",
+   "pl": "gra,łączenie,scalanie,piksel,łamigłówka,ogród,dom,remont,dekoracje,relaks,offline,historia,wyspa",
+   "ja": "農場ゲーム,マージ,癒し,デコ,合成,ドット絵,ピクセル,箱庭,農園,ガーデニング,家,リフォーム,オフライン,ストーリー,島,スローライフ,経営,育成,街",
+   "tr": "dekorasyon,oyunları,rahatlatıcı,oyunlar,tasarım,oyun,mini,dekorasyonu,zeka,eşleştir,piksel,ev",
+   "es-ES": "juego,decorar,casas,relajante,fusionar,pop,ordenar,combinar,pixel,puzle,huerto,reformar,offline",
+   "uk": "симулятор,з'єднувати,об'єднувати,піксель,головоломка,сад,город,дім,ремонт,дизайн,спокійна,офлайн",
+   "it": "gioco,arredare,rilassante,unire,combinare,pixel,puzzle,giardino,ristrutturare,decorare",
+   "de-DE": "spiele,haus,dekorieren,bauernhof,spiel,zusammenführen,kombinieren,pixel,puzzle,garten,renovieren",
+   "fr-FR": "jeu,décoration,maison,idle,fusionner,combiner,pixel,puzzle,jardin,rénover,déco,détente,horsligne,île",
+   "zh-Hans": "治愈游戏,农场,合成,装修,合并,像素,益智,田园,花园,房屋,设计,休闲,离线,剧情,岛屿,经营,模拟,种田,小屋,温馨",
+   "en-US": "merge games,home design,decorate,garden,makeover,renovate,pixel,offline,story,quest,craft,island",
+   "ko": "농장,농업,방치형,합성,병합,도트,픽셀,정원,농사,집,리모델링,인테리어,편안한,오프라인,스토리,섬,경영,건설,캐주얼,도시"
+  },
+  "draft_missing_desc": [],
+  "draft_categories": [
+   "GAMES"
+  ]
  },
  "harvesthollow": {
   "app": "6829664428",
   "done": [
-   "created version 1.1.1 (draft, not submitted)",
-   "en-US name/subtitle",
-   "en-US keywords",
-   "fr-FR keywords",
-   "pt-BR keywords",
-   "th keywords",
-   "vi keywords",
-   "de-DE keywords",
-   "zh-Hans keywords",
-   "tr keywords",
-   "ko keywords",
-   "es-ES keywords",
-   "it keywords",
-   "hi keywords",
-   "ja keywords",
-   "pl keywords",
-   "ru keywords",
-   "zh-Hant keywords",
-   "en-GB NEW locale name/subtitle"
+   "using editable version 1.1.1",
+   "en-GB keywords +desc"
   ],
-  "errors": [
-   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
-  ],
-  "version": "1.1.1"
+  "errors": [],
+  "version": "1.1.1",
+  "draft_keywords": {
+   "en-GB": "cosy,farming game,farm life,crafting,mining,ranch,valley,countryside,sim,relaxing,quests,cute",
+   "de-DE": "spiele,idle,insel,spiel,bauernhof,ernte,dorf,tiere,garten,gemütlich,truhen,simulation,pixel,rpg",
+   "pl": "gra,idle,gospodarstwo,zbiory,wieś,zwierzęta,ogród,skrzynie,symulator,pixel,rpg",
+   "fr-FR": "jeu,idle,île,récolte,village,animaux,cultures,mine,coffres,jardin,simulation,pixel,rpg,fermier",
+   "vi": "đảo,rồng,thư,giãn,nhàn,rỗi,tiền,nông trại,trồng trọt,thu hoạch,làng,động vật,hầm mỏ,rương,mô phỏng",
+   "ja": "放置ゲーム,農場ゲーム,癒し,農場,牧場,収穫,村,動物,畑,鉱山,宝箱,シミュレーション,ペット,ドット絵,rpg,スローライフ",
+   "ru": "кликер,островок,остров,мечты,hay,фермер,урожай,деревня,животные,огород,шахта,сундуки,питомцы",
+   "zh-Hans": "治愈游戏,岛屿,放置,农场,种田,收获,村庄,动物,牧场,矿洞,宝箱,模拟,宠物,像素,rpg,休闲",
+   "es-ES": "juego,relajante,idle,pop,tycoon,cosecha,pueblo,animales,cultivos,huerto,mina,cofres,simulador,pixel",
+   "hi": "खेती,फसल,गाँव,जानवर,संदूक,सिम्युलेटर,pixel,rpg",
+   "it": "gioco,rilassante,idle,tycoon,raccolto,villaggio,animali,coltivazioni,orto,forzieri,simulatore,pixel",
+   "tr": "oyunlar,rahatlatıcı,idle,ada,oyun,mini,hasat,köy,hayvanlar,tarla,bahçe,sandık,simülasyon,evcil",
+   "en-US": "farming,harvest,village,animals,crops,idle,chests,garden,simulator,pets,rpg,cozy games,offline",
+   "zh-Hant": "療癒遊戲,農場,island,放置,種田,收穫,村莊,動物,牧場,礦坑,寶箱,模擬,寵物,像素,rpg,休閒",
+   "pt-BR": "jogo,relaxante,idle,tycoon,colheita,vila,animais,plantação,horta,baús,simulador,pets,pixel,rpg",
+   "ko": "방치형,힐링,농장,rpg,섬,키우기,고양이,농업,농사,수확,마을,동물,밭,상자,시뮬레이션,펫,픽셀",
+   "th": "เกมฟาร์ม,เกมเกาะ,เกมผ่อนคลาย,idle,ฟาร์ม,ปลูกผัก,เก็บเกี่ยว,หมู่บ้าน,สัตว์,เหมือง,หีบ,จำลอง,pixel,rpg"
+  },
+  "draft_missing_desc": [],
+  "draft_categories": [
+   "GAMES"
+  ]
  },
  "dustbloom": {
   "app": "6839416707",
   "done": [
-   "created version 1.0.1 (draft, not submitted)",
-   "en-US name/subtitle",
-   "en-US keywords",
-   "ru keywords",
-   "es-ES keywords",
-   "zh-Hant keywords",
-   "pt-BR keywords",
-   "nl-NL keywords",
-   "ko keywords",
-   "fr-FR keywords",
-   "th keywords",
-   "tr keywords",
-   "vi keywords",
-   "zh-Hans keywords",
-   "pl keywords",
-   "id keywords",
-   "de-DE keywords",
-   "ar-SA keywords",
-   "it keywords",
-   "sv keywords",
-   "uk keywords",
-   "ja keywords",
-   "en-GB NEW locale name/subtitle"
+   "using editable version 1.0.1",
+   "en-GB keywords +desc"
   ],
-  "errors": [
-   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
-  ],
-  "version": "1.0.1"
+  "errors": [],
+  "version": "1.0.1",
+  "draft_keywords": {
+   "en-GB": "cosy,crafting,survival,islands,mining,forging,farming,explore,relaxing,idle games,builder,garden",
+   "tr": "oyunlar,çiftlik,rahatlatıcı,idle,ada,oyun,mini,üretim,piksel,rahat,toplama,maden,demirci",
+   "pl": "gra,farma,idle,wyspa,crafting,pixel,relaks,zbieranie,kopanie,kuźnia,wędkowanie,przygoda,offline",
+   "vi": "nông,trại,rồng,nhàn,rỗi,thư,giãn,tiền,chế tạo,pixel,thư giãn,idle,thu thập,đào mỏ,rèn,câu cá,offline",
+   "zh-Hant": "療癒遊戲,農場,放置,島嶼,製作,像素,療癒,採集,挖礦,鍛造,釣魚,冒險,離線",
+   "ru": "ферма,кликер,островок,уютная,остров,мечты,hay,крафт,пиксель,добыча,кузница,рыбалка,офлайн",
+   "zh-Hans": "岛屿,治愈游戏,放置,农场,制作,像素,治愈,采集,挖矿,锻造,钓鱼,冒险,离线",
+   "ko": "방치형,힐링,농장,rpg,섬,키우기,고양이,농업,제작,도트,방치,채집,채광,대장간,낚시,모험,오프라인",
+   "nl-NL": "boerderij,spellen,eiland,craften,pixel,gezellig,idle,verzamelen,mijnbouw,smeden,vissen,avontuur",
+   "uk": "клікер,ферма,острів,авто,симулятор,крафт,піксель,затишна,добування,кузня,риболовля,пригода",
+   "de-DE": "spiele,idle,insel,spiel,bauernhof,crafting,pixel,gemütlich,sammeln,bergbau,schmiede,angeln",
+   "ja": "放置ゲーム,農場ゲーム,癒し,島,クラフト,ドット絵,放置,採集,採掘,鍛冶,釣り,冒険,オフライン,農場",
+   "ar-SA": "مزرعة,جزيرة,تعدين,البقاء,العاب,بدون,لغز,صناعة,بكسل,هادئة,جمع,حدادة,صيد,مغامرة,بدون إنترنت",
+   "th": "เกมเกาะ,เกมฟาร์ม,idle,เกมผ่อนคลาย,เกาะ,คราฟต์,พิกเซล,ผ่อนคลาย,เก็บของ,ขุดแร่,ตกปลา,ผจญภัย,ออฟไลน์",
+   "pt-BR": "jogo,fazenda,relaxante,idle,tycoon,ilha,craft,pixel,coleta,mineração,forja,pesca,aventura,offline",
+   "fr-FR": "jeu,ferme,idle,île,craft,pixel,récolte,mine,forge,pêche,aventure,hors ligne",
+   "es-ES": "juego,relajante,granja,idle,pop,tycoon,isla,crafteo,pixel,recolectar,minería,forja,pesca,aventura",
+   "sv": "merge,idle,bondgård,ö,crafting,pixel,mysig,samla,gruva,smedja,fiske,äventyr,offline,gård,bygga",
+   "id": "offline,santai,pertanian,idle,crafting,pixel,kumpul,tambang,tempa,memancing,petualangan,kebun",
+   "en-US": "island games,craft,pixel,gather,mine,forge,fishing,adventure,casual,offline,farm,build,survival",
+   "it": "gioco,fattoria,rilassante,idle,tycoon,isola,crafting,pixel,raccolta,miniera,forgia,pesca,avventura"
+  },
+  "draft_missing_desc": [],
+  "draft_categories": [
+   "GAMES"
+  ]
  },
  "tidemark": {
   "app": "6840007777",
   "done": [
-   "created version 1.0.1 (draft, not submitted)",
-   "categories MEDICAL+HEALTH_AND_FITNESS",
-   "en-US name/subtitle",
-   "en-US keywords",
-   "pt-BR keywords",
-   "en-GB name/subtitle",
-   "en-GB keywords",
-   "nl-NL keywords",
-   "ja keywords",
-   "es-ES keywords",
-   "da keywords",
-   "it keywords",
-   "zh-Hans keywords",
-   "ko keywords",
-   "fr-FR keywords",
-   "pl keywords",
-   "sv keywords",
-   "de-DE keywords",
-   "ru keywords"
+   "using editable version 1.0.1",
+   "categories MEDICAL+HEALTH_AND_FITNESS"
   ],
   "errors": [],
-  "version": "1.0.1"
+  "version": "1.0.1",
+  "draft_keywords": {
+   "ko": "안면홍조,트래커,폐경,완경,홍조,식은땀,생리,주기,일기,호르몬,산부인과,월경,불면,우울,여성건강,pms,열감",
+   "pt-BR": "perimenopausa,fogachos,sintomas,climatério,fogacho,calorão,ondas de calor,suor noturno,menstruação",
+   "sv": "klimakteriet,perimenopause,perimenopaus,värmevallningar,périménopause,ménopause,dagbok,mens",
+   "ja": "更年期,ホットフラッシュ記録,プレ更年期,閉経,ほてり,ホットフラッシュ,のぼせ,寝汗,生理,周期,日記,ホルモン,婦人科,pms,体調管理,生理不順,不眠,イライラ",
+   "no": "perimenopause,overgangsalder,menopause,hetetokter,nattesvette,mens,syklus,plager,dagbok,hormoner",
+   "fr-FR": "périménopause,bouffées,chaleur,menopause,règles,préménopause,bouffée,sueurs,cycle",
+   "de-DE": "perimenopause,hitzewallungen,périménopause,ménopause,menopause,hitzewallung,nachtschweiß,periode",
+   "it": "perimenopausa,vampate,sintomi,premenopausa,caldane,sudorazione,ciclo,mestruazioni,ormoni,climaterio",
+   "fi": "perimenopaussi,vaihdevuodet,menopaussi,kuumat aallot,yöhikoilu,kuukautiset,kierto,oireet,hormonit",
+   "nl-NL": "perimenopauze,opvliegers,menopauze,overgangsklachten,nachtzweten,menstruatie,cyclus,dagboek",
+   "tr": "perimenopoz,klimakteryum,sıcak basması,ateş basması,gece terlemesi,adet,regl,döngü,günlük,hormon",
+   "en-GB": "perimenopausal,menopausal,symptoms,flushes,sweats,hormones,periods,anxiety,insomnia,joint pain",
+   "es-ES": "perimenopausia,sofocos,registro,premenopausia,bochornos,sudores,regla,ciclo,menstruación,hormonas",
+   "da": "perimenopause,klimakteriet,menopause,hedeture,nattesved,menstruation,cyklus,gener,symptomer",
+   "zh-Hans": "更年期,围绝经期,绝经,潮热,盗汗,月经,周期,日记,激素,妇科,经期,失眠,出汗,女性健康,停经,情绪低落",
+   "en-US": "symptom,doctor,report,hrt,night sweats,period,cycle,diary,journal,hot flush,mood,sleep,hormone,women",
+   "ru": "приливы,менопауза,отливы,климакс,перименопауза,потливость,месячные,цикл,гормоны,згт,гинеколог,трекер",
+   "pl": "perimenopauza,menopauza,klimakterium,przekwitanie,uderzenia gorąca,ciepła,nocne poty,htz,miesiączka"
+  },
+  "draft_missing_desc": [],
+  "draft_categories": [
+   "MEDICAL",
+   "HEALTH_AND_FITNESS"
+  ]
  },
  "zenhab": {
   "app": "6831041474",
   "done": [
-   "created version 1.8.1 (draft, not submitted)",
-   "en-US keywords",
-   "pt-BR keywords",
-   "it keywords",
-   "id keywords",
-   "pl keywords",
-   "es-ES keywords",
-   "ru keywords",
-   "zh-Hans keywords",
-   "ja keywords",
-   "tr keywords",
-   "de-DE keywords",
-   "fr-FR keywords",
-   "ko keywords",
-   "en-GB NEW locale name/subtitle"
+   "using editable version 1.8.1",
+   "en-GB keywords +desc"
   ],
-  "errors": [
-   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
-  ],
-  "version": "1.8.1"
+  "errors": [],
+  "version": "1.8.1",
+  "draft_keywords": {
+   "fr-FR": "tâches,organisateur,habitude,planning,quotidien,objectifs,rappel,widget,humeur,eau",
+   "zh-Hans": "待办,习惯,日常,自律,计划,日程,目标,提醒,小组件,效率,喝水,早起,日记,背单词,手表,心情,计时,戒烟,健康",
+   "de-DE": "gewohnheiten,planner,routinen,to-do,planer,ziele,gewohnheit,täglich,timer",
+   "ja": "todoリスト,ルーティン,習慣,記録,目標,リマインダー,継続,ウィジェット,気分,水分,早起き,日課,単語,ウォッチ,禁煙,健康",
+   "hi": "आदतें,प्लानर,रोज़,लक्ष्य,रिमाइंडर,विजेट,मूड,टाइमर,पानी,डायरी,वॉच,सेहत,छोड़ें",
+   "es-ES": "tareas,diarios,habitos,checklist,habito,planificador,diario,recordatorio,agua",
+   "en-US": "to do list,widget,reminder,goal,checklist,self care,mood,timer,journal,water,adhd,quit,bad,builder",
+   "ko": "할일,위젯,타이머,체크리스트,목표,알림,기분,물마시기,일찍,일기,플래너,단어,워치,금연,건강",
+   "en-GB": "habits,routines,planner,todo,tasks,morning,evening,motivation,discipline,schedule,productivity,diary",
+   "pl": "nawyki,zadań,nawyk,planer,codzienne,cele,przypomnienie,widżet,nastrój,timer,woda,dziennik",
+   "pt-BR": "habito,rastreador,planner,diario,lembrete,widget,humor,timer",
+   "tr": "yapılacaklar,günlük,listesi,takip,bakımı,planlayıcı,hedef,hatırlatıcı,widget,ruh hali,su,saat",
+   "id": "daftar,tugas,planner,harian,target,pengingat,widget,timer,air,jurnal,berhenti,sehat,checklist",
+   "it": "cose,fare,agenda,promemoria,abitudine,planner,quotidiano,obiettivi,widget,umore,timer,acqua",
+   "ru": "привычки,список,дел,рутина,планер,виджет,привычка,ежедневник,цель,настроение,таймер,вода"
+  },
+  "draft_missing_desc": [],
+  "draft_categories": [
+   "HEALTH_AND_FITNESS",
+   "PRODUCTIVITY"
+  ]
  },
  "dawnwell": {
   "app": "6836491975",
   "done": [
-   "created version 1.4.1 (draft, not submitted)",
-   "categories MEDICAL+HEALTH_AND_FITNESS",
-   "en-US name/subtitle",
-   "en-US keywords",
-   "en-AU keywords",
-   "it keywords",
-   "de-DE keywords",
-   "no keywords",
-   "pt-BR keywords",
-   "fr-CA keywords",
-   "sv keywords",
-   "zh-Hans keywords",
-   "zh-Hant keywords",
-   "fr-FR keywords",
-   "ja keywords",
-   "ko keywords",
-   "pl keywords",
-   "da keywords",
-   "nl-NL keywords",
-   "es-ES keywords",
-   "en-GB name/subtitle",
-   "en-GB keywords",
-   "es-MX keywords",
-   "fi keywords",
-   "tr keywords",
-   "pt-PT keywords",
-   "ru keywords"
+   "using editable version 1.4.1",
+   "categories MEDICAL+HEALTH_AND_FITNESS"
   ],
   "errors": [],
-  "version": "1.4.1"
+  "version": "1.4.1",
+  "draft_keywords": {
+   "es-ES": "bajar,peso,recordatorio,semaglutida,rybelsus,orforglipron,comprimido,ayuno,náuseas,efectos",
+   "pt-BR": "semaglutida,lembrete,remédio,tirzepatida,rybelsus,orforglipron,peso,jejum,náusea",
+   "zh-Hant": "吃藥提醒,減肥日記,glp-1,減肥記錄,protein,pill,司美格魯肽,口服,rybelsus,orforglipron,服藥,提醒,體重,空腹,噁心,副作用",
+   "ko": "다이어트,복약,알림,식단,pill,세마글루타이드,리벨서스,rybelsus,오포글리프론,체중,공복,메스꺼움,부작용",
+   "da": "vægttab,semaglutid,rybelsus,orforglipron,pille,påmindelse,vægt,faste,kvalme,bivirkninger",
+   "en-US": "semaglutide,oral,rybelsus,orforglipron,reminder,weight loss,fasting,side effects,nausea,medication",
+   "fr-CA": "sémaglutide,rybelsus,orforglipron,comprimé,rappel,poids,jeûne,nausée",
+   "fi": "laihdutus,lääkemuistutus,glp-1,semaglutidi,rybelsus,orforglipron,lääke,muistutus,paino,paasto",
+   "zh-Hans": "吃药提醒,司美格鲁肽·替尔泊肽,glp-1,减肥,司美格鲁肽,口服,rybelsus,奥格列龙,orforglipron,服药,提醒,体重,空腹,恶心",
+   "tr": "kilo,verme,ilaç,hatırlatıcı,semaglutide,semaglutid,rybelsus,orforglipron,açlık",
+   "pl": "odchudzanie,semaglutyd,rybelsus,orforglipron,lek,przypomnienie,waga,post,nudności,skutki uboczne",
+   "it": "dimagrire,promemoria,farmaci,semaglutide,rybelsus,orforglipron,pillola,peso,digiuno,nausea",
+   "en-CA": "oral,semaglutide,rybelsus,orforglipron,reminder,weight,fasting,side effects,nausea,wegovy,foundayo",
+   "nl-NL": "afvallen,medicijn,herinnering,semaglutide,rybelsus,orforglipron,pil,gewicht,vasten",
+   "fr-FR": "perte,poids,rappel,médicament,semaglutide,sémaglutide,rybelsus,orforglipron",
+   "de-DE": "abnehmen,erinnerung,semaglutide,semaglutid,rybelsus,orforglipron",
+   "no": "vektnedgang,semaglutide,pill,medisin,påminnelse,semaglutid,rybelsus,orforglipron,pille,vekt,faste",
+   "pt-PT": "lembrete,remédio,semaglutido,rybelsus,orforglipron,medicamento,peso,jejum",
+   "en-GB": "tablet,tablets,meds,log,weight,loss,diary,reminders,alarm,medicine,fasted,sickness,diet,journal",
+   "en-AU": "fasting,side effects,nausea",
+   "ja": "ダイエット,服薬,glp-1,セマグルチド,リベルサス,rybelsus,オルフォルグリプロン,リマインダー,体重,絶食,吐き気,副作用,記録",
+   "ru": "похудение,напоминание,таблетки,глп-1,семаглутид,ребелсас,rybelsus,орфорглипрон,вес,натощак",
+   "sv": "påminnelse,medicin,vikt,semaglutide,pill,semaglutid,rybelsus,orforglipron,piller,fasta",
+   "es-MX": "bajar,peso,recordatorio,semaglutide,semaglutida,rybelsus,orforglipron,comprimido,ayuno"
+  },
+  "draft_missing_desc": [],
+  "draft_categories": [
+   "MEDICAL",
+   "HEALTH_AND_FITNESS"
+  ]
  },
  "kinledger": {
   "app": "6836509249",
   "done": [
-   "created version 1.0.2 (draft, not submitted)",
+   "using editable version 1.0.2",
    "categories LIFESTYLE+MEDICAL",
-   "en-US name/subtitle",
-   "ja keywords",
-   "tr keywords",
-   "fr-FR keywords",
-   "zh-Hant keywords",
-   "ru keywords",
-   "es-ES keywords",
-   "it keywords",
-   "zh-Hans keywords",
-   "ko keywords",
-   "pt-BR keywords",
-   "de-DE keywords",
-   "sv keywords",
-   "nl-NL keywords",
-   "pl keywords",
-   "en-GB NEW locale name/subtitle"
+   "en-GB keywords +desc"
   ],
-  "errors": [
-   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
-  ],
-  "version": "1.0.2"
+  "errors": [],
+  "version": "1.0.2",
+  "draft_keywords": {
+   "sv": "anhörig,äldre,föräldrar,anhörigvård,dagbok,utgifter,kvitton,familj,rapport,demens,mamma,pappa,timmar",
+   "ja": "介護福祉士,過去問,介護,親,高齢者,記録,日記,家計,領収書,家族,レポート,認知症,母,父,通院,在宅介護",
+   "ko": "간병인,간병,노인,일지,지출,영수증,가족,보고서,치매,엄마,아빠,시간",
+   "tr": "bakıcı,yaşlı,günlük,harcama,fiş,aile,rapor,demans,anne,baba,saat",
+   "en-US": "aging,parents,senior,eldercare,caregiving,siblings,expense,receipt,dementia,alzheimers,hsa,tax",
+   "fr-FR": "âgés,personne âgée,dépenses,reçus,famille,rapport,démence,maman,papa,heures,soins",
+   "pt-BR": "cuidadores,idosos,despesas,recibos,família,relatório,demência,mãe,pai,horas",
+   "nl-NL": "ouderen,uitgaven,bonnen,familie,verslag,dementie,papa,uren,zorg",
+   "de-DE": "pflege,angehörige,tagebuch,ausgaben,belege,familie,bericht,demenz",
+   "no": "pårørende,eldre,dagbok,utgifter,kvitteringer,familie,rapport,demens,mamma,pappa,omsorg",
+   "zh-Hant": "長照,照護,看護,父母,長輩,紀錄,日記,開銷,收據,家人,報告,失智,媽媽,爸爸,時數",
+   "es-ES": "cuidador,cuidadores,cuidadora,mayores,padres,gastos,recibos,familia,informe,demencia",
+   "uk": "догляд,літні,батьки,витрати,чеки,родина,звіт,деменція,мама,тато,години,турбота",
+   "da": "pårørende,ældre,dagbog,udgifter,kvitteringer,familie,rapport,demens,mor,far,timer,omsorg",
+   "it": "genitori,anziani,caregiver,spese,ricevute,famiglia,resoconto,demenza,mamma,papà,assistenza",
+   "zh-Hans": "护理,照护,父母,老人,记录,日记,开销,收据,家人,报告,失智,妈妈,爸爸,时长",
+   "ru": "пожилые,родители,уход,расходы,чеки,семья,отчёт,деменция,мама,папа,часы,сиделка,забота",
+   "pl": "opiekun,senior,rodzic,wydatki,paragony,rodzina,raport,demencja,tata,godziny,opieka",
+   "en-GB": "carer,carers,elderly,parent,mum,dad,care home,home care,costs,receipts,diary,journal,ageing,respite"
+  },
+  "draft_missing_desc": [],
+  "draft_categories": [
+   "LIFESTYLE",
+   "MEDICAL"
+  ]
  },
  "gumption": {
   "app": "6838479482",
   "done": [
-   "created version 1.0.1 (draft, not submitted)",
-   "en-US keywords",
-   "it keywords",
-   "nl-NL keywords",
-   "uk keywords",
-   "de-DE keywords",
-   "ko keywords",
-   "ja keywords",
-   "fi keywords",
-   "es-ES keywords",
-   "da keywords",
-   "no keywords",
-   "pl keywords",
-   "ru keywords",
-   "zh-Hans keywords",
-   "tr keywords",
-   "zh-Hant keywords",
-   "fr-FR keywords",
-   "pt-BR keywords",
-   "sv keywords",
-   "cs keywords",
-   "en-GB NEW locale name/subtitle"
+   "using editable version 1.0.1",
+   "en-GB keywords +desc"
   ],
-  "errors": [
-   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
-  ],
-  "version": "1.0.1"
+  "errors": [],
+  "version": "1.0.1",
+  "draft_keywords": {
+   "en-GB": "add,todo,tasks,brain dump,motivation,adhd planner,organiser,checklist,chores,productivity,start",
+   "sv": "att,göra,göra-lista,kalender,planerare,att göra,prokrastinering,koncentration,pomodoro",
+   "zh-Hans": "待办,多动症,专注,注意力,拖延,番茄钟,清单,自律,计划,习惯,时间管理,学习,日程,专注力,提醒",
+   "uk": "список,фокус,задачі,прокрастинація,помодоро,adhd,сдуг,концентрація,звички,рутина,увага",
+   "no": "gjøremål,planlegger,kalender,oppgaver,huskeliste,utsettelse,prokrastinering,konsentrasjon,pomodoro",
+   "zh-Hant": "專注森林,待辦,專注力,番茄鐘,清單,拖延,過動症,注意力,自律,計畫,習慣,時間管理,讀書,行程,提醒",
+   "de-DE": "planer,to-do,fokus-timer,pomodoro,adhd,routine,prokrastination,lernen",
+   "da": "planlægger,kalender,opgaver,huskeliste,overspringshandlinger,koncentration,pomodoro,rutine,add",
+   "pl": "zadań,planner,planer,skupienie,prokrastynacja,koncentracja,pomodoro,rutyna,nauka,nawyki",
+   "nl-NL": "takenlijst,bijhouden,list,planner,uitstelgedrag,concentratie,pomodoro,routine,add,visueel",
+   "ko": "타이머,to-do,list,플래너,투두,체크리스트,미루기,뽀모도로,루틴,집중력,공부,캘린더,습관,위젯,계획,일정,메모,시간관리",
+   "ja": "adhd,todoリスト,集中,先延ばし,メモ,やること,リスト,ポモドーロ,発達障害,習慣,ルーティン,勉強,ボディダブリング,集中力,手帳,計画,後回し",
+   "fi": "tehtävälista,fokus,ajastin,muistilista,kalenteri,vitkastelu,pomodoro,rutiini,add,planner",
+   "pt-BR": "planner,estudo,pomodoro,jogo,hábitos,agenda,rotina,procrastinação,estudos",
+   "en-US": "to do list,planner,procrastination,pomodoro,executive function,routine,adult,study,widget,cleaning",
+   "ru": "список,фокус,ежедневник,помодоро,время,задачи,на день,прокрастинация,фокусировка,adhd",
+   "es-ES": "planificador,intervalos,checklist,hábitos,planner,concentración,estudio,procrastinar,pomodoro",
+   "cs": "planner,plánovač,seznam,kalendář,prokrastinace,odkládání,pomodoro,rutina,pozornost",
+   "tr": "yapılacaklar,listesi,günlük,zamanlayıcı,alışkanlık,adhd,planner,odaklanma,erteleme,pomodoro",
+   "fr-FR": "tâches,concentration,organisateur,planner,planificateur,agenda,habitudes,routine",
+   "it": "concentrazione,cose,fare,promemoria,planner,studio,procrastinazione,attività,pomodoro,routine"
+  },
+  "draft_missing_desc": [],
+  "draft_categories": [
+   "PRODUCTIVITY",
+   "HEALTH_AND_FITNESS"
+  ]
  }
 }
