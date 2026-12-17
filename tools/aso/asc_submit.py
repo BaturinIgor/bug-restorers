@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Igor approved (Dec 17 20:25 MSK): attach the newest processed build to each ASO draft version, fill an empty
+"""Igor approved (Dec 17 20:25 MSK): attach the newest processed build to each ASO draft version, fill an empty 
 What's New, set export compliance, and send to App Review. Apps whose build isn't processed yet are skipped
 (run again later). Output aso_out/asc_submit.json"""
 import json, os, sys
