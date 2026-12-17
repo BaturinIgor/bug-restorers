@@ -48,6 +48,24 @@ for aid, vs in APPS.items():
                 asc.call("PATCH", f"/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations",
                          "id": l["id"], "attributes": {"whatsNew": wn(l["attributes"]["locale"])}}})
         say("what's new filled")
+        # new locales (en-GB etc.) need the URLs the primary locale has
+        vls = asc.paged(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")
+        base = next((l for l in vls if l["attributes"]["locale"] == "en-US"), vls[0])["attributes"]
+        for l in vls:
+            fix = {k: base[k] for k in ("supportUrl", "marketingUrl", "description") if base.get(k) and not l["attributes"].get(k)}
+            if fix:
+                asc.call("PATCH", f"/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": l["id"], "attributes": fix}})
+                say(f"{l['attributes']['locale']} filled {sorted(fix)}")
+        infos = asc.call("GET", f"/apps/{aid}/appInfos")["data"]
+        for inf in infos:
+            if (inf["attributes"].get("state") or "") in ("READY_FOR_DISTRIBUTION", "READY_FOR_SALE"): continue
+            ails = asc.paged(f"/v1/appInfos/{inf['id']}/appInfoLocalizations")
+            b2 = next((l for l in ails if l["attributes"]["locale"] == "en-US"), ails[0])["attributes"]
+            for l in ails:
+                fix = {k: b2[k] for k in ("privacyPolicyUrl", "privacyChoicesUrl", "privacyPolicyText") if b2.get(k) and not l["attributes"].get(k)}
+                if fix:
+                    asc.call("PATCH", f"/appInfoLocalizations/{l['id']}", {"data": {"type": "appInfoLocalizations", "id": l["id"], "attributes": fix}})
+                    say(f"{l['attributes']['locale']} filled {sorted(fix)}")
         subs = asc.paged("/v1/reviewSubmissions", {"filter[app]": aid, "filter[platform]": "IOS"})
         sub = next((s for s in subs if s["attributes"]["state"] == "READY_FOR_REVIEW"), None)
         if not sub:
@@ -63,6 +81,6 @@ for aid, vs in APPS.items():
         asc.call("PATCH", f"/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
         say("SUBMITTED to App Review"); L["state"] = "WAITING_FOR_REVIEW"
     except Exception as e:
-        say(f"ERROR {e}"[:700])
+        say(f"ERROR {e}"[:3000])
 os.makedirs("aso_out", exist_ok=True)
 json.dump(log, open("aso_out/asc_submit.json", "w"), ensure_ascii=False, indent=1)
