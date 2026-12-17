@@ -1,0 +1,1420 @@
+{
+ "bugrestorers": {
+  "en-US": {
+   "name": "Bug Restorers: Art Puzzle",
+   "subtitle": "Restore Famous Paintings",
+   "keywords": "logic puzzles,painting,masterpiece,museum,gallery,relaxing,cozy,brain teaser,insect,beetle,monet",
+   "old": "masterpiece,museum,gallery,relaxing,cozy,brain,logic,teaser,insect,beetle,ladybug,decor,monet,gogh"
+  },
+  "pt-BR": {
+   "name": "Bug Restorers: Quebra-cabeça",
+   "subtitle": "Restaure pinturas famosas",
+   "keywords": "jogo,infantil,pintar,unha,arte,museu,quadro,obra-prima,lógica,galeria,inseto,besouro,relaxante",
+   "old": "museu,quadro,obra-prima,arte,lógica,galeria,inseto,besouro,relaxante,enigma,mente,restauração"
+  },
+  "uk": {
+   "name": "Bug Restorers: арт-пазл",
+   "subtitle": "Реставрація відомих картин",
+   "keywords": "головоломки,музей,шедевр,головоломка,галерея,живопис,антистрес",
+   "old": "музей,шедевр,головоломка,галерея,живопис,антистрес"
+  },
+  "id": {
+   "name": "Bug Restorers: Puzzle Seni",
+   "subtitle": "Pulihkan lukisan terkenal",
+   "keywords": "teka,teki,silang,museum,mahakarya,restorasi,teka-teki,asah,otak,logika,galeri,kumbang,santai,koleksi",
+   "old": "museum,mahakarya,restorasi,teka-teki,asah,otak,logika,galeri,kumbang,santai,koleksi,serangga"
+  },
+  "nl-NL": {
+   "name": "Bug Restorers: Kunstpuzzel",
+   "subtitle": "Herstel beroemde schilderijen",
+   "keywords": "puzzelwoordenboek,puzzel,museum,meesterwerk,restauratie,logica,breinbreker,galerij,insecten,kunst",
+   "old": "museum,meesterwerk,restauratie,logica,breinbreker,galerij,insecten,ontspannen,kunst,puzzel"
+  },
+  "sv": {
+   "name": "Bug Restorers: Konstpussel",
+   "subtitle": "Restaurera berömda målningar",
+   "keywords": "pussel,barn,vuxna,målning,museum,mästerverk,konst,logik,hjärngympa,galleri,insekter,avkoppling",
+   "old": "museum,mästerverk,konst,pussel,logik,hjärngympa,galleri,insekter,avkoppling,tavlor,samla"
+  },
+  "it": {
+   "name": "Bug Restorers: Puzzle d'arte",
+   "subtitle": "Restaura dipinti famosi",
+   "keywords": "rompicapo,gioco,pittura,rilassante,logica,museo,quadri,capolavoro,restauro,galleria,insetti",
+   "old": "museo,quadri,capolavoro,restauro,logica,galleria,pittura,rompicapo,rilassante,insetti,collezione"
+  },
+  "tr": {
+   "name": "Bug Restorers: Sanat Bulmaca",
+   "subtitle": "Ünlü tabloları restore et",
+   "keywords": "boyama,zeka,yetişkin,müze,resim,şaheser,restorasyon,mantık,galeri,piksel,koleksiyon",
+   "old": "müze,resim,şaheser,restorasyon,mantık,zeka,galeri,piksel,koleksiyon,rahatlatıcı,böcek"
+  },
+  "ja": {
+   "name": "Bug Restorers: 名画パズル",
+   "subtitle": "腹ぺこ虫と世界の名作をよみがえらせよう",
+   "keywords": "脳トレ,絵画,名画,パズル,写真,美術館,修復,ロジック,ゴッホ,モネ,癒し,ギャラリー,謎解き",
+   "old": "美術館,絵画,修復,脳トレ,ロジック,ゴッホ,モネ,癒し,ギャラリー,謎解き"
+  },
+  "es-MX": {
+   "name": "Bug Restorers: Rompecabezas",
+   "subtitle": "Restaura pinturas famosas",
+   "keywords": "juego,pintar,arte,museo,cuadros,obra,maestra,galería,insectos,lógica,mente,relajante,acertijo,tile",
+   "old": "museo,cuadros,obra,maestra,arte,galería,insectos,lógica,mente,relajante,acertijo,tile,clean,calm"
+  },
+  "zh-Hant": {
+   "name": "Bug Restorers：名畫拼圖",
+   "subtitle": "貪吃小蟲，修復傳世傑作",
+   "keywords": "益智遊戲,puzzle,美術館,油畫,益智,解謎,燒腦,梵谷,莫內,像素,藝術,休閒,收集,消除,裝修,昆蟲",
+   "old": "美術館,油畫,益智,解謎,燒腦,梵谷,莫內,像素,藝術,休閒,收集,消除,裝修,昆蟲"
+  },
+  "ko": {
+   "name": "Bug Restorers: 명화 퍼즐",
+   "subtitle": "배고픈 벌레와 세계 명작 복원",
+   "keywords": "그림,두뇌,색칠,미술관,논리,고흐,모네,곤충,힐링,갤러리,수집,예술,미술,브레인",
+   "old": "미술관,그림,두뇌,논리,고흐,모네,곤충,힐링,갤러리,수집,예술,미술,브레인"
+  },
+  "zh-Hans": {
+   "name": "Bug Restorers：名画拼图",
+   "subtitle": "贪吃小虫，修复传世杰作",
+   "keywords": "名画,益智游戏,美术馆,油画,益智,解谜,烧脑,梵高,莫奈,像素,艺术,休闲,收集,消除,装修,昆虫",
+   "old": "美术馆,油画,益智,解谜,烧脑,梵高,莫奈,像素,艺术,休闲,收集,消除,装修,昆虫"
+  },
+  "th": {
+   "name": "Bug Restorers: พัซเซิลภาพวาด",
+   "subtitle": "แมลงจอมหิวบูรณะงานศิลป์ชื่อดัง",
+   "keywords": "เกมวาดภาพ,เกมฝึกสมอง,ปริศนา,ฝึกสมอง,พิพิธภัณฑ์,ผ่อนคลาย",
+   "old": "ปริศนา,ฝึกสมอง,พิพิธภัณฑ์,ผ่อนคลาย"
+  },
+  "de-DE": {
+   "name": "Bug Restorers: Kunst-Puzzle",
+   "subtitle": "Berühmte Gemälde restaurieren",
+   "keywords": "malen,spiele,logikrätsel,spiel,museum,meisterwerk,logik,denkspiel,rätsel,galerie,malerei",
+   "old": "museum,meisterwerk,logik,denkspiel,rätsel,galerie,malerei,insekten,käfer,entspannung,bilder"
+  },
+  "ar-SA": {
+   "name": "Bug Restorers: ألغاز فنية",
+   "subtitle": "رمّم أشهر اللوحات العالمية",
+   "keywords": "لوحات,سيارات,المنطق,ألوان,منطقية,دمج,البكسل,متحف,ترميم,ذكاء,منطق,معرض,خنفساء,تحفة,حشرات,استرخاء",
+   "old": "متحف,ترميم,ذكاء,منطق,معرض,خنفساء,تحفة,حشرات,استرخاء"
+  },
+  "pl": {
+   "name": "Bug Restorers: Łamigłówka",
+   "subtitle": "Odnawiaj słynne obrazy",
+   "keywords": "łamigłówki,gra,malowanie,muzeum,arcydzieło,malarstwo,renowacja,logiczne,galeria,sztuka,owady,puzzle",
+   "old": "muzeum,arcydzieło,malarstwo,renowacja,logiczne,galeria,sztuka,owady,puzzle,relaks,układanka"
+  },
+  "ru": {
+   "name": "Жуки-реставраторы: арт-пазл",
+   "subtitle": "Реставрация известных картин",
+   "keywords": "головоломки,головоломка,музей,шедевр,антистресс,живопись,мозг",
+   "old": "головоломка,музей,шедевр,антистресс,живопись,мозг"
+  },
+  "es-ES": {
+   "name": "Bug Restorers: Puzle de arte",
+   "subtitle": "Restaura cuadros famosos",
+   "keywords": "juego,pintar,rompecabezas,museo,pintura,obra,maestra,restauración,lógica,galería,insecto,mente",
+   "old": "museo,pintura,obra,maestra,restauración,lógica,galería,insecto,rompecabezas,mente,relajante,bicho"
+  },
+  "vi": {
+   "name": "Bug Restorers: Xếp Hình Tranh",
+   "subtitle": "Phục chế danh họa nổi tiếng",
+   "keywords": "trí,tuệ,màu,bảo tàng,giải đố,trí tuệ,côn trùng,nghệ thuật,thư giãn,kiệt tác,sưu tập",
+   "old": "bảo tàng,giải đố,trí tuệ,côn trùng,nghệ thuật,thư giãn,kiệt tác,sưu tập"
+  },
+  "fr-FR": {
+   "name": "Bug Restorers : Puzzle d'art",
+   "subtitle": "Restaurez des chefs-d'œuvre",
+   "keywords": "casse-tête,jeu,peinture,jigsaw,sudoku,casse,tête,coloring,blocs,musée,tableau,célèbre,restauration",
+   "old": "musée,peinture,tableau,célèbre,restauration,logique,galerie,insecte,énigme,casse-tête,relaxant"
+  },
+  "en-GB": {
+   "name": "Bug Restorers: Art Puzzle",
+   "subtitle": "Restore Famous Paintings",
+   "keywords": "art games,paintings,artwork,classic art,old masters,restoration,clean,logic,brain,bugs,cosy,calm",
+   "old": null
+  }
+ },
+ "pandafalls": {
+  "en-US": {
+   "name": "Panda Falls: Water Puzzle",
+   "subtitle": "Connect pipes, build islands",
+   "keywords": "logic,sort,color,waterworks,merge,pipe,flow,plumber,rotate,tiles,relax,island",
+   "old": "pipe,water,flow,connect,plumber,rotate,tiles,logic,brain,relax,island,cozy,red panda,offline"
+  },
+  "ar-SA": {
+   "name": "Panda Falls: لغز الماء",
+   "subtitle": "صِل الأنابيب وابنِ الجزر",
+   "keywords": "ماء,ألغاز,أنابيب,المنطق,ألوان,منطقية,دمج,البكسل,سباك,منطق,جزيرة,باندا",
+   "old": "أنابيب,ماء,سباك,ألغاز,منطق,جزيرة,باندا"
+  },
+  "sv": {
+   "name": "Panda Falls: Vattenpussel",
+   "subtitle": "Koppla rör, bygg öar",
+   "keywords": "pussel,vattenfall,vuxna,vattenpass,charge,vatten,rörmokare,vrida,logik,hjärngympa,ö,offline",
+   "old": "rör,vatten,rörmokare,koppla,vrida,logik,pussel,hjärngympa,ö,panda,offline"
+  },
+  "tr": {
+   "name": "Panda Falls: Su Bulmacası",
+   "subtitle": "Boruları bağla, adaları kur",
+   "keywords": "borusan,zeka,next,boru,bulmaca,tesisatçı,çevir,mantık,ada,çevrimdışı",
+   "old": "boru,su,tesisatçı,bağla,çevir,mantık,bulmaca,zeka,ada,panda,çevrimdışı"
+  },
+  "uk": {
+   "name": "Panda Falls: Водна головоломка",
+   "subtitle": "Зʼєднуй труби, будуй острови",
+   "keywords": "головоломки,водафон,вода,нагадування,логіка,панда,острів,офлайн",
+   "old": "труби,вода,логіка,головоломка,панда,острів,офлайн"
+  },
+  "ja": {
+   "name": "Panda Falls: 水つなぎパズル",
+   "subtitle": "パイプをつないで島をつくろう",
+   "keywords": "脳トレ,パズル,パイプ,水,水道,つなぐ,回転,ロジック,島,パンダ,オフライン",
+   "old": "パイプ,水,水道,つなぐ,回転,ロジック,パズル,脳トレ,島,パンダ,オフライン"
+  },
+  "fr-FR": {
+   "name": "Panda Falls : Puzzle d'eau",
+   "subtitle": "Tuyaux, eau et îles à rebâtir",
+   "keywords": "casse-tête,sudoku,casse,tête,blocs,tuyau,plombier,relier,tourner,logique,réflexion,île,hors ligne",
+   "old": "tuyau,eau,plombier,relier,tourner,logique,casse-tête,réflexion,île,panda,hors ligne,zen"
+  },
+  "es-ES": {
+   "name": "Panda Falls: Puzle de agua",
+   "subtitle": "Une tuberías, crea islas",
+   "keywords": "puzzle,tuberias,rompecabezas,color,tubería,fontanero,conectar,girar,lógica,isla,sin conexión",
+   "old": "tubería,agua,fontanero,conectar,girar,lógica,puzle,rompecabezas,isla,panda,sin conexión"
+  },
+  "vi": {
+   "name": "Panda Falls: Giải đố dòng nước",
+   "subtitle": "Nối ống, dựng đảo",
+   "keywords": "sạch,trí,tuệ,ống nước,nối ống,xoay,logic,giải đố,trí tuệ,gấu trúc,offline",
+   "old": "ống nước,nước,nối ống,xoay,logic,giải đố,trí tuệ,đảo,gấu trúc,offline"
+  },
+  "nl-NL": {
+   "name": "Panda Falls: Waterpuzzel",
+   "subtitle": "Verbind buizen, bouw eilanden",
+   "keywords": "puzzel,puzzelwoordenboek,buis,loodgieter,verbinden,draaien,logica,denkspel,eiland,offline",
+   "old": "buis,water,loodgieter,verbinden,draaien,logica,puzzel,denkspel,eiland,panda,offline"
+  },
+  "id": {
+   "name": "Panda Falls: Puzzle Air",
+   "subtitle": "Sambung pipa, bangun pulau",
+   "keywords": "teka,teki,combate,silang,kite,tukang ledeng,putar,logika,teka-teki,asah otak,offline",
+   "old": "pipa,air,tukang ledeng,sambung,putar,logika,teka-teki,asah otak,pulau,panda,offline"
+  },
+  "it": {
+   "name": "Panda Falls: Puzzle d'acqua",
+   "subtitle": "Collega tubi, crea isole",
+   "keywords": "rompicapo,tubidy,sapone,acqualatina,offline,music,reminder,logica,idraulico,ruota,isola,relax",
+   "old": "tubi,acqua,idraulico,collega,ruota,logica,rompicapo,isola,panda,offline,relax"
+  },
+  "pl": {
+   "name": "Panda Falls: Wodna łamigłówka",
+   "subtitle": "Łącz rury, buduj wyspy",
+   "keywords": "woda,łamigłówki,ogień,przypomnienie,malowanie,hydraulik,obracaj,logika,wyspa,offline,relaks",
+   "old": "rury,woda,hydraulik,łącz,obracaj,logika,łamigłówka,wyspa,panda,offline,relaks"
+  },
+  "zh-Hant": {
+   "name": "Panda Falls: 引水解謎",
+   "subtitle": "連通水管，重建島嶼",
+   "keywords": "益智遊戲,水管工人,3,puzzle,水管,引水,連接,旋轉,邏輯,解謎,益智,燒腦,島嶼,熊貓,離線",
+   "old": "水管,引水,連接,旋轉,邏輯,解謎,益智,燒腦,島嶼,熊貓,離線"
+  },
+  "zh-Hans": {
+   "name": "Panda Falls: 引水解谜",
+   "subtitle": "连通水管，重建岛屿",
+   "keywords": "水管,益智游戏,引水,连接,旋转,逻辑,解谜,益智,烧脑,岛屿,熊猫,离线",
+   "old": "水管,引水,连接,旋转,逻辑,解谜,益智,烧脑,岛屿,熊猫,离线"
+  },
+  "pt-BR": {
+   "name": "Panda Falls: Quebra-cabeça",
+   "subtitle": "Ligue canos, crie ilhas",
+   "keywords": "águas,jogo,infantil,agua,cano,água,encanador,conectar,girar,lógica,ilha,offline",
+   "old": "cano,água,encanador,conectar,girar,lógica,quebra-cabeça,ilha,panda,offline,relaxar"
+  },
+  "es-MX": {
+   "name": "Panda Falls: Puzle de agua",
+   "subtitle": "Une tuberías, crea islas",
+   "keywords": "puzzle,rompecabezas,tuberias,juego,color,conectar,tubería,fontanero,girar,lógica,isla,sin conexión",
+   "old": "tubería,agua,fontanero,conectar,girar,lógica,puzle,rompecabezas,isla,panda,sin conexión"
+  },
+  "th": {
+   "name": "Panda Falls: พัซเซิลสายน้ำ",
+   "subtitle": "ต่อท่อ สร้างเกาะ",
+   "keywords": "เกมฝึกสมอง,เกมน้ำ,ท่อ,น้ำ,ปริศนา,ตรรกะ,แพนด้า,เกาะ",
+   "old": "ท่อ,น้ำ,ปริศนา,ตรรกะ,แพนด้า,เกาะ"
+  },
+  "ko": {
+   "name": "Panda Falls: 물길 퍼즐",
+   "subtitle": "파이프를 잇고 섬을 지어요",
+   "keywords": "두뇌,파이프,물,연결,배관,회전,논리,섬,판다,오프라인",
+   "old": "파이프,물,배관,연결,회전,논리,퍼즐,두뇌,섬,판다,오프라인"
+  },
+  "ru": {
+   "name": "Panda Falls: Водный пазл",
+   "subtitle": "Соедини трубы, оживи острова",
+   "keywords": "вода,головоломки,напоминание,водопровод,логика,головоломка,панда,остров",
+   "old": "трубы,вода,водопровод,логика,головоломка,панда,остров"
+  },
+  "de-DE": {
+   "name": "Panda Falls: Wasser-Puzzle",
+   "subtitle": "Rohre verbinden, Inseln bauen",
+   "keywords": "logikrätsel,rohr,klempner,drehen,logik,denkspiel,rätsel,insel,offline,entspannen",
+   "old": "rohr,wasser,klempner,verbinden,drehen,logik,denkspiel,rätsel,insel,panda,offline,entspannen"
+  },
+  "en-GB": {
+   "name": "Panda Falls: Water Puzzle",
+   "subtitle": "Connect pipes, build islands",
+   "keywords": "",
+   "old": null
+  }
+ },
+ "hushhoard": {
+  "en-US": {
+   "name": "Hush Hoard: Treasure Sort",
+   "subtitle": "Goods Sort & Triple Match",
+   "keywords": "sorting,master,timer,puzzle,color,design,organize,tidy,pixel,relax,shelf,calm",
+   "old": "organize,tidy,cozy,pixel,relax,shelf,dragon,hoard,offline,match3,puzzle,stack,sleepy,collect,calm"
+  },
+  "ru": {
+   "name": "Hush Hoard: Сортировка клада",
+   "subtitle": "Товары по полкам, три в ряд",
+   "keywords": "уютная,товаров,дом,дизайн,дома",
+   "old": null
+  },
+  "en-GB": {
+   "name": "Hush Hoard: Treasure Sort",
+   "subtitle": "Goods Sort & Triple Match",
+   "keywords": "challenge,spiele,offline,jeux,tripple,jogo,combinar,sortieren,tri",
+   "old": null
+  }
+ },
+ "sortelier": {
+  "en-US": {
+   "name": "Sortelier: Sort & Cook",
+   "subtitle": "Match-3, Merge & Food Puzzle",
+   "keywords": "goods sort,cooking games,sorting,triple,kitchen,chef,restaurant,recipe,shelf,organize,cozy,offline",
+   "old": "puzzle,cooking,food,recipe,shelf,kitchen,chef,restaurant,match 3,merge game,sorting game,no ads"
+  },
+  "es-ES": {
+   "name": "Sortelier: Ordena y Cocina",
+   "subtitle": "Match-3, fusión y cocina",
+   "keywords": "juego,ordenar,combinar,asmr,objetos,puzzle,rompecabezas,clasificar,cocinar,comida,recetas,chef",
+   "old": "puzzle,rompecabezas,clasificar,cocinar,comida,recetas,estantes,chef,restaurante,casual,fusionar"
+  },
+  "pt-BR": {
+   "name": "Sortelier: Organize e Cozinhe",
+   "subtitle": "Match-3, combine e cozinhe",
+   "keywords": "organizar,jogo,combinar,cozinhar,offline,rotina,comida,puzzle",
+   "old": "quebra-cabeça,puzzle,culinária,comida,receitas,prateleiras,chef,restaurante,casual,lógica,combinar"
+  },
+  "id": {
+   "name": "Sortelier: Susun & Masak",
+   "subtitle": "Match-3, merge & teka-teki",
+   "keywords": "sortir,masakan,barang,offline,game,puzzle,memasak,kuliner,makanan,resep,rak,dapur,koki",
+   "old": "game,puzzle,teka-teki,memasak,kuliner,makanan,resep,rak,dapur,koki,restoran,gabung,santai,otak"
+  },
+  "pl": {
+   "name": "Sortelier: Sortuj i Gotuj",
+   "subtitle": "Match-3, merge i gotowanie",
+   "keywords": "sortowanie,towarów,gra,układanki,układanka,łamigłówka,jedzenie,przepisy,półki,kuchnia,casual",
+   "old": "układanka,łamigłówka,gotowanie,jedzenie,przepisy,półki,kuchnia,restauracja,logiczna,casual,kucharz"
+  },
+  "tr": {
+   "name": "Sortelier: Sırala ve Pişir",
+   "subtitle": "Match-3, birleştir, yemek",
+   "keywords": "eşleştirme,sıralama,oyunları,eşya,bulmacası,bulmaca,tarif,raf,mutfak,şef,restoran",
+   "old": "bulmaca,yemek,tarif,raf,mutfak,şef,restoran,eşleştirme,birleştir,zeka,aşçı,oyun,kafe,müşteri,casual"
+  },
+  "ja": {
+   "name": "Sortelier：仕分けて料理",
+   "subtitle": "3マッチ・マージ・料理パズル",
+   "keywords": "3マッチパズル,料理ゲーム無料,仕分け,パズル,料理,ゲーム,レシピ,キッチン,シェフ,レストラン,ソート,脳トレ,カジュアル,食べ物,整理整頓,ほのぼの",
+   "old": "仕分け,パズル,料理,ゲーム,レシピ,キッチン,シェフ,レストラン,ソート,マージ,3マッチ,脳トレ,カジュアル,食べ物,整理整頓,ほのぼの"
+  },
+  "vi": {
+   "name": "Sortelier: Xếp Đồ & Nấu Ăn",
+   "subtitle": "Xếp 3, gộp đồ, giải đố ăn",
+   "keywords": "sắp,ghép,hàng,sắp xếp,phân loại,giải đố,nấu ăn,món ăn,công thức,đầu bếp,kệ",
+   "old": "sắp xếp,phân loại,giải đố,nấu ăn,món ăn,công thức,đầu bếp,nhà bếp,nhà hàng,xếp đồ,kệ,thư giãn,gộp"
+  },
+  "fr-FR": {
+   "name": "Sortelier: Trie et Cuisine",
+   "subtitle": "Match-3, fusion et cuisine",
+   "keywords": "jeu,tri,chef,puzzle,casse-tête,recettes,étagères,restaurant,nourriture,logique,casual,boulangerie",
+   "old": "puzzle,casse-tête,recettes,étagères,chef,restaurant,nourriture,fusion,logique,casual,boulangerie"
+  },
+  "ko": {
+   "name": "Sortelier: 정리하고 요리해요",
+   "subtitle": "매치3·머지·요리 퍼즐",
+   "keywords": "정리,물건,매치3퍼즐,캔디,관리,수납,농장,3d,음식,레시피,주방,셰프,식당,정렬,두뇌,캐주얼,힐링,쿠킹,분류,선반",
+   "old": "정리,퍼즐,요리,음식,레시피,주방,셰프,식당,정렬,머지,매치3,두뇌,캐주얼,힐링,쿠킹,분류,선반"
+  },
+  "hi": {
+   "name": "Sortelier: सॉर्ट और कुकिंग",
+   "subtitle": "मैच 3, मर्ज और फूड पज़ल",
+   "keywords": "पहेली,खाना बनाना,कुकिंग गेम,रेसिपी,रसोई,शेफ,रेस्टोरेंट,फूड गेम,दिमागी खेल,मैच 3",
+   "old": "सॉर्ट,पहेली,पज़ल,खाना बनाना,कुकिंग गेम,रेसिपी,रसोई,शेफ,रेस्टोरेंट,फूड गेम,दिमागी खेल,मैच 3,मर्ज"
+  },
+  "ar-SA": {
+   "name": "Sortelier: رتب واطبخ",
+   "subtitle": "ماتش 3 ودمج وألغاز الطعام",
+   "keywords": "ترتيب,طبخ,فرز,العاب,ثلاثة,بدون,طبخة,منزل,طبخات,الأغراض,وصفات,الألوان,لغز",
+   "old": "ترتيب,لغز,ألغاز,طبخ,طعام,وصفات,مطبخ,شيف,مطعم,فرز,تسلية,عقل,لعبة طبخ,لعبة ترتيب,رفوف"
+  },
+  "ru": {
+   "name": "Sortelier: сортируй и готовь",
+   "subtitle": "Три в ряд, мерж и пазлы с едой",
+   "keywords": "сортировка,готовка,еды,товаров,дом,дизайн,дома,головоломка,еда,рецепты,полки,кухня,шеф",
+   "old": "головоломка,готовка,еда,рецепты,полки,кухня,шеф,ресторан,три в ряд,мерж,логика,без рекламы"
+  },
+  "it": {
+   "name": "Sortelier: Ordina e Cucina",
+   "subtitle": "Match-3, unisci e cucina",
+   "keywords": "gioco,cucinare,puzzle,oggetti,rompicapo,ricette,cibo,scaffali,chef,ristorante,casual,logica",
+   "old": "puzzle,rompicapo,ricette,cibo,scaffali,chef,ristorante,unisci,casual,logica,cuoco,pasticceria"
+  },
+  "zh-Hans": {
+   "name": "Sortelier：整理与烹饪",
+   "subtitle": "三消、合成、美食益智",
+   "keywords": "烹饪游戏,分类,益智,烹饪,美食,食谱,货架,厨房,厨师,餐厅,消除,休闲,烧脑,整理,做饭,模拟经营",
+   "old": "分类,益智,烹饪,美食,食谱,货架,厨房,厨师,餐厅,消除,合成,休闲,烧脑,整理,做饭,三消,模拟经营"
+  },
+  "de-DE": {
+   "name": "Sortelier: Sortieren & Kochen",
+   "subtitle": "Match-3, Merge & Koch-Rätsel",
+   "keywords": "kochspiele,spiele,waren,sortierspiele,sortierspiel,kochspiel,spiel,essen",
+   "old": "Puzzle,Denkspiel,Rätsel,Sortierspiel,Kochspiel,Essen,Rezepte,Regal,Küche,Restaurant,Merge,Casual"
+  },
+  "th": {
+   "name": "Sortelier: เรียงของ ทำอาหาร",
+   "subtitle": "แมตช์ 3 เมิร์จ ปริศนาอาหาร",
+   "keywords": "เกมทำอาหาร,เกมจัดของ,ปริศนา,อาหาร,สูตรอาหาร,เชฟ,ร้านอาหาร,ห้องครัว,จับคู่,เกมสมอง,คัดแยก",
+   "old": "เรียงของ,ปริศนา,ทำอาหาร,อาหาร,สูตรอาหาร,เชฟ,ร้านอาหาร,ห้องครัว,จับคู่,เกมสมอง,คัดแยก,ผ่อนคลาย"
+  },
+  "es-MX": {
+   "name": "Sortelier: Ordena y Cocina",
+   "subtitle": "Match-3, fusión y cocina",
+   "keywords": "juego,combinar,ordenar,asmr,objetos,puzzle,rompecabezas,clasificar,cocinar,comida,recetas,chef",
+   "old": "puzzle,rompecabezas,clasificar,cocinar,comida,recetas,estantes,chef,restaurante,casual,fusionar"
+  },
+  "zh-Hant": {
+   "name": "Sortelier：整理與烹飪",
+   "subtitle": "三消、合成、美食益智",
+   "keywords": "料理遊戲,分類,益智,烹飪,美食,食譜,貨架,廚房,廚師,餐廳,消除,休閒,燒腦,整理,做菜,模擬經營",
+   "old": "分類,益智,烹飪,美食,食譜,貨架,廚房,廚師,餐廳,消除,合成,休閒,燒腦,整理,做菜,三消,模擬經營"
+  },
+  "en-GB": {
+   "name": "Sortelier: Sort & Cook",
+   "subtitle": "Match-3, Merge & Food Puzzle",
+   "keywords": "sort games,cooking game,goods,tidy,organise,shelves,cafe,baking,bakery,diner,relaxing,casual,brain",
+   "old": null
+  }
+ },
+ "hearthmend": {
+  "en-US": {
+   "name": "Hearthmend: Merge Village",
+   "subtitle": "Cozy Farm & Town Builder",
+   "keywords": "merge games,home design,decorate,garden,makeover,renovate,pixel,offline,story,quest,craft,island",
+   "old": "farm,garden,decorate,pixel,relax,offline,story,home,makeover,quest,fantasy,renovate,craft,island"
+  },
+  "es-ES": {
+   "name": "Hearthmend: Aldea de fusión",
+   "subtitle": "Granja acogedora y construir",
+   "keywords": "juego,decorar,casas,relajante,fusionar,pop,ordenar,combinar,pixel,puzle,huerto,reformar,offline",
+   "old": "fusionar,combinar,pixel,puzle,huerto,casa,reformar,decorar,relajante,offline,historia,isla,pueblo"
+  },
+  "ja": {
+   "name": "Hearthmend: マージ村",
+   "subtitle": "のんびり農場と村づくりパズル",
+   "keywords": "農場ゲーム,マージ,癒し,デコ,合成,ドット絵,ピクセル,箱庭,農園,ガーデニング,家,リフォーム,オフライン,ストーリー,島,スローライフ,経営,育成,街",
+   "old": "合成,ドット絵,ピクセル,箱庭,農園,ガーデニング,家,リフォーム,デコ,癒し,オフライン,ストーリー,島,スローライフ,経営,育成,街"
+  },
+  "fr-FR": {
+   "name": "Hearthmend : Village fusion",
+   "subtitle": "Ferme cosy et construction",
+   "keywords": "jeu,décoration,maison,idle,fusionner,combiner,pixel,puzzle,jardin,rénover,déco,détente,horsligne,île",
+   "old": "fusionner,combiner,pixel,puzzle,jardin,maison,rénover,déco,détente,horsligne,histoire,île,quête"
+  },
+  "ru": {
+   "name": "Hearthmend: Деревня слияний",
+   "subtitle": "Уютная ферма и стройка города",
+   "keywords": "дизайн,дома,мердж,hay,остров,соединять,объединять,пиксель,головоломка,сад,огород,дом,ремонт",
+   "old": "соединять,объединять,пиксель,головоломка,сад,огород,дом,ремонт,дизайн,спокойная,оффлайн,история"
+  },
+  "it": {
+   "name": "Hearthmend: Villaggio fusioni",
+   "subtitle": "Fattoria e costruzioni relax",
+   "keywords": "gioco,arredare,rilassante,unire,combinare,pixel,puzzle,giardino,ristrutturare,decorare",
+   "old": "unire,combinare,pixel,puzzle,giardino,casa,ristrutturare,decorare,offline,storia,isola,città,design"
+  },
+  "ko": {
+   "name": "Hearthmend: 머지 마을",
+   "subtitle": "힐링 농장과 마을 꾸미기 퍼즐",
+   "keywords": "농장,농업,방치형,합성,병합,도트,픽셀,정원,농사,집,리모델링,인테리어,편안한,오프라인,스토리,섬,경영,건설,캐주얼,도시",
+   "old": "합성,병합,도트,픽셀,정원,농사,집,리모델링,인테리어,편안한,오프라인,스토리,섬,경영,건설,캐주얼,도시"
+  },
+  "pl": {
+   "name": "Hearthmend: Wioska łączenia",
+   "subtitle": "Przytulna farma i budowa",
+   "keywords": "gra,łączenie,scalanie,piksel,łamigłówka,ogród,dom,remont,dekoracje,relaks,offline,historia,wyspa",
+   "old": "scalanie,piksel,łamigłówka,ogród,dom,remont,dekoracje,relaks,offline,historia,wyspa,miasto,projekt"
+  },
+  "uk": {
+   "name": "Hearthmend: Село злиття",
+   "subtitle": "Затишна ферма і будівництво",
+   "keywords": "симулятор,з'єднувати,об'єднувати,піксель,головоломка,сад,город,дім,ремонт,дизайн,спокійна,офлайн",
+   "old": "з'єднувати,об'єднувати,піксель,головоломка,сад,город,дім,ремонт,дизайн,спокійна,офлайн,історія"
+  },
+  "zh-Hans": {
+   "name": "Hearthmend：合成小村",
+   "subtitle": "治愈农场与小镇建造",
+   "keywords": "治愈游戏,农场,合成,装修,合并,像素,益智,田园,花园,房屋,设计,休闲,离线,剧情,岛屿,经营,模拟,种田,小屋,温馨",
+   "old": "合并,像素,益智,田园,花园,房屋,装修,设计,休闲,离线,剧情,岛屿,经营,模拟,种田,小屋,温馨"
+  },
+  "de-DE": {
+   "name": "Hearthmend: Merge-Dorf",
+   "subtitle": "Gemütliche Farm & Stadtbau",
+   "keywords": "spiele,haus,dekorieren,bauernhof,spiel,zusammenführen,kombinieren,pixel,puzzle,garten,renovieren",
+   "old": "zusammenführen,kombinieren,pixel,puzzle,garten,haus,renovieren,deko,entspannen,offline,geschichte"
+  },
+  "tr": {
+   "name": "Hearthmend: Birleştirme Köyü",
+   "subtitle": "Huzurlu çiftlik ve kasaba",
+   "keywords": "dekorasyon,oyunları,rahatlatıcı,oyunlar,tasarım,oyun,mini,dekorasyonu,zeka,eşleştir,piksel,ev",
+   "old": "eşleştir,piksel,bulmaca,bahçe,ev,tadilat,dekor,rahatla,çevrimdışı,hikaye,ada,inşa,tasarım,macera"
+  },
+  "pt-BR": {
+   "name": "Hearthmend: Vila de fusão",
+   "subtitle": "Fazenda aconchegante e obras",
+   "keywords": "jogo,decorar,relaxante,mesclar,fundir,combinar,pixel,quebra-cabeça,jardim,reforma,ilha",
+   "old": "fundir,combinar,pixel,quebra-cabeça,jardim,casa,reforma,decorar,relaxar,offline,história,ilha,cidade"
+  },
+  "en-GB": {
+   "name": "Hearthmend: Merge Village",
+   "subtitle": "Cozy Farm & Town Builder",
+   "keywords": "merge 2,merging,cosy,village builder,restore,house,decor,farming,harvest,magic,fantasy,idle,casual",
+   "old": null
+  }
+ },
+ "harvesthollow": {
+  "en-US": {
+   "name": "Harvest Hollow: Cozy Farm",
+   "subtitle": "Farm & Mine Pixel Adventure",
+   "keywords": "farming,harvest,village,animals,crops,idle,chests,garden,simulator,pets,rpg,cozy games,offline",
+   "old": "farm,farming,harvest,village,animals,crops,cozy,idle,mine,chests,garden,simulator,pets,pixel,rpg"
+  },
+  "fr-FR": {
+   "name": "Harvest Hollow",
+   "subtitle": "Ferme cosy et aventure minière",
+   "keywords": "jeu,idle,île,récolte,village,animaux,cultures,mine,coffres,jardin,simulation,pixel,rpg,fermier",
+   "old": "ferme,récolte,village,animaux,cultures,cosy,mine,coffres,jardin,simulation,pixel,rpg,fermier"
+  },
+  "pt-BR": {
+   "name": "Harvest Hollow",
+   "subtitle": "Fazenda aconchegante e mina",
+   "keywords": "jogo,relaxante,idle,tycoon,colheita,vila,animais,plantação,horta,baús,simulador,pets,pixel,rpg",
+   "old": "fazenda,colheita,vila,animais,plantação,horta,mina,baús,simulador,pets,pixel,rpg,fazendeiro"
+  },
+  "th": {
+   "name": "Harvest Hollow",
+   "subtitle": "ฟาร์มอบอุ่นและผจญภัยเหมือง",
+   "keywords": "เกมฟาร์ม,เกมเกาะ,เกมผ่อนคลาย,idle,ฟาร์ม,ปลูกผัก,เก็บเกี่ยว,หมู่บ้าน,สัตว์,เหมือง,หีบ,จำลอง,pixel,rpg",
+   "old": "ฟาร์ม,ปลูกผัก,เก็บเกี่ยว,หมู่บ้าน,สัตว์,เหมือง,หีบ,จำลอง,pixel,rpg,farm"
+  },
+  "vi": {
+   "name": "Harvest Hollow",
+   "subtitle": "Nông trại ấm cúng và hầm mỏ",
+   "keywords": "đảo,rồng,thư,giãn,nhàn,rỗi,tiền,nông trại,trồng trọt,thu hoạch,làng,động vật,hầm mỏ,rương,mô phỏng",
+   "old": "nông trại,trồng trọt,thu hoạch,làng,động vật,hầm mỏ,rương,mô phỏng,pixel,rpg,farm"
+  },
+  "de-DE": {
+   "name": "Harvest Hollow",
+   "subtitle": "Gemütliche Farm und Mine",
+   "keywords": "spiele,idle,insel,spiel,bauernhof,ernte,dorf,tiere,garten,gemütlich,truhen,simulation,pixel,rpg",
+   "old": "farm,bauernhof,ernte,dorf,tiere,garten,gemütlich,mine,truhen,simulation,pixel,rpg,landwirtschaft"
+  },
+  "zh-Hans": {
+   "name": "Harvest Hollow",
+   "subtitle": "温馨农场与矿洞冒险",
+   "keywords": "治愈游戏,岛屿,放置,农场,种田,收获,村庄,动物,牧场,矿洞,宝箱,模拟,宠物,像素,rpg,休闲",
+   "old": "农场,种田,收获,村庄,动物,牧场,矿洞,宝箱,模拟,宠物,像素,RPG,休闲"
+  },
+  "tr": {
+   "name": "Harvest Hollow",
+   "subtitle": "Sıcak çiftlik ve maden",
+   "keywords": "oyunlar,rahatlatıcı,idle,ada,oyun,mini,hasat,köy,hayvanlar,tarla,bahçe,sandık,simülasyon,evcil",
+   "old": "çiftlik,hasat,köy,hayvanlar,tarla,bahçe,maden,sandık,simülasyon,evcil,pixel,rpg,çiftçi"
+  },
+  "ko": {
+   "name": "Harvest Hollow",
+   "subtitle": "아늑한 농장과 광산 모험",
+   "keywords": "방치형,힐링,농장,rpg,섬,키우기,고양이,농업,농사,수확,마을,동물,밭,상자,시뮬레이션,펫,픽셀",
+   "old": "농장,농사,수확,마을,동물,밭,광산,상자,시뮬레이션,펫,픽셀,RPG,힐링"
+  },
+  "es-ES": {
+   "name": "Harvest Hollow",
+   "subtitle": "Granja acogedora y minas",
+   "keywords": "juego,relajante,idle,pop,tycoon,cosecha,pueblo,animales,cultivos,huerto,mina,cofres,simulador,pixel",
+   "old": "granja,cosecha,pueblo,animales,cultivos,huerto,mina,cofres,simulador,mascotas,pixel,rpg,granjero"
+  },
+  "it": {
+   "name": "Harvest Hollow",
+   "subtitle": "Fattoria accogliente e miniera",
+   "keywords": "gioco,rilassante,idle,tycoon,raccolto,villaggio,animali,coltivazioni,orto,forzieri,simulatore,pixel",
+   "old": "fattoria,raccolto,villaggio,animali,coltivazioni,orto,miniera,forzieri,simulatore,pixel,rpg"
+  },
+  "hi": {
+   "name": "Harvest Hollow",
+   "subtitle": "आरामदायक खेत और खदान",
+   "keywords": "खेती,फसल,गाँव,जानवर,संदूक,सिम्युलेटर,pixel,rpg",
+   "old": "खेती,खेत,फसल,गाँव,जानवर,खदान,संदूक,सिम्युलेटर,farm,pixel,rpg"
+  },
+  "ja": {
+   "name": "Harvest Hollow",
+   "subtitle": "ほのぼの農場と鉱山の冒険",
+   "keywords": "放置ゲーム,農場ゲーム,癒し,農場,牧場,収穫,村,動物,畑,鉱山,宝箱,シミュレーション,ペット,ドット絵,rpg,スローライフ",
+   "old": "農場,牧場,収穫,村,動物,畑,鉱山,宝箱,シミュレーション,ペット,ドット絵,RPG,スローライフ"
+  },
+  "pl": {
+   "name": "Harvest Hollow",
+   "subtitle": "Przytulna farma i kopalnia",
+   "keywords": "gra,idle,gospodarstwo,zbiory,wieś,zwierzęta,ogród,skrzynie,symulator,pixel,rpg",
+   "old": "farma,gospodarstwo,zbiory,wieś,zwierzęta,ogród,kopalnia,skrzynie,symulator,pixel,rpg"
+  },
+  "ru": {
+   "name": "Harvest Hollow",
+   "subtitle": "Уютная ферма и приключения",
+   "keywords": "кликер,островок,остров,мечты,hay,фермер,урожай,деревня,животные,огород,шахта,сундуки,питомцы",
+   "old": "ферма,фермер,урожай,деревня,животные,огород,шахта,сундуки,симулятор,питомцы,уютная,пиксель,сад"
+  },
+  "zh-Hant": {
+   "name": "Harvest Hollow",
+   "subtitle": "溫馨農場與礦坑冒險",
+   "keywords": "療癒遊戲,農場,island,放置,種田,收穫,村莊,動物,牧場,礦坑,寶箱,模擬,寵物,像素,rpg,休閒",
+   "old": "農場,種田,收穫,村莊,動物,牧場,礦坑,寶箱,模擬,寵物,像素,RPG,休閒"
+  },
+  "en-GB": {
+   "name": "Harvest Hollow: Cozy Farm",
+   "subtitle": "Farm & Mine Pixel Adventure",
+   "keywords": "cosy,farming game,farm life,crafting,mining,ranch,valley,countryside,sim,relaxing,quests,cute",
+   "old": null
+  }
+ },
+ "dustbloom": {
+  "en-US": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Cozy Idle Island Crafting",
+   "keywords": "island games,craft,pixel,gather,mine,forge,fishing,adventure,casual,offline,farm,build,survival",
+   "old": "island,craft,pixel,cozy,idle,gather,mine,forge,fishing,adventure,casual,offline,farm,build"
+  },
+  "ru": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Пыль расцветает островами",
+   "keywords": "ферма,кликер,островок,уютная,остров,мечты,hay,крафт,пиксель,добыча,кузница,рыбалка,офлайн",
+   "old": "остров,крафт,пиксель,уютная,ферма,добыча,кузница,рыбалка,приключение,офлайн,стройка"
+  },
+  "es-ES": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Convierte el polvo en islas",
+   "keywords": "juego,relajante,granja,idle,pop,tycoon,isla,crafteo,pixel,recolectar,minería,forja,pesca,aventura",
+   "old": "isla,crafteo,pixel,relajante,idle,recolectar,minería,forja,pesca,aventura,offline,granja"
+  },
+  "zh-Hant": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "讓塵土開出花之島",
+   "keywords": "療癒遊戲,農場,放置,島嶼,製作,像素,療癒,採集,挖礦,鍛造,釣魚,冒險,離線",
+   "old": "島嶼,製作,像素,療癒,放置,採集,挖礦,鍛造,釣魚,冒險,離線,農場"
+  },
+  "pt-BR": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Transforme pó em ilhas em flor",
+   "keywords": "jogo,fazenda,relaxante,idle,tycoon,ilha,craft,pixel,coleta,mineração,forja,pesca,aventura,offline",
+   "old": "ilha,craft,pixel,relaxante,idle,coleta,mineração,forja,pesca,aventura,offline,fazenda"
+  },
+  "nl-NL": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Van stof naar bloei-eilanden",
+   "keywords": "boerderij,spellen,eiland,craften,pixel,gezellig,idle,verzamelen,mijnbouw,smeden,vissen,avontuur",
+   "old": "eiland,craften,pixel,gezellig,idle,verzamelen,mijnbouw,smeden,vissen,avontuur,offline,boerderij"
+  },
+  "ko": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "먼지를 꽃 피는 섬으로",
+   "keywords": "방치형,힐링,농장,rpg,섬,키우기,고양이,농업,제작,도트,방치,채집,채광,대장간,낚시,모험,오프라인",
+   "old": "섬,제작,도트,힐링,방치,채집,채광,대장간,낚시,모험,오프라인,농장"
+  },
+  "fr-FR": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "La poussière devient des îles",
+   "keywords": "jeu,ferme,idle,île,craft,pixel,récolte,mine,forge,pêche,aventure,hors ligne",
+   "old": "île,craft,pixel,cosy,idle,récolte,mine,forge,pêche,aventure,hors ligne,ferme"
+  },
+  "th": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "เปลี่ยนฝุ่นเป็นเกาะดอกไม้",
+   "keywords": "เกมเกาะ,เกมฟาร์ม,idle,เกมผ่อนคลาย,เกาะ,คราฟต์,พิกเซล,ผ่อนคลาย,เก็บของ,ขุดแร่,ตกปลา,ผจญภัย,ออฟไลน์",
+   "old": "เกาะ,คราฟต์,พิกเซล,ผ่อนคลาย,เก็บของ,ขุดแร่,ตกปลา,ผจญภัย,ออฟไลน์,ฟาร์ม"
+  },
+  "tr": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Tozu çiçekli adalara çevir",
+   "keywords": "oyunlar,çiftlik,rahatlatıcı,idle,ada,oyun,mini,üretim,piksel,rahat,toplama,maden,demirci",
+   "old": "ada,üretim,piksel,rahat,idle,toplama,maden,demirci,balıkçılık,macera,çevrimdışı,çiftlik"
+  },
+  "vi": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Biến bụi thành đảo nở hoa",
+   "keywords": "nông,trại,rồng,nhàn,rỗi,thư,giãn,tiền,chế tạo,pixel,thư giãn,idle,thu thập,đào mỏ,rèn,câu cá,offline",
+   "old": "đảo,chế tạo,pixel,thư giãn,idle,thu thập,đào mỏ,rèn,câu cá,phiêu lưu,offline,nông trại"
+  },
+  "zh-Hans": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "让尘土开出花之岛",
+   "keywords": "岛屿,治愈游戏,放置,农场,制作,像素,治愈,采集,挖矿,锻造,钓鱼,冒险,离线",
+   "old": "岛屿,制作,像素,治愈,放置,采集,挖矿,锻造,钓鱼,冒险,离线,农场"
+  },
+  "pl": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Zamień pył w kwitnące wyspy",
+   "keywords": "gra,farma,idle,wyspa,crafting,pixel,relaks,zbieranie,kopanie,kuźnia,wędkowanie,przygoda,offline",
+   "old": "wyspa,crafting,pixel,relaks,idle,zbieranie,kopanie,kuźnia,wędkowanie,przygoda,offline,farma"
+  },
+  "id": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Ubah debu jadi pulau mekar",
+   "keywords": "offline,santai,pertanian,idle,crafting,pixel,kumpul,tambang,tempa,memancing,petualangan,kebun",
+   "old": "pulau,crafting,pixel,santai,idle,kumpul,tambang,tempa,memancing,petualangan,offline,kebun"
+  },
+  "de-DE": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Aus Staub werden Blüteninseln",
+   "keywords": "spiele,idle,insel,spiel,bauernhof,crafting,pixel,gemütlich,sammeln,bergbau,schmiede,angeln",
+   "old": "insel,crafting,pixel,gemütlich,idle,sammeln,bergbau,schmiede,angeln,abenteuer,offline,farm"
+  },
+  "ar-SA": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "حوّل الغبار إلى جزر مزهرة",
+   "keywords": "مزرعة,جزيرة,تعدين,البقاء,العاب,بدون,لغز,صناعة,بكسل,هادئة,جمع,حدادة,صيد,مغامرة,بدون إنترنت",
+   "old": "جزيرة,صناعة,بكسل,هادئة,جمع,تعدين,حدادة,صيد,مغامرة,بدون إنترنت,مزرعة"
+  },
+  "it": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Dalla polvere, isole in fiore",
+   "keywords": "gioco,fattoria,rilassante,idle,tycoon,isola,crafting,pixel,raccolta,miniera,forgia,pesca,avventura",
+   "old": "isola,crafting,pixel,rilassante,idle,raccolta,miniera,forgia,pesca,avventura,offline,fattoria"
+  },
+  "sv": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Gör damm till blommande öar",
+   "keywords": "merge,idle,bondgård,ö,crafting,pixel,mysig,samla,gruva,smedja,fiske,äventyr,offline,gård,bygga",
+   "old": "ö,crafting,pixel,mysig,idle,samla,gruva,smedja,fiske,äventyr,offline,gård,bygga"
+  },
+  "uk": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Пил розквітає островами",
+   "keywords": "клікер,ферма,острів,авто,симулятор,крафт,піксель,затишна,добування,кузня,риболовля,пригода",
+   "old": "острів,крафт,піксель,затишна,ферма,добування,кузня,риболовля,пригода,офлайн,будівництво"
+  },
+  "ja": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "ちりを花咲く島に変えよう",
+   "keywords": "放置ゲーム,農場ゲーム,癒し,島,クラフト,ドット絵,放置,採集,採掘,鍛冶,釣り,冒険,オフライン,農場",
+   "old": "島,クラフト,ドット絵,癒し,放置,採集,採掘,鍛冶,釣り,冒険,オフライン,農場"
+  },
+  "en-GB": {
+   "name": "DUSTBLOOM: Island Bloom",
+   "subtitle": "Cozy Idle Island Crafting",
+   "keywords": "cosy,crafting,survival,islands,mining,forging,farming,explore,relaxing,idle games,builder,garden",
+   "old": null
+  }
+ },
+ "tidemark": {
+  "en-US": {
+   "name": "Tidemark: Menopause Tracker",
+   "subtitle": "Perimenopause & Hot Flash Log",
+   "keywords": "symptom,doctor,report,hrt,night sweats,period,cycle,diary,journal,hot flush,mood,sleep,hormone,women",
+   "old": "perimenopause,menopause,symptom,hot flush,flash,night sweats,period,cycle,HRT,GP,diary,log,report"
+  },
+  "pt-BR": {
+   "name": "Tidemark: diário da menopausa",
+   "subtitle": "Relatório para o seu médico",
+   "keywords": "perimenopausa,fogachos,sintomas,climatério,fogacho,calorão,ondas de calor,suor noturno,menstruação",
+   "old": "perimenopausa,climatério,fogacho,calorão,ondas de calor,suor noturno,menstruação,sintomas,hormônio"
+  },
+  "en-GB": {
+   "name": "Tidemark: Menopause Tracker",
+   "subtitle": "Symptom Report for Your GP",
+   "keywords": "perimenopausal,menopausal,symptoms,flushes,sweats,hormones,periods,anxiety,insomnia,joint pain",
+   "old": "perimenopause,menopause,symptom,hot flush,flash,night sweats,period,cycle,HRT,GP,diary,log,report"
+  },
+  "nl-NL": {
+   "name": "Tidemark: overgang bijhouden",
+   "subtitle": "Klachtenoverzicht voor je arts",
+   "keywords": "perimenopauze,opvliegers,menopauze,overgangsklachten,nachtzweten,menstruatie,cyclus,dagboek",
+   "old": "perimenopauze,menopauze,overgangsklachten,opvliegers,nachtzweten,menstruatie,cyclus,dagboek,hormonen"
+  },
+  "fi": {
+   "name": "Tidemark: vaihdevuosiseuranta",
+   "subtitle": "Oireraportti lääkärille",
+   "keywords": "perimenopaussi,vaihdevuodet,menopaussi,kuumat aallot,yöhikoilu,kuukautiset,kierto,oireet,hormonit",
+   "old": "perimenopaussi,vaihdevuodet,menopaussi,kuumat aallot,yöhikoilu,kuukautiset,kierto,oireet,hormonit"
+  },
+  "ja": {
+   "name": "Tidemark：更年期の症状記録",
+   "subtitle": "受診用の症状レポートを1枚に",
+   "keywords": "更年期,ホットフラッシュ記録,プレ更年期,閉経,ほてり,ホットフラッシュ,のぼせ,寝汗,生理,周期,日記,ホルモン,婦人科,pms,体調管理,生理不順,不眠,イライラ",
+   "old": "プレ更年期,閉経,ほてり,ホットフラッシュ,のぼせ,寝汗,生理,周期,日記,ホルモン,婦人科,PMS,体調管理,生理不順,不眠,イライラ"
+  },
+  "es-ES": {
+   "name": "Tidemark: diario de menopausia",
+   "subtitle": "Tus síntomas para el médico",
+   "keywords": "perimenopausia,sofocos,registro,premenopausia,bochornos,sudores,regla,ciclo,menstruación,hormonas",
+   "old": "perimenopausia,premenopausia,sofocos,bochornos,sudores,regla,ciclo,menstruación,hormonas,climaterio"
+  },
+  "da": {
+   "name": "Tidemark: overgangsalder-log",
+   "subtitle": "Symptomrapport til lægen",
+   "keywords": "perimenopause,klimakteriet,menopause,hedeture,nattesved,menstruation,cyklus,gener,symptomer",
+   "old": "perimenopause,klimakteriet,menopause,hedeture,nattesved,menstruation,cyklus,gener,symptomer,dagbog"
+  },
+  "it": {
+   "name": "Tidemark: diario menopausa",
+   "subtitle": "Resoconto per il tuo medico",
+   "keywords": "perimenopausa,vampate,sintomi,premenopausa,caldane,sudorazione,ciclo,mestruazioni,ormoni,climaterio",
+   "old": "perimenopausa,premenopausa,vampate,caldane,sudorazione,ciclo,mestruazioni,sintomi,ormoni,climaterio"
+  },
+  "zh-Hans": {
+   "name": "Tidemark：更年期症状记录",
+   "subtitle": "给医生看的一页症状报告",
+   "keywords": "更年期,围绝经期,绝经,潮热,盗汗,月经,周期,日记,激素,妇科,经期,失眠,出汗,女性健康,停经,情绪低落",
+   "old": "围绝经期,绝经,潮热,盗汗,月经,周期,日记,激素,妇科,经期,失眠,出汗,女性健康,停经,情绪低落"
+  },
+  "ko": {
+   "name": "Tidemark: 갱년기 증상 기록",
+   "subtitle": "진료용 한 장 증상 리포트",
+   "keywords": "안면홍조,트래커,폐경,완경,홍조,식은땀,생리,주기,일기,호르몬,산부인과,월경,불면,우울,여성건강,pms,열감",
+   "old": "폐경,완경,안면홍조,홍조,식은땀,생리,주기,일기,호르몬,산부인과,월경,불면,우울,여성건강,PMS,열감"
+  },
+  "no": {
+   "name": "Tidemark: overgangsdagbok",
+   "subtitle": "Plagerapport til legen",
+   "keywords": "perimenopause,overgangsalder,menopause,hetetokter,nattesvette,mens,syklus,plager,dagbok,hormoner",
+   "old": "perimenopause,overgangsalder,menopause,hetetokter,nattesvette,mens,syklus,plager,dagbok,hormoner"
+  },
+  "fr-FR": {
+   "name": "Tidemark : suivi ménopause",
+   "subtitle": "Résumé à montrer au médecin",
+   "keywords": "périménopause,bouffées,chaleur,menopause,règles,préménopause,bouffée,sueurs,cycle",
+   "old": "périménopause,préménopause,bouffée,chaleur,sueurs,règles,cycle,symptômes,journal,hormones,THS,gynéco"
+  },
+  "pl": {
+   "name": "Tidemark: dziennik menopauzy",
+   "subtitle": "Raport objawów dla lekarza",
+   "keywords": "perimenopauza,menopauza,klimakterium,przekwitanie,uderzenia gorąca,ciepła,nocne poty,htz,miesiączka",
+   "old": "perimenopauza,menopauza,klimakterium,przekwitanie,uderzenia gorąca,ciepła,nocne poty,HTZ,miesiączka"
+  },
+  "tr": {
+   "name": "Tidemark: Menopoz Takibi",
+   "subtitle": "Doktorun için belirti raporu",
+   "keywords": "perimenopoz,klimakteryum,sıcak basması,ateş basması,gece terlemesi,adet,regl,döngü,günlük,hormon",
+   "old": "perimenopoz,klimakteryum,sıcak basması,ateş basması,gece terlemesi,adet,regl,döngü,günlük,hormon"
+  },
+  "sv": {
+   "name": "Tidemark: klimakteriedagbok",
+   "subtitle": "Besvärsrapport till läkaren",
+   "keywords": "klimakteriet,perimenopause,perimenopaus,värmevallningar,périménopause,ménopause,dagbok,mens",
+   "old": "perimenopaus,klimakteriet,övergångsåldern,menopaus,värmevallningar,vallningar,nattsvettningar,mens"
+  },
+  "de-DE": {
+   "name": "Tidemark: Wechseljahre-Tracker",
+   "subtitle": "Bericht für deinen Arzttermin",
+   "keywords": "perimenopause,hitzewallungen,périménopause,ménopause,menopause,hitzewallung,nachtschweiß,periode",
+   "old": "Perimenopause,Menopause,Hitzewallung,Nachtschweiß,Periode,Zyklus,Hormontherapie,Tagebuch,Beschwerden"
+  },
+  "ru": {
+   "name": "Tidemark: дневник менопаузы",
+   "subtitle": "Отчет о симптомах для врача",
+   "keywords": "приливы,менопауза,отливы,климакс,перименопауза,потливость,месячные,цикл,гормоны,згт,гинеколог,трекер",
+   "old": "перименопауза,климакс,приливы,потливость,месячные,цикл,гормоны,ЗГТ,гинеколог,бессонница,трекер,ПМС"
+  }
+ },
+ "zenhab": {
+  "en-US": {
+   "name": "ZenHab: Daily Habit Tracker",
+   "subtitle": "Routine Planner, Streaks & Pet",
+   "keywords": "to do list,widget,reminder,goal,checklist,self care,mood,timer,journal,water,adhd,quit,bad,builder",
+   "old": "goal,widget,self,care,mood,reminder,checklist,adhd,quit,bad,builder,timer,journal,water,watch,health"
+  },
+  "hi": {
+   "name": "ZenHab: आदत ट्रैकर",
+   "subtitle": "दिनचर्या, स्ट्रीक और पालतू",
+   "keywords": "आदतें,प्लानर,रोज़,लक्ष्य,रिमाइंडर,विजेट,मूड,टाइमर,पानी,डायरी,वॉच,सेहत,छोड़ें",
+   "old": "आदतें,प्लानर,रोज़,लक्ष्य,रिमाइंडर,विजेट,मूड,टाइमर,पानी,डायरी,वॉच,सेहत,छोड़ें"
+  },
+  "pt-BR": {
+   "name": "ZenHab: hábitos e rotina",
+   "subtitle": "Sequências, metas e bichinho",
+   "keywords": "habito,rastreador,planner,diario,lembrete,widget,humor,timer",
+   "old": "habito,rastreador,planner,diario,lembrete,widget,humor,timer,agua,objetivos,parar,saude,relogio"
+  },
+  "it": {
+   "name": "ZenHab: tracker abitudini",
+   "subtitle": "Routine, serie e cucciolo",
+   "keywords": "cose,fare,agenda,promemoria,abitudine,planner,quotidiano,obiettivi,widget,umore,timer,acqua",
+   "old": "abitudine,planner,quotidiano,obiettivi,promemoria,widget,umore,timer,acqua,diario,smettere,salute"
+  },
+  "id": {
+   "name": "ZenHab: Pelacak Kebiasaan",
+   "subtitle": "Rutinitas, streak & peliharaan",
+   "keywords": "daftar,tugas,planner,harian,target,pengingat,widget,timer,air,jurnal,berhenti,sehat,checklist",
+   "old": "planner,harian,target,pengingat,widget,mood,timer,air,jurnal,berhenti,sehat,checklist,jam,hewan"
+  },
+  "pl": {
+   "name": "ZenHab: tracker nawyków",
+   "subtitle": "Rutyna, serie i zwierzak",
+   "keywords": "nawyki,zadań,nawyk,planer,codzienne,cele,przypomnienie,widżet,nastrój,timer,woda,dziennik",
+   "old": "nawyk,planer,codzienne,cele,przypomnienie,widżet,nastrój,timer,woda,dziennik,zegarek,rzucić,zdrowie"
+  },
+  "es-ES": {
+   "name": "ZenHab: hábitos y rutinas",
+   "subtitle": "Rachas, metas y tu mascota",
+   "keywords": "tareas,diarios,habitos,checklist,habito,planificador,diario,recordatorio,agua",
+   "old": "habito,tracker,planificador,diario,recordatorio,widget,animo,temporizador,agua,dejar,salud,reloj"
+  },
+  "ru": {
+   "name": "ZenHab: трекер привычек",
+   "subtitle": "Режим дня, серии и питомец",
+   "keywords": "привычки,список,дел,рутина,планер,виджет,привычка,ежедневник,цель,настроение,таймер,вода",
+   "old": "привычка,рутина,планер,ежедневник,цель,настроение,таймер,напоминание,вода,здоровье,бросить,часы"
+  },
+  "zh-Hans": {
+   "name": "ZenHab：习惯打卡",
+   "subtitle": "日常习惯、连续打卡与养宠物",
+   "keywords": "待办,习惯,日常,自律,计划,日程,目标,提醒,小组件,效率,喝水,早起,日记,背单词,手表,心情,计时,戒烟,健康",
+   "old": "自律,计划,日程,目标,提醒,小组件,效率,喝水,早起,日记,背单词,手表,心情,计时,戒烟,健康"
+  },
+  "ja": {
+   "name": "ZenHab：習慣トラッカー",
+   "subtitle": "毎日のルーティンと育つペット",
+   "keywords": "todoリスト,ルーティン,習慣,記録,目標,リマインダー,継続,ウィジェット,気分,水分,早起き,日課,単語,ウォッチ,禁煙,健康",
+   "old": "習慣,記録,目標,リマインダー,継続,ウィジェット,気分,タイマー,水分,早起き,日課,単語,ウォッチ,禁煙,健康"
+  },
+  "tr": {
+   "name": "ZenHab: Alışkanlık Takibi",
+   "subtitle": "Rutin, seri ve evcil hayvan",
+   "keywords": "yapılacaklar,günlük,listesi,takip,bakımı,planlayıcı,hedef,hatırlatıcı,widget,ruh hali,su,saat",
+   "old": "planlayıcı,günlük,hedef,hatırlatıcı,widget,ruh hali,zamanlayıcı,su,ajanda,saat,bırakmak,sağlık,liste"
+  },
+  "de-DE": {
+   "name": "ZenHab: Gewohnheitstracker",
+   "subtitle": "Routine, Serien & Haustier",
+   "keywords": "gewohnheiten,planner,routinen,to-do,planer,ziele,gewohnheit,täglich,timer",
+   "old": "gewohnheit,planer,täglich,ziele,erinnerung,stimmung,timer,wasser,tagebuch,aufhören,gesundheit,uhr"
+  },
+  "fr-FR": {
+   "name": "ZenHab : suivi d'habitudes",
+   "subtitle": "Routines, séries et compagnon",
+   "keywords": "tâches,organisateur,habitude,planning,quotidien,objectifs,rappel,widget,humeur,eau",
+   "old": "habitude,planning,quotidien,objectifs,rappel,widget,humeur,minuteur,eau,journal,montre,arrêter,santé"
+  },
+  "ko": {
+   "name": "ZenHab: 습관 트래커",
+   "subtitle": "매일의 루틴, 연속 기록, 펫 키우기",
+   "keywords": "할일,위젯,타이머,체크리스트,목표,알림,기분,물마시기,일찍,일기,플래너,단어,워치,금연,건강",
+   "old": "체크리스트,목표,알림,위젯,기분,타이머,물마시기,일찍,일기,플래너,단어,워치,금연,건강"
+  },
+  "en-GB": {
+   "name": "ZenHab: Daily Habit Tracker",
+   "subtitle": "Routine Planner, Streaks & Pet",
+   "keywords": "habits,routines,planner,todo,tasks,morning,evening,motivation,discipline,schedule,productivity,diary",
+   "old": null
+  }
+ },
+ "dawnwell": {
+  "en-US": {
+   "name": "Dawnwell: GLP-1 Pill Tracker",
+   "subtitle": "Dose Time, Wait Timer, Protein",
+   "keywords": "semaglutide,oral,rybelsus,orforglipron,reminder,weight loss,fasting,side effects,nausea,medication",
+   "old": "oral,semaglutide,rybelsus,orforglipron,reminder,weight,fasting,side effects,nausea,wegovy,foundayo"
+  },
+  "en-AU": {
+   "name": "Dawnwell: GLP-1 Pill Tracker",
+   "subtitle": "Dose time, wait timer, protein",
+   "keywords": "fasting,side effects,nausea",
+   "old": "oral,semaglutide,rybelsus,orforglipron,reminder,weight,fasting,side effects,nausea,wegovy,foundayo"
+  },
+  "it": {
+   "name": "Dawnwell: GLP-1 in compresse",
+   "subtitle": "Assunzione, attesa, proteine",
+   "keywords": "dimagrire,promemoria,farmaci,semaglutide,rybelsus,orforglipron,pillola,peso,digiuno,nausea",
+   "old": "semaglutide,rybelsus,orforglipron,pillola,promemoria,peso,digiuno,nausea,wegovy,foundayo"
+  },
+  "de-DE": {
+   "name": "Dawnwell: GLP-1 Tabletten",
+   "subtitle": "Einnahme, Wartezeit, Protein",
+   "keywords": "abnehmen,erinnerung,semaglutide,semaglutid,rybelsus,orforglipron",
+   "old": "semaglutid,rybelsus,orforglipron,abnehmen,erinnerung,gewicht,fasten,übelkeit,wegovy,foundayo"
+  },
+  "no": {
+   "name": "Dawnwell: GLP-1 tabletter",
+   "subtitle": "Inntak, ventetid, protein",
+   "keywords": "vektnedgang,semaglutide,pill,medisin,påminnelse,semaglutid,rybelsus,orforglipron,pille,vekt,faste",
+   "old": "semaglutid,rybelsus,orforglipron,pille,påminnelse,vekt,faste,kvalme,bivirkninger,wegovy,foundayo"
+  },
+  "pt-BR": {
+   "name": "Dawnwell: GLP-1 em comprimido",
+   "subtitle": "Horário, espera e proteína",
+   "keywords": "semaglutida,lembrete,remédio,tirzepatida,rybelsus,orforglipron,peso,jejum,náusea",
+   "old": "semaglutida,rybelsus,orforglipron,remédio,lembrete,peso,jejum,náusea,wegovy,foundayo"
+  },
+  "fr-CA": {
+   "name": "Dawnwell : suivi GLP-1 oral",
+   "subtitle": "Prise, attente, protéines",
+   "keywords": "sémaglutide,rybelsus,orforglipron,comprimé,rappel,poids,jeûne,nausée",
+   "old": "sémaglutide,rybelsus,orforglipron,comprimé,rappel,poids,jeûne,nausée,wegovy,foundayo"
+  },
+  "sv": {
+   "name": "Dawnwell: GLP-1 tabletter",
+   "subtitle": "Intag, väntetid, protein",
+   "keywords": "påminnelse,medicin,vikt,semaglutide,pill,semaglutid,rybelsus,orforglipron,piller,fasta",
+   "old": "semaglutid,rybelsus,orforglipron,piller,påminnelse,vikt,fasta,illamående,wegovy,foundayo"
+  },
+  "zh-Hans": {
+   "name": "Dawnwell：GLP-1 口服药记录",
+   "subtitle": "服药时间、等待计时、蛋白质",
+   "keywords": "吃药提醒,司美格鲁肽·替尔泊肽,glp-1,减肥,司美格鲁肽,口服,rybelsus,奥格列龙,orforglipron,服药,提醒,体重,空腹,恶心",
+   "old": "司美格鲁肽,口服,rybelsus,奥格列龙,orforglipron,服药,提醒,体重,空腹,恶心,副作用,日记,wegovy,foundayo"
+  },
+  "zh-Hant": {
+   "name": "Dawnwell：GLP-1 口服藥紀錄",
+   "subtitle": "服藥時間、等待計時、蛋白質",
+   "keywords": "吃藥提醒,減肥日記,glp-1,減肥記錄,protein,pill,司美格魯肽,口服,rybelsus,orforglipron,服藥,提醒,體重,空腹,噁心,副作用",
+   "old": "司美格魯肽,口服,rybelsus,orforglipron,服藥,提醒,體重,空腹,噁心,副作用,日記,wegovy,foundayo"
+  },
+  "fr-FR": {
+   "name": "Dawnwell : suivi GLP-1 oral",
+   "subtitle": "Prise, attente, protéines",
+   "keywords": "perte,poids,rappel,médicament,semaglutide,sémaglutide,rybelsus,orforglipron",
+   "old": "sémaglutide,rybelsus,orforglipron,comprimé,rappel,poids,jeûne,nausée,wegovy,foundayo"
+  },
+  "ja": {
+   "name": "Dawnwell：GLP-1錠の服用記録",
+   "subtitle": "服用時刻・待ち時間・タンパク質",
+   "keywords": "ダイエット,服薬,glp-1,セマグルチド,リベルサス,rybelsus,オルフォルグリプロン,リマインダー,体重,絶食,吐き気,副作用,記録",
+   "old": "glp-1,セマグルチド,リベルサス,rybelsus,オルフォルグリプロン,服薬,リマインダー,体重,絶食,吐き気,副作用,記録,wegovy,foundayo"
+  },
+  "ko": {
+   "name": "Dawnwell: GLP-1 알약 복용 기록",
+   "subtitle": "복용 시간, 대기 타이머, 단백질",
+   "keywords": "다이어트,복약,알림,식단,pill,세마글루타이드,리벨서스,rybelsus,오포글리프론,체중,공복,메스꺼움,부작용",
+   "old": "세마글루타이드,리벨서스,rybelsus,오포글리프론,복약,알림,체중,공복,메스꺼움,부작용,wegovy,foundayo"
+  },
+  "pl": {
+   "name": "Dawnwell: GLP-1 w tabletkach",
+   "subtitle": "Tabletka, czekanie, białko",
+   "keywords": "odchudzanie,semaglutyd,rybelsus,orforglipron,lek,przypomnienie,waga,post,nudności,skutki uboczne",
+   "old": "semaglutyd,rybelsus,orforglipron,lek,przypomnienie,waga,post,nudności,skutki uboczne,wegovy,foundayo"
+  },
+  "da": {
+   "name": "Dawnwell: GLP-1 tabletter",
+   "subtitle": "Indtag, ventetid, protein",
+   "keywords": "vægttab,semaglutid,rybelsus,orforglipron,pille,påmindelse,vægt,faste,kvalme,bivirkninger",
+   "old": "semaglutid,rybelsus,orforglipron,pille,påmindelse,vægt,faste,kvalme,bivirkninger,wegovy,foundayo"
+  },
+  "nl-NL": {
+   "name": "Dawnwell: GLP-1 tabletten",
+   "subtitle": "Inname, wachttijd, eiwit",
+   "keywords": "afvallen,medicijn,herinnering,semaglutide,rybelsus,orforglipron,pil,gewicht,vasten",
+   "old": "semaglutide,rybelsus,orforglipron,pil,herinnering,gewicht,vasten,misselijkheid,wegovy,foundayo"
+  },
+  "es-ES": {
+   "name": "Dawnwell: GLP-1 en pastilla",
+   "subtitle": "Toma, espera y proteína",
+   "keywords": "bajar,peso,recordatorio,semaglutida,rybelsus,orforglipron,comprimido,ayuno,náuseas,efectos",
+   "old": "semaglutida,rybelsus,orforglipron,comprimido,recordatorio,peso,ayuno,náuseas,efectos,wegovy,foundayo"
+  },
+  "en-GB": {
+   "name": "Dawnwell: GLP-1 Pill Tracker",
+   "subtitle": "Dose Time, Wait Timer, Protein",
+   "keywords": "tablet,tablets,meds,log,weight,loss,diary,reminders,alarm,medicine,fasted,sickness,diet,journal",
+   "old": "oral,semaglutide,rybelsus,orforglipron,reminder,weight,fasting,side effects,nausea,wegovy,foundayo"
+  },
+  "es-MX": {
+   "name": "Dawnwell: GLP-1 en pastilla",
+   "subtitle": "Toma, espera y proteína",
+   "keywords": "bajar,peso,recordatorio,semaglutide,semaglutida,rybelsus,orforglipron,comprimido,ayuno",
+   "old": "semaglutida,rybelsus,orforglipron,comprimido,recordatorio,peso,ayuno,náuseas,efectos,wegovy,foundayo"
+  },
+  "fi": {
+   "name": "Dawnwell: GLP-1-tabletit",
+   "subtitle": "Ottoaika, odotus, proteiini",
+   "keywords": "laihdutus,lääkemuistutus,glp-1,semaglutidi,rybelsus,orforglipron,lääke,muistutus,paino,paasto",
+   "old": "glp-1,semaglutidi,rybelsus,orforglipron,lääke,muistutus,paino,paasto,pahoinvointi,wegovy,foundayo"
+  },
+  "tr": {
+   "name": "Dawnwell: GLP-1 Tablet Takibi",
+   "subtitle": "Saat, bekleme süresi, protein",
+   "keywords": "kilo,verme,ilaç,hatırlatıcı,semaglutide,semaglutid,rybelsus,orforglipron,açlık",
+   "old": "semaglutid,rybelsus,orforglipron,ilaç,hatırlatıcı,kilo,açlık,bulantı,yan etki,günlük,wegovy,foundayo"
+  },
+  "pt-PT": {
+   "name": "Dawnwell: GLP-1 em comprimido",
+   "subtitle": "Horário, espera e proteína",
+   "keywords": "lembrete,remédio,semaglutido,rybelsus,orforglipron,medicamento,peso,jejum",
+   "old": "semaglutido,rybelsus,orforglipron,medicamento,lembrete,peso,jejum,náusea,efeitos,wegovy,foundayo"
+  },
+  "ru": {
+   "name": "Dawnwell: GLP-1 в таблетках",
+   "subtitle": "Приём, ожидание, белок",
+   "keywords": "похудение,напоминание,таблетки,глп-1,семаглутид,ребелсас,rybelsus,орфорглипрон,вес,натощак",
+   "old": "семаглутид,ребелсас,rybelsus,орфорглипрон,таблетки,напоминание,вес,натощак,тошнота,wegovy,foundayo"
+  }
+ },
+ "kinledger": {
+  "en-US": {
+   "name": "Kinledger: Caregiver Log",
+   "subtitle": "Elder Care Tracker for Family",
+   "keywords": "aging,parents,senior,eldercare,caregiving,siblings,expense,receipt,dementia,alzheimers,hsa,tax",
+   "old": "aging,parents,senior,eldercare,caregiving,siblings,expense,receipt,dementia,alzheimers,hsa,tax"
+  },
+  "ja": {
+   "name": "Kinledger: 介護記録",
+   "subtitle": "親の介護記録とお金の管理",
+   "keywords": "介護福祉士,過去問,介護,親,高齢者,記録,日記,家計,領収書,家族,レポート,認知症,母,父,通院,在宅介護",
+   "old": "介護,親,高齢者,記録,日記,家計,領収書,家族,レポート,認知症,母,父,通院,在宅介護"
+  },
+  "tr": {
+   "name": "Kinledger: Bakım Günlüğü",
+   "subtitle": "Ebeveyn bakım günlüğü",
+   "keywords": "bakıcı,yaşlı,günlük,harcama,fiş,aile,rapor,demans,anne,baba,saat",
+   "old": "yaşlı,günlük,harcama,fiş,aile,rapor,demans,anne,baba,saat,bakıcı"
+  },
+  "no": {
+   "name": "Kinledger: Omsorgslogg",
+   "subtitle": "Omsorgsdagbok for en forelder",
+   "keywords": "pårørende,eldre,dagbok,utgifter,kvitteringer,familie,rapport,demens,mamma,pappa,omsorg",
+   "old": "pårørende,eldre,dagbok,utgifter,kvitteringer,familie,rapport,demens,mamma,pappa,omsorg"
+  },
+  "fr-FR": {
+   "name": "Kinledger: Journal d’aidant",
+   "subtitle": "Journal d’aide à un parent",
+   "keywords": "âgés,personne âgée,dépenses,reçus,famille,rapport,démence,maman,papa,heures,soins",
+   "old": "aidant,personne âgée,dépenses,reçus,famille,rapport,démence,maman,papa,heures,soins"
+  },
+  "zh-Hant": {
+   "name": "Kinledger: 照護紀錄",
+   "subtitle": "照護父母的紀錄本",
+   "keywords": "長照,照護,看護,父母,長輩,紀錄,日記,開銷,收據,家人,報告,失智,媽媽,爸爸,時數",
+   "old": "照護,看護,父母,長輩,紀錄,日記,開銷,收據,家人,報告,失智,媽媽,爸爸,時數"
+  },
+  "ru": {
+   "name": "Kinledger: Дневник ухода",
+   "subtitle": "Дневник заботы о родителях",
+   "keywords": "пожилые,родители,уход,расходы,чеки,семья,отчёт,деменция,мама,папа,часы,сиделка,забота",
+   "old": "уход,пожилые,родители,расходы,чеки,семья,отчёт,деменция,мама,папа,часы,сиделка,забота"
+  },
+  "es-ES": {
+   "name": "Kinledger: Diario de cuidados",
+   "subtitle": "Diario de cuidados familiares",
+   "keywords": "cuidador,cuidadores,cuidadora,mayores,padres,gastos,recibos,familia,informe,demencia",
+   "old": "cuidador,mayores,padres,gastos,recibos,familia,informe,demencia,mamá,papá,horas"
+  },
+  "it": {
+   "name": "Kinledger: Diario di cura",
+   "subtitle": "Diario di cura per un genitore",
+   "keywords": "genitori,anziani,caregiver,spese,ricevute,famiglia,resoconto,demenza,mamma,papà,assistenza",
+   "old": "caregiver,anziani,genitori,spese,ricevute,famiglia,resoconto,demenza,mamma,papà,assistenza"
+  },
+  "zh-Hans": {
+   "name": "Kinledger: 照护记录",
+   "subtitle": "照护父母的记录本",
+   "keywords": "护理,照护,父母,老人,记录,日记,开销,收据,家人,报告,失智,妈妈,爸爸,时长",
+   "old": "照护,护理,父母,老人,记录,日记,开销,收据,家人,报告,失智,妈妈,爸爸,时长"
+  },
+  "uk": {
+   "name": "Kinledger: Щоденник догляду",
+   "subtitle": "Щоденник турботи про батьків",
+   "keywords": "догляд,літні,батьки,витрати,чеки,родина,звіт,деменція,мама,тато,години,турбота",
+   "old": "догляд,літні,батьки,витрати,чеки,родина,звіт,деменція,мама,тато,години,турбота"
+  },
+  "ko": {
+   "name": "Kinledger: 돌봄 기록",
+   "subtitle": "부모님 돌봄 기록",
+   "keywords": "간병인,간병,노인,일지,지출,영수증,가족,보고서,치매,엄마,아빠,시간",
+   "old": "간병,노인,일지,지출,영수증,가족,보고서,치매,엄마,아빠,시간"
+  },
+  "pt-BR": {
+   "name": "Kinledger: Diário de cuidador",
+   "subtitle": "Diário de cuidados com os pais",
+   "keywords": "cuidadores,idosos,despesas,recibos,família,relatório,demência,mãe,pai,horas",
+   "old": "idosos,despesas,recibos,família,relatório,demência,mãe,pai,horas"
+  },
+  "de-DE": {
+   "name": "Kinledger: Pflegetagebuch",
+   "subtitle": "Pflegetagebuch für Eltern",
+   "keywords": "pflege,angehörige,tagebuch,ausgaben,belege,familie,bericht,demenz",
+   "old": "Pflege,Angehörige,Tagebuch,Ausgaben,Belege,Familie,Bericht,Demenz,Mama,Papa,Stunden,Senioren"
+  },
+  "sv": {
+   "name": "Kinledger: Omsorgsdagbok",
+   "subtitle": "Omsorgsdagbok för en förälder",
+   "keywords": "anhörig,äldre,föräldrar,anhörigvård,dagbok,utgifter,kvitton,familj,rapport,demens,mamma,pappa,timmar",
+   "old": "anhörigvård,äldre,dagbok,utgifter,kvitton,familj,rapport,demens,mamma,pappa,timmar,omsorg"
+  },
+  "da": {
+   "name": "Kinledger: Omsorgsdagbog",
+   "subtitle": "Omsorgsdagbog for en forælder",
+   "keywords": "pårørende,ældre,dagbog,udgifter,kvitteringer,familie,rapport,demens,mor,far,timer,omsorg",
+   "old": "pårørende,ældre,dagbog,udgifter,kvitteringer,familie,rapport,demens,mor,far,timer,omsorg"
+  },
+  "nl-NL": {
+   "name": "Kinledger: Mantelzorg dagboek",
+   "subtitle": "Zorgdagboek voor je ouder",
+   "keywords": "ouderen,uitgaven,bonnen,familie,verslag,dementie,papa,uren,zorg",
+   "old": "ouderen,uitgaven,bonnen,familie,verslag,dementie,mama,papa,uren,zorg"
+  },
+  "pl": {
+   "name": "Kinledger: Dziennik opieki",
+   "subtitle": "Dziennik opieki nad rodzicem",
+   "keywords": "opiekun,senior,rodzic,wydatki,paragony,rodzina,raport,demencja,tata,godziny,opieka",
+   "old": "opiekun,senior,rodzic,wydatki,paragony,rodzina,raport,demencja,mama,tata,godziny,opieka"
+  },
+  "en-GB": {
+   "name": "Kinledger: Caregiver Log",
+   "subtitle": "Elder Care Tracker for Family",
+   "keywords": "carer,carers,elderly,parent,mum,dad,care home,home care,costs,receipts,diary,journal,ageing,respite",
+   "old": null
+  }
+ },
+ "gumption": {
+  "en-US": {
+   "name": "Gumption: ADHD Task Buddy",
+   "subtitle": "Focus Timer & Body Doubling",
+   "keywords": "to do list,planner,procrastination,pomodoro,executive function,routine,adult,study,widget,cleaning",
+   "old": "planner,to do list,routine,procrastination,visual,pomodoro,executive function,adult,dump,time,calm"
+  },
+  "it": {
+   "name": "Gumption: ADHD, inizia ora",
+   "subtitle": "Timer visivo e body doubling",
+   "keywords": "concentrazione,cose,fare,promemoria,planner,studio,procrastinazione,attività,pomodoro,routine",
+   "old": "planner,concentrazione,studio,procrastinazione,attività,lista,pomodoro,routine,ddai,focus,agenda"
+  },
+  "nl-NL": {
+   "name": "Gumption: ADHD taken buddy",
+   "subtitle": "Focus timer & body doubling",
+   "keywords": "takenlijst,bijhouden,list,planner,uitstelgedrag,concentratie,pomodoro,routine,add,visueel",
+   "old": "planner,takenlijst,todo,uitstelgedrag,concentratie,pomodoro,routine,add,visueel,dagplanner,studie"
+  },
+  "uk": {
+   "name": "Gumption: РДУГ планер справ",
+   "subtitle": "Таймер фокусу й напарник",
+   "keywords": "список,фокус,задачі,прокрастинація,помодоро,adhd,сдуг,концентрація,звички,рутина,увага",
+   "old": "задачі,список,прокрастинація,помодоро,adhd,сдуг,концентрація,звички,фокус,рутина,увага,todo"
+  },
+  "de-DE": {
+   "name": "Gumption: ADHS Aufgaben Buddy",
+   "subtitle": "Fokus Timer & Body Doubling",
+   "keywords": "planer,to-do,fokus-timer,pomodoro,adhd,routine,prokrastination,lernen",
+   "old": "planer,todo,liste,prokrastination,aufschieben,pomodoro,routine,adhd,konzentration,lernen,erwachsene"
+  },
+  "ko": {
+   "name": "Gumption: ADHD 할일 버디",
+   "subtitle": "집중 타이머와 바디 더블링",
+   "keywords": "타이머,to-do,list,플래너,투두,체크리스트,미루기,뽀모도로,루틴,집중력,공부,캘린더,습관,위젯,계획,일정,메모,시간관리",
+   "old": "플래너,투두,체크리스트,미루기,뽀모도로,루틴,집중력,공부,캘린더,습관,위젯,계획,일정,메모,시간관리"
+  },
+  "ja": {
+   "name": "Gumption：ADHDのタスク管理",
+   "subtitle": "集中タイマーとバディが伴走",
+   "keywords": "adhd,todoリスト,集中,先延ばし,メモ,やること,リスト,ポモドーロ,発達障害,習慣,ルーティン,勉強,ボディダブリング,集中力,手帳,計画,後回し",
+   "old": "先延ばし,todo,メモ,やること,リスト,ポモドーロ,発達障害,習慣,ルーティン,勉強,ボディダブリング,集中力,手帳,計画,後回し"
+  },
+  "fi": {
+   "name": "Gumption: ADHD tehtävät",
+   "subtitle": "Keskittymisajastin ja kaveri",
+   "keywords": "tehtävälista,fokus,ajastin,muistilista,kalenteri,vitkastelu,pomodoro,rutiini,add,planner",
+   "old": "fokus,ajastin,tehtävälista,muistilista,kalenteri,vitkastelu,pomodoro,rutiini,add,planner,todo"
+  },
+  "es-ES": {
+   "name": "Gumption: TDAH, tareas ya",
+   "subtitle": "Temporizador y body doubling",
+   "keywords": "planificador,intervalos,checklist,hábitos,planner,concentración,estudio,procrastinar,pomodoro",
+   "old": "planner,concentración,estudio,procrastinar,pendientes,lista,pomodoro,rutina,adhd,enfoque,agenda,todo"
+  },
+  "da": {
+   "name": "Gumption: Kom i gang med ADHD",
+   "subtitle": "Fokus timer & body doubling",
+   "keywords": "planlægger,kalender,opgaver,huskeliste,overspringshandlinger,koncentration,pomodoro,rutine,add",
+   "old": "planlægger,kalender,opgaver,huskeliste,overspringshandlinger,koncentration,pomodoro,rutine,add,todo"
+  },
+  "no": {
+   "name": "Gumption: Kom i gang med ADHD",
+   "subtitle": "Fokus timer & body doubling",
+   "keywords": "gjøremål,planlegger,kalender,oppgaver,huskeliste,utsettelse,prokrastinering,konsentrasjon,pomodoro",
+   "old": "planlegger,kalender,oppgaver,huskeliste,utsettelse,prokrastinering,konsentrasjon,pomodoro,rutine,add"
+  },
+  "pl": {
+   "name": "Gumption: zadania przy ADHD",
+   "subtitle": "Timer skupienia i kumpel obok",
+   "keywords": "zadań,planner,planer,skupienie,prokrastynacja,koncentracja,pomodoro,rutyna,nauka,nawyki",
+   "old": "planner,planer,skupienie,lista,prokrastynacja,koncentracja,pomodoro,rutyna,nauka,todo,nawyki"
+  },
+  "ru": {
+   "name": "Gumption: СДВГ планер дел",
+   "subtitle": "Таймер фокуса и напарник",
+   "keywords": "список,фокус,ежедневник,помодоро,время,задачи,на день,прокрастинация,фокусировка,adhd",
+   "old": "задачи,на день,ежедневник,прокрастинация,помодоро,список,фокусировка,adhd,рутина,концентрация,todo"
+  },
+  "zh-Hans": {
+   "name": "Gumption：ADHD 任务伙伴",
+   "subtitle": "专注计时器，陪你开始",
+   "keywords": "待办,多动症,专注,注意力,拖延,番茄钟,清单,自律,计划,习惯,时间管理,学习,日程,专注力,提醒",
+   "old": "注意力,拖延,番茄钟,待办,清单,多动症,自律,计划,习惯,时间管理,学习,日程,专注力,todo,提醒"
+  },
+  "tr": {
+   "name": "Gumption: DEHB Görev Arkadaşı",
+   "subtitle": "Odak sayacı, body doubling",
+   "keywords": "yapılacaklar,listesi,günlük,zamanlayıcı,alışkanlık,adhd,planner,odaklanma,erteleme,pomodoro",
+   "old": "adhd,planner,odaklanma,erteleme,yapılacaklar,liste,pomodoro,rutin,görsel,zamanlayıcı,ders,dikkat"
+  },
+  "zh-Hant": {
+   "name": "Gumption：ADHD 任務夥伴",
+   "subtitle": "專注計時器，陪你開始",
+   "keywords": "專注森林,待辦,專注力,番茄鐘,清單,拖延,過動症,注意力,自律,計畫,習慣,時間管理,讀書,行程,提醒",
+   "old": "專注力,番茄鐘,待辦,清單,拖延,過動症,注意力,自律,計畫,習慣,時間管理,讀書,行程,todo,提醒"
+  },
+  "fr-FR": {
+   "name": "Gumption : TDAH, se lancer",
+   "subtitle": "Minuteur visuel, body doubling",
+   "keywords": "tâches,concentration,organisateur,planner,planificateur,agenda,habitudes,routine",
+   "old": "planner,tâches,liste,procrastination,concentration,pomodoro,routine,adhd,travail,agenda,focus,todo"
+  },
+  "pt-BR": {
+   "name": "Gumption: TDAH, comece já",
+   "subtitle": "Timer visual e body doubling",
+   "keywords": "planner,estudo,pomodoro,jogo,hábitos,agenda,rotina,procrastinação,estudos",
+   "old": "planner,agenda,rotina,foco,tarefas,procrastinação,lista,pomodoro,estudos,adhd,concentração,todo"
+  },
+  "sv": {
+   "name": "Gumption: ADHD uppgifter",
+   "subtitle": "Fokus timer & body doubling",
+   "keywords": "att,göra,göra-lista,kalender,planerare,att göra,prokrastinering,koncentration,pomodoro",
+   "old": "kalender,planerare,att göra,lista,prokrastinering,koncentration,pomodoro,rutin,add,visuell,todo"
+  },
+  "cs": {
+   "name": "Gumption: ADHD úkoly",
+   "subtitle": "Časovač soustředění a parťák",
+   "keywords": "planner,plánovač,seznam,kalendář,prokrastinace,odkládání,pomodoro,rutina,pozornost",
+   "old": "planner,plánovač,seznam,kalendář,prokrastinace,odkládání,pomodoro,rutina,pozornost,todo,focus"
+  },
+  "en-GB": {
+   "name": "Gumption: ADHD Task Buddy",
+   "subtitle": "Focus Timer & Body Doubling",
+   "keywords": "add,todo,tasks,brain dump,motivation,adhd planner,organiser,checklist,chores,productivity,start",
+   "old": null
+  }
+ },
+ "tegami": {
+  "en-US": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "Understand letters from Japan",
+   "keywords": "number,tax,taxi,japanese,translate,document,scan,pension,city,office,ward,insurance,visa,bill",
+   "old": "translate,japanese,document,scan,tax,pension,city,office,ward,insurance,visa,bill,mynumber,foreigner"
+  },
+  "id": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "Pahami surat dari Jepang",
+   "keywords": "terjemah,pajak,pensiun,asuransi,kantor kota,visa,tagihan,magang,pelajar,pindai,dokumen",
+   "old": "terjemah,jepang,pajak,pensiun,asuransi,kantor kota,visa,tagihan,magang,pelajar,pindai,dokumen"
+  },
+  "pt-BR": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "Entenda cartas do Japão",
+   "keywords": "traduzir,japonês,imposto,pensão,seguro,prefeitura,visto,conta,dekassegui,escanear,documento",
+   "old": "traduzir,japonês,imposto,pensão,seguro,prefeitura,visto,conta,dekassegui,escanear,documento"
+  },
+  "uk": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "Зрозумілі листи з Японії",
+   "keywords": "переклад,японська,податок,пенсія,страховка,мерія,віза,рахунок,документи,імміграція,оплата,квитанція",
+   "old": "переклад,японська,податок,пенсія,страховка,мерія,віза,рахунок,документи,імміграція,оплата,квитанція"
+  },
+  "th": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "เข้าใจจดหมายจากญี่ปุ่น",
+   "keywords": "แปล,ภาษาญี่ปุ่น,ภาษี,บำนาญ,ประกัน,ที่ว่าการ,วีซ่า,บิล,ฝึกงาน,นักเรียน,สแกน,เอกสาร",
+   "old": "แปล,ภาษาญี่ปุ่น,ภาษี,บำนาญ,ประกัน,ที่ว่าการ,วีซ่า,บิล,ฝึกงาน,นักเรียน,สแกน,เอกสาร"
+  },
+  "ko": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "일본 관공서 우편 쉽게 이해",
+   "keywords": "번역,일본어,세금,연금,보험,구청,비자,청구서,주민세,유학,스캔,서류",
+   "old": "번역,일본어,세금,연금,보험,구청,비자,청구서,주민세,유학,스캔,서류"
+  },
+  "vi": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "Hiểu thư từ cơ quan Nhật Bản",
+   "keywords": "dịch,tiếng nhật,thuế,lương hưu,bảo hiểm,thị chính,visa,hóa đơn,thực tập sinh,du học,quét,giấy tờ",
+   "old": "dịch,tiếng nhật,thuế,lương hưu,bảo hiểm,thị chính,visa,hóa đơn,thực tập sinh,du học,quét,giấy tờ"
+  },
+  "bn-BD": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "জাপানের চিঠি সহজে বুঝুন",
+   "keywords": "অনুবাদ,জাপানি,ট্যাক্স,পেনশন,বীমা,সিটি অফিস,ভিসা,বিল,ছাত্র,ইঞ্জিনিয়ার,প্রবাসী,স্ক্যান,ইমিগ্রেশন",
+   "old": "অনুবাদ,জাপানি,ট্যাক্স,পেনশন,বীমা,সিটি অফিস,ভিসা,বিল,ছাত্র,ইঞ্জিনিয়ার,প্রবাসী,স্ক্যান,ইমিগ্রেশন"
+  },
+  "hi": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "जापान के पत्र आसानी से समझें",
+   "keywords": "अनुवाद,जापानी,टैक्स,पेंशन,बीमा,सिटी ऑफ़िस,वीज़ा,बिल,छात्र,इंजीनियर,चिट्ठी,स्कैन,इमिग्रेशन",
+   "old": "अनुवाद,जापानी,टैक्स,पेंशन,बीमा,सिटी ऑफ़िस,वीज़ा,बिल,छात्र,इंजीनियर,चिट्ठी,स्कैन,इमिग्रेशन"
+  },
+  "zh-Hans": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "看懂日本政府寄来的信",
+   "keywords": "翻译,日语,税金,年金,保险,区役所,签证,账单,住民税,留学,扫描,文件",
+   "old": "翻译,日语,税金,年金,保险,区役所,签证,账单,住民税,留学,扫描,文件"
+  },
+  "zh-Hant": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "看懂日本政府寄來的信",
+   "keywords": "翻譯,日語,稅金,年金,保險,區役所,簽證,帳單,住民稅,留學,掃描,文件",
+   "old": "翻譯,日語,稅金,年金,保險,區役所,簽證,帳單,住民稅,留學,掃描,文件"
+  },
+  "fr-FR": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "Courrier japonais expliqué",
+   "keywords": "lettre,traduction,impôts,mairie,retraite,assurance,visa,immigration,facture,expatrié,administration",
+   "old": "lettre,traduction,impôts,mairie,retraite,assurance,visa,immigration,facture,expatrié,administration"
+  },
+  "ur-PK": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "جاپان کے خط آسانی سے سمجھیں",
+   "keywords": "ترجمہ,جاپانی,ٹیکس,پنشن,انشورنس,سٹی آفس,ویزا,بل,طالب علم,امیگریشن,ڈاک,دستاویز,translate",
+   "old": "ترجمہ,جاپانی,ٹیکس,پنشن,انشورنس,سٹی آفس,ویزا,بل,طالب علم,امیگریشن,ڈاک,دستاویز,translate"
+  },
+  "ru": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "Понятные письма из Японии",
+   "keywords": "перевод,японский,налог,пенсия,страховка,мэрия,виза,счёт,документы,иммиграция,оплата,квитанция,сканер",
+   "old": "перевод,японский,налог,пенсия,страховка,мэрия,виза,счёт,документы,иммиграция,оплата,квитанция,сканер"
+  },
+  "ja": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "外国人向け 役所の手紙を多言語で説明",
+   "keywords": "翻訳,郵便,税金,年金,保険,在留,ビザ,住民税,納付書,ベトナム語,中国語,ネパール語,英語,やさしい日本語,区役所,市役所,通知,書類,スキャン,韓国語,タガログ語,ポルトガル語",
+   "old": "翻訳,郵便,税金,年金,保険,在留,ビザ,住民税,納付書,ベトナム語,中国語,ネパール語,英語,やさしい日本語,区役所,市役所,通知,書類,スキャン,韓国語,タガログ語,ポルトガル語"
+  },
+  "es-MX": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "Entiende cartas de Japón",
+   "keywords": "traducir,japonés,impuestos,pensión,seguro,municipio,visa,factura,inmigración,estudiante,escanear",
+   "old": "traducir,japonés,impuestos,pensión,seguro,municipio,visa,factura,inmigración,estudiante,escanear"
+  },
+  "en-GB": {
+   "name": "Tegami: Japan Mail Explained",
+   "subtitle": "Understand letters from Japan",
+   "keywords": "",
+   "old": null
+  }
+ }
+}
