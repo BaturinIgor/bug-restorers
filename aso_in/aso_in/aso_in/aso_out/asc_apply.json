@@ -1,0 +1,292 @@
+{
+ "bugrestorers": {
+  "app": "6844979693",
+  "done": [
+   "created version 1.0.1 (draft, not submitted)",
+   "en-US keywords",
+   "pt-BR keywords",
+   "uk keywords",
+   "id keywords",
+   "nl-NL keywords",
+   "sv keywords",
+   "it keywords",
+   "tr keywords",
+   "ja keywords",
+   "es-MX keywords",
+   "zh-Hant keywords",
+   "ko keywords",
+   "zh-Hans keywords",
+   "th keywords",
+   "de-DE keywords",
+   "ar-SA keywords",
+   "pl keywords",
+   "ru keywords",
+   "es-ES keywords",
+   "vi keywords",
+   "fr-FR keywords",
+   "en-GB NEW locale name/subtitle"
+  ],
+  "errors": [
+   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
+  ],
+  "version": "1.0.1"
+ },
+ "sortelier": {
+  "app": "6829664688",
+  "done": [
+   "created version 1.3.3 (draft, not submitted)",
+   "en-US name/subtitle",
+   "en-US keywords",
+   "es-ES keywords",
+   "pt-BR keywords",
+   "id keywords",
+   "pl keywords",
+   "tr keywords",
+   "ja keywords",
+   "vi keywords",
+   "fr-FR keywords",
+   "ko keywords",
+   "hi keywords",
+   "ar-SA keywords",
+   "ru keywords",
+   "it keywords",
+   "zh-Hans keywords",
+   "de-DE keywords",
+   "th keywords",
+   "es-MX keywords",
+   "zh-Hant keywords",
+   "en-GB NEW locale name/subtitle"
+  ],
+  "errors": [
+   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
+  ],
+  "version": "1.3.3"
+ },
+ "hearthmend": {
+  "app": "6835631114",
+  "done": [
+   "created version 1.2.2 (draft, not submitted)",
+   "en-US name/subtitle",
+   "en-US keywords",
+   "es-ES keywords",
+   "ja keywords",
+   "fr-FR keywords",
+   "ru keywords",
+   "it keywords",
+   "ko keywords",
+   "pl keywords",
+   "uk keywords",
+   "zh-Hans keywords",
+   "de-DE keywords",
+   "tr keywords",
+   "pt-BR keywords",
+   "en-GB NEW locale name/subtitle"
+  ],
+  "errors": [
+   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
+  ],
+  "version": "1.2.2"
+ },
+ "harvesthollow": {
+  "app": "6829664428",
+  "done": [
+   "created version 1.1.1 (draft, not submitted)",
+   "en-US name/subtitle",
+   "en-US keywords",
+   "fr-FR keywords",
+   "pt-BR keywords",
+   "th keywords",
+   "vi keywords",
+   "de-DE keywords",
+   "zh-Hans keywords",
+   "tr keywords",
+   "ko keywords",
+   "es-ES keywords",
+   "it keywords",
+   "hi keywords",
+   "ja keywords",
+   "pl keywords",
+   "ru keywords",
+   "zh-Hant keywords",
+   "en-GB NEW locale name/subtitle"
+  ],
+  "errors": [
+   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
+  ],
+  "version": "1.1.1"
+ },
+ "dustbloom": {
+  "app": "6839416707",
+  "done": [
+   "created version 1.0.1 (draft, not submitted)",
+   "en-US name/subtitle",
+   "en-US keywords",
+   "ru keywords",
+   "es-ES keywords",
+   "zh-Hant keywords",
+   "pt-BR keywords",
+   "nl-NL keywords",
+   "ko keywords",
+   "fr-FR keywords",
+   "th keywords",
+   "tr keywords",
+   "vi keywords",
+   "zh-Hans keywords",
+   "pl keywords",
+   "id keywords",
+   "de-DE keywords",
+   "ar-SA keywords",
+   "it keywords",
+   "sv keywords",
+   "uk keywords",
+   "ja keywords",
+   "en-GB NEW locale name/subtitle"
+  ],
+  "errors": [
+   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
+  ],
+  "version": "1.0.1"
+ },
+ "tidemark": {
+  "app": "6840007777",
+  "done": [
+   "created version 1.0.1 (draft, not submitted)",
+   "categories MEDICAL+HEALTH_AND_FITNESS",
+   "en-US name/subtitle",
+   "en-US keywords",
+   "pt-BR keywords",
+   "en-GB name/subtitle",
+   "en-GB keywords",
+   "nl-NL keywords",
+   "ja keywords",
+   "es-ES keywords",
+   "da keywords",
+   "it keywords",
+   "zh-Hans keywords",
+   "ko keywords",
+   "fr-FR keywords",
+   "pl keywords",
+   "sv keywords",
+   "de-DE keywords",
+   "ru keywords"
+  ],
+  "errors": [],
+  "version": "1.0.1"
+ },
+ "zenhab": {
+  "app": "6831041474",
+  "done": [
+   "created version 1.8.1 (draft, not submitted)",
+   "en-US keywords",
+   "pt-BR keywords",
+   "it keywords",
+   "id keywords",
+   "pl keywords",
+   "es-ES keywords",
+   "ru keywords",
+   "zh-Hans keywords",
+   "ja keywords",
+   "tr keywords",
+   "de-DE keywords",
+   "fr-FR keywords",
+   "ko keywords",
+   "en-GB NEW locale name/subtitle"
+  ],
+  "errors": [
+   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
+  ],
+  "version": "1.8.1"
+ },
+ "dawnwell": {
+  "app": "6836491975",
+  "done": [
+   "created version 1.4.1 (draft, not submitted)",
+   "categories MEDICAL+HEALTH_AND_FITNESS",
+   "en-US name/subtitle",
+   "en-US keywords",
+   "en-AU keywords",
+   "it keywords",
+   "de-DE keywords",
+   "no keywords",
+   "pt-BR keywords",
+   "fr-CA keywords",
+   "sv keywords",
+   "zh-Hans keywords",
+   "zh-Hant keywords",
+   "fr-FR keywords",
+   "ja keywords",
+   "ko keywords",
+   "pl keywords",
+   "da keywords",
+   "nl-NL keywords",
+   "es-ES keywords",
+   "en-GB name/subtitle",
+   "en-GB keywords",
+   "es-MX keywords",
+   "fi keywords",
+   "tr keywords",
+   "pt-PT keywords",
+   "ru keywords"
+  ],
+  "errors": [],
+  "version": "1.4.1"
+ },
+ "kinledger": {
+  "app": "6836509249",
+  "done": [
+   "created version 1.0.2 (draft, not submitted)",
+   "categories LIFESTYLE+MEDICAL",
+   "en-US name/subtitle",
+   "ja keywords",
+   "tr keywords",
+   "fr-FR keywords",
+   "zh-Hant keywords",
+   "ru keywords",
+   "es-ES keywords",
+   "it keywords",
+   "zh-Hans keywords",
+   "ko keywords",
+   "pt-BR keywords",
+   "de-DE keywords",
+   "sv keywords",
+   "nl-NL keywords",
+   "pl keywords",
+   "en-GB NEW locale name/subtitle"
+  ],
+  "errors": [
+   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
+  ],
+  "version": "1.0.2"
+ },
+ "gumption": {
+  "app": "6838479482",
+  "done": [
+   "created version 1.0.1 (draft, not submitted)",
+   "en-US keywords",
+   "it keywords",
+   "nl-NL keywords",
+   "uk keywords",
+   "de-DE keywords",
+   "ko keywords",
+   "ja keywords",
+   "fi keywords",
+   "es-ES keywords",
+   "da keywords",
+   "no keywords",
+   "pl keywords",
+   "ru keywords",
+   "zh-Hans keywords",
+   "tr keywords",
+   "zh-Hant keywords",
+   "fr-FR keywords",
+   "pt-BR keywords",
+   "sv keywords",
+   "cs keywords",
+   "en-GB NEW locale name/subtitle"
+  ],
+  "errors": [
+   "en-GB keywords: POST /appStoreVersionLocalizations -> 409: Entity with locale: en-GB already exists. Try updating."
+  ],
+  "version": "1.0.1"
+ }
+}
