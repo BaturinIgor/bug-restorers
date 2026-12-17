@@ -1,0 +1,1785 @@
+{
+ "6847894919": {
+  "name": "Hush Hoard: Treasure Sort",
+  "bundle": "com.dawnwell.hushhoard",
+  "locales": {
+   "ru": {
+    "name": "Hush Hoard: Сортировка клада",
+    "subtitle": "Товары по полкам, три в ряд",
+    "keywords": null,
+    "promo": null,
+    "desc": ""
+   },
+   "en-US": {
+    "name": "Hush Hoard: Treasure Sort",
+    "subtitle": "Goods Sort & Triple Match",
+    "keywords": "organize,tidy,cozy,pixel,relax,shelf,dragon,hoard,offline,match3,puzzle,stack,sleepy,collect,calm",
+    "promo": "A sleepy dragon, a messy hoard and 600 cozy levels. Sort crowns, gems and goblets into threes, but keep it quiet or the dragon wakes up!",
+    "desc": "Shh... the dragon is asleep on its hoard. Can you tidy the treasure without waking it?\n\nHush Hoard is a cozy pixel-art sorting puzzle. Drag crowns, goblets, gems and rings between the shelves and line up three of a kind to clear them. Every move without a match makes a little noise. Fill the noise meter and the dragon wakes up!\n\nWHY YOU'LL LOVE IT\n• A calm, satisfying sort: three in a row, pop, an"
+   }
+  },
+  "info_state": "PREPARE_FOR_SUBMISSION",
+  "categories": [
+   "GAMES"
+  ],
+  "version": [
+   "1.0",
+   "PREPARE_FOR_SUBMISSION"
+  ],
+  "avail_err": "GET /v1/apps/6847894919/appAvailabilityV2 -> 404: There is no resource of type 'appAvailabilities' with id '6847894919'"
+ },
+ "6847880330": {
+  "name": "Panda Falls: Water Puzzle",
+  "bundle": "com.dawnwell.pandafalls",
+  "locales": {
+   "ar-SA": {
+    "name": "Panda Falls: لغز الماء",
+    "subtitle": "صِل الأنابيب وابنِ الجزر",
+    "keywords": "أنابيب,ماء,سباك,ألغاز,منطق,جزيرة,باندا",
+    "promo": "أدر القنوات، أعد الماء، وشاهد الجزر السماوية تزهر من جديد. 200 مستوى هادئ، وباندا أحمر شجاع، ورحلة جديدة كل أسبوعين.",
+    "desc": "جفّت الجزر السماوية. ساعد الباندا الأحمر الشجاع على إعادة الماء!\n\nانقر على بلاطة لتدويرها، وأوصل الماء من النبع إلى كل بركة وحديقة وطاحونة. كل مستوى يمنحك نجومًا، والنجوم تعيد بناء الجزر قطعة بعد قطعة.\n\nلغز هادئ وذكي\n- 200 مستوى مُختبر، وكلها قابلة للحل\n- مستويات قصيرة، مثالية للاستراحة\n- كلما بقيت حركات أكثر، حصلت على نجوم وعملات أكثر\n\nأفكار جديدة طوال الطريق\n- جليد وأنابيب مثقوبة وضباب وبوابات م"
+   },
+   "sv": {
+    "name": "Panda Falls: Vattenpussel",
+    "subtitle": "Koppla rör, bygg öar",
+    "keywords": "rör,vatten,rörmokare,koppla,vrida,logik,pussel,hjärngympa,ö,panda,offline",
+    "promo": "Vrid kanalerna, led tillbaka vattnet och låt himmelsöarna blomma igen. 200 mysiga nivåer, en modig röd panda och en ny expedition varannan vecka.",
+    "desc": "Himmelsöarna har torkat ut. Hjälp en modig röd panda att få tillbaka vattnet!\n\nTryck på en ruta för att vrida den och led vattnet från källan till varje damm, trädgård och kvarn. Varje nivå ger stjärnor, och stjärnorna bygger upp öarna bit för bit.\n\nETT LUGNT OCH SMART PUSSEL\n- 200 testade nivåer, alla lösbara\n- Korta nivåer, perfekta för en paus\n- Fler drag kvar ger fler stjärnor och mynt\n\nNYA ID"
+   },
+   "tr": {
+    "name": "Panda Falls: Su Bulmacası",
+    "subtitle": "Boruları bağla, adaları kur",
+    "keywords": "boru,su,tesisatçı,bağla,çevir,mantık,bulmaca,zeka,ada,panda,çevrimdışı",
+    "promo": "Kanalları çevir, suyu geri getir ve gökyüzü adalarının yeniden çiçek açışını izle. 200 sıcacık bölüm, cesur bir kızıl panda ve iki haftada bir yeni keşif.",
+    "desc": "Gökyüzü adaları kurudu. Cesur bir kızıl pandanın suyu geri getirmesine yardım et!\n\nBir karoya dokunup çevir ve suyu kaynaktan her gölete, bahçeye ve değirmene ulaştır. Her bölüm yıldız kazandırır, yıldızlar da adaları parça parça yeniden kurar.\n\nSAKİN VE ZEKİ BİR BULMACA\n- 200 kontrol edilmiş bölüm, hepsi çözülebilir\n- Kısa bölümler, mola için ideal\n- Ne kadar hamle kalırsa o kadar yıldız ve altın"
+   },
+   "uk": {
+    "name": "Panda Falls: Водна головоломка",
+    "subtitle": "Зʼєднуй труби, будуй острови",
+    "keywords": "труби,вода,логіка,головоломка,панда,острів,офлайн",
+    "promo": "Повертай канали, поверни воду, і небесні острови знову розквітнуть. 200 затишних рівнів, хоробра червона панда й нова експедиція кожні два тижні.",
+    "desc": "Небесні острови пересохли. Допоможи хоробрій червоній панді повернути воду!\n\nТоркнися плитки, щоб повернути її, і веди воду від джерела до кожного ставка, саду й млина. Кожен рівень дає зірки, а зірки крок за кроком відбудовують острови.\n\nСПОКІЙНА Й РОЗУМНА ГОЛОВОЛОМКА\n- 200 перевірених рівнів, кожен можна пройти\n- Короткі рівні, зручно грати на перерві\n- Більше ходів у запасі — більше зірок і мон"
+   },
+   "ja": {
+    "name": "Panda Falls: 水つなぎパズル",
+    "subtitle": "パイプをつないで島をつくろう",
+    "keywords": "パイプ,水,水道,つなぐ,回転,ロジック,パズル,脳トレ,島,パンダ,オフライン",
+    "promo": "水路を回して水を取りもどし、空の島々をもう一度花でいっぱいに。200のやさしいレベル、勇敢なレッサーパンダ、2週間ごとの新しい探検。",
+    "desc": "空の島々がひからびてしまいました。勇敢なレッサーパンダと一緒に水を取りもどそう！\n\nタイルをタップして回し、泉から池、庭、風車へ水を届けよう。レベルをクリアすると星がもらえ、星で島を少しずつよみがえらせます。\n\nのんびり、でも頭を使うパズル\n- 確認ずみの200レベル、どれも必ず解ける\n- 短いレベルで、ちょっとした休憩にぴったり\n- 残り手数が多いほど星とコインがたくさん\n\n次々に新しいしかけ\n- 氷、穴あきパイプ、霧、水門\n- 水を通して先へ送る風車\n- 水とまぜてはいけないはちみつ\n- ごほうびが大きいボスレベルとゴールドレベル\n\n空の島を建て直そう\n- よみがえらせる島は5つ\n- 建物ができるたびに小さな演出\n\n探検イベント\n- 地図とストーリーつきの14日間の探検\n- 貝がらを集めて島に虹の噴水を\n\nお助けアイテム\n- むずかしいレベルにはコンパス、魔法の回転、ハンマー\n- 毎日"
+   },
+   "fr-FR": {
+    "name": "Panda Falls : Puzzle d'eau",
+    "subtitle": "Tuyaux, eau et îles à rebâtir",
+    "keywords": "tuyau,eau,plombier,relier,tourner,logique,casse-tête,réflexion,île,panda,hors ligne,zen",
+    "promo": "Tourne les canaux, ramène l'eau et fais refleurir les îles célestes. 200 niveaux douillets, un panda roux courageux et une nouvelle expédition toutes les deux semaines.",
+    "desc": "Les îles célestes se sont asséchées. Aide un courageux panda roux à ramener l'eau !\n\nTouche une case pour la tourner et mène l'eau de la source jusqu'à chaque mare, jardin et moulin. Chaque niveau rapporte des étoiles, et les étoiles reconstruisent les îles pièce par pièce.\n\nUN PUZZLE CALME ET MALIN\n- 200 niveaux vérifiés, tous solubles\n- Des niveaux courts, parfaits pour une pause\n- Plus il te re"
+   },
+   "es-ES": {
+    "name": "Panda Falls: Puzle de agua",
+    "subtitle": "Une tuberías, crea islas",
+    "keywords": "tubería,agua,fontanero,conectar,girar,lógica,puzle,rompecabezas,isla,panda,sin conexión",
+    "promo": "Gira los canales, devuelve el agua y haz que las islas del cielo vuelvan a florecer. 200 niveles acogedores, un valiente panda rojo y una expedición cada dos semanas.",
+    "desc": "Las islas del cielo se han secado. ¡Ayuda a un valiente panda rojo a devolver el agua!\n\nToca una casilla para girarla y lleva el agua desde el manantial a cada estanque, jardín y molino. Cada nivel da estrellas, y las estrellas reconstruyen las islas pieza a pieza.\n\nUN PUZLE TRANQUILO E INGENIOSO\n- 200 niveles comprobados, todos con solución\n- Niveles cortos, perfectos para un descanso\n- Cuantos m"
+   },
+   "vi": {
+    "name": "Panda Falls: Giải đố dòng nước",
+    "subtitle": "Nối ống, dựng đảo",
+    "keywords": "ống nước,nước,nối ống,xoay,logic,giải đố,trí tuệ,đảo,gấu trúc,offline",
+    "promo": "Xoay các con kênh, đưa nước trở lại và ngắm những hòn đảo trên trời nở hoa. 200 màn chơi thư giãn, một chú gấu trúc đỏ dũng cảm và chuyến thám hiểm mới mỗi hai tuần.",
+    "desc": "Những hòn đảo trên trời đã khô cạn. Hãy giúp chú gấu trúc đỏ dũng cảm đưa nước trở lại!\n\nChạm vào ô để xoay và dẫn nước từ dòng suối tới mọi ao, vườn và cối xay. Mỗi màn cho bạn sao, và sao sẽ xây lại các hòn đảo từng chút một.\n\nTRÒ GIẢI ĐỐ NHẸ NHÀNG MÀ THÔNG MINH\n- 200 màn đã kiểm tra, màn nào cũng giải được\n- Màn ngắn, hợp cho lúc nghỉ ngơi\n- Còn càng nhiều lượt, càng nhiều sao và xu\n\nÝ TƯỞNG MỚ"
+   },
+   "nl-NL": {
+    "name": "Panda Falls: Waterpuzzel",
+    "subtitle": "Verbind buizen, bouw eilanden",
+    "keywords": "buis,water,loodgieter,verbinden,draaien,logica,puzzel,denkspel,eiland,panda,offline",
+    "promo": "Draai de kanalen, breng het water terug en laat de hemeleilanden weer bloeien. 200 gezellige levels, een dappere rode panda en elke twee weken een nieuwe expeditie.",
+    "desc": "De hemeleilanden zijn opgedroogd. Help een dappere rode panda het water terug te brengen!\n\nTik op een tegel om hem te draaien en leid het water van de bron naar elke vijver, tuin en molen. Elk level levert sterren op, en met sterren bouw je de eilanden stukje bij beetje weer op.\n\nEEN RUSTIGE, SLIMME PUZZEL\n- 200 geteste levels, allemaal oplosbaar\n- Korte levels, perfect voor een pauze\n- Meer zette"
+   },
+   "id": {
+    "name": "Panda Falls: Puzzle Air",
+    "subtitle": "Sambung pipa, bangun pulau",
+    "keywords": "pipa,air,tukang ledeng,sambung,putar,logika,teka-teki,asah otak,pulau,panda,offline",
+    "promo": "Putar salurannya, kembalikan airnya, dan lihat pulau-pulau langit mekar lagi. 200 level santai, panda merah pemberani, dan ekspedisi baru setiap dua minggu.",
+    "desc": "Pulau-pulau langit mengering. Bantu panda merah pemberani mengembalikan airnya!\n\nKetuk ubin untuk memutarnya dan alirkan air dari mata air ke setiap kolam, taman, dan kincir. Setiap level memberi bintang, dan bintang membangun kembali pulau sedikit demi sedikit.\n\nTEKA-TEKI YANG TENANG DAN CERDAS\n- 200 level teruji, semuanya bisa diselesaikan\n- Level singkat, pas untuk istirahat\n- Makin banyak sisa"
+   },
+   "it": {
+    "name": "Panda Falls: Puzzle d'acqua",
+    "subtitle": "Collega tubi, crea isole",
+    "keywords": "tubi,acqua,idraulico,collega,ruota,logica,rompicapo,isola,panda,offline,relax",
+    "promo": "Gira i canali, riporta l'acqua e fai rifiorire le isole del cielo. 200 livelli rilassanti, un coraggioso panda rosso e una nuova spedizione ogni due settimane.",
+    "desc": "Le isole del cielo si sono prosciugate. Aiuta un coraggioso panda rosso a riportare l'acqua!\n\nTocca una tessera per girarla e porta l'acqua dalla sorgente a ogni stagno, giardino e mulino. Ogni livello regala stelle, e con le stelle ricostruisci le isole pezzo per pezzo.\n\nUN PUZZLE CALMO E INTELLIGENTE\n- 200 livelli verificati, tutti risolvibili\n- Livelli brevi, perfetti per una pausa\n- Più mosse "
+   },
+   "pl": {
+    "name": "Panda Falls: Wodna łamigłówka",
+    "subtitle": "Łącz rury, buduj wyspy",
+    "keywords": "rury,woda,hydraulik,łącz,obracaj,logika,łamigłówka,wyspa,panda,offline,relaks",
+    "promo": "Obracaj kanały, przywróć wodę i patrz, jak niebiańskie wyspy znów rozkwitają. 200 przytulnych poziomów, dzielna panda ruda i nowa wyprawa co dwa tygodnie.",
+    "desc": "Niebiańskie wyspy wyschły. Pomóż dzielnej pandzie rudej przywrócić wodę!\n\nStuknij kafelek, aby go obrócić, i poprowadź wodę ze źródła do każdego stawu, ogrodu i wiatraka. Każdy poziom daje gwiazdki, a gwiazdki krok po kroku odbudowują wyspy.\n\nSPOKOJNA, SPRYTNA ŁAMIGŁÓWKA\n- 200 sprawdzonych poziomów, każdy do rozwiązania\n- Krótkie poziomy, idealne na przerwę\n- Im więcej ruchów zostanie, tym więcej "
+   },
+   "zh-Hant": {
+    "name": "Panda Falls: 引水解謎",
+    "subtitle": "連通水管，重建島嶼",
+    "keywords": "水管,引水,連接,旋轉,邏輯,解謎,益智,燒腦,島嶼,熊貓,離線",
+    "promo": "轉動水渠，把水引回來，看天空島嶼重新開滿鮮花。200個輕鬆關卡，一隻勇敢的小熊貓，每兩週一次新探險。",
+    "desc": "天空島嶼乾涸了。幫助勇敢的小熊貓把水引回來！\n\n點擊格子轉動水管，把泉水引到每個池塘、花園和風車。每通過一關都能獲得星星，用星星一點點重建島嶼。\n\n輕鬆又燒腦的解謎\n- 200個經過驗證的關卡，每關都有解\n- 關卡短小，適合休息時玩\n- 剩餘步數越多，星星和金幣越多\n\n一路都有新玩法\n- 冰塊、漏水管、迷霧和水閘\n- 讓水繼續流動的風車\n- 絕不能和水混在一起的蜂蜜\n- 獎勵更多的頭目關和黃金關\n\n重建天空島嶼\n- 5座等待復甦的島嶼\n- 每座建築都有一段小動畫\n\n探險\n- 擁有專屬地圖和故事的14天探險\n- 收集貝殼，贏取彩虹噴泉\n\n好幫手\n- 難關時用指南針、魔法轉動和鎚子\n- 每日禮物\n\nPanda Falls 可免費遊玩。遊戲包含可選的 App 內購買和廣告。關卡可離線遊玩。"
+   },
+   "zh-Hans": {
+    "name": "Panda Falls: 引水解谜",
+    "subtitle": "连通水管，重建岛屿",
+    "keywords": "水管,引水,连接,旋转,逻辑,解谜,益智,烧脑,岛屿,熊猫,离线",
+    "promo": "转动水渠，把水引回来，看天空岛屿重新开满鲜花。200个轻松关卡，一只勇敢的小熊猫，每两周一次新探险。",
+    "desc": "天空岛屿干涸了。帮助勇敢的小熊猫把水引回来！\n\n点击格子转动水管，把泉水引到每个池塘、花园和风车。每通过一关都能获得星星，用星星一点点重建岛屿。\n\n轻松又烧脑的解谜\n- 200个经过验证的关卡，每关都有解\n- 关卡短小，适合休息时玩\n- 剩余步数越多，星星和金币越多\n\n一路都有新玩法\n- 冰块、漏水管、迷雾和水闸\n- 让水继续流动的风车\n- 绝不能和水混在一起的蜂蜜\n- 奖励更多的头目关和黄金关\n\n重建天空岛屿\n- 5座等待复苏的岛屿\n- 每座建筑都有一段小动画\n\n探险\n- 拥有专属地图和故事的14天探险\n- 收集贝壳，赢取彩虹喷泉\n\n好帮手\n- 难关时用指南针、魔法转动和锤子\n- 每日礼物\n\nPanda Falls 可免费游玩。游戏包含可选的应用内购买和广告。关卡可离线游玩。"
+   },
+   "pt-BR": {
+    "name": "Panda Falls: Quebra-cabeça",
+    "subtitle": "Ligue canos, crie ilhas",
+    "keywords": "cano,água,encanador,conectar,girar,lógica,quebra-cabeça,ilha,panda,offline,relaxar",
+    "promo": "Gire os canais, traga a água de volta e veja as ilhas do céu florescerem. 200 níveis aconchegantes, um panda-vermelho corajoso e uma nova expedição a cada 2 semanas.",
+    "desc": "As ilhas do céu secaram. Ajude um panda-vermelho corajoso a trazer a água de volta!\n\nToque numa peça para girá-la e leve a água da fonte até cada lago, jardim e moinho. Cada nível dá estrelas, e as estrelas reconstroem as ilhas pedaço por pedaço.\n\nUM QUEBRA-CABEÇA CALMO E ESPERTO\n- 200 níveis testados, todos com solução\n- Níveis curtos, perfeitos para uma pausa\n- Quanto mais jogadas sobrarem, mais"
+   },
+   "es-MX": {
+    "name": "Panda Falls: Puzle de agua",
+    "subtitle": "Une tuberías, crea islas",
+    "keywords": "tubería,agua,fontanero,conectar,girar,lógica,puzle,rompecabezas,isla,panda,sin conexión",
+    "promo": "Gira los canales, devuelve el agua y haz que las islas del cielo vuelvan a florecer. 200 niveles acogedores, un valiente panda rojo y una expedición cada dos semanas.",
+    "desc": "Las islas del cielo se han secado. ¡Ayuda a un valiente panda rojo a devolver el agua!\n\nToca una casilla para girarla y lleva el agua desde el manantial a cada estanque, jardín y molino. Cada nivel da estrellas, y las estrellas reconstruyen las islas pieza a pieza.\n\nUN PUZLE TRANQUILO E INGENIOSO\n- 200 niveles comprobados, todos con solución\n- Niveles cortos, perfectos para un descanso\n- Cuantos m"
+   },
+   "th": {
+    "name": "Panda Falls: พัซเซิลสายน้ำ",
+    "subtitle": "ต่อท่อ สร้างเกาะ",
+    "keywords": "ท่อ,น้ำ,ปริศนา,ตรรกะ,แพนด้า,เกาะ",
+    "promo": "หมุนรางน้ำ พาน้ำกลับมา แล้วดูเกาะลอยฟ้าเบ่งบานอีกครั้ง 200 ด่านสบายๆ แพนด้าแดงผู้กล้าหาญ และการสำรวจใหม่ทุกสองสัปดาห์",
+    "desc": "เกาะลอยฟ้าแห้งผาก ช่วยแพนด้าแดงผู้กล้าหาญพาน้ำกลับมา!\n\nแตะช่องเพื่อหมุน แล้วพาน้ำจากน้ำพุไปยังบ่อ สวน และกังหันทุกแห่ง ทุกด่านให้ดาว และดาวจะช่วยสร้างเกาะขึ้นใหม่ทีละส่วน\n\nปริศนาสบายๆ ที่ใช้ความคิด\n- 200 ด่านที่ตรวจแล้ว ทุกด่านแก้ได้\n- ด่านสั้น เหมาะกับช่วงพัก\n- ยิ่งเหลือตามาก ยิ่งได้ดาวและเหรียญมาก\n\nไอเดียใหม่ตลอดทาง\n- น้ำแข็ง ท่อรั่ว หมอก และประตูน้ำ\n- กังหันลมที่ส่งน้ำต่อไป\n- น้ำผึ้งที่ห้ามปนกั"
+   },
+   "en-US": {
+    "name": "Panda Falls: Water Puzzle",
+    "subtitle": "Connect pipes, build islands",
+    "keywords": "pipe,water,flow,connect,plumber,rotate,tiles,logic,brain,relax,island,cozy,red panda,offline",
+    "promo": "Turn the channels, bring the water back and watch the sky islands bloom again. 200 cozy levels, a brave red panda and a new expedition every two weeks.",
+    "desc": "The sky islands have dried up. Help a brave red panda bring the water back!\n\nTap a tile to turn it and lead the water from the spring to every pond, garden and windmill. Every finished level gives stars, and stars rebuild the islands piece by piece.\n\nA CALM, CLEVER PUZZLE\n- 200 hand-checked levels, every one solvable\n- Short levels, perfect for a break\n- Fewer moves left means more stars and coins"
+   },
+   "ko": {
+    "name": "Panda Falls: 물길 퍼즐",
+    "subtitle": "파이프를 잇고 섬을 지어요",
+    "keywords": "파이프,물,배관,연결,회전,논리,퍼즐,두뇌,섬,판다,오프라인",
+    "promo": "수로를 돌려 물을 되찾고 하늘섬이 다시 꽃피는 걸 지켜보세요. 아늑한 200개 레벨, 용감한 레서판다, 2주마다 새로운 탐험.",
+    "desc": "하늘섬들이 말라 버렸어요. 용감한 레서판다가 물을 되찾도록 도와주세요!\n\n타일을 탭해서 돌리고 샘물을 연못, 정원, 풍차까지 이어 주세요. 레벨을 깰 때마다 별을 받고, 별로 섬을 조금씩 다시 지어요.\n\n편안하지만 머리를 쓰는 퍼즐\n- 검증된 200개 레벨, 모두 풀 수 있어요\n- 짧은 레벨이라 쉬는 시간에 딱\n- 남은 이동이 많을수록 별과 코인이 더 많이\n\n계속 등장하는 새로운 장치\n- 얼음, 새는 파이프, 안개, 수문\n- 물을 다음으로 흘려보내는 풍차\n- 절대 물과 섞이면 안 되는 꿀\n- 보상이 큰 보스 레벨과 황금 레벨\n\n하늘섬을 다시 지어요\n- 되살릴 섬 5개\n- 건물이 생길 때마다 짧은 연출\n\n탐험\n- 지도와 이야기가 있는 14일 탐험\n- 조개껍데기를 모아 섬에 무지개 분수를\n\n도우미\n- 어려운 레"
+   },
+   "ru": {
+    "name": "Panda Falls: Водный пазл",
+    "subtitle": "Соедини трубы, оживи острова",
+    "keywords": "трубы,вода,водопровод,логика,головоломка,панда,остров",
+    "promo": "Поворачивай каналы, верни воду, и небесные острова снова зацветут. 200 уютных уровней, храбрая красная панда и новая экспедиция каждые две недели.",
+    "desc": "Небесные острова пересохли. Помоги храброй красной панде вернуть воду!\n\nНажимай на плитку, чтобы повернуть её, и веди воду от источника к каждому пруду, саду и мельнице. За каждый уровень ты получаешь звёзды, а звёзды по кусочку отстраивают острова.\n\nСПОКОЙНАЯ И УМНАЯ ГОЛОВОЛОМКА\n- 200 проверенных уровней, каждый решается\n- Короткие уровни, удобно сыграть в перерыве\n- Чем больше ходов в запасе, те"
+   },
+   "de-DE": {
+    "name": "Panda Falls: Wasser-Puzzle",
+    "subtitle": "Rohre verbinden, Inseln bauen",
+    "keywords": "rohr,wasser,klempner,verbinden,drehen,logik,denkspiel,rätsel,insel,panda,offline,entspannen",
+    "promo": "Dreh die Kanäle, bring das Wasser zurück und lass die Himmelsinseln wieder blühen. 200 gemütliche Level, ein mutiger Panda und alle zwei Wochen eine neue Expedition.",
+    "desc": "Die Himmelsinseln sind ausgetrocknet. Hilf einem mutigen Roten Panda, das Wasser zurückzubringen!\n\nTippe auf ein Feld, um es zu drehen, und leite das Wasser von der Quelle zu jedem Teich, Garten und jeder Windmühle. Jedes Level bringt Sterne, und mit Sternen baust du die Inseln Stück für Stück wieder auf.\n\nEIN RUHIGES, CLEVERES PUZZLE\n- 200 geprüfte Level, jedes lösbar\n- Kurze Level, perfekt für e"
+   }
+  },
+  "info_state": "PREPARE_FOR_SUBMISSION",
+  "categories": [],
+  "version": [
+   "1.0",
+   "PREPARE_FOR_SUBMISSION"
+  ],
+  "avail_err": "GET /v1/apps/6847880330/appAvailabilityV2 -> 404: There is no resource of type 'appAvailabilities' with id '6847880330'"
+ },
+ "6840007777": {
+  "name": "Tidemark: Menopause Tracker",
+  "bundle": "app.tidemark.ios",
+  "locales": {
+   "pt-BR": {
+    "name": "Tidemark: diário da menopausa",
+    "subtitle": "Relatório para o seu médico",
+    "keywords": "perimenopausa,climatério,fogacho,calorão,ondas de calor,suor noturno,menstruação,sintomas,hormônio",
+    "promo": "Registre os sintomas da perimenopausa em 30 segundos por dia e leve um resumo claro de uma página para a consulta. Seus dados ficam no seu iPhone e no seu iCloud.",
+    "desc": "Chegue à consulta com fatos, não com uma lembrança confusa de semanas ruins.\n\nO Tidemark ajuda você a manter um registro diário simples dos sintomas da perimenopausa e da menopausa e transforma tudo em um resumo de uma página para mostrar ao seu médico.\n\nREGISTRO EM 30 SEGUNDOS\n• Avalie até 8 sintomas que você escolhe: nenhum, leve, moderado ou forte\n• Anote quanto os sintomas atrapalharam o seu d"
+   },
+   "en-GB": {
+    "name": "Tidemark: Menopause Tracker",
+    "subtitle": "Symptom report for your doctor",
+    "keywords": "perimenopause,menopause,symptom,hot flush,flash,night sweats,period,cycle,HRT,GP,diary,log,report",
+    "promo": "Log perimenopause symptoms in 30 seconds a day and take a clear one-page summary to your next appointment. Your data stays on your iPhone and in your own iCloud.",
+    "desc": "Walk into your appointment with the facts, not a blur of bad weeks.\n\nTidemark helps you keep a simple daily record of perimenopause and menopause symptoms and turns it into a one-page summary you can show your doctor or GP.\n\nLOG IN 30 SECONDS\n• Rate up to 8 symptoms you choose: none, mild, moderate or severe\n• Note how much symptoms got in the way of your day, any bleeding, and things like stress,"
+   },
+   "nl-NL": {
+    "name": "Tidemark: overgang bijhouden",
+    "subtitle": "Klachtenoverzicht voor je arts",
+    "keywords": "perimenopauze,menopauze,overgangsklachten,opvliegers,nachtzweten,menstruatie,cyclus,dagboek,hormonen",
+    "promo": "Houd perimenopauzeklachten bij in 30 seconden per dag en neem een helder overzicht van één pagina mee naar je afspraak. Je gegevens blijven op je iPhone en in je iCloud.",
+    "desc": "Ga naar je afspraak met feiten, niet met een vage herinnering aan slechte weken.\n\nMet Tidemark houd je eenvoudig dagelijks je klachten in de perimenopauze en overgang bij. De app maakt er een overzicht van één pagina van dat je aan je arts of huisarts kunt laten zien.\n\nIN 30 SECONDEN BIJGEHOUDEN\n• Beoordeel tot 8 klachten die je zelf kiest: geen, licht, matig of ernstig\n• Noteer hoeveel last je er"
+   },
+   "fi": {
+    "name": "Tidemark: vaihdevuosiseuranta",
+    "subtitle": "Oireraportti lääkärille",
+    "keywords": "perimenopaussi,vaihdevuodet,menopaussi,kuumat aallot,yöhikoilu,kuukautiset,kierto,oireet,hormonit",
+    "promo": "Kirjaa perimenopaussin oireet 30 sekunnissa päivässä ja vie selkeä yhden sivun yhteenveto vastaanotolle. Tietosi pysyvät iPhonessasi ja omassa iCloudissasi.",
+    "desc": "Mene vastaanotolle faktat mukanasi, ei hämärä muistikuva huonoista viikoista.\n\nTidemarkin avulla pidät yksinkertaista päivittäistä kirjaa perimenopaussin ja vaihdevuosien oireista. Sovellus tekee siitä yhden sivun yhteenvedon, jonka voit näyttää lääkärille.\n\nKIRJAUS 30 SEKUNNISSA\n• Arvioi enintään 8 itse valitsemaasi oiretta: ei oireita, lievä, kohtalainen tai vaikea\n• Merkitse, kuinka paljon oire"
+   },
+   "ja": {
+    "name": "Tidemark：更年期の症状記録",
+    "subtitle": "受診用の症状レポートを1枚に",
+    "keywords": "プレ更年期,閉経,ほてり,ホットフラッシュ,のぼせ,寝汗,生理,周期,日記,ホルモン,婦人科,PMS,体調管理,生理不順,不眠,イライラ",
+    "promo": "プレ更年期・更年期の症状を1日30秒で記録し、わかりやすい1ページのまとめを受診に持っていきましょう。データはあなたのiPhoneとあなたのiCloudに保存されます。",
+    "desc": "つらかった数週間をぼんやり思い出すのではなく、記録をもとに受診しましょう。\n\nTidemarkは、プレ更年期・更年期の症状を毎日シンプルに記録し、医師に見せられる1ページのまとめにするアプリです。\n\n30秒で記録\n• 自分で選んだ最大8つの症状を「なし・軽い・中くらい・強い」で評価\n• 症状が生活にどれだけ影響したか、出血、ストレスやお酒、睡眠不足などの要因をメモ\n• ほてりや寝汗はワンタップで記録。ロック画面のウィジェットからも記録できます\n• 記録を忘れた日は、過去3日分まで入力できます\n\n自分の傾向がわかる\n• 4週・8週・12週の症状を日ごとに表示するグラフ\n• 生理と少量の出血の日がわかる周期カレンダー\n• お酒や睡眠不足のあとに症状が出た回数（回数のみ）\n• 薬やサプリメントを始める前と後の数値\n• 毎週日曜日に短い週間まとめ\n\n受診の準備\n• 1ページのレポート：主な症状、出"
+   },
+   "es-ES": {
+    "name": "Tidemark: diario de menopausia",
+    "subtitle": "Tus síntomas para el médico",
+    "keywords": "perimenopausia,premenopausia,sofocos,bochornos,sudores,regla,ciclo,menstruación,hormonas,climaterio",
+    "promo": "Registra tus síntomas de perimenopausia en 30 segundos al día y lleva un resumen claro de una página a tu próxima cita. Tus datos se quedan en tu iPhone y en tu iCloud.",
+    "desc": "Llega a tu cita con datos, no con un recuerdo borroso de semanas malas.\n\nTidemark te ayuda a llevar un registro diario sencillo de los síntomas de la perimenopausia y la menopausia, y lo convierte en un resumen de una página para mostrar a tu médico.\n\nREGISTRO EN 30 SEGUNDOS\n• Valora hasta 8 síntomas que tú eliges: nada, leve, moderado o fuerte\n• Anota cuánto te complicaron el día, si hubo sangrad"
+   },
+   "en-US": {
+    "name": "Tidemark: Menopause Tracker",
+    "subtitle": "Symptom report for your doctor",
+    "keywords": "perimenopause,menopause,symptom,hot flush,flash,night sweats,period,cycle,HRT,GP,diary,log,report",
+    "promo": "Log perimenopause symptoms in 30 seconds a day and take a clear one-page summary to your next appointment. Your data stays on your iPhone and in your own iCloud.",
+    "desc": "Walk into your appointment with the facts, not a blur of bad weeks.\n\nTidemark helps you keep a simple daily record of perimenopause and menopause symptoms and turns it into a one-page summary you can show your doctor or GP.\n\nLOG IN 30 SECONDS\n• Rate up to 8 symptoms you choose: none, mild, moderate or severe\n• Note how much symptoms got in the way of your day, any bleeding, and things like stress,"
+   },
+   "da": {
+    "name": "Tidemark: overgangsalder-log",
+    "subtitle": "Symptomrapport til lægen",
+    "keywords": "perimenopause,klimakteriet,menopause,hedeture,nattesved,menstruation,cyklus,gener,symptomer,dagbog",
+    "promo": "Registrer gener i perimenopausen på 30 sekunder om dagen, og tag et klart resumé på én side med til lægen. Dine data bliver på din iPhone og i din egen iCloud.",
+    "desc": "Mød op til din aftale med fakta, ikke med et sløret minde om dårlige uger.\n\nMed Tidemark fører du en enkel daglig log over gener i perimenopause og overgangsalder. Appen gør den til et resumé på én side, som du kan vise din læge.\n\nREGISTRER PÅ 30 SEKUNDER\n• Vurder op til 8 gener, du selv vælger: ingen, let, moderat eller svær\n• Noter, hvor meget generne var i vejen, blødning og faktorer som stress"
+   },
+   "it": {
+    "name": "Tidemark: diario menopausa",
+    "subtitle": "Resoconto per il tuo medico",
+    "keywords": "perimenopausa,premenopausa,vampate,caldane,sudorazione,ciclo,mestruazioni,sintomi,ormoni,climaterio",
+    "promo": "Registra i sintomi della perimenopausa in 30 secondi al giorno e porta alla visita un riepilogo chiaro di una pagina. I tuoi dati restano sul tuo iPhone e nel tuo iCloud.",
+    "desc": "Arriva alla visita con i fatti, non con il ricordo confuso di settimane difficili.\n\nTidemark ti aiuta a tenere un semplice registro giornaliero dei sintomi di perimenopausa e menopausa e lo trasforma in un riepilogo di una pagina da mostrare al medico.\n\nREGISTRA IN 30 SECONDI\n• Valuta fino a 8 sintomi a tua scelta: nessuno, lieve, moderato o forte\n• Annota quanto i sintomi hanno pesato sulla giorn"
+   },
+   "zh-Hans": {
+    "name": "Tidemark：更年期症状记录",
+    "subtitle": "给医生看的一页症状报告",
+    "keywords": "围绝经期,绝经,潮热,盗汗,月经,周期,日记,激素,妇科,经期,失眠,出汗,女性健康,停经,情绪低落",
+    "promo": "每天 30 秒记录围绝经期症状，就诊时带上一页清晰的摘要。你的数据只保存在你的 iPhone 和你自己的 iCloud 中。",
+    "desc": "带着事实去就诊，而不是对糟糕几周的模糊印象。\n\nTidemark 帮你简单地每天记录围绝经期和更年期症状，并整理成一页摘要，方便给医生看。\n\n30 秒完成记录\n• 为你自选的最多 8 个症状打分：无、轻度、中度或重度\n• 记下症状对一天的影响、出血情况，以及压力、饮酒或睡眠不好等因素\n• 轻点一下即可记录潮热或盗汗，在锁定屏幕小组件上也可以\n• 漏记了？可以补填最近三天\n\n看见你自己的规律\n• 4、8 或 12 周症状的逐日图表\n• 标出月经和点滴出血日的周期日历\n• 饮酒或睡不好之后症状出现的次数（只统计次数）\n• 开始使用某种药物或补充剂前后的数字\n• 每周日一份简短的周总结\n\n为就诊做好准备\n• 一页报告：主要症状、出现频率、Menopause Rating Scale 得分、周期、药物和你想问的问题\n• 可直接打印、通过电子邮件发送或上传到患者门户\n• 就诊后记下决定的事项和复诊时"
+   },
+   "ko": {
+    "name": "Tidemark: 갱년기 증상 기록",
+    "subtitle": "진료용 한 장 증상 리포트",
+    "keywords": "폐경,완경,안면홍조,홍조,식은땀,생리,주기,일기,호르몬,산부인과,월경,불면,우울,여성건강,PMS,열감",
+    "promo": "하루 30초로 갱년기 증상을 기록하고, 다음 진료에 한 장짜리 요약을 가져가세요. 데이터는 내 iPhone과 내 iCloud에만 저장돼요.",
+    "desc": "힘들었던 몇 주를 어렴풋이 떠올리는 대신, 기록을 들고 진료에 가세요.\n\nTidemark는 폐경 전후의 갱년기 증상을 매일 간단히 기록하고, 의사에게 보여 줄 수 있는 한 장짜리 요약으로 만들어 줘요.\n\n30초 기록\n• 직접 고른 증상 최대 8개를 없음, 약함, 중간, 심함으로 평가\n• 증상이 하루에 얼마나 지장을 줬는지, 출혈, 스트레스나 술, 수면 부족 같은 요인을 메모\n• 안면홍조나 야간 발한은 한 번만 탭해서 기록. 잠금 화면 위젯에서도 가능해요\n• 하루를 놓쳤나요? 최근 3일을 채울 수 있어요\n\n나만의 패턴\n• 4주, 8주, 12주 동안의 증상을 날짜별로 보여 주는 차트\n• 생리일과 소량 출혈일을 보여 주는 주기 달력\n• 술이나 수면 부족 뒤에 증상이 나타난 횟수(횟수만 표시)\n• 약이나 보충제를 "
+   },
+   "no": {
+    "name": "Tidemark: overgangsdagbok",
+    "subtitle": "Plagerapport til legen",
+    "keywords": "perimenopause,overgangsalder,menopause,hetetokter,nattesvette,mens,syklus,plager,dagbok,hormoner",
+    "promo": "Registrer plager i perimenopausen på 30 sekunder om dagen, og ta med et tydelig sammendrag på én side til timen. Dataene dine blir på iPhonen og i din iCloud.",
+    "desc": "Gå til legetimen med fakta, ikke med et uklart minne om dårlige uker.\n\nMed Tidemark fører du en enkel daglig logg over plager i perimenopause og overgangsalder. Appen gjør den om til et sammendrag på én side som du kan vise legen eller fastlegen.\n\nREGISTRER PÅ 30 SEKUNDER\n• Vurder opptil 8 plager du velger selv: ingen, lett, middels eller kraftig\n• Noter hvor mye plagene påvirket dagen, blødning o"
+   },
+   "fr-FR": {
+    "name": "Tidemark : suivi ménopause",
+    "subtitle": "Résumé à montrer au médecin",
+    "keywords": "périménopause,préménopause,bouffée,chaleur,sueurs,règles,cycle,symptômes,journal,hormones,THS,gynéco",
+    "promo": "Notez vos symptômes de périménopause en 30 secondes par jour et apportez un résumé clair d’une page au rendez-vous. Vos données restent sur votre iPhone et iCloud.",
+    "desc": "Arrivez à votre rendez-vous avec des faits, pas avec le souvenir flou de semaines difficiles.\n\nTidemark vous aide à tenir un relevé quotidien simple de vos symptômes de périménopause et de ménopause, et le transforme en un résumé d’une page à montrer à votre médecin.\n\nUN SUIVI EN 30 SECONDES\n• Notez jusqu’à 8 symptômes de votre choix : aucun, léger, modéré ou sévère\n• Indiquez à quel point les sym"
+   },
+   "pl": {
+    "name": "Tidemark: dziennik menopauzy",
+    "subtitle": "Raport objawów dla lekarza",
+    "keywords": "perimenopauza,menopauza,klimakterium,przekwitanie,uderzenia gorąca,ciepła,nocne poty,HTZ,miesiączka",
+    "promo": "Zapisuj objawy perimenopauzy w 30 sekund dziennie i zabierz na wizytę przejrzyste podsumowanie na jednej stronie. Dane zostają na Twoim iPhonie i w Twoim iCloud.",
+    "desc": "Idź na wizytę z faktami, a nie z mglistym wspomnieniem złych tygodni.\n\nTidemark pomaga prowadzić prosty codzienny zapis objawów perimenopauzy i menopauzy, a potem zamienia go w jednostronicowe podsumowanie, które możesz pokazać lekarzowi.\n\nWPIS W 30 SEKUND\n• Oceniaj do 8 wybranych przez siebie objawów: brak, łagodne, umiarkowane lub silne\n• Zapisz, jak bardzo objawy przeszkadzały Ci w ciągu dnia, "
+   },
+   "tr": {
+    "name": "Tidemark: Menopoz Takibi",
+    "subtitle": "Doktorun için belirti raporu",
+    "keywords": "perimenopoz,klimakteryum,sıcak basması,ateş basması,gece terlemesi,adet,regl,döngü,günlük,hormon",
+    "promo": "Perimenopoz belirtilerini günde 30 saniyede kaydet ve randevuna tek sayfalık net bir özet götür. Verilerin iPhone'unda ve kendi iCloud'unda kalır.",
+    "desc": "Randevuna kötü geçen haftaların bulanık hatırasıyla değil, gerçeklerle git.\n\nTidemark, perimenopoz ve menopoz belirtilerinin basit bir günlük kaydını tutmana yardım eder ve bunu doktoruna gösterebileceğin tek sayfalık bir özete dönüştürür.\n\n30 SANİYEDE KAYIT\n• Seçtiğin en fazla 8 belirtiyi puanla: yok, hafif, orta veya şiddetli\n• Belirtilerin gününü ne kadar etkilediğini, kanamayı ve stres, alkol "
+   },
+   "sv": {
+    "name": "Tidemark: klimakteriedagbok",
+    "subtitle": "Besvärsrapport till läkaren",
+    "keywords": "perimenopaus,klimakteriet,övergångsåldern,menopaus,värmevallningar,vallningar,nattsvettningar,mens",
+    "promo": "Logga besvär i perimenopausen på 30 sekunder om dagen och ta med en tydlig sammanfattning på en sida till besöket. Din data stannar på din iPhone och i din iCloud.",
+    "desc": "Gå till besöket med fakta, inte med ett suddigt minne av dåliga veckor.\n\nMed Tidemark för du en enkel daglig logg över besvär i perimenopaus och klimakterium. Appen gör om den till en sammanfattning på en sida som du kan visa din läkare.\n\nLOGGA PÅ 30 SEKUNDER\n• Skatta upp till 8 besvär du själv väljer: inga, lätta, måttliga eller svåra\n• Notera hur mycket besvären påverkade dagen, blödning och fak"
+   },
+   "de-DE": {
+    "name": "Tidemark: Wechseljahre-Tracker",
+    "subtitle": "Bericht für deinen Arzttermin",
+    "keywords": "Perimenopause,Menopause,Hitzewallung,Nachtschweiß,Periode,Zyklus,Hormontherapie,Tagebuch,Beschwerden",
+    "promo": "Erfasse Beschwerden der Perimenopause in 30 Sekunden am Tag und nimm eine klare Seite mit zum Termin. Deine Daten bleiben auf deinem iPhone und in deiner iCloud.",
+    "desc": "Geh mit Fakten in deinen Termin, nicht mit einer verschwommenen Erinnerung an schlechte Wochen.\n\nMit Tidemark führst du ein einfaches tägliches Protokoll deiner Beschwerden in Perimenopause und Wechseljahren. Daraus entsteht eine Übersicht auf einer Seite, die du deiner Ärztin oder deinem Arzt zeigen kannst.\n\nIN 30 SEKUNDEN ERFASST\n• Bewerte bis zu 8 selbst gewählte Symptome: keine, leicht, mittel"
+   },
+   "ru": {
+    "name": "Tidemark: дневник менопаузы",
+    "subtitle": "Отчет о симптомах для врача",
+    "keywords": "перименопауза,климакс,приливы,потливость,месячные,цикл,гормоны,ЗГТ,гинеколог,бессонница,трекер,ПМС",
+    "promo": "Отмечайте симптомы перименопаузы за 30 секунд в день и возьмите на прием понятную сводку на одну страницу. Данные остаются на вашем iPhone и в вашем iCloud.",
+    "desc": "Идите на прием с фактами, а не с размытым воспоминанием о плохих неделях.\n\nTidemark помогает вести простой ежедневный дневник симптомов перименопаузы и менопаузы и превращает его в сводку на одну страницу, которую можно показать врачу.\n\nОТМЕТКА ЗА 30 СЕКУНД\n• Оценивайте до 8 выбранных вами симптомов: нет, слабо, умеренно или сильно\n• Отмечайте, насколько симптомы мешали в течение дня, кровотечения"
+   }
+  },
+  "info_state": "READY_FOR_DISTRIBUTION",
+  "categories": [
+   "HEALTH_AND_FITNESS"
+  ],
+  "version": [
+   "1.0",
+   "READY_FOR_SALE"
+  ],
+  "avail_id": "6840007777",
+  "territories_available": 175
+ },
+ "6829664688": {
+  "name": "Sortelier: Sort & Cook",
+  "bundle": "com.personal.sortelier",
+  "locales": {
+   "es-ES": {
+    "name": "Sortelier: Ordena y Cocina",
+    "subtitle": "Match-3, fusión y cocina",
+    "keywords": "puzzle,rompecabezas,clasificar,cocinar,comida,recetas,estantes,chef,restaurante,casual,fusionar",
+    "promo": "¡Ordena, cocina y sirve en 10 cocinas del mundo, y luego juega 600 niveles de Mercado Match, el Taller del chef y tu propio huerto!",
+    "desc": "Sortelier es un puzle acogedor sobre comida. Arrastra productos entre los estantes de la cocina, prepara platos siguiendo recetas y atiende a los clientes que esperan en el mostrador.\n\nNO SOLO ORDENAR, TAMBIÉN COCINAR\nTres productos iguales van para un cliente, pero tres ingredientes distintos se convierten en un plato: pan, carne y lechuga hacen una hamburguesa; arroz, pescado y salsa de soja hac"
+   },
+   "pt-BR": {
+    "name": "Sortelier: Organize e Cozinhe",
+    "subtitle": "Match-3, combine e cozinhe",
+    "keywords": "quebra-cabeça,puzzle,culinária,comida,receitas,prateleiras,chef,restaurante,casual,lógica,combinar",
+    "promo": "Organize, cozinhe e sirva em 10 cozinhas do mundo e depois jogue 600 fases de Feira Match, a Oficina do chef e sua própria horta!",
+    "desc": "Sortelier é um quebra-cabeça aconchegante sobre comida. Arraste produtos entre as prateleiras da cozinha, prepare pratos seguindo receitas e atenda os clientes que esperam no balcão.\n\nNÃO É SÓ ORGANIZAR, É COZINHAR\nTrês produtos iguais vão para um cliente, mas três ingredientes diferentes viram um prato: pão, carne e alface fazem um hambúrguer; arroz, peixe e shoyu fazem sushi. A farinha vira mass"
+   },
+   "id": {
+    "name": "Sortelier: Susun & Masak",
+    "subtitle": "Match-3, merge & teka-teki",
+    "keywords": "game,puzzle,teka-teki,memasak,kuliner,makanan,resep,rak,dapur,koki,restoran,gabung,santai,otak",
+    "promo": "Sortir, masak, dan sajikan di 10 dapur dunia, lalu mainkan 600 level Pasar Match, Bengkel Koki, dan kebunmu sendiri!",
+    "desc": "Sortelier adalah puzzle menyortir makanan yang nyaman. Seret produk di antara rak dapur, masak hidangan sesuai resep, dan layani pelanggan yang menunggu di konter.\n\nBUKAN CUMA MENYORTIR, TAPI MEMASAK\nTiga produk yang sama diberikan ke pelanggan, tapi tiga bahan berbeda berubah jadi hidangan: roti, patty, dan selada jadi burger, nasi, ikan, dan kecap asin jadi sushi. Tepung jadi adonan, adonan masu"
+   },
+   "pl": {
+    "name": "Sortelier: Sortuj i Gotuj",
+    "subtitle": "Match-3, merge i gotowanie",
+    "keywords": "układanka,łamigłówka,gotowanie,jedzenie,przepisy,półki,kuchnia,restauracja,logiczna,casual,kucharz",
+    "promo": "Sortuj, gotuj i serwuj w 10 kuchniach świata, a potem graj w 600 poziomów Targ Match, Pracownię szefa i własny ogródek!",
+    "desc": "Sortelier to przytulna gra logiczna o jedzeniu. Przeciągaj produkty między kuchennymi półkami, gotuj dania według przepisów i obsługuj klientów czekających przy ladzie.\n\nNIE TYLKO SORTUJ, ALE GOTUJ\nTrzy takie same produkty trafiają do klienta, ale trzy różne składniki zamieniają się w danie: bułka, kotlet i sałata dają burgera, ryż, ryba i sos sojowy dają sushi. Z mąki robi się ciasto, a ciasto lą"
+   },
+   "tr": {
+    "name": "Sortelier: Sırala ve Pişir",
+    "subtitle": "Match-3, birleştir, yemek",
+    "keywords": "bulmaca,yemek,tarif,raf,mutfak,şef,restoran,eşleştirme,birleştir,zeka,aşçı,oyun,kafe,müşteri,casual",
+    "promo": "Dünyanın 10 mutfağında sırala, pişir ve servis et; ardından 600 Pazar Eşleştir bölümü, Şefin Atölyesi ve kendi bahçen seni bekliyor!",
+    "desc": "Sortelier, yemek temalı sıcacık bir sıralama bulmacası. Ürünleri mutfak rafları arasında sürükle, tariflere göre yemekler pişir ve tezgâhta bekleyen müşterilere servis yap.\n\nSADECE SIRALAMA, PİŞİR DE\nAynı üç ürün müşteriye gider, ama üç farklı malzeme bir yemeğe dönüşür: ekmek, köfte ve marul hamburger olur, pirinç, balık ve soya sosu suşi olur. Un hamura döner, hamur da pizzaya girer. Her hamle ö"
+   },
+   "ja": {
+    "name": "Sortelier：仕分けて料理",
+    "subtitle": "3マッチ・マージ・料理パズル",
+    "keywords": "仕分け,パズル,料理,ゲーム,レシピ,キッチン,シェフ,レストラン,ソート,マージ,3マッチ,脳トレ,カジュアル,食べ物,整理整頓,ほのぼの",
+    "promo": "世界の10のキッチンで仕分けて、料理して、おもてなし。さらにマーケットマッチ600ステージ、シェフの工房、自分の畑も遊べます！",
+    "desc": "Sortelierは、食べ物をテーマにしたほのぼのソートパズルです。キッチンの棚のあいだで食材をドラッグして、レシピどおりに料理を作り、カウンターで待つお客さんをおもてなししましょう。\n\n仕分けるだけじゃない、料理もしよう\n同じ食材を3つそろえるとお客さんへ、ちがう食材を3つそろえると料理に変身します。バンズとパティとレタスでハンバーガー、お米とお魚としょうゆでお寿司に。小麦粉は生地になって、生地はピザへ。一手一手が大切です。\n\n世界の10のキッチン\nアメリカンダイナー、日本の台所、イタリアのトラットリア、メキシコのカンティーナ、フランスのパン屋さん、そして中華、インド、韓国、スペイン、ギリシャのキッチン。人の目でじっくり確認した全300レベルで、キッチンごとに食材も音楽も背景もちがいます。\n\nさらに3つのゲーム入り\nマーケットマッチ：ブースター、花火ステージ、放っておくと広がるチョコレー"
+   },
+   "vi": {
+    "name": "Sortelier: Xếp Đồ & Nấu Ăn",
+    "subtitle": "Xếp 3, gộp đồ, giải đố ăn",
+    "keywords": "sắp xếp,phân loại,giải đố,nấu ăn,món ăn,công thức,đầu bếp,nhà bếp,nhà hàng,xếp đồ,kệ,thư giãn,gộp",
+    "promo": "Sắp xếp, nấu và phục vụ ở 10 căn bếp thế giới, rồi chơi 600 màn Chợ Ghép, Xưởng bếp trưởng và khu vườn của riêng bạn!",
+    "desc": "Sortelier là trò giải đố xếp đồ ấm cúng về ẩm thực. Kéo các món giữa những kệ bếp, nấu món ăn theo công thức và phục vụ khách đang chờ ở quầy.\n\nKHÔNG CHỈ XẾP, MÀ CÒN NẤU\nBa món giống nhau sẽ dành cho một vị khách, còn ba nguyên liệu khác nhau sẽ thành một món ăn: bánh mì, thịt viên và rau xà lách làm nên chiếc burger, cơm, cá và nước tương làm nên sushi. Bột mì thành bột nhào, bột nhào thành pizza"
+   },
+   "fr-FR": {
+    "name": "Sortelier: Trie et Cuisine",
+    "subtitle": "Match-3, fusion et cuisine",
+    "keywords": "puzzle,casse-tête,recettes,étagères,chef,restaurant,nourriture,fusion,logique,casual,boulangerie",
+    "promo": "Trie, cuisine et sers dans 10 cuisines du monde, puis joue à 600 niveaux de Marché Match, à l'Atelier du chef et à ton propre potager !",
+    "desc": "Sortelier est un puzzle de tri tout doux autour de la nourriture. Fais glisser les produits entre les étagères de la cuisine, prépare des plats selon les recettes et sers les clients qui attendent au comptoir.\n\nNE TRIE PAS SEULEMENT, CUISINE !\nTrois produits identiques partent chez un client, mais trois ingrédients différents deviennent un plat : pain, steak et salade font un burger, riz, poisson "
+   },
+   "ko": {
+    "name": "Sortelier: 정리하고 요리해요",
+    "subtitle": "매치3·머지·요리 퍼즐",
+    "keywords": "정리,퍼즐,요리,음식,레시피,주방,셰프,식당,정렬,머지,매치3,두뇌,캐주얼,힐링,쿠킹,분류,선반",
+    "promo": "세계 10개 주방에서 정리하고 요리하고 대접하세요. 마켓 매치 600 스테이지, 셰프의 공방, 나만의 텃밭도 즐길 수 있어요!",
+    "desc": "Sortelier는 음식을 소재로 한 아늑한 정리 퍼즐이에요. 주방 선반 사이로 식재료를 끌어다 놓고, 레시피대로 요리를 만들고, 카운터에서 기다리는 손님에게 대접해 보세요.\n\n정리만 하지 말고 요리하세요\n같은 재료 세 개는 손님에게 가고, 서로 다른 재료 세 개는 요리가 돼요. 빵, 패티, 양상추는 햄버거가 되고, 밥, 생선, 간장은 초밥이 됩니다. 밀가루는 반죽이 되고, 반죽은 피자로 이어져요. 한 수 한 수가 중요해요.\n\n세계의 열 주방\n아메리칸 다이너, 일본 주방, 이탈리아 트라토리아, 멕시칸 칸티나, 프랑스 베이커리, 그리고 중국, 인도, 한국, 스페인, 그리스 주방: 직접 하나하나 검수한 300개의 레벨이 준비되어 있고, 주방마다 고유한 재료와 음악, 배경이 있어요.\n\n안에 게임이 세 개 더\n마켓"
+   },
+   "hi": {
+    "name": "Sortelier: सॉर्ट और कुकिंग",
+    "subtitle": "मैच 3, मर्ज और फूड पज़ल",
+    "keywords": "सॉर्ट,पहेली,पज़ल,खाना बनाना,कुकिंग गेम,रेसिपी,रसोई,शेफ,रेस्टोरेंट,फूड गेम,दिमागी खेल,मैच 3,मर्ज",
+    "promo": "दुनिया की 10 रसोइयों में छांटें, पकाएं और परोसें, फिर बाज़ार मैच के 600 लेवल, शेफ़ की वर्कशॉप और अपना बगीचा खेलें!",
+    "desc": "Sortelier खाने-पीने की एक आरामदायक सॉर्टिंग पहेली है। रसोई की शेल्फ़ों के बीच सामान खींचकर रखें, रेसिपी के हिसाब से डिश बनाएं और काउंटर पर इंतज़ार कर रहे ग्राहकों को परोसें।\n\nसिर्फ़ सॉर्ट नहीं, खाना भी पकाएं\nएक जैसे तीन प्रोडक्ट ग्राहक के पास जाते हैं, और तीन अलग-अलग सामग्री मिलकर एक डिश बन जाती है: बन, पैटी और लेट्यूस से बर्गर बनता है, चावल, मछली और सोया से सुशी। आटा गुंधकर डो बनता है, और डो से प"
+   },
+   "ar-SA": {
+    "name": "Sortelier: رتب واطبخ",
+    "subtitle": "ماتش 3 ودمج وألغاز الطعام",
+    "keywords": "ترتيب,لغز,ألغاز,طبخ,طعام,وصفات,مطبخ,شيف,مطعم,فرز,تسلية,عقل,لعبة طبخ,لعبة ترتيب,رفوف",
+    "promo": "رتّب واطبخ وقدّم في 10 مطابخ من العالم، ثم العب 600 مستوى من مطابقة السوق وورشة الطاهي وحديقتك الخاصة!",
+    "desc": "Sortelier لعبة ألغاز ترتيب دافئة ومريحة عن الطعام. اسحب المنتجات بين رفوف المطبخ، واطبخ الأطباق وفق الوصفات، وقدّم الطلبات للزبائن الذين ينتظرون عند الكاونتر.\n\nلا ترتيب فقط، بل طبخ أيضًا\nثلاث قطع متطابقة من المنتج تذهب إلى الزبون، أما ثلاثة مكونات مختلفة فتتحول إلى طبق: خبز ولحم وخس يصنعون برغر، وأرز وسمك وصلصة صويا يصنعون سوشي. الدقيق يصير عجينة، والعجينة تذهب إلى البيتزا. كل حركة لها حسابها.\n\nعش"
+   },
+   "ru": {
+    "name": "Sortelier: сортируй и готовь",
+    "subtitle": "Три в ряд, мерж и пазлы с едой",
+    "keywords": "головоломка,готовка,еда,рецепты,полки,кухня,шеф,ресторан,три в ряд,мерж,логика,без рекламы",
+    "promo": "Сортируй, готовь и угощай на 10 кухнях мира, а потом играй в 600 уровней «Продуктового ряда», Мастерскую шефа и свой огород!",
+    "desc": "Sortelier - уютная головоломка-сортировка про еду. Перетаскивай продукты по кухонным полкам, готовь блюда по рецептам и обслуживай покупателей у прилавка.\n\nНЕ ПРОСТО СОРТИРУЙ, А ГОТОВЬ\nТри одинаковых продукта уходят покупателю, а три разных ингредиента превращаются в блюдо: булочка, котлета и салат - это бургер, рис, рыба и соус - суши. Мука становится тестом, тесто идет в пиццу. Каждый ход важен."
+   },
+   "it": {
+    "name": "Sortelier: Ordina e Cucina",
+    "subtitle": "Match-3, unisci e cucina",
+    "keywords": "puzzle,rompicapo,ricette,cibo,scaffali,chef,ristorante,unisci,casual,logica,cuoco,pasticceria",
+    "promo": "Ordina, cucina e servi in 10 cucine del mondo, poi gioca a 600 livelli di Mercato Match, al Laboratorio dello chef e al tuo orto!",
+    "desc": "Sortelier è un accogliente puzzle a tema cibo. Trascina i prodotti tra gli scaffali della cucina, prepara piatti seguendo le ricette e servi i clienti in attesa al bancone.\n\nNON SOLO ORDINARE, ANCHE CUCINARE\nTre prodotti uguali vanno a un cliente, ma tre ingredienti diversi diventano un piatto: pane, carne e lattuga fanno un hamburger, riso, pesce e salsa di soia fanno il sushi. La farina diventa "
+   },
+   "zh-Hans": {
+    "name": "Sortelier：整理与烹饪",
+    "subtitle": "三消、合成、美食益智",
+    "keywords": "分类,益智,烹饪,美食,食谱,货架,厨房,厨师,餐厅,消除,合成,休闲,烧脑,整理,做饭,三消,模拟经营",
+    "promo": "在世界10大厨房里整理、烹饪、上菜，还能玩600关市集消消乐、主厨工坊和你自己的菜园！",
+    "desc": "Sortelier 是一款温馨的美食整理益智游戏。在厨房货架之间拖动食材，按食谱烹饪菜肴，再为柜台前等候的顾客上菜。\n\n不只是整理，还要烹饪\n三个相同的食材会交给顾客，三种不同的食材则能做成一道菜：面包、肉饼和生菜做成汉堡，米饭、鱼和酱油做成寿司。面粉变成面团，面团再做成披萨。每一步都很关键。\n\n十大世界厨房\n美式餐厅、日式厨房、意大利小餐馆、墨西哥小酒馆、法式面包房，以及中国、印度、韩国、西班牙和希腊厨房：300个人工检验的关卡，每个厨房都有独特的食材、音乐和背景。\n\n内含另外三款玩法\n市集消消乐：600个三消关卡，有道具、烟花关卡，还有放着不管就会蔓延的巧克力。\n主厨工坊：把两个相同的物品合成为更好的物品，完成顾客的订单。\n供货商菜园：作物会自己生长，并和每次胜利一起计入超级食谱，换取丰厚奖励。\n\n一路都有新花样\n冰冻食材、神秘食材、小费给得大方的挑剔美食家、需要钥匙食材才能打开的上锁"
+   },
+   "de-DE": {
+    "name": "Sortelier: Sortieren & Kochen",
+    "subtitle": "Match-3, Merge & Koch-Rätsel",
+    "keywords": "Puzzle,Denkspiel,Rätsel,Sortierspiel,Kochspiel,Essen,Rezepte,Regal,Küche,Restaurant,Merge,Casual",
+    "promo": "Sortiere, koche und serviere in 10 Küchen der Welt – und spiele dann 600 Level Markt-Match, die Kochwerkstatt und deinen eigenen Garten!",
+    "desc": "Sortelier ist ein gemütliches Sortierpuzzle rund ums Essen. Zieh Produkte zwischen den Küchenregalen hin und her, koche Gerichte nach Rezept und bediene die Kundschaft, die am Tresen wartet.\n\nNICHT NUR SORTIEREN, SONDERN KOCHEN\nDrei gleiche Produkte gehen an einen Kunden, aber drei verschiedene Zutaten werden zu einem Gericht: Brötchen, Patty und Salat ergeben einen Burger, Reis, Fisch und Sojasau"
+   },
+   "th": {
+    "name": "Sortelier: เรียงของ ทำอาหาร",
+    "subtitle": "แมตช์ 3 เมิร์จ ปริศนาอาหาร",
+    "keywords": "เรียงของ,ปริศนา,ทำอาหาร,อาหาร,สูตรอาหาร,เชฟ,ร้านอาหาร,ห้องครัว,จับคู่,เกมสมอง,คัดแยก,ผ่อนคลาย",
+    "promo": "จัดเรียง ทำอาหาร และเสิร์ฟใน 10 ครัวทั่วโลก แล้วเล่น 600 ด่านตลาดจับคู่ เวิร์กช็อปเชฟ และสวนของคุณเอง!",
+    "desc": "Sortelier คือเกมพัซเซิลเรียงของแสนอบอุ่นเกี่ยวกับอาหาร ลากวัตถุดิบไปมาระหว่างชั้นวางในครัว ปรุงเมนูตามสูตร และเสิร์ฟลูกค้าที่รออยู่ที่เคาน์เตอร์\n\nไม่ใช่แค่เรียง แต่ต้องปรุงด้วย\nของชนิดเดียวกันสามชิ้นจะส่งให้ลูกค้า ส่วนวัตถุดิบต่างกันสามอย่างจะกลายเป็นเมนู: ขนมปัง เนื้อแพตตี้ และผักกาดหอมกลายเป็นเบอร์เกอร์ ข้าว ปลา และซอสถั่วเหลืองกลายเป็นซูชิ แป้งสาลีกลายเป็นแป้งโดว์ แป้งโดว์ไปเป็นพิซซ่า ทุกตาเดิน"
+   },
+   "es-MX": {
+    "name": "Sortelier: Ordena y Cocina",
+    "subtitle": "Match-3, fusión y cocina",
+    "keywords": "puzzle,rompecabezas,clasificar,cocinar,comida,recetas,estantes,chef,restaurante,casual,fusionar",
+    "promo": "¡Ordena, cocina y sirve en 10 cocinas del mundo, y luego juega 600 niveles de Mercado Match, el Taller del chef y tu propio huerto!",
+    "desc": "Sortelier es un puzle acogedor sobre comida. Arrastra productos entre los estantes de la cocina, prepara platos siguiendo recetas y atiende a los clientes que esperan en el mostrador.\n\nNO SOLO ORDENAR, TAMBIÉN COCINAR\nTres productos iguales van para un cliente, pero tres ingredientes distintos se convierten en un plato: pan, carne y lechuga hacen una hamburguesa; arroz, pescado y salsa de soja hac"
+   },
+   "zh-Hant": {
+    "name": "Sortelier：整理與烹飪",
+    "subtitle": "三消、合成、美食益智",
+    "keywords": "分類,益智,烹飪,美食,食譜,貨架,廚房,廚師,餐廳,消除,合成,休閒,燒腦,整理,做菜,三消,模擬經營",
+    "promo": "在世界10大廚房裡整理、烹飪、上菜，還能玩600關市集消消樂、主廚工坊和你自己的菜園！",
+    "desc": "Sortelier 是一款溫馨的美食整理益智遊戲。在廚房貨架之間拖曳食材，依照食譜烹調料理，再為櫃檯前等候的顧客上菜。\n\n不只是整理，還要烹飪\n三個相同的食材會交給顧客，三種不同的食材則能做成一道料理：麵包、肉排和生菜做成漢堡，白飯、魚和醬油做成壽司。麵粉變成麵團，麵團再做成披薩。每一步都很關鍵。\n\n十大世界廚房\n美式餐館、日式廚房、義大利小餐館、墨西哥小酒館、法式麵包坊，以及中華、印度、韓國、西班牙和希臘廚房：300個經過人工檢驗的關卡，每個廚房都有獨特的食材、音樂和背景。\n\n內含另外三款玩法\n市集消消樂：600個三消關卡，有道具、煙火關卡，還有放著不管就會蔓延的巧克力。\n主廚工坊：把兩個相同的物品合成為更好的物品，完成顧客的訂單。\n供應商菜園：作物會自己生長，並和每次勝利一起計入超級食譜，換取豐厚獎勵。\n\n一路都有新花樣\n冰凍食材、神祕食材、小費給得大方的挑剔美食家、需要鑰匙食材才能打"
+   },
+   "en-US": {
+    "name": "Sortelier: Sort & Cook",
+    "subtitle": "Match-3, merge & food puzzle",
+    "keywords": "puzzle,cooking,food,recipe,shelf,kitchen,chef,restaurant,match 3,merge game,sorting game,no ads",
+    "promo": "Sort, cook and serve in 10 kitchens of the world, then play 600 Market Match levels, the Chef's Workshop and your own garden!",
+    "desc": "Sortelier is a cozy sorting puzzle about food. Drag products between kitchen shelves, cook dishes by recipe and serve the customers waiting at the counter.\n\nCOOK, DON'T JUST SORT\nThree of the same product go to a customer, but three different ingredients become a dish: bun, patty and lettuce make a burger, rice, fish and soy make sushi. Flour turns into dough, dough goes into pizza. Every move cou"
+   }
+  },
+  "info_state": "READY_FOR_DISTRIBUTION",
+  "categories": [
+   "GAMES"
+  ],
+  "version": [
+   "1.3.2",
+   "READY_FOR_SALE"
+  ],
+  "avail_id": "6829664688",
+  "territories_available": 175
+ },
+ "6844979693": {
+  "name": "Bug Restorers: Art Puzzle",
+  "bundle": "com.dawnwell.bugrestorers",
+  "locales": {
+   "pt-BR": {
+    "name": "Bug Restorers: Quebra-cabeça",
+    "subtitle": "Restaure pinturas famosas",
+    "keywords": "museu,quadro,obra-prima,arte,lógica,galeria,inseto,besouro,relaxante,enigma,mente,restauração",
+    "promo": "Insetos que comem sujeira, pinturas que voltam à vida. Restaure Van Gogh, Monet e Hokusai casa por casa e decore seu museu. 1000 níveis para relaxar.",
+    "desc": "Insetos famintos comem a sujeira de pinturas famosas, e você decide onde eles mordem.\nEscolha um inseto, toque no musgo, na poeira ou na fuligem e limpe o tabuleiro com o mínimo de jogadas. Cada casa limpa revela um pedaço de um Van Gogh, Monet ou Hokusai de verdade.\nDepois pendure cada obra-prima restaurada em um museu decorado por você. Um quebra-cabeça relaxante e inteligente: 1000 níveis e 125"
+   },
+   "uk": {
+    "name": "Bug Restorers: арт-пазл",
+    "subtitle": "Реставрація відомих картин",
+    "keywords": "музей,шедевр,головоломка,галерея,живопис,антистрес",
+    "promo": "Жуки їдять бруд, картини оживають. Реставруй Ван Гога, Моне й Хокусая клітинка за клітинкою та облаштуй власний музей. 1000 рівнів, щоб відпочити.",
+    "desc": "Голодні жуки з'їдають бруд зі знаменитих картин, а ти вирішуєш, де їм кусати.\nОбери жука, торкнися моху, пилу чи сажі й очисти поле за мінімум ходів. Кожна чиста клітинка відкриває шматочок справжнього Ван Гога, Моне чи Хокусая.\nА потім повісь кожен відреставрований шедевр у музеї, який облаштовуєш сам. Спокійна й розумна головоломка: 1000 рівнів і 125 картин.\n\nУ КОЖНОГО ЖУКА СВІЙ СПОСІБ\n- Мураха:"
+   },
+   "id": {
+    "name": "Bug Restorers: Puzzle Seni",
+    "subtitle": "Pulihkan lukisan terkenal",
+    "keywords": "museum,mahakarya,restorasi,teka-teki,asah,otak,logika,galeri,kumbang,santai,koleksi,serangga",
+    "promo": "Serangga makan kotoran, lukisan hidup kembali. Pulihkan karya Van Gogh, Monet, dan Hokusai petak demi petak, lalu tata museummu sendiri. 1000 level untuk bersantai.",
+    "desc": "Serangga lapar memakan kotoran dari lukisan terkenal, dan kamu yang menentukan bagian mana yang digigit.\nPilih serangga, ketuk lumut, debu, atau jelaga, lalu bersihkan papan dengan langkah sesedikit mungkin. Setiap petak yang bersih memperlihatkan bagian dari lukisan asli Van Gogh, Monet, atau Hokusai.\nLalu pajang setiap mahakarya yang sudah dipulihkan di museum yang kamu tata sendiri. Puzzle sant"
+   },
+   "nl-NL": {
+    "name": "Bug Restorers: Kunstpuzzel",
+    "subtitle": "Herstel beroemde schilderijen",
+    "keywords": "museum,meesterwerk,restauratie,logica,breinbreker,galerij,insecten,ontspannen,kunst,puzzel",
+    "promo": "Kevers eten vuil, schilderijen komen weer tot leven. Restaureer Van Gogh, Monet en Hokusai vakje voor vakje en richt je eigen museum in. 1000 levels om te ontspannen.",
+    "desc": "Hongerige kevers eten het vuil van beroemde schilderijen, en jij bepaalt waar ze happen.\nKies een kever, tik op mos, stof of roet en maak het bord schoon in zo min mogelijk zetten. Elk schoon vakje onthult een stukje van een echte Van Gogh, Monet of Hokusai.\nHang daarna elk gerestaureerd meesterwerk in een museum dat je zelf inricht. Een ontspannen, slimme puzzel met 1000 levels en 125 schilderije"
+   },
+   "sv": {
+    "name": "Bug Restorers: Konstpussel",
+    "subtitle": "Restaurera berömda målningar",
+    "keywords": "museum,mästerverk,konst,pussel,logik,hjärngympa,galleri,insekter,avkoppling,tavlor,samla",
+    "promo": "Kryp äter smuts, målningar vaknar till liv. Restaurera Van Gogh, Monet och Hokusai ruta för ruta och inred ditt eget museum. 1000 nivåer att koppla av med.",
+    "desc": "Hungriga kryp äter smutsen från berömda målningar, och du bestämmer var de ska tugga.\nVälj ett kryp, tryck på mossa, damm eller sot och rensa brädet på så få drag som möjligt. Varje rensad ruta avslöjar en bit av en äkta Van Gogh, Monet eller Hokusai.\nHäng sedan varje restaurerat mästerverk i ett museum som du inreder själv. Ett avkopplande och klurigt pussel med 1000 nivåer och 125 målningar.\n\nVA"
+   },
+   "it": {
+    "name": "Bug Restorers: Puzzle d'arte",
+    "subtitle": "Restaura dipinti famosi",
+    "keywords": "museo,quadri,capolavoro,restauro,logica,galleria,pittura,rompicapo,rilassante,insetti,collezione",
+    "promo": "Insetti che mangiano lo sporco, dipinti che tornano a vivere. Restaura Van Gogh, Monet e Hokusai casella dopo casella e arreda il tuo museo. 1000 livelli per rilassarti.",
+    "desc": "Insetti golosi mangiano lo sporco dai dipinti famosi, e sei tu a decidere dove mordono.\nScegli un insetto, tocca muschio, polvere o fuliggine e ripulisci il tabellone con meno mosse possibili. Ogni casella pulita rivela un pezzo di un vero Van Gogh, Monet o Hokusai.\nPoi appendi ogni capolavoro restaurato in un museo che arredi tu. Un rompicapo rilassante e intelligente: 1000 livelli e 125 dipinti."
+   },
+   "tr": {
+    "name": "Bug Restorers: Sanat Bulmaca",
+    "subtitle": "Ünlü tabloları restore et",
+    "keywords": "müze,resim,şaheser,restorasyon,mantık,zeka,galeri,piksel,koleksiyon,rahatlatıcı,böcek",
+    "promo": "Böcekler kiri yer, tablolar yeniden canlanır. Van Gogh, Monet ve Hokusai'yi kare kare restore et ve kendi müzeni düzenle. Keyifle oynanacak 1000 seviye.",
+    "desc": "Aç böcekler ünlü tablolardaki kiri yiyor, nereden ısıracaklarına ise sen karar veriyorsun.\nBir böcek seç, yosuna, toza ya da ise dokun ve tahtayı en az hamlede temizle. Temizlenen her kare gerçek bir Van Gogh, Monet ya da Hokusai tablosunun bir parçasını ortaya çıkarır.\nSonra restore ettiğin her şaheseri kendi düzenlediğin müzeye as. 1000 seviye ve 125 tabloyla rahatlatıcı ve akıllıca bir bulmaca."
+   },
+   "ja": {
+    "name": "Bug Restorers: 名画パズル",
+    "subtitle": "腹ぺこ虫と世界の名作をよみがえらせよう",
+    "keywords": "美術館,絵画,修復,脳トレ,ロジック,ゴッホ,モネ,癒し,ギャラリー,謎解き",
+    "promo": "虫が汚れを食べると、名画がよみがえる。ゴッホ、モネ、北斎をひとマスずつ修復して、自分だけの美術館に飾ろう。のんびり遊べる全1000レベル。",
+    "desc": "腹ぺこ虫たちが世界の名画の汚れを食べつくす。どこを食べさせるかはあなた次第。\n虫を選んでコケやほこり、すすをタップし、できるだけ少ない手数で盤面をきれいに。マスが消えるたびに、本物のゴッホやモネ、北斎の名画が少しずつ現れます。\n修復した名作は、自分で飾りつける美術館へ。全1000レベル、125点の名画を楽しめる、癒しと頭脳のパズルです。\n\n虫ごとに食べ方がちがう\n- アリ：同じ色の横一列を食べる\n- カミキリムシ：縦一列を食べる\n- ハチ：斜めに飛びながら食べる\n- イモムシ：ひとつながりの汚れを一気に食べる\n- スカラベ：十字に食べる\n回数には限りがあるので、一手一手が大切。いちばん賢い順番を見つけて星3つを目指そう。\n\n世界の名画を修復\n- 名画125点、1000ステージ\n- ゴッホ、フェルメール、北斎、広重、モネ、クリムトなど\n- 一枚ごとに短いエピソード付き\n\n自分だけの美術館\n-"
+   },
+   "es-MX": {
+    "name": "Bug Restorers: Rompecabezas",
+    "subtitle": "Restaura pinturas famosas",
+    "keywords": "museo,cuadros,obra,maestra,arte,galería,insectos,lógica,mente,relajante,acertijo,tile,clean,calm",
+    "promo": "Insectos que se comen la suciedad, pinturas que reviven. Restaura a Van Gogh, Monet y Hokusai casilla por casilla y decora tu museo. 1000 niveles para relajarte.",
+    "desc": "Insectos glotones se comen la suciedad de pinturas famosas, y tú decides dónde muerden.\nElige un insecto, toca el musgo, el polvo o el hollín y limpia el tablero en la menor cantidad de movimientos. Cada casilla limpia revela una parte de un auténtico Van Gogh, Monet o Hokusai.\nDespués cuelga cada obra maestra restaurada en un museo que decoras a tu gusto. Un rompecabezas relajante e ingenioso: 10"
+   },
+   "zh-Hant": {
+    "name": "Bug Restorers：名畫拼圖",
+    "subtitle": "貪吃小蟲，修復傳世傑作",
+    "keywords": "美術館,油畫,益智,解謎,燒腦,梵谷,莫內,像素,藝術,休閒,收集,消除,裝修,昆蟲",
+    "promo": "小蟲吃掉髒污，名畫重獲新生。一格一格修復梵谷、莫內和北齋的作品，再把它們掛進你布置的美術館。1000個關卡，隨時放鬆一下。",
+    "desc": "貪吃的小蟲會吃掉世界名畫上的髒污，由你決定牠們從哪裡下口。\n選一隻蟲子，點擊青苔、灰塵或煤灰，用盡量少的步數清空棋盤。每清理一格，就會露出真正的梵谷、莫內或北齋名作的一部分。\n修復好的傑作會掛進你親手布置的美術館。1000個關卡、125幅名畫，輕鬆又燒腦。\n\n每隻蟲子吃法不同\n- 螞蟻：吃掉同色的一整排\n- 天牛：吃掉一整列\n- 蜜蜂：沿對角線飛行\n- 毛毛蟲：一口吞下整片髒污\n- 聖甲蟲：十字形吃\n次數有限，每一步都很關鍵。找出最聰明的順序，拿下 3 星。\n\n修復世界名畫\n- 125 幅名畫，1000 個關卡\n- 梵谷、維梅爾、葛飾北齋、莫內、克林姆、林布蘭等\n- 每幅畫都附有一個小故事\n\n打造你的美術館\n- 修復好的每幅畫都會掛進你的美術館\n- 12 個展廳：從文藝復興、浮世繪、中國繪畫到新藝術運動\n- 翻新展廳，迎接訪客\n\n收集小蟲\n- 季節圖鑑中的 108 張蟲子卡牌\n- 擁有專屬"
+   },
+   "ko": {
+    "name": "Bug Restorers: 명화 퍼즐",
+    "subtitle": "배고픈 벌레와 세계 명작 복원",
+    "keywords": "미술관,그림,두뇌,논리,고흐,모네,곤충,힐링,갤러리,수집,예술,미술,브레인",
+    "promo": "벌레가 얼룩을 먹으면 명화가 되살아나요. 고흐, 모네, 호쿠사이를 한 칸씩 복원하고 나만의 미술관을 꾸며 보세요. 편하게 즐기는 1000개 레벨.",
+    "desc": "배고픈 벌레들이 세계 명화의 얼룩을 먹어 치워요. 어디를 먹일지는 당신이 정해요.\n벌레를 고르고 이끼, 먼지, 그을음을 탭해 최소한의 수로 판을 깨끗하게 만드세요. 칸이 지워질 때마다 진짜 고흐, 모네, 호쿠사이의 명화가 조금씩 드러나요.\n복원한 명작은 직접 꾸미는 미술관에 걸어 보세요. 1000개 레벨과 125점의 명화가 기다리는 힐링 두뇌 퍼즐이에요.\n\n벌레마다 먹는 방법이 달라요\n- 개미: 같은 색 가로줄을 먹어요\n- 하늘소: 세로줄을 먹어요\n- 꿀벌: 대각선으로 날아가며 먹어요\n- 애벌레: 이어진 얼룩을 한 번에 먹어요\n- 쇠똥구리: 십자 모양으로 먹어요\n횟수가 제한되어 있어 한 수 한 수가 중요해요. 가장 똑똑한 순서를 찾아 별 3개에 도전하세요.\n\n세계 명화 복원\n- 명화 125점, 1000개 레"
+   },
+   "zh-Hans": {
+    "name": "Bug Restorers：名画拼图",
+    "subtitle": "贪吃小虫，修复传世杰作",
+    "keywords": "美术馆,油画,益智,解谜,烧脑,梵高,莫奈,像素,艺术,休闲,收集,消除,装修,昆虫",
+    "promo": "小虫吃掉污渍，名画重获新生。一格一格修复梵高、莫奈和北斋的作品，再把它们挂进你布置的美术馆。1000个关卡，随时放松一下。",
+    "desc": "贪吃的小虫会吃掉世界名画上的污渍，由你决定它们从哪里下口。\n选一只虫子，点击苔藓、灰尘或煤灰，用尽量少的步数清空棋盘。每清理一格，就会露出真正的梵高、莫奈或北斋名作的一部分。\n修复好的杰作会挂进你亲手布置的美术馆。1000个关卡、125幅名画，轻松又烧脑。\n\n每只虫子吃法不同\n- 蚂蚁：吃掉同色的一整行\n- 天牛：吃掉一整列\n- 蜜蜂：沿对角线飞行\n- 毛毛虫：一口吞下整片污渍\n- 圣甲虫：十字形吃\n次数有限，每一步都很关键。找出最聪明的顺序，拿下 3 星。\n\n修复世界名画\n- 125 幅名画，1000 个关卡\n- 梵高、维米尔、葛饰北斋、莫奈、克里姆特、伦勃朗等\n- 每幅画都附有一个小故事\n\n打造你的美术馆\n- 修复好的每幅画都会挂进你的美术馆\n- 12 个展厅：从文艺复兴、浮世绘、中国绘画到新艺术运动\n- 翻新展厅，迎接访客\n\n收集小虫\n- 季节图鉴中的 108 张虫子卡牌\n- 拥有专"
+   },
+   "th": {
+    "name": "Bug Restorers: พัซเซิลภาพวาด",
+    "subtitle": "แมลงจอมหิวบูรณะงานศิลป์ชื่อดัง",
+    "keywords": "ปริศนา,ฝึกสมอง,พิพิธภัณฑ์,ผ่อนคลาย",
+    "promo": "แมลงกินคราบ ภาพวาดกลับมามีชีวิต บูรณะผลงานของแวนโก๊ะ โมเนต์ และโฮคุไซทีละช่อง แล้วตกแต่งพิพิธภัณฑ์ของคุณเอง 1000 ด่านให้เล่นสบาย ๆ",
+    "desc": "แมลงจอมหิวกินคราบสกปรกบนภาพวาดชื่อดัง และคุณคือคนเลือกว่าจะให้กินตรงไหน\nเลือกแมลง แตะตะไคร่ ฝุ่น หรือเขม่า แล้วเคลียร์กระดานให้ได้ในจำนวนตาน้อยที่สุด ทุกช่องที่สะอาดจะเผยส่วนหนึ่งของภาพจริงจากแวนโก๊ะ โมเนต์ หรือโฮคุไซ\nจากนั้นนำผลงานชิ้นเอกที่บูรณะแล้วไปแขวนในพิพิธภัณฑ์ที่คุณตกแต่งเอง พัซเซิลผ่อนคลายที่ได้ใช้สมอง 1000 ด่าน 125 ภาพวาด\n\nแมลงแต่ละตัวกินไม่เหมือนกัน\n- มด: กินทั้งแถวที่เป็นสีเดียวกัน\n- "
+   },
+   "de-DE": {
+    "name": "Bug Restorers: Kunst-Puzzle",
+    "subtitle": "Berühmte Gemälde restaurieren",
+    "keywords": "museum,meisterwerk,logik,denkspiel,rätsel,galerie,malerei,insekten,käfer,entspannung,bilder",
+    "promo": "Käfer fressen Schmutz, Gemälde erwachen zum Leben. Restauriere Van Gogh, Monet und Hokusai Feld für Feld und gestalte dein eigenes Museum. 1000 entspannte Levels.",
+    "desc": "Hungrige Käfer fressen den Schmutz von berühmten Gemälden, und du entscheidest, wo sie zubeißen.\nWähle einen Käfer, tippe auf Moos, Staub oder Ruß und räume das Feld mit möglichst wenigen Zügen. Jedes freie Feld zeigt ein Stück eines echten Van Gogh, Monet oder Hokusai.\nDann hängst du jedes restaurierte Meisterwerk in dein eigenes Museum. Ein entspanntes, kluges Puzzle mit 1000 Levels und 125 Gemä"
+   },
+   "ar-SA": {
+    "name": "Bug Restorers: ألغاز فنية",
+    "subtitle": "رمّم أشهر اللوحات العالمية",
+    "keywords": "متحف,ترميم,ذكاء,منطق,معرض,خنفساء,تحفة,حشرات,استرخاء",
+    "promo": "حشرات تأكل الأوساخ ولوحات تعود إلى الحياة. رمّم أعمال فان جوخ ومونيه وهوكوساي مربعًا تلو الآخر وزيّن متحفك الخاص. 1000 مستوى للاسترخاء.",
+    "desc": "حشرات جائعة تأكل الأوساخ عن لوحات شهيرة، وأنت من يقرر أين تقضم.\nاختر حشرة، والمس الطحالب أو الغبار أو السخام، ونظّف اللوحة بأقل عدد من الحركات. كل مربع نظيف يكشف جزءًا من لوحة حقيقية لفان جوخ أو مونيه أو هوكوساي.\nثم علّق كل تحفة رمّمتها في متحف تزيّنه بنفسك. لغز هادئ وذكي: 1000 مستوى و125 لوحة.\n\nلكل حشرة طريقتها في الأكل\n- النملة: تأكل صفًا من لون واحد\n- الخنفساء طويلة القرون: تأكل عمودًا\n- النحلة"
+   },
+   "pl": {
+    "name": "Bug Restorers: Łamigłówka",
+    "subtitle": "Odnawiaj słynne obrazy",
+    "keywords": "muzeum,arcydzieło,malarstwo,renowacja,logiczne,galeria,sztuka,owady,puzzle,relaks,układanka",
+    "promo": "Robaczki zjadają brud, obrazy wracają do życia. Odnawiaj Van Gogha, Moneta i Hokusaia pole po polu i urządź własne muzeum. 1000 poziomów na relaks.",
+    "desc": "Głodne robaczki zjadają brud ze słynnych obrazów, a ty decydujesz, gdzie mają gryźć.\nWybierz robaczka, dotknij mchu, kurzu lub sadzy i oczyść planszę w jak najmniejszej liczbie ruchów. Każde czyste pole odsłania kawałek prawdziwego Van Gogha, Moneta lub Hokusaia.\nPotem powieś każde odnowione arcydzieło w muzeum, które urządzasz sam. Relaksująca i sprytna łamigłówka: 1000 poziomów i 125 obrazów.\n\nK"
+   },
+   "ru": {
+    "name": "Жуки-реставраторы: арт-пазл",
+    "subtitle": "Реставрация известных картин",
+    "keywords": "головоломка,музей,шедевр,антистресс,живопись,мозг",
+    "promo": "Жуки едят грязь, картины оживают. Реставрируй Ван Гога, Моне и Хокусая клетка за клеткой и собирай их в своём музее. 1000 уровней, чтобы отдохнуть с пользой.",
+    "desc": "Голодные жуки съедают грязь со знаменитых картин, а ты решаешь, где им кусать.\nВыбери жука, коснись мха, пыли или сажи и очисти поле за минимум ходов. Каждая чистая клетка открывает кусочек настоящего Ван Гога, Моне или Хокусая.\nА потом повесь отреставрированный шедевр в музее, который обустраиваешь сам. Спокойная и умная головоломка: 1000 уровней и 125 картин.\n\nУ КАЖДОГО ЖУКА СВОЙ СПОСОБ\n- Мураве"
+   },
+   "es-ES": {
+    "name": "Bug Restorers: Puzle de arte",
+    "subtitle": "Restaura cuadros famosos",
+    "keywords": "museo,pintura,obra,maestra,restauración,lógica,galería,insecto,rompecabezas,mente,relajante,bicho",
+    "promo": "Bichos que se comen la suciedad, cuadros que vuelven a la vida. Restaura a Van Gogh, Monet y Hokusai casilla a casilla y decora tu museo. 1000 niveles para relajarte.",
+    "desc": "Unos bichos glotones se comen la suciedad de cuadros famosos, y tú decides dónde muerden.\nElige un bicho, toca el musgo, el polvo o el hollín y limpia el tablero en los mínimos movimientos. Cada casilla limpia revela un trozo de un auténtico Van Gogh, Monet o Hokusai.\nDespués cuelga cada obra maestra restaurada en un museo que decoras a tu gusto. Un puzle relajante e ingenioso: 1000 niveles y 125 "
+   },
+   "vi": {
+    "name": "Bug Restorers: Xếp Hình Tranh",
+    "subtitle": "Phục chế danh họa nổi tiếng",
+    "keywords": "bảo tàng,giải đố,trí tuệ,côn trùng,nghệ thuật,thư giãn,kiệt tác,sưu tập",
+    "promo": "Bọ ăn vết bẩn, tranh sống lại. Phục chế tranh của Van Gogh, Monet và Hokusai từng ô một rồi trang trí bảo tàng của riêng bạn. 1000 màn chơi để thư giãn.",
+    "desc": "Những chú bọ háu ăn gặm sạch vết bẩn trên các bức tranh nổi tiếng, còn bạn quyết định chúng cắn ở đâu.\nChọn một chú bọ, chạm vào rêu, bụi hoặc muội và dọn sạch bàn chơi với ít lượt nhất. Mỗi ô sạch lại hé lộ một phần tranh thật của Van Gogh, Monet hay Hokusai.\nSau đó treo từng kiệt tác đã phục chế trong bảo tàng do chính bạn trang trí. Câu đố thư giãn mà vẫn cần tư duy: 1000 màn và 125 bức tranh.\n"
+   },
+   "fr-FR": {
+    "name": "Bug Restorers : Puzzle d'art",
+    "subtitle": "Restaurez des chefs-d'œuvre",
+    "keywords": "musée,peinture,tableau,célèbre,restauration,logique,galerie,insecte,énigme,casse-tête,relaxant",
+    "promo": "Des insectes mangent la saleté, les tableaux reprennent vie. Restaurez Van Gogh, Monet et Hokusai case par case et aménagez votre musée. 1000 niveaux pour se détendre.",
+    "desc": "Des insectes gourmands dévorent la saleté des tableaux célèbres, et c'est vous qui choisissez où ils croquent.\nChoisissez un insecte, touchez la mousse, la poussière ou la suie et nettoyez le plateau en un minimum de coups. Chaque case libérée révèle un morceau d'un vrai Van Gogh, Monet ou Hokusai.\nAccrochez ensuite chaque chef-d'œuvre restauré dans un musée que vous aménagez. Un puzzle reposant e"
+   },
+   "en-US": {
+    "name": "Bug Restorers: Art Puzzle",
+    "subtitle": "Restore Famous Paintings",
+    "keywords": "masterpiece,museum,gallery,relaxing,cozy,brain,logic,teaser,insect,beetle,ladybug,decor,monet,gogh",
+    "promo": "Bugs that eat grime, paintings that come back to life. Restore Van Gogh, Monet and Hokusai tile by tile and hang them in a museum you design. 1000 levels to relax with.",
+    "desc": "Hungry bugs eat the grime off famous paintings, and you decide where they bite.\nPick a bug, tap the moss, dust or soot and clear the board in as few moves as you can. Each cleared tile reveals a piece of a real Van Gogh, Monet or Hokusai.\nThen hang every restored masterpiece in a museum you design. A calm, clever puzzle with 1000 levels and 125 paintings.\n\nEVERY BUG EATS ITS OWN WAY\n- Ant: eats al"
+   }
+  },
+  "info_state": "READY_FOR_DISTRIBUTION",
+  "categories": [
+   "GAMES"
+  ],
+  "version": [
+   "1.0.0",
+   "READY_FOR_SALE"
+  ],
+  "avail_id": "6844979693",
+  "territories_available": 175
+ },
+ "6843784386": {
+  "name": "Douceur: Care & Keep",
+  "bundle": "com.douceur.app",
+  "locales": {
+   "en-US": {
+    "name": "Douceur: Care & Keep",
+    "subtitle": null,
+    "keywords": null,
+    "promo": null,
+    "desc": ""
+   }
+  },
+  "info_state": "PREPARE_FOR_SUBMISSION",
+  "categories": [],
+  "version": [
+   "1.0",
+   "PREPARE_FOR_SUBMISSION"
+  ],
+  "avail_err": "GET /v1/apps/6843784386/appAvailabilityV2 -> 404: There is no resource of type 'appAvailabilities' with id '6843784386'"
+ },
+ "6829664428": {
+  "name": "Harvest Hollow",
+  "bundle": "com.personal.gamefarm",
+  "locales": {
+   "fr-FR": {
+    "name": "Harvest Hollow",
+    "subtitle": "Ferme cosy et aventure minière",
+    "keywords": "ferme,récolte,village,animaux,cultures,cosy,mine,coffres,jardin,simulation,pixel,rpg,fermier",
+    "promo": "Nouveau : la Mine des Profondeurs, des coffres à clés et l'histoire des anciens Cœurs de la terre. Agrandis ta ferme et grimpe au classement des événements !",
+    "desc": "Bienvenue à Harvest Hollow, une ferme pixel chaleureuse où chaque jour apporte une nouvelle récolte et une nouvelle aventure.\n\nDÉVELOPPE TA FERME\nRécolte baies, bois, pierre et minerai dans les prairies, les déserts, les îles et les grottes. Remplis ton sac, stocke la récolte et vends-la pour agrandir ton domaine. Améliore ta maison, tes ateliers, ta cuisine et ton jardin.\n\nÉLÈVE DES ANIMAUX\nRamèn"
+   },
+   "pt-BR": {
+    "name": "Harvest Hollow",
+    "subtitle": "Fazenda aconchegante e mina",
+    "keywords": "fazenda,colheita,vila,animais,plantação,horta,mina,baús,simulador,pets,pixel,rpg,fazendeiro",
+    "promo": "Novidade: a Mina das Profundezas, baús com chaves e a história dos antigos Corações da terra. Expanda sua fazenda e suba no ranking dos eventos semanais!",
+    "desc": "Bem-vindo a Harvest Hollow, uma fazenda pixel aconchegante onde cada dia traz uma nova colheita e uma nova aventura.\n\nEXPANDA SUA FAZENDA\nColete frutas, madeira, pedra e minério em campos, desertos, ilhas e cavernas. Encha a mochila, guarde a colheita e venda para crescer sua propriedade. Melhore a casa, as oficinas, a cozinha e o jardim.\n\nCRIE ANIMAIS\nLeve galinhas, vacas e ovelhas para casa, dom"
+   },
+   "th": {
+    "name": "Harvest Hollow",
+    "subtitle": "ฟาร์มอบอุ่นและผจญภัยเหมือง",
+    "keywords": "ฟาร์ม,ปลูกผัก,เก็บเกี่ยว,หมู่บ้าน,สัตว์,เหมือง,หีบ,จำลอง,pixel,rpg,farm",
+    "promo": "ใหม่: เหมืองแห่งความลึก หีบกุญแจ และเรื่องราวของหัวใจโบราณแห่งผืนดิน ขยายฟาร์ม ฟักสัตว์หายาก และไต่อันดับกิจกรรมรายสัปดาห์!",
+    "desc": "ยินดีต้อนรับสู่ Harvest Hollow ฟาร์มพิกเซลแสนอบอุ่นที่ทุกวันมีผลผลิตใหม่และการผจญภัยใหม่\n\nพัฒนาฟาร์มของคุณ\nเก็บผลเบอร์รี ไม้ หิน และแร่ในทุ่งหญ้า ทะเลทราย หมู่เกาะ และถ้ำ เติมกระเป๋าให้เต็ม เก็บผลผลิตเข้าโกดัง แล้วขายเพื่อขยายที่ดิน อัปเกรดบ้าน โรงงาน ห้องครัว และสวน\n\nเลี้ยงสัตว์\nพาไก่ วัว และแกะกลับบ้าน ฝึกสัตว์ป่าในทุกพื้นที่ และฟักไข่ในตู้ฟัก จับคู่ในรังเพื่อให้ได้ลูกผสมหายากสีพิเศษ\n\nสำรวจเหมือ"
+   },
+   "vi": {
+    "name": "Harvest Hollow",
+    "subtitle": "Nông trại ấm cúng và hầm mỏ",
+    "keywords": "nông trại,trồng trọt,thu hoạch,làng,động vật,hầm mỏ,rương,mô phỏng,pixel,rpg,farm",
+    "promo": "Mới: Hầm Mỏ Sâu Thẳm, rương mở bằng chìa khóa và câu chuyện về các Trái Tim cổ xưa của vùng đất. Mở rộng nông trại và leo hạng sự kiện hằng tuần!",
+    "desc": "Chào mừng đến với Harvest Hollow, nông trại pixel ấm cúng nơi mỗi ngày đều mang đến một mùa thu hoạch và một cuộc phiêu lưu mới.\n\nPHÁT TRIỂN NÔNG TRẠI\nThu nhặt quả mọng, gỗ, đá và quặng trên đồng cỏ, sa mạc, hải đảo và hang động. Lấp đầy ba lô, cất mùa màng vào kho và bán đi để mở rộng điền trang. Nâng cấp nhà, xưởng, bếp và khu vườn.\n\nNUÔI ĐỘNG VẬT\nĐưa gà, bò và cừu về nhà, thuần hóa thú hoang ở "
+   },
+   "de-DE": {
+    "name": "Harvest Hollow",
+    "subtitle": "Gemütliche Farm und Mine",
+    "keywords": "farm,bauernhof,ernte,dorf,tiere,garten,gemütlich,mine,truhen,simulation,pixel,rpg,landwirtschaft",
+    "promo": "Neu: die Mine der Tiefen, Truhen mit Schlüsseln und die Geschichte der alten Herzen des Landes. Bau deine Farm aus und steig in der Event-Rangliste auf!",
+    "desc": "Willkommen in Harvest Hollow, einer gemütlichen Pixel-Farm, auf der jeder Tag eine neue Ernte und ein neues Abenteuer bringt.\n\nBAU DEINE FARM AUS\nSammle Beeren, Holz, Stein und Erz auf Wiesen, in Wüsten, auf Inseln und in Höhlen. Füll deinen Rucksack, lagere die Ernte ein und verkaufe sie, um dein Anwesen zu vergrößern. Verbessere Haus, Werkstätten, Küche und Garten.\n\nZÜCHTE TIERE\nHol Hühner, Kühe"
+   },
+   "zh-Hans": {
+    "name": "Harvest Hollow",
+    "subtitle": "温馨农场与矿洞冒险",
+    "keywords": "农场,种田,收获,村庄,动物,牧场,矿洞,宝箱,模拟,宠物,像素,RPG,休闲",
+    "promo": "全新内容：深渊矿洞、钥匙宝箱，以及大地古老之心的故事。扩建农场，孵化稀有动物，在每周活动排行榜上节节攀升！",
+    "desc": "欢迎来到丰收谷，一座温馨的像素农场，每天都有新的收获和新的冒险。\n\n发展农场\n在草原、沙漠、海岛和洞穴中采集浆果、木材、石头和矿石。装满背包，把收成存进仓库，卖掉它们来扩建庄园。升级房屋、工坊、厨房和花园。\n\n饲养动物\n把鸡、牛和羊带回家，在每个地区驯服野生动物，在孵化器里孵蛋。在鸟巢中配对，培育出颜色独特的稀有混种。\n\n探索深渊矿洞\n在快节奏的益智小游戏中引爆成片矿石。大连击可获得炸药、钻头和远古手雷。击碎所有石块，向更深处挖掘稀有战利品。\n\n开启宝箱\n获得铜钥匙、银钥匙和星钥匙，开启七种稀有度颜色的宝箱。掉落概率始终在游戏中显示。\n\n唤醒大地之心\n神秘的迷雾正在抹去大地的记忆。寻找日记残页，向古老之心献上礼物，在11个章节中驱逐迷雾的仆从。在祭坛使用远古碎片，提升农场的上限。\n\n战斗与收集\n狩猎史莱姆和怪物，攻克地下城，调配药水，完成订单，收集图鉴、奖杯和英雄服装。\n\n每周活动\n每周都"
+   },
+   "tr": {
+    "name": "Harvest Hollow",
+    "subtitle": "Sıcak çiftlik ve maden",
+    "keywords": "çiftlik,hasat,köy,hayvanlar,tarla,bahçe,maden,sandık,simülasyon,evcil,pixel,rpg,çiftçi",
+    "promo": "Yeni: Derinlik Madeni, anahtarlı sandıklar ve toprağın kadim Kalpleri'nin hikâyesi. Çiftliğini büyüt, nadir hayvanlar çıkar ve etkinlik sıralamasında yüksel!",
+    "desc": "Her günün yeni bir hasat ve yeni bir macera getirdiği sıcacık piksel çiftlik Harvest Hollow'a hoş geldin.\n\nÇİFTLİĞİNİ BÜYÜT\nÇayırlarda, çöllerde, adalarda ve mağaralarda meyve, odun, taş ve maden topla. Çantanı doldur, hasadı depoya koy ve satarak arazini genişlet. Evini, atölyelerini, mutfağını ve bahçeni geliştir.\n\nHAYVAN YETİŞTİR\nTavuk, inek ve koyunları eve getir, her biyomda vahşi hayvanları "
+   },
+   "en-US": {
+    "name": "Harvest Hollow",
+    "subtitle": "Cozy farm & mine adventure",
+    "keywords": "farm,farming,harvest,village,animals,crops,cozy,idle,mine,chests,garden,simulator,pets,pixel,rpg",
+    "promo": "New: the Mine of Depths, chests with keys and the story of the ancient Hearts of the land. Grow your farm, hatch rare animals and climb the weekly event leaderboard!",
+    "desc": "Welcome to Harvest Hollow, a cozy pixel farm where every day brings a new harvest and a new adventure.\n\nGROW YOUR FARM\nGather berries, wood, stone and ore across meadows, deserts, islands and caves. Fill your backpack, store the harvest and sell it to grow your estate. Upgrade your house, workshops, kitchen and garden.\n\nRAISE ANIMALS\nBring chickens, cows and sheep home, tame wild animals in every "
+   },
+   "ko": {
+    "name": "Harvest Hollow",
+    "subtitle": "아늑한 농장과 광산 모험",
+    "keywords": "농장,농사,수확,마을,동물,밭,광산,상자,시뮬레이션,펫,픽셀,RPG,힐링",
+    "promo": "신규: 심연의 광산, 열쇠로 여는 상자, 그리고 대지의 고대 심장 이야기. 농장을 키우고 희귀 동물을 부화시키고 주간 이벤트 순위에 도전하세요!",
+    "desc": "하베스트 할로우에 오신 것을 환영합니다. 매일 새로운 수확과 새로운 모험이 기다리는 아늑한 픽셀 농장입니다.\n\n농장을 키우세요\n초원, 사막, 섬, 동굴에서 열매, 나무, 돌, 광석을 모으세요. 가방을 채우고 수확물을 창고에 보관한 뒤 팔아서 영지를 넓히세요. 집, 작업장, 부엌, 정원을 업그레이드하세요.\n\n동물을 키우세요\n닭, 소, 양을 데려오고, 모든 지역에서 야생 동물을 길들이고, 부화기에서 알을 부화시키세요. 둥지에서 짝을 지어 독특한 색의 희귀 혼종을 얻으세요.\n\n심연의 광산을 탐험하세요\n빠른 퍼즐 미니게임에서 광석 무리를 터뜨리세요. 큰 콤보로 다이너마이트, 드릴, 고대인의 수류탄을 얻을 수 있습니다. 모든 돌을 부수고 더 깊이 파서 희귀한 전리품을 찾으세요.\n\n상자를 여세요\n구리, 은, 별 열쇠를"
+   },
+   "es-ES": {
+    "name": "Harvest Hollow",
+    "subtitle": "Granja acogedora y minas",
+    "keywords": "granja,cosecha,pueblo,animales,cultivos,huerto,mina,cofres,simulador,mascotas,pixel,rpg,granjero",
+    "promo": "Novedad: la Mina de las Profundidades, cofres con llaves y la historia de los antiguos Corazones de la tierra. ¡Haz crecer tu granja y sube en la clasificación!",
+    "desc": "Bienvenido a Harvest Hollow, una acogedora granja pixel donde cada día trae una nueva cosecha y una nueva aventura.\n\nHAZ CRECER TU GRANJA\nRecoge bayas, madera, piedra y mineral en praderas, desiertos, islas y cuevas. Llena tu mochila, guarda la cosecha y véndela para ampliar tu finca. Mejora tu casa, talleres, cocina y huerto.\n\nCRÍA ANIMALES\nLleva a casa gallinas, vacas y ovejas, doma animales sal"
+   },
+   "it": {
+    "name": "Harvest Hollow",
+    "subtitle": "Fattoria accogliente e miniera",
+    "keywords": "fattoria,raccolto,villaggio,animali,coltivazioni,orto,miniera,forzieri,simulatore,pixel,rpg",
+    "promo": "Novità: la Miniera degli Abissi, forzieri con chiavi e la storia degli antichi Cuori della terra. Fai crescere la fattoria e scala la classifica degli eventi!",
+    "desc": "Benvenuto a Harvest Hollow, un'accogliente fattoria pixel dove ogni giorno porta un nuovo raccolto e una nuova avventura.\n\nFAI CRESCERE LA TUA FATTORIA\nRaccogli bacche, legno, pietra e minerali in prati, deserti, isole e grotte. Riempi lo zaino, metti il raccolto in magazzino e vendilo per ingrandire la tua tenuta. Migliora casa, laboratori, cucina e giardino.\n\nALLEVA ANIMALI\nPorta a casa galline,"
+   },
+   "hi": {
+    "name": "Harvest Hollow",
+    "subtitle": "आरामदायक खेत और खदान",
+    "keywords": "खेती,खेत,फसल,गाँव,जानवर,खदान,संदूक,सिम्युलेटर,farm,pixel,rpg",
+    "promo": "नया: गहराइयों की खदान, चाबियों वाले संदूक और धरती के प्राचीन हृदयों की कहानी। अपना खेत बढ़ाएँ और साप्ताहिक इवेंट रैंकिंग में ऊपर चढ़ें!",
+    "desc": "Harvest Hollow में आपका स्वागत है, एक आरामदायक पिक्सेल खेत जहाँ हर दिन नई फसल और नया रोमांच लाता है।\n\nअपना खेत बढ़ाएँ\nघास के मैदानों, रेगिस्तानों, द्वीपों और गुफाओं में बेरी, लकड़ी, पत्थर और अयस्क इकट्ठा करें। अपना बैग भरें, फसल गोदाम में रखें और उसे बेचकर अपनी जागीर बढ़ाएँ। घर, कार्यशालाएँ, रसोई और बगीचा अपग्रेड करें।\n\nजानवर पालें\nमुर्गियाँ, गायें और भेड़ें घर लाएँ, हर इलाके में जंगली जानवरों को "
+   },
+   "ja": {
+    "name": "Harvest Hollow",
+    "subtitle": "ほのぼの農場と鉱山の冒険",
+    "keywords": "農場,牧場,収穫,村,動物,畑,鉱山,宝箱,シミュレーション,ペット,ドット絵,RPG,スローライフ",
+    "promo": "新登場：深淵の鉱山、カギで開ける宝箱、そして大地の古き「心」の物語。農場を広げ、レアな動物をかえし、毎週のイベントランキングで上位を目指そう！",
+    "desc": "ハーベストホロウへようこそ。毎日新しい収穫と新しい冒険が待っている、ほのぼのドット絵の農場です。\n\n農場を育てよう\n草原、砂漠、島、洞窟でベリー、木材、石、鉱石を集めよう。リュックをいっぱいにして倉庫に運び、売って屋敷を広げよう。家、工房、キッチン、庭をアップグレード。\n\n動物を育てよう\nニワトリ、ウシ、ヒツジを連れて帰り、各地の野生動物をなつかせ、ふ卵器でタマゴをかえそう。巣でペアを組めば、特別な色のレアな交配種が生まれます。\n\n深淵の鉱山を探検\nサクサク遊べるパズルミニゲームで鉱石のかたまりを爆破。大きなコンボでダイナマイト、ドリル、古代人の手りゅう弾が手に入ります。すべての石を壊し、さらに深くレアなお宝を掘り当てよう。\n\n宝箱を開けよう\n銅、銀、星のカギを集めて、7色のレア度の宝箱を開けよう。排出確率はいつでもゲーム内で確認できます。\n\n大地の「心」を目覚めさせよう\n謎の「霧」が大地"
+   },
+   "pl": {
+    "name": "Harvest Hollow",
+    "subtitle": "Przytulna farma i kopalnia",
+    "keywords": "farma,gospodarstwo,zbiory,wieś,zwierzęta,ogród,kopalnia,skrzynie,symulator,pixel,rpg",
+    "promo": "Nowość: Kopalnia Głębin, skrzynie z kluczami i historia pradawnych Serc ziemi. Rozbudowuj farmę, wykluwaj rzadkie zwierzęta i wspinaj się w rankingu wydarzeń!",
+    "desc": "Witaj w Harvest Hollow, przytulnej pikselowej farmie, gdzie każdy dzień przynosi nowe zbiory i nową przygodę.\n\nROZBUDUJ FARMĘ\nZbieraj jagody, drewno, kamień i rudę na łąkach, pustyniach, wyspach i w jaskiniach. Napełniaj plecak, odkładaj zbiory do magazynu i sprzedawaj je, by powiększać posiadłość. Ulepszaj dom, warsztaty, kuchnię i ogród.\n\nHODUJ ZWIERZĘTA\nSprowadź kury, krowy i owce, oswajaj dzik"
+   },
+   "ru": {
+    "name": "Harvest Hollow",
+    "subtitle": "Уютная ферма и приключения",
+    "keywords": "ферма,фермер,урожай,деревня,животные,огород,шахта,сундуки,симулятор,питомцы,уютная,пиксель,сад",
+    "promo": "Новое: Шахта Глубин, сундуки с ключами и история о древних Сердцах земли. Расширяй ферму, выводи редких зверей и поднимайся в рейтинге недельных ивентов!",
+    "desc": "Добро пожаловать в Harvest Hollow, уютную пиксельную ферму, где каждый день приносит новый урожай и новое приключение.\n\nРАЗВИВАЙ ФЕРМУ\nСобирай ягоды, дерево, камень и руду на лугах, в пустыне, на островах и в пещерах. Набивай рюкзак, отвози урожай на склад и продавай его, чтобы расширять усадьбу. Улучшай дом, мастерские, кухню и сад.\n\nЗАВОДИ ЗВЕРЕЙ\nПриводи домой кур, коров и овец, приручай диких з"
+   },
+   "zh-Hant": {
+    "name": "Harvest Hollow",
+    "subtitle": "溫馨農場與礦坑冒險",
+    "keywords": "農場,種田,收穫,村莊,動物,牧場,礦坑,寶箱,模擬,寵物,像素,RPG,休閒",
+    "promo": "全新內容：深淵礦坑、鑰匙寶箱，以及大地古老之心的故事。擴建農場，孵化稀有動物，在每週活動排行榜上節節攀升！",
+    "desc": "歡迎來到豐收谷，一座溫馨的像素農場，每天都有新的收穫和新的冒險。\n\n發展農場\n在草原、沙漠、海島和洞穴中採集漿果、木材、石頭和礦石。裝滿背包，把收成存進倉庫，賣掉它們來擴建莊園。升級房屋、工坊、廚房和花園。\n\n飼養動物\n把雞、牛和羊帶回家，在每個地區馴服野生動物，在孵化器裡孵蛋。在鳥巢中配對，培育出顏色獨特的稀有混種。\n\n探索深淵礦坑\n在快節奏的益智小遊戲中引爆成片礦石。大連擊可獲得炸藥、鑽頭和遠古手榴彈。擊碎所有石塊，向更深處挖掘稀有戰利品。\n\n開啟寶箱\n獲得銅鑰匙、銀鑰匙和星鑰匙，開啟七種稀有度顏色的寶箱。掉落機率始終在遊戲中顯示。\n\n喚醒大地之心\n神秘的迷霧正在抹去大地的記憶。尋找日記殘頁，向古老之心獻上禮物，在11個章節中驅逐迷霧的僕從。在祭壇使用遠古碎片，提升農場的上限。\n\n戰鬥與收集\n狩獵史萊姆和怪物，攻克地下城，調配藥水，完成訂單，收集圖鑑、獎盃和英雄服裝。\n\n每週活動\n每週"
+   }
+  },
+  "info_state": "READY_FOR_DISTRIBUTION",
+  "categories": [
+   "GAMES"
+  ],
+  "version": [
+   "1.1",
+   "READY_FOR_SALE"
+  ],
+  "avail_id": "6829664428",
+  "territories_available": 175
+ },
+ "6831041474": {
+  "name": "ZenHab: Daily Habit Tracker",
+  "bundle": "com.baturinigor.zenhab",
+  "locales": {
+   "hi": {
+    "name": "ZenHab: आदत ट्रैकर",
+    "subtitle": "दिनचर्या, स्ट्रीक और पालतू",
+    "keywords": "आदतें,प्लानर,रोज़,लक्ष्य,रिमाइंडर,विजेट,मूड,टाइमर,पानी,डायरी,वॉच,सेहत,छोड़ें",
+    "promo": "नया साल, नई आदतें। लक्ष्य चुनें, पहले दिन का प्लान पाएं और हर स्ट्रीक के साथ अपने पालतू को बड़ा करें। Siri और Apple Watch के साथ। कोई अकाउंट नहीं।",
+    "desc": "ZenHab अच्छी आदतें बनाने और उन्हें बनाए रखने में मदद करता है, शांति से, दिन-ब-दिन।\n\nकुछ सेकंड में आदत जोड़ें, दिन और रिमाइंडर का समय चुनें, और सीधे सूचना या विजेट से टिक करें। स्ट्रीक, कैलेंडर और चार्ट आपकी प्रगति दिखाते हैं।\n\nआपके तरीके की आदतें\n• हर आदत के लिए आइकन, रंग, विवरण और समूह\n• लचीला शेड्यूल: हफ़्ते के चुने हुए दिन, शुरू और खत्म होने की तारीख के साथ या बिना, या सिर्फ़ एक दिन\n• लगभग 50 त"
+   },
+   "pt-BR": {
+    "name": "ZenHab: hábitos e rotina",
+    "subtitle": "Sequências, metas e bichinho",
+    "keywords": "habito,rastreador,planner,diario,lembrete,widget,humor,timer,agua,objetivos,parar,saude,relogio",
+    "promo": "Ano novo, hábitos novos. Escolha uma meta, receba um plano para o primeiro dia e faça seu bichinho crescer a cada sequência. Com Siri e Apple Watch. Sem conta.",
+    "desc": "O ZenHab ajuda você a criar bons hábitos e mantê-los, com calma, um dia de cada vez.\n\nAdicione um hábito em segundos, escolha os dias e o horário do lembrete e marque direto na notificação ou no widget. Sequências, calendário e gráficos mostram o seu progresso.\n\nHÁBITOS DO SEU JEITO\n• Ícone, cor, descrição e grupos\n• Agenda flexível: dias da semana, com data de início e fim ou sem fim, ou um único"
+   },
+   "en-US": {
+    "name": "ZenHab: Daily Habit Tracker",
+    "subtitle": "Routine Planner, Streaks & Pet",
+    "keywords": "goal,widget,self,care,mood,reminder,checklist,adhd,quit,bad,builder,timer,journal,water,watch,health",
+    "promo": "New year, new habits. Pick a goal, get a first-day plan and grow a pet with every streak. Smart reminders, Siri and Apple Watch. No account needed.",
+    "desc": "ZenHab is a daily habit tracker and routine planner: build good habits, keep your streaks and reach your goals, one calm day at a time.\n\nPick a goal and start with a ready-made set of habits. Smart reminders follow your check-off time, and Pro mood insights show which habits make your days better.\n\nAdd a habit in seconds, choose the days and a reminder time, and check it off right from the notific"
+   },
+   "it": {
+    "name": "ZenHab: tracker abitudini",
+    "subtitle": "Routine, serie e cucciolo",
+    "keywords": "abitudine,planner,quotidiano,obiettivi,promemoria,widget,umore,timer,acqua,diario,smettere,salute",
+    "promo": "Anno nuovo, abitudini nuove. Scegli un obiettivo, ricevi un piano per il primo giorno e fai crescere il tuo cucciolo a ogni serie. Con Siri e Apple Watch. Senza account.",
+    "desc": "ZenHab ti aiuta a costruire buone abitudini e a mantenerle, con calma, giorno dopo giorno.\n\nAggiungi un'abitudine in pochi secondi, scegli i giorni e l'ora del promemoria e spuntala dalla notifica o da un widget. Serie, calendario e grafici mostrano i tuoi progressi.\n\nABITUDINI A MODO TUO\n• Icona, colore, descrizione e gruppi\n• Pianificazione flessibile: giorni della settimana, con data di inizio "
+   },
+   "id": {
+    "name": "ZenHab: Pelacak Kebiasaan",
+    "subtitle": "Rutinitas, streak & peliharaan",
+    "keywords": "planner,harian,target,pengingat,widget,mood,timer,air,jurnal,berhenti,sehat,checklist,jam,hewan",
+    "promo": "Tahun baru, kebiasaan baru. Pilih target, dapatkan rencana hari pertama, dan besarkan hewan peliharaanmu di setiap streak. Dengan Siri dan Apple Watch. Tanpa akun.",
+    "desc": "ZenHab membantumu membangun kebiasaan baik dan mempertahankannya, dengan tenang, hari demi hari.\n\nTambahkan kebiasaan dalam hitungan detik, pilih hari dan jam pengingat, lalu tandai langsung dari notifikasi atau widget. Streak, kalender, dan grafik menunjukkan kemajuanmu.\n\nKEBIASAAN SESUAI KEINGINANMU\n• Ikon, warna, deskripsi, dan grup\n• Jadwal fleksibel: hari tertentu dalam seminggu, dengan tangg"
+   },
+   "pl": {
+    "name": "ZenHab: tracker nawyków",
+    "subtitle": "Rutyna, serie i zwierzak",
+    "keywords": "nawyk,planer,codzienne,cele,przypomnienie,widżet,nastrój,timer,woda,dziennik,zegarek,rzucić,zdrowie",
+    "promo": "Nowy rok, nowe nawyki. Wybierz cel, dostań plan na pierwszy dzień, a zwierzak urośnie z każdą serią. Z Siri i Apple Watch. Bez konta.",
+    "desc": "ZenHab pomaga budować dobre nawyki i ich nie porzucać, spokojnie, dzień po dniu.\n\nDodaj nawyk w kilka sekund, wybierz dni i godzinę przypomnienia i odhaczaj go z powiadomienia albo widżetu. Serie, kalendarz i wykresy pokazują twoje postępy.\n\nNAWYKI PO TWOJEMU\n• Ikona, kolor, opis i grupy\n• Elastyczny harmonogram: wybrane dni tygodnia, z datą początku i końca lub bezterminowo, albo jeden dzień\n• Ka"
+   },
+   "es-ES": {
+    "name": "ZenHab: hábitos y rutinas",
+    "subtitle": "Rachas, metas y tu mascota",
+    "keywords": "habito,tracker,planificador,diario,recordatorio,widget,animo,temporizador,agua,dejar,salud,reloj",
+    "promo": "Año nuevo, hábitos nuevos. Elige una meta, recibe un plan para el primer día y haz crecer a tu mascota con cada racha. Con Siri y Apple Watch. Sin cuenta.",
+    "desc": "ZenHab te ayuda a crear buenos hábitos y mantenerlos, con calma, día a día.\n\nAñade un hábito en segundos, elige los días y la hora del recordatorio y márcalo desde la notificación o un widget. Las rachas, el calendario y los gráficos muestran tu progreso.\n\nHÁBITOS A TU MANERA\n• Icono, color, descripción y grupos\n• Horario flexible: días de la semana, con fecha de inicio y fin o sin fin, o un solo "
+   },
+   "ru": {
+    "name": "ZenHab: трекер привычек",
+    "subtitle": "Режим дня, серии и питомец",
+    "keywords": "привычка,рутина,планер,ежедневник,цель,настроение,таймер,напоминание,вода,здоровье,бросить,часы",
+    "promo": "Новый год — новые привычки. Выбери цель, получи план на первый день и расти питомца вместе с сериями. Умные напоминания, Siri и Apple Watch. Без аккаунта.",
+    "desc": "ZenHab помогает заводить полезные привычки и не бросать их. Спокойно, день за днём.\n\nДобавь привычку за пару секунд, выбери дни и время напоминания и отмечай её прямо из уведомления или виджета на экране Домой. Серии, календарь и графики покажут, сколько ты уже прошёл.\n\nПРИВЫЧКИ ПОД ТЕБЯ\n• Иконка, цвет, описание и группы для каждой привычки\n• Гибкое расписание: по дням недели, с датой начала и око"
+   },
+   "zh-Hans": {
+    "name": "ZenHab：习惯打卡",
+    "subtitle": "日常习惯、连续打卡与养宠物",
+    "keywords": "自律,计划,日程,目标,提醒,小组件,效率,喝水,早起,日记,背单词,手表,心情,计时,戒烟,健康",
+    "promo": "新的一年，新的习惯。选一个目标，获得第一天的计划，每次连续打卡都让宠物长大。支持 Siri 和 Apple Watch。无需账号。",
+    "desc": "ZenHab 帮你养成好习惯并坚持下去，从容地一天一天来。\n\n几秒钟就能添加一个习惯，选择日期和提醒时间，直接在通知或小组件里打卡。连续天数、日历和图表展示你的进步。\n\n按你的方式管理习惯\n• 每个习惯可设置图标、颜色、描述和分组\n• 灵活的安排：每周固定几天，可设开始和结束日期或长期进行，也可只在某一天\n• 约 50 个现成习惯的目录，一键添加\n• 每次打卡都可以写备注\n\n有效的提醒\n• 在你选择的时间提醒，未打卡时每 15 分钟重复一次\n• 通知中直接点\"完成\"或\"跳过\"\n\n进步与动力\n• 当前和最佳连续天数、完成率、日历、图表和热力图\n• 一周、月度和年度回顾，可生成图片分享\n• 成就系统、随打卡成长的宠物，用火花解锁新宠物、头像和背景\n• 背单词：14 种语言各 500 个常用词，带发音和间隔重复\n• 主屏幕和锁定屏幕小组件\n• Apple Watch：在手腕上为今天的习惯打卡，支"
+   },
+   "ja": {
+    "name": "ZenHab：習慣トラッカー",
+    "subtitle": "毎日のルーティンと育つペット",
+    "keywords": "習慣,記録,目標,リマインダー,継続,ウィジェット,気分,タイマー,水分,早起き,日課,単語,ウォッチ,禁煙,健康",
+    "promo": "新しい年に、新しい習慣を。目標を選ぶと初日のプランが届き、続けるほどペットが育ちます。Siri と Apple Watch にも対応。アカウント不要です。",
+    "desc": "ZenHabは、良い習慣を身につけて続けるためのアプリです。焦らず、一日ずつ。\n\n習慣は数秒で追加でき、曜日とリマインダーの時刻を選ぶだけ。通知やウィジェットからそのまま記録できます。連続記録、カレンダー、グラフで成長が見えます。\n\n自分らしい習慣\n• アイコン、色、説明、グループを設定\n• 柔軟なスケジュール：曜日を選んで開始日と終了日を設定、無期限、または特定の1日だけ\n• 約50種類の習慣テンプレート\n• 記録ごとにメモを残せる\n\n続けられるリマインダー\n• 指定した時刻にお知らせし、記録するまで15分ごとに繰り返し\n• 通知から「完了」「スキップ」をすぐに選べる\n\n進捗とモチベーション\n• 現在と最高の連続記録、達成率、カレンダー、グラフ、ヒートマップ\n• 先週・先月・1年のふり返りを画像でシェア\n• 実績、習慣とともに育つペット、スパークで新しいペットやアバター、背景を入手\n• "
+   },
+   "tr": {
+    "name": "ZenHab: Alışkanlık Takibi",
+    "subtitle": "Rutin, seri ve evcil hayvan",
+    "keywords": "planlayıcı,günlük,hedef,hatırlatıcı,widget,ruh hali,zamanlayıcı,su,ajanda,saat,bırakmak,sağlık,liste",
+    "promo": "Yeni yıl, yeni alışkanlıklar. Bir hedef seç, ilk gün planını al ve her seriyle evcil hayvanını büyüt. Siri ve Apple Watch ile. Hesap gerekmez.",
+    "desc": "ZenHab iyi alışkanlıklar edinmene ve onları sürdürmene yardım eder, sakin sakin, gün be gün.\n\nSaniyeler içinde bir alışkanlık ekle, günleri ve hatırlatma saatini seç, bildirimden ya da widget'tan işaretle. Seriler, takvim ve grafikler ilerlemeni gösterir.\n\nSANA GÖRE ALIŞKANLIKLAR\n• Simge, renk, açıklama ve gruplar\n• Esnek takvim: haftanın seçili günleri, başlangıç ve bitiş tarihiyle ya da süresiz,"
+   },
+   "de-DE": {
+    "name": "ZenHab: Gewohnheitstracker",
+    "subtitle": "Routine, Serien & Haustier",
+    "keywords": "gewohnheit,planer,täglich,ziele,erinnerung,stimmung,timer,wasser,tagebuch,aufhören,gesundheit,uhr",
+    "promo": "Neues Jahr, neue Gewohnheiten. Wähle ein Ziel, hol dir einen Plan für den ersten Tag und lass dein Haustier mit jeder Serie wachsen. Mit Siri und Apple Watch. Ohne Konto.",
+    "desc": "ZenHab hilft dir, gute Gewohnheiten aufzubauen und dranzubleiben, ganz entspannt, Tag für Tag.\n\nLege eine Gewohnheit in Sekunden an, wähle Tage und Uhrzeit und hake sie direkt in der Mitteilung oder im Widget ab. Serien, Kalender und Diagramme zeigen deinen Fortschritt.\n\nGEWOHNHEITEN NACH DEINEM GESCHMACK\n• Symbol, Farbe, Beschreibung und Gruppen\n• Flexibler Zeitplan: an bestimmten Wochentagen, mi"
+   },
+   "fr-FR": {
+    "name": "ZenHab : suivi d'habitudes",
+    "subtitle": "Routines, séries et compagnon",
+    "keywords": "habitude,planning,quotidien,objectifs,rappel,widget,humeur,minuteur,eau,journal,montre,arrêter,santé",
+    "promo": "Nouvelle année, nouvelles habitudes. Choisis un objectif, reçois un plan du premier jour et fais grandir ton compagnon à chaque série. Avec Siri et l'Apple Watch.",
+    "desc": "ZenHab t'aide à prendre de bonnes habitudes et à les garder, jour après jour, en toute sérénité.\n\nAjoute une habitude en quelques secondes, choisis les jours et l'heure du rappel, puis coche-la depuis la notification ou un widget. Séries, calendrier et graphiques montrent tes progrès.\n\nDES HABITUDES À TON IMAGE\n• Icône, couleur, description et groupes\n• Planning souple : jours de la semaine, avec "
+   },
+   "ko": {
+    "name": "ZenHab: 습관 트래커",
+    "subtitle": "매일의 루틴, 연속 기록, 펫 키우기",
+    "keywords": "체크리스트,목표,알림,위젯,기분,타이머,물마시기,일찍,일기,플래너,단어,워치,금연,건강",
+    "promo": "새해, 새 습관. 목표를 고르면 첫날 계획을 받고, 연속 기록마다 펫이 자라요. Siri와 Apple Watch도 지원해요. 계정은 필요 없어요.",
+    "desc": "ZenHab은 좋은 습관을 만들고 꾸준히 이어 가도록 도와줘요. 서두르지 않고, 하루씩.\n\n몇 초 만에 습관을 추가하고 요일과 알림 시간을 고른 뒤, 알림이나 위젯에서 바로 체크하세요. 연속 기록, 캘린더, 차트로 성장을 확인할 수 있어요.\n\n나에게 맞는 습관\n• 아이콘, 색상, 설명, 그룹\n• 유연한 일정: 요일 선택, 시작일과 종료일 또는 기한 없이, 혹은 하루만\n• 약 50개의 준비된 습관 목록\n• 체크할 때마다 메모\n\n효과적인 알림\n• 원하는 시간에 알림, 체크할 때까지 15분마다 반복\n• 알림에서 바로 \"완료\"와 \"건너뛰기\"\n\n진행 상황과 동기 부여\n• 현재 및 최고 연속 기록, 달성률, 캘린더, 차트, 히트맵\n• 한 주, 한 달, 한 해 돌아보기를 이미지로 공유\n• 업적, 습관과 함께 자라는 펫,"
+   }
+  },
+  "info_state": "READY_FOR_DISTRIBUTION",
+  "categories": [
+   "HEALTH_AND_FITNESS",
+   "PRODUCTIVITY"
+  ],
+  "version": [
+   "1.8.0",
+   "READY_FOR_SALE"
+  ],
+  "avail_id": "6831041474",
+  "territories_available": 175
+ },
+ "6835631114": {
+  "name": "Hearthmend: Merge Village",
+  "bundle": "com.personal.hearthmend",
+  "locales": {
+   "es-ES": {
+    "name": "Hearthmend: Aldea de fusión",
+    "subtitle": "Granja acogedora y construir",
+    "keywords": "fusionar,combinar,pixel,puzle,huerto,casa,reformar,decorar,relajante,offline,historia,isla,pueblo",
+    "promo": "¡Fiestas de fin de semana! Ayuda a Mila o a Tim, gana una decoración única y el pase del evento.",
+    "desc": "Devuelve la vida a una aldea olvidada, fusión a fusión.\n\nFusiona semillas en calabazas, ramitas en bancos, piedrecitas en farolillos dorados y cerezas en sandías. Completa los pedidos de los vecinos, gana estrellas y reconstruye la plaza, la granja, la ribera, el huerto y la colina, edificio a edificio, en un encantador pixel art.\n\n• Puzle de fusión relajante, sin temporizadores que castiguen\n• Un"
+   },
+   "ja": {
+    "name": "Hearthmend: マージ村",
+    "subtitle": "のんびり農場と村づくりパズル",
+    "keywords": "合成,ドット絵,ピクセル,箱庭,農園,ガーデニング,家,リフォーム,デコ,癒し,オフライン,ストーリー,島,スローライフ,経営,育成,街",
+    "promo": "週末はお祭り！ミラかティムを手伝って、限定デコとイベントパスを手に入れよう。",
+    "desc": "忘れられた村を、マージでひとつずつよみがえらせよう。\n\nタネをカボチャに、小枝をベンチに、小石を金のランタンに、サクランボをスイカにマージ。村人の注文に応えてスターを集め、広場、農場、川辺、果樹園、丘の上を、かわいいドット絵で一軒ずつ建て直そう。\n\n• タイマーに追われない、のんびりマージパズル\n• 井戸、宿屋、市場、風車、鍛冶屋、サイダー圧搾機、図書館、丘の鐘まで村まるごと\n• 新しい住人が新しいチェーンを連れてやってくる\n• ホタルの瓶：留守のあいだもエネルギーがむだにならない\n• 週末のお祭りでは選択肢も：だれの願いをかなえる？\n• デコを好きな場所に置いて村を飾ろう\n• 貯金箱、毎日のプレゼント、レベル、やさしい音楽\n• 報酬の宝箱つきデイリータスクと、見つけたアイテムを集めるアルバム\n• 広場から古い鉱山、お祭りの草原まで7つのエリア\n• 住人たちが語る、心あたたまる村の物語\n•"
+   },
+   "en-US": {
+    "name": "Hearthmend: Merge Village",
+    "subtitle": "Cozy town builder puzzle",
+    "keywords": "farm,garden,decorate,pixel,relax,offline,story,home,makeover,quest,fantasy,renovate,craft,island",
+    "promo": "Weekend festivals are here! Help Mila or Tim, win a unique decoration and grab the event pass.",
+    "desc": "Bring a forgotten village back to life, one merge at a time.\n\nMerge seeds into pumpkins, twigs into benches, pebbles into golden lanterns and cherries into watermelons. Fill the villagers' orders, earn stars and rebuild the square, the farmstead, the riverside, the orchard and the hilltop, building by building, in charming pixel art.\n\n• Relaxing merge-2 puzzle with no timers that punish you\n• Rebu"
+   },
+   "fr-FR": {
+    "name": "Hearthmend : Village fusion",
+    "subtitle": "Ferme cosy et construction",
+    "keywords": "fusionner,combiner,pixel,puzzle,jardin,maison,rénover,déco,détente,horsligne,histoire,île,quête",
+    "promo": "Fêtes du week-end ! Aide Mila ou Tim, gagne une décoration unique et prends le pass d'événement.",
+    "desc": "Redonne vie à un village oublié, fusion après fusion.\n\nFusionne des graines en citrouilles, des brindilles en bancs, des cailloux en lanternes dorées et des cerises en pastèques. Remplis les commandes des villageois, gagne des étoiles et reconstruis la place, la ferme, la rive, le verger et la colline, maison après maison, en pixel art plein de charme.\n\n• Puzzle de fusion relaxant, sans minuteur p"
+   },
+   "ru": {
+    "name": "Hearthmend: Деревня слияний",
+    "subtitle": "Уютная ферма и стройка города",
+    "keywords": "соединять,объединять,пиксель,головоломка,сад,огород,дом,ремонт,дизайн,спокойная,оффлайн,история",
+    "promo": "По выходным праздники! Помоги Миле или Тиму, получи уникальное украшение и пропуск события.",
+    "desc": "Верни к жизни забытую деревню, слияние за слиянием.\n\nСливай семена в тыквы, веточки в скамейки, камешки в золотые фонари, а вишню в арбузы. Выполняй заказы жителей, получай звезды и отстраивай площадь, хутор, берег реки, сад и холм, дом за домом, в уютном пиксель-арте.\n\n• Спокойная головоломка на слияние без наказаний таймерами\n• Целая деревня: колодец, трактир, рынок, мельница, кузня, сидровый пр"
+   },
+   "it": {
+    "name": "Hearthmend: Villaggio fusioni",
+    "subtitle": "Fattoria e costruzioni relax",
+    "keywords": "unire,combinare,pixel,puzzle,giardino,casa,ristrutturare,decorare,offline,storia,isola,città,design",
+    "promo": "Feste nel weekend! Aiuta Mila o Tim, vinci una decorazione unica e prendi il pass evento.",
+    "desc": "Riporta in vita un villaggio dimenticato, una fusione alla volta.\n\nUnisci semi in zucche, rametti in panchine, sassolini in lanterne dorate e ciliegie in angurie. Completa gli ordini degli abitanti, guadagna stelle e ricostruisci la piazza, la fattoria, la riva, il frutteto e la collina, edificio dopo edificio, in un delizioso pixel art.\n\n• Puzzle di fusione rilassante, senza timer punitivi\n• Un i"
+   },
+   "ko": {
+    "name": "Hearthmend: 머지 마을",
+    "subtitle": "힐링 농장과 마을 꾸미기 퍼즐",
+    "keywords": "합성,병합,도트,픽셀,정원,농사,집,리모델링,인테리어,편안한,오프라인,스토리,섬,경영,건설,캐주얼,도시",
+    "promo": "주말 축제! 밀라나 팀을 돕고 특별한 장식과 이벤트 패스를 받아 보세요.",
+    "desc": "잊힌 마을을 머지로 하나씩 되살려 보세요.\n\n씨앗은 호박으로, 잔가지는 벤치로, 조약돌은 황금 랜턴으로, 체리는 수박으로 합치세요. 주민들의 주문을 들어주고 별을 모아 광장, 농장, 강가, 과수원, 언덕을 귀여운 도트 그래픽으로 하나씩 다시 지어 보세요.\n\n• 타이머 압박 없는 편안한 머지 퍼즐\n• 우물, 여관, 시장, 풍차, 대장간, 사과즙 압착기, 도서관, 언덕의 종까지 마을 전체\n• 새 이웃이 이사 오며 새 체인을 가져와요\n• 반딧불 병: 자리를 비워도 에너지가 낭비되지 않아요\n• 주말 축제와 선택: 누구의 소원을 들어줄까요?\n• 장식을 원하는 곳에 놓아 마을을 꾸며요\n• 저금통, 매일 선물, 레벨, 아늑한 음악\n• 보상 상자가 있는 일일 과제와 발견한 모든 아이템을 모으는 앨범\n• 광장부터 옛 광산과"
+   },
+   "pl": {
+    "name": "Hearthmend: Wioska łączenia",
+    "subtitle": "Przytulna farma i budowa",
+    "keywords": "scalanie,piksel,łamigłówka,ogród,dom,remont,dekoracje,relaks,offline,historia,wyspa,miasto,projekt",
+    "promo": "Weekendowe festyny! Pomóż Mili lub Timowi, zdobądź wyjątkową dekorację i przepustkę wydarzenia.",
+    "desc": "Przywróć do życia zapomnianą wioskę, łączenie po łączeniu.\n\nŁącz nasiona w dynie, gałązki w ławki, kamyki w złote latarnie, a wiśnie w arbuzy. Realizuj zamówienia mieszkańców, zdobywaj gwiazdy i odbudowuj plac, gospodarstwo, brzeg rzeki, sad i wzgórze, dom po domu, w uroczym pixel arcie.\n\n• Relaksująca łamigłówka bez karzących liczników\n• Cała wioska: studnia, gospoda, targ, wiatrak, kuźnia, prasa"
+   },
+   "uk": {
+    "name": "Hearthmend: Село злиття",
+    "subtitle": "Затишна ферма і будівництво",
+    "keywords": "з'єднувати,об'єднувати,піксель,головоломка,сад,город,дім,ремонт,дизайн,спокійна,офлайн,історія",
+    "promo": "На вихідних свята! Допоможи Мілі або Тіму, отримай унікальну прикрасу та перепустку події.",
+    "desc": "Поверни до життя забуте село, злиття за злиттям.\n\nЗливай насіння в гарбузи, гілочки в лавки, камінці в золоті ліхтарі, а вишні в кавуни. Виконуй замовлення мешканців, заробляй зірки й відбудовуй площу, хутір, берег річки, сад і пагорб, будинок за будинком, у затишному піксель-арті.\n\n• Спокійна головоломка на злиття без покарань таймерами\n• Ціле село: криниця, корчма, ринок, млин, кузня, сидровий п"
+   },
+   "zh-Hans": {
+    "name": "Hearthmend：合成小村",
+    "subtitle": "治愈农场与小镇建造",
+    "keywords": "合并,像素,益智,田园,花园,房屋,装修,设计,休闲,离线,剧情,岛屿,经营,模拟,种田,小屋,温馨",
+    "promo": "周末庆典来啦！帮助米拉或蒂姆，赢取独特装饰，再来一张活动通行证。",
+    "desc": "一次合成，一点点让被遗忘的小村重焕生机。\n\n把种子合成南瓜，把树枝合成长椅，把石子合成金灯笼，把樱桃合成西瓜。完成村民的订单，赚取星星，用可爱的像素画一栋栋重建广场、农庄、河岸、果园和山丘。\n\n• 轻松的合成玩法，没有催人的倒计时\n• 整座村庄：水井、旅店、集市、风车、铁匠铺、苹果酒榨机、图书馆和山丘钟楼\n• 新邻居搬来，带来新的合成链\n• 萤火虫罐：离开时能量也不会浪费\n• 周末庆典带剧情选择：你会实现谁的愿望？\n• 随心摆放装饰，打扮你的村庄\n• 存钱罐、每日礼物、等级和温馨音乐\n• 带奖励宝箱的每日任务，以及收录所有发现物品的图鉴\n• 七个街区：从村广场到旧矿山和集市草地\n• 由村民讲述的温馨村庄故事\n• 可离线游玩，无广告\n\n使用条款（EULA）: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n隐"
+   },
+   "de-DE": {
+    "name": "Hearthmend: Merge-Dorf",
+    "subtitle": "Gemütliche Farm & Stadtbau",
+    "keywords": "zusammenführen,kombinieren,pixel,puzzle,garten,haus,renovieren,deko,entspannen,offline,geschichte",
+    "promo": "Wochenendfeste! Hilf Mila oder Tim, gewinne eine einzigartige Deko und hol dir den Event-Pass.",
+    "desc": "Erwecke ein vergessenes Dorf wieder zum Leben, Merge für Merge.\n\nVerschmelze Samen zu Kürbissen, Zweige zu Bänken, Kiesel zu goldenen Laternen und Kirschen zu Wassermelonen. Erfülle die Aufträge der Dorfbewohner, sammle Sterne und baue Platz, Hof, Flussufer, Obstgarten und Hügel wieder auf, Haus für Haus, in liebevoller Pixelkunst.\n\n• Entspanntes Merge-2-Puzzle ohne strafende Timer\n• Ein ganzes Do"
+   },
+   "tr": {
+    "name": "Hearthmend: Birleştirme Köyü",
+    "subtitle": "Huzurlu çiftlik ve kasaba",
+    "keywords": "eşleştir,piksel,bulmaca,bahçe,ev,tadilat,dekor,rahatla,çevrimdışı,hikaye,ada,inşa,tasarım,macera",
+    "promo": "Hafta sonu şenlikleri! Mila'ya ya da Tim'e yardım et, eşsiz bir süs ve etkinlik kartı kazan.",
+    "desc": "Unutulmuş bir köyü birleştire birleştire yeniden canlandır.\n\nTohumları balkabağına, dalları banklara, çakılları altın fenerlere, kirazları karpuza dönüştür. Köylülerin siparişlerini tamamla, yıldız kazan ve meydanı, çiftliği, nehir kıyısını, meyve bahçesini ve tepeyi sevimli piksel sanatla bina bina yeniden kur.\n\n• Ceza veren zamanlayıcılar olmadan rahatlatıcı birleştirme bulmacası\n• Koca bir köy:"
+   },
+   "pt-BR": {
+    "name": "Hearthmend: Vila de fusão",
+    "subtitle": "Fazenda aconchegante e obras",
+    "keywords": "fundir,combinar,pixel,quebra-cabeça,jardim,casa,reforma,decorar,relaxar,offline,história,ilha,cidade",
+    "promo": "Festas de fim de semana! Ajude Mila ou Tim, ganhe uma decoração única e o passe do evento.",
+    "desc": "Traga de volta à vida um vilarejo esquecido, fusão por fusão.\n\nJunte sementes em abóboras, gravetos em bancos, pedrinhas em lanternas douradas e cerejas em melancias. Atenda aos pedidos dos moradores, ganhe estrelas e reconstrua a praça, a fazenda, a beira do rio, o pomar e a colina, prédio por prédio, em um pixel art encantador.\n\n• Quebra-cabeça de fusão relaxante, sem cronômetros que punem\n• Um "
+   }
+  },
+  "info_state": "READY_FOR_DISTRIBUTION",
+  "categories": [
+   "GAMES"
+  ],
+  "version": [
+   "1.2.1",
+   "READY_FOR_SALE"
+  ],
+  "avail_id": "6835631114",
+  "territories_available": 174
+ },
+ "6836491975": {
+  "name": "Dawnwell: GLP-1 Pill Tracker",
+  "bundle": "com.dawnwell.app",
+  "locales": {
+   "en-AU": {
+    "name": "Dawnwell: GLP-1 Pill Tracker",
+    "subtitle": "Dose time, wait timer, protein",
+    "keywords": "oral,semaglutide,rybelsus,orforglipron,reminder,weight,fasting,side effects,nausea,wegovy,foundayo",
+    "promo": "Take your GLP-1 tablet on time, know exactly when you can eat, and hit your protein goal. Bring a clear 30-day summary to your next visit.",
+    "desc": "Dawnwell is a daily companion for people taking a GLP-1 medicine as a tablet.\n\nOral GLP-1 tablets come with rules that are easy to get wrong on a sleepy morning: take it on an empty stomach with a little water, then wait before you eat or drink anything else. Dawnwell keeps track for you.\n\nTABLET AND WAIT TIMER\n• A reminder at your usual time\n• One tap to log the tablet, then a countdown on your L"
+   },
+   "it": {
+    "name": "Dawnwell: GLP-1 in compresse",
+    "subtitle": "Assunzione, attesa, proteine",
+    "keywords": "semaglutide,rybelsus,orforglipron,pillola,promemoria,peso,digiuno,nausea,wegovy,foundayo",
+    "promo": "Prendi la compressa GLP-1 in orario, sappi quando puoi mangiare e raggiungi il tuo obiettivo di proteine. Porta un riepilogo chiaro di 30 giorni alla prossima visita.",
+    "desc": "Dawnwell ti accompagna ogni giorno se prendi un farmaco GLP-1 in compresse.\n\nLe compresse GLP-1 hanno regole facili da sbagliare in una mattina assonnata: a stomaco vuoto con un po’ d’acqua, poi aspettare prima di mangiare o bere altro. Dawnwell tiene il conto per te.\n\nCOMPRESSA E TIMER DI ATTESA\n• Un promemoria al tuo solito orario\n• Un tocco per registrare la compressa, poi un conto alla rovesci"
+   },
+   "de-DE": {
+    "name": "Dawnwell: GLP-1 Tabletten",
+    "subtitle": "Einnahme, Wartezeit, Protein",
+    "keywords": "semaglutid,rybelsus,orforglipron,abnehmen,erinnerung,gewicht,fasten,übelkeit,wegovy,foundayo",
+    "promo": "Nimm deine GLP-1-Tablette pünktlich, wisse genau, wann du essen darfst, und erreiche dein Proteinziel. Mit klarer 30-Tage-Übersicht für deinen nächsten Arzttermin.",
+    "desc": "Dawnwell begleitet dich jeden Tag, wenn du ein GLP-1-Medikament als Tablette nimmst.\n\nFür GLP-1-Tabletten gelten Regeln, die man an einem verschlafenen Morgen leicht vergisst: auf nüchternen Magen mit etwas Wasser einnehmen und dann warten, bevor du etwas isst oder trinkst. Dawnwell behält das für dich im Blick.\n\nTABLETTE UND WARTE-TIMER\n• Eine Erinnerung zu deiner gewohnten Zeit\n• Ein Tipp, um di"
+   },
+   "no": {
+    "name": "Dawnwell: GLP-1 tabletter",
+    "subtitle": "Inntak, ventetid, protein",
+    "keywords": "semaglutid,rybelsus,orforglipron,pille,påminnelse,vekt,faste,kvalme,bivirkninger,wegovy,foundayo",
+    "promo": "Ta GLP-1-tabletten i tide, vit nøyaktig når du kan spise, og nå proteinmålet ditt. Ta med en tydelig 30-dagers oversikt til neste legetime.",
+    "desc": "Dawnwell er en daglig hjelper for deg som tar et GLP-1-legemiddel som tablett.\n\nGLP-1-tabletter har regler som er lette å glemme en søvnig morgen: ta den på tom mage med litt vann, og vent før du spiser eller drikker noe annet. Dawnwell holder styr på det for deg.\n\nTABLETT OG VENTETIDTAKER\n• En påminnelse til vanlig tid\n• Ett trykk for å registrere tabletten, deretter en nedtelling på låseskjermen"
+   },
+   "pt-BR": {
+    "name": "Dawnwell: GLP-1 em comprimido",
+    "subtitle": "Horário, espera e proteína",
+    "keywords": "semaglutida,rybelsus,orforglipron,remédio,lembrete,peso,jejum,náusea,wegovy,foundayo",
+    "promo": "Tome seu comprimido de GLP-1 na hora certa, saiba exatamente quando pode comer e alcance sua meta de proteína. Leve um resumo claro de 30 dias para a próxima consulta.",
+    "desc": "Dawnwell acompanha seu dia a dia se você toma um medicamento GLP-1 em comprimido.\n\nOs comprimidos de GLP-1 têm regras fáceis de errar numa manhã sonolenta: tomar em jejum com um pouco de água e esperar antes de comer ou beber outra coisa. O Dawnwell acompanha isso para você.\n\nCOMPRIMIDO E TIMER DE ESPERA\n• Um lembrete no seu horário de sempre\n• Um toque para registrar o comprimido e uma contagem r"
+   },
+   "fr-CA": {
+    "name": "Dawnwell : suivi GLP-1 oral",
+    "subtitle": "Prise, attente, protéines",
+    "keywords": "sémaglutide,rybelsus,orforglipron,comprimé,rappel,poids,jeûne,nausée,wegovy,foundayo",
+    "promo": "Prenez votre comprimé GLP-1 à l’heure, sachez quand vous pouvez manger et atteignez votre objectif de protéines. Un résumé clair sur 30 jours pour votre rendez-vous.",
+    "desc": "Dawnwell vous accompagne au quotidien si vous prenez un médicament GLP-1 en comprimé.\n\nLes comprimés GLP-1 s’accompagnent de règles faciles à oublier un matin ensommeillé : à prendre à jeun avec un peu d’eau, puis attendre avant de manger ou de boire autre chose. Dawnwell s’en souvient pour vous.\n\nCOMPRIMÉ ET MINUTEUR D’ATTENTE\n• Un rappel à votre heure habituelle\n• Un geste pour noter le comprimé"
+   },
+   "sv": {
+    "name": "Dawnwell: GLP-1 tabletter",
+    "subtitle": "Intag, väntetid, protein",
+    "keywords": "semaglutid,rybelsus,orforglipron,piller,påminnelse,vikt,fasta,illamående,wegovy,foundayo",
+    "promo": "Ta din GLP-1-tablett i tid, vet exakt när du får äta och nå ditt proteinmål. Ta med en tydlig 30-dagarssammanfattning till ditt nästa besök.",
+    "desc": "Dawnwell är ett dagligt stöd för dig som tar ett GLP-1-läkemedel som tablett.\n\nGLP-1-tabletter har regler som är lätta att missa en sömnig morgon: ta den på fastande mage med lite vatten och vänta sedan innan du äter eller dricker något annat. Dawnwell håller koll åt dig.\n\nTABLETT OCH VÄNTETIMER\n• En påminnelse vid din vanliga tid\n• Ett tryck för att logga tabletten, sedan en nedräkning på låsskär"
+   },
+   "zh-Hans": {
+    "name": "Dawnwell：GLP-1 口服药记录",
+    "subtitle": "服药时间、等待计时、蛋白质",
+    "keywords": "司美格鲁肽,口服,rybelsus,奥格列龙,orforglipron,服药,提醒,体重,空腹,恶心,副作用,日记,wegovy,foundayo",
+    "promo": "按时服用 GLP-1 药片，准确知道何时可以进食，达成蛋白质目标。下次就诊时带上一份清晰的 30 天总结。",
+    "desc": "Dawnwell 是口服 GLP-1 药物人群的每日伙伴。\n\nGLP-1 口服药有一些在迷糊的早晨容易出错的规则：空腹用少量水送服，然后等待一段时间再吃喝其他东西。Dawnwell 帮你记着。\n\n药片与等待计时\n• 在你平时的时间提醒\n• 一键记录服药，锁定屏幕上倒计时直到可以进食\n• 药片快用完时提醒你\n\n蛋白质与习惯\n• 蛋白质圆环，可从按蛋白质含量排序的列表中快速添加\n• 喝水、膳食纤维、力量训练和“食物噪音”，几下即可记录\n• 下午蛋白质不足时提醒你\n\n症状与进展\n• 记录恶心等副作用，包括程度、诱因和备注\n• 对照目标的体重曲线，可从“健康”导入\n• 28 天服药日历\n\n为就诊做好准备\n• 包含向医生提问的 30 天总结\n• 以文本分享，或通过 Dawnwell Plus 以 PDF 分享\n\n你的数据属于你\n• 无需账户。无广告。无追踪。\n• 数据保存在你的 iPhone 上，并"
+   },
+   "zh-Hant": {
+    "name": "Dawnwell：GLP-1 口服藥紀錄",
+    "subtitle": "服藥時間、等待計時、蛋白質",
+    "keywords": "司美格魯肽,口服,rybelsus,orforglipron,服藥,提醒,體重,空腹,噁心,副作用,日記,wegovy,foundayo",
+    "promo": "準時服用 GLP-1 藥錠，清楚知道何時可以進食，達成蛋白質目標。下次看診時帶上一份清楚的 30 天摘要。",
+    "desc": "Dawnwell 是口服 GLP-1 藥物者的每日夥伴。\n\nGLP-1 口服藥有一些在迷糊的早晨容易出錯的規則：空腹配少量水服用，然後等待一段時間再吃喝其他東西。Dawnwell 幫你記著。\n\n藥錠與等待計時\n• 在你平常的時間提醒\n• 一鍵記錄服藥，鎖定畫面上倒數直到可以進食\n• 藥錠快用完時提醒你\n\n蛋白質與習慣\n• 蛋白質圓環，可從依蛋白質含量排序的清單快速加入\n• 喝水、膳食纖維、肌力訓練和「食物噪音」，點幾下即可記錄\n• 下午蛋白質不足時提醒你\n\n症狀與進展\n• 記錄噁心等副作用，包括程度、誘因和備註\n• 對照目標的體重曲線，可從「健康」匯入\n• 28 天服藥月曆\n\n為看診做好準備\n• 包含想問醫師問題的 30 天摘要\n• 以文字分享，或透過 Dawnwell Plus 以 PDF 分享\n\n你的資料屬於你\n• 不需帳號。沒有廣告。沒有追蹤。\n• 資料保存在你的 iPhone 上，"
+   },
+   "fr-FR": {
+    "name": "Dawnwell : suivi GLP-1 oral",
+    "subtitle": "Prise, attente, protéines",
+    "keywords": "sémaglutide,rybelsus,orforglipron,comprimé,rappel,poids,jeûne,nausée,wegovy,foundayo",
+    "promo": "Prenez votre comprimé GLP-1 à l’heure, sachez quand vous pouvez manger et atteignez votre objectif de protéines. Un résumé clair sur 30 jours pour votre rendez-vous.",
+    "desc": "Dawnwell vous accompagne au quotidien si vous prenez un médicament GLP-1 en comprimé.\n\nLes comprimés GLP-1 s’accompagnent de règles faciles à oublier un matin ensommeillé : à prendre à jeun avec un peu d’eau, puis attendre avant de manger ou de boire autre chose. Dawnwell s’en souvient pour vous.\n\nCOMPRIMÉ ET MINUTEUR D’ATTENTE\n• Un rappel à votre heure habituelle\n• Un geste pour noter le comprimé"
+   },
+   "ja": {
+    "name": "Dawnwell：GLP-1錠の服用記録",
+    "subtitle": "服用時刻・待ち時間・タンパク質",
+    "keywords": "glp-1,セマグルチド,リベルサス,rybelsus,オルフォルグリプロン,服薬,リマインダー,体重,絶食,吐き気,副作用,記録,wegovy,foundayo",
+    "promo": "GLP-1の錠剤を時間どおりに飲み、食べてよい時刻をはっきり把握して、タンパク質の目標も達成。次の受診には30日間のわかりやすいまとめを。",
+    "desc": "Dawnwellは、GLP-1の薬を錠剤で飲んでいる方の毎日のパートナーです。\n\nGLP-1の錠剤には、眠い朝にうっかり間違えやすいルールがあります。空腹時に少量の水で飲み、そのあと食べたり飲んだりするまで待つこと。Dawnwellがそれを見守ります。\n\n錠剤と待ち時間タイマー\n• いつもの時刻にリマインダー\n• ワンタップで服用を記録し、食べてよい時刻までロック画面でカウントダウン\n• 錠剤が残り少なくなるとお知らせ\n\nタンパク質と習慣\n• タンパク質リングと、タンパク質の多い順に並んだリストからのクイック追加\n• 水分、食物繊維、筋トレ、食べ物のことが頭から離れない感覚（フードノイズ）を数タップで\n• タンパク質が足りないときは午後にお知らせ\n\n症状と経過\n• 吐き気などの副作用を、強さ・きっかけ・メモと一緒に記録\n• 目標に対する体重グラフ（ヘルスケアからの取り込みも可）\n• 28日"
+   },
+   "en-US": {
+    "name": "Dawnwell: GLP-1 Pill Tracker",
+    "subtitle": "Dose time, wait timer, protein",
+    "keywords": "oral,semaglutide,rybelsus,orforglipron,reminder,weight,fasting,side effects,nausea,wegovy,foundayo",
+    "promo": "Take your GLP-1 tablet on time, know exactly when you can eat, and hit your protein goal. Bring a clear 30-day summary to your next visit.",
+    "desc": "Dawnwell is a daily companion for people taking a GLP-1 medicine as a tablet.\n\nOral GLP-1 tablets come with rules that are easy to get wrong on a sleepy morning: take it on an empty stomach with a little water, then wait before you eat or drink anything else. Dawnwell keeps track for you.\n\nTABLET AND WAIT TIMER\n• A reminder at your usual time\n• One tap to log the tablet, then a countdown on your L"
+   },
+   "ko": {
+    "name": "Dawnwell: GLP-1 알약 복용 기록",
+    "subtitle": "복용 시간, 대기 타이머, 단백질",
+    "keywords": "세마글루타이드,리벨서스,rybelsus,오포글리프론,복약,알림,체중,공복,메스꺼움,부작용,wegovy,foundayo",
+    "promo": "GLP-1 알약을 제시간에 먹고, 언제 식사해도 되는지 정확히 알고, 단백질 목표를 채우세요. 다음 진료에는 깔끔한 30일 요약을 가져가세요.",
+    "desc": "Dawnwell은 GLP-1 약을 알약으로 복용하는 분을 위한 매일의 동반자입니다.\n\nGLP-1 알약에는 졸린 아침에 놓치기 쉬운 규칙이 있습니다. 공복에 물 조금과 함께 복용하고, 다른 것을 먹거나 마시기 전에 기다려야 합니다. Dawnwell이 대신 챙겨 드립니다.\n\n알약과 대기 타이머\n• 평소 시간에 알림\n• 한 번 탭으로 복용 기록, 식사할 수 있을 때까지 잠금 화면에 카운트다운\n• 알약이 얼마 남지 않으면 알림\n\n단백질과 습관\n• 단백질 링과 단백질 순으로 정렬된 목록에서 빠르게 추가\n• 물, 식이섬유, 근력 운동, 음식 생각(푸드 노이즈)을 몇 번의 탭으로\n• 단백질이 부족하면 오후에 알림\n\n증상과 진행 상황\n• 메스꺼움 등 부작용을 강도, 유발 요인, 메모와 함께 기록\n• 목표 대비 체중 그래프"
+   },
+   "pl": {
+    "name": "Dawnwell: GLP-1 w tabletkach",
+    "subtitle": "Tabletka, czekanie, białko",
+    "keywords": "semaglutyd,rybelsus,orforglipron,lek,przypomnienie,waga,post,nudności,skutki uboczne,wegovy,foundayo",
+    "promo": "Przyjmuj tabletkę GLP-1 o czasie, wiedz dokładnie, kiedy możesz jeść, i osiągaj cel białkowy. Zabierz jasne 30-dniowe podsumowanie na następną wizytę.",
+    "desc": "Dawnwell to codzienne wsparcie, jeśli przyjmujesz lek GLP-1 w tabletce.\n\nTabletki GLP-1 mają zasady, o których łatwo zapomnieć zaspanym rankiem: na pusty żołądek z niewielką ilością wody, a potem odczekać, zanim zjesz lub wypijesz cokolwiek innego. Dawnwell pilnuje tego za Ciebie.\n\nTABLETKA I MINUTNIK OCZEKIWANIA\n• Przypomnienie o stałej porze\n• Jedno stuknięcie, by zapisać tabletkę, a potem odlic"
+   },
+   "en-CA": {
+    "name": "Dawnwell: GLP-1 Pill Tracker",
+    "subtitle": "Dose time, wait timer, protein",
+    "keywords": "oral,semaglutide,rybelsus,orforglipron,reminder,weight,fasting,side effects,nausea,wegovy,foundayo",
+    "promo": "Take your GLP-1 tablet on time, know exactly when you can eat, and hit your protein goal. Bring a clear 30-day summary to your next visit.",
+    "desc": "Dawnwell is a daily companion for people taking a GLP-1 medicine as a tablet.\n\nOral GLP-1 tablets come with rules that are easy to get wrong on a sleepy morning: take it on an empty stomach with a little water, then wait before you eat or drink anything else. Dawnwell keeps track for you.\n\nTABLET AND WAIT TIMER\n• A reminder at your usual time\n• One tap to log the tablet, then a countdown on your L"
+   },
+   "da": {
+    "name": "Dawnwell: GLP-1 tabletter",
+    "subtitle": "Indtag, ventetid, protein",
+    "keywords": "semaglutid,rybelsus,orforglipron,pille,påmindelse,vægt,faste,kvalme,bivirkninger,wegovy,foundayo",
+    "promo": "Tag din GLP-1-tablet til tiden, vid præcis hvornår du må spise, og nå dit proteinmål. Tag et klart 30-dages overblik med til dit næste lægebesøg.",
+    "desc": "Dawnwell er en daglig hjælp til dig, der tager et GLP-1-lægemiddel som tablet.\n\nGLP-1-tabletter har regler, der er nemme at glemme en søvnig morgen: tag den på tom mave med lidt vand, og vent derefter, før du spiser eller drikker noget andet. Dawnwell holder styr på det for dig.\n\nTABLET OG VENTETIMER\n• En påmindelse på dit faste tidspunkt\n• Ét tryk for at registrere tabletten, derefter en nedtælli"
+   },
+   "nl-NL": {
+    "name": "Dawnwell: GLP-1 tabletten",
+    "subtitle": "Inname, wachttijd, eiwit",
+    "keywords": "semaglutide,rybelsus,orforglipron,pil,herinnering,gewicht,vasten,misselijkheid,wegovy,foundayo",
+    "promo": "Neem je GLP-1-tablet op tijd, weet precies wanneer je mag eten en haal je eiwitdoel. Neem een helder overzicht van 30 dagen mee naar je volgende afspraak.",
+    "desc": "Dawnwell helpt je elke dag als je een GLP-1-medicijn als tablet gebruikt.\n\nBij GLP-1-tabletten horen regels die je op een slaperige ochtend makkelijk vergeet: op een lege maag innemen met een beetje water en daarna wachten voordat je iets eet of drinkt. Dawnwell houdt het voor je bij.\n\nTABLET EN WACHTTIMER\n• Een herinnering op je vaste tijd\n• Eén tik om de tablet te noteren, daarna een aftelling o"
+   },
+   "es-ES": {
+    "name": "Dawnwell: GLP-1 en pastilla",
+    "subtitle": "Toma, espera y proteína",
+    "keywords": "semaglutida,rybelsus,orforglipron,comprimido,recordatorio,peso,ayuno,náuseas,efectos,wegovy,foundayo",
+    "promo": "Toma tu pastilla GLP-1 a tiempo, sabe exactamente cuándo puedes comer y alcanza tu objetivo de proteína. Lleva un resumen claro de 30 días a tu próxima consulta.",
+    "desc": "Dawnwell te acompaña cada día si tomas un medicamento GLP-1 en comprimido.\n\nLos comprimidos GLP-1 tienen reglas fáciles de olvidar en una mañana con sueño: tómalo en ayunas con un poco de agua y espera antes de comer o beber otra cosa. Dawnwell lo controla por ti.\n\nPASTILLA Y TEMPORIZADOR DE ESPERA\n• Un recordatorio a tu hora habitual\n• Un toque para registrar la pastilla y una cuenta atrás en la "
+   },
+   "en-GB": {
+    "name": "Dawnwell: GLP-1 Pill Tracker",
+    "subtitle": "Dose time, wait timer, protein",
+    "keywords": "oral,semaglutide,rybelsus,orforglipron,reminder,weight,fasting,side effects,nausea,wegovy,foundayo",
+    "promo": "Take your GLP-1 tablet on time, know exactly when you can eat, and hit your protein goal. Bring a clear 30-day summary to your next visit.",
+    "desc": "Dawnwell is a daily companion for people taking a GLP-1 medicine as a tablet.\n\nOral GLP-1 tablets come with rules that are easy to get wrong on a sleepy morning: take it on an empty stomach with a little water, then wait before you eat or drink anything else. Dawnwell keeps track for you.\n\nTABLET AND WAIT TIMER\n• A reminder at your usual time\n• One tap to log the tablet, then a countdown on your L"
+   },
+   "es-MX": {
+    "name": "Dawnwell: GLP-1 en pastilla",
+    "subtitle": "Toma, espera y proteína",
+    "keywords": "semaglutida,rybelsus,orforglipron,comprimido,recordatorio,peso,ayuno,náuseas,efectos,wegovy,foundayo",
+    "promo": "Toma tu pastilla GLP-1 a tiempo, sabe exactamente cuándo puedes comer y alcanza tu objetivo de proteína. Lleva un resumen claro de 30 días a tu próxima consulta.",
+    "desc": "Dawnwell te acompaña cada día si tomas un medicamento GLP-1 en comprimido.\n\nLos comprimidos GLP-1 tienen reglas fáciles de olvidar en una mañana con sueño: tómalo en ayunas con un poco de agua y espera antes de comer o beber otra cosa. Dawnwell lo controla por ti.\n\nPASTILLA Y TEMPORIZADOR DE ESPERA\n• Un recordatorio a tu hora habitual\n• Un toque para registrar la pastilla y una cuenta atrás en la "
+   },
+   "fi": {
+    "name": "Dawnwell: GLP-1-tabletit",
+    "subtitle": "Ottoaika, odotus, proteiini",
+    "keywords": "glp-1,semaglutidi,rybelsus,orforglipron,lääke,muistutus,paino,paasto,pahoinvointi,wegovy,foundayo",
+    "promo": "Ota GLP-1-tabletti ajallaan, tiedä tarkalleen milloin saat syödä ja saavuta proteiinitavoitteesi. Vie selkeä 30 päivän yhteenveto seuraavalle käynnille.",
+    "desc": "Dawnwell on päivittäinen apuri, kun käytät GLP-1-lääkettä tablettina.\n\nGLP-1-tableteilla on sääntöjä, jotka unohtuvat helposti uneliaana aamuna: ota tyhjään vatsaan pienen vesimäärän kanssa ja odota ennen kuin syöt tai juot mitään muuta. Dawnwell pitää kirjaa puolestasi.\n\nTABLETTI JA ODOTUSAJASTIN\n• Muistutus tavalliseen aikaasi\n• Yksi napautus tabletin kirjaamiseen, sitten lukitusnäytölle laskuri"
+   },
+   "tr": {
+    "name": "Dawnwell: GLP-1 Tablet Takibi",
+    "subtitle": "Saat, bekleme süresi, protein",
+    "keywords": "semaglutid,rybelsus,orforglipron,ilaç,hatırlatıcı,kilo,açlık,bulantı,yan etki,günlük,wegovy,foundayo",
+    "promo": "GLP-1 tabletini zamanında al, ne zaman yemek yiyebileceğini tam olarak bil ve protein hedefine ulaş. Bir sonraki muayeneye net bir 30 günlük özetle git.",
+    "desc": "Dawnwell, GLP-1 ilacını tablet olarak kullananlar için günlük bir yardımcıdır.\n\nGLP-1 tabletlerinin uykulu bir sabah kolayca karıştırılan kuralları vardır: aç karnına biraz suyla al, sonra bir şey yiyip içmeden önce bekle. Dawnwell bunu senin için takip eder.\n\nTABLET VE BEKLEME ZAMANLAYICISI\n• Her zamanki saatinde bir hatırlatma\n• Tableti tek dokunuşla kaydet, ardından yemek yiyebilene kadar kilit"
+   },
+   "pt-PT": {
+    "name": "Dawnwell: GLP-1 em comprimido",
+    "subtitle": "Horário, espera e proteína",
+    "keywords": "semaglutido,rybelsus,orforglipron,medicamento,lembrete,peso,jejum,náusea,efeitos,wegovy,foundayo",
+    "promo": "Tome o seu comprimido de GLP-1 a horas, saiba exatamente quando pode comer e atinja o seu objetivo de proteína. Leve um resumo claro de 30 dias à próxima consulta.",
+    "desc": "Dawnwell acompanha o seu dia a dia se toma um medicamento GLP-1 em comprimido.\n\nOs comprimidos de GLP-1 têm regras fáceis de errar numa manhã sonolenta: tomar em jejum com um pouco de água e esperar antes de comer ou beber outra coisa. O Dawnwell acompanha isso por si.\n\nCOMPRIMIDO E TIMER DE ESPERA\n• Um lembrete no seu horário de sempre\n• Um toque para registrar o comprimido e uma contagem regress"
+   },
+   "ru": {
+    "name": "Dawnwell: GLP-1 в таблетках",
+    "subtitle": "Приём, ожидание, белок",
+    "keywords": "семаглутид,ребелсас,rybelsus,орфорглипрон,таблетки,напоминание,вес,натощак,тошнота,wegovy,foundayo",
+    "promo": "Принимайте таблетку GLP-1 вовремя, точно знайте, когда можно есть, и добирайте норму белка. На следующий визит к врачу — с понятной сводкой за 30 дней.",
+    "desc": "Dawnwell — ежедневный помощник для тех, кто принимает препарат GLP-1 в таблетках.\n\nУ таблеток GLP-1 есть правила, которые легко нарушить сонным утром: принимать натощак с небольшим количеством воды, а потом подождать, прежде чем есть или пить что-то ещё. Dawnwell следит за этим за вас.\n\nТАБЛЕТКА И ТАЙМЕР ОЖИДАНИЯ\n• Напоминание в привычное время\n• Одно касание, чтобы отметить таблетку, и обратный о"
+   }
+  },
+  "info_state": "READY_FOR_DISTRIBUTION",
+  "categories": [
+   "HEALTH_AND_FITNESS",
+   "MEDICAL"
+  ],
+  "version": [
+   "1.4.0",
+   "READY_FOR_SALE"
+  ],
+  "avail_id": "6836491975",
+  "territories_available": 174
+ },
+ "6836509249": {
+  "name": "Kinledger: Caregiver Log",
+  "bundle": "app.kinledger",
+  "locales": {
+   "ja": {
+    "name": "Kinledger: 介護記録",
+    "subtitle": "親の介護記録とお金の管理",
+    "keywords": "介護,親,高齢者,記録,日記,家計,領収書,家族,レポート,認知症,母,父,通院,在宅介護",
+    "promo": "親のために使った時間とお金を数秒で記録。月に一度、家族にわかりやすい非公開レポートを届けます。家族はアプリ不要です。",
+    "desc": "親の介護には、目に見えない仕事がたくさんあります。Kinledgerはそれを記録に残します。\n\n薬局への買い出し、通院の付き添い、泊まり込み、食料品の買い物を数回のタップで記録。かかった時間、支払った金額、領収書の写真を残せます。合計はKinledgerが計算します。\n\n家族にわかりやすいレポート\n月に一度、きょうだいに落ち着いたまとめを共有できます。介護した時間、訪問回数、自己負担した金額、そして記録した日時つきのすべての記録。PDFまたは非公開リンクで開け、アプリもアカウントも不要です。リンクはいつでも無効にできます。\n\n正直な記録\nすべての記録に記録した日時が表示されます。変更履歴は残り、削除した記録は30日間ゴミ箱に保管されます。うっかり消えることはありません。\n\nプライバシーを第一に\n記録はあなたのiPhoneに保存されます。Appleでサインインしてクラウドバックアップをオンに"
+   },
+   "tr": {
+    "name": "Kinledger: Bakım Günlüğü",
+    "subtitle": "Ebeveyn bakım günlüğü",
+    "keywords": "yaşlı,günlük,harcama,fiş,aile,rapor,demans,anne,baba,saat,bakıcı",
+    "promo": "Annenize ya da babanıza ayırdığınız zamanı ve parayı saniyeler içinde kaydedin. Aileniz her ay net ve özel bir rapor alır, uygulama gerekmez.",
+    "desc": "Bir ebeveyne bakmak çok fazla sessiz emek demektir. Kinledger bunu kayda geçirir.\n\nEczaneye gidişi, doktor randevusunu, yanında geçirilen geceyi ya da market alışverişini birkaç dokunuşla kaydedin: ne kadar sürdüğü, ne ödediğiniz ve fişin fotoğrafı. Kinledger hepsini toplar.\n\nAİLE İÇİN NET BİR RAPOR\nAyda bir kez kardeşlerinizle sakin bir özet paylaşın: bakım saatleri, ziyaretler, cepten ödenen par"
+   },
+   "no": {
+    "name": "Kinledger: Omsorgslogg",
+    "subtitle": "Omsorgsdagbok for en forelder",
+    "keywords": "pårørende,eldre,dagbok,utgifter,kvitteringer,familie,rapport,demens,mamma,pappa,omsorg",
+    "promo": "Noter på få sekunder tiden og pengene du gir en forelder. Hver måned får familien en tydelig, privat rapport – uten app.",
+    "desc": "Å ta vare på en forelder er mye stille arbeid. Kinledger holder oversikt.\n\nNoter en tur til apoteket, et legebesøk, en overnatting eller handling med noen få trykk: hvor lang tid det tok, hva du betalte, og et bilde av kvitteringen. Kinledger summerer.\n\nEN TYDELIG RAPPORT TIL FAMILIEN\nEn gang i måneden deler du en rolig oppsummering med søsknene dine: timer, besøk, penger av egen lomme og hver opp"
+   },
+   "fr-FR": {
+    "name": "Kinledger: Journal d’aidant",
+    "subtitle": "Journal d’aide à un parent",
+    "keywords": "aidant,personne âgée,dépenses,reçus,famille,rapport,démence,maman,papa,heures,soins",
+    "promo": "Notez en quelques secondes le temps et l’argent donnés à un parent. Chaque mois, votre famille reçoit un rapport clair et privé, sans application.",
+    "desc": "S’occuper d’un parent, c’est beaucoup de travail discret. Kinledger en garde la trace.\n\nNotez un passage à la pharmacie, un rendez-vous médical, une nuit sur place ou des courses en quelques gestes : le temps passé, ce que vous avez payé et une photo du reçu. Kinledger fait les comptes.\n\nUN RAPPORT CLAIR POUR LA FAMILLE\nUne fois par mois, partagez un résumé apaisé avec vos frères et sœurs : heures"
+   },
+   "zh-Hant": {
+    "name": "Kinledger: 照護紀錄",
+    "subtitle": "照護父母的紀錄本",
+    "keywords": "照護,看護,父母,長輩,紀錄,日記,開銷,收據,家人,報告,失智,媽媽,爸爸,時數",
+    "promo": "幾秒鐘記下您為父母付出的時間和金錢。每月給家人一份清楚、私密的報告，家人不需要安裝 App。",
+    "desc": "照顧父母有許多看不見的付出。Kinledger 幫您記錄下來。\n\n輕點幾下，就能記下去藥局、陪同看診、留宿陪伴或買菜：花了多少時間、付了多少錢，再拍下收據。Kinledger 會自動加總。\n\n給家人的清楚報告\n每月一次，與兄弟姊妹分享一份平和的摘要：照護時數、探望次數、自掏腰包的金額，以及每筆紀錄和記錄時間。家人可以用 PDF 或私密連結開啟，不需要 App 或帳號。您可以隨時關閉連結。\n\n誠實的紀錄\n每筆紀錄都會顯示記錄時間。修改會保留歷史，刪除的紀錄會在垃圾桶保留 30 天。不會因為誤觸而遺失。\n\n從一開始就重視隱私\n紀錄保存在您的 iPhone 上。用「使用 Apple 登入」開啟雲端備份，換新 iPhone 也能還原。沒有廣告，沒有追蹤，絕不出售您的資料。\n\n報稅時用得上\n在美國，可以匯出全年自付的醫療費用及收據，直接交給報稅顧問。\n\n免費：記錄、加總、收據、歷史、備份和完整資料匯"
+   },
+   "ru": {
+    "name": "Kinledger: Дневник ухода",
+    "subtitle": "Дневник заботы о родителях",
+    "keywords": "уход,пожилые,родители,расходы,чеки,семья,отчёт,деменция,мама,папа,часы,сиделка,забота",
+    "promo": "Записывайте за секунды время и деньги, которые вы отдаёте маме или папе. Раз в месяц семья получает понятный личный отчёт, без приложения.",
+    "desc": "Забота о родителе — это много незаметной работы. Kinledger её записывает.\n\nОтметьте поход в аптеку, визит к врачу, ночь у мамы или покупку продуктов в пару касаний: сколько времени ушло, сколько вы заплатили, и фото чека. Kinledger всё посчитает.\n\nПОНЯТНЫЙ ОТЧЁТ ДЛЯ СЕМЬИ\nРаз в месяц делитесь спокойной сводкой с братьями и сёстрами: часы заботы, визиты, деньги из своего кармана и каждая запись со "
+   },
+   "es-ES": {
+    "name": "Kinledger: Diario de cuidados",
+    "subtitle": "Diario de cuidados familiares",
+    "keywords": "cuidador,mayores,padres,gastos,recibos,familia,informe,demencia,mamá,papá,horas",
+    "promo": "Anota en segundos el tiempo y el dinero que dedicas a tu madre o padre. Cada mes tu familia recibe un informe claro y privado, sin instalar nada.",
+    "desc": "Cuidar de un padre o una madre es mucho trabajo silencioso. Kinledger lo deja registrado.\n\nAnota una visita a la farmacia, una cita médica, una noche en su casa o la compra en pocos toques: cuánto tiempo llevó, cuánto pagaste y una foto del recibo. Kinledger hace las cuentas.\n\nUN INFORME CLARO PARA LA FAMILIA\nUna vez al mes, comparte un resumen sereno con tus hermanos: horas de cuidado, visitas, d"
+   },
+   "it": {
+    "name": "Kinledger: Diario di cura",
+    "subtitle": "Diario di cura per un genitore",
+    "keywords": "caregiver,anziani,genitori,spese,ricevute,famiglia,resoconto,demenza,mamma,papà,assistenza",
+    "promo": "Annota in pochi secondi il tempo e i soldi che dedichi a un genitore. Ogni mese la famiglia riceve un resoconto chiaro e privato, senza app.",
+    "desc": "Prendersi cura di un genitore è tanto lavoro silenzioso. Kinledger ne tiene traccia.\n\nAnnota un salto in farmacia, una visita medica, una notte da lui o la spesa in pochi tocchi: quanto tempo ci è voluto, quanto hai pagato e una foto della ricevuta. Kinledger fa i conti.\n\nUN RESOCONTO CHIARO PER LA FAMIGLIA\nUna volta al mese condividi un riepilogo sereno con fratelli e sorelle: ore di assistenza, "
+   },
+   "zh-Hans": {
+    "name": "Kinledger: 照护记录",
+    "subtitle": "照护父母的记录本",
+    "keywords": "照护,护理,父母,老人,记录,日记,开销,收据,家人,报告,失智,妈妈,爸爸,时长",
+    "promo": "几秒钟记下您为父母付出的时间和金钱。每月给家人一份清晰、私密的报告，家人无需安装应用。",
+    "desc": "照顾父母有许多看不见的付出。Kinledger 帮您记录下来。\n\n轻点几下，就能记下去药店、陪同看病、留宿陪护或买菜：花了多长时间、付了多少钱，再拍下收据。Kinledger 会自动汇总。\n\n给家人的清晰报告\n每月一次，与兄弟姐妹分享一份平和的总结：照护时长、探望次数、自掏腰包的金额，以及每条记录和记录时间。家人可以用 PDF 或私密链接打开，无需应用或账户。您可以随时关闭链接。\n\n诚实的记录\n每条记录都显示记录时间。修改会保留历史，删除的记录会在废纸篓保留 30 天。不会因为误操作而丢失。\n\n从一开始就重视隐私\n记录保存在您的 iPhone 上。用“通过 Apple 登录”开启云备份，换新 iPhone 也能恢复。没有广告，没有跟踪，绝不出售您的数据。\n\n报税时用得上\n在美国，可以导出全年自付的医疗费用及收据，直接交给报税顾问。\n\n免费：记录、汇总、收据、历史、备份和全部数据导出。\nKI"
+   },
+   "uk": {
+    "name": "Kinledger: Щоденник догляду",
+    "subtitle": "Щоденник турботи про батьків",
+    "keywords": "догляд,літні,батьки,витрати,чеки,родина,звіт,деменція,мама,тато,години,турбота",
+    "promo": "Записуйте за секунди час і гроші, які ви віддаєте мамі чи татові. Раз на місяць родина отримує зрозумілий особистий звіт, без застосунку.",
+    "desc": "Турбота про батьків — це багато непомітної роботи. Kinledger її записує.\n\nПозначте похід в аптеку, візит до лікаря, ніч у мами чи покупку продуктів кількома дотиками: скільки часу пішло, скільки ви заплатили, і фото чека. Kinledger усе порахує.\n\nЗРОЗУМІЛИЙ ЗВІТ ДЛЯ РОДИНИ\nРаз на місяць діліться спокійним підсумком із братами й сестрами: години турботи, візити, гроші з власної кишені й кожен запис "
+   },
+   "ko": {
+    "name": "Kinledger: 돌봄 기록",
+    "subtitle": "부모님 돌봄 기록",
+    "keywords": "간병,노인,일지,지출,영수증,가족,보고서,치매,엄마,아빠,시간",
+    "promo": "부모님께 쓴 시간과 돈을 몇 초 만에 기록하세요. 한 달에 한 번 가족에게 알기 쉬운 비공개 보고서가 전달됩니다. 가족은 앱이 필요 없습니다.",
+    "desc": "부모님을 돌보는 일에는 눈에 띄지 않는 일이 많습니다. Kinledger가 그것을 기록합니다.\n\n약국 다녀오기, 병원 동행, 밤새 곁을 지킨 날, 장보기를 몇 번의 탭으로 기록하세요. 걸린 시간, 낸 돈, 영수증 사진까지 남길 수 있습니다. 합계는 Kinledger가 계산합니다.\n\n가족을 위한 알기 쉬운 보고서\n한 달에 한 번 형제자매와 차분한 요약을 공유하세요. 돌봄 시간, 방문 횟수, 직접 부담한 돈, 그리고 기록한 시각이 표시된 모든 기록이 담깁니다. PDF나 비공개 링크로 열 수 있고 앱이나 계정은 필요 없습니다. 링크는 언제든지 끌 수 있습니다.\n\n정직한 기록\n모든 기록에 기록한 시각이 표시됩니다. 수정 내역이 남고, 삭제한 기록은 30일 동안 휴지통에 보관됩니다. 실수로 사라지는 일은 없습니다.\n"
+   },
+   "en-US": {
+    "name": "Kinledger: Caregiver Log",
+    "subtitle": "Elder care tracker for family",
+    "keywords": "aging,parents,senior,eldercare,caregiving,siblings,expense,receipt,dementia,alzheimers,hsa,tax",
+    "promo": "Log the time and money you give a parent in seconds. Once a month your family gets a clear, private report. No app needed for them.",
+    "desc": "Caring for a parent is a lot of quiet work. Kinledger keeps a record of it.\n\nLog a pharmacy run, a doctor visit, an overnight stay or a grocery bill in a few taps: how long it took, what you paid, and a photo of the receipt. Kinledger adds it up.\n\nONE CLEAR REPORT FOR THE FAMILY\nOnce a month, share a calm summary with your brothers and sisters: hours of care, visits, money paid out of pocket, and "
+   },
+   "pt-BR": {
+    "name": "Kinledger: Diário de cuidador",
+    "subtitle": "Diário de cuidados com os pais",
+    "keywords": "idosos,despesas,recibos,família,relatório,demência,mãe,pai,horas",
+    "promo": "Anote em segundos o tempo e o dinheiro que você dedica à sua mãe ou ao seu pai. Todo mês a família recebe um relatório claro e privado, sem app.",
+    "desc": "Cuidar da mãe ou do pai é muito trabalho silencioso. O Kinledger registra tudo.\n\nAnote uma ida à farmácia, uma consulta, uma noite na casa dela ou as compras em poucos toques: quanto tempo levou, quanto você pagou e uma foto do recibo. O Kinledger faz as contas.\n\nUM RELATÓRIO CLARO PARA A FAMÍLIA\nUma vez por mês, compartilhe um resumo tranquilo com seus irmãos: horas de cuidado, visitas, dinheiro "
+   },
+   "de-DE": {
+    "name": "Kinledger: Pflegetagebuch",
+    "subtitle": "Pflegetagebuch für Eltern",
+    "keywords": "Pflege,Angehörige,Tagebuch,Ausgaben,Belege,Familie,Bericht,Demenz,Mama,Papa,Stunden,Senioren",
+    "promo": "Erfasse in Sekunden Zeit und Geld, die du für Mutter oder Vater aufbringst. Einmal im Monat bekommt die Familie einen klaren, privaten Bericht.",
+    "desc": "Sich um Mutter oder Vater zu kümmern ist viel stille Arbeit. Kinledger hält sie fest.\n\nErfasse den Gang zur Apotheke, einen Arzttermin, eine Übernachtung oder den Einkauf mit wenigen Tipps: wie lange es gedauert hat, was du bezahlt hast, und ein Foto vom Beleg. Kinledger rechnet zusammen.\n\nEIN KLARER BERICHT FÜR DIE FAMILIE\nEinmal im Monat teilst du eine ruhige Übersicht mit deinen Geschwistern: S"
+   },
+   "sv": {
+    "name": "Kinledger: Omsorgsdagbok",
+    "subtitle": "Omsorgsdagbok för en förälder",
+    "keywords": "anhörigvård,äldre,dagbok,utgifter,kvitton,familj,rapport,demens,mamma,pappa,timmar,omsorg",
+    "promo": "Anteckna på några sekunder tiden och pengarna du ger en förälder. En gång i månaden får familjen en tydlig, privat rapport – utan app.",
+    "desc": "Att ta hand om en förälder är mycket tyst arbete. Kinledger för bok över det.\n\nAnteckna ett apoteksbesök, ett läkarbesök, en övernattning eller matinköp med några tryck: hur lång tid det tog, vad du betalade och ett foto av kvittot. Kinledger räknar ihop.\n\nEN TYDLIG RAPPORT TILL FAMILJEN\nEn gång i månaden delar du en lugn sammanfattning med dina syskon: timmar, besök, pengar ur egen ficka och varj"
+   },
+   "da": {
+    "name": "Kinledger: Omsorgsdagbog",
+    "subtitle": "Omsorgsdagbog for en forælder",
+    "keywords": "pårørende,ældre,dagbog,udgifter,kvitteringer,familie,rapport,demens,mor,far,timer,omsorg",
+    "promo": "Notér på få sekunder den tid og de penge, du giver en forælder. Hver måned får familien en klar, privat rapport – uden app.",
+    "desc": "At tage sig af en forælder er meget stille arbejde. Kinledger holder styr på det.\n\nNotér en tur på apoteket, et lægebesøg, en overnatning eller indkøb med få tryk: hvor lang tid det tog, hvad du betalte, og et foto af kvitteringen. Kinledger lægger det sammen.\n\nEN KLAR RAPPORT TIL FAMILIEN\nEn gang om måneden deler du et roligt overblik med dine søskende: timer, besøg, penge af egen lomme og hver p"
+   },
+   "nl-NL": {
+    "name": "Kinledger: Mantelzorg dagboek",
+    "subtitle": "Zorgdagboek voor je ouder",
+    "keywords": "ouderen,uitgaven,bonnen,familie,verslag,dementie,mama,papa,uren,zorg",
+    "promo": "Noteer in een paar seconden de tijd en het geld die je aan je ouder geeft. Elke maand krijgt je familie een helder, privé verslag, zonder app.",
+    "desc": "Zorgen voor je vader of moeder is veel stil werk. Kinledger houdt het bij.\n\nNoteer een rit naar de apotheek, een doktersbezoek, een nacht blijven slapen of de boodschappen met een paar tikken: hoe lang het duurde, wat je betaalde en een foto van de bon. Kinledger telt het op.\n\nEEN HELDER VERSLAG VOOR DE FAMILIE\nEén keer per maand deel je een rustig overzicht met je broers en zussen: uren zorg, bez"
+   },
+   "pl": {
+    "name": "Kinledger: Dziennik opieki",
+    "subtitle": "Dziennik opieki nad rodzicem",
+    "keywords": "opiekun,senior,rodzic,wydatki,paragony,rodzina,raport,demencja,mama,tata,godziny,opieka",
+    "promo": "Zapisuj w kilka sekund czas i pieniądze, które dajesz rodzicowi. Co miesiąc rodzina dostaje jasny, prywatny raport – bez instalowania aplikacji.",
+    "desc": "Opieka nad rodzicem to dużo cichej pracy. Kinledger ją zapisuje.\n\nZapisz wizytę w aptece, u lekarza, noc u rodzica albo zakupy kilkoma stuknięciami: ile to trwało, ile zapłaciłeś i zdjęcie paragonu. Kinledger wszystko zsumuje.\n\nJASNY RAPORT DLA RODZINY\nRaz w miesiącu udostępnij rodzeństwu spokojne podsumowanie: godziny opieki, wizyty, pieniądze z własnej kieszeni i każdy wpis z godziną zapisania. "
+   }
+  },
+  "info_state": "READY_FOR_DISTRIBUTION",
+  "categories": [
+   "LIFESTYLE",
+   "FINANCE"
+  ],
+  "version": [
+   "1.0.1",
+   "READY_FOR_SALE"
+  ],
+  "avail_id": "6836509249",
+  "territories_available": 175
+ },
+ "6838479482": {
+  "name": "Gumption: ADHD Task Buddy",
+  "bundle": "app.gumption.Gumption",
+  "locales": {
+   "it": {
+    "name": "Gumption: ADHD, inizia ora",
+    "subtitle": "Timer visivo e body doubling",
+    "keywords": "planner,concentrazione,studio,procrastinazione,attività,lista,pomodoro,routine,ddai,focus,agenda",
+    "promo": "Bloccato su qualcosa? Tocca Inizia. Gumption lo divide in passi piccolissimi e ti fa compagnia mentre fai il primo. Niente serie, niente sensi di colpa.",
+    "desc": "Gumption ti aiuta a iniziare. Non a pianificare, non a organizzare: a iniziare.\n\nSe hai l’ADHD conosci la sensazione: l’attività è semplice, ma iniziarla sembra impossibile. Gumption è fatta proprio per quel momento.\n\nINIZIA CON DUE TOCCHI\nScrivi o di’ la cosa. Tocca Inizia. Un timer tranquillo e un buddy sono lì con te.\n\nATTIVITÀ GRANDE? RESA MINI\nL’IA divide qualsiasi attività in passi piccoli e"
+   },
+   "nl-NL": {
+    "name": "Gumption: ADHD taken buddy",
+    "subtitle": "Focus timer & body doubling",
+    "keywords": "planner,takenlijst,todo,uitstelgedrag,concentratie,pomodoro,routine,add,visueel,dagplanner,studie",
+    "promo": "Loop je ergens op vast? Tik op Start. Gumption knipt het op in piepkleine stappen en zit naast je terwijl je de eerste doet. Geen streaks, geen schuldgevoel.",
+    "desc": "Gumption helpt je beginnen. Niet plannen, niet organiseren: beginnen.\n\nAls je ADHD hebt, ken je het gevoel: de taak is simpel, maar beginnen voelt onmogelijk. Gumption is gemaakt voor precies dat moment.\n\nBEGIN MET TWEE TIKKEN\nTyp of zeg wat je wilt doen. Tik op Start. Een rustige timer en een maatje zijn er meteen bij.\n\nGROTE TAAK? KLEIN GEMAAKT\nAI splitst elke taak op in kleine, concrete stappen"
+   },
+   "uk": {
+    "name": "Gumption: РДУГ планер справ",
+    "subtitle": "Таймер фокусу й напарник",
+    "keywords": "задачі,список,прокрастинація,помодоро,adhd,сдуг,концентрація,звички,фокус,рутина,увага,todo",
+    "promo": "Ніяк не почати? Торкнись «Почати». Gumption запропонує крихітні кроки й побуде поруч, поки робиш перший. Без серій і без докорів.",
+    "desc": "Gumption допомагає почати. Не планувати, не впорядковувати — почати.\n\nЯкщо в тебе СДУГ, ти знаєш це відчуття: справа проста, але почати її здається неможливим. Gumption створено саме для цієї миті.\n\nСТАРТ У ДВА ДОТИКИ\nНапиши або скажи, що треба зробити. Торкнись «Почати». Спокійний таймер і напарник одразу поруч.\n\nВЕЛИКА СПРАВА? СТАНЕ КРИХІТНОЮ\nGumption запропонує готові маленькі кроки для твоєї с"
+   },
+   "de-DE": {
+    "name": "Gumption: ADHS Aufgaben Buddy",
+    "subtitle": "Fokus Timer & Body Doubling",
+    "keywords": "planer,todo,liste,prokrastination,aufschieben,pomodoro,routine,adhd,konzentration,lernen,erwachsene",
+    "promo": "Hängst du fest? Tipp auf Start. Gumption teilt die Aufgabe in winzige Schritte und bleibt bei dir, während du den ersten machst. Keine Streaks, keine Schuldgefühle.",
+    "desc": "Gumption hilft dir anzufangen. Nicht planen, nicht organisieren: anfangen.\n\nWenn du ADHS hast, kennst du das: Die Aufgabe ist einfach, aber anzufangen fühlt sich unmöglich an. Genau für diesen Moment ist Gumption gemacht.\n\nSTART MIT ZWEI TIPPS\nTipp die Sache ein oder sag sie. Tipp auf Start. Ein ruhiger Timer und ein Buddy sind direkt bei dir.\n\nGROSSE AUFGABE? GANZ KLEIN\nKI teilt jede Aufgabe in k"
+   },
+   "ko": {
+    "name": "Gumption: ADHD 할일 버디",
+    "subtitle": "집중 타이머와 바디 더블링",
+    "keywords": "플래너,투두,체크리스트,미루기,뽀모도로,루틴,집중력,공부,캘린더,습관,위젯,계획,일정,메모,시간관리",
+    "promo": "뭔가 막혀 있나요? 시작을 탭하세요. Gumption이 아주 작은 단계로 나누고, 첫 단계를 하는 동안 곁에 있어 줘요. 연속 기록도, 죄책감도 없어요.",
+    "desc": "Gumption은 시작을 도와줘요. 계획도 정리도 아닌, 시작이요.\n\nADHD가 있다면 이 느낌을 알 거예요. 일은 간단한데, 시작하기가 너무 어려운 그 순간. Gumption은 바로 그 순간을 위해 만들었어요.\n\n탭 두 번이면 시작\n할 일을 입력하거나 말하고, 시작을 탭하세요. 차분한 타이머와 버디가 바로 곁에 있어요.\n\n큰 일도 아주 작게\nAI가 어떤 일이든 작고 구체적인 단계로 나눠요. 첫 단계는 언제나 1~2분이면 끝나요. 아직도 크다면? '더 작은 단계'를 탭하세요. AI를 쓰려면 Apple Intelligence가 켜진 iPhone과 지원되는 언어가 필요해요. 그 외에는 준비된 단계를 제공해요.\n\n곁에 있는 버디\n주머니 속 바디 더블링처럼요. 시작할 때 인사하고, 중간에 안부를 묻고, 끝나면 어땠"
+   },
+   "ja": {
+    "name": "Gumption：ADHDのタスク管理",
+    "subtitle": "集中タイマーとバディが伴走",
+    "keywords": "先延ばし,todo,メモ,やること,リスト,ポモドーロ,発達障害,習慣,ルーティン,勉強,ボディダブリング,集中力,手帳,計画,後回し",
+    "promo": "何かで手が止まっていませんか？スタートをタップするだけ。Gumptionがとても小さなステップに分けて、最初のひとつを一緒にやります。連続記録なし、罪悪感なし。",
+    "desc": "Gumptionは「始める」ためのアプリです。計画でも整理でもなく、始めること。\n\nADHDの人なら、きっとわかるはず。タスク自体は簡単なのに、取りかかるのがとてつもなく難しい。Gumptionは、まさにその瞬間のために作りました。\n\n2タップで始められる\nやることを入力するか、話しかけるだけ。スタートをタップすれば、落ち着いたタイマーとバディがそばにいます。\n\n大きなタスクも小さく\nAIがどんなタスクも、小さく具体的なステップに分けます。最初のステップは、いつも1〜2分で終わるもの。まだ大きい？「もっと細かく」をタップ。 AIを使うには、Apple Intelligenceがオンの対応iPhoneと対応言語が必要です。それ以外では用意されたステップを使えます。\n\nそばにいるバディ\nボディダブリングを、ポケットの中に。始めるときにあいさつし、半分で声をかけ、終わったらどうだったか聞いてくれ"
+   },
+   "en-US": {
+    "name": "Gumption: ADHD Task Buddy",
+    "subtitle": "Focus Timer & Body Doubling",
+    "keywords": "planner,to do list,routine,procrastination,visual,pomodoro,executive function,adult,dump,time,calm",
+    "promo": "Stuck on something? Tap Start. Gumption breaks it into tiny steps and keeps you company while you do the first one. No streaks, no guilt.",
+    "desc": "Gumption helps you start. Not plan, not organize: start.\n\nIf you have ADHD, you know the feeling: the task is simple, but starting it feels impossible. Gumption is built for exactly that moment.\n\nSTART IN TWO TAPS\nType or say the thing. Tap Start. A calm timer and a buddy are right there with you.\n\nBIG TASK? MADE TINY\nAI splits any task into small, concrete steps. The first one always takes a minu"
+   },
+   "fi": {
+    "name": "Gumption: ADHD tehtävät",
+    "subtitle": "Keskittymisajastin ja kaveri",
+    "keywords": "fokus,ajastin,tehtävälista,muistilista,kalenteri,vitkastelu,pomodoro,rutiini,add,planner,todo",
+    "promo": "Jumissa jonkin kanssa? Napauta Aloita. Gumption ehdottaa pikkuruisia askelia ja on seuranasi, kun teet ensimmäisen. Ei putkia, ei syyllisyyttä.",
+    "desc": "Gumption auttaa sinua aloittamaan. Ei suunnittelemaan, ei järjestelemään: aloittamaan.\n\nJos sinulla on ADHD, tiedät tunteen: tehtävä on yksinkertainen, mutta sen aloittaminen tuntuu mahdottomalta. Gumption on tehty juuri sitä hetkeä varten.\n\nALOITA KAHDELLA NAPAUTUKSELLA\nKirjoita tai sano asia. Napauta Aloita. Rauhallinen ajastin ja kaveri ovat heti kanssasi.\n\nISO TEHTÄVÄ? NYT PIENI\nGumption ehdot"
+   },
+   "es-ES": {
+    "name": "Gumption: TDAH, tareas ya",
+    "subtitle": "Temporizador y body doubling",
+    "keywords": "planner,concentración,estudio,procrastinar,pendientes,lista,pomodoro,rutina,adhd,enfoque,agenda,todo",
+    "promo": "¿Atascado con algo? Toca Empezar. Gumption lo divide en pasos diminutos y te acompaña mientras haces el primero. Sin rachas, sin culpa.",
+    "desc": "Gumption te ayuda a empezar. No a planificar, no a organizar: a empezar.\n\nSi tienes TDAH, conoces la sensación: la tarea es sencilla, pero empezarla parece imposible. Gumption está hecho justo para ese momento.\n\nEMPIEZA EN DOS TOQUES\nEscribe o di la tarea. Toca Empezar. Un temporizador tranquilo y un compañero están ahí contigo.\n\n¿TAREA GRANDE? HECHA MINI\nLa IA divide cualquier tarea en pasos pequ"
+   },
+   "da": {
+    "name": "Gumption: Kom i gang med ADHD",
+    "subtitle": "Fokus timer & body doubling",
+    "keywords": "planlægger,kalender,opgaver,huskeliste,overspringshandlinger,koncentration,pomodoro,rutine,add,todo",
+    "promo": "Sidder du fast? Tryk på Start. Gumption deler det op i bittesmå trin og sidder med dig, mens du tager det første. Ingen streaks, ingen skyld.",
+    "desc": "Gumption hjælper dig med at komme i gang. Ikke planlægge, ikke organisere: komme i gang.\n\nHar du ADHD, kender du følelsen: Opgaven er enkel, men at gå i gang med den føles umuligt. Gumption er lavet til præcis det øjeblik.\n\nI GANG MED TO TRYK\nSkriv eller sig, hvad det er. Tryk på Start. En rolig timer og en makker er lige der sammen med dig.\n\nSTOR OPGAVE? NU LILLEBITTE\nAI deler enhver opgave op i "
+   },
+   "no": {
+    "name": "Gumption: Kom i gang med ADHD",
+    "subtitle": "Fokus timer & body doubling",
+    "keywords": "planlegger,kalender,oppgaver,huskeliste,utsettelse,prokrastinering,konsentrasjon,pomodoro,rutine,add",
+    "promo": "Står du fast? Trykk på Start. Gumption deler det opp i bittesmå steg og sitter med deg mens du gjør det første. Ingen streaks, ingen skyldfølelse.",
+    "desc": "Gumption hjelper deg å begynne. Ikke planlegge, ikke organisere: begynne.\n\nHar du ADHD, kjenner du følelsen: Oppgaven er enkel, men å begynne føles umulig. Gumption er laget for akkurat det øyeblikket.\n\nI GANG MED TO TRYKK\nSkriv eller si hva det er. Trykk på Start. En rolig tidtaker og en kompis er der sammen med deg.\n\nSTOR OPPGAVE? NÅ BITTELITEN\nAI deler opp hvilken som helst oppgave i små, konkr"
+   },
+   "pl": {
+    "name": "Gumption: zadania przy ADHD",
+    "subtitle": "Timer skupienia i kumpel obok",
+    "keywords": "planner,planer,skupienie,lista,prokrastynacja,koncentracja,pomodoro,rutyna,nauka,todo,nawyki",
+    "promo": "Coś stoi w miejscu? Stuknij Start. Gumption podpowie malutkie kroki i posiedzi z tobą przy pierwszym. Bez serii, bez poczucia winy.",
+    "desc": "Gumption pomaga ci zacząć. Nie planować, nie organizować: zacząć.\n\nJeśli masz ADHD, znasz to uczucie: zadanie jest proste, ale zabranie się do niego wydaje się niemożliwe. Gumption powstało właśnie na ten moment.\n\nSTART W DWA STUKNIĘCIA\nWpisz albo powiedz, o co chodzi. Stuknij Start. Spokojny minutnik i kumpel są od razu przy tobie.\n\nDUŻE ZADANIE? MALUTKIE KROKI\nGumption podpowie gotowe, małe krok"
+   },
+   "ru": {
+    "name": "Gumption: СДВГ планер дел",
+    "subtitle": "Таймер фокуса и напарник",
+    "keywords": "задачи,на день,ежедневник,прокрастинация,помодоро,список,фокусировка,adhd,рутина,концентрация,todo",
+    "promo": "Не получается начать? Нажми «Начать». Gumption предложит крошечные шаги и побудет рядом, пока ты делаешь первый. Без серий и чувства вины.",
+    "desc": "Gumption помогает начать. Не планировать, не раскладывать по полочкам, а именно начать.\n\nЕсли у тебя СДВГ, ты знаешь это чувство: дело простое, но взяться за него кажется невозможным. Gumption создан как раз для этого момента.\n\nСТАРТ В ДВА КАСАНИЯ\nНапиши или скажи, что нужно сделать. Нажми «Начать». Спокойный таймер и напарник сразу рядом.\n\nБОЛЬШОЕ ДЕЛО? РАЗБЕРЁМ НА ШАЖКИ\nGumption предложит готовы"
+   },
+   "zh-Hans": {
+    "name": "Gumption：ADHD 任务伙伴",
+    "subtitle": "专注计时器，陪你开始",
+    "keywords": "注意力,拖延,番茄钟,待办,清单,多动症,自律,计划,习惯,时间管理,学习,日程,专注力,todo,提醒",
+    "promo": "有事卡住了？点一下“开始”。Gumption 会把它拆成很小的步骤，陪你做完第一步。没有连续打卡，没有愧疚感。",
+    "desc": "Gumption 帮你开始。不是计划，不是整理，就是开始。\n\n如果你有 ADHD，一定懂这种感觉：事情很简单，可就是怎么也开始不了。Gumption 正是为这一刻而生。\n\n点两下就开始\n输入或说出要做的事，点一下“开始”。平静的计时器和伙伴马上陪在你身边。\n\n大任务？拆小它\nAI 会把任何任务拆成具体的小步骤，第一步总是只要一两分钟。还是太大？点“步骤更小”。 AI 需要已开启 Apple Intelligence 的 iPhone 和受支持的语言。其他情况下提供现成的步骤。\n\n身边的伙伴\n就像随身携带的“身体陪伴”（body doubling）。开始时打个招呼，过半时关心一下，结束时问问你感觉如何。不用摄像头，也不用预约。\n\n卡住了？很正常\n点一下：换一个更小的步骤、短暂休息，或换个任务。你的进度永远会保存。\n\n没精力？帮你选\n告诉 Gumption 你现在的状态，它会挑一件合适的事。不"
+   },
+   "tr": {
+    "name": "Gumption: DEHB Görev Arkadaşı",
+    "subtitle": "Odak sayacı, body doubling",
+    "keywords": "adhd,planner,odaklanma,erteleme,yapılacaklar,liste,pomodoro,rutin,görsel,zamanlayıcı,ders,dikkat",
+    "promo": "Bir şeye takıldın mı? Başla'ya dokun. Gumption onu minicik adımlara böler ve ilkini yaparken yanında olur. Seri yok, suçluluk yok.",
+    "desc": "Gumption başlamana yardım eder. Planlamana değil, düzenlemene değil: başlamana.\n\nDEHB yaşıyorsan bu hissi bilirsin: görev basit ama başlamak imkânsız gibi gelir. Gumption tam o an için yapıldı.\n\nİKİ DOKUNUŞLA BAŞLA\nYapacağın şeyi yaz ya da söyle. Başla'ya dokun. Sakin bir zamanlayıcı ve bir arkadaş hemen yanında.\n\nBÜYÜK GÖREV? MİNİCİK OLDU\nAI her görevi küçük, somut adımlara böler. İlki her zaman "
+   },
+   "zh-Hant": {
+    "name": "Gumption：ADHD 任務夥伴",
+    "subtitle": "專注計時器，陪你開始",
+    "keywords": "專注力,番茄鐘,待辦,清單,拖延,過動症,注意力,自律,計畫,習慣,時間管理,讀書,行程,todo,提醒",
+    "promo": "有事卡住了嗎？點一下「開始」。Gumption 會把它拆成很小的步驟，陪你完成第一步。沒有連續紀錄，也沒有罪惡感。",
+    "desc": "Gumption 幫你開始。不是計畫，不是整理，就是開始。\n\n如果你有 ADHD，一定懂這種感覺：事情很簡單，卻怎麼也開始不了。Gumption 就是為了這一刻而做的。\n\n點兩下就開始\n輸入或說出要做的事，點一下「開始」。平靜的計時器和夥伴馬上陪在你身邊。\n\n大任務？拆小它\nAI 會把任何任務拆成具體的小步驟，第一步總是只要一兩分鐘。還是太大？點「步驟更小」。 AI 需要已開啟 Apple Intelligence 的 iPhone 與支援的語言。其他情況下會提供現成的步驟。\n\n身邊的夥伴\n就像隨身帶著的「陪伴工作」（body doubling）。開始時打聲招呼，過半時關心一下，結束時問問你感覺如何。不用鏡頭，也不用預約。\n\n卡住了？很正常\n點一下：換個更小的步驟、短暫休息，或換個任務。你的進度一定會儲存。\n\n沒力氣？幫你選\n告訴 Gumption 你現在的狀態，它會挑一件適合的事。不是整"
+   },
+   "fr-FR": {
+    "name": "Gumption : TDAH, se lancer",
+    "subtitle": "Minuteur visuel, body doubling",
+    "keywords": "planner,tâches,liste,procrastination,concentration,pomodoro,routine,adhd,travail,agenda,focus,todo",
+    "promo": "Bloqué sur quelque chose ? Touche Démarrer. Gumption découpe la tâche en toutes petites étapes et reste avec toi pour la première. Sans séries, sans culpabilité.",
+    "desc": "Gumption t’aide à commencer. Pas à planifier, pas à organiser : à commencer.\n\nSi tu as un TDAH, tu connais ce sentiment : la tâche est simple, mais s’y mettre semble impossible. Gumption est fait pour ce moment précis.\n\nDÉMARRE EN DEUX TOUCHERS\nÉcris ou dis la chose. Touche Démarrer. Un minuteur apaisant et un buddy sont là avec toi.\n\nGROSSE TÂCHE ? TOUTE PETITE\nL’IA découpe n’importe quelle tâche"
+   },
+   "pt-BR": {
+    "name": "Gumption: TDAH, comece já",
+    "subtitle": "Timer visual e body doubling",
+    "keywords": "planner,agenda,rotina,foco,tarefas,procrastinação,lista,pomodoro,estudos,adhd,concentração,todo",
+    "promo": "Travou em alguma coisa? Toque em Começar. O Gumption divide tudo em passinhos e fica com você enquanto faz o primeiro. Sem sequências, sem culpa.",
+    "desc": "O Gumption ajuda você a começar. Não a planejar, não a organizar: a começar.\n\nSe você tem TDAH, conhece a sensação: a tarefa é simples, mas começar parece impossível. O Gumption foi feito exatamente para esse momento.\n\nCOMECE EM DOIS TOQUES\nDigite ou fale a tarefa. Toque em Começar. Um timer tranquilo e um parceiro estão ali com você.\n\nTAREFA GRANDE? FICA MÍNIMA\nA IA divide qualquer tarefa em pass"
+   },
+   "sv": {
+    "name": "Gumption: ADHD uppgifter",
+    "subtitle": "Fokus timer & body doubling",
+    "keywords": "kalender,planerare,att göra,lista,prokrastinering,koncentration,pomodoro,rutin,add,visuell,todo",
+    "promo": "Fastnat på något? Tryck på Starta. Gumption delar upp det i pyttesmå steg och sitter med dig medan du gör det första. Inga streaks, ingen skuld.",
+    "desc": "Gumption hjälper dig att börja. Inte planera, inte organisera: börja.\n\nOm du har ADHD känner du igen känslan: uppgiften är enkel, men att börja känns omöjligt. Gumption är byggd för just det ögonblicket.\n\nKOM IGÅNG MED TVÅ TRYCK\nSkriv eller säg vad det gäller. Tryck på Starta. En lugn timer och en kompis finns direkt vid din sida.\n\nSTOR UPPGIFT? NU PYTTELITEN\nAI delar upp vilken uppgift som helst "
+   },
+   "cs": {
+    "name": "Gumption: ADHD úkoly",
+    "subtitle": "Časovač soustředění a parťák",
+    "keywords": "planner,plánovač,seznam,kalendář,prokrastinace,odkládání,pomodoro,rutina,pozornost,todo,focus",
+    "promo": "Nejde to rozjet? Klepni na Začít. Gumption navrhne malinké kroky a posedí s tebou u toho prvního. Žádné série, žádné výčitky.",
+    "desc": "Gumption ti pomůže začít. Ne plánovat, ne organizovat: začít.\n\nJestli máš ADHD, ten pocit znáš: úkol je jednoduchý, ale začít se zdá nemožné. Gumption je udělaný přesně pro tuhle chvíli.\n\nZAČNI NA DVĚ KLEPNUTÍ\nNapiš nebo řekni, o co jde. Klepni na Začít. Klidný časovač a parťák jsou hned s tebou.\n\nVELKÝ ÚKOL? ROZLOŽÍME HO\nGumption navrhne hotové malé kroky pro tvůj úkol. První vždycky zabere minut"
+   }
+  },
+  "info_state": "READY_FOR_DISTRIBUTION",
+  "categories": [
+   "PRODUCTIVITY",
+   "HEALTH_AND_FITNESS"
+  ],
+  "version": [
+   "1.0.0",
+   "READY_FOR_SALE"
+  ],
+  "avail_id": "6838479482",
+  "territories_available": 174
+ },
+ "6839416707": {
+  "name": "DUSTBLOOM: Island Bloom",
+  "bundle": "game.dustbloom.app",
+  "locales": {
+   "ru": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Пыль расцветает островами",
+    "keywords": "остров,крафт,пиксель,уютная,ферма,добыча,кузница,рыбалка,приключение,офлайн,стройка",
+    "promo": "Шестнадцать пыльных островов ждут, когда расцветут: от морозной тундры до сада в облаках. Добывай, мастери, исследуй пещеры и поднимайся в недельной лиге!",
+    "desc": "Острова превратились в пыль. Взмах за взмахом кирки ты возвращаешь их к жизни.\n\nDUSTBLOOM — уютное пиксельное приключение про добычу, крафт и покупку новых островов. Руби деревья, разбивай камни, собирай ягоды и рыбачь в прудах, а потом плавь, куй и вари из этого что-то лучше. Продавай на рынке, копи, покупай следующий остров и смотри, как пыль расцветает.\n\n• 16 островов, у каждого свой вид, погод"
+   },
+   "es-ES": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Convierte el polvo en islas",
+    "keywords": "isla,crafteo,pixel,relajante,idle,recolectar,minería,forja,pesca,aventura,offline,granja",
+    "promo": "Dieciséis islas polvorientas esperan florecer, de la tundra helada a un jardín en las nubes. ¡Recolecta, fabrica, explora cuevas y sube en la liga semanal!",
+    "desc": "Las islas se han convertido en polvo. Golpe a golpe con tu pico, les devuelves la vida.\n\nDUSTBLOOM es una acogedora aventura pixelada de recolectar, fabricar y comprar nuevas islas. Tala árboles, rompe rocas, recoge bayas y pesca en estanques; luego funde, forja y cocina todo para crear algo mejor. Vende en el mercado, ahorra, compra la siguiente isla y mira cómo el polvo florece.\n\n• 16 islas, cad"
+   },
+   "en-US": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Turn dust into blooming isles",
+    "keywords": "island,craft,pixel,cozy,idle,gather,mine,forge,fishing,adventure,casual,offline,farm,build",
+    "promo": "Sixteen dusty islands wait to bloom, from a frost tundra to a garden in the clouds. Gather, craft, explore caves and climb the weekly league!",
+    "desc": "The islands have turned to dust. One swing of your pickaxe at a time, you bring them back to life.\n\nDUSTBLOOM is a cozy pixel adventure about gathering, crafting and buying new islands. Chop trees, break rocks, pick berries and fish in ponds, then smelt, forge and cook it all into something better. Sell at the market, save up, buy the next island and watch the dust burst into bloom.\n\n• 16 islands,"
+   },
+   "zh-Hant": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "讓塵土開出花之島",
+    "keywords": "島嶼,製作,像素,療癒,放置,採集,挖礦,鍛造,釣魚,冒險,離線,農場",
+    "promo": "十六座塵封的島嶼等待綻放，從霜凍苔原到雲中花園。採集、製作、探索洞穴，在每週聯賽中步步高升！",
+    "desc": "島嶼都化作了塵土。你揮動的每一下鎬子，都讓它們重新煥發生機。\n\nDUSTBLOOM 是一款溫馨的像素冒險遊戲，玩法是採集、製作和購買新島嶼。砍樹、碎石、摘漿果、在池塘釣魚，再把它們熔煉、鍛造、烹飪成更好的東西。在市場出售、存錢、買下下一座島，看塵土開出花朵。\n\n• 16座島嶼，各有獨特的樣貌、天氣和音樂：從火焰山、星辰峰到霜凍苔原、珊瑚礁、遠古遺跡和雲中花園\n• 與史萊姆、甲蟲和蝙蝠戰鬥，挑戰五個有首領和遺物的洞穴\n• 每日挑戰：所有人同一個競技場，每週聯賽從青銅到鑽石\n• 鄰居：拜訪其他玩家的島嶼，按讚並贈送禮物\n• 花園小屋在你離開時繼續採集\n• 幫助島民、解開地面謎題、挖出寶藏\n• 從熔爐到遠古祭壇的12座工坊，越來越強的鎬和斧\n• 花靈助手、天賦樹、精通、發現圖鑑和95個目標\n• 每日禮物、連續登入和每週新活動\n• 新春：帶著永久加成重新開始\n• Game Center排行榜和成就"
+   },
+   "pt-BR": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Transforme pó em ilhas em flor",
+    "keywords": "ilha,craft,pixel,relaxante,idle,coleta,mineração,forja,pesca,aventura,offline,fazenda",
+    "promo": "Dezesseis ilhas empoeiradas esperam florescer, da tundra gelada ao jardim nas nuvens. Colete, crie, explore cavernas e suba na liga semanal!",
+    "desc": "As ilhas viraram pó. Uma picaretada de cada vez, você as traz de volta à vida.\n\nDUSTBLOOM é uma aventura pixel aconchegante sobre coletar, criar e comprar novas ilhas. Corte árvores, quebre pedras, colha frutas e pesque em lagoas; depois funda, forje e cozinhe tudo para criar algo melhor. Venda no mercado, economize, compre a próxima ilha e veja o pó florescer.\n\n• 16 ilhas, cada uma com visual, cl"
+   },
+   "nl-NL": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Van stof naar bloei-eilanden",
+    "keywords": "eiland,craften,pixel,gezellig,idle,verzamelen,mijnbouw,smeden,vissen,avontuur,offline,boerderij",
+    "promo": "Zestien stoffige eilanden wachten om te bloeien, van vriestoendra tot wolkentuin. Verzamel, craft, verken grotten en klim in de weekcompetitie!",
+    "desc": "De eilanden zijn tot stof vergaan. Slag na slag met je houweel breng je ze weer tot leven.\n\nDUSTBLOOM is een gezellig pixelavontuur over verzamelen, craften en nieuwe eilanden kopen. Hak bomen, sla rotsen kapot, pluk bessen en vis in vijvers; smelt, smeed en kook het daarna tot iets beters. Verkoop op de markt, spaar, koop het volgende eiland en zie het stof opbloeien.\n\n• 16 eilanden, elk met eige"
+   },
+   "ko": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "먼지를 꽃 피는 섬으로",
+    "keywords": "섬,제작,도트,힐링,방치,채집,채광,대장간,낚시,모험,오프라인,농장",
+    "promo": "먼지 낀 섬 16개가 꽃피기를 기다려요. 서리 툰드라부터 구름 위 정원까지. 모으고, 만들고, 동굴을 탐험하고 주간 리그를 올라가세요!",
+    "desc": "섬들이 먼지가 되어 버렸어요. 곡괭이를 한 번 휘두를 때마다 섬이 다시 살아납니다.\n\nDUSTBLOOM은 채집하고, 제작하고, 새 섬을 사는 아늑한 도트 어드벤처예요. 나무를 베고, 바위를 깨고, 열매를 따고, 연못에서 낚시한 뒤 녹이고, 벼리고, 요리해서 더 좋은 것을 만드세요. 시장에서 팔고, 모아서, 다음 섬을 사면 먼지가 꽃으로 피어납니다.\n\n• 섬 16개, 섬마다 다른 모습과 날씨와 음악: 불의 산과 별의 봉우리부터 서리 툰드라, 산호초, 고대 유적, 구름 위 정원까지\n• 슬라임, 딱정벌레, 박쥐와 싸우고 보스와 유물이 있는 동굴 5곳을 공략\n• 오늘의 도전: 모두에게 같은 경기장, 브론즈부터 다이아몬드까지 주간 리그\n• 이웃: 다른 플레이어의 섬을 방문해 좋아요와 선물을 보내요\n• 정원 오두막은 "
+   },
+   "fr-FR": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "La poussière devient des îles",
+    "keywords": "île,craft,pixel,cosy,idle,récolte,mine,forge,pêche,aventure,hors ligne,ferme",
+    "promo": "Seize îles poussiéreuses attendent de fleurir, de la toundra glacée au jardin dans les nuages. Récolte, fabrique, explore des grottes et grimpe dans la ligue !",
+    "desc": "Les îles sont tombées en poussière. Coup de pioche après coup de pioche, tu leur rends la vie.\n\nDUSTBLOOM est une aventure pixel douillette où l’on récolte, fabrique et achète de nouvelles îles. Abats des arbres, casse des rochers, cueille des baies et pêche dans les mares, puis fonds, forge et cuisine le tout pour créer mieux. Vends au marché, économise, achète l’île suivante et regarde la poussi"
+   },
+   "th": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "เปลี่ยนฝุ่นเป็นเกาะดอกไม้",
+    "keywords": "เกาะ,คราฟต์,พิกเซล,ผ่อนคลาย,เก็บของ,ขุดแร่,ตกปลา,ผจญภัย,ออฟไลน์,ฟาร์ม",
+    "promo": "เกาะฝุ่นสิบหกเกาะรอวันผลิบาน ตั้งแต่ทุนดราเยือกแข็งถึงสวนบนเมฆ เก็บของ คราฟต์ สำรวจถ้ำ และไต่อันดับลีกประจำสัปดาห์!",
+    "desc": "เกาะต่าง ๆ กลายเป็นฝุ่นไปหมดแล้ว ทุกการเหวี่ยงจอบของคุณจะทำให้มันกลับมามีชีวิต\n\nDUSTBLOOM คือการผจญภัยพิกเซลแสนอบอุ่นเกี่ยวกับการเก็บของ คราฟต์ และซื้อเกาะใหม่ ตัดต้นไม้ ทุบหิน เก็บเบอร์รี่ และตกปลาในบ่อ แล้วนำมาหลอม ตี และปรุงให้กลายเป็นของที่ดีกว่า ขายที่ตลาด เก็บเงิน ซื้อเกาะถัดไป แล้วดูฝุ่นผลิบานเป็นดอกไม้\n\n• 16 เกาะ แต่ละเกาะมีหน้าตา สภาพอากาศ และเพลงของตัวเอง ตั้งแต่ภูเขาไฟและยอดดาว ไปจนถึงท"
+   },
+   "tr": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Tozu çiçekli adalara çevir",
+    "keywords": "ada,üretim,piksel,rahat,idle,toplama,maden,demirci,balıkçılık,macera,çevrimdışı,çiftlik",
+    "promo": "On altı tozlu ada çiçek açmayı bekliyor: ayaz tundrasından bulutlardaki bahçeye. Topla, üret, mağaraları keşfet ve haftalık ligde yüksel!",
+    "desc": "Adalar toza dönüştü. Kazmanın her darbesiyle onlara yeniden hayat veriyorsun.\n\nDUSTBLOOM; toplama, üretme ve yeni adalar satın alma üzerine sıcacık bir piksel macerası. Ağaç kes, kaya kır, meyve topla ve göletlerde balık tut; sonra hepsini eritip dövüp pişirerek daha iyisini yap. Pazarda sat, biriktir, sıradaki adayı al ve tozun çiçeğe dönüşünü izle.\n\n• Her birinin kendi görünümü, havası ve müziği"
+   },
+   "vi": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Biến bụi thành đảo nở hoa",
+    "keywords": "đảo,chế tạo,pixel,thư giãn,idle,thu thập,đào mỏ,rèn,câu cá,phiêu lưu,offline,nông trại",
+    "promo": "Mười sáu hòn đảo phủ bụi đang chờ nở hoa, từ lãnh nguyên băng giá đến khu vườn trên mây. Thu thập, chế tạo, khám phá hang động và leo hạng giải tuần!",
+    "desc": "Những hòn đảo đã hóa thành bụi. Từng nhát cuốc một, bạn mang chúng trở lại sự sống.\n\nDUSTBLOOM là cuộc phiêu lưu pixel ấm áp về thu thập, chế tạo và mua đảo mới. Chặt cây, đập đá, hái quả và câu cá trong ao, rồi nung, rèn và nấu tất cả thành thứ tốt hơn. Bán ở chợ, tích góp, mua hòn đảo tiếp theo và ngắm bụi nở thành hoa.\n\n• 16 hòn đảo, mỗi đảo có diện mạo, thời tiết và âm nhạc riêng: từ núi lửa v"
+   },
+   "zh-Hans": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "让尘土开出花之岛",
+    "keywords": "岛屿,制作,像素,治愈,放置,采集,挖矿,锻造,钓鱼,冒险,离线,农场",
+    "promo": "十六座尘封的岛屿等待绽放，从霜冻苔原到云中花园。采集、制作、探索洞穴，在每周联赛中步步高升！",
+    "desc": "岛屿都化作了尘土。你挥动的每一下镐子，都让它们重新焕发生机。\n\nDUSTBLOOM 是一款温馨的像素冒险游戏，玩法是采集、制作和购买新岛屿。砍树、碎石、摘浆果、在池塘钓鱼，再把它们熔炼、锻造、烹饪成更好的东西。在市场出售、攒钱、买下下一座岛，看尘土开出花朵。\n\n• 16座岛屿，各有独特的样貌、天气和音乐：从火焰山、星辰峰到霜冻苔原、珊瑚礁、远古遗迹和云中花园\n• 与史莱姆、甲虫和蝙蝠战斗，挑战五个有首领和遗物的洞穴\n• 每日挑战：所有人同一个竞技场，每周联赛从青铜到钻石\n• 邻居：拜访其他玩家的岛屿，点赞并赠送礼物\n• 花园小屋在你离开时继续采集\n• 帮助岛民、解开地面谜题、挖出宝藏\n• 从熔炉到远古祭坛的12座工坊，越来越强的镐和斧\n• 花灵助手、天赋树、精通、发现图鉴和95个目标\n• 每日礼物、连续登录和每周新活动\n• 新春：带着永久加成重新开始\n• Game Center排行榜和成就"
+   },
+   "pl": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Zamień pył w kwitnące wyspy",
+    "keywords": "wyspa,crafting,pixel,relaks,idle,zbieranie,kopanie,kuźnia,wędkowanie,przygoda,offline,farma",
+    "promo": "Szesnaście zakurzonych wysp czeka, by rozkwitnąć: od mroźnej tundry po ogród w chmurach. Zbieraj, twórz, odkrywaj jaskinie i awansuj w lidze!",
+    "desc": "Wyspy obróciły się w pył. Uderzenie po uderzeniu kilofem przywracasz je do życia.\n\nDUSTBLOOM to przytulna pikselowa przygoda o zbieraniu, tworzeniu i kupowaniu nowych wysp. Ścinaj drzewa, rozbijaj skały, zbieraj jagody i łów ryby w stawach, a potem przetapiaj, kuj i gotuj, by stworzyć coś lepszego. Sprzedawaj na targu, oszczędzaj, kup kolejną wyspę i patrz, jak pył rozkwita.\n\n• 16 wysp, każda z wł"
+   },
+   "id": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Ubah debu jadi pulau mekar",
+    "keywords": "pulau,crafting,pixel,santai,idle,kumpul,tambang,tempa,memancing,petualangan,offline,kebun",
+    "promo": "Enam belas pulau berdebu menunggu mekar, dari tundra beku hingga taman di awan. Kumpulkan, buat, jelajahi gua, dan naiki liga mingguan!",
+    "desc": "Pulau-pulau telah menjadi debu. Satu ayunan beliung demi satu ayunan, kamu menghidupkannya kembali.\n\nDUSTBLOOM adalah petualangan pixel yang nyaman tentang mengumpulkan, membuat, dan membeli pulau baru. Tebang pohon, pecahkan batu, petik beri, dan memancing di kolam, lalu lebur, tempa, dan masak semuanya jadi sesuatu yang lebih baik. Jual di pasar, menabung, beli pulau berikutnya, dan lihat debu b"
+   },
+   "de-DE": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Aus Staub werden Blüteninseln",
+    "keywords": "insel,crafting,pixel,gemütlich,idle,sammeln,bergbau,schmiede,angeln,abenteuer,offline,farm",
+    "promo": "Sechzehn staubige Inseln wollen erblühen, von der Frosttundra bis zum Wolkengarten. Sammle, baue, erkunde Höhlen und steig in der Wochenliga auf!",
+    "desc": "Die Inseln sind zu Staub zerfallen. Schlag für Schlag mit deiner Spitzhacke erweckst du sie wieder zum Leben.\n\nDUSTBLOOM ist ein gemütliches Pixel-Abenteuer übers Sammeln, Herstellen und Kaufen neuer Inseln. Fälle Bäume, zerschlage Steine, pflücke Beeren und angle in Teichen, dann schmelze, schmiede und koche daraus etwas Besseres. Verkaufe auf dem Markt, spare, kaufe die nächste Insel und sieh zu"
+   },
+   "ar-SA": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "حوّل الغبار إلى جزر مزهرة",
+    "keywords": "جزيرة,صناعة,بكسل,هادئة,جمع,تعدين,حدادة,صيد,مغامرة,بدون إنترنت,مزرعة",
+    "promo": "ست عشرة جزيرة مغبرة تنتظر أن تزهر، من تندرا الصقيع إلى حديقة في السحاب. اجمع واصنع واستكشف الكهوف وتقدّم في الدوري الأسبوعي!",
+    "desc": "تحولت الجزر إلى غبار. مع كل ضربة من معولك تعيدها إلى الحياة.\n\nDUSTBLOOM مغامرة بكسل دافئة عن الجمع والصناعة وشراء جزر جديدة. اقطع الأشجار واكسر الصخور واقطف التوت واصطد السمك في البرك، ثم اصهر واطرق واطبخ كل ذلك لتصنع ما هو أفضل. بِع في السوق وادّخر واشترِ الجزيرة التالية وشاهد الغبار يزهر.\n\n• 16 جزيرة لكل منها شكلها وطقسها وموسيقاها: من جبل النار وقمة النجوم إلى تندرا الصقيع والشعاب المرجانية وال"
+   },
+   "it": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Dalla polvere, isole in fiore",
+    "keywords": "isola,crafting,pixel,rilassante,idle,raccolta,miniera,forgia,pesca,avventura,offline,fattoria",
+    "promo": "Sedici isole polverose aspettano di fiorire, dalla tundra gelata al giardino tra le nuvole. Raccogli, crea, esplora grotte e scala la lega settimanale!",
+    "desc": "Le isole sono diventate polvere. Un colpo di piccone alla volta, le riporti in vita.\n\nDUSTBLOOM è un’accogliente avventura pixel fatta di raccolta, creazione e acquisto di nuove isole. Abbatti alberi, spacca rocce, raccogli bacche e pesca negli stagni, poi fondi, forgia e cucina tutto per ottenere qualcosa di meglio. Vendi al mercato, risparmia, compra l’isola successiva e guarda la polvere fiorir"
+   },
+   "sv": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Gör damm till blommande öar",
+    "keywords": "ö,crafting,pixel,mysig,idle,samla,gruva,smedja,fiske,äventyr,offline,gård,bygga",
+    "promo": "Sexton dammiga öar väntar på att blomma, från frosttundran till en trädgård i molnen. Samla, tillverka, utforska grottor och klättra i veckoligan!",
+    "desc": "Öarna har blivit till damm. Ett hackslag i taget väcker du dem till liv igen.\n\nDUSTBLOOM är ett mysigt pixeläventyr om att samla, tillverka och köpa nya öar. Fäll träd, krossa stenar, plocka bär och fiska i dammar, smält, smid och laga sedan allt till något bättre. Sälj på marknaden, spara, köp nästa ö och se dammet slå ut i blom.\n\n• 16 öar med eget utseende, väder och musik: från eldberget och st"
+   },
+   "uk": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "Пил розквітає островами",
+    "keywords": "острів,крафт,піксель,затишна,ферма,добування,кузня,риболовля,пригода,офлайн,будівництво",
+    "promo": "Шістнадцять запилених островів чекають, щоб розквітнути: від морозної тундри до саду в хмарах. Добувай, майструй, досліджуй печери й піднімайся в лізі!",
+    "desc": "Острови перетворилися на пил. Помах за помахом кайла ти повертаєш їх до життя.\n\nDUSTBLOOM — затишна піксельна пригода про добування, крафт і купівлю нових островів. Рубай дерева, розбивай каміння, збирай ягоди й рибаль у ставках, а потім плав, куй і вари з цього щось краще. Продавай на ринку, збирай, купуй наступний острів і дивись, як пил розквітає.\n\n• 16 островів, у кожного свій вигляд, погода й"
+   },
+   "ja": {
+    "name": "DUSTBLOOM: Island Bloom",
+    "subtitle": "ちりを花咲く島に変えよう",
+    "keywords": "島,クラフト,ドット絵,癒し,放置,採集,採掘,鍛冶,釣り,冒険,オフライン,農場",
+    "promo": "16のほこりの島が花開くのを待っています。凍てつくツンドラから雲の庭まで。集めて、作って、洞窟を探検し、週間リーグを駆け上がろう！",
+    "desc": "島々はちりになってしまいました。ツルハシをひと振りするたびに、島はよみがえっていきます。\n\nDUSTBLOOMは、採集とクラフト、そして新しい島の購入を楽しむ、ほっこりドット絵アドベンチャー。木を切り、岩を砕き、ベリーを摘み、池で釣りをして、溶かして、鍛えて、料理して、もっと良いものに。市場で売って、お金を貯めて、次の島を買えば、ちりが花へと咲き変わります。\n\n• 16の島、それぞれに独自の景色・天気・音楽：火の山や星の峰から、凍てつくツンドラ、サンゴ礁、古代遺跡、雲の上の庭まで\n• スライム、カブトムシ、コウモリと戦い、ボスと遺物が待つ5つの洞窟を攻略\n• デイリーチャレンジ：全員同じアリーナ、ブロンズからダイヤモンドまでの週間リーグ\n• おとなり：ほかのプレイヤーの島を訪ねて、いいねやプレゼントを贈ろう\n• 庭の小屋は留守のあいだも集めてくれる\n• 島の住人を助け、床のパズルを解き、宝"
+   }
+  },
+  "info_state": "READY_FOR_DISTRIBUTION",
+  "categories": [
+   "GAMES"
+  ],
+  "version": [
+   "1.0.0",
+   "READY_FOR_SALE"
+  ],
+  "avail_id": "6839416707",
+  "territories_available": 175
+ },
+ "6842664294": {
+  "name": "Tegami: Japan Mail Explained",
+  "bundle": "com.tegami.tegami",
+  "locales": {
+   "id": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "Pahami surat dari Jepang",
+    "keywords": "terjemah,jepang,pajak,pensiun,asuransi,kantor kota,visa,tagihan,magang,pelajar,pindai,dokumen",
+    "promo": "Surat dari kantor kota atau pajak? Foto saja, langsung tahu isinya, apa yang harus dilakukan dan kapan. Dalam bahasa Indonesia, Vietnam, Mandarin, Nepal dan 19 lainnya.",
+    "desc": "Dapat surat berbahasa Jepang dan tidak tahu maksudnya?\n\nFoto saja. Tegami menjelaskannya dalam bahasamu:\n\n• Surat apa ini — tagihan pajak, pemberitahuan pensiun, kartu asuransi kesehatan, surat imigrasi, surat dari sekolah…\n• Apakah kamu perlu melakukan sesuatu — membayar, datang ke kantor, mengirim balasan, menyimpannya, atau tidak perlu apa-apa\n• Batas waktu dan jumlah uang — dengan hitung mundu"
+   },
+   "pt-BR": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "Entenda cartas do Japão",
+    "keywords": "traduzir,japonês,imposto,pensão,seguro,prefeitura,visto,conta,dekassegui,escanear,documento",
+    "promo": "Recebeu carta da prefeitura ou do imposto? Tire uma foto e saiba o que diz, o que fazer e até quando — em português, vietnamita, chinês, nepalês e mais 19 idiomas.",
+    "desc": "Recebeu uma carta em japonês e não sabe o que ela pede?\n\nTire uma foto. O Tegami explica no seu idioma:\n\n• O que é — cobrança de imposto, aviso da previdência (nenkin), cartão do seguro de saúde, carta da imigração, aviso da escola…\n• Se você precisa fazer algo — pagar, ir a uma repartição, responder, guardar ou nada\n• O prazo e o valor — com contagem regressiva, lembretes e um toque para pôr no c"
+   },
+   "uk": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "Зрозумілі листи з Японії",
+    "keywords": "переклад,японська,податок,пенсія,страховка,мерія,віза,рахунок,документи,імміграція,оплата,квитанція",
+    "promo": "Лист із мерії чи податкової? Сфотографуйте — і дізнаєтеся, що в ньому, що робити й до якого числа. Українською, вʼєтнамською, китайською, непальською та ще 19 мовами.",
+    "desc": "Прийшов лист японською, і незрозуміло, чого від вас хочуть?\n\nСфотографуйте його. Tegami пояснить вашою мовою:\n\n• Що це — квитанція на податок, повідомлення про пенсію, картка медичного страхування, лист з імміграційної служби, лист зі школи…\n• Чи треба щось робити — заплатити, прийти в установу, надіслати відповідь, зберегти або нічого не робити\n• Термін і сума — зі зворотним відліком, нагадування"
+   },
+   "th": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "เข้าใจจดหมายจากญี่ปุ่น",
+    "keywords": "แปล,ภาษาญี่ปุ่น,ภาษี,บำนาญ,ประกัน,ที่ว่าการ,วีซ่า,บิล,ฝึกงาน,นักเรียน,สแกน,เอกสาร",
+    "promo": "ได้จดหมายจากที่ว่าการเมืองหรือสำนักงานภาษี? ถ่ายรูปแล้วรู้เลยว่าเขียนว่าอะไร ต้องทำอะไร ภายในวันไหน เป็นภาษาไทย เวียดนาม จีน เนปาล และอีก 19 ภาษา",
+    "desc": "ได้รับจดหมายภาษาญี่ปุ่นแต่ไม่รู้ว่าเขาต้องการอะไร?\n\nแค่ถ่ายรูป Tegami จะอธิบายเป็นภาษาของคุณ:\n\n• นี่คือจดหมายอะไร — ใบแจ้งภาษี หนังสือแจ้งเรื่องเงินบำนาญ บัตรประกันสุขภาพ จดหมายจากตรวจคนเข้าเมือง จดหมายจากโรงเรียน…\n• ต้องทำอะไรไหม — จ่ายเงิน ไปที่สำนักงาน ส่งคำตอบกลับ เก็บไว้ หรือไม่ต้องทำอะไรเลย\n• กำหนดเวลาและจำนวนเงิน — มีนับถอยหลัง การแจ้งเตือน และแตะครั้งเดียวเพื่อเพิ่มลงปฏิทิน\n• ต้องทำอะไรทีล"
+   },
+   "ko": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "일본 관공서 우편 쉽게 이해",
+    "keywords": "번역,일본어,세금,연금,보험,구청,비자,청구서,주민세,유학,스캔,서류",
+    "promo": "구청이나 세무서에서 편지가 왔나요? 사진만 찍으면 무슨 내용인지, 무엇을 언제까지 해야 하는지 알려 드려요. 한국어, 베트남어, 중국어, 네팔어 등 23개 언어 지원.",
+    "desc": "일본어 편지를 받았는데 무슨 내용인지 모르겠나요?\n\n사진을 찍으세요. Tegami가 내 언어로 알려 드려요:\n\n• 어떤 편지인지 — 세금 고지서, 연금 안내, 건강보험증, 출입국 관련 편지, 학교 안내문…\n• 해야 할 일이 있는지 — 납부, 관공서 방문, 답장 보내기, 보관하기, 또는 아무것도 안 해도 되는지\n• 기한과 금액 — 남은 날짜 표시, 알림, 한 번 탭으로 캘린더에 추가\n• 해야 할 일을 단계별로 — 어디로 가는지, 무엇을 가져가는지, 편의점이나 결제 앱으로 내는 방법\n• 무시하면 어떻게 되는지\n• 창구에서 보여 줄 문장 — 직원이 읽을 수 있는 정중한 일본어 문장이라 일본어로 말하지 않아도 돼요\n• 중요한 일본어 단어와 읽는 법, 그리고 전체 번역\n\n사기 편지로 보이면 Tegami가 경고도 해 "
+   },
+   "vi": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "Hiểu thư từ cơ quan Nhật Bản",
+    "keywords": "dịch,tiếng nhật,thuế,lương hưu,bảo hiểm,thị chính,visa,hóa đơn,thực tập sinh,du học,quét,giấy tờ",
+    "promo": "Thư từ tòa thị chính hay cục thuế? Chụp ảnh là biết thư nói gì, cần làm gì, hạn khi nào — bằng tiếng Việt, tiếng Trung, tiếng Nepal, tiếng Tagalog và 19 ngôn ngữ khác.",
+    "desc": "Nhận được thư tiếng Nhật mà không biết họ muốn gì?\n\nChỉ cần chụp ảnh. Tegami giải thích bằng ngôn ngữ của bạn:\n\n• Đây là thư gì — hóa đơn thuế, thông báo lương hưu, thẻ bảo hiểm y tế, thư của Cục Xuất nhập cảnh, thư từ trường học…\n• Bạn có cần làm gì không — trả tiền, đến cơ quan, gửi thư trả lời, giữ lại, hay không cần làm gì cả\n• Hạn chót và số tiền — có đếm ngược, nhắc nhở và chạm một lần để th"
+   },
+   "bn-BD": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "জাপানের চিঠি সহজে বুঝুন",
+    "keywords": "অনুবাদ,জাপানি,ট্যাক্স,পেনশন,বীমা,সিটি অফিস,ভিসা,বিল,ছাত্র,ইঞ্জিনিয়ার,প্রবাসী,স্ক্যান,ইমিগ্রেশন",
+    "promo": "সিটি অফিস বা ট্যাক্স অফিস থেকে চিঠি এসেছে? ছবি তুলুন, জানুন কী লেখা আছে, কী করতে হবে আর কবের মধ্যে — বাংলা, নেপালি, ভিয়েতনামি, চীনা ও আরও ১৯টি ভাষায়।",
+    "desc": "জাপানি ভাষায় চিঠি এসেছে, কিন্তু বুঝতে পারছেন না কী বলছে?\n\nশুধু ছবি তুলুন। Tegami আপনার নিজের ভাষায় বলে দেবে:\n\n• এটা কী — ট্যাক্সের বিল, পেনশনের নোটিশ, স্বাস্থ্য বীমা কার্ড, ইমিগ্রেশনের চিঠি, স্কুলের চিঠি…\n• আপনাকে কিছু করতে হবে কি না — টাকা দেওয়া, অফিসে যাওয়া, উত্তর পাঠানো, রেখে দেওয়া, নাকি কিছুই না\n• শেষ তারিখ আর টাকার পরিমাণ — কাউন্টডাউন, রিমাইন্ডার আর এক ট্যাপে ক্যালেন্ডারে যোগ করার সুবিধা"
+   },
+   "hi": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "जापान के पत्र आसानी से समझें",
+    "keywords": "अनुवाद,जापानी,टैक्स,पेंशन,बीमा,सिटी ऑफ़िस,वीज़ा,बिल,छात्र,इंजीनियर,चिट्ठी,स्कैन,इमिग्रेशन",
+    "promo": "सिटी ऑफ़िस या टैक्स ऑफ़िस से चिट्ठी आई? फ़ोटो लें और जानें उसमें क्या लिखा है, क्या करना है और कब तक — हिन्दी, नेपाली, वियतनामी, चीनी और 19 अन्य भाषाओं में।",
+    "desc": "जापानी में चिट्ठी आई है और समझ नहीं आ रहा कि उसमें क्या कहा गया है?\n\nबस फ़ोटो लें। Tegami आपकी अपनी भाषा में बताता है:\n\n• यह क्या है — टैक्स का बिल, पेंशन की सूचना, हेल्थ इंश्योरेंस कार्ड, इमिग्रेशन की चिट्ठी, स्कूल की चिट्ठी…\n• क्या आपको कुछ करना है — पैसे भरने हैं, ऑफ़िस जाना है, जवाब भेजना है, संभालकर रखना है, या कुछ नहीं करना\n• आख़िरी तारीख़ और रकम — काउंटडाउन, रिमाइंडर और एक टैप में कैलेंडर म"
+   },
+   "zh-Hans": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "看懂日本政府寄来的信",
+    "keywords": "翻译,日语,税金,年金,保险,区役所,签证,账单,住民税,留学,扫描,文件",
+    "promo": "收到市役所或税务署的信？拍张照，就知道信里说什么、要做什么、截止到哪天——支持中文、越南语、尼泊尔语、他加禄语等23种语言。",
+    "desc": "收到日语信件，却看不懂要你做什么？\n\n拍张照就行。Tegami 用你的母语告诉你：\n\n• 这是什么信——税单、年金通知、健康保险证、入管局的信、学校的通知……\n• 你需不需要做什么——付款、去窗口办理、寄回复、好好保存，还是什么都不用做\n• 截止日期和金额——有倒计时和提醒，一键加入日历\n• 一步一步该怎么做——去哪里、带什么、怎么在便利店或用支付App付款\n• 不理会会怎么样\n• 在窗口出示的一句话——工作人员能看懂的礼貌日语，你不用开口说日语\n• 重要的日语词汇（附读音）和完整翻译\n\n如果信件看起来像诈骗，Tegami 也会提醒你。\n\n支持23种语言\nEnglish, 简体中文, 繁體中文, Tiếng Việt, 한국어, Filipino, Português, नेपाली, Bahasa Indonesia, Myanmar, ไทย, Sinhala, Español, हि"
+   },
+   "en-US": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "Understand letters from Japan",
+    "keywords": "translate,japanese,document,scan,tax,pension,city,office,ward,insurance,visa,bill,mynumber,foreigner",
+    "promo": "A letter from the city office or tax office? Take a photo and know what it says, what to do and by when — in Vietnamese, Chinese, Nepali, Tagalog and 19 more languages.",
+    "desc": "Got a letter in Japanese and no idea what it wants?\n\nTake a photo. Tegami tells you in your own language:\n\n• What it is — a tax bill, a pension notice, a health insurance card, an immigration letter, school mail…\n• Do you need to act — pay, visit an office, send a reply, keep it, or nothing at all\n• The deadline and the amount — with a countdown, reminders and one tap to add it to your calendar\n• "
+   },
+   "zh-Hant": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "看懂日本政府寄來的信",
+    "keywords": "翻譯,日語,稅金,年金,保險,區役所,簽證,帳單,住民稅,留學,掃描,文件",
+    "promo": "收到市役所或稅務署的信？拍張照，就知道信裡說什麼、要做什麼、期限到哪天——支援中文、越南語、尼泊爾語、他加祿語等23種語言。",
+    "desc": "收到日文信件，卻看不懂要你做什麼？\n\n拍張照就好。Tegami 用你的母語告訴你：\n\n• 這是什麼信——稅單、年金通知、健康保險證、入管局的信、學校的通知……\n• 你需不需要處理——付款、去窗口辦理、寄回覆、好好保存，還是什麼都不用做\n• 期限和金額——有倒數和提醒，一鍵加入行事曆\n• 一步一步該怎麼做——去哪裡、帶什麼、怎麼在便利商店或用支付App付款\n• 不理會會怎麼樣\n• 在窗口出示的一句話——工作人員看得懂的禮貌日文，你不用開口說日文\n• 重要的日文詞彙（附讀音）和完整翻譯\n\n如果信件看起來像詐騙，Tegami 也會提醒你。\n\n支援23種語言\nEnglish, 简体中文, 繁體中文, Tiếng Việt, 한국어, Filipino, Português, नेपाली, Bahasa Indonesia, Myanmar, ไทย, Sinhala, Español, हिन्"
+   },
+   "fr-FR": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "Courrier japonais expliqué",
+    "keywords": "lettre,traduction,impôts,mairie,retraite,assurance,visa,immigration,facture,expatrié,administration",
+    "promo": "Lettre de la mairie ou des impôts ? Une photo, et vous savez ce qu'elle dit, quoi faire et pour quand. En français, vietnamien, chinois, népalais et 19 autres langues.",
+    "desc": "Vous avez reçu une lettre en japonais et vous ne savez pas ce qu'on vous demande ?\n\nPrenez-la en photo. Tegami vous l'explique dans votre langue :\n\n• Ce que c'est — avis d'impôt, courrier de la retraite (nenkin), carte d'assurance maladie, lettre de l'immigration, courrier de l'école…\n• Si vous devez agir — payer, aller à un guichet, répondre, la garder, ou rien du tout\n• La date limite et le mont"
+   },
+   "ur-PK": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "جاپان کے خط آسانی سے سمجھیں",
+    "keywords": "ترجمہ,جاپانی,ٹیکس,پنشن,انشورنس,سٹی آفس,ویزا,بل,طالب علم,امیگریشن,ڈاک,دستاویز,translate",
+    "promo": "سٹی آفس یا ٹیکس آفس سے خط آیا ہے؟ تصویر لیں اور جانیں کہ اس میں کیا لکھا ہے، کیا کرنا ہے اور کب تک — اردو، ہندی، نیپالی، ویتنامی اور مزید 19 زبانوں میں۔",
+    "desc": "جاپانی زبان میں خط آیا ہے اور سمجھ نہیں آ رہا کہ اس میں کیا کہا گیا ہے؟\n\nبس تصویر لیں۔ Tegami آپ کی اپنی زبان میں بتاتا ہے:\n\n• یہ کیا ہے — ٹیکس کا بل، پنشن کا نوٹس، ہیلتھ انشورنس کارڈ، امیگریشن کا خط، اسکول کا خط…\n• کیا آپ کو کچھ کرنا ہے — ادائیگی، دفتر جانا، جواب بھیجنا، سنبھال کر رکھنا، یا کچھ بھی نہیں\n• آخری تاریخ اور رقم — الٹی گنتی، یاد دہانی اور ایک ٹیپ میں کیلنڈر میں شامل کرنے کی سہولت کے س"
+   },
+   "ru": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "Понятные письма из Японии",
+    "keywords": "перевод,японский,налог,пенсия,страховка,мэрия,виза,счёт,документы,иммиграция,оплата,квитанция,сканер",
+    "promo": "Письмо из мэрии или налоговой? Сфотографируйте — и узнаете, что в нём, что делать и до какого числа. На русском, вьетнамском, китайском, непальском и ещё 19 языках.",
+    "desc": "Пришло письмо на японском, и непонятно, чего от вас хотят?\n\nСфотографируйте его. Tegami объяснит на вашем языке:\n\n• Что это — квитанция на налог, уведомление о пенсии, карта медицинской страховки, письмо из иммиграционной службы, письмо из школы…\n• Нужно ли что-то делать — заплатить, прийти в учреждение, отправить ответ, сохранить или ничего не делать\n• Срок и сумма — с обратным отсчётом, напомина"
+   },
+   "ja": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "外国人向け 役所の手紙を多言語で説明",
+    "keywords": "翻訳,郵便,税金,年金,保険,在留,ビザ,住民税,納付書,ベトナム語,中国語,ネパール語,英語,やさしい日本語,区役所,市役所,通知,書類,スキャン,韓国語,タガログ語,ポルトガル語",
+    "promo": "市役所や税務署から手紙が届いたら、写真を撮るだけ。何が書いてあるか、何をいつまでにすればいいかがわかります。やさしい日本語、ベトナム語、中国語、ネパール語など23言語に対応。",
+    "desc": "日本語の手紙が届いたけれど、何をすればいいかわからない。そんなときに。\n\n写真を撮るだけで、Tegami が母語で説明します。\n\n• どんな手紙か — 税金の納付書、年金のお知らせ、健康保険証、出入国在留管理庁からの手紙、学校からのお知らせ…\n• 何かする必要があるか — 支払う、窓口に行く、返事を出す、保管する、または何もしなくてよい\n• 期限と金額 — カウントダウン、リマインダー、ワンタップでカレンダーに追加\n• やることを順番に — どこへ行くか、何を持っていくか、コンビニやスマホ決済アプリでの払い方\n• 放っておくとどうなるか\n• 窓口で見せる一文 — 職員が読める丁寧な日本語なので、日本語を話せなくても大丈夫です\n• 大事な日本語の言葉（読み方つき）と、全文の翻訳\n\n詐欺の疑いがある手紙には、Tegami が注意をうながします。\n\n外国人を支える支援者、先生、職場の方にも、手紙"
+   },
+   "es-MX": {
+    "name": "Tegami: Japan Mail Explained",
+    "subtitle": "Entiende cartas de Japón",
+    "keywords": "traducir,japonés,impuestos,pensión,seguro,municipio,visa,factura,inmigración,estudiante,escanear",
+    "promo": "¿Te llegó una carta del municipio o de impuestos? Tómale una foto y sabrás qué dice, qué hacer y para cuándo. En español, vietnamita, chino, nepalí y 19 idiomas más.",
+    "desc": "¿Te llegó una carta en japonés y no sabes qué te piden?\n\nTómale una foto. Tegami te lo explica en tu idioma:\n\n• Qué es — un cobro de impuestos, un aviso de pensión, la tarjeta del seguro médico, una carta de migración, un aviso de la escuela…\n• Si tienes que hacer algo — pagar, ir a una oficina, responder, guardarla o nada\n• La fecha límite y el monto — con cuenta regresiva, recordatorios y un toq"
+   }
+  },
+  "info_state": "WAITING_FOR_REVIEW",
+  "categories": [
+   "UTILITIES",
+   "REFERENCE"
+  ],
+  "version": [
+   "1.0.0",
+   "WAITING_FOR_REVIEW"
+  ],
+  "avail_id": "6842664294",
+  "territories_available": 174
+ }
+}
