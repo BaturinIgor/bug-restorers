@@ -51,7 +51,8 @@ for aid, key in KEYS.items():
         ail = {l["attributes"]["locale"]: l for l in asc.paged(f"/v1/appInfos/{inf['id']}/appInfoLocalizations")}
         vl = {l["attributes"]["locale"]: l for l in asc.paged(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")}
         en_desc = (vl.get("en-US") or next(iter(vl.values())))["attributes"].get("description") if vl else None
-        for loc, x in CUR[key].items():
+        for loc, x in sorted(CUR[key].items(), key=lambda t: t[0] in ail):  # new locales first
+            if loc not in ail and loc.startswith("en-"): pass
             # name + subtitle
             try:
                 if loc in ail:
@@ -78,9 +79,11 @@ for aid, key in KEYS.items():
             # keywords
             try:
                 if loc in vl:
-                    if vl[loc]["attributes"].get("keywords") != x["keywords"]:
+                    at = {"keywords": x["keywords"]}
+                    if not vl[loc]["attributes"].get("description") and en_desc: at["description"] = en_desc
+                    if vl[loc]["attributes"].get("keywords") != x["keywords"] or "description" in at:
                         asc.call("PATCH", f"/appStoreVersionLocalizations/{vl[loc]['id']}", {"data": {"type": "appStoreVersionLocalizations",
-                            "id": vl[loc]["id"], "attributes": {"keywords": x["keywords"]}}}); ok(f"{loc} keywords")
+                            "id": vl[loc]["id"], "attributes": at}}); ok(f"{loc} keywords" + (" +desc" if "description" in at else ""))
                 else:
                     attrs = {"locale": loc, "keywords": x["keywords"]}
                     if en_desc: attrs["description"] = en_desc
@@ -88,6 +91,11 @@ for aid, key in KEYS.items():
                         "attributes": attrs, "relationships": {"appStoreVersion": rel("appStoreVersions", ver["id"])}}})
                     ok(f"{loc} NEW version locale + keywords")
             except Exception as e: err(f"{loc} keywords: {e}"[:400])
+        vl2 = asc.paged(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")
+        L["draft_keywords"] = {l["attributes"]["locale"]: l["attributes"].get("keywords") for l in vl2}
+        L["draft_missing_desc"] = [l["attributes"]["locale"] for l in vl2 if not l["attributes"].get("description")]
+        inf2 = asc.call("GET", f"/appInfos/{inf['id']}", params={"include": "primaryCategory,secondaryCategory"})
+        L["draft_categories"] = [i["id"] for i in inf2.get("included", [])]
     except Exception as e:
         err(f"fatal: {e}"[:500])
 os.makedirs("aso_out", exist_ok=True)
