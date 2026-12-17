@@ -58,7 +58,7 @@ for aid, vs in APPS.items():
                 "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
                 "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
         except RuntimeError as e:
-            if "409" not in str(e): raise
+            if "already" not in str(e).lower(): raise
             say("already in submission")
         asc.call("PATCH", f"/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
         say("SUBMITTED to App Review"); L["state"] = "WAITING_FOR_REVIEW"
