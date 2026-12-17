@@ -1,0 +1,272 @@
+{
+ "asc_apps": [
+  {
+   "id": "6848620423",
+   "name": "Bloomplot: Garden Logic Puzzle",
+   "bundle": "com.dawnwell.bloomplot",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.0",
+     "PREPARE_FOR_SUBMISSION"
+    ]
+   ]
+  },
+  {
+   "id": "6847880330",
+   "name": "Panda Falls: Water Puzzle",
+   "bundle": "com.dawnwell.pandafalls",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.0",
+     "PREPARE_FOR_SUBMISSION"
+    ]
+   ]
+  },
+  {
+   "id": "6847894919",
+   "name": "Hush Hoard: Treasure Sort",
+   "bundle": "com.dawnwell.hushhoard",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.0",
+     "PREPARE_FOR_SUBMISSION"
+    ]
+   ]
+  },
+  {
+   "id": "6840007777",
+   "name": "Tidemark: Menopause Tracker",
+   "bundle": "app.tidemark.ios",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.0",
+     "READY_FOR_SALE"
+    ]
+   ]
+  },
+  {
+   "id": "6829664688",
+   "name": "Sortelier: Sort & Cook",
+   "bundle": "com.personal.sortelier",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.3.2",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.3.1",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.3",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.2.2",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.2.1",
+     "READY_FOR_SALE"
+    ]
+   ]
+  },
+  {
+   "id": "6844979693",
+   "name": "Bug Restorers: Art Puzzle",
+   "bundle": "com.dawnwell.bugrestorers",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.0.0",
+     "READY_FOR_SALE"
+    ]
+   ]
+  },
+  {
+   "id": "6843784386",
+   "name": "Douceur: Care & Keep",
+   "bundle": "com.douceur.app",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.0",
+     "PREPARE_FOR_SUBMISSION"
+    ]
+   ]
+  },
+  {
+   "id": "6829664428",
+   "name": "Harvest Hollow",
+   "bundle": "com.personal.gamefarm",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.1",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.0",
+     "READY_FOR_SALE"
+    ]
+   ]
+  },
+  {
+   "id": "6831041474",
+   "name": "ZenHab: Daily Habit Tracker",
+   "bundle": "com.baturinigor.zenhab",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.8.0",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.7.3",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.7.2",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.7.1",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.7",
+     "READY_FOR_SALE"
+    ]
+   ]
+  },
+  {
+   "id": "6835631114",
+   "name": "Hearthmend: Merge Village",
+   "bundle": "com.personal.hearthmend",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.2.1",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.2",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.1",
+     "READY_FOR_SALE"
+    ]
+   ]
+  },
+  {
+   "id": "6836491975",
+   "name": "Dawnwell: GLP-1 Pill Tracker",
+   "bundle": "com.dawnwell.app",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.4.0",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.3.1",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.3.0",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.2.0",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.1.0",
+     "READY_FOR_SALE"
+    ]
+   ]
+  },
+  {
+   "id": "6836509249",
+   "name": "Kinledger: Caregiver Log",
+   "bundle": "app.kinledger",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.0.1",
+     "READY_FOR_SALE"
+    ],
+    [
+     "1.0.0",
+     "READY_FOR_SALE"
+    ]
+   ]
+  },
+  {
+   "id": "6838479482",
+   "name": "Gumption: ADHD Task Buddy",
+   "bundle": "app.gumption.Gumption",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.0.0",
+     "READY_FOR_SALE"
+    ]
+   ]
+  },
+  {
+   "id": "6839416707",
+   "name": "DUSTBLOOM: Island Bloom",
+   "bundle": "game.dustbloom.app",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.0.0",
+     "READY_FOR_SALE"
+    ]
+   ]
+  },
+  {
+   "id": "6842664294",
+   "name": "Tegami: Japan Mail Explained",
+   "bundle": "com.tegami.tegami",
+   "primaryLocale": "en-US",
+   "versions": [
+    [
+     "1.0.0",
+     "WAITING_FOR_REVIEW"
+    ]
+   ]
+  }
+ ],
+ "search": [
+  200,
+  "\n\n\n{\n \"resultCount\":5,\n \"results\": [\n{\"features\":[\"iosUniversal\"], \"isGameCenterEnabled\":false, \n\"supportedDevices\":[\"iPhone5s-iPhone5s\", \"iPadAir-iPadAir\", \"iPadAirCellular-iPadAirCellular\", \"iPadMiniRetina-iPadMiniRetina\", \"iPadMiniRetinaCellular-iPadMiniRetinaCellular\", \"iPhone6-iPhone6\", \"iPhone"
+ ],
+ "lookup": [
+  200,
+  "\n\n\n{\n \"resultCount\":1,\n \"results\": [\n{\"artistViewUrl\":\"https://apps.apple.com/us/developer/igor-baturin/id6829663821?uo=4\", \n\"artworkUrl60\":\"https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/45/f2/09/45f20917-f832-ed69-87fc-9edba67f2d5d/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/60x60bb.jpg\", \n\"artworkUrl100\":\"https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/45/f2/09/45f20917-f832-ed69-87fc-9edba67f2d5d/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/100x100bb.jpg\", \"isGameCenterEnabled\":true, \"features\":[\"gameCenter\"], \n\"supportedDevices\":[\"iPhone5s-iPhone5s\", \"iPadAir-iPadAir\", \"iPadAirCellu"
+ ],
+ "hints_de": [
+  200,
+  "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple Computer//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\"><plist version=\"1.0\">\n  <dict>\n    <key>title</key>\n    <string>Suggestions</string>\n    <key>hints</key>\n    <array>\n      <dict>\n        <key>term</key>\n        <string>puzzle kostenlos</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=puzzle%20kostenlos</string>\n      </dict>\n      <dict>\n        <key>term</key>\n        <string>puzzle spiele</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;su"
+ ],
+ "rss_old": [
+  200,
+  "{\"feed\":{\"author\":{\"name\":{\"label\":\"iTunes Store\"}, \"uri\":{\"label\":\"http://www.apple.com/de/itunes/\"}}, \"entry\":[\n{\"im:name\":{\"label\":\"Tidy Room!\"}, \"im:image\":[\n{\"label\":\"https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7c/ec/4c/7cec4c98-1754-db72-4d9c-b0221e093956/AppIcon-0-0-1x_U007emarketin"
+ ],
+ "rss_new": [
+  200,
+  "{\"feed\":{\"title\":\"Charts (gratis)\",\"id\":\"https://rss.marketingtools.apple.com/api/v2/de/apps/top-free/10/apps.json\",\"author\":{\"name\":\"Apple\",\"url\":\"https://www.apple.com/\"},\"links\":[{\"self\":\"https://rss.marketingtools.apple.com/api/v2/de/apps/top-free/10/apps.json\"}],\"copyright\":\"Copyright © 2026 Ap"
+ ],
+ "web": [
+  200,
+  false
+ ]
+}
