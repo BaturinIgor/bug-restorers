@@ -301,6 +301,10 @@ final class RulesTests: XCTestCase {
         let s = GameSession(level: tinyLevel(), bonusSpecies: .longhorn)
         let h = s.idleHint()
         XCTAssertEqual(h, HintMove(species: .ant, pos: Pos(0, 1), fromSolution: true))
+        XCTAssertTrue(s.idleHintShown)
+        XCTAssertNil(s.idleHint(), "review round 13: at most one idle nudge per attempt")
+        s.restart()
+        XCTAssertFalse(s.idleHintShown, "a new attempt may nudge again")
         s.selectedSpecies = .longhorn   // the selected bug's solution move first
         XCTAssertEqual(s.idleHint(), HintMove(species: .longhorn, pos: Pos(0, 3), fromSolution: true))
         let level = tinyLevel()
