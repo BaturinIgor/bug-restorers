@@ -44,9 +44,10 @@ extension View {
 /// Remembers the last touch-down anywhere in the app window (window = SwiftUI global coordinates). A gesture
 /// recognizer that never recognizes, never cancels or delays touches and runs alongside every other recognizer,
 /// so scrolling, buttons and the board drag are untouched. Main thread only.
+@MainActor
 final class TouchTracker {
     /// Posted on the main thread on every touch-down.
-    static let touchDown = Notification.Name("TouchTracker.touchDown")
+    nonisolated static let touchDown = Notification.Name("TouchTracker.touchDown")
 
     private(set) static var lastLocation: CGPoint?
     private(set) static var lastTouchAt: Date = .distantPast
@@ -67,9 +68,9 @@ final class TouchTracker {
         installedWindow = window
         let r = TouchDownRecorder()
         r.onTouch = { p in
-            lastLocation = p
-            lastTouchAt = Date()
-            NotificationCenter.default.post(name: touchDown, object: nil)
+            TouchTracker.lastLocation = p
+            TouchTracker.lastTouchAt = Date()
+            NotificationCenter.default.post(name: TouchTracker.touchDown, object: nil)
         }
         window.addGestureRecognizer(r)
     }
