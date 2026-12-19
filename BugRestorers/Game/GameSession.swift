@@ -360,6 +360,14 @@ final class GameSession: ObservableObject {
         return Hint.next(board: board, charges: charges, level: level, expected: expectedSolutionSets, solver: solver)
     }
 
+    /// Update 1.1: the free idle nudge (`Hint.idle`, no solver search). Does not change state.
+    func idleHint() -> HintMove? {
+        guard phase == .playing else { return nil }
+        if expectedSolutionSets == nil { expectedSolutionSets = Hint.expectedSets(level: level) }
+        return Hint.idle(board: board, charges: charges, level: level, expected: expectedSolutionSets ?? [],
+                         prefer: selectedSpecies)
+    }
+
     /// Restart the level from scratch (bonus charge, pre-selected ladybugs and free undos of this launch are
     /// restored; ladybugs granted during play are lost).
     func restart() {

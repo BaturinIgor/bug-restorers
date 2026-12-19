@@ -20,6 +20,7 @@
 //
 
 import SwiftUI
+import Combine
 
 // MARK: - Animation model
 
@@ -939,7 +940,11 @@ struct BoardView: View {
     @State private var hintPulse = false
     @State private var group: Set<Int> = []
     @State private var holdTask: Task<Void, Never>?
+    /// Update 1.1: after 7 s without a touch, a soft glow on a good move (`GameSession.idleHint`); any touch hides it.
+    @State private var idleHint: HintMove?
+    @State private var touchTick = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    static let idleHintDelay: Double = 7
     /// Hold time before the whole piece under the finger is outlined (round 3, 10x10 readability).
     private static let groupHoldSeconds = 0.45
 
@@ -998,7 +1003,7 @@ struct BoardView: View {
                     .frame(width: boardSize.width, height: boardSize.height)
                     .allowsHitTesting(false)
 
-                if !small.isEmpty && anim == nil {
+                if !small.isEmpty && anim == nil && idleHint == nil {
                     SmallGroupPulse(cells: small, cell: cell)
                         .frame(width: boardSize.width, height: boardSize.height)
                         .allowsHitTesting(false)
@@ -1017,6 +1022,15 @@ struct BoardView: View {
                             hintPulse = false
                             withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) { hintPulse = true }
                         }, stop: { hintPulse = true })
+                }
+
+                // One pulse per screen: the idle nudge only when no paid hint / tutorial hand is up.
+                if let h = idleHint, controller.hintMove == nil, controller.tutorialMove == nil, anim == nil,
+                   controller.boosterMode == nil {
+                    IdleHintGlow(cell: cell)
+                        .position(x: (CGFloat(h.pos.c) + 0.5) * cell, y: (CGFloat(h.pos.r) + 0.5) * cell)
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
                 }
 
                 if let x = controller.xray, x.moves.count > 1 {
@@ -1050,6 +1064,21 @@ struct BoardView: View {
                     .frame(width: boardSize.width, height: boardSize.height)
             }
             .frame(width: boardSize.width, height: boardSize.height)
+            .animation(.easeInOut(duration: 0.35), value: idleHint)
+            .onReceive(NotificationCenter.default.publisher(for: TouchTracker.touchDown)) { _ in
+                touchTick &+= 1
+                if idleHint != nil { idleHint = nil }
+            }
+            .task(id: IdleKey(touch: touchTick, moves: session.moves, animating: anim != nil,
+                              playing: session.phase == .playing, hint: controller.hintMove != nil)) {
+                guard session.phase == .playing, anim == nil, controller.hintMove == nil,
+                      controller.tutorialMove == nil, !SnapshotMode.isActive else { return }
+                do { try await Task.sleep(nanoseconds: UInt64(BoardView.idleHintDelay * 1_000_000_000)) } catch { return }
+                guard session.phase == .playing, controller.anim == nil, controller.hintMove == nil,
+                      controller.boosterMode == nil, !controller.showPause, !controller.showWin, !controller.showFail
+                else { return }
+                idleHint = session.idleHint()
+            }
             .onChange(of: controller.burst?.id) { _ in
                 guard let burst = controller.burst else { return }
                 spawn(burst, cell: cell, board: b)
@@ -1161,6 +1190,37 @@ struct BoardView: View {
                                delay: Double(k % 10) * 0.012)
             }
         }
+    }
+}
+
+/// What restarts the 7 s idle timer of the board.
+private struct IdleKey: Equatable {
+    let touch: Int
+    let moves: Int
+    let animating: Bool
+    let playing: Bool
+    let hint: Bool
+}
+
+/// Update 1.1 idle nudge: a soft golden glow breathing on one cell (no frame: the paid Magnifier hint keeps its
+/// gold frame). One repeatForever opacity / scale loop gated by `decorLoop`; a still glow with Reduce Motion.
+struct IdleHintGlow: View {
+    let cell: CGFloat
+    @State private var on = false
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cell * 0.22, style: .continuous)
+            .fill(RadialGradient(colors: [Theme.goldLight.opacity(0.75), Theme.goldLight.opacity(0.15)],
+                                 center: .center, startRadius: 0, endRadius: cell * 0.7))
+            .frame(width: cell, height: cell)
+            .opacity(on ? 0.85 : 0.3)
+            .scaleEffect(on ? 1.06 : 0.96)
+            .blendMode(.screen)
+            .decorLoop(start: {
+                on = false
+                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { on = true }
+            }, stop: { on = true })
+            .accessibilityHidden(true)
     }
 }
 

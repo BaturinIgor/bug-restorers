@@ -60,6 +60,31 @@ enum Hint {
         return nil
     }
 
+    /// Update 1.1 idle nudge (the player has not touched the screen for 7 s): a good move found without the
+    /// solver, so it is cheap enough for the main thread on any board. A still-valid stored solution move (the
+    /// selected bug's first, if it has one), else the greedy move of the selected bug, else any greedy move.
+    /// Never the ladybug (it is a rescue, not "a good move").
+    static func idle(board: Board, charges: [Species: Int], level: LevelDef, expected: [Set<Pos>],
+                     prefer: Species?) -> HintMove? {
+        guard !board.isClean else { return nil }
+        var valid: [HintMove] = []
+        for (k, m) in level.solutionMoves.enumerated() where k < expected.count && m.species != .ladybug
+            && (charges[m.species] ?? 0) > 0 {
+            let cells = Rules.cellsToEat(board: board, species: m.species, at: m.pos)
+            if !cells.isEmpty && Set(cells) == expected[k] {
+                valid.append(HintMove(species: m.species, pos: m.pos, fromSolution: true))
+            }
+        }
+        if let m = valid.first(where: { $0.species == prefer }) ?? valid.first { return m }
+        var noLadybug = charges
+        noLadybug[.ladybug] = 0
+        if let p = prefer, p != .ladybug, (charges[p] ?? 0) > 0,
+           let m = greedy(board: board, charges: [p: charges[p] ?? 0]) {
+            return m
+        }
+        return greedy(board: board, charges: noLadybug)
+    }
+
     static func greedy(board: Board, charges: [Species: Int]) -> HintMove? {
         let avail = Species.playable.filter { (charges[$0] ?? 0) > 0 }
         let groups = Rules.groups(board: board).sorted { $0.count > $1.count }
