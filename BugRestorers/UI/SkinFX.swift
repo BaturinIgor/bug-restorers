@@ -84,10 +84,10 @@ enum SkinFX {
     /// Parts: "bit" (a painted particle on magenta, drawn as is) and "aura" (a glow on black, drawn with .screen).
     static func fxArt(_ skin: SkinDef?, _ part: String) -> String? {
         guard let skin else { return nil }
-        let name = "fx_\(skin.id)_\(part)"
-        if UIKitArt.has(name) { return name }
-        let base = skin.id.split(separator: "_").dropLast().joined(separator: "_")
-        if !base.isEmpty, UIKitArt.has("fx_\(base)_\(part)") { return "fx_\(base)_\(part)" }
+        for id in BugSprites.datedIds(skin.id) {
+            let name = "fx_\(id)_\(part)"
+            if UIKitArt.has(name) { return name }
+        }
         return nil
     }
 
@@ -278,6 +278,8 @@ final class FXInk {
 enum SkinPainter {
     /// Sprite id + hue turn for a bug wearing `skin` (nil skin: the species with its card colour).
     static func sprite(species: Species, art: CardArt, skin: SkinDef?) -> (id: String, hue: Angle)? {
+        // A skin's own art only on its own species (BugSprites.id returns nil for another species' skin), so a
+        // skin worn by another species falls through to the species sprite tinted to the skin's shell.
         if let sid = BugSprites.id(species: species, skin: skin) {
             return (sid, sid == species.rawValue ? BugSprites.hueShift(species: species, art: art) : .zero)
         }
@@ -657,8 +659,8 @@ private struct HopPose: Equatable {
 /// - epic+: a shine sweep over the shell (GlintModifier, masked to the sprite) and a palette halo;
 /// - legendary / mythic: a stronger breathing halo and a happy hop with squash every 5-8 s;
 /// - optional painted aura `fx_<id>_aura` behind it (Gemini art), else the soft glow.
-/// Loops run only on screen, app active, not hot (`decorPaused`), Reduce Motion off; the eco tier
-/// (`decorFPSScale` < 1) keeps the breathing but drops the hop and the shine. `idle: false` = a still bug.
+/// Loops run only on screen, app active, not hot (`decorPaused`), not in the eco tier (`decorFPSScale` < 1),
+/// Reduce Motion off. `idle: false` = a still bug (grid tiles: only the hero bug lives).
 struct SkinBugView: View {
     @Environment(\.decorPaused) private var decorPaused
     @Environment(\.decorFPSScale) private var decorFPSScale
@@ -686,9 +688,10 @@ struct SkinBugView: View {
     }
 
     private var live: Bool {
-        idle && visible && !reduceMotion && !decorPaused && scenePhase == .active && !SnapshotMode.isActive
+        idle && visible && !reduceMotion && !decorPaused && decorFPSScale >= 1 && scenePhase == .active
+            && !SnapshotMode.isActive
     }
-    private var full: Bool { live && decorFPSScale >= 1 }
+    private var full: Bool { live }
 
     private var swayDegrees: Double {
         if SkinFX.has(skin?.slots.idle, "dance") { return 3.5 }

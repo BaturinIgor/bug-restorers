@@ -173,8 +173,47 @@ final class RewardFlight: ObservableObject {
         default: return
         }
         let router = AppRouter.shared
-        guard let anchor = anchors[c], router.route == .home, router.game == nil, !SnapshotMode.isActive else { return }
-        if Juice.reduceMotion {
+        guard anchors[c] != nil, router.route == .home, router.game == nil, !SnapshotMode.isActive else { return }
+        // Reduce Motion, or a system sheet / cover over the home screen (Hall of Fame, Greenhouse): no sprites,
+        // sound or haptics behind it, only the counter hop.
+        if Juice.reduceMotion || coverCount > 0 {
+            hops[c, default: 0] += 1
+            return
+        }
+        // Several grants in one run-loop tick (a chest with coins + gems + a bonus) fly as one flight per currency.
+        // `held` grows now, so the counter never shows the new balance for a frame before the flight starts.
+        held[c, default: 0] += amount
+        pending[c, default: 0] += amount
+        guard !flushScheduled else { return }
+        flushScheduled = true
+        DispatchQueue.main.async { [weak self] in self?.flushPending() }
+    }
+
+    /// Covers (sheets / full-screen covers) presented over RootView; see `coversRewardFlight()`.
+    private var coverCount = 0
+    private var pending: [HUDCurrency: Int] = [:]
+    private var flushScheduled = false
+
+    func coverAppeared() { coverCount += 1 }
+    func coverDisappeared() { coverCount = max(0, coverCount - 1) }
+
+    private func flushPending() {
+        flushScheduled = false
+        let batch = pending
+        pending = [:]
+        for c in HUDCurrency.allCases {
+            guard let amount = batch[c], amount > 0 else { continue }
+            launch(c, amount)
+        }
+    }
+
+    /// One flight of `amount` (already added to `held`) into the `c` counter.
+    private func launch(_ c: HUDCurrency, _ amount: Int) {
+        let router = AppRouter.shared
+        guard let anchor = anchors[c], router.route == .home, router.game == nil, coverCount == 0,
+              !Juice.reduceMotion else {
+            // The target went away within the tick: release the held amount, just hop.
+            held[c] = max(0, (held[c] ?? 0) - amount)
             hops[c, default: 0] += 1
             return
         }
@@ -189,7 +228,6 @@ final class RewardFlight: ObservableObject {
         let lead = 0.2
         let start = Date().addingTimeInterval(lead)
 
-        held[c, default: 0] += amount
         ghostUntil[c] = start.addingTimeInterval(FlyingSprites.duration(count: n) + 0.7)
         withAnimation(.easeOut(duration: 0.2)) { _ = ghosts.insert(c) }
         let flight = Flight(currency: c, count: n, from: from, to: to, start: start)
@@ -268,6 +306,31 @@ struct RewardFlightHost: View {
 }
 
 // MARK: - HUD modifiers
+
+/// On the root of a `.sheet` / `.fullScreenCover` presented over RootView: while it is up, reward flights
+/// (drawn under it, in RootView) only hop the counter - no sprites, sound or haptics.
+private struct RewardFlightCover: ViewModifier {
+    @State private var counted = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                guard !counted else { return }
+                counted = true
+                RewardFlight.shared.coverAppeared()
+            }
+            .onDisappear {
+                guard counted else { return }
+                counted = false
+                RewardFlight.shared.coverDisappeared()
+            }
+    }
+}
+
+extension View {
+    /// See `RewardFlightCover`.
+    func coversRewardFlight() -> some View { modifier(RewardFlightCover()) }
+}
 
 private struct HUDAnchorReader: ViewModifier {
     let currency: HUDCurrency

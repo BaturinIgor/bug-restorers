@@ -61,4 +61,19 @@ final class SkinFXTests: XCTestCase {
         let sp = SkinPainter.sprite(species: .ant, art: skin.art, skin: skin)
         if BugSprites.has("ant") { XCTAssertEqual(sp?.id, "ant") }
     }
+
+    func testDatedIdsStripNumericSuffixes() {
+        XCTAssertEqual(BugSprites.datedIds("myth_leonardo_2027_12"),
+                       ["myth_leonardo_2027_12", "myth_leonardo_2027", "myth_leonardo"])
+        XCTAssertEqual(BugSprites.datedIds("rare_moss_ant"), ["rare_moss_ant"])
+        XCTAssertEqual(BugSprites.datedIds("2027"), ["2027"])
+    }
+
+    func testSkinArtOnlyOnItsOwnSpecies() throws {
+        let skin = try XCTUnwrap(SkinCatalog.skin("rare_moss_ant"))
+        let other: Species = skin.species == Species.ant.rawValue ? .bee : .ant
+        XCTAssertNil(BugSprites.id(species: other, skin: skin))
+        let sp = SkinPainter.sprite(species: other, art: skin.art, skin: skin)
+        if BugSprites.has(other.rawValue) { XCTAssertEqual(sp?.id, other.rawValue) }
+    }
 }

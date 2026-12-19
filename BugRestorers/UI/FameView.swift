@@ -49,7 +49,7 @@ struct FameBadge: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(LF("fame.badge_a11y", fame.level)))
-            .sheet(isPresented: $open) { FameView() }
+            .sheet(isPresented: $open) { FameView().coversRewardFlight() }
         }
     }
 }

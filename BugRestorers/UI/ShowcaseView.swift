@@ -474,7 +474,7 @@ struct OwnedSkinTile: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            SkinBugView(skin: skin, species: species, spriteFallback: true)
+            SkinBugView(skin: skin, species: species, idle: false, spriteFallback: true)   // a grid: still bugs
                 .frame(width: 70, height: 70)
             Text(skin.name)
                 .font(Theme.font(12, .heavy))

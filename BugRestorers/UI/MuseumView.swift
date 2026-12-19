@@ -90,8 +90,14 @@ struct MuseumView: View {
             Analytics.screen("home")
             checkRoomDone()
             if let r = museum.lastRevealed { scheduleReveal(r) }
+            badges.setHomeMovers(todayShown: todayShown, restoreReady: restoreReady)
         }
-        .onDisappear { admire.reset() }
+        .onDisappear {
+            admire.reset()
+            badges.setHomeMovers(todayShown: false, restoreReady: false)
+        }
+        .onChange(of: todayShown) { v in badges.setHomeMovers(todayShown: v, restoreReady: restoreReady) }
+        .onChange(of: restoreReady) { v in badges.setHomeMovers(todayShown: todayShown, restoreReady: v) }
         .onChange(of: tasksDoneTotal) { n in
             // A task was performed: a newcomer enters with "!" and the sparkle (doc 09 1.2).
             if lastTasksDone >= 0 && n > lastTasksDone {
@@ -265,7 +271,7 @@ struct MuseumView: View {
                 .padding(.bottom, 44)
                 .padding(.top, 10)
         }
-        .sheet(isPresented: $fameOpen) { FameView() }
+        .sheet(isPresented: $fameOpen) { FameView().coversRewardFlight() }
     }
 
     private var isLobbyPage: Bool {
@@ -311,6 +317,16 @@ struct MuseumView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text(L("museum.halls")))
+    }
+
+    /// The Today medallion is on screen (`todaySlot`'s condition).
+    private var todayShown: Bool { gate.isRevealed(.today) && (page.isEmpty || museum.isRoomOpen(page)) }
+
+    /// The task panel's restore button is ready (`taskPanel`'s `can`): it pulses, so no menu button hops
+    /// (`Badges.hopPlace`).
+    private var restoreReady: Bool {
+        guard museum.isUnlocked, !museum.introTaskPending, let task = museum.currentTask else { return false }
+        return museum.canPerform(task)
     }
 
     private func homeBadge(_ p: BadgePlace) -> BadgeValue {

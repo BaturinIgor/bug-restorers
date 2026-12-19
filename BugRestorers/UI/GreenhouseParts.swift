@@ -28,7 +28,7 @@ struct GreenhouseSlot: View {
                 Analytics.screen("greenhouse")
             }
             .accessibilityLabel(Text(L("gh.title")))
-            .fullScreenCover(isPresented: $open) { GreenhouseView() }
+            .fullScreenCover(isPresented: $open) { GreenhouseView().coversRewardFlight() }
         } else if gh.isTeaserVisible {
             HomeMedallion(art: UIKitArt.has("med_greenhouse") ? "med_greenhouse" : "med_album", symbol: "leaf.fill",
                           caption: LF("gh.locked_short", gh.config.minLevel)) {

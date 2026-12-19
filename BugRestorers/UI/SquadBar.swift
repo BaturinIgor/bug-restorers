@@ -17,6 +17,12 @@ struct SquadBar: View {
     @ObservedObject private var album = Album.shared
     /// Update 1.1: one shared breathing clock for the whole squad (each bug offsets it by its own phase).
     @State private var breathe = false
+    @Environment(\.decorFPSScale) private var decorFPSScale
+
+    /// Idle life only while the level runs and nothing covers it (pause, buy prompt); breathing also off in eco.
+    private var levelLive: Bool {
+        (session.phase == .playing || session.phase == .animating) && !controller.showPause && controller.buyPrompt == nil
+    }
 
     var body: some View {
         HStack(spacing: 8) {
@@ -29,7 +35,7 @@ struct SquadBar: View {
                           bouncing: controller.bounce == s,
                           enabled: session.phase == .playing,
                           // Idle life only while the level runs (it ran at 15 fps x 5 bugs under the win / fail screens).
-                          idle: session.phase == .playing || session.phase == .animating,
+                          idle: levelLive,
                           skin: s == .ladybug ? nil : controller.skin(for: s)) {
                     controller.select(s)
                 }
@@ -37,7 +43,7 @@ struct SquadBar: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 8)
-        .decorLoop(enabled: session.phase == .playing || session.phase == .animating,
+        .decorLoop(enabled: levelLive && decorFPSScale >= 1,
                    start: { breathe = true }, stop: { breathe = false })
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)

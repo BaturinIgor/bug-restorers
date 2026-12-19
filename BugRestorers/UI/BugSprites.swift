@@ -32,16 +32,28 @@ enum BugSprites {
 
     static func has(_ id: String, pose: String) -> Bool { manifest[id]?.contains(pose) == true }
 
-    /// Sprite id for a bug: its skin when that skin has painted art, else the species.
+    /// Sprite id for a bug: its skin when that skin has painted art of this species, else the species.
     static func id(species: Species, skin: SkinDef?) -> String? {
         if let skin {
-            if has(skin.id) { return skin.id }
-            // dated ids ("myth_leonardo_2027") share art with the base id
-            let base = skin.id.split(separator: "_").dropLast().joined(separator: "_")
-            if !base.isEmpty, has(base) { return base }
+            // A skin's own art is drawn only on its own species (a skin worn by another species, e.g. a
+            // multi-species dated skin, is the species sprite tinted to the skin's shell: SkinPainter).
+            guard skin.species == species.rawValue else { return nil }
+            for candidate in datedIds(skin.id) where has(candidate) { return candidate }
             return nil   // a skin without painted art keeps the vector look + its overlay
         }
         return has(species.rawValue) ? species.rawValue : nil
+    }
+
+    /// `id` and its bases with the trailing numeric segments stripped one by one: dated ids share art with
+    /// the base id ("myth_leonardo_2027_12" -> ["myth_leonardo_2027_12", "myth_leonardo_2027", "myth_leonardo"]).
+    static func datedIds(_ id: String) -> [String] {
+        var out = [id]
+        var parts = id.split(separator: "_")
+        while parts.count > 1, let last = parts.last, last.allSatisfy(\.isNumber) {
+            parts.removeLast()
+            out.append(parts.joined(separator: "_"))
+        }
+        return out
     }
 
     /// Frame image; a missing pose falls back to the master frame.

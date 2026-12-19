@@ -942,7 +942,15 @@ struct BoardView: View {
     @State private var idleHint: HintMove?
     @State private var touchTick = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     static let idleHintDelay: Double = 7
+
+    /// A popup (buy prompt, more boosters, review ask), the rule tip or the undo pulse is up: no idle nudge
+    /// (one pulsing element per screen), and its 7 s timer restarts once they are gone.
+    private var idleHintBlocked: Bool {
+        controller.buyPrompt != nil || controller.showMoreBoosters || controller.showReview
+            || controller.ruleTip != nil || controller.undoPulse
+    }
     /// Hold time before the whole piece under the finger is outlined (round 3, 10x10 readability).
     private static let groupHoldSeconds = 0.45
 
@@ -1022,14 +1030,19 @@ struct BoardView: View {
                         }, stop: { hintPulse = true })
                 }
 
-                // One pulse per screen: the idle nudge only when no paid hint / tutorial hand is up.
-                if let h = idleHint, controller.hintMove == nil, controller.tutorialMove == nil, anim == nil,
-                   controller.boosterMode == nil {
-                    IdleHintGlow(cell: cell)
-                        .position(x: (CGFloat(h.pos.c) + 0.5) * cell, y: (CGFloat(h.pos.r) + 0.5) * cell)
-                        .allowsHitTesting(false)
-                        .transition(.opacity)
+                // One pulse per screen: the idle nudge only when no paid hint / tutorial hand / popup / rule tip
+                // / undo pulse is up. Its fade animation lives on this layer only (not on the whole board).
+                ZStack {
+                    if let h = idleHint, controller.hintMove == nil, controller.tutorialMove == nil, anim == nil,
+                       controller.boosterMode == nil, !idleHintBlocked {
+                        IdleHintGlow(cell: cell)
+                            .position(x: (CGFloat(h.pos.c) + 0.5) * cell, y: (CGFloat(h.pos.r) + 0.5) * cell)
+                            .transition(.opacity)
+                    }
                 }
+                .frame(width: boardSize.width, height: boardSize.height)
+                .allowsHitTesting(false)
+                .animation(.easeInOut(duration: 0.35), value: idleHint)
 
                 if let x = controller.xray, x.moves.count > 1 {
                     XRaySecondMark(cell: cell)
@@ -1062,18 +1075,28 @@ struct BoardView: View {
                     .frame(width: boardSize.width, height: boardSize.height)
             }
             .frame(width: boardSize.width, height: boardSize.height)
-            .animation(.easeInOut(duration: 0.35), value: idleHint)
             .onReceive(NotificationCenter.default.publisher(for: TouchTracker.touchDown)) { _ in
                 touchTick &+= 1
                 if idleHint != nil { idleHint = nil }
             }
+            .onChange(of: idleHintBlocked) { blocked in
+                if blocked, idleHint != nil { idleHint = nil }
+            }
+            // The touch recognizer (idle hint reset, flight start) also from the board: the key window may not
+            // exist yet when RewardFlightHost appears. `install` is idempotent.
+            .onAppear { TouchTracker.install() }
+            .onChange(of: scenePhase) { phase in
+                if phase == .active { TouchTracker.install() }
+            }
             .task(id: IdleKey(touch: touchTick, moves: session.moves, animating: anim != nil,
-                              playing: session.phase == .playing, hint: controller.hintMove != nil)) {
+                              playing: session.phase == .playing, hint: controller.hintMove != nil,
+                              blocked: idleHintBlocked)) {
                 guard session.phase == .playing, anim == nil, controller.hintMove == nil,
-                      controller.tutorialMove == nil, !SnapshotMode.isActive else { return }
+                      controller.tutorialMove == nil, !idleHintBlocked, !SnapshotMode.isActive else { return }
                 do { try await Task.sleep(nanoseconds: UInt64(BoardView.idleHintDelay * 1_000_000_000)) } catch { return }
                 guard session.phase == .playing, controller.anim == nil, controller.hintMove == nil,
-                      controller.boosterMode == nil, !controller.showPause, !controller.showWin, !controller.showFail
+                      controller.boosterMode == nil, !controller.showPause, !controller.showWin, !controller.showFail,
+                      !idleHintBlocked
                 else { return }
                 idleHint = session.idleHint()
             }
@@ -1198,6 +1221,7 @@ private struct IdleKey: Equatable {
     let animating: Bool
     let playing: Bool
     let hint: Bool
+    let blocked: Bool
 }
 
 /// Update 1.1 idle nudge: a soft golden glow breathing on one cell (no frame: the paid Magnifier hint keeps its

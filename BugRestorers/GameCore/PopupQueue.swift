@@ -109,10 +109,24 @@ final class Badges: ObservableObject {
         return Array(order.filter { badge($0).isVisible }.prefix(maxN))
     }
 
+    /// Update 1.1 menu hop context, set by the home hall (MuseumView): the Today medallion is on screen (not on a
+    /// locked hall) and the museum task's restore button is ready (it pulses). Off the home hall: both false.
+    @Published private(set) var homeTodayShown = true
+    @Published private(set) var homeRestoreReady = false
+
+    func setHomeMovers(todayShown: Bool, restoreReady: Bool) {
+        if homeTodayShown != todayShown { homeTodayShown = todayShown }
+        if homeRestoreReady != restoreReady { homeRestoreReady = restoreReady }
+    }
+
     /// Update 1.1 menu hop: the single most important home button with something to claim right now (one
-    /// mover per screen): the daily gift / Today first, then event rewards, then the shop's VIP gift.
+    /// mover per screen). A ready restore button (it pulses itself) is that mover: `.museumTask`, nothing hops.
+    /// Otherwise the daily gift / Today first (only while its medallion is shown), then event rewards, then the
+    /// shop's VIP gift.
     func hopPlace() -> BadgePlace? {
-        [BadgePlace.today, .events, .shop].first { claimable($0) > 0 }
+        if homeRestoreReady { return .museumTask }
+        let order: [BadgePlace] = homeTodayShown ? [.today, .events, .shop] : [.events, .shop]
+        return order.first { claimable($0) > 0 }
     }
 
     func markVisited(_ p: BadgePlace) {
