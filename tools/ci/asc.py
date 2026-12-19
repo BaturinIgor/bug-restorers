@@ -835,6 +835,12 @@ def cmd_submit(confirm=None):
 def cmd_set_version(vs="1.0.0"):
     """Make the store version string match the build's CFBundleShortVersionString."""
     v, _ = editable_version()
+    if not v:
+        v = call("POST", "/appStoreVersions", {"data": {"type": "appStoreVersions",
+            "attributes": {"platform": "IOS", "versionString": vs, "releaseType": "AFTER_APPROVAL"},
+            "relationships": {"app": {"data": {"type": "apps", "id": app_id()}}}}})["data"]
+        say(f"- created appStoreVersion {vs} ({v['id']}), release AFTER_APPROVAL")
+        return
     call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {"versionString": vs}}})
     say(f"- version string -> {vs}")
 
