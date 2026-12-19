@@ -70,7 +70,7 @@ def cmd_bundle():
     b, caps = find_bundle(bid)
     if not b:
         b = call("POST", "/bundleIds", {"data": {"type": "bundleIds", "attributes": {
-            "identifier": bid, "name": "Bug Restorers", "platform": "IOS"}}})["data"]
+            "identifier": bid, "name": os.environ.get("BUNDLE_NAME", "Bug Restorers"), "platform": "IOS"}}})["data"]
         say(f"- Registered bundle id `{bid}` (id {b['id']})")
     else:
         say(f"- Bundle id `{bid}` already registered (id {b['id']})")
@@ -999,7 +999,9 @@ if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
     try:
-        if c in ("meta_push", "shots_push"):
+        if c == "bundle_for":  # bundle_for <bundle id> <name>: register another app's bundle id with this team's key
+            os.environ["BUNDLE_ID"] = args[0]; os.environ["BUNDLE_NAME"] = " ".join(args[1:]) or args[0]; cmd_bundle()
+        elif c in ("meta_push", "shots_push"):
             {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
         elif c in ("attach_build", "submit", "iap_submit", "app_avail"):
             {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail}[c](args[0] if args else None)
