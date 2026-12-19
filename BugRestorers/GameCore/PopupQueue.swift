@@ -109,6 +109,12 @@ final class Badges: ObservableObject {
         return Array(order.filter { badge($0).isVisible }.prefix(maxN))
     }
 
+    /// Update 1.1 menu hop: the single most important home button with something to claim right now (one
+    /// mover per screen): the daily gift / Today first, then event rewards, then the shop's VIP gift.
+    func hopPlace() -> BadgePlace? {
+        [BadgePlace.today, .events, .shop].first { claimable($0) > 0 }
+    }
+
     func markVisited(_ p: BadgePlace) {
         visited.insert(p)
         if p == .shop { shopDotDay = DayKey.key(for: Date()) }

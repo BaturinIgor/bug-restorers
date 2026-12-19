@@ -425,7 +425,7 @@ struct MuseumView: View {
                               caption: events.tutorialRaceReady ? L("race.ready_short") : LiveEventType.race.title,
                               timerBadgeUntil: events.tutorialRaceReady ? nil : race,
                               badge: events.tutorialRaceReady && HomeBadgeBudget.allows(.eventSlot) ? .count(1) : .none,
-                              wobble: events.tutorialRaceReady) {
+                              wobble: events.tutorialRaceReady && badges.hopPlace() == nil) {
                     if events.tutorialRaceReady { events.startTutorialRace() }
                     router.homeTab = .events
                 }
@@ -457,7 +457,10 @@ struct MuseumView: View {
         // Not on a locked hall: the button sat on top of the "Levels 49-52" slot under the scaffolding.
         if gate.isRevealed(.today), page.isEmpty || museum.isRoomOpen(page) {
             let b = homeBadge(.today)
-            HomeMedallion(art: "med_today", symbol: "calendar", caption: L("today.title"), badge: b, wobble: b != .none) {
+            // Update 1.1: hops (instead of wobbling) when it is the home screen's most important claimable button.
+            let hop = badges.hopPlace() == .today
+            HomeMedallion(art: "med_today", symbol: "calendar", caption: L("today.title"), badge: b,
+                          wobble: b != .none && badges.hopPlace() == nil, hop: hop) {
                 badges.markVisited(.today)
                 router.push(.today)
             }
@@ -499,7 +502,7 @@ struct MuseumView: View {
     // Offer slot: only with an active personal offer (never in session 1).
     @ViewBuilder private var offerSlot: some View {
         if !director.isFirstSession, let offer = activeOffer {
-            HomeMedallion(art: "med_shop", symbol: "gift.fill", caption: L("home.offer"), wobble: true) {
+            HomeMedallion(art: "med_shop", symbol: "gift.fill", caption: L("home.offer"), wobble: badges.hopPlace() == nil) {
                 router.push(.offer(offer))
             }
         }
@@ -536,7 +539,8 @@ struct MuseumView: View {
             }
             .accessibilityLabel(Text(L("parcel.title")))
         case .ready:
-            HomeMedallion(art: "med_chest", symbol: "shippingbox.fill", caption: L("home.short.parcel"), badge: .count(1), wobble: true) {
+            HomeMedallion(art: "med_chest", symbol: "shippingbox.fill", caption: L("home.short.parcel"), badge: .count(1),
+                          wobble: badges.hopPlace() == nil) {
                 guard let r = parcel.claim() else { return }
                 SoundEngine.shared.play(.packOpen)
                 Haptics.shared.success()
@@ -920,6 +924,8 @@ struct HomeMedallion: View {
     var timerBadgeUntil: Date? = nil
     var badge: BadgeValue = .none
     var wobble: Bool = false
+    /// Update 1.1: a small bounce every ~4 s (the most important claimable button only, `Badges.hopPlace`).
+    var hop: Bool = false
     /// Short counter ("12/50", "9/12") drawn as a gold badge on the medallion's top-right rim, inside the rail,
     /// so it never lies on the caption of the medallion above (review round 12).
     var counter: String? = nil
@@ -1006,7 +1012,8 @@ struct HomeMedallion: View {
                         .offset(y: 7)
                     }
                 }
-                .juiceWobble(wobble)
+                .juiceWobble(wobble && !hop)
+                .menuHop(hop)
                 if !isCounter, timerUntil != nil || !(caption ?? "").isEmpty {
                     captionView
                     // Review round 8/12: 12 pt minimum; captions are short words, a longer one takes two lines,

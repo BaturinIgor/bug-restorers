@@ -239,7 +239,17 @@ struct HomeView: View {
             }
         }
         .buttonStyle(.plain)
+        // Update 1.1: the events / shop tab hops when it is the home screen's most important claimable button.
+        .menuHop(!selected && tabHops(tab))
         .accessibilityLabel(Text(tab.title))
+    }
+
+    private func tabHops(_ tab: HomeTab) -> Bool {
+        switch tab {
+        case .events: return badges.hopPlace() == .events
+        case .shop: return badges.hopPlace() == .shop
+        default: return false
+        }
     }
 }
 
