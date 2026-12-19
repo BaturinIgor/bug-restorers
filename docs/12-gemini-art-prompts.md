@@ -3265,3 +3265,88 @@ Match the colours and the painterly style of the attached reference character, b
 ```
 Match the colours and the painterly style of the attached reference character, but draw ONLY a light effect, not the character: a soft round jewel-toned glow: warm gold light with faint sapphire blue, ruby red and emerald green glints and fine floating gold dust around an empty centre. Everything fades smoothly to pure black toward the edges, with no hard edge and no visible shape outline. The middle stays an empty soft glow (a character will stand there). No character, no bug, no objects. No frames, no circles, no borders, no ring outline, no sun rays, no straight light beams, no text. Solid pure BLACK #000000 background. Square 1024x1024.
 ```
+
+## Часть 24. Легендарные наряды без арта (444–452)
+
+Каждый промпт в новом чате. Приложи мастер-кадр базового вида (он указан в заголовке). Это только мастер-кадр: позы шага и укуса не нужны, игра покачивает картинку сама.
+
+### 444. Наряд «Витражная пчела»: мастер (приложи bee_master.png)
+Сохрани как: `leg_stained_bee_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a stained-glass cathedral bee: the body and wings are made of glowing stained-glass panes in ruby red, cobalt blue, golden yellow and emerald green, separated by thick dark lead lines (#2B2B2B), light shining through the wings.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the character.
+```
+
+### 445. Наряд «Фарфоровая гусеница»: мастер (приложи caterpillar_master.png)
+Сохрани как: `leg_porcelain_caterpillar_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a porcelain caterpillar: glossy white porcelain body (#F7F7F2) hand-painted with cobalt-blue (#1F3C88) Delft/Gzhel flowers and swirls on every segment, a thin gold rim line between segments.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the character.
+```
+
+### 446. Наряд «Муравей-дирижёр»: мастер (приложи ant_master.png)
+Сохрани как: `leg_conductor_ant_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a concert conductor ant: glossy black body painted like a tailcoat (#111111) with a crisp white shirt-front pattern on the chest and a tiny gold bow-tie shape painted at the neck, small gold music notes painted on the abdomen.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the character.
+```
+
+### 447. Наряд «Жук-астроном»: мастер (приложи scarab_master.png)
+Сохрани как: `leg_astronomer_scarab_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: an astronomer beetle: deep night-blue shell (#0D1B2A) painted with a brass (#C9A227) star map: thin constellation lines, tiny stars, a crescent moon and three small planets painted on the shell, brass-tipped antennae.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the character.
+```
+
+### 448. Наряд «Ледяной усач»: мастер (приложи longhorn_master.png)
+Сохрани как: `leg_ice_longhorn_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: an ice longhorn beetle: translucent pale-ice body (#E8F6FF, #9AD0F5) with white frost patterns and tiny snowflakes painted on the shell, frosted icy tips on the long antennae.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the character.
+```
+
+### 449. Наряд «Нефритовый дракон»: мастер (приложи caterpillar_master.png)
+Сохрани как: `leg_jade_dragon_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a jade dragon caterpillar: polished jade-green body (#00A86B) with golden (#D4AF37) dragon-scale pattern on each segment, red (#C1121F) and gold cloud-swirl decorations, small golden whisker-like tips on the antennae.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the character.
+```
+
+### 450. Наряд «Скарабей фараона»: мастер (приложи scarab_master.png)
+Сохрани как: `leg_pharaoh_scarab_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a pharaoh scarab: lapis-lazuli blue shell (#26619C) inlaid with gold (#D4AF37) Egyptian patterns, a golden sun disc painted at the top of the shell, gold stripes like a nemes headdress pattern on the head.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the character.
+```
+
+### 451. Наряд «Кувшинковая пчела Моне»: мастер (приложи bee_master.png)
+Сохрани как: `leg_monet_bee_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: an impressionist Monet bee: the body is painted with visible soft impressionist brush strokes in water-lily pond colors: soft blue (#7FB3D5), sage green (#A9DFBF) and pale peach-rose (#F5B7B1) water-lily dabs, wings like soft blue watercolor with a tiny lily flower painted on the abdomen.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the character.
+```
+
+### 452. Наряд «Тепличная пчёлка»: мастер (приложи bee_master.png)
+Сохрани как: `leg_greenhouse_bee_master.png`
+
+```
+Edit the attached character. Recolor and repaint ONLY its surface: colors, patterns and small decorations. The outline must stay identical: same pose and view as in the attached image, same silhouette, body proportions, eye shape, size and position, so it can reuse the same animation. Do not make it stand up, do not add arms, hands, clothes, scarves or new body parts. Keep the tool belt with the paintbrush if the original has it. New look: a greenhouse garden bee: fresh leaf-green stripes (#7BC47F) instead of black, warm sunny yellow (#FFE066), tiny pastel cherry-blossom petals painted on the abdomen, wings with soft green leaf veins.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the character.
+```
