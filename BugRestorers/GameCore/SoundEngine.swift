@@ -57,6 +57,8 @@ final class SoundEngine {
     private var starBuffers: [AVAudioPCMBuffer] = []
     private var coinTickBuffers: [AVAudioPCMBuffer] = []
     private var comboBuffers: [AVAudioPCMBuffer] = []
+    /// Update 1.1: the combo pop, one buffer per semitone 0...8 above A5.
+    private var comboPopBuffers: [AVAudioPCMBuffer] = []
     private var lastPlayed: [String: TimeInterval] = [:]
     private var started = false
     private var suspended = false
@@ -166,6 +168,13 @@ final class SoundEngine {
     func playComboUp(_ multiplier: Int) {
         guard !comboBuffers.isEmpty else { return }
         schedule(comboBuffers[max(0, min(comboBuffers.count - 1, multiplier - 1))], volume: 0.8)
+    }
+
+    /// Update 1.1: every combo step (good move in a row) pops one semitone higher: step 1 = A5, step 9+ = F6 (+8).
+    func playComboPop(step: Int) {
+        guard !comboPopBuffers.isEmpty, notTooSoon("comboPop") else { return }
+        let k = max(0, min(comboPopBuffers.count - 1, step - 1))
+        schedule(comboPopBuffers[k], volume: 0.7)
     }
 
     /// Lowers the music to 25% for `seconds` (+0.3 s), then brings it back over 0.4 s.
@@ -492,6 +501,17 @@ final class SoundEngine {
                 let a: Double = self.bell(f, t, decay: 30) * 0.5
                 let b: Double = self.bell(f * 1.5, t - 0.03, decay: 22) * 0.35
                 return a + b
+            }
+        }
+        // Bubble pop: a sine whose pitch drops fast from 1.6x to the note, 120 ms, plus a tiny click on the attack.
+        comboPopBuffers = (0...8).compactMap { (k: Int) -> AVAudioPCMBuffer? in
+            let f: Double = 880 * pow(2.0, Double(k) / 12.0)
+            return render(0.12) { t, _ in
+                // integral of f * (1 + 0.6 e^(-60 t))
+                let phase: Double = 2 * Double.pi * f * (t + 0.01 * (1 - exp(-t * 60)))
+                let body: Double = sin(phase) * exp(-t * 32) * min(1, t * 900)
+                let click: Double = sin(2 * Double.pi * f * 3 * t) * exp(-t * 400) * 0.25
+                return (body + click) * 0.55
             }
         }
         comboBuffers = [523.25, 659.25, 783.99, 1_046.5, 1_318.5].compactMap { (f: Double) -> AVAudioPCMBuffer? in

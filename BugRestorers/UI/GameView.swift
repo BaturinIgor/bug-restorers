@@ -366,9 +366,12 @@ final class GameController: ObservableObject {
         let after = combo.after(cells: cells, threshold: goodThreshold, species: species)
         combo = after
         comboAt[session.moves] = after
+        // Update 1.1: each combo step pops a semitone higher (up to +8).
+        if after.streak > before.streak { SoundEngine.shared.playComboPop(step: after.streak) }
         if after.mult > before.mult {
             comboPulse += 1
-            SoundEngine.shared.playComboUp(after.mult)
+            // after the pop, so the two do not blur into one
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) { SoundEngine.shared.playComboUp(after.mult) }
             Haptics.shared.light()
         } else if after.mult < before.mult && before.mult >= 2 {
             comboBreak += 1
