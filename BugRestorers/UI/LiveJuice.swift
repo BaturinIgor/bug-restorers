@@ -354,3 +354,69 @@ struct MenuHop: ViewModifier {
             }
     }
 }
+
+// MARK: - Restore wave
+
+/// Update 1.1: the colour wave of a restoration. While a grime wipe runs (`progress` 0 -> 1, left to right), a
+/// warm band trailing the wipe edge makes the freshly cleaned paint glow (overlay blend: colours pop, nothing is
+/// painted on top) and painted sparkles (it_sparkle PNG) twinkle up where the edge passes. Animatable: SwiftUI
+/// drives it with the wipe's own animation (no TimelineView); invisible at rest and under Reduce Motion.
+struct RestoreWave: View, Animatable {
+    var progress: CGFloat
+    var sparkles: Int = 12
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let band = max(24, w * 0.38)
+            let live = !reduceMotion && progress > 0.001 && progress < 0.999
+            if live {
+                ZStack(alignment: .topLeading) {
+                    LinearGradient(colors: [Color(hex: "#FFD36B").opacity(0), Color(hex: "#FFD36B").opacity(0.55),
+                                            Color(hex: "#FFF6D8").opacity(0.75), Color(hex: "#FF9E6B").opacity(0.45),
+                                            Color(hex: "#FF9E6B").opacity(0)],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: band, height: h)
+                        // trails the wipe edge: the glow sits on the paint that was just cleaned
+                        .position(x: w * progress - band * 0.35, y: h / 2)
+                        .blendMode(.overlay)
+                        // fades in at the start and out at the end of the sweep
+                        .opacity(Double(min(1, progress * 6, (1 - progress) * 6)))
+                    sparkleLayer(width: w, height: h)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func sparkleLayer(width w: CGFloat, height h: CGFloat) -> some View {
+        let ui = UIKitArt.image("it_sparkle")
+        let p = progress
+        let n = sparkles
+        return Canvas { ctx, _ in
+            guard let ui, n > 0 else { return }
+            let img = ctx.resolve(Image(uiImage: ui))
+            for i in 0..<n {
+                let nx = (CGFloat(i) + 0.2 + 0.6 * BoardRenderer.noise(i, 17, 5)) / CGFloat(n)
+                let age = (p - nx) / 0.2
+                guard age >= 0, age < 1 else { continue }
+                let k = sin(Double(age) * .pi)
+                let s = (8 + 12 * BoardRenderer.noise(i, 3, 29)) * CGFloat(0.5 + 0.5 * k)
+                let x = w * nx
+                let y = h * (0.1 + 0.8 * BoardRenderer.noise(i, 11, 7)) - 14 * age
+                var c = ctx
+                c.opacity = k
+                c.translateBy(x: x, y: y)
+                c.rotate(by: .degrees(Double(age) * 90))
+                c.draw(img, in: CGRect(x: -s / 2, y: -s / 2, width: s, height: s))
+            }
+        }
+    }
+}

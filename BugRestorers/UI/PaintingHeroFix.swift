@@ -215,6 +215,10 @@ struct WinWholePainting: View {
                     .frame(width: cur.width, height: cur.height)
                     .offset(x: cur.minX, y: cur.minY)
                     .shadow(color: Theme.goldLight.opacity(0.8), radius: 4)
+                // Update 1.1: colour wave + sparkles over the fragment as it comes clean.
+                RestoreWave(progress: wipe, sparkles: 8)
+                    .frame(width: cur.width, height: cur.height)
+                    .offset(x: cur.minX, y: cur.minY)
                 SweepBand(progress: wipe, bandWidth: 8, color: Color(hex: "#FFF3B0"))
                     .frame(width: cur.width, height: cur.height)
                     .offset(x: cur.minX, y: cur.minY)

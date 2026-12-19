@@ -189,6 +189,9 @@ struct PaintingCompleteView: View {
             PaintingGrimeVeil(strength: 1.25)
                 .frame(width: pw, height: ph)
                 .mask(WipeRemainderShape(progress: wipe))
+            // Update 1.1: colour wave + sparkles behind the wipe edge.
+            RestoreWave(progress: wipe, sparkles: 16)
+                .frame(width: pw, height: ph)
             // Bright edge of the wipe.
             SweepBand(progress: wipe, bandWidth: 12, color: Color(hex: "#FFF3B0"))
                 .frame(width: pw, height: ph)
