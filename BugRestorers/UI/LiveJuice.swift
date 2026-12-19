@@ -1,0 +1,356 @@
+//
+//  LiveJuice.swift
+//  UI
+//
+//  Update 1.1 "living game" (Igor, Dec 19: "everything shines, pulses, jumps: the game feels alive").
+//  - Rewards fly into the HUD: every coin / gem grant outside a level (daily reward, tasks, passes, purchases,
+//    chests, events...) sends a flock of the real coin / gem PNGs from where the player tapped to the HUD
+//    counter; the counter hops on each landing and its number ticks up (`RewardFlight`, `RewardFlightHost`).
+//    The counter is shown above popups / full-screen pages while its flight runs (a copy at the exact HUD spot),
+//    so the coins never fly into a hidden counter.
+//  - `TouchTracker`: one non-blocking window gesture recognizer that remembers the last touch-down (the flight's
+//    start) and posts `TouchTracker.touchDown` (the idle hint on the board stops on any touch).
+//  - `FlightTargetKey` / `flightTarget(in:)`: where a local flight lands (win screen coin counter, pack star meter).
+//  - `MenuHop`: a small bounce every ~4 s for the single most important claimable menu button.
+//  Reduce Motion: no flights, no hops; the numbers still change.
+//
+
+import SwiftUI
+import UIKit
+import UIKit.UIGestureRecognizerSubclass
+
+// MARK: - Local flight targets
+
+/// Centre of the view marked `flightTarget(in:)`, in that named coordinate space.
+struct FlightTargetKey: PreferenceKey {
+    static let defaultValue: CGPoint? = nil
+    static func reduce(value: inout CGPoint?, nextValue: () -> CGPoint?) {
+        value = value ?? nextValue()
+    }
+}
+
+extension View {
+    /// Publishes this view's centre in the coordinate space `space` (`FlightTargetKey`).
+    func flightTarget(in space: String) -> some View {
+        background(GeometryReader { g in
+            let f = g.frame(in: .named(space))
+            Color.clear.preference(key: FlightTargetKey.self, value: CGPoint(x: f.midX, y: f.midY))
+        })
+    }
+}
+
+// MARK: - Touch tracker
+
+/// Remembers the last touch-down anywhere in the app window (window = SwiftUI global coordinates). A gesture
+/// recognizer that never recognizes, never cancels or delays touches and runs alongside every other recognizer,
+/// so scrolling, buttons and the board drag are untouched. Main thread only.
+final class TouchTracker {
+    /// Posted on the main thread on every touch-down.
+    static let touchDown = Notification.Name("TouchTracker.touchDown")
+
+    private(set) static var lastLocation: CGPoint?
+    private(set) static var lastTouchAt: Date = .distantPast
+    private static weak var installedWindow: UIWindow?
+
+    /// The last touch-down, if it happened within `seconds`.
+    static func recentLocation(within seconds: TimeInterval) -> CGPoint? {
+        Date().timeIntervalSince(lastTouchAt) <= seconds ? lastLocation : nil
+    }
+
+    /// Adds the recognizer to the key window once (again if the window changed).
+    static func install() {
+        let windows = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+        guard let window = windows.first(where: { $0.isKeyWindow }) ?? windows.first else { return }
+        guard window !== installedWindow else { return }
+        installedWindow = window
+        let r = TouchDownRecorder()
+        r.onTouch = { p in
+            lastLocation = p
+            lastTouchAt = Date()
+            NotificationCenter.default.post(name: touchDown, object: nil)
+        }
+        window.addGestureRecognizer(r)
+    }
+}
+
+private final class TouchDownRecorder: UIGestureRecognizer, UIGestureRecognizerDelegate {
+    var onTouch: ((CGPoint) -> Void)?
+
+    init() {
+        super.init(target: nil, action: nil)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+        requiresExclusiveTouchType = false
+        delegate = self
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        if let t = touches.first, let v = view { onTouch?(t.location(in: v)) }
+        // Never leaves .possible here; fails when the touch ends so it never blocks anything.
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { state = .failed }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { state = .failed }
+
+    override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        true
+    }
+}
+
+// MARK: - Rewards into the HUD
+
+/// HUD counters a reward can fly into.
+enum HUDCurrency: String, CaseIterable, Hashable {
+    case coins, gems
+
+    var sprite: FlightSprite { self == .coins ? .coin : .gem }
+}
+
+@MainActor
+final class RewardFlight: ObservableObject {
+    static let shared = RewardFlight()
+
+    struct Flight: Identifiable {
+        let id = UUID()
+        let currency: HUDCurrency
+        let count: Int
+        let from: CGPoint
+        let to: CGPoint
+        let start: Date
+    }
+
+    struct Anchor: Equatable {
+        var frame: CGRect
+        var size: CGFloat
+        var token: UUID
+    }
+
+    @Published private(set) var flights: [Flight] = []
+    /// Granted but not landed yet: the HUD shows `balance - held` so the number ticks up as the coins land.
+    @Published private(set) var held: [HUDCurrency: Int] = [:]
+    /// Bumped on landings: the counter hops (`hudHop`).
+    @Published private(set) var hops: [HUDCurrency: Int] = [:]
+    /// Counters drawn above every screen while their flight runs (`RewardFlightHost`).
+    @Published private(set) var ghosts: Set<HUDCurrency> = []
+    /// HUD counter frames (global), set by the top bar. Not published: read when a flight starts.
+    private(set) var anchors: [HUDCurrency: Anchor] = [:]
+    private var ghostUntil: [HUDCurrency: Date] = [:]
+
+    /// Grants that fly. Level coins (the win screen has its own flight), the start bundle, refunds and the
+    /// in-level crumbs do not.
+    private static let flownSources: Set<EarnSource> = [
+        .chest, .ad, .iap, .event, .daily, .album, .other, .vip, .achievement, .pass, .exchange,
+        .museum, .photo, .joker, .gift, .parcel, .boss,
+    ]
+
+    private init() {}
+
+    func shown(_ c: HUDCurrency, balance: Int) -> Int { max(0, balance - (held[c] ?? 0)) }
+
+    func register(_ c: HUDCurrency, frame: CGRect, size: CGFloat, token: UUID) {
+        guard frame.width > 0 else { return }
+        anchors[c] = Anchor(frame: frame, size: size, token: token)
+    }
+
+    func unregister(_ c: HUDCurrency, token: UUID) {
+        if anchors[c]?.token == token { anchors[c] = nil }
+    }
+
+    /// Called by `Economy.earn` for the shared economy.
+    func earned(_ currency: Currency, _ amount: Int, source: EarnSource) {
+        guard amount > 0, Self.flownSources.contains(source) else { return }
+        let c: HUDCurrency
+        switch currency {
+        case .coins: c = .coins
+        case .gems: c = .gems
+        default: return
+        }
+        let router = AppRouter.shared
+        guard let anchor = anchors[c], router.route == .home, router.game == nil, !SnapshotMode.isActive else { return }
+        if Juice.reduceMotion {
+            hops[c, default: 0] += 1
+            return
+        }
+
+        let screen = UIScreen.main.bounds
+        let from = TouchTracker.recentLocation(within: 3) ?? CGPoint(x: screen.midX, y: screen.midY)
+        // The pill's coin / gem icon: 10 pt padding + half the icon (size + 6) from its leading edge.
+        let icon = 10 + (anchor.size + 6) / 2
+        let rtl = CoreLocale.isRightToLeft
+        let to = CGPoint(x: rtl ? anchor.frame.maxX - icon : anchor.frame.minX + icon, y: anchor.frame.midY)
+        let n = Self.spriteCount(amount)
+        let lead = 0.2
+        let start = Date().addingTimeInterval(lead)
+
+        held[c, default: 0] += amount
+        ghostUntil[c] = start.addingTimeInterval(FlyingSprites.duration(count: n) + 0.7)
+        withAnimation(.easeOut(duration: 0.2)) { _ = ghosts.insert(c) }
+        let flight = Flight(currency: c, count: n, from: from, to: to, start: start)
+        flights.append(flight)
+
+        var landed = 0
+        for j in 0..<n {
+            let total = amount * (j + 1) / n
+            let chunk = total - landed
+            landed = total
+            DispatchQueue.main.asyncAfter(deadline: .now() + lead + FlyingSprites.landing(j)) { [weak self] in
+                guard let self else { return }
+                self.held[c] = max(0, (self.held[c] ?? 0) - chunk)
+                if j == 0 || j == n - 1 || j % 2 == 0 { self.hops[c, default: 0] += 1 }
+                SoundEngine.shared.playCoinTick(j)
+                if j % 2 == 0 { Haptics.shared.light() }
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + lead + FlyingSprites.duration(count: n) + 0.1) { [weak self] in
+            self?.flights.removeAll { $0.id == flight.id }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + lead + FlyingSprites.duration(count: n) + 0.75) { [weak self] in
+            guard let self, let until = self.ghostUntil[c], Date() >= until.addingTimeInterval(-0.05) else { return }
+            withAnimation(.easeIn(duration: 0.25)) { _ = self.ghosts.remove(c) }
+        }
+    }
+
+    /// 3 sprites for a handful, up to 10 for a big reward.
+    static func spriteCount(_ amount: Int) -> Int {
+        switch amount {
+        case ..<10: return 3
+        case ..<50: return 5
+        case ..<200: return 7
+        case ..<1000: return 9
+        default: return 10
+        }
+    }
+}
+
+/// Above every screen (RootView): the flights and, while they run, the target counters themselves.
+struct RewardFlightHost: View {
+    @ObservedObject private var flight = RewardFlight.shared
+    @ObservedObject private var economy = Economy.shared
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear
+            ForEach(HUDCurrency.allCases.filter { flight.ghosts.contains($0) }, id: \.self) { c in
+                if let a = flight.anchors[c] {
+                    ghost(c, size: a.size)
+                        .hudHop(c)
+                        .position(x: a.frame.midX, y: a.frame.midY)
+                        .transition(.opacity)
+                }
+            }
+            ForEach(flight.flights) { f in
+                FlyingSprites(count: f.count, from: f.from, to: f.to, start: f.start, sprite: f.currency.sprite, size: 30)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear { TouchTracker.install() }
+    }
+
+    /// The same pill as the top bar (with its "+"), so it sits exactly over the real one.
+    @ViewBuilder private func ghost(_ c: HUDCurrency, size: CGFloat) -> some View {
+        switch c {
+        case .coins:
+            CoinLabel(amount: flight.shown(.coins, balance: economy.coins), size: size, onPlus: {})
+        case .gems:
+            GemLabel(amount: flight.shown(.gems, balance: economy.gems), size: size, onPlus: {})
+        }
+    }
+}
+
+// MARK: - HUD modifiers
+
+private struct HUDAnchorReader: ViewModifier {
+    let currency: HUDCurrency
+    let size: CGFloat
+    @State private var token = UUID()
+
+    func body(content: Content) -> some View {
+        content.background(GeometryReader { g in
+            let f = g.frame(in: .global)
+            Color.clear
+                .onAppear { RewardFlight.shared.register(currency, frame: f, size: size, token: token) }
+                .onChange(of: f) { nf in RewardFlight.shared.register(currency, frame: nf, size: size, token: token) }
+                .onDisappear { RewardFlight.shared.unregister(currency, token: token) }
+        })
+    }
+}
+
+/// Scale 1 -> 1.15 -> 1 (spring) on every landing of a reward flight into this counter.
+private struct HUDHop: ViewModifier {
+    let currency: HUDCurrency
+    @ObservedObject private var flight = RewardFlight.shared
+    @State private var up = false
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(up ? 1.15 : 1)
+            .onChange(of: flight.hops[currency] ?? 0) { _ in
+                withAnimation(.spring(response: 0.16, dampingFraction: 0.45)) { up = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { up = false }
+                }
+            }
+    }
+}
+
+extension View {
+    /// Marks the HUD counter reward flights land on (top bar only).
+    func hudAnchor(_ c: HUDCurrency, size: CGFloat) -> some View { modifier(HUDAnchorReader(currency: c, size: size)) }
+    /// Hops on each landing of a reward flight into `c`.
+    func hudHop(_ c: HUDCurrency) -> some View { modifier(HUDHop(currency: c)) }
+    /// Small bounce every `period` seconds while `active` (claimable menu button). Only one per screen.
+    func menuHop(_ active: Bool, period: Double = 4) -> some View { modifier(MenuHop(active: active, period: period)) }
+}
+
+// MARK: - Menu "new" hop
+
+/// A claimable menu button jumps up 7 pt and lands with a little squash, once every `period` seconds. Driven by a
+/// sleeping task + one-shot SwiftUI springs (no TimelineView, nothing runs between hops); stops off screen, in
+/// the background, when the device is hot (`decorPaused`) and under Reduce Motion.
+struct MenuHop: ViewModifier {
+    var active: Bool
+    var period: Double = 4
+    @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var lift: CGFloat = 0
+    @State private var squash: CGFloat = 1
+    @State private var visible = false
+
+    private var running: Bool {
+        active && visible && !decorPaused && !reduceMotion && scenePhase == .active && !SnapshotMode.isActive
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(x: 2 - squash, y: squash, anchor: .bottom)
+            .offset(y: lift)
+            .onAppear { visible = true }
+            .onDisappear { visible = false }
+            .task(id: running) {
+                guard running else { return }
+                let ns = UInt64(max(1.5, period) * 1_000_000_000)
+                while !Task.isCancelled {
+                    do { try await Task.sleep(nanoseconds: ns) } catch { break }
+                    withAnimation(.easeOut(duration: 0.16)) { lift = -7; squash = 1.04 }
+                    do { try await Task.sleep(nanoseconds: 160_000_000) } catch { break }
+                    withAnimation(.easeIn(duration: 0.14)) { lift = 0; squash = 1 }
+                    do { try await Task.sleep(nanoseconds: 140_000_000) } catch { break }
+                    withAnimation(.spring(response: 0.18, dampingFraction: 0.4)) { squash = 0.94 }
+                    do { try await Task.sleep(nanoseconds: 90_000_000) } catch { break }
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { squash = 1 }
+                }
+                lift = 0
+                squash = 1
+            }
+    }
+}

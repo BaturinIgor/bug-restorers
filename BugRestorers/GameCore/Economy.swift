@@ -406,6 +406,8 @@ final class Economy: ObservableObject {
         }
         Analytics.log(.earnVirtualCurrency(currency: currency.analyticsName, value: amount, source: source.rawValue))
         if case .eventTokens = currency { CoreBus.send(.tokensEarned(amount)) }
+        // Update 1.1: coins / gems granted outside a level fly into the HUD counter (UI/LiveJuice.swift).
+        if self === Economy.shared { RewardFlight.shared.earned(currency, amount, source: source) }
     }
 
     /// Spends currency if affordable. Returns false (and changes nothing) otherwise.

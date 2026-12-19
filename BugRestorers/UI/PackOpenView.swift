@@ -51,6 +51,9 @@ struct PackOpenView: View {
     @State private var tornScale: CGFloat = 1
     @State private var tornOpacity: Double = 1
     @State private var confettiBurst = 0
+    /// Centre of the star meter's icon in "packOpen" space (where the duplicate stars land) and its landing hop.
+    @State private var starTarget: CGPoint?
+    @State private var starHop = false
 
     var body: some View {
         GeometryReader { geo in
@@ -60,8 +63,9 @@ struct PackOpenView: View {
                     if result != nil {
                         // Star meter the duplicate stars fly into
                         HStack(spacing: 5) {
-                            PaintedGlyph(systemName: "star.fill")
-                                .font(.system(size: 18, weight: .heavy))
+                            KitStar(kind: .gold, size: 22)
+                                .flightTarget(in: "packOpen")
+                                .scaleEffect(starHop ? 1.25 : 1)
                             CountingText(value: shownStars, font: Theme.font(17, .heavy), color: Theme.textOnDark)
                         }
                         .padding(.horizontal, 12)
@@ -96,7 +100,7 @@ struct PackOpenView: View {
             if let start = starFlight, !reduceMotion {
                 FlyingSprites(count: starCount,
                               from: CGPoint(x: geo.size.width / 2, y: geo.size.height * 0.38),
-                              to: CGPoint(x: 40, y: 26), start: start, stars: true, size: 26)
+                              to: starTarget ?? CGPoint(x: 40, y: 26), start: start, sprite: .star, size: 26)
                     .zIndex(4)
             }
 
@@ -122,6 +126,10 @@ struct PackOpenView: View {
                     .zIndex(5)
             }
         }
+        }
+        .coordinateSpace(name: "packOpen")
+        .onPreferenceChange(FlightTargetKey.self) { p in
+            if let p { starTarget = p }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .museumBackground("bg_collections")
@@ -727,16 +735,22 @@ struct PackOpenView: View {
             starFlight = Date()
             let base = shownStars
             for j in 0..<n {
-                let arrive = reduceMotion ? 0.08 * Double(j) : 0.08 * Double(j) + 0.6
+                // Lands exactly when FlyingSprites' j-th star reaches the meter (was 0.08 j + 0.6: ticks lagged the stars).
+                let arrive = reduceMotion ? 0.08 * Double(j) : FlyingSprites.landing(j)
                 DispatchQueue.main.asyncAfter(deadline: .now() + arrive) {
                     SoundEngine.shared.playStar(j % 3)
                     Haptics.shared.light()
                     withAnimation(.easeOut(duration: 0.15)) {
                         shownStars = base + Double(item.starsGained) * Double(j + 1) / Double(n)
                     }
+                    guard !reduceMotion else { return }
+                    withAnimation(.spring(response: 0.16, dampingFraction: 0.45)) { starHop = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { starHop = false }
+                    }
                 }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08 * Double(n) + 0.7) { starFlight = nil }
+            DispatchQueue.main.asyncAfter(deadline: .now() + FlyingSprites.duration(count: n) + 0.15) { starFlight = nil }
         }
     }
 

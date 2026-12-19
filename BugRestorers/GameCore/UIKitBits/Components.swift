@@ -358,8 +358,8 @@ struct CoinLabel: View {
             // 99 -> 100 -> 1 000 never resizes the pill.
             ZStack(alignment: .trailing) {
                 Text(CoinLabel.format(8_888)).hidden().accessibilityHidden(true)
-                Text(CoinLabel.format(amount))
-                    .contentTransition(.numericText())
+                // Ticks through the values (reward flights into the HUD land coin by coin).
+                CompactCountingText(value: Double(amount), font: Theme.display(size), color: Theme.textOnDark)
             }
                 .font(Theme.display(size))
                 .foregroundColor(Theme.textOnDark)
@@ -496,8 +496,8 @@ struct GemLabel: View {
             // 99 -> 100 -> 1 000 never resizes the pill.
             ZStack(alignment: .trailing) {
                 Text(CoinLabel.format(8_888)).hidden().accessibilityHidden(true)
-                Text(CoinLabel.format(amount))
-                    .contentTransition(.numericText())
+                // Ticks through the values (reward flights into the HUD land coin by coin).
+                CompactCountingText(value: Double(amount), font: Theme.display(size), color: Theme.textOnDark)
             }
                 .font(Theme.display(size))
                 .foregroundColor(Theme.textOnDark)
@@ -681,6 +681,8 @@ struct Badge: View {
 /// VIP members get a gold frame and a crown badge. `onGemsTap` defaults to `onCoinsTap`.
 struct TopBar: View {
     @ObservedObject private var economy = Economy.shared
+    /// Reward flights into the counters (UI/LiveJuice.swift): the numbers wait for the coins to land.
+    @ObservedObject private var flight = RewardFlight.shared
     var onCoinsTap: () -> Void = {}
     var onLivesTap: () -> Void = {}
     var onSettingsTap: (() -> Void)? = nil
@@ -727,11 +729,15 @@ struct TopBar: View {
             // Round 3 (progressive shop): the gem counter appears with the Gems tab (or once the player has gems).
             if economy.gems > 0 || (RemoteConfigService.shared.json(.shopRevealLevels, as: ShopReveal.self) ?? ShopReveal())
                 .gemsOpen(maxLevel: economy.maxLevel) {
-                GemLabel(amount: economy.gems, size: size, onPlus: gemsTap)
+                GemLabel(amount: flight.shown(.gems, balance: economy.gems), size: size, onPlus: gemsTap)
+                    .hudAnchor(.gems, size: size)
+                    .hudHop(.gems)
                     .onTapGesture { gemsTap() }
                     .infoTip(L("tip.gems"), title: L("common.gems"), id: "gems", longPress: true)
             }
-            CoinLabel(amount: economy.coins, size: size, onPlus: onCoinsTap)
+            CoinLabel(amount: flight.shown(.coins, balance: economy.coins), size: size, onPlus: onCoinsTap)
+                .hudAnchor(.coins, size: size)
+                .hudHop(.coins)
                 .onTapGesture { onCoinsTap() }
                 .infoTip(L("tip.coins"), title: L("tip.coins.title"), id: "coins", longPress: true)
             if let onSettingsTap {

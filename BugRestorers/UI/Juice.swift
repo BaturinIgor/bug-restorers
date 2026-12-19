@@ -671,48 +671,77 @@ struct SparkBurst: View {
     }
 }
 
-/// Coins (or stars) flying along arcs from `from` to `to` in this view's space: one every 60 ms,
-/// 550 ms each (win screen coins, duplicate card stars). Remove the view when the flight is over.
+/// Which painted PNG a flight carries (the same pictures as the HUD counters: `CoinIcon` / `GemIcon` / `KitStar`).
+enum FlightSprite: Equatable {
+    case coin, gem, star
+
+    var art: String {
+        switch self {
+        case .coin: return "it_coin"
+        case .gem: return "it_gem"
+        case .star: return "ui_star_gold"
+        }
+    }
+    /// The PNGs have a little transparent margin; draw them this much larger than `size` (as CoinIcon / GemIcon).
+    var artScale: CGFloat { self == .gem ? 1.2 : 1.15 }
+}
+
+/// Coins / gems / stars flying as a flock along arcs from `from` to `to` in this view's space: one every 60 ms,
+/// 550 ms each (win screen coins, duplicate card stars, rewards into the HUD). Every sprite is the real PNG
+/// (Igor's rule: no art drawn in code). Remove the view when the flight is over.
 struct FlyingSprites: View {
     let count: Int
     let from: CGPoint
     let to: CGPoint
     let start: Date
-    var stars = false
+    var sprite: FlightSprite = .coin
     var size: CGFloat = 24
 
-    static func duration(count: Int) -> Double { Double(max(0, count - 1)) * 0.06 + 0.55 }
+    init(count: Int, from: CGPoint, to: CGPoint, start: Date, stars: Bool = false, sprite: FlightSprite? = nil,
+         size: CGFloat = 24) {
+        self.count = count
+        self.from = from
+        self.to = to
+        self.start = start
+        self.sprite = sprite ?? (stars ? .star : .coin)
+        self.size = size
+    }
+
+    static let stagger = 0.06
+    static let travel = 0.55
+    static func duration(count: Int) -> Double { Double(max(0, count - 1)) * stagger + travel }
+    /// Seconds after `start` when sprite `j` lands.
+    static func landing(_ j: Int) -> Double { Double(j) * stagger + travel }
 
     /// Set once the last sprite has landed (or the view left the screen): the timeline pauses (review 9: it ran at
     /// 60 fps for as long as the view stayed in the hierarchy).
     @State private var finished = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: finished)) { tl in
+        let ui = UIKitArt.image(sprite.art)
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: finished)) { tl in
             Canvas { ctx, _ in
+                guard let ui else { return }
+                let img = ctx.resolve(Image(uiImage: ui))
                 let t = tl.date.timeIntervalSince(start)
                 for j in 0..<count {
-                    let u = (t - Double(j) * 0.06) / 0.55
+                    let u = (t - Double(j) * FlyingSprites.stagger) / FlyingSprites.travel
                     guard u >= 0, u < 1 else { continue }
                     let e = CGFloat(Juice.easeInOut(u))
+                    // A flock, not a queue: every sprite takes its own arc (alternating sides, varied bulge).
                     let side: CGFloat = j % 2 == 0 ? -1 : 1
                     let ctrl = CGPoint(x: (from.x + to.x) / 2 + side * CGFloat(30 + (j * 17) % 50),
-                                       y: min(from.y, to.y) - 70)
+                                       y: min(from.y, to.y) - 70 - CGFloat((j * 23) % 40))
                     let x = (1 - e) * (1 - e) * from.x + 2 * (1 - e) * e * ctrl.x + e * e * to.x
                     let y = (1 - e) * (1 - e) * from.y + 2 * (1 - e) * e * ctrl.y + e * e * to.y
-                    let s = size * (1 - 0.35 * e)
-                    if stars {
-                        ctx.fill(Juice.starPath(center: CGPoint(x: x, y: y), radius: s / 2), with: .color(Theme.coin))
-                        ctx.stroke(Juice.starPath(center: CGPoint(x: x, y: y), radius: s / 2), with: .color(Theme.coinDark),
-                                   lineWidth: 1.5)
-                    } else {
-                        let r = CGRect(x: x - s / 2, y: y - s / 2, width: s, height: s)
-                        ctx.fill(Path(ellipseIn: r), with: .linearGradient(Gradient(colors: [Theme.goldLight, Theme.coin, Theme.coinDark]),
-                                                                           startPoint: CGPoint(x: r.minX, y: r.minY),
-                                                                           endPoint: CGPoint(x: r.maxX, y: r.maxY)))
-                        ctx.stroke(Path(ellipseIn: r.insetBy(dx: s * 0.18, dy: s * 0.18)), with: .color(Theme.coinDark),
-                                   lineWidth: 1.2)
-                    }
+                    // Pops in (0.6 -> 1.1 in the first 15 %), then shrinks toward the counter's icon size.
+                    let pop: CGFloat = u < 0.15 ? 0.6 + 0.5 * CGFloat(u / 0.15) : 1.1 - 0.45 * e
+                    let s = size * pop * sprite.artScale
+                    var c = ctx
+                    c.opacity = u < 0.08 ? u / 0.08 : 1
+                    c.translateBy(x: x, y: y)
+                    c.rotate(by: .degrees(Double(side) * 12 * Double(1 - e)))
+                    c.draw(img, in: CGRect(x: -s / 2, y: -s / 2, width: s, height: s))
                 }
             }
         }

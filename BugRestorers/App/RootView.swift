@@ -692,6 +692,10 @@ struct RootView: View {
                 .allowsHitTesting(false)
             }
 
+            // Update 1.1: rewards flying into the HUD counters, above every screen and popup.
+            RewardFlightHost()
+                .zIndex(15_000)
+
             // Tap-to-explain bubbles (UI/InfoTip.swift), above every screen and popup.
             InfoTipHost()
                 .zIndex(20_000)

@@ -38,6 +38,8 @@ struct WinView: View {
     @State private var coinLand = 0
     /// Where the coin reward tile sits (the coins fly from it into the counter).
     @State private var coinTileCenter: CGPoint?
+    /// Centre of the counter's coin icon (the flight lands on the picture, not on a guessed point).
+    @State private var counterIconCenter: CGPoint?
     @State private var flightStart: Date?
     @State private var flightCount = 0
     @State private var settled = false
@@ -194,6 +196,7 @@ struct WinView: View {
                     Spacer()
                     HStack(spacing: 6) {
                         CoinIcon(size: 26)
+                            .flightTarget(in: "win")
                         // Review 8: the HUD number format (12.3K), not "12 345".
                         CompactCountingText(value: shownCoins, font: Theme.display(19), color: Theme.textOnDark)
                     }
@@ -214,14 +217,18 @@ struct WinView: View {
             if let start = flightStart, !reduceMotion {
                 FlyingSprites(count: flightCount,
                               from: coinTileCenter ?? CGPoint(x: geo.size.width / 2, y: geo.size.height * 0.6),
-                              to: CGPoint(x: geo.size.width - 80, y: 26),
+                              to: counterIconCenter ?? CGPoint(x: geo.size.width - 80, y: 26),
                               start: start,
+                              sprite: .coin,
                               size: 30)
             }
         }
         .coordinateSpace(name: "win")
         .onPreferenceChange(WinCoinTileKey.self) { p in
             if let p { coinTileCenter = p }
+        }
+        .onPreferenceChange(FlightTargetKey.self) { p in
+            if let p { counterIconCenter = p }
         }
         }
         .onChange(of: bridge.doubled) { d in
