@@ -114,6 +114,7 @@ final class GameController: ObservableObject {
     @Published private(set) var feastStart: Date?
     private(set) var feastPreset = ""
     private(set) var feastColors: [Color] = []
+    private(set) var feastSkin: SkinDef?
     /// Plaque at the start: "Anthill: +1 ant, +1 bee" / boss mercy (3 s).
     @Published private(set) var startPlaque: String?
     /// Rescue grant toast ("+2 ant, +1 ladybug").
@@ -385,6 +386,7 @@ final class GameController: ObservableObject {
             // Skin feast (doc 10 4.5): the legendary's own finale over the reveal (a flash with Reduce Motion).
             feastPreset = preset
             feastColors = SkinFX.colors(skin)
+            feastSkin = skin
             let start = Date()
             feastStart = start
             // Drop the overlay when the feast is over (its TimelineView otherwise ran at display rate forever).
@@ -973,7 +975,8 @@ struct GameScreen: View {
                 .zIndex(11)
 
             if let start = controller.feastStart {
-                SkinFeastOverlay(preset: controller.feastPreset, colors: controller.feastColors, start: start)
+                SkinFeastOverlay(preset: controller.feastPreset, colors: controller.feastColors, start: start,
+                                 skin: controller.feastSkin)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
                     .zIndex(9)

@@ -234,15 +234,17 @@ struct BoosterBar: View {
     }
 }
 
-/// Squad bug with idle life: a 120 ms blink every 2.5-5.5 s (phase per species) and antennae swinging
-/// +-6 deg at 0.6 Hz. Redraws at 15 fps; static with Reduce Motion.
+/// Squad bug: the painted sprite at rest (Dec 19: no blink frame swap, it jerked; no per-frame redraw). Life comes
+/// from the slot's breathing (SquadSlot, repeatForever scale) and, for a worn skin, a soft halo in its palette
+/// and an occasional shine sweep over the shell (epic+).
 struct IdleSquadBug: View {
     @Environment(\.decorPaused) private var decorPaused
     @Environment(\.decorFPSScale) private var decorFPSScale
+    @Environment(\.scenePhase) private var scenePhase
     let species: Species
-    /// v2: the worn skin (try-on or equipped); drawn with its look overlay.
+    /// v2: the worn skin (try-on or equipped).
     var skin: SkinDef? = nil
-    /// False: drawn at rest (no TimelineView ticks).
+    /// False: drawn at rest (no shine).
     var animated: Bool = true
     @ObservedObject private var album = Album.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -266,28 +268,42 @@ struct IdleSquadBug: View {
         return id
     }
 
+    private var shine: Bool {
+        animated && !reduceMotion && !decorPaused && decorFPSScale >= 1 && scenePhase == .active
+            && !SnapshotMode.isActive && (skin?.rarity ?? .common) >= .epic
+    }
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / (15 * decorFPSScale), paused: reduceMotion || !animated || decorPaused)) { tl in
-            let t = tl.date.timeIntervalSinceReferenceDate
-            let period = 2.5 + 3 * phase
-            let bt = (t + phase * 11).truncatingRemainder(dividingBy: period)
-            let blink: CGFloat = !reduceMotion && bt < 0.12 ? CGFloat(sin(bt / 0.12 * .pi)) : 0
-            let swing: CGFloat = reduceMotion ? 0 : CGFloat(sin(t * 2 * .pi * 0.6 + phase * 6.28)) * 0.105
-            if let sid = Self.spriteId(species: species, skin: skin) {
-                // Build 76 (Igor): the equipped catalog skin was drawn as the vector top-down bug + its look
-                // overlay (starry swirls clipped to an ellipse, crescents that read as a crown) next to the
-                // painted side-view sprites of the other bugs. A skin with painted art now shows its sprite.
-                Canvas { ctx, size in
-                    BugSprites.draw(ctx, id: sid, pose: blink > 0.5 ? "idle_1" : "master",
-                                    // 8% inset: tall skin antennae (starry ant) stayed inside the slot (Igor, build 103)
-                                    in: CGRect(origin: .zero, size: size).insetBy(dx: size.width * 0.08, dy: size.height * 0.08),
-                                    golden: species.isGolden)
+        ZStack {
+            if let skin {
+                SoftGlow(color: SkinFX.glowColor(skin))
+                    .opacity(skin.rarity >= .legendary ? 0.5 : 0.35)
+                    .scaleEffect(0.9)
+            }
+            if let sid = Self.spriteId(species: species, skin: skin), let img = BugSprites.image(sid, pose: "master") {
+                // Build 76 (Igor): a skin with painted art shows its sprite (not the vector bug + drawn overlay).
+                // 8% inset: tall skin antennae (starry ant) stay inside the slot (Igor, build 103).
+                GeometryReader { geo in
+                    img.resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .goldenTint(species.isGolden)
+                        .padding(min(geo.size.width, geo.size.height) * 0.08)
+                        .frame(width: geo.size.width, height: geo.size.height)
                 }
                 .aspectRatio(1, contentMode: .fit)
+                .juiceGlint(shine, period: 3.4 + phase * 1.8, opacity: 0.5)
             } else {
-                BugShape(species: species, art: skin?.art ?? species.currentArt, golden: species.isGolden,
-                         blink: blink, antennaSwing: swing)
+                BugShape(species: species, art: skin?.art ?? species.currentArt, golden: species.isGolden)
+                    .juiceGlint(shine, period: 3.4 + phase * 1.8, opacity: 0.45)
             }
         }
+    }
+}
+
+private extension View {
+    /// The golden-bug look of BugSprites.draw(golden:) for a SwiftUI sprite image.
+    @ViewBuilder func goldenTint(_ on: Bool) -> some View {
+        if on { self.saturation(0.35).colorMultiply(Theme.goldLight) } else { self }
     }
 }

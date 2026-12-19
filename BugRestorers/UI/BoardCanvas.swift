@@ -776,7 +776,7 @@ enum BoardRenderer {
                 g.opacity = 0.6 * Double(1 - CGFloat(j) / 7)
                 let d = cell * 0.35 * (1 - CGFloat(j) / 8)
                 g.fill(Path(ellipseIn: CGRect(x: q.x - d / 2, y: q.y - d / 2, width: d, height: d)),
-                       with: .color(j % 2 == 0 ? Theme.accent : Theme.coin))
+                       with: .color(j % 2 == 0 ? SkinFX.color(anim.skin, 1, Theme.accent) : SkinFX.color(anim.skin, 0, Theme.coin)))
             }
         }
         let dive = scales[k] + (scales[k + 1] - scales[k]) * u
@@ -829,8 +829,10 @@ enum BoardRenderer {
         }
         // Painted sprite (side view): no full rotation, the bug faces left/right by its heading,
         // leans a little up/down, walks with run frames and bites with bite frames.
-        if let sid = BugSprites.id(species: anim.species, skin: anim.skin),
-           !(run.egg && t < EatAnimation.approach * 0.85) {
+        // A skin without its own painted art wears the species sprite tinted to its shell (no vector bug + drawn
+        // overlay next to the painted ones, Igor Dec 19).
+        if let sp = SkinPainter.sprite(species: anim.species, art: anim.art, skin: anim.skin) {
+            let sid = sp.id
             let flip = dx < -0.5 || (abs(dx) <= 0.5 && pos.x > size.width / 2)
             let lean = max(-0.32, min(0.32, atan2(Double(dy), Double(max(abs(dx), 1))) * 0.45))
             var pose: String
@@ -850,12 +852,16 @@ enum BoardRenderer {
             if run.spin && t < EatAnimation.approach && !Juice.reduceMotion {
                 g.rotate(by: .radians(t / EatAnimation.approach * 2 * .pi))
             }
-            let r = CGRect(x: -s / 2 * dive, y: -s / 2 * dive, width: s * dive, height: s * dive)
+            // Fabergé "egg" run: the bug pops in with a bounce (the code-drawn egg is gone)
+            var pop: CGFloat = 1
+            if run.egg && t < EatAnimation.approach && !Juice.reduceMotion {
+                pop = CGFloat(Juice.backOut(t / EatAnimation.approach))
+            }
+            let r = CGRect(x: -s / 2 * dive * pop, y: -s / 2 * dive * pop, width: s * dive * pop, height: s * dive * pop)
             // vector squash is along the heading (y); the sprite's heading is x
             if BugSprites.draw(g, id: sid, pose: pose, in: r, flip: flip, tilt: .radians(lean),
                                stretch: CGSize(width: sy, height: sx), lift: lift,
-                               hue: anim.skin == nil ? BugSprites.hueShift(species: anim.species, art: anim.art) : .zero,
-                               golden: anim.golden, glow: anim.art.glow) {
+                               hue: sp.hue, golden: anim.golden, glow: anim.art.glow) {
                 return
             }
         }
@@ -863,14 +869,6 @@ enum BoardRenderer {
             c.rotate(by: .radians(t / EatAnimation.approach * 2 * .pi))
         }
         c.scaleBy(x: sx * dive, y: sy * dive)
-        if run.egg && t < EatAnimation.approach * 0.85 {
-            // Faberge egg rolling in, opens on arrival
-            let e = CGRect(x: -s * 0.3, y: -s * 0.38, width: s * 0.6, height: s * 0.76)
-            c.fill(Path(ellipseIn: e), with: .linearGradient(Gradient(colors: [Theme.goldLight, SkinFX.color(anim.skin, 0, Theme.coin), Theme.goldDark]),
-                                                           startPoint: CGPoint(x: e.minX, y: e.minY), endPoint: CGPoint(x: e.maxX, y: e.maxY)))
-            c.stroke(Path(ellipseIn: e), with: .color(Theme.goldDark), lineWidth: 1.2)
-            return
-        }
         if anim.skin != nil {
             SkinPainter.draw(c, in: CGRect(x: -s / 2, y: -s / 2, width: s, height: s), species: anim.species,
                              art: anim.art, skin: anim.skin, legPhase: run.glide ? 0 : t * 26, golden: anim.golden,

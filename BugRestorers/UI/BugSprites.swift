@@ -94,10 +94,9 @@ enum BugSprites {
         jaw > 0.66 ? "bite_0" : (jaw > 0.33 ? "bite_1" : "bite_2")
     }
 
-    /// Idle: master with a blink (idle_1) for 0.12 s every ~3.7 s.
-    static func idlePose(_ t: Double, seed: Double = 0) -> String {
-        (t + seed).truncatingRemainder(dividingBy: 3.7) < 0.12 ? "idle_1" : "master"
-    }
+    /// Idle pose: always the master frame. Dec 19 (Igor): swapping to the `idle_1` blink frame for 0.12 s read
+    /// as a jerk; idle life is motion of the whole sprite (breathing / sway transforms) instead.
+    static func idlePose(_ t: Double, seed: Double = 0) -> String { "master" }
 
     // MARK: Colour variants (album card looks)
 
@@ -164,29 +163,23 @@ enum BugSprites {
     }
 }
 
-/// A sprite bug as a SwiftUI view with idle blink; falls back to the vector `BugShape`.
+/// A sprite bug as a SwiftUI view (master frame, or a fixed `pose`); falls back to the vector `BugShape`.
+/// Static: no blink frame swap (it jerked), so no TimelineView either. `animated` is kept for callers.
 struct SpriteBugView: View {
-    @Environment(\.decorPaused) private var decorPaused
-    @Environment(\.decorFPSScale) private var decorFPSScale
     let species: Species
     var art: CardArt? = nil
     var skin: SkinDef? = nil
     var golden: Bool = false
     var pose: String? = nil
     var animated = true
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if let id = BugSprites.id(species: species, skin: skin) {
             let look = art ?? species.defaultArt
-            TimelineView(.animation(minimumInterval: 1.0 / (12 * decorFPSScale), paused: reduceMotion || !animated || pose != nil || decorPaused)) { tl in
-                Canvas { ctx, size in
-                    let t = tl.date.timeIntervalSinceReferenceDate
-                    let p = pose ?? (animated && !reduceMotion ? BugSprites.idlePose(t, seed: Double(species.rawValue.count)) : "master")
-                    BugSprites.draw(ctx, id: id, pose: p, in: CGRect(origin: .zero, size: size),
-                                    hue: skin == nil ? BugSprites.hueShift(species: species, art: look) : .zero,
-                                    golden: golden, glow: look.glow)
-                }
+            Canvas { ctx, size in
+                BugSprites.draw(ctx, id: id, pose: pose ?? "master", in: CGRect(origin: .zero, size: size),
+                                hue: skin == nil ? BugSprites.hueShift(species: species, art: look) : .zero,
+                                golden: golden, glow: look.glow)
             }
             .aspectRatio(1, contentMode: .fit)
             .accessibilityLabel(Text(species.displayName))

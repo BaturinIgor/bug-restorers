@@ -498,7 +498,7 @@ struct BugShape: View {
         Canvas { ctx, size in
             let rect = CGRect(origin: .zero, size: size)
             if BugSprites.has(species.rawValue),
-               BugSprites.draw(ctx, id: species.rawValue, pose: blink > 0.5 ? "idle_1" : "master", in: rect,
+               BugSprites.draw(ctx, id: species.rawValue, pose: "master", in: rect,   // no blink frame swap (jerked)
                                hue: BugSprites.hueShift(species: species, art: look), golden: golden, glow: look.glow) {
                 return
             }
