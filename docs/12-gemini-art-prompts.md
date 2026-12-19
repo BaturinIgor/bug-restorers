@@ -3149,3 +3149,119 @@ STYLE: exactly the same style as the attached icon sheet: cute cozy mobile-game 
 A sheet of 12 separate game UI icons on a 4x3 grid with wide magenta gaps, each icon centered in its cell, same size and same light: 1) a small blue sleeping cap with three little "z"-shaped puffs of cloud, 2) two stacked square tiles, one slightly offset on top of the other, 3) a small pile of brown biscuit crumbs, 4) a fuzzy green mold spot with tiny spores, 5) a grey stone block with cracks, 6) a thick golden arrow pointing down, 7) a TV-like film clapperboard crossed by a red prohibition circle (no ads), 8) two golden cards fanned with a "x2" sparkle shape (no digits, just two overlapping glowing cards), 9) a small square of checkered marble floor tiles, 10) a rolled-out burgundy carpet with gold tassels, 11) a small golden chevron arrow pointing right, 12) a round cream medallion with a soft grey silhouette of a cute beetle (unknown character).
 BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the icons. No gradient, no floor, no shadow on the background. NO frames, NO circles around the icons (except icon 12, which is a medallion itself).
 ```
+
+## Часть 23. Живые платные жуки: частицы и ауры скинов (427–443, Dec 19)
+
+Игорь: анимация платных жуков выглядела плохо, потому что эффекты (шестерёнки, пламя, бриллианты, завитки, стрелки часов) рисовались кодом поверх арта. Код теперь двигает только сам арт (дыхание, покачивание, блик, мягкое свечение, прыжок у легендарных), а частицы на поле сделаны из нарисованной искорки кита, окрашенной в палитру скина. Эти картинки делают каждого легендарного жука узнаваемым: игра подхватывает их сама, когда файл появится в `UIArt`.
+
+Как собрать: сохранить ответ Gemini в `art/raw/<имя>.png` и запустить `python3 -I tools/build_skin_fx.py` (частицы на маджента-фоне вырезаются, ауры на чёрном фоне получают прозрачность по яркости).
+
+Каждый промт: новый чат, приложить мастер-арт этого жука (`BugRestorers/Resources/Sprites/<id>_master.png`) как образец стиля.
+
+**Частицы скинов (укус, след, финальный салют): маленький предмет на маджента-фоне**
+
+### 427. Частица: Звёздный муравей → `fx_leg_starry_ant_bit.png`
+Приложи `leg_starry_ant_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small curl of thick swirling night-sky brushstrokes in deep cobalt and ultramarine blue with a tiny glowing lemon-yellow star in its centre, like a single dab cut out of a starry-night oil painting, visible impasto paint texture. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 428. Частица: Заводной усач → `fx_leg_clockwork_longhorn_bit.png`
+Приложи `leg_clockwork_longhorn_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small polished brass clockwork gear cog with eight rounded teeth, tiny rivets and a warm golden highlight, slightly tilted, a little bit of patina in the grooves. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 429. Частица: Хрустальная стрекоза → `fx_leg_crystal_dragonfly_bit.png`
+Приложи `leg_crystal_dragonfly_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small faceted ice-blue crystal shard, clear and glassy, with a soft rainbow refraction glint on one facet and a tiny white sparkle at its tip. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 430. Частица: Гусеница-феникс → `fx_leg_phoenix_caterpillar_bit.png`
+Приложи `leg_phoenix_caterpillar_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small phoenix feather made of living flame: a curved feather shape glowing from golden yellow at the quill to deep orange and crimson at the tip, with two tiny ember sparks. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 431. Частица: Скарабей Фаберже → `fx_leg_faberge_scarab_bit.png`
+Приложи `leg_faberge_scarab_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one tiny Fabergé-style jewel: a glossy oval ruby cabochon set in delicate gold filigree with four tiny white pearls around it, sapphire-blue enamel edge. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 432. Частица: Скарабей-археолог → `fx_leg_archaeologist_scarab_bit.png`
+Приложи `leg_archaeologist_scarab_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small curved terracotta pottery shard with a painted gold and dark-brown stripe pattern (abstract shapes only, no letters, no symbols), a little sandy dust on its edge. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 433. Частица: Пряничная коровка → `fx_leg_gingerbread_ladybug_bit.png`
+Приложи `leg_gingerbread_ladybug_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small gingerbread cookie crumb shaped like a little star with white icing dots and a red sugar sprinkle, baked texture. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 434. Частица: Золотая коровка → `fx_leg_golden_ladybug_bit.png`
+Приложи `leg_golden_ladybug_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small flake of shiny gold leaf, slightly curled, catching a bright warm highlight, with a tiny four-point twinkle on its edge. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 435. Частица: Снежный муравей → `fx_leg_snowflake_ant_bit.png`
+Приложи `leg_snowflake_ant_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small delicate six-pointed snowflake of clear icy crystal, pale blue and white, with a soft frosty sheen. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 436. Частица: Весенняя гусеница → `fx_leg_spring_caterpillar_bit.png`
+Приложи `leg_spring_caterpillar_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small soft cherry-blossom petal, pale pink with a white base and a fresh dewdrop, gently curled. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 437. Частица: Валентинка-коровка → `fx_leg_valentine_ladybug_bit.png`
+Приложи `leg_valentine_ladybug_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small glossy candy heart, deep red with a soft pink highlight and a tiny white sparkle, like a sugar sweet. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+### 438. Частица: Леонардо (мифический) → `fx_myth_leonardo_bit.png`
+Приложи `myth_leonardo_master.png`.
+```
+Match the attached reference exactly: same hand-painted cozy mobile-game style, same palette, same outline weight, same soft cel shading and glossy highlight as this bug character. Draw only a single small game particle that belongs to this character: one small torn scrap of old sepia parchment with faint hand-drawn sketch lines and a tiny sanguine chalk smudge (no letters, no writing), soft curled edge. The object alone, centred, filling about 70% of the square, light from the top-left. No bug, no character, no face. No frames, no circles, no borders, no ring, no medallion, no badge behind it, no shadow on the background, no text. Solid flat pure magenta #FF00FF background everywhere around it, and no magenta or hot pink inside the object. Square 512x512.
+```
+
+**Ауры скинов (мягкое свечение за жуком): свечение на ЧЁРНОМ фоне**
+
+Аура рисуется за жуком в витрине, на пьедестале и при открытии скина, накладывается как свет (чёрное становится прозрачным). Центр должен быть пустым и мягким: там стоит жук.
+
+### 439. Аура: Звёздный муравей → `fx_leg_starry_ant_aura.png`
+Приложи `leg_starry_ant_master.png`.
+```
+Match the colours and the painterly style of the attached reference character, but draw ONLY a light effect, not the character: a soft round glow of swirling night-sky light: deep blue and cobalt swirls of luminous brushstrokes spiralling gently around an empty centre, with a few small yellow star twinkles and a warm lemon-yellow inner light. Everything fades smoothly to pure black toward the edges, with no hard edge and no visible shape outline. The middle stays an empty soft glow (a character will stand there). No character, no bug, no objects. No frames, no circles, no borders, no ring outline, no sun rays, no straight light beams, no text. Solid pure BLACK #000000 background. Square 1024x1024.
+```
+
+### 440. Аура: Заводной усач → `fx_leg_clockwork_longhorn_aura.png`
+Приложи `leg_clockwork_longhorn_master.png`.
+```
+Match the colours and the painterly style of the attached reference character, but draw ONLY a light effect, not the character: a soft round warm brass-golden glow with tiny floating golden light motes and a few faint amber sparkles drifting around an empty centre, like light inside an old pocket watch. Everything fades smoothly to pure black toward the edges, with no hard edge and no visible shape outline. The middle stays an empty soft glow (a character will stand there). No character, no bug, no objects. No frames, no circles, no borders, no ring outline, no sun rays, no straight light beams, no text. Solid pure BLACK #000000 background. Square 1024x1024.
+```
+
+### 441. Аура: Хрустальная стрекоза → `fx_leg_crystal_dragonfly_aura.png`
+Приложи `leg_crystal_dragonfly_master.png`.
+```
+Match the colours and the painterly style of the attached reference character, but draw ONLY a light effect, not the character: a soft round icy glow of pale blue light with delicate prismatic rainbow refraction streaks and tiny white crystal glints around an empty centre. Everything fades smoothly to pure black toward the edges, with no hard edge and no visible shape outline. The middle stays an empty soft glow (a character will stand there). No character, no bug, no objects. No frames, no circles, no borders, no ring outline, no sun rays, no straight light beams, no text. Solid pure BLACK #000000 background. Square 1024x1024.
+```
+
+### 442. Аура: Гусеница-феникс → `fx_leg_phoenix_caterpillar_aura.png`
+Приложи `leg_phoenix_caterpillar_master.png`.
+```
+Match the colours and the painterly style of the attached reference character, but draw ONLY a light effect, not the character: a soft round fiery glow: golden-orange light at the centre fading to crimson, with gentle flame wisps and a few ember sparks rising upward around an empty centre. Everything fades smoothly to pure black toward the edges, with no hard edge and no visible shape outline. The middle stays an empty soft glow (a character will stand there). No character, no bug, no objects. No frames, no circles, no borders, no ring outline, no sun rays, no straight light beams, no text. Solid pure BLACK #000000 background. Square 1024x1024.
+```
+
+### 443. Аура: Скарабей Фаберже → `fx_leg_faberge_scarab_aura.png`
+Приложи `leg_faberge_scarab_master.png`.
+```
+Match the colours and the painterly style of the attached reference character, but draw ONLY a light effect, not the character: a soft round jewel-toned glow: warm gold light with faint sapphire blue, ruby red and emerald green glints and fine floating gold dust around an empty centre. Everything fades smoothly to pure black toward the edges, with no hard edge and no visible shape outline. The middle stays an empty soft glow (a character will stand there). No character, no bug, no objects. No frames, no circles, no borders, no ring outline, no sun rays, no straight light beams, no text. Solid pure BLACK #000000 background. Square 1024x1024.
+```
