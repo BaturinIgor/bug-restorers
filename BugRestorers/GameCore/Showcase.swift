@@ -78,6 +78,8 @@ final class Showcase: ObservableObject {
         let ownedCos = Set(store.state.showcase.ownedCosmetics)
         var out: [ShowcaseItem] = []
         for s in SkinCatalog.all where s.sellable && s.rarity >= .epic {
+            // art pending: not offered; an owner still sees it as owned
+            if SkinCatalog.saleBlocked(s) && !owned.contains(s.id) { continue }
             let rel = releaseDate(month: s.releaseMonth ?? 0)
             guard rel <= now else { continue }
             let key = s.rarity.rawValue
@@ -94,8 +96,8 @@ final class Showcase: ObservableObject {
                                     releasedAt: rel, setId: nil))
         }
         for set in SkinCatalog.sets {
-            let missing = set.skinIds.filter { !owned.contains($0) }
-            guard !missing.isEmpty, missing.count < set.skinIds.count else { continue }
+            let missing = missingSkins(set.id).map(\.id)
+            guard !missing.isEmpty, set.skinIds.contains(where: { owned.contains($0) }) else { continue }
             out.append(ShowcaseItem(id: "set_rest_\(set.id)", kind: .setRest, rarity: .epic,
                                     priceGems: setRestPriceGems(set.id), priceBlestki: setRestPriceBlestki(set.id),
                                     isOwned: false, releasedAt: releaseDate(month: 0), setId: set.id))
@@ -138,6 +140,7 @@ final class Showcase: ObservableObject {
     func buy(_ item: ShowcaseItem, currency: PayCurrency) -> Bool {
         if item.kind == .setRest, let setId = item.setId { return buySetRest(setId, currency: currency) }
         guard !item.isOwned else { return false }
+        if item.kind == .skin, let s = SkinCatalog.skin(item.id), SkinCatalog.saleBlocked(s) { return false }
         let amount: Int
         switch currency {
         case .gems:
@@ -172,6 +175,7 @@ final class Showcase: ObservableObject {
         guard let set = SkinCatalog.sets.first(where: { $0.id == setId }) else { return [] }
         let owned = Set(store.state.ownedSkins)
         return set.skinIds.filter { !owned.contains($0) }.compactMap { SkinCatalog.skin($0) }
+            .filter { !SkinCatalog.saleBlocked($0) }
     }
 
     /// Sum of the missing skins x (1 - set_rest_discount) for gems.

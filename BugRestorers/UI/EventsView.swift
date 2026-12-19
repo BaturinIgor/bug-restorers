@@ -198,7 +198,7 @@ struct EventCard: View {
                                 .font(Theme.font(12, .heavy))
                                 .foregroundColor(Theme.red)
                         } else {
-                            TimerLabel(until: event.end, font: Theme.font(13, .bold), color: Theme.inkSoft)
+                            TimerLabel(until: LiveEvents.shared.displayEnd(event), font: Theme.font(13, .bold), color: Theme.inkSoft)
                         }
                     }
                     if goal > 0 {
@@ -278,7 +278,7 @@ struct EventHeader: View {
         VStack(spacing: 6) {
             ScreenHeader(title: event.theme == nil ? kind.title : event.displayTitle, onBack: onClose)
             if event.end > LiveEvents.shared.now {
-                TimerLabel(until: event.end, prefix: L("events.ends_in"), font: Theme.font(15, .bold), color: Theme.goldLight)
+                TimerLabel(until: LiveEvents.shared.displayEnd(event), prefix: L("events.ends_in"), font: Theme.font(15, .bold), color: Theme.goldLight)
             } else {
                 Text(L("events.finished"))
                     .font(Theme.font(15, .bold))

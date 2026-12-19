@@ -362,15 +362,21 @@ final class GameSession: ObservableObject {
 
     /// Update 1.1: the free idle nudge (`Hint.idle`, no solver search). Does not change state.
     func idleHint() -> HintMove? {
-        guard phase == .playing else { return nil }
+        guard phase == .playing, !idleHintShown else { return nil }
         if expectedSolutionSets == nil { expectedSolutionSets = Hint.expectedSets(level: level) }
-        return Hint.idle(board: board, charges: charges, level: level, expected: expectedSolutionSets ?? [],
-                         prefer: selectedSpecies)
+        let move = Hint.idle(board: board, charges: charges, level: level, expected: expectedSolutionSets ?? [],
+                             prefer: selectedSpecies)
+        if move != nil { idleHintShown = true }
+        return move
     }
+
+    /// Review round 13: the idle nudge is shown at most once per attempt (reset by `restart`).
+    private(set) var idleHintShown = false
 
     /// Restart the level from scratch (bonus charge, pre-selected ladybugs and free undos of this launch are
     /// restored; ladybugs granted during play are lost).
     func restart() {
+        idleHintShown = false
         board = Board(level: level)
         charges = initialCharges
         moves = 0

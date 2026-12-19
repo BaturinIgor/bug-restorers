@@ -422,7 +422,7 @@ private struct MergeEventHeader: View {
             .padding(.horizontal, 14)
             .padding(.top, 6)
             if event.end > LiveEvents.shared.now {
-                TimerLabel(until: event.end, prefix: L("events.ends_in"), font: Theme.font(15, .bold), color: Theme.goldLight)
+                TimerLabel(until: LiveEvents.shared.displayEnd(event), prefix: L("events.ends_in"), font: Theme.font(15, .bold), color: Theme.goldLight)
             } else {
                 Text(L("events.finished"))
                     .font(Theme.font(15, .bold))

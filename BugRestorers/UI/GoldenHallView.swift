@@ -722,7 +722,9 @@ struct GoldenLegendStand: View {
                 .frame(width: side * 1.4, height: side * 1.1)
                 .blendMode(.screen)
             if let skin {
-                SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant)
+                // Review round 13: the walking visitors are the hall's life; the legend on its column stands still
+                // (one living element per screen).
+                SkinBugView(skin: skin, species: Species(rawValue: skin.species) ?? .ant, idle: false)
                     .frame(width: side, height: side)
                     .shadow(color: Theme.goldLight.opacity(0.8), radius: 6)
             } else {

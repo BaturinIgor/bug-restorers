@@ -485,7 +485,7 @@ struct EventTile: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         } else {
-            TimerLabel(until: event.end, font: Theme.font(wide ? 14 : 12, .bold), color: Theme.inkSoft,
+            TimerLabel(until: LiveEvents.shared.displayEnd(event), font: Theme.font(wide ? 14 : 12, .bold), color: Theme.inkSoft,
                        systemImage: UIKitArt.has("ui_badge_clock") ? nil : "clock.fill")
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

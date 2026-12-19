@@ -15,11 +15,8 @@ struct SquadBar: View {
     @ObservedObject var controller: GameController
     @ObservedObject var session: GameSession
     @ObservedObject private var album = Album.shared
-    /// Update 1.1: one shared breathing clock for the whole squad (each bug offsets it by its own phase).
-    @State private var breathe = false
-    @Environment(\.decorFPSScale) private var decorFPSScale
-
-    /// Idle life only while the level runs and nothing covers it (pause, buy prompt); breathing also off in eco.
+    /// Idle life only while the level runs and nothing covers it (pause, buy prompt). Review round 13: the 1.1 squad
+    /// breathing (5 repeatForever loops at display rate for the whole level, ~0.7 pt) was removed for heat.
     private var levelLive: Bool {
         (session.phase == .playing || session.phase == .animating) && !controller.showPause && controller.buyPrompt == nil
     }
@@ -28,7 +25,6 @@ struct SquadBar: View {
         HStack(spacing: 8) {
             ForEach(session.squad) { s in
                 SquadSlot(species: s,
-                          breathe: breathe,
                           charges: session.chargeCount(s),
                           selected: session.selectedSpecies == s,
                           bonus: session.bonusSpecies == s,
@@ -43,8 +39,6 @@ struct SquadBar: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 8)
-        .decorLoop(enabled: levelLive && decorFPSScale >= 1,
-                   start: { breathe = true }, stop: { breathe = false })
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(Color.black.opacity(0.35))
@@ -82,8 +76,6 @@ struct SquadBar: View {
 
 struct SquadSlot: View {
     let species: Species
-    /// Shared breathing state of the squad (SquadBar); this bug breathes 1.5 % with its own phase and tempo.
-    var breathe: Bool = false
     let charges: Int
     let selected: Bool
     let bonus: Bool
@@ -96,20 +88,11 @@ struct SquadSlot: View {
     @State private var hop = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// 1.1-1.4 s per breath and a 0-1.2 s start offset from the species name, so the squad never breathes in sync.
-    private var breathAnimation: Animation {
-        let sum = species.rawValue.unicodeScalars.reduce(0) { $0 + Int($1.value) }
-        let k = Double(sum % 31) / 31
-        return .easeInOut(duration: 1.1 + 0.3 * k).repeatForever(autoreverses: true).delay(1.2 * k)
-    }
-
     var body: some View {
         Button(action: action) {
             VStack(spacing: 2) {
                 IdleSquadBug(species: species, skin: skin, animated: idle)
                     .frame(width: 46, height: 46)
-                    .scaleEffect(x: breathe ? 1.012 : 1, y: breathe ? 1.015 : 1, anchor: .bottom)
-                    .animation(breathe ? breathAnimation : .linear(duration: 0), value: breathe)
                     .scaleEffect(x: hop ? 0.88 : 1, y: hop ? 1.12 : 1, anchor: .bottom)
                     .offset(y: hop ? -12 : 0)
                     .scaleEffect(bouncing ? 1.3 : (selected ? 1.08 : 1))

@@ -358,7 +358,8 @@ struct GoldenLegendPicker: View {
     private var owned: [SkinDef] { economy.ownedSkinDefs.filter { $0.rarity >= .legendary } }
 
     private var lockedGroups: [LegendGroup] {
-        let locked = SkinCatalog.all.filter { $0.rarity >= .legendary && !economy.ownsSkin($0.id) }
+        // art-pending legends are not on sale, so they are not shown as "get it in the showcase" either
+        let locked = SkinCatalog.all.filter { $0.rarity >= .legendary && !economy.ownsSkin($0.id) && !SkinCatalog.saleBlocked($0) }
         var order: [String] = []
         var map: [String: [SkinDef]] = [:]
         for s in locked {

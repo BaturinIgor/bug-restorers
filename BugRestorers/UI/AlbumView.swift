@@ -215,8 +215,24 @@ struct AlbumView: View {
     private func winterTale(size: CGSize) -> some View {
         let cards = album.winterExclusives
         let ownedCount = cards.filter { album.isOwned($0.id) }.count
-        let n = CGFloat(max(1, cards.count))
-        let cardW = max(60, min(130, (size.width - 20 - (n - 1) * 8) / n, (size.height - 70) / 1.36))
+        // Review round 13: the content sits inside the carved frame (its border + 10 pt), so the title, the ring and
+        // the edge cards are never clipped by it on any width (SE 320 pt to iPad). Four cards that would be too small
+        // in one row go into a 2x2 grid.
+        let frameArt = UIKitArt.has("it_frame_silver")
+        let frameW = min(size.width, size.height) * 0.55
+        let inset = (frameArt ? CardFrameArt.border(width: frameW) : 2) + 10
+        let innerW = max(1, size.width - inset * 2)
+        let headerH: CGFloat = 56
+        let innerH = max(1, size.height - inset * 2 - headerH - 10)
+        let gap: CGFloat = 8
+        let n = max(1, cards.count)
+        let rowW = (innerW - CGFloat(n - 1) * gap) / CGFloat(n)
+        let rowCardW = min(130, rowW, innerH / 1.36)
+        let twoRows = n >= 4 && rowCardW < 72
+        let perRow = twoRows ? Int(ceil(Double(n) / 2)) : n
+        let gridW = (innerW - CGFloat(perRow - 1) * gap) / CGFloat(perRow)
+        let cardW = max(1, twoRows ? min(130, gridW, (innerH - gap) / 2 / 1.36) : rowCardW)
+        let rows = cards.collectionPages(of: perRow)
         return VStack(spacing: 10) {
             HStack {
                 Text(CoreLocale.text("event.winter_tale.title", fallback: "Winter Tale"))
@@ -227,25 +243,32 @@ struct AlbumView: View {
                     .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
                 Spacer()
                 CollectionRing(value: Double(ownedCount) / Double(max(1, cards.count)), color: Color(hex: "#7FC8FF"),
-                               size: 46, label: "\(ownedCount)/\(cards.count)")
+                               size: 44, label: "\(ownedCount)/\(cards.count)")
             }
+            .padding(.horizontal, 4)   // clear of the frame's carved corners too
+            .frame(height: headerH)
             Spacer(minLength: 0)
-            HStack(spacing: 8) {
-                ForEach(cards) { card in
-                    let owned = album.isOwned(card.id)
-                    Button {
-                        guard owned else { AppRouter.shared.showToast(L("album.winter_tale.hint")); return }
-                        SoundEngine.shared.play(.cardFlip)
-                        AppRouter.shared.push(.cardDetail(card.id))
-                    } label: {
-                        CardView(card: card, owned: owned, isNew: album.isUnseen(card.id), width: cardW)
+            VStack(spacing: gap) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    HStack(spacing: gap) {
+                        ForEach(row) { card in
+                            let owned = album.isOwned(card.id)
+                            Button {
+                                guard owned else { AppRouter.shared.showToast(L("album.winter_tale.hint")); return }
+                                SoundEngine.shared.play(.cardFlip)
+                                AppRouter.shared.push(.cardDetail(card.id))
+                            } label: {
+                                CardView(card: card, owned: owned, isNew: album.isUnseen(card.id), width: cardW)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                    .buttonStyle(.plain)
                 }
             }
+            .frame(maxWidth: innerW)
             Spacer(minLength: 0)
         }
-        .padding(12)
+        .padding(inset)
         .frame(width: size.width, height: size.height)
         .background {
             // second winter scene (art 281) behind the page; snowy gradient when the art is missing

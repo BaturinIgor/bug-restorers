@@ -15,9 +15,9 @@ on:
         type: choice
         options: [compile, test, screens, testflight]
       marketing_version:
-        description: "Version shown in the store (e.g. 1.0.0)"
+        description: "Version shown in the store (empty = 1.1.0)"
         required: false
-        default: "1.0.0"
+        default: ""
       langs:
         description: "screens: only these languages, comma-separated (empty = all 20)"
         required: false

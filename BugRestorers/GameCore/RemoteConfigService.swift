@@ -185,6 +185,10 @@ enum RCKey: String, CaseIterable {
     case eventTokensToCoins = "event_tokens_to_coins"
     /// Paid gem piggy bank (gem_piggy IAP): per_win, three_star_bonus, cap, min_open, enabled.
     case gemPiggy = "gem_piggy"
+    /// Update 1.1 idle nudge (review round 13): kill switch, last level, delay in seconds.
+    case idleHintEnabled = "idle_hint_enabled"
+    case idleHintMaxLevel = "idle_hint_max_level"
+    case idleHintDelaySec = "idle_hint_delay_s"
 
     /// In-code fallback, identical to RemoteConfigDefaults.plist (except events_schedule,
     /// whose full calendar lives only in the plist / JSON defaults).

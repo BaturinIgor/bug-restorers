@@ -171,6 +171,10 @@ V2 = {
     # ---- Weekly bot league of the Rating tab (GameCore/LeagueModel.swift, Tests/LeagueTests.swift)
     'league': (J, '{"enabled":true,"group_size":30,"base_ref":45,"ref_min":20,"ref_max":400,"ref_weeks":3,"late_join_min":0.3,"tiers":[{"id":"bronze","promote":10,"demote":0,"bots_above":3,"hi":1.5,"lo":0.05,"top":[{"coins":150,"gems":10},{"coins":100,"gems":6},{"coins":80,"gems":4}],"promo":{"coins":60}},{"id":"silver","promote":7,"demote":5,"bots_above":6,"hi":1.7,"lo":0.05,"top":[{"gems":15,"packs":{"common":1}},{"coins":150,"gems":10},{"coins":120,"gems":6}],"promo":{"coins":100}},{"id":"gold","promote":5,"demote":5,"bots_above":6,"hi":1.9,"lo":0.08,"top":[{"gems":20,"packs":{"rare":1}},{"coins":200,"gems":15},{"coins":150,"gems":10}],"promo":{"coins":150,"packs":{"common":1}}},{"id":"ruby","promote":3,"demote":6,"bots_above":5,"hi":2.0,"lo":0.1,"top":[{"gems":30,"packs":{"rare":1}},{"gems":20,"packs":{"common":1}},{"coins":250,"gems":15}],"promo":{"coins":200,"packs":{"common":1}}},{"id":"diamond","promote":0,"demote":7,"bots_above":6,"hi":2.4,"lo":0.12,"top":[{"gems":40,"packs":{"rare":2}},{"gems":30,"packs":{"rare":1}},{"gems":20,"packs":{"rare":1}}],"promo":{}}]}',
                'Weekly league (Rating tab): 30 seats (player + 29 bots), usual week = mean of the last 3 played weeks (base_ref for newcomers), per tier: promote / demote places, bots_above (bots better than a usual week), hi / lo bot strength x usual week, top-3 and promotion rewards'),
+    # ---- Update 1.1 idle nudge (BoardCanvas BoardView, Hint.idle; review round 13): a kill switch and limits
+    'idle_hint_enabled': (B, 'true', 'Update 1.1: soft glow on a good move after idle_hint_delay_s without a touch'),
+    'idle_hint_max_level': (N, '30', 'Idle nudge only up to this level (never on hard / very hard / boss levels, once per attempt)'),
+    'idle_hint_delay_s': (N, '10', 'Seconds without a touch before the idle nudge'),
 }
 
 

@@ -537,11 +537,7 @@ enum BoardRenderer {
         case .crumb:
             let d = tile.width * 0.26
             let coin = CGRect(x: tile.maxX - d * 1.05, y: tile.maxY - d * 1.05, width: d, height: d)
-            c.fill(Path(ellipseIn: coin), with: .linearGradient(Gradient(colors: [Theme.goldLight, Theme.coin, Theme.coinDark]),
-                                                                startPoint: CGPoint(x: coin.minX, y: coin.minY),
-                                                                endPoint: CGPoint(x: coin.maxX, y: coin.maxY)))
-            c.fill(BugPainter.drawSparkleShape(center: CGPoint(x: coin.minX, y: coin.minY), size: d * 0.35),
-                   with: .color(Theme.goldLight))
+            CanvasArt.drawCoin(c, in: coin)   // painted it_coin (review round 13: was a code-drawn disc + sparkle)
         case .none, .frame:
             break
         }
@@ -913,10 +909,7 @@ enum BoardRenderer {
             let rect = CGRect(x: c0.x - d / 2, y: c0.y - cell * 1.8 * u - d / 2, width: d, height: d)
             var c = ctx
             c.opacity = Double(1 - u)
-            c.fill(Path(ellipseIn: rect), with: .linearGradient(Gradient(colors: [Theme.goldLight, Theme.coin, Theme.coinDark]),
-                                                                startPoint: CGPoint(x: rect.minX, y: rect.minY),
-                                                                endPoint: CGPoint(x: rect.maxX, y: rect.maxY)))
-            c.stroke(Path(ellipseIn: rect.insetBy(dx: d * 0.18, dy: d * 0.18)), with: .color(Theme.coinDark), lineWidth: 1)
+            CanvasArt.drawCoin(c, in: rect)
         }
     }
 }
@@ -943,7 +936,18 @@ struct BoardView: View {
     @State private var touchTick = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
-    static let idleHintDelay: Double = 7
+    /// RC `idle_hint_delay_s` (10 s; at least 3).
+    static var idleHintDelay: Double { max(3, Double(RemoteConfigService.shared.int(.idleHintDelaySec))) }
+
+    /// Review round 13: RC switch + level gate (<= idle_hint_max_level, not hard / boss / daily), once per attempt.
+    private var idleHintAllowed: Bool {
+        let rc = RemoteConfigService.shared
+        let n = session.level.id
+        return Hint.idleAllowed(enabled: rc.bool(.idleHintEnabled), levelNumber: n,
+                                maxLevel: rc.int(.idleHintMaxLevel),
+                                hard: session.level.difficulty >= 1 || Economy.shared.isHardLevel(n, difficulty: session.level.difficulty),
+                                boss: Economy.shared.isBossLevel(n), shownThisAttempt: session.idleHintShown)
+    }
 
     /// A popup (buy prompt, more boosters, review ask), the rule tip or the undo pulse is up: no idle nudge
     /// (one pulsing element per screen), and its 7 s timer restarts once they are gone.
@@ -1092,7 +1096,8 @@ struct BoardView: View {
                               playing: session.phase == .playing, hint: controller.hintMove != nil,
                               blocked: idleHintBlocked)) {
                 guard session.phase == .playing, anim == nil, controller.hintMove == nil,
-                      controller.tutorialMove == nil, !idleHintBlocked, !SnapshotMode.isActive else { return }
+                      controller.tutorialMove == nil, !idleHintBlocked, !SnapshotMode.isActive,
+                      idleHintAllowed else { return }
                 do { try await Task.sleep(nanoseconds: UInt64(BoardView.idleHintDelay * 1_000_000_000)) } catch { return }
                 guard session.phase == .playing, controller.anim == nil, controller.hintMove == nil,
                       controller.boosterMode == nil, !controller.showPause, !controller.showWin, !controller.showFail,

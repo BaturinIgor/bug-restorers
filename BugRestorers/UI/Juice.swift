@@ -261,9 +261,7 @@ final class ParticleField: ObservableObject {
             case .dot:
                 c.fill(Path(ellipseIn: CGRect(x: -s / 2, y: -s / 2, width: s, height: s)), with: .color(p.color))
             case .coin:
-                let r = CGRect(x: -s / 2, y: -s / 2, width: s, height: s)
-                c.fill(Path(ellipseIn: r), with: .color(Theme.coin))
-                c.stroke(Path(ellipseIn: r.insetBy(dx: s * 0.18, dy: s * 0.18)), with: .color(Theme.coinDark), lineWidth: 1)
+                CanvasArt.drawCoin(c, in: CGRect(x: -s / 2, y: -s / 2, width: s, height: s))
             }
         }
     }
@@ -386,14 +384,27 @@ struct PeriodicBurst<Content: View>: View {
     let sweep: Double
     @ViewBuilder let content: (Double?) -> Content
     @Environment(\.scenePhase) private var scenePhase
+    /// Review round 13: also stops under popups / covers (RootView `decorPaused`), when hot, in the eco thermal tier
+    /// (`decorFPSScale` < 1), off screen, under Reduce Motion and in SnapshotMode.
+    @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.decorFPSScale) private var decorFPSScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var burstStart: Date?
+    @State private var visible = false
+
+    private var running: Bool {
+        scenePhase == .active && visible && !decorPaused && decorFPSScale >= 1 && !reduceMotion
+            && !SnapshotMode.isActive
+    }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: burstStart == nil)) { tl in
-            content(phase(at: tl.date))
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: burstStart == nil || !running)) { tl in
+            content(running ? phase(at: tl.date) : nil)
         }
-        .task(id: scenePhase == .active) {
-            guard scenePhase == .active else { burstStart = nil; return }
+        .onAppear { visible = true }
+        .onDisappear { visible = false }
+        .task(id: running) {
+            guard running else { burstStart = nil; return }
             let period = max(0.2, self.period)
             while !Task.isCancelled {
                 let now = Date().timeIntervalSinceReferenceDate
@@ -668,6 +679,18 @@ struct SparkBurst: View {
                 }
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// Painted PNGs drawn inside a `Canvas` / `GraphicsContext` (resolved once; review round 13: no code-drawn coins).
+enum CanvasArt {
+    static let coin: Image? = UIKitArt.image("it_coin").map { Image(uiImage: $0) }
+
+    /// Draws the painted coin centred in `rect` (its PNG margin compensated like `CoinIcon`).
+    static func drawCoin(_ ctx: GraphicsContext, in rect: CGRect) {
+        guard let coin else { return }
+        let k = FlightSprite.coin.artScale
+        ctx.draw(coin, in: rect.insetBy(dx: -rect.width * (k - 1) / 2, dy: -rect.height * (k - 1) / 2))
     }
 }
 

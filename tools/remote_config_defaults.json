@@ -1016,6 +1016,27 @@
       },
       "valueType": "JSON",
       "description": "Paid gem piggy bank (gem_piggy $2.99): gems added per level win (+bonus for 3 stars), cap (full), min gems before it can be bought"
+    },
+    "idle_hint_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Update 1.1: soft glow on a good move after idle_hint_delay_s without a touch"
+    },
+    "idle_hint_max_level": {
+      "defaultValue": {
+        "value": "30"
+      },
+      "valueType": "NUMBER",
+      "description": "Idle nudge only up to this level (never on hard / very hard / boss levels, once per attempt)"
+    },
+    "idle_hint_delay_s": {
+      "defaultValue": {
+        "value": "10"
+      },
+      "valueType": "NUMBER",
+      "description": "Seconds without a touch before the idle nudge"
     }
   }
 }

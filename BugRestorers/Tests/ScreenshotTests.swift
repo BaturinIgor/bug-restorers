@@ -56,7 +56,7 @@ final class ScreenshotTests: XCTestCase {
             ("fame", AnyView(FameView())),
             // Audit 4.26: screens CI never captured (where "cheap" screens hide).
             ("events", AnyView(EventsView())),
-            ("race", AnyView(RaceView(event: Self.raceFixture, onClose: {}))),
+            ("race", AnyView(RaceView(event: Self.live(.race, Self.raceFixture), onClose: {}))),
             ("pass", AnyView(PassView(event: Self.live(.pass, Self.passFixture), onClose: {}))),
             onHome("monthly_pass", MonthlyPassView(onClose: {})),
             onHome("out_of_lives", LivesEmptyView(retry: nil, onClose: {})),

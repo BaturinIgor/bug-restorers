@@ -435,20 +435,20 @@ extension SkinFX {
     static func drawBoosterFX(_ ctx: GraphicsContext, booster: BoosterID, anim: EatAnimation, t: Double, cell: CGFloat) {
         guard let first = anim.cells.first else { return }
         if booster == .vacuum {
-            // the 3x3 frame inhales: swirl lines toward its centre
+            // the 3x3 area inhales: painted sparkles spiral into its centre (review round 13: was code-drawn arcs
+            // and a stroked frame)
             let rs = anim.cells.map(\.r), cs = anim.cells.map(\.c)
             let minR = rs.min() ?? first.r, minC = cs.min() ?? first.c
             let rect = CGRect(x: CGFloat(minC) * cell, y: CGFloat(minR) * cell, width: cell * 3, height: cell * 3)
             let k = min(1, t / max(0.01, anim.eatDone))
-            var g = ctx
-            g.opacity = 1 - k * 0.5
-            g.stroke(Path(roundedRect: rect.insetBy(dx: 2, dy: 2), cornerRadius: cell * 0.2), with: .color(Theme.goldLight), lineWidth: 3)
+            let ink = FXInk(SkinFXStyle(skin: nil), preset: "vacuum")
+            let centre = CGPoint(x: rect.midX, y: rect.midY)
             for j in 0..<6 {
-                var arc = Path()
-                let a = t * 9 + Double(j)
-                arc.addArc(center: CGPoint(x: rect.midX, y: rect.midY), radius: cell * (1.3 - 1.1 * CGFloat(k)),
-                           startAngle: .radians(a), endAngle: .radians(a + 1), clockwise: false)
-                g.stroke(arc, with: .color(Color.white.opacity(0.7)), lineWidth: 2)
+                let a = t * 6 + Double(j) * .pi / 3
+                let r = cell * (1.3 - 1.1 * CGFloat(k))
+                let at = CGPoint(x: centre.x + r * CGFloat(cos(a)), y: centre.y + r * CGFloat(sin(a)))
+                ink.draw(ctx, .sparkle, at: at, size: cell * 0.45 * CGFloat(1 - k * 0.4), tint: j, angle: a / (2 * .pi),
+                         opacity: 0.9 * (1 - k * 0.6))
             }
         } else {
             // rainbow: a painted sparkle per cell in the rainbow colours
@@ -726,10 +726,19 @@ struct SkinBugView: View {
             SoftGlow(color: glow)
                 .frame(width: s * 0.92, height: s * 0.92)
             if let aura = SkinFX.fxArt(skin, "aura") {
+                // Review round 13: a soft radial alpha mask (opaque to half the radius, zero by 85 %), so the
+                // flat-cut edges of the aura art never show while it turns.
                 KitImage(name: aura)
                     .frame(width: s * 1.04, height: s * 1.04)
-                    .blendMode(.screen)
                     .rotationEffect(.degrees(sway ? 6 : -6))
+                    .mask(
+                        RadialGradient(gradient: Gradient(stops: [
+                            .init(color: .white, location: 0),
+                            .init(color: .white, location: 0.5),
+                            .init(color: .white.opacity(0), location: 0.85),
+                        ]), center: .center, startRadius: 0, endRadius: s * 0.52)
+                    )
+                    .blendMode(.screen)
             }
         }
         .opacity(running && breath ? min(1, base + 0.22) : base)

@@ -34,13 +34,15 @@ enum TimeFormat {
                 "88:88"]
     }
 
-    /// Badge form for a narrow pill (home event medallion, 68 pt rail): "4d" from two days on, "37h" / "5h" under
-    /// that, "12:34" in the last hour. Never wider than `compactTemplate`, so the pill never ends in "…".
+    /// Badge form for a narrow pill (home event medallion, 68 pt rail): "4d" / "1d" from one day on (the same
+    /// leading unit as `short`, so "1d" on home matches "1d 06h" in the events hub; review round 13: "30h" next to
+    /// "1d 06h" read as two different timers), "5h" under that, "12:34" in the last hour. Never wider than
+    /// `compactTemplate`, so the pill never ends in "…".
     static func compact(_ seconds: Int) -> String {
         let s = max(0, seconds)
         let d = s / 86_400
         let h = s / 3_600
-        if d >= 2 { return String(format: CoreLocale.text("time.d_short", fallback: "%dd"), d) }
+        if d >= 1 { return String(format: CoreLocale.text("time.d_short", fallback: "%dd"), d) }
         if h > 0 { return String(format: CoreLocale.text("time.h_short", fallback: "%dh"), h) }
         return String(format: "%d:%02d", (s % 3_600) / 60, s % 60)
     }

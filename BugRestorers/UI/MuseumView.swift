@@ -451,7 +451,7 @@ struct MuseumView: View {
                 HomeMedallion(art: EventArt.medallionName(e) ?? "med_events", symbol: kind.symbolName, caption: kind.title,
                               // Ticks in its own leaf timeline (was frozen between the 30 s LiveEvents refreshes,
                               // so "12:34" in the last hour stood still); local clock + trusted time left.
-                              timerBadgeUntil: Date().addingTimeInterval(events.timeLeft(e)),
+                              timerBadgeUntil: events.displayEnd(e),
                               badge: events.progress(for: e).seen || !HomeBadgeBudget.allows(.eventSlot) ? .none : .count(1)) {
                     events.markSeen(e)
                     router.push(.event(e.id))

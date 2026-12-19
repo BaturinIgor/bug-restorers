@@ -184,6 +184,15 @@ extension SkinCatalog {
     /// A skins.json skin by id.
     static func catalogSkin(_ id: String) -> SkinDef? { catalogById[id] }
 
+    /// Review round 13: a legendary / mythic skin without its own painted sprite (it would look like the plain
+    /// species with a hue turn). Such a skin is not sold or offered until its art is in; owners keep it.
+    static func artPending(_ s: SkinDef) -> Bool {
+        s.rarity >= .legendary && !BugSprites.datedIds(s.id).contains { BugSprites.has($0) }
+    }
+
+    /// A sellable skin held back from every shop path (showcase, hero, set rest, dream) because its art is pending.
+    static func saleBlocked(_ s: SkinDef) -> Bool { s.sellable && artPending(s) }
+
     /// Every skins.json skin, in file order.
     static var all: [SkinDef] { (SkinsFile.bundled?.skins ?? []).compactMap { catalogById[$0.id] } }
 

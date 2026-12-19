@@ -13,6 +13,10 @@
 //  - `FlightTargetKey` / `flightTarget(in:)`: where a local flight lands (win screen coin counter, pack star meter).
 //  - `MenuHop`: a small bounce every ~4 s for the single most important claimable menu button.
 //  Reduce Motion: no flights, no hops; the numbers still change.
+//  Review round 13: a full-screen overlay (shop, pass, events, achievements... `Overlay.coversRewardFlight`) or a
+//  sheet over RootView is a cover: only the counter hop, no copy of the counter and no sprites. While the app is
+//  inactive (StoreKit sheet, Control Center) new flights wait; in the background pending sprites are dropped and
+//  the counters show the true balance at once.
 //
 
 import SwiftUI
@@ -150,7 +154,47 @@ final class RewardFlight: ObservableObject {
         .museum, .photo, .joker, .gift, .parcel, .boss,
     ]
 
-    private init() {}
+    private init() {
+        let nc = NotificationCenter.default
+        nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { _ in
+            Task { @MainActor in RewardFlight.shared.appInactive = true }
+        }
+        nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            Task { @MainActor in RewardFlight.shared.becameActive() }
+        }
+        nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+            Task { @MainActor in RewardFlight.shared.enteredBackground() }
+        }
+    }
+
+    /// Between willResignActive and didBecomeActive: grants are held (counter keeps the old number) and fly once
+    /// the app is active again.
+    private var appInactive = false
+    /// Bumped when the app goes to the background: landing timers of older flights do nothing.
+    private var generation = 0
+
+    private func becameActive() {
+        appInactive = false
+        guard !pending.isEmpty, !flushScheduled else { return }
+        flushScheduled = true
+        DispatchQueue.main.async { [weak self] in self?.flushPending() }
+    }
+
+    /// Background: drop every flight and pending sprite; the counters show the real balance (nothing is lost,
+    /// `Economy.earn` already saved it).
+    private func enteredBackground() {
+        generation &+= 1
+        pending = [:]
+        held = [:]
+        flights = []
+        ghosts = []
+        ghostUntil = [:]
+    }
+
+    /// A sheet / cover (`coversRewardFlight()`) or a full-screen RootView overlay is over the home HUD.
+    private var covered: Bool {
+        coverCount > 0 || AppRouter.shared.overlays.contains { $0.coversRewardFlight }
+    }
 
     func shown(_ c: HUDCurrency, balance: Int) -> Int { max(0, balance - (held[c] ?? 0)) }
 
@@ -176,7 +220,7 @@ final class RewardFlight: ObservableObject {
         guard anchors[c] != nil, router.route == .home, router.game == nil, !SnapshotMode.isActive else { return }
         // Reduce Motion, or a system sheet / cover over the home screen (Hall of Fame, Greenhouse): no sprites,
         // sound or haptics behind it, only the counter hop.
-        if Juice.reduceMotion || coverCount > 0 {
+        if Juice.reduceMotion || covered {
             hops[c, default: 0] += 1
             return
         }
@@ -184,7 +228,7 @@ final class RewardFlight: ObservableObject {
         // `held` grows now, so the counter never shows the new balance for a frame before the flight starts.
         held[c, default: 0] += amount
         pending[c, default: 0] += amount
-        guard !flushScheduled else { return }
+        guard !flushScheduled, !appInactive else { return }
         flushScheduled = true
         DispatchQueue.main.async { [weak self] in self?.flushPending() }
     }
@@ -199,6 +243,7 @@ final class RewardFlight: ObservableObject {
 
     private func flushPending() {
         flushScheduled = false
+        guard !appInactive else { return }
         let batch = pending
         pending = [:]
         for c in HUDCurrency.allCases {
@@ -210,7 +255,7 @@ final class RewardFlight: ObservableObject {
     /// One flight of `amount` (already added to `held`) into the `c` counter.
     private func launch(_ c: HUDCurrency, _ amount: Int) {
         let router = AppRouter.shared
-        guard let anchor = anchors[c], router.route == .home, router.game == nil, coverCount == 0,
+        guard let anchor = anchors[c], router.route == .home, router.game == nil, !covered,
               !Juice.reduceMotion else {
             // The target went away within the tick: release the held amount, just hop.
             held[c] = max(0, (held[c] ?? 0) - amount)
@@ -233,13 +278,14 @@ final class RewardFlight: ObservableObject {
         let flight = Flight(currency: c, count: n, from: from, to: to, start: start)
         flights.append(flight)
 
+        let gen = generation
         var landed = 0
         for j in 0..<n {
             let total = amount * (j + 1) / n
             let chunk = total - landed
             landed = total
             DispatchQueue.main.asyncAfter(deadline: .now() + lead + FlyingSprites.landing(j)) { [weak self] in
-                guard let self else { return }
+                guard let self, self.generation == gen else { return }
                 self.held[c] = max(0, (self.held[c] ?? 0) - chunk)
                 if j == 0 || j == n - 1 || j % 2 == 0 { self.hops[c, default: 0] += 1 }
                 SoundEngine.shared.playCoinTick(j)
@@ -250,7 +296,8 @@ final class RewardFlight: ObservableObject {
             self?.flights.removeAll { $0.id == flight.id }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + lead + FlyingSprites.duration(count: n) + 0.75) { [weak self] in
-            guard let self, let until = self.ghostUntil[c], Date() >= until.addingTimeInterval(-0.05) else { return }
+            guard let self, self.generation == gen, let until = self.ghostUntil[c],
+                  Date() >= until.addingTimeInterval(-0.05) else { return }
             withAnimation(.easeIn(duration: 0.25)) { _ = self.ghosts.remove(c) }
         }
     }
@@ -352,12 +399,15 @@ private struct HUDAnchorReader: ViewModifier {
 private struct HUDHop: ViewModifier {
     let currency: HUDCurrency
     @ObservedObject private var flight = RewardFlight.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var up = false
 
     func body(content: Content) -> some View {
         content
             .scaleEffect(up ? 1.15 : 1)
             .onChange(of: flight.hops[currency] ?? 0) { _ in
+                // Reduce Motion: no spring, the number just changes.
+                guard !reduceMotion, !Juice.reduceMotion else { return }
                 withAnimation(.spring(response: 0.16, dampingFraction: 0.45)) { up = true }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { up = false }
@@ -481,6 +531,23 @@ struct RestoreWave: View, Animatable {
                 c.rotate(by: .degrees(Double(age) * 90))
                 c.draw(img, in: CGRect(x: -s / 2, y: -s / 2, width: s, height: s))
             }
+        }
+    }
+}
+
+// MARK: - Covers
+
+extension Overlay {
+    /// Review round 13: full-screen pages over the home screen (many with their own currency header: shop, pass,
+    /// events). A reward granted under one only hops the hidden HUD counter: no copy of the counter over the
+    /// page's title and no sprites. Popups (dimmed, the HUD stays visible around them) keep the flight.
+    var coversRewardFlight: Bool {
+        switch self {
+        case .dailyReward, .dailyTasks, .dailyPuzzle, .adLadder, .luckyWheel, .starChest, .surpriseChest, .offer,
+             .livesEmpty, .levelStart, .notificationsAsk, .museumTask, .purchaseReward, .today:
+            return false
+        default:
+            return true
         }
     }
 }

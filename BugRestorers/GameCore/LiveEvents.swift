@@ -356,6 +356,10 @@ final class LiveEvents: ObservableObject {
     func event(id: String) -> LiveEventDef? { schedule.first { $0.id == id } }
     func timeLeft(_ e: LiveEventDef) -> TimeInterval { max(0, e.end.timeIntervalSince(now)) }
 
+    /// Review round 13: the end of `e` on the device clock, from the same event clock as `timeLeft` (server-checked
+    /// `now`), so the home medallion, the events hub and the event screen always count down the same time.
+    func displayEnd(_ e: LiveEventDef) -> Date { Date().addingTimeInterval(timeLeft(e)) }
+
     // MARK: Progress
 
     func progress(for e: LiveEventDef) -> EventProgress {

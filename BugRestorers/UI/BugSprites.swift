@@ -66,14 +66,87 @@ enum BugSprites {
         lock.unlock()
         // Loaded and decoded outside the lock (a background prewarm never blocks a main-thread lookup);
         // decoded once here, so Core Animation does not decode the PNG on the main thread at first draw.
-        let raw = UIImage(named: name) ?? UIImage(named: "Sprites/\(name)")
-            ?? Bundle.main.path(forResource: name, ofType: "png", inDirectory: "Sprites").flatMap(UIImage.init(contentsOfFile:))
+        let loaded = loadRaw(name)
+        // Review round 13: walk / bite frames are fitted to the master frame (same body height, same bottom centre),
+        // so the bug no longer pulses 10-19 % in size when the frames switch. Code-only, cached with the frame.
+        let raw = p == "master" ? loaded : loaded.map { normalized($0, id: id) }
         lock.lock(); defer { lock.unlock() }
         guard let raw else { missing.insert(name); return nil }
         if let img = cache[name] { return img }
         let img = Image(uiImage: raw.preparingForDisplay() ?? raw)
         cache[name] = img
         return img
+    }
+
+    private static func loadRaw(_ name: String) -> UIImage? {
+        UIImage(named: name) ?? UIImage(named: "Sprites/\(name)")
+            ?? Bundle.main.path(forResource: name, ofType: "png", inDirectory: "Sprites").flatMap(UIImage.init(contentsOfFile:))
+    }
+
+    /// Opaque bounding box of each id's master frame, in points of the frame (nil entry = no usable master).
+    private static var masterBounds: [String: CGRect?] = [:]
+
+    private static func masterBox(_ id: String) -> CGRect? {
+        lock.lock()
+        if let b = masterBounds[id] { lock.unlock(); return b }
+        lock.unlock()
+        let box = loadRaw("\(id)_master").flatMap { opaqueBounds($0) }
+        lock.lock()
+        masterBounds[id] = .some(box)
+        lock.unlock()
+        return box
+    }
+
+    /// Bounding box (points, top-left origin) of the pixels with alpha above ~6 %.
+    static func opaqueBounds(_ image: UIImage) -> CGRect? {
+        guard let cg = image.cgImage else { return nil }
+        let w = cg.width, h = cg.height
+        guard w > 0, h > 0 else { return nil }
+        var alpha = [UInt8](repeating: 0, count: w * h)
+        let drawn: Bool = alpha.withUnsafeMutableBytes { buf in
+            guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w,
+                                      space: CGColorSpaceCreateDeviceGray(),
+                                      bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return false }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn else { return nil }
+        var minX = w, minY = h, maxX = -1, maxY = -1
+        for y in 0..<h {
+            let row = y * w
+            for x in 0..<w where alpha[row + x] > 16 {
+                if x < minX { minX = x }
+                if x > maxX { maxX = x }
+                if y < minY { minY = y }
+                if y > maxY { maxY = y }
+            }
+        }
+        guard maxX >= minX, maxY >= minY else { return nil }
+        // memory row 0 is the top row of the image
+        let k = 1 / max(1, image.scale)
+        return CGRect(x: CGFloat(minX) * k, y: CGFloat(minY) * k,
+                      width: CGFloat(maxX - minX + 1) * k, height: CGFloat(maxY - minY + 1) * k)
+    }
+
+    /// Scale and offset that put a pose's opaque box on the master's: same height, same bottom centre.
+    static func fit(pose: CGRect, master: CGRect) -> (scale: CGFloat, offset: CGPoint) {
+        guard pose.height > 0, master.height > 0 else { return (1, .zero) }
+        let k = min(1.25, max(0.8, master.height / pose.height))
+        return (k, CGPoint(x: master.midX - pose.midX * k, y: master.maxY - pose.maxY * k))
+    }
+
+    /// The pose frame redrawn so its body matches the master frame (no change when it already does).
+    private static func normalized(_ raw: UIImage, id: String) -> UIImage {
+        guard let master = masterBox(id), let box = opaqueBounds(raw) else { return raw }
+        let f = fit(pose: box, master: master)
+        if abs(f.scale - 1) < 0.02 && abs(f.offset.x) < 0.5 && abs(f.offset.y) < 0.5 { return raw }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = raw.scale
+        format.opaque = false
+        let size = raw.size
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            raw.draw(in: CGRect(x: f.offset.x, y: f.offset.y, width: size.width * f.scale, height: size.height * f.scale))
+        }
     }
 
     /// Poses a level draws (walk cycle + bite frames).

@@ -85,6 +85,13 @@ enum Hint {
         return greedy(board: board, charges: noLadybug)
     }
 
+    /// Review round 13 gate of the idle nudge: RC kill switch, campaign levels up to `maxLevel` only (not the
+    /// daily / event levels, id 0), never on hard / very hard / boss levels, and once per attempt.
+    static func idleAllowed(enabled: Bool, levelNumber: Int, maxLevel: Int, hard: Bool, boss: Bool,
+                            shownThisAttempt: Bool) -> Bool {
+        enabled && levelNumber >= 1 && levelNumber <= maxLevel && !hard && !boss && !shownThisAttempt
+    }
+
     static func greedy(board: Board, charges: [Species: Int]) -> HintMove? {
         let avail = Species.playable.filter { (charges[$0] ?? 0) > 0 }
         let groups = Rules.groups(board: board).sorted { $0.count > $1.count }

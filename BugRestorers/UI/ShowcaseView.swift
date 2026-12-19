@@ -319,7 +319,9 @@ struct DreamCard: View {
     var body: some View {
         let price = item.priceBlestki ?? 0
         return HStack(spacing: 12) {
-            SkinBugView(skin: SkinCatalog.skin(item.id), species: Species(rawValue: SkinCatalog.skin(item.id)?.species ?? "ant") ?? .ant, spriteFallback: true)
+            // still: the hero above is the screen's one living bug (review round 13)
+            SkinBugView(skin: SkinCatalog.skin(item.id), species: Species(rawValue: SkinCatalog.skin(item.id)?.species ?? "ant") ?? .ant,
+                        idle: false, spriteFallback: true)
                 .frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 4) {
                 Text(LF("showcase.dream_title", SkinText.name(item)))
