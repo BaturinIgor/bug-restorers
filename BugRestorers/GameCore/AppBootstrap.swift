@@ -72,6 +72,7 @@ final class AppBootstrap: ObservableObject {
         if FirebaseApp.app() == nil,
            Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
             FirebaseApp.configure()
+            BuildTypeLabel.apply()
         } else if FirebaseApp.app() == nil {
             print("[AppBootstrap] GoogleService-Info.plist missing: Firebase disabled")
         }
