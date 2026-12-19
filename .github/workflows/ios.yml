@@ -46,7 +46,7 @@ jobs:
       DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.dawnwell.bugrestorers' }}
       ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-9867750696429328~5395236714' }}
-      MARKETING_VERSION: ${{ inputs.marketing_version || '1.0.0' }}
+      MARKETING_VERSION: ${{ inputs.marketing_version || '1.1.0' }}
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
