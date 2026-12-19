@@ -295,6 +295,22 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(h, HintMove(species: .ant, pos: Pos(0, 1), fromSolution: true))
     }
 
+    /// Update 1.1 idle nudge: the stored solution move without a solver search; never the ladybug; nil when clean.
+    @MainActor
+    func testIdleHint() {
+        let s = GameSession(level: tinyLevel(), bonusSpecies: .longhorn)
+        let h = s.idleHint()
+        XCTAssertEqual(h, HintMove(species: .ant, pos: Pos(0, 1), fromSolution: true))
+        s.selectedSpecies = .longhorn   // the selected bug's solution move first
+        XCTAssertEqual(s.idleHint(), HintMove(species: .longhorn, pos: Pos(0, 3), fromSolution: true))
+        let level = tinyLevel()
+        let onlyLadybug = Hint.idle(board: Board(level: level), charges: [.ladybug: 3], level: level,
+                                    expected: Hint.expectedSets(level: level), prefer: .ladybug)
+        XCTAssertNil(onlyLadybug)
+        XCTAssertEqual(RewardFlight.spriteCount(5), 3)
+        XCTAssertEqual(RewardFlight.spriteCount(5_000), 10)
+    }
+
     // MARK: - Mechanics of levels 201+ (spec 02 section 4.1)
     // Expected values come from the Python reference (tools/gen_levels.py: `_cells_to_eat_mech`, `mold_hardens`,
     // `Solver` with `SolverMech`).
