@@ -287,6 +287,7 @@ struct HallRevealStage: View {
     private func start(_ r: MuseumReveal?) {
         // Only a reveal that started just now (a page re-created later must not replay it).
         guard let r, r.index >= 0, r.index < max(1, total), Date().timeIntervalSince(r.at) < 0.6 else { return }
+        Story.hallOpened(r.roomId)   // the hall's "open" story beat, when this was its last patch
         guard !reduceMotion else { return }
         fxIndex = r.index
         playing = r.index

@@ -6,6 +6,8 @@
 //  their side and breathes, the line types itself, tap = finish the line / next line, "Skip" from 1 s.
 //  Villains stand on the right (mirrored to face the curator), the curator on the left.
 //  Cheap: one image + text; the breathing is a repeatForever scale (Core Animation), typing is a Task.
+//  Round 14: a hall-entry beat (`beat.card`) opens a chapter: "Chapter N", the hall's own painted background
+//  and its name on the ribbon fade in above the dialog (StoryChapterCard, ready art only).
 //
 
 import SwiftUI
@@ -30,6 +32,19 @@ struct StoryDialogView: View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(0.55).ignoresSafeArea()
                 .onTapGesture { advance() }
+            if let card = beat.card {
+                // The chapter card takes the free space above the dialog and shrinks with it (iPhone SE).
+                VStack(spacing: 0) {
+                    StoryChapterCard(card: card)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 12)
+                    Spacer(minLength: 0)
+                }
+                .padding(.bottom, 324)
+                .opacity(appear ? 1 : 0)
+                .animation(.easeOut(duration: 0.5), value: appear)
+                .allowsHitTesting(false)
+            }
             // Build 89 feedback: the curator floated over the home UI and «Пропустить» hovered over everything.
             // Now the speaker sits on the bubble's top edge (feet tucked behind the frame) and skip lives inside the box.
             VStack(spacing: -30) {
@@ -170,5 +185,57 @@ struct StoryDialogView: View {
         Story.markSeen(beat)
         withAnimation(.easeIn(duration: 0.2)) { appear = false }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { onDone() }
+    }
+}
+
+/// Chapter card of a hall-entry beat: "Chapter N", the hall as the villain left it (the hall's dusty
+/// background, art that ships with every hall) and the hall's name on the title ribbon. No new art.
+struct StoryChapterCard: View {
+    let card: StoryCard
+
+    private var art: UIImage? {
+        if card.roomId == StoryChapters.goldenHall {
+            return UIKitArt.image("golden_fresco") ?? UIKitArt.image("hall_masterpieces_restored")
+        }
+        return UIKitArt.image("hall_\(card.roomId)_dusty") ?? UIKitArt.image("hall_\(card.roomId)_restored")
+    }
+
+    private var title: String {
+        card.roomId == StoryChapters.goldenHall ? L("golden.title") : Museum.shared.roomTitle(card.roomId)
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(LF("story.chapter", card.chapter))
+                .font(Theme.font(16, .heavy))
+                .foregroundColor(Theme.cream)
+                .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+                .lineLimit(1)
+                .fixedSize()
+            Color.clear
+                .aspectRatio(1.5, contentMode: .fit)
+                .overlay {
+                    if let art {
+                        Image(uiImage: art)
+                            .resizable()
+                            .interpolation(.medium)
+                            .aspectRatio(contentMode: .fill)
+                    } else {
+                        Theme.ink.opacity(0.6)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldDark, lineWidth: 3))
+                .shadow(color: .black.opacity(0.45), radius: 8, y: 3)
+                .overlay(alignment: .bottom) {
+                    KitRibbon(title: title, fontSize: 20)
+                        .fixedSize()
+                        .offset(y: 16)
+                }
+                .padding(.bottom, 16)
+        }
+        .frame(maxWidth: 380)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(LF("story.chapter", card.chapter) + ". " + title))
     }
 }

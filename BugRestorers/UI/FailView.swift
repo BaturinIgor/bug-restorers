@@ -153,6 +153,7 @@ struct RescueHeader: View {
                     .transition(.scale.combined(with: .opacity))
                 }
             }
+            if !info.near && level > 0 { BossFailTaunt(level: level) }   // round 14: the boss's line (Story API)
             // Audit Dec 11 (4.6): what a give-up costs - the streak and its tier lights / gifts (BoardLookFix), shown
             // for any streak (a fail or give-up burns it from 1 up; a rescue keeps it).
             if level > 0 && Economy.shared.store.state.firstTryStreak > 0 {

@@ -99,6 +99,7 @@ struct GoldenHallView: View {
             SoundEngine.shared.setMusicTheme(.goldenHall)
             let days = OnboardingDirector.shared.secondsSinceInstall / 86_400
             Analytics.log(.goldenHallOpen(daysSinceInstall: days, goldFrames: museum.goldFrameCount))
+            Story.goldenHall(.opened)
         }
         .onDisappear { SoundEngine.shared.setMusicTheme(.normal) }
     }

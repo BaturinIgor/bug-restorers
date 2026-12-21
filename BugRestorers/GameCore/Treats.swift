@@ -38,6 +38,11 @@ struct FunState: Codable, Equatable {
     var nearMissBought: Int = 0
     // Story.swift: seen beat ids.
     var storySeen: [String] = []
+    // Story chapters (StoryChapters.swift, round 14): the next level to play when hall chapters first ran
+    // (0 = never; beats behind it are skipped, so a 1.1.0 player gets no backlog of dialogs), and the last
+    // level a beat was shown before (one beat per level start).
+    var storyBaseline: Int = 0
+    var storyBeatLevel: Int = 0
     // Feedback.swift: last system rating request.
     var reviewAskedAt: Date? = nil
     var reviewAskedVersion: String = ""
@@ -63,6 +68,8 @@ extension FunState {
         nearMissLastShown = c.value(.nearMissLastShown, nil)
         nearMissBought = c.value(.nearMissBought, 0)
         storySeen = c.value(.storySeen, [])
+        storyBaseline = c.value(.storyBaseline, 0)
+        storyBeatLevel = c.value(.storyBeatLevel, 0)
         reviewAskedAt = c.value(.reviewAskedAt, nil)
         reviewAskedVersion = c.value(.reviewAskedVersion, "")
         lbWeekKey = c.value(.lbWeekKey, "")

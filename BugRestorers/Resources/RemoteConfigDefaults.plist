@@ -88,6 +88,8 @@
 	<string>{"fixed":[30,45],"every":25,"from":75,"extra_every":40,"extra_from":220}</string>
 	<key>boss_mercy_after_fails</key>
 	<integer>4</integer>
+	<key>boss_presence</key>
+	<true/>
 	<key>boss_tokens</key>
 	<integer>3</integer>
 	<key>combo_bonus_cap</key>
@@ -267,6 +269,8 @@
 	<key>species_bonus_enabled</key>
 	<true/>
 	<key>star_slip_hint_enabled</key>
+	<true/>
+	<key>story_chapters</key>
 	<true/>
 	<key>story_enabled</key>
 	<true/>

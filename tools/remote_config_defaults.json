@@ -1037,6 +1037,20 @@
       },
       "valueType": "NUMBER",
       "description": "Seconds without a touch before the idle nudge"
+    },
+    "story_chapters": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the story follows the museum halls, one chapter and villain per hall (StoryChapters.swift); false = the 1.1.0 beats"
+    },
+    "boss_presence": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the hall villain sits on the board frame on boss levels with a health bar of the cells left (display only, rules unchanged)"
     }
   }
 }
