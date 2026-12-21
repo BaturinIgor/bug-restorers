@@ -749,6 +749,13 @@ struct SkinRevealView: View {
             updateLoops()
             scheduleHappy()
         }
+        // Round 14 (QA S3): the sequence runs on `asyncAfter` steps. Left for the background half-way, they all
+        // fired at once on return (drumroll, whoosh, sparkle and stamp together, a row of haptics) and the screen
+        // could sit on a half-open stage. Going to the background now jumps straight to the final state, quietly:
+        // the item was granted before this screen opened, only the show is cut short.
+        .onChange(of: scenePhase) { phase in
+            if phase == .background, !finished { complete(skipped: true, quiet: true) }
+        }
     }
 
     // MARK: Layout
@@ -1051,12 +1058,25 @@ struct SkinRevealView: View {
         }
     }
 
-    /// Final state (end of the sequence, or a tap that skips to it).
-    private func complete(skipped: Bool) {
+    /// Final state (end of the sequence, or a tap that skips to it). `quiet`: the app is leaving for the
+    /// background, so the final state is set at once with no fanfare and no haptics.
+    private func complete(skipped: Bool, quiet: Bool = false) {
         guard !finished else { return }
         finished = true
         gen += 1
-        if skipped {
+        if quiet {
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) {
+                stage = 5
+                bugScale = 1
+                squash = false
+                badgeIn = true
+                burstOut = true
+                flash = 0
+                seamPulse = false
+            }
+        } else if skipped {
             withAnimation(.easeOut(duration: 0.25)) {
                 stage = 5
                 bugScale = 1
@@ -1068,8 +1088,10 @@ struct SkinRevealView: View {
         } else if !reduceMotion {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { stage = 5 }
         }
-        SoundEngine.shared.play(.fanfare)
-        Haptics.shared.success()
+        if !quiet {
+            SoundEngine.shared.play(.fanfare)
+            Haptics.shared.success()
+        }
         updateLoops()
         scheduleHappy()
         let ms = Int(Date().timeIntervalSince(start) * 1000)

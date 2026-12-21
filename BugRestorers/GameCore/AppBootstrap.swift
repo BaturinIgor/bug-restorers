@@ -184,12 +184,15 @@ final class AppBootstrap: ObservableObject {
             case "vibration": s.settings.vibrationOn = value
             case "notifications": s.settings.notificationsOn = value
             case "color_blind": s.settings.colorBlindMode = value
+            case "less_effects": s.settings.lessEffects = value
             default: break
             }
         }
         Analytics.log(.settingsChanged(setting: name, value: value ? "on" : "off"))
         switch name {
+        case "sound": SoundEngine.shared.soundSettingChanged()
         case "music": SoundEngine.shared.updateMusic()
+        case "less_effects": Perf.shared.lessEffects = value
         case "notifications":
             Analytics.setUserProperty(.notifications, value ? "on" : "off")
             if value {

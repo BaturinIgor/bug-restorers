@@ -33,6 +33,9 @@ struct PlayerSettings: Codable, Equatable {
     /// Color-blind mode: stronger grime patterns on the board.
     var colorBlindMode: Bool = false
     var playerName: String = ""
+    /// Round 14 "Fewer effects": every decorative loop is paused (`Perf.decorOff`) and rewards are credited
+    /// at once, without the LiveJuice flights / hops. Off by default; old saves decode it as false.
+    var lessEffects: Bool = false
 }
 
 extension PlayerSettings {
@@ -45,6 +48,7 @@ extension PlayerSettings {
         language = c.value(.language, "system")
         colorBlindMode = c.value(.colorBlindMode, false)
         playerName = c.value(.playerName, "")
+        lessEffects = c.value(.lessEffects, false)
     }
 }
 

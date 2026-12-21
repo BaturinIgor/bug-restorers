@@ -142,10 +142,15 @@ struct MechanicIntroView: View {
     let mechanic: String
     let onDone: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.scenePhase) private var scenePhase
     @State private var appear = false
     private let demo: MechanicDemo?
     @State private var start = Date()
     @State private var finished = false
+    /// Round 14 (heat): the demo plays `demoLoops` times and then rests on its last frame.
+    @State private var demoRested = false
+    static let demoLoops = 3
 
     init(mechanic: String, onDone: @escaping () -> Void) {
         self.mechanic = mechanic
@@ -176,12 +181,23 @@ struct MechanicIntroView: View {
                         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.goldDark, lineWidth: 2))
                 }
                 if let demo {
-                    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { tl in
+                    // Round 14 (heat): the 30 fps demo looped for as long as the overlay was up, also in the
+                    // background. It now plays three times and rests on its last frame; it is a still picture
+                    // on a hot device / with "Fewer effects" (`decorPaused`) and stops while the app is inactive.
+                    let still = reduceMotion || decorPaused || demoRested
+                    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still || scenePhase != .active)) { tl in
                         Canvas { ctx, size in
-                            let t = reduceMotion ? demo.loop - 0.5
-                                : tl.date.timeIntervalSince(start).truncatingRemainder(dividingBy: demo.loop)
+                            let t = still ? demo.loop - 0.5
+                                : max(0, tl.date.timeIntervalSince(start)).truncatingRemainder(dividingBy: demo.loop)
                             MechanicDemoPainter.draw(ctx, size: size, demo: demo, t: t)
                         }
+                    }
+                    .task(id: scenePhase == .active && !reduceMotion && !decorPaused) {
+                        guard scenePhase == .active, !reduceMotion, !decorPaused, !demoRested else { return }
+                        start = Date()
+                        let ns = UInt64(Double(Self.demoLoops) * demo.loop * 1_000_000_000)
+                        do { try await Task.sleep(nanoseconds: ns) } catch { return }
+                        demoRested = true
                     }
                     .frame(width: 300, height: 300 * CGFloat(demo.h) / CGFloat(demo.w))
                     .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.creamDark))

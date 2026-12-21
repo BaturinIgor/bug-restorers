@@ -166,6 +166,8 @@
 	<integer>7</integer>
 	<key>joker_silver_gems</key>
 	<integer>150</integer>
+	<key>juice_v11</key>
+	<true/>
 	<key>lb_weekly_reward</key>
 	<string>{"top_pct":10,"min_players":20,"reward":{"gems":30}}</string>
 	<key>league</key>

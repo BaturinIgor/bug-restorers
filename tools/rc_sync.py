@@ -175,6 +175,8 @@ V2 = {
     'idle_hint_enabled': (B, 'true', 'Update 1.1: soft glow on a good move after idle_hint_delay_s without a touch'),
     'idle_hint_max_level': (N, '30', 'Idle nudge only up to this level (never on hard / very hard / boss levels, once per attempt)'),
     'idle_hint_delay_s': (N, '10', 'Seconds without a touch before the idle nudge'),
+    # ---- Round 14 kill switch of the update 1.1 "living game" effects (UI/LiveJuice.swift `LiveJuice`)
+    'juice_v11': (B, 'true', 'Update 1.1 live effects: reward flights into the HUD, menu hops, the restore wave and the idle nudge. false = all off, rewards are credited at once (reward logic unchanged)'),
 }
 
 

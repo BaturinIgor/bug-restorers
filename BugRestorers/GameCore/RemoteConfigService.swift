@@ -189,6 +189,8 @@ enum RCKey: String, CaseIterable {
     case idleHintEnabled = "idle_hint_enabled"
     case idleHintMaxLevel = "idle_hint_max_level"
     case idleHintDelaySec = "idle_hint_delay_s"
+    /// Round 14: kill switch of the update 1.1 "living game" effects (`LiveJuice`): flights, hops, wave, idle nudge.
+    case juiceV11 = "juice_v11"
 
     /// In-code fallback, identical to RemoteConfigDefaults.plist (except events_schedule,
     /// whose full calendar lives only in the plist / JSON defaults).

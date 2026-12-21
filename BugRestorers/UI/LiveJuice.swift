@@ -13,6 +13,7 @@
 //  - `FlightTargetKey` / `flightTarget(in:)`: where a local flight lands (win screen coin counter, pack star meter).
 //  - `MenuHop`: a small bounce every ~4 s for the single most important claimable menu button.
 //  Reduce Motion: no flights, no hops; the numbers still change.
+//  Round 14: `LiveJuice` is the master switch of all of it (RC `juice_v11`, Settings "Fewer effects").
 //  Review round 13: a full-screen overlay (shop, pass, events, achievements... `Overlay.coversRewardFlight`) or a
 //  sheet over RootView is a cover: only the counter hop, no copy of the counter and no sprites. While the app is
 //  inactive (StoreKit sheet, Control Center) new flights wait; in the background pending sprites are dropped and
@@ -22,6 +23,26 @@
 import SwiftUI
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
+
+// MARK: - Master switch
+
+/// Round 14: one switch for the update 1.1 "living game" effects.
+/// - Remote Config `juice_v11` (default true). false = no reward flights, no HUD / menu hops, no restore wave and
+///   no idle nudge on the board. Rewards are granted exactly as before (`Economy.earn`): only the show is gone
+///   and the counters change at once.
+/// - Settings > "Fewer effects" (`Perf.lessEffects`): flights, hops and the wave are off as well. The idle nudge
+///   stays (it is help, not decor) as a still glow, because `decorPaused` is on.
+@MainActor
+enum LiveJuice {
+    /// Remote Config kill switch.
+    static var remoteOn: Bool { RemoteConfigService.shared.bool(.juiceV11) }
+    /// Reward flights, HUD / menu hops, the restore wave.
+    static var motionOn: Bool { allowed(remote: remoteOn, lessEffects: Perf.shared.lessEffects) }
+    /// The idle nudge of the board (`BoardView.idleHintAllowed`).
+    static var idleHintOn: Bool { remoteOn }
+
+    nonisolated static func allowed(remote: Bool, lessEffects: Bool) -> Bool { remote && !lessEffects }
+}
 
 // MARK: - Local flight targets
 
@@ -210,6 +231,9 @@ final class RewardFlight: ObservableObject {
     /// Called by `Economy.earn` for the shared economy.
     func earned(_ currency: Currency, _ amount: Int, source: EarnSource) {
         guard amount > 0, Self.flownSources.contains(source) else { return }
+        // Round 14: effects off (RC `juice_v11` false / Settings "Fewer effects"): nothing is held back, the
+        // counter shows the new balance at once. No sprites, no hop, no ticks.
+        guard LiveJuice.motionOn else { return }
         let c: HUDCurrency
         switch currency {
         case .coins: c = .coins
@@ -256,7 +280,7 @@ final class RewardFlight: ObservableObject {
     private func launch(_ c: HUDCurrency, _ amount: Int) {
         let router = AppRouter.shared
         guard let anchor = anchors[c], router.route == .home, router.game == nil, !covered,
-              !Juice.reduceMotion else {
+              !Juice.reduceMotion, LiveJuice.motionOn else {
             // The target went away within the tick: release the held amount, just hop.
             held[c] = max(0, (held[c] ?? 0) - amount)
             hops[c, default: 0] += 1
@@ -407,7 +431,7 @@ private struct HUDHop: ViewModifier {
             .scaleEffect(up ? 1.15 : 1)
             .onChange(of: flight.hops[currency] ?? 0) { _ in
                 // Reduce Motion: no spring, the number just changes.
-                guard !reduceMotion, !Juice.reduceMotion else { return }
+                guard !reduceMotion, !Juice.reduceMotion, LiveJuice.motionOn else { return }
                 withAnimation(.spring(response: 0.16, dampingFraction: 0.45)) { up = true }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { up = false }
@@ -440,8 +464,9 @@ struct MenuHop: ViewModifier {
     @State private var squash: CGFloat = 1
     @State private var visible = false
 
-    private var running: Bool {
+    @MainActor private var running: Bool {
         active && visible && !decorPaused && !reduceMotion && scenePhase == .active && !SnapshotMode.isActive
+            && LiveJuice.motionOn
     }
 
     func body(content: Content) -> some View {
@@ -489,7 +514,7 @@ struct RestoreWave: View, Animatable {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             let band = max(24, w * 0.38)
-            let live = !reduceMotion && progress > 0.001 && progress < 0.999
+            let live = !reduceMotion && progress > 0.001 && progress < 0.999 && LiveJuice.motionOn
             if live {
                 ZStack(alignment: .topLeading) {
                     LinearGradient(colors: [Color(hex: "#FFD36B").opacity(0), Color(hex: "#FFD36B").opacity(0.55),

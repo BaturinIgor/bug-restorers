@@ -48,6 +48,12 @@ struct SettingsView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                                 // Review round 12: text blocks keep 16 pt from the painted frame (was 3-4 pt).
                                 .padding(.horizontal, Self.textInset)
+                            // Round 14: "Fewer effects" (saved in PlayerSettings): every decorative loop pauses
+                            // (`decorPaused` for the whole app) and rewards are credited without flights / hops.
+                            SettingsSwitchRow(art: "it_sparkle", title: L("settings.less_effects"),
+                                              note: L("settings.less_effects_note"),
+                                              isOn: Binding(get: { s.lessEffects },
+                                                            set: { AppBootstrap.shared.setSetting("less_effects", $0) }))
                             languageRow
                         }
 
@@ -375,6 +381,61 @@ struct SettingsToggleTile: View {
         .accessibilityLabel(Text(title))
         .accessibilityValue(Text(isOn ? "on" : "off"))
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Full-width switch row of the settings panel: painted icon, title with a one-line note under it, and the
+/// ON / OFF badge (same look as the language row; green tint when on). Tapping anywhere toggles it.
+struct SettingsSwitchRow: View {
+    let art: String
+    let title: String
+    let note: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button {
+            SoundEngine.shared.play(.click)
+            Haptics.shared.tap()
+            isOn.toggle()
+        } label: {
+            HStack(spacing: 8) {
+                if UIKitArt.has(art) {
+                    KitImage(name: art)
+                        .frame(width: 34, height: 34)
+                        .saturation(isOn ? 1 : 0)
+                        .opacity(isOn ? 1 : 0.6)
+                }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                        .font(Theme.font(16, .heavy))
+                        .foregroundColor(Theme.ink)
+                        .labelLines(title, 1, minScale: 0.8)
+                    Text(note)
+                        .font(Theme.font(12, .semibold))
+                        .foregroundColor(Theme.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                SettingsStateBadge(isOn: isOn)
+                    .frame(width: 26, height: 26)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(isOn ? AnyShapeStyle(LinearGradient(colors: [Color.white.opacity(0.85), Theme.green.opacity(0.25)],
+                                                              startPoint: .top, endPoint: .bottom))
+                               : AnyShapeStyle(Color.white.opacity(0.55)))
+            )
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(isOn ? Theme.green : Color.clear, lineWidth: 2))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityHint(Text(note))
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 }
 

@@ -943,7 +943,8 @@ struct BoardView: View {
     private var idleHintAllowed: Bool {
         let rc = RemoteConfigService.shared
         let n = session.level.id
-        return Hint.idleAllowed(enabled: rc.bool(.idleHintEnabled), levelNumber: n,
+        // Round 14: RC `juice_v11` false switches the whole "living game" off, the nudge included.
+        return Hint.idleAllowed(enabled: rc.bool(.idleHintEnabled) && LiveJuice.idleHintOn, levelNumber: n,
                                 maxLevel: rc.int(.idleHintMaxLevel),
                                 hard: session.level.difficulty >= 1 || Economy.shared.isHardLevel(n, difficulty: session.level.difficulty),
                                 boss: Economy.shared.isBossLevel(n), shownThisAttempt: session.idleHintShown)
@@ -1092,14 +1093,18 @@ struct BoardView: View {
             .onChange(of: scenePhase) { phase in
                 if phase == .active { TouchTracker.install() }
             }
+            // Round 14 (QA S2): `active` is part of the key. Going to the background cancels the sleeping task and
+            // the return starts the full delay again; before, the timer kept counting in the background and the
+            // nudge popped up the moment the player came back.
             .task(id: IdleKey(touch: touchTick, moves: session.moves, animating: anim != nil,
                               playing: session.phase == .playing, hint: controller.hintMove != nil,
-                              blocked: idleHintBlocked)) {
+                              blocked: idleHintBlocked, active: scenePhase == .active)) {
+                guard scenePhase == .active else { return }
                 guard session.phase == .playing, anim == nil, controller.hintMove == nil,
                       controller.tutorialMove == nil, !idleHintBlocked, !SnapshotMode.isActive,
                       idleHintAllowed else { return }
                 do { try await Task.sleep(nanoseconds: UInt64(BoardView.idleHintDelay * 1_000_000_000)) } catch { return }
-                guard session.phase == .playing, controller.anim == nil, controller.hintMove == nil,
+                guard !Task.isCancelled, session.phase == .playing, controller.anim == nil, controller.hintMove == nil,
                       controller.boosterMode == nil, !controller.showPause, !controller.showWin, !controller.showFail,
                       !idleHintBlocked
                 else { return }
@@ -1219,14 +1224,16 @@ struct BoardView: View {
     }
 }
 
-/// What restarts the 7 s idle timer of the board.
-private struct IdleKey: Equatable {
+/// What restarts the idle timer of the board (RC `idle_hint_delay_s`). `active` = the scene is in the foreground:
+/// the time spent in the background / under a system sheet never counts towards the nudge.
+struct IdleKey: Equatable {
     let touch: Int
     let moves: Int
     let animating: Bool
     let playing: Bool
     let hint: Bool
     let blocked: Bool
+    let active: Bool
 }
 
 /// Update 1.1 idle nudge: a soft golden glow breathing on one cell (no frame: the paid Magnifier hint keeps its
@@ -1251,29 +1258,43 @@ struct IdleHintGlow: View {
     }
 }
 
-/// Soft pulse on the last isolated small groups (<= 2 cells) once <= 15% of the grime is left, so they are
-/// not missed on a big board. Static highlight with Reduce Motion.
+/// Highlight on the last isolated small groups (<= 2 cells) once <= 15% of the grime is left, so they are not
+/// missed on a big board. Round 14 (heat): it was a 30 fps TimelineView that rebuilt every cell view for as long as
+/// the player was thinking in the endgame. Now a still highlight that pulses three times when it appears (the
+/// view is rebuilt after every move, so each move wakes it once) and then rests. No pulse with Reduce Motion,
+/// on a hot device / "Fewer effects" (`decorPaused`), in the background or in snapshot mode.
 struct SmallGroupPulse: View {
     @Environment(\.decorPaused) private var decorPaused
-    @Environment(\.decorFPSScale) private var decorFPSScale
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let cells: [Pos]
     let cell: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Rest state = lit. Starts dim only when the three pulses will play.
+    @State private var lit = true
+
+    /// Number of half-beats of the wake-up series: odd, so it ends on the lit rest state.
+    static let halfBeats = 5
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / (30 * decorFPSScale), paused: reduceMotion || decorPaused)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
-            let k: Double = reduceMotion ? 0.6 : 0.5 + 0.5 * sin(t * 2 * Double.pi / 1.2)
-            ZStack(alignment: .topLeading) {
-                ForEach(cells, id: \.self) { p in
-                    RoundedRectangle(cornerRadius: cell * 0.2, style: .continuous)
-                        .strokeBorder(Theme.goldLight.opacity(0.45 + 0.5 * k), lineWidth: max(2, cell * 0.08))
-                        .background(RoundedRectangle(cornerRadius: cell * 0.2, style: .continuous)
-                            .fill(Theme.goldLight.opacity(0.14 * k)))
-                        .frame(width: cell, height: cell)
-                        .scaleEffect(CGFloat(1.0 + 0.06 * k))
-                        .position(x: (CGFloat(p.c) + 0.5) * cell, y: (CGFloat(p.r) + 0.5) * cell)
-                }
+        ZStack(alignment: .topLeading) {
+            ForEach(cells, id: \.self) { p in
+                RoundedRectangle(cornerRadius: cell * 0.2, style: .continuous)
+                    .strokeBorder(Theme.goldLight.opacity(0.95), lineWidth: max(2, cell * 0.08))
+                    .background(RoundedRectangle(cornerRadius: cell * 0.2, style: .continuous)
+                        .fill(Theme.goldLight.opacity(0.14)))
+                    .frame(width: cell, height: cell)
+                    .position(x: (CGFloat(p.c) + 0.5) * cell, y: (CGFloat(p.r) + 0.5) * cell)
+            }
+        }
+        .opacity(lit ? 0.8 : 0.4)
+        .onAppear {
+            guard !reduceMotion, !decorPaused, scenePhase == .active, !SnapshotMode.isActive else { return }
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) { lit = false }
+            // Next run loop: the dim state is committed first, then one finite series back to the rest state.
+            DispatchQueue.main.async {
+                withAnimation(.easeInOut(duration: 0.6).repeatCount(Self.halfBeats, autoreverses: true)) { lit = true }
             }
         }
     }

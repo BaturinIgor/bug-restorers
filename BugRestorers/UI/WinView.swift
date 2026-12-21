@@ -121,7 +121,8 @@ struct WinView: View {
                 let (sx, sy, ss, turn) = spots[i]
                 let sz = ss * w
                 KitStar(kind: .gold, size: sz)
-                    .overlay(WinStarGleam(size: sz, delay: Double(i) * 0.35, active: on && !reduceMotion))
+                    // Round 14: one gleam per screen, on the last star won (was a loop on every star).
+                    .overlay(WinStarGleam(size: sz, delay: 0, active: on && i == stars - 1 && !reduceMotion))
                     .rotationEffect(.degrees(turn))
                     .scaleEffect(on ? 1 : (reduceMotion ? 1 : 2.2))
                     .rotationEffect(.degrees(on || reduceMotion ? 0 : -30))
@@ -480,13 +481,13 @@ struct WinView: View {
         }
     }
 
-    /// Reward chips present on this screen, in order (coins, museum stars, event tokens, chest n/10).
+    /// Reward chips present on this screen, in order (coins, museum stars, event tokens). Round 14: the level
+    /// chest "n/10" left this row for the strip above "Next" (`WinChestStrip`).
     private var rewardSlots: [Int] {
         guard let r = bridge.winResult else { return [] }
         var s = [0]
         if Museum.shared.isUnlocked && r.museumStarsGained > 0 { s.append(1) }
         if r.reward.eventTokens > 0 { s.append(2) }
-        if showsChestProgress(r) { s.append(3) }
         return s
     }
 
@@ -814,13 +815,13 @@ struct WinView: View {
     }
 
     /// One uncluttered row of painted reward tiles (review 8: the old inline row read tiny): coins (count up
-    /// from 0, the coin flight starts from this tile), museum stars (fly up), event tokens, level chest n/10.
+    /// from 0, the coin flight starts from this tile), museum stars (fly up), event tokens.
     /// Build 76: every tile has the same width, computed from the card's content width, so the row never
     /// reaches the panel frame (4 tiles on an SE are ~64 pt, on a Pro Max ~78 pt, capped at 84 on iPad).
     private func rewardChips(_ r: LevelWinResult, card: WinCardMetrics) -> some View {
         let museumStars = Museum.shared.isUnlocked ? r.museumStarsGained : 0
         let tokens = r.reward.eventTokens
-        let count = 1 + (museumStars > 0 ? 1 : 0) + (tokens > 0 ? 1 : 0) + (showsChestProgress(r) ? 1 : 0)
+        let count = 1 + (museumStars > 0 ? 1 : 0) + (tokens > 0 ? 1 : 0)
         let t = card.tileWidth(count: count)
         let icon = t * 0.5
         let font = Theme.display(min(24, t * 0.32))
@@ -873,18 +874,6 @@ struct WinView: View {
                         .environment(\.layoutDirection, .leftToRight)
                 }
                 .modifier(ChipPop(on: slotShown(2)))
-            }
-            if showsChestProgress(r) {
-                WinFitTile(width: t) {
-                    SymbolArt("shippingbox.fill", art: "ui_chest_wood", size: icon, color: Theme.goldDark)
-                } value: {
-                    Text("\(r.level % chestEvery)/\(chestEvery)")
-                        .font(Theme.display(min(21, t * 0.28)))
-                        .foregroundColor(Theme.inkSoft)
-                        .monospacedDigit()
-                        .environment(\.layoutDirection, .leftToRight)
-                }
-                .modifier(ChipPop(on: slotShown(3)))
             }
         }
         .fixedSize()
@@ -964,6 +953,13 @@ struct WinView: View {
                 }
                 .juiceWobble(step >= 3, angle: 3, period: 1.6)
                 .opacity(step >= 3 ? 1 : 0)
+            }
+            // Round 14 (p. 25): how close the next level chest is, right where the eye goes before "Next":
+            // "7/10" on a bar and "3 more levels to the chest!". A still strip (the only pulse here stays "Next");
+            // it is part of the measured buttons block, so the fit-to-screen logic above keeps working.
+            if let r = bridge.winResult, showsChestProgress(r),
+               let chest = WinChestStrip.progress(level: r.level, every: chestEvery) {
+                WinChestStrip(done: chest.done, every: chestEvery, left: chest.left)
             }
             // Review 9 / build 76: plain "Next", no arrow (owner: the arrow looked cheap). No button on this screen
             // shows an arrow: share and replay are text only, the others use painted art.

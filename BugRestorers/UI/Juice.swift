@@ -553,42 +553,19 @@ struct HoloFoil: View {
     }
 }
 
-/// Flames licking around a round button (first-try streak >= 3). 9 tongues flickering at 24 fps.
+/// Flames behind the play button (first-try streak >= 3).
+/// Round 14 (heat + "no art by code"): the 24 fps Canvas of nine code-drawn tongues is gone. The painted row of
+/// flames `ui_streak_flames.png` (art prompt 459) is shown as a still picture as soon as it is bundled; until then
+/// nothing is drawn here and the streak reads from its tag on the button (painted candle / lamp / lantern).
 struct StreakFlames: View {
-    @Environment(\.decorPaused) private var decorPaused
-    @Environment(\.decorFPSScale) private var decorFPSScale
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var onScreen = false
+    static let art = "ui_streak_flames"
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / (24 * decorFPSScale), paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
-            Canvas { ctx, size in
-                let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
-                let w = size.width
-                let base = size.height * 0.62
-                for i in 0..<9 {
-                    let fx = w * (0.08 + 0.84 * CGFloat(i) / 8)
-                    let flick = 0.75 + 0.25 * sin(t * (9 + Double(i)) + Double(i) * 1.7)
-                    let h = size.height * 0.6 * CGFloat(flick) * (i == 4 ? 1.15 : (i % 2 == 0 ? 0.9 : 0.75))
-                    let fw = w * 0.085
-                    let sway = CGFloat(sin(t * 6 + Double(i))) * fw * 0.5
-                    for (scale, color) in [(1.0, Theme.accentDark), (0.7, Theme.accent), (0.4, Theme.goldLight)] {
-                        let sh = h * CGFloat(scale), sw = fw * CGFloat(scale)
-                        var p = Path()
-                        p.move(to: CGPoint(x: fx - sw, y: base))
-                        p.addQuadCurve(to: CGPoint(x: fx + sway, y: base - sh), control: CGPoint(x: fx - sw * 1.2, y: base - sh * 0.6))
-                        p.addQuadCurve(to: CGPoint(x: fx + sw, y: base), control: CGPoint(x: fx + sw * 1.2, y: base - sh * 0.5))
-                        p.closeSubpath()
-                        ctx.fill(p, with: .color(color.opacity(0.92)))
-                    }
-                }
-            }
+        if UIKitArt.has(Self.art) {
+            KitImage(name: Self.art)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
-        .allowsHitTesting(false)
-        .onAppear { onScreen = true }
-        .onDisappear { onScreen = false }
-        .accessibilityHidden(true)
     }
 }
 
