@@ -6,6 +6,7 @@ Commands:
   bundle        - registers BUNDLE_ID (explicit, iOS) if missing and enables Game Center + iCloud
   meta_show     - store listing: version state, locales present, text lengths
   meta_push [locales] - l10n/appstore_metadata.json -> appInfo + version localizations (never submits)
+  promo_push [locales] - promotional text only -> the live version (and the editable one); needs no review
   shots_push [locales] - $SHOTS_DIR/<locale>/<APP_IPHONE_67|APP_IPAD_PRO_3GEN_129>/*.png -> screenshot sets (replaces)
   review_prep   - App Review notes, demoAccountRequired=false, copyright (contact untouched)
   iap_status    - every IAP/subscription: state, review shot, localizations, prices, territories, blockers
@@ -545,6 +546,36 @@ def cmd_meta_push(only=None):
     say(f"- done, {errors} errors")
     if errors: raise RuntimeError(f"{errors} locale errors")
 
+LIVE = {"READY_FOR_SALE", "READY_FOR_DISTRIBUTION"}
+
+def cmd_promo_push(only=None):
+    """Promotional text only (it changes without App Review): l10n/appstore_metadata.json -> the LIVE version's
+    localizations, and the editable version's too when there is one (so the next release keeps the text).
+    PATCHes `promotionalText` of localizations that already exist; creates nothing, touches no other field,
+    never submits. meta_push cannot do this: it writes to the editable version only."""
+    m = store_meta()
+    aid = app_id()
+    vs = call("GET", f"/apps/{aid}/appStoreVersions", params={"filter[platform]": "IOS", "limit": 20}).get("data", [])
+    targets = [v for v in vs if {v["attributes"].get("appStoreState"), v["attributes"].get("appVersionState")} & (LIVE | EDITABLE)]
+    if not targets: raise RuntimeError("no live or editable appStoreVersion")
+    errors = 0
+    for v in targets:
+        say(f"- version {v['attributes'].get('versionString')} ({_state(v['attributes'])})")
+        have = {l["attributes"]["locale"]: l["id"] for l in paged(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")}
+        for ours, L in m["locales"].items():
+            if only and ours not in only: continue
+            loc = ASC_LOCALE.get(ours, ours)
+            if loc not in have:
+                say(f"  - {loc}: no localization in this version, skipped"); continue
+            try:
+                call("PATCH", f"/appStoreVersionLocalizations/{have[loc]}", {"data": {"type": "appStoreVersionLocalizations",
+                     "id": have[loc], "attributes": {"promotionalText": L["promotional_text"]}}})
+                say(f"  - {loc}: promo text set ({len(L['promotional_text'])} chars)")
+            except Exception as e:
+                errors += 1; say(f"  - {loc}: ERROR {e}")
+    say(f"- done, {errors} errors")
+    if errors: raise RuntimeError(f"{errors} locale errors")
+
 SHOT_TYPES = ["APP_IPHONE_67", "APP_IPAD_PRO_3GEN_129"]
 
 def cmd_shots_push(only=None):
@@ -999,8 +1030,8 @@ if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
     try:
-        if c in ("meta_push", "shots_push"):
-            {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
+        if c in ("meta_push", "shots_push", "promo_push"):
+            {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push, "promo_push": cmd_promo_push}[c](set(",".join(args).split(",")) - {""} or None)
         elif c in ("attach_build", "submit", "iap_submit", "app_avail"):
             {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail}[c](args[0] if args else None)
         else:

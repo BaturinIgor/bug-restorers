@@ -305,6 +305,7 @@ extension LiveEvents {
             q.merge = updated
             q.tokens -= 1
         }
+        DailyTaskHook.report(.eventPlay)
         return cell
     }
 

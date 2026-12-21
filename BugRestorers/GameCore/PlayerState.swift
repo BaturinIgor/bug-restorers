@@ -138,6 +138,9 @@ struct DailyTaskProgress: Codable, Equatable, Identifiable {
     /// v2: coins per task (`daily_tasks_reward.coins_per_task`).
     var rewardCoins: Int = 0
     var isDone: Bool { progress >= target }
+    /// The bonus "watch a video" task: its own reward, never needed for the all-tasks chest (round 14).
+    /// By kind, so a 1.1.0 save with today's old video task follows the new rule without a migration.
+    var isBonus: Bool { kind == DailyTaskKind.watchAd.rawValue }
 }
 
 extension DailyTaskProgress {

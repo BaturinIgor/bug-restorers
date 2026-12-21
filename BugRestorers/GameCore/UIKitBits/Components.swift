@@ -219,33 +219,42 @@ struct IconButton: View {
 /// Gold coin drawn with shapes.
 /// Event token (pass / daily tasks / events): a violet coin with a sparkle, so it does not read as a key
 /// or as a gold coin. Built from the kit coin (hue-shifted) + kit sparkle; drawn shapes as a fallback.
-/// Red badges visible on the home screen at once (museum controls + fame + bottom tab bar).
+/// Red badges visible on the home screen at once (museum controls + fame + greenhouse + bottom tab bar).
 enum HomeBadgeSlot: Hashable {
-    case fame, today, eventSlot, museumTask, tabCollections, tabEvents, tabShop
+    case fame, today, eventSlot, museumTask, tabCollections, tabEvents, tabShop, greenhouse
 }
 
-/// At most `maxVisible` red badges on the home screen: claimable things (numbers) first, then dots,
-/// in a fixed order inside each group; the rest are hidden until the shown ones are cleared.
+/// At most RC `home_badges_max` (2) red badges on the home screen, every medallion and tab counted together
+/// (round 14: Fame and the Greenhouse sat outside the limit, the home showed 4 badges). Claimable things
+/// (numbers) first, then dots, "today" first inside each group; the rest are hidden until the shown ones
+/// are cleared.
 @MainActor
 enum HomeBadgeBudget {
-    static let maxVisible = 3
+    static var maxVisible: Int { max(0, RemoteConfigService.shared.int(.homeBadgesMax)) }
 
     static func visible() -> Set<HomeBadgeSlot> {
         let badges = Badges.shared
         let home = badges.homeBadges()
         func homeValue(_ p: BadgePlace) -> BadgeValue { home.contains(p) ? badges.badge(p) : .none }
         var all: [(HomeBadgeSlot, BadgeValue)] = []
-        if Museum.shared.isUnlocked && MuseumFame.shared.hasClaimable { all.append((.fame, .count(1))) }
         all.append((.today, homeValue(.today)))
+        if Museum.shared.isUnlocked && MuseumFame.shared.hasClaimable { all.append((.fame, .count(1))) }
         all.append((.eventSlot, eventSlotValue))
         all.append((.tabCollections, badges.badge(.collections)))
         all.append((.tabEvents, badges.badge(.events)))
+        let gh = Greenhouse.shared
+        if gh.isUnlocked && gh.hasAction { all.append((.greenhouse, .count(max(1, gh.readyCount)))) }
         all.append((.museumTask, homeValue(.museumTask)))
         all.append((.tabShop, badges.badge(.shop)))
+        return pick(all, limit: maxVisible)
+    }
+
+    /// The rule itself: numbers before dots, the given order inside each group, at most `limit` slots.
+    nonisolated static func pick(_ all: [(HomeBadgeSlot, BadgeValue)], limit: Int) -> Set<HomeBadgeSlot> {
         let shown = all.filter { $0.1.isVisible }
         let counts = shown.filter { if case .count = $0.1 { return true } else { return false } }
         let dots = shown.filter { if case .count = $0.1 { return false } else { return true } }
-        return Set((counts + dots).prefix(maxVisible).map { $0.0 })
+        return Set((counts + dots).prefix(max(0, limit)).map { $0.0 })
     }
 
     static func allows(_ slot: HomeBadgeSlot) -> Bool { visible().contains(slot) }

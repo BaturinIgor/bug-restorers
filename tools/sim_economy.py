@@ -46,9 +46,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LEVELS = os.path.join(ROOT, 'BugRestorers', 'Resources', 'levels_bugs.json')
 CACHE = os.path.join(HERE, 'level_winrates.json')
-REPORT = os.path.join(ROOT, 'reports', 'economy_sim.md')
+REPORT = os.environ.get('BR_SIM_REPORT') or os.path.join(ROOT, 'reports', 'economy_sim.md')   # BR_SIM_REPORT: A/B run
 CARDS = os.path.join(ROOT, 'BugRestorers', 'Resources', 'cards_bugs.json')
-RC_JSON = os.path.join(HERE, 'remote_config_defaults.json')
+RC_JSON = os.environ.get('BR_RC_JSON') or os.path.join(HERE, 'remote_config_defaults.json')   # BR_RC_JSON: A/B run on another RC file
 
 # Boss levels (doc section 3): 30 and 45 (introduction), every 25th level from 75, plus every 40th from 220
 # (very hard levels of 201+ that are not already a 25th).
@@ -469,7 +469,13 @@ CFG = {
     'combo_bonus_cap': _rc_value('combo_bonus_cap', 20), 'combo_bonus_avg': 6,   # avg: model of the bot
     'crumb_coins': 5,                                            # LevelFlowV2 crumbs (no RC key)
     'chest_every': _rc_value('level_chest', {}).get('every', 10),
-    'chest': {k: v for k, v in _rc_value('level_chest', {'coins': 50, 'boosters': 1}).items() if k != 'every'},
+    'chest': {k: v for k, v in _rc_value('level_chest', {'coins': 50, 'boosters': 1}).items()
+              if k in ('coins', 'gems', 'boosters', 'packs')},
+    # round 14 (late game): +per_100_levels coins per win for every 100 levels (flat, after the x2 / boss mult,
+    # Economy.levelCoinsGrowth), the 10th-level chest grows the same way (level_chest.coins_per_100_levels)
+    'level_coins_growth': _rc_value('reward_level_coins_growth', {}),
+    'chest_coins_per_100': _rc_value('level_chest', {}).get('coins_per_100_levels', 0),
+    'chest_coins_growth_max': _rc_value('level_chest', {}).get('coins_growth_max', 0),
     'boss_first_win': {'gems': 0, 'boosters': 0},
     # Economy.swift: 1 token per win, 2 on hard levels, + RC boss_tokens on a boss's first win
     'tokens_per_win': 1, 'tokens_hard_win': 2, 'tokens_boss_extra': _rc_value('boss_tokens', 3),
@@ -513,6 +519,10 @@ CFG = {
     # daily tasks (DailySystems.makeTasks): win 5 levels, use 3 boosters, watch 1 video; each pays RC values
     'daily_tasks_tokens': _rc_value('daily_tasks_reward', {}).get('tokens_per_task', 4),
     'daily_tasks_coins': _rc_value('daily_tasks_reward', {}).get('coins_per_task', 30),
+    'daily_tasks_all_done_gems': _rc_value('daily_tasks_reward', {}).get('all_done_gems', 15),   # bonus chest
+    # round 14: three tasks a day from a pool; "watch a video" is a bonus 4th task that does not gate the chest
+    'daily_tasks_pool': bool(_rc_value('daily_tasks_pool', {}).get('enabled', False)),
+    'daily_tasks_meta_prob': 0.8,                                # model: P(does the non-level task of the day)
     'daily_puzzle_level': _rc_value('ui_reveal_levels', {}).get('daily_puzzle', 60),
     'daily_puzzle_coins': 50, 'daily_puzzle_prob': 0.7,          # GameSessionBridge (no RC key) / model
     # season pass: tiers of LiveEvents.tiers(.pass) (code, not RC pass_tracks which only sets skin_at)
@@ -549,10 +559,13 @@ CFG = {
     'museum_cash': _rc_value('museum_cash', {'cap': 30, 'from_level': 20, 'vip_mult': 2}),
     'decor_luxury_coins_base': _rc_value('decor_luxury_coins', {}).get('base', 250),
     'decor_luxury_coins_per_level': _rc_value('decor_luxury_coins', {}).get('per_level', 3),
+    'decor_luxury_coins_max': _rc_value('decor_luxury_coins', {}).get('max', 0),   # 0 = no cap (round 14: 2400)
     'decor_luxury_want': 0.3, 'decor_coin_reserve': 200, 'decor_luxury_from_level': 13,   # behaviour model
     'decor_premium_gems': _rc_value('decor_premium_gems', 59),
     'decor_premium_prob': {'minnow': 0.03, 'dolphin': 0.08, 'whale': 0.12},
-    'wing_levels': 50, 'wing_room_stars': 68,                    # Museum.swift MuseumContent (no RC key)
+    'wing_levels': _rc_value('museum_wing', {}).get('levels', 50),             # Museum.swift MuseumContent
+    'wing_room_stars': _rc_value('museum_wing', {}).get('room_stars', 68),     # (RC museum_wing since round 14)
+    'fame_step_coins': _rc_value('fame_step_coins', {}),          # MuseumFame.reward plain steps (round 14)
     'pass_unlock_level': _rc_value('pass_unlock_level', 30),
     # Museum Fame (MuseumFame.swift, no RC key): points per source
     'fame_on': True,
@@ -651,13 +664,16 @@ def fame_level(points):
 
 def fame_reward(level):
     """MuseumFame.reward(for:): every 10th a showcase frame + 500 coins (assumed: unowned frames exist),
-    every 5th rare pack + 15 gems + coins, else by level % 4."""
+    every 5th rare pack + 15 gems + coins, else by level % 4. Plain steps grow with RC `fame_step_coins`
+    (round 14; without the key: the old flat 50 + 5 x level / 50 coins)."""
     if level < 2 or level > FAME_MAX:
         return {}
     if level % 10 == 0:
         return {'coins': 500, 'frames': 1}
     if level % 5 == 0:
-        return {'packs': {'rare': 1}, 'gems': 15, 'coins': 300 + 10 * level}
+        return {'packs': {'rare': 1}, 'gems': 15, 'coins': 150 + 5 * level}
+    fs = CFG['fame_step_coins']
+    base = fs.get('base', 50)
     legacy = ['ladybug', 'magnifier', 'undo']
     m = level % 4
     if m == 0:
@@ -665,8 +681,8 @@ def fame_reward(level):
     if m == 1:
         return {'packs': {'common': 1}}
     if m == 2:
-        return {'coins': 100 + 10 * level}
-    return {'gems': 5, 'coins': 50}
+        return {'coins': base + fs.get('per_level', 5) * level}
+    return {'gems': 5, 'coins': base + fs.get('gem_step_per_level', 0) * level}
 
 # Segment behaviour. share = share of DAU (for weighted ARPDAU); the rest are knobs of the behaviour model.
 # ---- docs/09 sections 12-13, 17 ("конфетка"): read from the RC JSON so the sim follows the game.
@@ -1110,11 +1126,22 @@ def run_player(seg, rnd, T, days):
         # daily tasks (DailySystems.makeTasks, shown from the "today" reveal level 9): win 5 levels, use 3
         # boosters, watch 1 rewarded video; each pays tokens_per_task tokens + coins_per_task coins
         if p.level >= 9:
-            done = (wins_today >= 5) + (sum(p.boost_use.values()) - boost_used_start >= 3) + (p.ads_today >= 1)
-            for _ in range(done):
+            if CFG['daily_tasks_pool']:
+                # round 14: 3 tasks from the pool. Model: two "play" tasks (5 wins; 3 wins / stars / first try)
+                # and one meta task (wheel, greenhouse, museum, puzzle...) done on most played days.
+                core = (wins_today >= 5) + (wins_today >= 3) + (wins_today >= 1 and
+                                                               rnd.random() < CFG['daily_tasks_meta_prob'])
+                bonus = 1 if (p.ads_today >= 1 and not p.vip(day)) else 0      # the 4th task: a video
+            else:
+                core = (wins_today >= 5) + (sum(p.boost_use.values()) - boost_used_start >= 3) + (p.ads_today >= 1)
+                bonus = 0
+            for _ in range(core + bonus):
                 p.add_tokens(CFG['daily_tasks_tokens'], day)
                 p.earn({'coins': CFG['daily_tasks_coins']}, 'daily_tasks')
-            d['tasks_done'] = done
+            if core >= 3:                                        # DailySystems.claimTasksBonus (all_done_gems)
+                p.earn({'gems': CFG['daily_tasks_all_done_gems']}, 'daily_tasks')
+                d['tasks_chest'] = 1
+            d['tasks_done'] = core
         events_day_end(p, day)
         pass_progress(p, day)
         album_check(p, day)
@@ -1413,7 +1440,11 @@ def museum(p, day):
             p.rooms_done += 1
             rd = CFG['museum_room_done']
             p.earn_blestki(rd.get('blestki', CFG['blestki_sources']['room_done']), 'room_done')
-            p.earn({k: v for k, v in rd.items() if k != 'blestki'}, 'room_done')
+            p.earn({k: v for k, v in rd.items() if k in ('coins', 'gems', 'packs', 'boosters')}, 'room_done')
+            # round 14: every `bonus_every`-th hall (its 1-based position) adds `bonus` (a gold pack)
+            if rd.get('bonus_every', 0) > 0 and p.room_i % rd['bonus_every'] == 0:
+                p.earn({k: v for k, v in rd.get('bonus', {}).items() if k in ('coins', 'gems', 'packs', 'boosters')},
+                       'room_done')
             continue
         cost = costs[p.room_task]
         if p.stars - p.stars_spent < cost:
@@ -1423,6 +1454,8 @@ def museum(p, day):
         p.tasks += 1
         p.add_fame(CFG['fame_points']['task'], 'task')
         price = CFG['decor_luxury_coins_base'] + CFG['decor_luxury_coins_per_level'] * p.level
+        if CFG['decor_luxury_coins_max'] > 0:
+            price = min(price, CFG['decor_luxury_coins_max'])
         if p.level >= CFG['decor_luxury_from_level'] and p.rnd.random() < CFG['decor_luxury_want']:
             if p.coins >= price + CFG['decor_coin_reserve']:
                 p.coins -= price
@@ -1838,6 +1871,9 @@ def level_win(p, row, stars, day, d):
         coins *= CFG['boss_coins_mult']
     elif row['diff'] >= 2:
         coins *= CFG['very_hard_coins_mult']
+    g = CFG['level_coins_growth']
+    if g:
+        coins += max(0, min(g.get('max', 0), g.get('per_100_levels', 0) * (lid // 100)))
     coins += min(CFG['combo_bonus_cap'], int(p.rnd.expovariate(1 / max(1, CFG['combo_bonus_avg']))))
     if lid >= 81:
         coins += CFG['crumb_coins'] * p.rnd.randint(0, 3)
@@ -1849,6 +1885,9 @@ def level_win(p, row, stars, day, d):
             p.earn({'coins': coins}, 'ad_double')
     if lid % CFG['chest_every'] == 0:
         p.earn(CFG['chest'], 'chest')
+        extra = max(0, min(CFG['chest_coins_growth_max'], CFG['chest_coins_per_100'] * (lid // 100)))
+        if extra:
+            p.earn({'coins': extra}, 'chest')
     surprise_chest(p, lid)
     if row['boss']:
         p.earn(CFG['boss_first_win'], 'boss')
@@ -2276,7 +2315,10 @@ def targets(M, T):
                                                     _pct((0.30 * v + 0.63 * a['zero_week_mean']) / 0.93)),
                  _pct(v), ok(0.20 <= v <= 0.45)))
     v = (dr['lives'] + dr['lives_unlimited_1h']) / tot
-    rows.append(('Lives (gem refills + lives_out offer) 8-20% of IAP', _pct(v), ok(0.08 <= v <= 0.20)))
+    # Round 14 (meeting C15): "lives 8-20% of IAP" is no longer a target. Lives stay a fair pace limit (the row
+    # above); making them sell would need continues that cost a life, which the meeting rejected.
+    rows.append(('Lives (gem refills + lives_out offer), share of IAP (no target: lives are a pace limit, not a '
+                 'sales driver)', _pct(v), 'info'))
     v = dr['continue'] / tot
     top = dr.most_common(1)[0][0] if dr else ''
     rows.append(('"Save the attempt" is the #1 IAP driver, 30-55% of IAP', '%s (#1: %s)' % (_pct(v), top),
@@ -2513,29 +2555,36 @@ def _old_tables(text):
 
 
 CHANGES = [
-    'Round 9 review ("lives sell nothing": the median player ended every day with 5 lives, lives 0% of IAP, while '
-    'the starter pack sells 2 h of unlimited lives and VIP sells +2 lives / a life every 20 min). RC changes in '
-    '`tools/rc_sync.py` V2 -> JSON / plist / RCFallbacks.swift:',
-    'RC: `lives_max` 5 -> 4 and `lives_regen_min` 40 -> 30 (a full refill takes 2 h instead of 3 h 20: you run out more '
-    'often, you are back sooner); `economy_start` lives 5 -> 4; VIP unchanged (+2 = 6 lives, 20 min). Swept before the '
-    'choice (300 players): regen alone (30 / 35 / 60 min at 5 lives) moves "ran out in a week" for F2P (no ads) only '
-    '9% -> 8-13%, because a F2P loses ~1.5 lives a day (80% of attempts win, a third of fails are rescued) and the '
-    'gaps between sessions refill 5 lives; the cap is the lever (4 lives: 22%, 3 lives: 48% with 10% stuck = too hard).',
-    'RC (new) + GameCore: `ads_continue_first_attempt_only` true: the free video continue is offered on the first '
-    'attempt of a level only (Rescue.swift, `levelAttempts`); a retry rescues with coins / gems or costs a life. Ad '
-    'watchers rescued 71% of fails for free and almost never ran out of lives (1-3% a week).',
-    'Model: out of lives the order is video (+1, cap 3 a day) -> gems (full refill, 30 gems, LevelStartPopup offers it '
-    'to everybody: a non-payer with 30 + 40 gems takes it at 60%) -> lives_out offer (2nd time out today, minnow 15%) '
-    '-> a payer refills with gems (minnow 35%, dolphin 60%, whale 70%) -> coins. Before, minnows never used gems for '
-    'lives and the lives_out offer was not modelled.',
-    'Model: the gem goal of non-payers: once a week a non-payer from level 25 buys the cheapest showcase cosmetic he '
-    'does not own (RC `showcase.prices` pedestal 250 / frame 300 gems; ShowcaseView exists, so no RC change) when his '
-    'gems cover the price + 40. F2P (ads) gems on day 30 ~300 -> ~210.',
-    'Result: see the "Lives" section. Lives are now a real limit for F2P (no ads) (~1 week in 4-5 ends out of lives at '
-    'least once) with no hard stuck and level on day 30 unchanged; they are still NOT an IAP driver (~0% of IAP): payers '
-    'rescue 60-70% of their fails with a continue (which never takes a life) and lose ~1.4 lives a day, so even at 4 '
-    'lives they run out 4-18% of weeks. Making lives 8-20% of IAP needs a design decision (harder 200+ levels, or '
-    'continues that cost a life), not RC values - see the target row marked miss.',
+    'Round 14 (design review: "rewards are flat for all 1000 levels, the luxury decor price keeps growing, the plain '
+    'Fame steps read as nothing, the hall reward is 10 blestki + a common pack"; parents: "the video task gates the '
+    'daily chest"). "Previous" below = the RC of 1.1.0 run through the same model (`BR_RC_JSON=<old json>`), so the '
+    'columns compare values, not model changes.',
+    'RC: `museum_room_done_reward` 10 blestki + common pack -> 300 coins, 10 gems, a rare pack, 25 blestki, and a gold '
+    'pack on every 3rd hall (meeting values). `reward_level_coins_growth` (new): +3 coins per 100 levels, at most +30 '
+    '(the review asked +5 / +40: with it F2P (ads) held 5 300 coins on day 14 and 31% never met a coin limit). '
+    '`level_chest`: +10 coins per 100 levels, at most +100. `decor_luxury_coins`: a ceiling of 2 400 (level 300), '
+    '`per_level` stays 6 (the review asked 3: F2P (ads) coins on day 30 went 3 204 -> 11 205 and 64% never met a coin '
+    'limit, the luxury decor is the coin sink of the ad watchers). `fame_step_coins` (new): the coin step 50 + 10 x '
+    'level (was 50 + 5 x level), the gem step 5 gems + 50 + 5 x level coins (was 50). `museum_wing` (new): 56 stars '
+    'a wing room (was 68). `ui_reveal_levels.daily_puzzle` 60 -> 25. `daily_tasks_pool` (new): three tasks a day from '
+    'a pool, the video is a bonus fourth task that no longer gates the chest.',
+    'Model: daily tasks: a player who wins 5 / 3 / 1 levels finishes 3 / 2 / 1 chest tasks (a non-level task of the '
+    'pool is done on 80% of days); the all-tasks chest (`all_done_gems`, 15) needs the three chest tasks only; an ad '
+    'watcher also finishes the bonus video task. Before: 2 tasks without a video, 3 and the chest only with one (the '
+    'chest gems were not modelled at all). Hall reward: `bonus` on every `bonus_every`-th hall. Luxury price: `max`. '
+    'Level coins / chest growth, Fame steps and the wing room stars read their RC keys.',
+    'Result: progress is unchanged (level on day 30 within 1%). F2P (no ads) coins on day 30 1 857 -> ~2 120, on day 90 '
+    '1 982 -> ~1 880; F2P (ads) day 30 3 204 -> ~4 640, day 90 3 704 -> ~2 440: more comes in (halls, the third task, '
+    'growth), the continues and the luxury decor take it back, nothing piles up in the long run. Coin pressure stays '
+    '(F2P (no ads) could not afford something on day 30: 30% -> 23%, target >= 15%), early pressure is softer (by '
+    'day 3: 38% -> 31%; the lobby pays 300 coins on day 1). F2P (no ads) gems on day 30 139 -> ~260: the chest of the '
+    'three tasks (15 gems) is now reachable without a video. Lever if this is too generous: '
+    '`daily_tasks_reward.all_done_gems`.',
+    'Targets: the row "Lives 8-20% of IAP" is informational now (meeting C15: lives are not tightened, the target '
+    'is dropped; docs/09 1.7 "Lives").',
+    'Known cost of the meeting values: 25 blestki a hall speeds the blestki pace (F2P (no ads) 1 500 blestki in 75 -> '
+    '56 days, the small star chest every 16 -> 12 days = the guard row below turns IMBA). Lever: '
+    '`museum_room_done_reward.blestki` (15 keeps the chest at ~14 days).',
 ]
 
 

@@ -79,6 +79,12 @@ struct RaceView: View {
                 .foregroundColor(Theme.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            // Round 14 (honesty): the rivals are bots, said plainly in the rules.
+            Text(L("rivals.note"))
+                .font(Theme.font(13, .bold))
+                .foregroundColor(Theme.inkSoft)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             PrimaryButton(L("race.join"), art: "medal_checkered", kind: .green, fullWidth: true) {
                 events.join(event)
                 Haptics.shared.success()

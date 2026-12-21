@@ -106,6 +106,8 @@ final class AppBootstrap: ObservableObject {
         Economy.shared.bootstrapIfNeeded()
         // Force-quit mid-level: the pending paid attempt costs its life now (once, cold launch only).
         Economy.shared.settlePendingAttemptOnLaunch()
+        // A "hall opened" reward whose scene never closed (kill mid-scene) is paid now, once.
+        Museum.shared.settleRoomRewards()
         Album.shared.ensureSeason()
         DailySystems.shared.start()
         LiveEvents.shared.start()

@@ -189,6 +189,17 @@ enum RCKey: String, CaseIterable {
     case idleHintEnabled = "idle_hint_enabled"
     case idleHintMaxLevel = "idle_hint_max_level"
     case idleHintDelaySec = "idle_hint_delay_s"
+    // Round 14, LiveOps stream
+    /// Daily tasks pool: kinds, weights, rotation and the bonus "watch a video" task (DailyTaskPool.swift).
+    case dailyTasksPool = "daily_tasks_pool"
+    /// Level coins growth per 100 levels (Economy.levelCoinsGrowth).
+    case rewardLevelCoinsGrowth = "reward_level_coins_growth"
+    /// Museum Fame plain steps that grow with the fame level (MuseumFame.reward).
+    case fameStepCoins = "fame_step_coins"
+    /// Museum wings: levels per wing and stars per room (MuseumContent.wings).
+    case museumWing = "museum_wing"
+    /// Generated calendar rules (EventCalendar.passInSeasonalWeeks).
+    case eventsCalendar = "events_calendar"
 
     /// In-code fallback, identical to RemoteConfigDefaults.plist (except events_schedule,
     /// whose full calendar lives only in the plist / JSON defaults).

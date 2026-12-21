@@ -47,7 +47,9 @@ enum Feature: String, CaseIterable {
         case .gems: return 25
         case .pass, .levelStartPopup: return 30
         case .vip: return 40
-        case .dailyPuzzle, .masterpiece: return 60
+        // Round 14: the puzzle of the day from level 25 (junior tiers, DailyPuzzleTier.swift).
+        case .dailyPuzzle: return 25
+        case .masterpiece: return 60
         }
     }
 

@@ -428,6 +428,7 @@ final class Album: ObservableObject {
         }
         updateAlbumUserProperty()
         CoreBus.send(.cardsChanged)
+        DailyTaskHook.report(.openPack)
         return PackOpenResult(packType: type, source: source, cards: results, completedSets: completed,
                               albumCompleted: albumDone, bonusReward: bonus)
     }

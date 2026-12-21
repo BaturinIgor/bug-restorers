@@ -643,6 +643,7 @@ extension LiveEvents {
         let layout = digLayout(e)
         guard cell >= 0, cell < layout.depth.count, !DigEngine.isCleared(cell, digState(e), layout) else { return nil }
         mutate(e) { $0.tokens -= 1 }
+        DailyTaskHook.report(.eventPlay)
         return applyDig(e, cells: [cell], layers: 1, layout: layout)
     }
 
@@ -783,6 +784,7 @@ extension LiveEvents {
             // An extra-roll tile refunds the roll at the same multiplier.
             if extra { q.tokens += mult }
         }
+        DailyTaskHook.report(.eventPlay)
         if move.tile == .trap {
             let lose = min(BoardRules.trapCoins * mult, economy.balance(.coins))
             if lose > 0 && economy.spend(.coins, lose, item: "board_trap") { move.coinsLost = lose }

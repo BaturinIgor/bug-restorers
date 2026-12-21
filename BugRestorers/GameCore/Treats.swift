@@ -235,6 +235,7 @@ final class LuckyWheel: ObservableObject {
         }
         economy.grant(sector.reward, source: kind == .ad ? .ad : .daily)
         Analytics.log(name: "wheel_spin", params: ["kind": kind.rawValue, "sector": idx, "big": isBig ? 1 : 0])
+        DailyTaskHook.report(.spinWheel)
         objectWillChange.send()
         return idx
     }

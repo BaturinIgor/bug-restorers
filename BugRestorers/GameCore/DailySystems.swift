@@ -2,18 +2,12 @@
 //  DailySystems.swift
 //  GameCore
 //
-//  Daily reward (7-day cycle), 3 daily tasks, ad-ladder counters and the daily
-//  puzzle result. Everything resets at local midnight (`rolloverIfNeeded`).
+//  Daily reward (7-day cycle), 3 daily tasks from a pool + the bonus video task (DailyTaskPool.swift),
+//  ad-ladder counters and the daily puzzle result. Everything resets at local midnight (`rolloverIfNeeded`).
 //
 
 import Foundation
 import Combine
-
-enum DailyTaskKind: String, CaseIterable {
-    case winLevels = "win_levels"
-    case useBoosters = "use_boosters"
-    case watchAd = "watch_ad"
-}
 
 /// Clock-tamper guard for daily resets (QA: moving the device date back / forward re-granted daily rewards,
 /// wheel spins and museum caps). Keeps a persisted high-water mark of the latest device time seen
@@ -86,6 +80,10 @@ final class DailySystems: ObservableObject {
     /// Fixed "now" for tests.
     var nowOverride: Date? = nil
     var now: Date { nowOverride ?? Date() }
+    /// What the player can do today (tests); nil = read from the game (`taskContext`).
+    var taskContextOverride: DailyTaskContext? = nil
+    /// A rewarded video can be shown now (the bonus task hides without one). Tests may replace it.
+    var rewardedAvailable: @MainActor () -> Bool = { true }
 
     /// The v1 7-day reward cycle (day 7 = rare pack).
     @available(*, deprecated, message: "Use the instance property rewardCycle (RC daily_reward_cycle, docs/09 9.1)")
@@ -103,11 +101,17 @@ final class DailySystems: ObservableObject {
         self.store = store ?? SaveStore.shared
         self.rc = rc ?? RemoteConfigService.shared
         self.economyRef = economy
+        if store == nil {
+            rewardedAvailable = { AdsService.shared.canOfferRewarded }
+        }
         self.store.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
         CoreBus.signals
             .sink { [weak self] signal in self?.handle(signal) }
+            .store(in: &cancellables)
+        DailyTaskHook.events
+            .sink { [weak self] e in self?.track(e.kind, e.amount) }
             .store(in: &cancellables)
     }
 
@@ -148,11 +152,13 @@ final class DailySystems: ObservableObject {
         }
         ClockGuard.note(current, store: store)
         let yesterday = DayKey.key(for: Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now.addingTimeInterval(-86_400))
+        // Built before the reset: the pick looks at the game (what is doable today) and at the last day's kinds.
+        let newTasks = makeTasks(for: today)
         store.update { s in
             s.daily.dayKey = today
             s.daily.adsWatchedToday = 0
             s.daily.ladderClaimedSteps = []
-            s.daily.tasks = DailySystems.makeTasks()
+            s.daily.tasks = newTasks
             s.daily.adGoalClaimed = false
             s.daily.doubleToday = 0
             s.daily.lifeAdsToday = 0
@@ -273,8 +279,21 @@ final class DailySystems: ObservableObject {
 
     // MARK: Daily tasks
 
-    var tasks: [DailyTaskProgress] {
-        store.state.daily.dayKey == todayKey ? store.state.daily.tasks : DailySystems.makeTasks()
+    /// Every task of today as saved: the chest tasks and the bonus video task.
+    private var storedTasks: [DailyTaskProgress] {
+        store.state.daily.dayKey == todayKey ? store.state.daily.tasks : makeTasks(for: todayKey)
+    }
+
+    /// The day's chest tasks (three from the pool). The bonus video task is `bonusTask`.
+    var tasks: [DailyTaskProgress] { storedTasks.filter { !$0.isBonus } }
+
+    /// The bonus "watch a video" task: gives its own reward, never needed for the chest. Nil for VIP and
+    /// "no ads" players and while no video is available (unless already earned today).
+    var bonusTask: DailyTaskProgress? {
+        guard let t = storedTasks.first(where: { $0.isBonus }) else { return nil }
+        let visible = DailyTaskPool.bonusVisible(t, isVIP: economy.isVIP, noAds: store.state.purchases.noAds,
+                                                 adAvailable: rewardedAvailable())
+        return visible ? t : nil
     }
 
     /// Claims a finished task (event tokens). Nil if not done or already claimed.
@@ -290,11 +309,14 @@ final class DailySystems: ObservableObject {
         return reward
     }
 
-    var unclaimedDoneTasks: Int { tasks.filter { $0.isDone && !$0.claimed }.count }
+    /// Finished tasks waiting for a claim (the bonus task included: its reward is real).
+    var unclaimedDoneTasks: Int {
+        tasks.filter { $0.isDone && !$0.claimed }.count + ((bonusTask.map { $0.isDone && !$0.claimed } ?? false) ? 1 : 0)
+    }
 
     // MARK: All-tasks bonus chest
 
-    /// Bonus chest for claiming every task of the day: RC `daily_tasks_reward.all_done_gems` (15; was 5, F2P review r11) gems and
+    /// Bonus chest for claiming every chest task of the day (the bonus video task does not count): RC `daily_tasks_reward.all_done_gems` (15; was 5, F2P review r11) gems and
     /// `all_done_packs` (0) common packs.
     static var tasksBonusReward: RewardBundle {
         let cfg = RemoteConfigService.shared.object(.dailyTasksReward)
@@ -423,30 +445,88 @@ final class DailySystems: ObservableObject {
 
     // MARK: Private
 
-    /// Three tasks; reward RC `daily_tasks_reward` (docs/09 9.1: 4 tokens + 30 coins each).
-    static func makeTasks() -> [DailyTaskProgress] {
-        let cfg = RemoteConfigService.shared.object(.dailyTasksReward)
+    /// RC `daily_tasks_pool` (DailyTaskPool.swift).
+    var poolConfig: DailyTaskPoolConfig { DailyTaskPoolConfig(rc.object(.dailyTasksPool)) }
+
+    /// What the player can do today. The live game is asked only for the app's own save; other stores (tests)
+    /// get the level-based context unless `taskContextOverride` is set.
+    var taskContext: DailyTaskContext {
+        if let o = taskContextOverride { return o }
+        let s = store.state
+        var ctx = DailyTaskContext(maxLevel: s.maxLevel)
+        // The Net is never used on purpose (it fires by itself after a fail), so it is not "in stock" for a task.
+        ctx.boostersInStock = BoosterID.allCases.filter { $0 != .net && economy.isBoosterUnlocked($0) }
+            .reduce(0) { $0 + max(0, s.boosters[$1.rawValue] ?? 0) }
+        guard store === SaveStore.shared else { return ctx }
+        let gate = FeatureGate.shared
+        let museum = Museum.shared
+        // A museum task within reach: the stars are there, or a few wins away (10 stars = 4-5 levels).
+        if gate.isRevealed(.museum), let t = museum.currentTask {
+            ctx.museumOpen = t.isIntro || museum.stars + 10 >= t.stars
+        }
+        ctx.wheelOpen = LuckyWheel.shared.freeSpinAvailable
+        ctx.dailyPuzzleOpen = gate.isRevealed(.dailyPuzzle) && s.daily.dailyPuzzles[DayKey.key(for: now)] == nil
+        ctx.greenhouseOpen = Greenhouse.shared.isUnlocked
+        let cycle = rewardCycle
+        let gift = canClaimDailyReward && !cycle.isEmpty ? cycle[rewardCycleDay % cycle.count] : RewardBundle()
+        ctx.packAvailable = gate.isRevealed(.collections)
+            && (economy.totalPendingPacks > 0 || gift.packs.values.reduce(0, +) > 0)
+        // A mini-game that still runs at the end of the day, with moves left to make.
+        let dayEnd = nextResetDate
+        let events = LiveEvents.shared
+        let miniGames: [LiveEventType] = [.dig, .board, .merge]
+        ctx.eventPlayable = gate.isRevealed(.events) && events.activeEvents.contains { e in
+            guard let kind = e.kind, miniGames.contains(kind), e.end >= dayEnd else { return false }
+            return !events.progress(for: e).completed
+        }
+        return ctx
+    }
+
+    /// The tasks of `dayKey`: `count` kinds from the pool (deterministic by the day and the player id) and the
+    /// bonus video task. Reward of every task: RC `daily_tasks_reward` (6 keys + 30 coins).
+    /// `daily_tasks_pool.enabled = false`: the fixed pair of 1.1 (5 wins, 3 boosters) + the bonus video.
+    func makeTasks(for dayKey: String) -> [DailyTaskProgress] {
+        let cfg = rc.object(.dailyTasksReward)
         let tokens = max(0, cfg.int("tokens_per_task", 4))
         let coins = max(0, cfg.int("coins_per_task", 30))
-        return [
-            DailyTaskProgress(id: DailyTaskKind.winLevels.rawValue, kind: DailyTaskKind.winLevels.rawValue, target: 5,
-                              rewardTokens: tokens, rewardCoins: coins),
-            DailyTaskProgress(id: DailyTaskKind.useBoosters.rawValue, kind: DailyTaskKind.useBoosters.rawValue, target: 3,
-                              rewardTokens: tokens, rewardCoins: coins),
-            DailyTaskProgress(id: DailyTaskKind.watchAd.rawValue, kind: DailyTaskKind.watchAd.rawValue, target: 1,
+        let pool = poolConfig
+        func task(_ kind: DailyTaskKind, _ target: Int) -> DailyTaskProgress {
+            DailyTaskProgress(id: kind.rawValue, kind: kind.rawValue, target: max(1, target),
                               rewardTokens: tokens, rewardCoins: coins)
-        ]
+        }
+        var out: [DailyTaskProgress]
+        if pool.enabled {
+            // The last played day's kinds (the save still holds them before the reset) come back last.
+            let previous = store.state.daily.dayKey == dayKey ? [] : store.state.daily.tasks.map(\.kind)
+            out = DailyTaskPool.pick(config: pool, context: taskContext, dayKey: dayKey,
+                                     playerId: store.state.playerId, previous: previous)
+                .map { task($0.kind, $0.target) }
+        } else {
+            out = [task(.winLevels, 5), task(.useBoosters, 3)]
+        }
+        if pool.bonusVideoTarget > 0 { out.append(task(.watchAd, pool.bonusVideoTarget)) }
+        return out
     }
 
     private func handle(_ signal: CoreSignal) {
         switch signal {
-        case .levelWon: track(.winLevels, 1)
+        case .levelWon(let level, let stars, let hardness):
+            // Counted wins only (a replay without a star gain sends `.levelReplayed`).
+            track(.winLevels, 1)
+            track(.earnStars, max(1, min(3, stars)))
+            if stars >= 3 { track(.threeStars, 1) }
+            if hardness >= 1 || economy.isBossLevel(level) { track(.hardLevel, 1) }
+            // Economy raised the streak before the signal: > 0 means this win was a first attempt.
+            if store.state.firstTryStreak > 0 { track(.firstTry, 1) }
         case .boosterUsed: track(.useBoosters, 1)
+        case .museumTaskDone: track(.museumTask, 1)
+        case .dailyPuzzleDone: track(.dailyPuzzle, 1)
         default: break
         }
     }
 
     private func track(_ kind: DailyTaskKind, _ amount: Int) {
+        guard amount > 0 else { return }
         rolloverIfNeeded()
         var completed: [String] = []
         store.update { s in

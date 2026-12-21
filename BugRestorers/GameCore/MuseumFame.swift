@@ -156,7 +156,9 @@ final class MuseumFame: ObservableObject {
     // MARK: Rewards (pure apart from frame ownership)
 
     /// Reward of reaching `level` (2...50). `owned` = showcase cosmetics already owned.
-    nonisolated static func reward(for level: Int, owned: [String] = [], frames: [String] = []) -> RewardBundle {
+    /// `steps`: coins of the plain steps (RC `fame_step_coins`; the default is the flat rule before round 14).
+    nonisolated static func reward(for level: Int, owned: [String] = [], frames: [String] = [],
+                                   steps: FameStepCoins = FameStepCoins()) -> RewardBundle {
         guard level >= 2, level <= maxLevel else { return .empty }
         if level % 10 == 0 {
             let free = frames.filter { !owned.contains($0) }
@@ -174,8 +176,8 @@ final class MuseumFame: ObservableObject {
         switch level % 4 {
         case 0: return .booster(boosters[(level / 4) % boosters.count], 1)
         case 1: return .pack(.common)
-        case 2: return .coins(50 + 5 * level)
-        default: return RewardBundle.gems(5) + .coins(50)
+        case 2: return .coins(steps.coinStep(level))
+        default: return RewardBundle.gems(5) + .coins(steps.gemStep(level))
         }
     }
 
@@ -186,7 +188,8 @@ final class MuseumFame: ObservableObject {
 
     /// Reward of `level` for this player (frames already owned are replaced by gems).
     func levelReward(_ level: Int) -> RewardBundle {
-        MuseumFame.reward(for: level, owned: store.state.showcase.ownedCosmetics, frames: MuseumFame.frameIds)
+        MuseumFame.reward(for: level, owned: store.state.showcase.ownedCosmetics, frames: MuseumFame.frameIds,
+                          steps: FameStepCoins(RemoteConfigService.shared.object(.fameStepCoins)))
     }
 
     // MARK: State
@@ -315,4 +318,29 @@ final class MuseumFame: ObservableObject {
         if newPaintings > 0 { add(newPaintings * MuseumFame.pointsPainting, source: .painting) }
         if !newEvents.isEmpty { add(newEvents.count * MuseumFame.pointsEvent, source: .event) }
     }
+}
+
+/// Coins of the plain Fame steps (round 14: "level 11 gives 50 coins after 500 + a frame on level 10: the step
+/// reads as nothing"). RC `fame_step_coins`: the coin step = `base` + `per_level` x level, the gem step =
+/// 5 gems + `base` + `gem_step_per_level` x level. Without the key: the flat rule of 1.1 (50 + 5 x level / 50).
+struct FameStepCoins: Equatable {
+    var base = 50
+    var perLevel = 5
+    var gemStepPerLevel = 0
+
+    init() {}
+
+    init(base: Int, perLevel: Int, gemStepPerLevel: Int) {
+        self.base = max(0, base)
+        self.perLevel = max(0, perLevel)
+        self.gemStepPerLevel = max(0, gemStepPerLevel)
+    }
+
+    init(_ o: RCObject) {
+        self.init(base: o.int("base", 50), perLevel: o.int("per_level", 5),
+                  gemStepPerLevel: o.int("gem_step_per_level", 0))
+    }
+
+    func coinStep(_ level: Int) -> Int { base + perLevel * max(0, level) }
+    func gemStep(_ level: Int) -> Int { base + gemStepPerLevel * max(0, level) }
 }
