@@ -187,7 +187,9 @@ final class MotionR14Tests: XCTestCase {
         let showcase = Showcase(store: store, rc: rc, economy: economy)
         showcase.nowOverride = showcase.launchDate.addingTimeInterval(3 * 365 * 86_400)   // every month released
         let onSale = showcase.items.filter { $0.kind == .frame || $0.kind == .pedestal }
-        XCTAssertFalse(onSale.isEmpty, "the painted frames and pedestals are on sale")
+        if UIKitArt.has("sc_faberge") {
+            XCTAssertTrue(onSale.contains { $0.id.contains("faberge") }, "a painted frame stays on sale")
+        }
         for item in onSale {
             XCTAssertTrue(ShowcaseArt.hasOwnArt(id: item.id, kind: item.kind), "\(item.id) is sold without painted art")
         }

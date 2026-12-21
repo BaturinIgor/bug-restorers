@@ -714,6 +714,7 @@ struct HandPointer: View {
 
 struct MuseumRoomPage: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.decorFPSScale) private var decorFPSScale
     enum Part { case all, backdrop, content }
     let def: MuseumRoomDef
@@ -814,7 +815,7 @@ struct MuseumRoomPage: View {
             guard let v = museum.chosenVariant(t), let opt = museum.options(for: t).first(where: { $0.variant == v }) else { return nil }
             return (opt, i, v == .premium)
         }
-        return TimelineView(.animation(minimumInterval: 1.0 / (10 * decorFPSScale), paused: reduceMotion || !decor.contains(where: { $0.2 }) || decorPaused)) { tl in
+        return TimelineView(.animation(minimumInterval: 1.0 / (10 * decorFPSScale), paused: reduceMotion || !decor.contains(where: { $0.2 }) || decorPaused || scenePhase != .active)) { tl in
             Canvas { ctx, size in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 // Bare room: dusty walls and floor.
