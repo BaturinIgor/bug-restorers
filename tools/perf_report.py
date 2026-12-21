@@ -13,6 +13,7 @@ and a difference between variants is only marked as real when it is larger than 
 """
 
 import argparse
+import datetime
 import glob
 import json
 import os
@@ -233,9 +234,42 @@ FRAME = re.compile(r"^(?P<lead>[\s+!:|]*?)(?P<count>\d+)\s+(?P<sym>.+?)\s+\(in (
 THREAD = re.compile(r"^\s+(?P<count>\d+)\s+Thread_(?P<id>\S+)(?P<rest>.*)$")
 
 
+# A waiting leaf under one of these frames is not rest: the main thread is blocked until the renderer answers.
+WAIT_MARKERS = (("MTLSimDriver", "ждёт Metal симулятора (XPC к видеокарте хоста)"),
+                ("waitUntilScheduled", "ждёт Metal симулятора (XPC к видеокарте хоста)"),
+                ("waitUntilCompleted", "ждёт Metal симулятора (XPC к видеокарте хоста)"),
+                ("IOSurface", "ждёт IOSurface (XPC)"),
+                ("CA::Transaction::commit", "ждёт сервер отрисовки (commit CoreAnimation)"),
+                ("xpc_connection_send_message_with_reply_sync", "ждёт ответа XPC"))
+# What the system was doing in a busy sample: the first match, looked up from the leaf towards the root.
+SYSTEM_MARKERS = (("MTLSimDriver", "Metal симулятора"), ("RB::", "RenderBox: Canvas и эффекты SwiftUI"),
+                  ("SKView", "SpriteKit"), ("SKScene", "SpriteKit"), ("SKC", "SpriteKit"), ("CI::", "CoreImage: фильтры"),
+                  ("JSONDecoder", "разбор JSON"), ("Decodable.init", "разбор JSON"),
+                  ("DisplayList.ViewUpdater", "SwiftUI: обновление слоёв из DisplayList"),
+                  ("LayoutDescriptor", "SwiftUI: описание типов для сравнения (первый показ)"),
+                  ("sizeThatFits", "SwiftUI: раскладка"), ("placeSubviews", "SwiftUI: раскладка"),
+                  ("LayoutEngine", "SwiftUI: раскладка"),
+                  ("makeElements", "SwiftUI: сборка списков видов"), ("applyNodes", "SwiftUI: сборка списков видов"),
+                  ("AG::Graph", "SwiftUI: пересчёт графа (тело видов, анимации)"),
+                  ("AGGraph", "SwiftUI: пересчёт графа (тело видов, анимации)"),
+                  ("CA::Layer", "CoreAnimation: commit слоёв"), ("CA::Transaction", "CoreAnimation: commit слоёв"),
+                  ("CGContext", "CoreGraphics: растеризация"), ("ImageIO", "декодирование картинок"))
+
+
+def sample_start(text):
+    """Epoch of the report's `Date/Time` line (the start of sampling), or None."""
+    m = re.search(r"^Date/Time:\s+(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d+)?) ([+-]\d{4})", text, re.M)
+    if not m:
+        return None
+    stamp = m.group(1) if "." in m.group(1) else m.group(1) + ".0"
+    return datetime.datetime.strptime(stamp + " " + m.group(2), "%Y-%m-%d %H:%M:%S.%f %z").timestamp()
+
+
 def parse_sample(text, app="BugRestorers"):
-    """Main-thread samples of a `sample` report: busy share, and for every busy sample the deepest frame of the
-    app on its stack (the app code responsible for the work, including what the system does under it)."""
+    """Main-thread samples of a `sample` report, each put into one of three bins: rest (the run loop sleeps),
+    waiting (blocked until the renderer answers) and busy. A busy sample goes to the deepest frame of the app
+    on its stack (the app code responsible, including what the system does under it); with no app frame, to
+    the kind of system work."""
     lines = text.splitlines()
     try:
         start = next(i for i, l in enumerate(lines) if l.startswith("Call graph:"))
@@ -255,9 +289,9 @@ def parse_sample(text, app="BugRestorers"):
         if t and "Thread_" in l and "(in " not in l:
             if in_main:
                 break
-            if "com.apple.main-thread" in l:
-                in_main = True
-                main_total = int(t.group("count"))
+            # The main thread is the first one; `sample` names it either way.
+            in_main = True
+            main_total = int(t.group("count"))
             continue
         if not in_main:
             continue
@@ -267,26 +301,42 @@ def parse_sample(text, app="BugRestorers"):
         nodes.append((len(m.group("lead")), int(m.group("count")), m.group("sym").strip(), m.group("mod")))
     if not nodes or main_total == 0:
         return None
-    by_app, by_leaf = {}, {}
+    by_app, by_wait, by_app_only = {}, {}, {}
     idle = 0
-    stack = []          # (depth, count, sym, mod, children_sum_holder)
+    stack = []          # (depth, count, sym, mod, children_sum_holder, owner)
+
+    def mark(table, chain):
+        for frame in reversed(chain):
+            for needle, label in table:
+                if needle in frame:
+                    return label
+        return None
+
     def close(entry):
         nonlocal idle
         depth, count, sym, mod, kids, owner = entry
         own = count - kids[0]
         if own <= 0:
             return
+        chain = [f"{e[2]} ({e[3]})" for e in stack] + [f"{sym} ({mod})"]
         if sym in IDLE_LEAVES:
-            idle += own
+            wait = mark(WAIT_MARKERS, chain)
+            if wait:
+                by_wait[wait] = by_wait.get(wait, 0) + own
+            else:
+                idle += own
             return
-        key = owner or f"(только система) {mod}"
+        if owner:
+            by_app_only[owner] = by_app_only.get(owner, 0) + own
+        key = owner or f"(система) {mark(SYSTEM_MARKERS, chain) or mod}"
         by_app[key] = by_app.get(key, 0) + own
-        by_leaf[f"{sym} ({mod})"] = by_leaf.get(f"{sym} ({mod})", 0) + own
+
     for depth, count, sym, mod in nodes:
         while stack and stack[-1][0] >= depth:
             close(stack.pop())
         owner = stack[-1][5] if stack else None
-        if mod == app and sym != "main" and "$main" not in sym:
+        if mod == app and sym != "main" and "$main" not in sym and "deduplicated_symbol" not in sym \
+                and not sym.startswith("???"):
             owner = sym
         if stack:
             stack[-1][4][0] += count
@@ -294,9 +344,10 @@ def parse_sample(text, app="BugRestorers"):
     while stack:
         close(stack.pop())
     busy = sum(by_app.values())
-    return {"total": main_total, "busy": busy, "idle": idle,
-            "app": sorted(by_app.items(), key=lambda kv: -kv[1]),
-            "leaf": sorted(by_leaf.items(), key=lambda kv: -kv[1])}
+    waiting = sum(by_wait.values())
+    order = lambda d: sorted(d.items(), key=lambda kv: -kv[1])
+    return {"total": main_total, "busy": busy, "idle": idle, "waiting": waiting,
+            "app": order(by_app), "wait": order(by_wait), "appOnly": order(by_app_only)}
 
 
 def short_symbol(sym, limit=110):
@@ -305,30 +356,71 @@ def short_symbol(sym, limit=110):
     return sym if len(sym) <= limit else sym[:limit - 1] + "…"
 
 
-def sample_section(root):
+def sample_screens(start, seconds, check):
+    """Which screens of the check run a sampling window covers: [(name, share)], biggest first. `sample` needs
+    3 to 20 s to attach, so the window is found from its own clock, not from when it was asked for."""
+    if start is None or not check:
+        return []
+    segs = check.get("segments", [])
+    out = []
+    for i, seg in enumerate(segs):
+        s0 = seg.get("epoch")
+        if s0 is None:
+            continue
+        s1 = segs[i + 1]["epoch"] if i + 1 < len(segs) and segs[i + 1].get("epoch") else s0 + (seg.get("wall") or 0)
+        cover = min(s1, start + seconds) - max(s0, start)
+        if cover > 0:
+            out.append((seg["name"], cover / seconds))
+    left = 1 - sum(share for _, share in out)
+    if left > 0.05 and segs and start + seconds > segs[-1].get("epoch", 0):
+        out.append(("после сценария (главная, зонд остановлен)", left))
+    return sorted(out, key=lambda kv: -kv[1])
+
+
+def sample_section(root, checks=()):
     files = sorted(glob.glob(os.path.join(root, "samples", "*.sample.txt")))
     if not files:
         return ""
     out = ["## Кто занимает главный поток (`sample`, контрольный прогон base)", "",
-           "Для каждого экрана: доля времени, когда главный поток был занят, и чей это код. Занятая выборка "
-           "записана на самую глубокую функцию игры в её стеке (вместе с тем, что система делает внутри неё: "
-           "раскладка SwiftUI, растеризация Canvas, фильтры). Это один прогон: порядок величин, а не точные доли.", ""]
+           "Выборки стека главного потока. Каждая выборка попадает в одну из трёх корзин: покой (цикл событий "
+           "спит), ожидание (главный поток заблокирован, пока не ответит отрисовка) и работа. Работа записана на "
+           "самую глубокую функцию игры в стеке (вместе с тем, что система делает внутри неё), а где кода игры в "
+           "стеке нет, на вид системной работы. Экран определён по часам самого `sample` (ему нужно от 3 до 20 с, "
+           "чтобы подключиться). Это один прогон, и `sample` сам тормозит приложение: порядок величин, не точные доли.", ""]
+    parsed = []
     for path in files:
-        name = os.path.basename(path).replace(".sample.txt", "")
         with open(path, encoding="utf-8", errors="replace") as f:
-            res = parse_sample(f.read())
+            text = f.read()
+        parsed.append((sample_start(text) or 0, path, text))
+    for start, path, text in sorted(parsed):
+        asked = os.path.basename(path).replace(".sample.txt", "")
+        seconds = float((re.search(r"\.(\d+)s$", asked) or re.search(r"()$", asked)).group(1) or 6)
+        res = parse_sample(text)
+        # `check_1_win_boss.8s` belongs to the run `check_1`; older files carry no run name.
+        check = next((c for c in checks if asked.startswith(c.get("_file", "?") + "_")), checks[0] if checks else None)
+        screens = sample_screens(start or None, seconds, check)
+        where = ", ".join(f"{n} {share * 100:.0f}%" for n, share in screens if share >= 0.1) or f"{asked} (по имени файла)"
         if not res:
-            out.append(f"### {name}\n\nне разобрано\n")
+            out.append(f"### {where}\n\nне разобрано (`{os.path.basename(path)}`)\n")
             continue
-        total, busy = res["total"], res["busy"]
-        out.append(f"### {name}: главный поток занят {busy * 100 / total:.0f}% времени ({busy} из {total} выборок)")
+        total = res["total"]
+        pct = lambda n: f"{n * 100 / max(1, total):.0f}%"
+        out.append(f"### {where}")
         out.append("")
-        out.append("| Доля занятого времени | Код |")
+        out.append(f"Файл `{os.path.basename(path)}`, {total} выборок: покой {pct(res['idle'])}, "
+                   f"ожидание отрисовки {pct(res['waiting'])}, работа {pct(res['busy'])}.")
+        out.append("")
+        out.append("| Доля всех выборок | Что это |")
         out.append("|---|---|")
-        for sym, n in res["app"][:8]:
-            if n * 100 / max(1, busy) < 2:
+        for label, n in res["wait"]:
+            if n * 100 / total >= 1:
+                out.append(f"| {n * 100 / total:.0f}% | ожидание: {label} |")
+        shown = 0
+        for sym, n in res["app"]:
+            if n * 100 / total < 0.5 or shown >= 12:
                 break
-            out.append(f"| {n * 100 / max(1, busy):.0f}% | `{short_symbol(sym)}` |")
+            out.append(f"| {n * 100 / total:.1f}% | `{short_symbol(sym)}` |")
+            shown += 1
         out.append("")
     return "\n".join(out)
 
@@ -402,7 +494,7 @@ def report(root, sha="", run=""):
     for v in [v for v in VARIANT_ORDER if v in summary and v != "base"]:
         if summary[v]["good"] > 0:
             out += [f"## По экранам, вариант {v}", "", table_variant(summary, v), ""]
-    samples = sample_section(root)
+    samples = sample_section(root, check)
     if samples:
         out += [samples, ""]
     return "\n".join(out), summary
@@ -451,6 +543,24 @@ Total number in stack (recursive counted multiple, when >=5):
     assert res and res["total"] == 1000 and res["idle"] == 700 and res["busy"] == 300, res
     assert res["app"][0] == ("closure #1 in VisitorsLayer.body.getter", 250), res["app"]
     assert ("BugSprites.draw", 50) in res["app"], res["app"]
+    text2 = """Date/Time:       2026-12-21 22:07:39.693 +0000
+Call graph:
+    100 Thread_1: Main Thread   DispatchQueue_<multiple>
+    + 100 start  (in dyld) + 1  [0x1]
+    +   40 CFRunLoopRun  (in CoreFoundation) + 1  [0x2]
+    +   ! 40 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x3]
+    +   35 -[_MTLCommandBuffer waitUntilScheduled]  (in Metal) + 1  [0x4]
+    +   ! 35 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x5]
+    +   25 AG::Graph::UpdateStack::update()  (in AttributeGraph) + 1  [0x6]
+    +     25 swift_conformsToProtocol  (in libswiftCore.dylib) + 1  [0x7]
+"""
+    res = parse_sample(text2)
+    assert res["idle"] == 40 and res["waiting"] == 35 and res["busy"] == 25, res
+    assert res["app"][0][0].startswith("(система) SwiftUI: пересчёт графа"), res["app"]
+    t0 = sample_start(text2)
+    assert abs(t0 - 1797890859.693) < 0.01, t0
+    chk = {"segments": [{"name": "home", "epoch": t0 - 20, "wall": 18}, {"name": "golden_hall", "epoch": t0 - 2, "wall": 20}]}
+    assert sample_screens(t0, 6, chk)[0] == ("golden_hall", 1.0), sample_screens(t0, 6, chk)
     print("selftest ok")
 
 

@@ -29,25 +29,26 @@ xcrun simctl boot "$SIM" 2>/dev/null || true
 xcrun simctl bootstatus "$SIM" -b
 xcrun simctl list devices | grep "$SIM" || true
 
-# Screens worth a call graph in the check run (seconds to sample).
-sample_seconds() {
-  case "$1" in
-    home|golden_hall|album|shop|greenhouse|events|pack_open) echo 6 ;;
-    level_*) echo 8 ;;
-    win_*) echo 4 ;;
-    home_end) echo 5 ;;
-    *) echo 0 ;;
-  esac
+# trigger_seconds <watch spec> <segment>: seconds to sample when this segment starts (0: no call graph here).
+# A spec is a comma list: `shots` (screenshot of every step) and `<segment>:<seconds>` triggers.
+trigger_seconds() {
+  local item
+  for item in ${1//,/ }; do
+    case "$item" in "$2":*) echo "${item#*:}"; return ;; esac
+  done
+  echo 0
 }
 
-# run_once <name> <watch 0|1> <launch args...>: fresh install, one scenario, result -> $OUT/runs/<name>.json
+# run_once <name> <watch spec|0> <launch args...>: fresh install, one scenario, result -> $OUT/runs/<name>.json
+# `sample` needs 3 to 20 s to attach and up to two minutes to write its report, so it runs in the background,
+# one at a time, started a step ahead; tools/perf_report.py finds the screen from the report's own clock.
 run_once() {
-  local name=$1 watch=$2
+  local name=$1 watch=$2 sampler=""
   shift 2
   xcrun simctl terminate "$SIM" "$BID" >/dev/null 2>&1 || true
   xcrun simctl uninstall "$SIM" "$BID" >/dev/null 2>&1 || true
   xcrun simctl install "$SIM" "$APP" || { echo "::error::install failed"; return 1; }
-  local line pid data dir deadline last="" now n=0 secs
+  local line pid data dir deadline last="" now n=0 secs raw
   line=$(xcrun simctl launch "$SIM" "$BID" -perf "$@") || { echo "::error::launch failed"; return 1; }
   pid=${line##*: }
   data=$(xcrun simctl get_app_container "$SIM" "$BID" data)
@@ -57,25 +58,22 @@ run_once() {
   while [ ! -f "$dir/done.txt" ]; do
     if [ $SECONDS -ge $deadline ]; then echo "::warning::$name: no result after 660 s"; break; fi
     if ! kill -0 "$pid" 2>/dev/null; then echo "::warning::$name: the app is gone (crash?)"; break; fi
-    if [ "$watch" = 1 ]; then
+    if [ "$watch" != 0 ]; then
       now=$(cat "$dir/now.txt" 2>/dev/null || true)
       if [ -n "$now" ] && [ "$now" != "$last" ]; then
         last=$now
         n=$((n + 1))
-        sleep 2.5
-        xcrun simctl io "$SIM" screenshot --type=jpeg "$OUT/shots/$(printf %02d "$n")_$now.jpg" >/dev/null 2>&1 \
-          && sips -Z 1100 "$OUT/shots/$(printf %02d "$n")_$now.jpg" >/dev/null 2>&1
-        secs=$(sample_seconds "$now")
-        if [ "$secs" != 0 ] && [ ! -f "$OUT/samples/$now.sample.txt" ]; then
-          sample "$pid" "$secs" 1 -file "$OUT/samples/$now.raw.txt" >/dev/null 2>&1 \
-            || echo "::warning::sample failed on $now"
-          if [ -f "$OUT/samples/$now.raw.txt" ]; then
-            # Drop the binary image list, demangle Swift names.
-            sed '/^Binary Images:/,$d' "$OUT/samples/$now.raw.txt" | xcrun swift-demangle --simplified \
-              > "$OUT/samples/$now.sample.txt" 2>/dev/null || cp "$OUT/samples/$now.raw.txt" "$OUT/samples/$now.sample.txt"
-            rm -f "$OUT/samples/$now.raw.txt"
-          fi
+        secs=$(trigger_seconds "$watch" "$now")
+        if [ "$secs" != 0 ] && { [ -z "$sampler" ] || ! kill -0 "$sampler" 2>/dev/null; }; then
+          sample "$pid" "$secs" 1 -file "$OUT/samples/${name}_$now.${secs}s.raw.txt" >/dev/null 2>&1 &
+          sampler=$!
         fi
+        case ",$watch," in *,shots,*)
+          sleep 2.5
+          xcrun simctl io "$SIM" screenshot --type=jpeg "$OUT/shots/$(printf %02d "$n")_$now.jpg" >/dev/null 2>&1 \
+            && sips -Z 1100 "$OUT/shots/$(printf %02d "$n")_$now.jpg" >/dev/null 2>&1
+          ;;
+        esac
         continue
       fi
     fi
@@ -83,6 +81,18 @@ run_once() {
   done
   sleep 1
   if [ -f "$dir/perf.json" ]; then cp "$dir/perf.json" "$OUT/runs/$name.json"; else echo "::warning::$name: no perf.json"; fi
+  if [ -n "$sampler" ]; then
+    # The app must stay alive until the last call graph is written.
+    for _ in $(seq 1 180); do kill -0 "$sampler" 2>/dev/null || break; sleep 1; done
+    kill "$sampler" 2>/dev/null || true
+    for raw in "$OUT/samples/${name}"_*.raw.txt; do
+      [ -f "$raw" ] || continue
+      # Drop the binary image list, demangle Swift names.
+      sed '/^Binary Images:/,$d' "$raw" | xcrun swift-demangle --simplified > "${raw%.raw.txt}.sample.txt" 2>/dev/null \
+        || cp "$raw" "${raw%.raw.txt}.sample.txt"
+      rm -f "$raw"
+    done
+  fi
   xcrun simctl terminate "$SIM" "$BID" >/dev/null 2>&1 || true
   python3 - "$OUT/runs/$name.json" <<'PY' || true
 import json, sys
@@ -126,10 +136,10 @@ collect_crashes() {
 }
 
 if [ "$MODE" = perf ]; then
-  # Check run: proves every step shows the screen it claims (screenshots) and says whose code keeps the main
-  # thread busy (call graphs). `sample` suspends the process, so this run is never part of the medians.
-  # shellcheck disable=SC2046
-  run_once check_0 1
+  # Check runs: prove every step shows the screen it claims (screenshots) and say what the main thread does
+  # (call graphs). `sample` suspends the process, so these runs are never part of the medians. A call graph
+  # costs up to two minutes, hence two or three per run, each asked for one step ahead of the screen it is for.
+  run_once check_0 "shots,launch:12,level_boss:12"
   python3 "$ROOT/tools/perf_report.py" "$OUT" > "$OUT/REPORT.md" 2>&1 || true
   publish_wip "check run"
   if ! grep -q '"finished": *true' "$OUT/runs/check_0.json" 2>/dev/null; then
@@ -138,6 +148,8 @@ if [ "$MODE" = perf ]; then
     collect_crashes
     exit 1
   fi
+  run_once check_1 "reward_flight:8,win_boss:8"
+  run_once check_2 "level_regular:10,shop:6"
   for round in $(seq 1 "$ROUNDS"); do
     for v in $VARIANTS; do
       # shellcheck disable=SC2046
