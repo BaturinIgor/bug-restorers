@@ -265,6 +265,10 @@ struct MovesLeftBox: View {
         }
         .animation(.easeOut(duration: 0.25), value: left)
         .animation(.easeOut(duration: 0.25), value: stars)
+        // VoiceOver (round 14): "Moves: 9, stars: 3" (the three star pictures alone said nothing).
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(text))
+        .accessibilityValue(Text(LF("a11y.stars", stars)))
     }
 }
 

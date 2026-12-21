@@ -908,6 +908,10 @@ struct GameScreen: View {
                     ColorChips(board: session.board, colorBlind: SaveStore.shared.state.settings.colorBlindMode)
                         .frame(height: 22)
                         .padding(.horizontal, 12)
+                        // VoiceOver (round 14): the colours have no names, so the row reads as one counter list.
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text(L("a11y.colors_left")))
+                        .accessibilityValue(Text(ColorChips.counts(session.board).map { "\($0.count)" }.joined(separator: ", ")))
                 }
                 // The board yields height first (layoutPriority -1), so the
                 // squad and booster bars below always keep their full size above the bottom safe area.
@@ -1047,6 +1051,7 @@ struct GameScreen: View {
                 withAnimation { controller.showPause = true }
                 Analytics.screen("pause")
             }
+            .accessibilityLabel(Text(L("pause.title")))
             VStack(alignment: .leading, spacing: 1) {
                 if controller.launch.isHardRestoration {
                     Text(L(controller.launch.isBoss ? "level.boss" : "level.hard_restoration"))
@@ -1078,6 +1083,9 @@ struct GameScreen: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // VoiceOver (round 14): the level title block reads as one heading.
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             // Review 8: only pause | title | moves in the header (the "Cells left" chip lives under the board),
             // so the row fits a 375 pt screen in all 20 languages and the pause button never shifts.
             movesBox.fixedSize()

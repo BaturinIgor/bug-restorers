@@ -356,6 +356,7 @@ struct CoinLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             CoinIcon(size: size + 6)
+                .accessibilityHidden(true)
             // Fixed slot as wide as a 4-digit amount ("8 888"; bigger amounts are "12K" / "1.2M"):
             // 99 -> 100 -> 1 000 never resizes the pill.
             ZStack(alignment: .trailing) {
@@ -368,12 +369,17 @@ struct CoinLabel: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
+                // VoiceOver (round 14): "Coins, 1 250" instead of a bare number.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(L("tip.coins.title")))
+                .accessibilityValue(Text(CoinLabel.grouped(amount)))
             if let onPlus {
                 Button(action: onPlus) {
                     PaintedGlyph(systemName: "plus.circle.fill")
                         .font(.system(size: size + 2, weight: .bold))
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Text("\(L("tip.coins.title")): \(L("a11y.get_more"))"))
             }
         }
         .padding(.horizontal, 10)
@@ -494,6 +500,7 @@ struct GemLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             GemIcon(size: size + 6)
+                .accessibilityHidden(true)
             // Fixed slot as wide as a 4-digit amount ("8 888"; bigger amounts are "12K" / "1.2M"):
             // 99 -> 100 -> 1 000 never resizes the pill.
             ZStack(alignment: .trailing) {
@@ -506,12 +513,17 @@ struct GemLabel: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
+                // VoiceOver (round 14): "Gems, 146" instead of a bare number.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(L("common.gems")))
+                .accessibilityValue(Text(CoinLabel.grouped(amount)))
             if let onPlus {
                 Button(action: onPlus) {
                     PaintedGlyph(systemName: "plus.circle.fill")
                         .font(.system(size: size + 2, weight: .bold))
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Text("\(L("common.gems")): \(L("a11y.get_more"))"))
             }
         }
         .padding(.horizontal, 10)
@@ -603,6 +615,11 @@ struct LivesLabel: View {
             // Hold to explain (UI/InfoTip.swift); the tap still opens the lives screen.
             .infoTip(LF("tip.lives", Int(economy.lifeRegenSeconds / 60), economy.maxLives),
                      title: L("tip.lives.title"), id: "lives", longPress: true)
+            // VoiceOver (round 14): "Lives, 4" / "Lives, unlimited".
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(L("lives.title")))
+            .accessibilityValue(Text(economy.hasUnlimitedLives ? L("lives.unlimited") : "\(economy.lives)"))
+            .accessibilityAddTraits(onTap == nil ? [] : .isButton)
         }
     }
 }
