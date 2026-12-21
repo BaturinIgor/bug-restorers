@@ -3350,3 +3350,200 @@ Edit the attached character. Recolor and repaint ONLY its surface: colors, patte
 STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), big glossy eyes with two white highlights, friendly smile, light from top-left. No text, no letters, no watermark.
 BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the character.
 ```
+
+## Часть 25. Круг 14: рамки боссов, витрина, теплица, события (453–470, Dec 21)
+
+Каждый промпт в новом чате Gemini. Картинку-образец бери из папки refs (имя указано в промпте). Готовые файлы: `BugRestorers/Resources/UIArt/` (кроме картинок для App Store). Источник списка: `reports/meeting_r14.md`, раздел 4.
+
+#### Первая очередь (453–464)
+
+### 453. Рамка поля босса «Сэр Плесень»
+→ `boss_frame_mold.png`. Где: вокруг поля на уровнях-боссах вместо красной обводки кодом. Приложи `villain_mold_master.png` (только как образец цвета).
+
+```
+Create a game asset: a square picture frame that surrounds a puzzle board on a boss level. Use the attached character ONLY as a colour and mood reference. Do NOT draw the character.
+SUBJECT: a thin gilded museum frame, perfectly square, seen straight-on. The frame band is narrow: about 5% of the image width on every side. The inner edge is clean, straight and square. Mould is taking the frame over: glossy green slime drips over the top band, soft green moss cushions and two or three tiny pale-green mushroom caps sit in the four corners, a few short slime drops hang from the top inner edge. The top-center part of the frame (30% of the width) stays flat and free of decoration, a character will sit there later. Corner decorations reach no more than 8% into the opening.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream) plus slime green, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere outside the frame AND inside the opening. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the frame. Square image 1024x1024, the frame fills the image with a small even margin.
+```
+
+### 454. Рамка поля босса «Ржавчина»
+→ `boss_frame_rust.png`. Приложи `villain_rust_master.png` (образец цвета).
+
+```
+Create a game asset: a square picture frame that surrounds a puzzle board on a boss level. Use the attached character ONLY as a colour and mood reference. Do NOT draw the character.
+SUBJECT: a thin gilded museum frame, perfectly square, seen straight-on. The frame band is narrow: about 5% of the image width on every side. The inner edge is clean, straight and square. Rust is taking the frame over: orange-brown rust patches flake off the gilding, small riveted iron plates are bolted over the four corners, two loose bolts and one little cogwheel hang on the corners, a few short rust drips run down from the top inner edge. The top-center part of the frame (30% of the width) stays flat and free of decoration, a character will sit there later. Corner decorations reach no more than 8% into the opening.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream) plus rust orange and iron brown, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere outside the frame AND inside the opening. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the frame. Square image 1024x1024, the frame fills the image with a small even margin.
+```
+
+### 455. Рамка поля босса «Копоть»
+→ `boss_frame_soot.png`. Приложи `villain_soot_master.png` (образец цвета; фиолетовый дымок с него не переносить).
+
+```
+Create a game asset: a square picture frame that surrounds a puzzle board on a boss level. Use the attached character ONLY as a colour and mood reference. Do NOT draw the character.
+SUBJECT: a thin gilded museum frame, perfectly square, seen straight-on. The frame band is narrow: about 5% of the image width on every side. The inner edge is clean, straight and square. Soot is taking the frame over: charcoal-black soot smudges cover the four corners, small grey smoke curls rise from them, a tiny chimney-sweep brush is stuck in one corner and a burnt-out candle stub sits in another, a little black soot dust falls from the top inner edge. Smoke and soot are black and warm grey only. The top-center part of the frame (30% of the width) stays flat and free of decoration, a character will sit there later. Corner decorations reach no more than 8% into the opening.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream) plus charcoal black and warm grey, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere outside the frame AND inside the opening. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the frame. Square image 1024x1024, the frame fills the image with a small even margin.
+```
+
+### 456. Рамка поля босса «Пыльный Король»
+→ `boss_frame_king.png`. Приложи `villain_dust_king_master.png` (образец цвета).
+
+```
+Create a game asset: a square picture frame that surrounds a puzzle board on a boss level. Use the attached character ONLY as a colour and mood reference. Do NOT draw the character.
+SUBJECT: a thin gilded museum frame, perfectly square, seen straight-on. The frame band is narrow: about 5% of the image width on every side. The inner edge is clean, straight and square. Dust is taking the frame over: soft grey dust heaps lie on the top band and in the bottom corners, delicate white cobwebs stretch across the two top corners, a small golden crown ornament with a red gem sits on each top corner, a thin burgundy ribbon is tied around the bottom band. The top-center part of the frame (30% of the width) stays flat and free of decoration, a character will sit there later. Corner decorations reach no more than 8% into the opening.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream) plus dusty warm grey, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere outside the frame AND inside the opening. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the frame. Square image 1024x1024, the frame fills the image with a small even margin.
+```
+
+### 457. Рамка «Золотая семья»
+→ `sc_golden_family.png`. Где: выдаётся в платном наборе `photoPack` уже сейчас, пока рисуется кодом. Приложи `sc_faberge.png` (образец стиля и подачи).
+
+```
+Create a new picture frame in exactly the same art style, line weight and lighting as the attached frame. This is a different frame, not an edit of it.
+SUBJECT: a warm polished gold picture frame for a family photo, front view, symmetric, upright rectangle (about 3:4). Soft rounded moulding. At the top center a small carved family crest: three little beetles (big, medium, small) side by side under a tiny crown. Delicate golden leaf garlands run down both sides, a small burgundy ribbon bow at the bottom center. The inner opening is a clean empty upright rectangle with straight edges.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere outside the frame AND inside the opening. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the frame. Image 1024x1024, the frame centered.
+```
+
+### 458. Полка теплицы
+→ `gh_shelf.png`. Где: под каждым рядом из трёх горшков (один файл используется три раза), чтобы горшки не висели в воздухе. Приложи `gh_pot.png` (масштаб и стиль).
+
+```
+Create a game prop in exactly the same art style, line weight and lighting as the attached flower pot. Do NOT draw any pots or plants on it.
+SUBJECT: one long greenhouse plant shelf, straight front view. A thick warm wooden plank with a flat empty top surface, wide enough for three flower pots standing side by side. It is held by two white-painted Victorian wrought-iron brackets with simple curls, one near each end. A little green ivy curls around the left bracket and a small patch of moss sits on the right end. Nothing stands on the shelf.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (cream, warm wood brown, soft green), light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the shelf, including between the bracket curls. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the object. Wide image 1536x512, the shelf spans almost the full width.
+```
+
+### 459. Пламя серии побед
+→ `ui_streak_flames.png`. Где: над кнопкой «Играть» при серии от 3 побед, вместо пламени, нарисованного кодом. Приложи `ui_streak_3.png` (образец цвета пламени).
+
+```
+Create a game asset in the same art style as the flame inside the attached lantern. Do NOT draw the lantern.
+SUBJECT: one horizontal row of nine friendly cartoon flame tongues standing side by side on a straight invisible baseline, like a cheerful crown of fire above a wide button. The middle flame is the tallest, the heights go down towards both ends, neighbours overlap a little. Each flame has a red-orange base, a bright orange body and a warm yellow core. No faces, no smoke, no sparks, nothing below the baseline.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm palette, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the flames. No gradient, no floor, no shadow, no glow on the background. Do not use magenta, hot pink or purple colors inside the flames. Wide image 1536x512, the row spans almost the full width, the baseline is 6% above the bottom edge.
+```
+
+### 460. Карточка события App Store «Зимняя сказка»
+→ `store_event_winter_card.jpg` (16:9) и `store_event_winter_page.jpg` (9:16). Где: In-App Event в App Store, событие идёт до 11 января. Приложи `banner_winter_tale.jpg` (место действия и герои). Это цельная сцена, без маджента-фона.
+
+```
+Create a wide key-art illustration in exactly the same art style, characters and mood as the attached banner, 16:9 landscape, 1920x1080.
+SCENE: the grand entrance hall of a classical art museum on a snowy winter night. Warm golden light from tall arched windows, snow falling outside. A big decorated Christmas tree with gold baubles and tiny picture frames as ornaments stands on the right third. Three chubby cartoon restorer bugs hang a glowing garland on the tree from a little wooden ladder: a red ant with a tiny paintbrush, a green caterpillar in a knitted scarf and a blue longhorn beetle in a red winter hat. Gilded picture frames hang on warm burgundy walls. The central third of the image stays calm and uncluttered for a title added later.
+STYLE: cute cozy painted mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E) on every shape, soft cel shading, warm museum palette (burgundy, gold, cream) with soft snowy blue. No text, no letters, no logos, no UI, no watermark.
+```
+
+Затем в том же чате: `Now make the same scene as a portrait 9:16 image, 1080x1920, same characters and style, the tree and the bugs in the lower half, calm upper third.`
+
+### 461. Рамка «Витраж»
+→ `sc_stained.png`. Где: легендарная рамка витрины (появится в продаже через 9 месяцев после запуска витрины). Приложи `sc_faberge.png` (образец стиля).
+
+```
+Create a new picture frame in exactly the same art style, line weight and lighting as the attached frame. This is a different frame, not an edit of it.
+SUBJECT: an ornate legendary picture frame, front view, perfectly symmetric: a gothic arched dark-wood frame inlaid with small stained-glass panes in ruby red, sapphire blue, emerald green and amber yellow, thin dark lead lines between the panes, warm light glowing through the glass, small gilded rosettes in the corners. No violet and no pink panes. The inner opening is a clean empty upright rectangle with a rounded top.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere outside the frame AND inside the opening. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the frame. Image 1024x1024, the frame centered.
+```
+
+### 462. Рамка «Лоза»
+→ `sc_vine.png`. Где: легендарная рамка витрины. Приложи `sc_faberge.png` (образец стиля).
+
+```
+Create a new picture frame in exactly the same art style, line weight and lighting as the attached frame. This is a different frame, not an edit of it.
+SUBJECT: an ornate legendary picture frame, front view, symmetric overall shape: a carved golden frame wrapped by a living green grapevine with curling tendrils and a few small leaves, two tiny bunches of pale-green and golden-amber grapes, one little red ladybug sitting on a leaf at the top corner. The inner opening is a clean empty upright rectangle with straight edges.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream) plus leaf green, light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere outside the frame AND inside the opening. No gradient, no floor, no shadow on the background. Do not use magenta, hot pink or purple colors inside the frame (the grapes are green and amber, not purple). Image 1024x1024, the frame centered.
+```
+
+### 463. Постамент «Музыкальная шкатулка»
+→ `sc_musicbox.png`. Где: легендарный постамент витрины (самый ранний из недостающих). Приложи `sc_malachite.png` (образец стиля и ракурса).
+
+```
+Create a new display pedestal in exactly the same art style, line weight, lighting and camera angle as the attached pedestal. This is a different object, not an edit of it.
+SUBJECT: a small antique wooden music box used as a plinth. The lid is closed and flat on top so a bug figurine can stand on it. Brass corners, a little brass wind-up key on the right side, a carved golden musical note on the front panel, a thin burgundy velvet trim around the lid. The top surface is clearly flat and empty.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream, warm wood), light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the object. No gradient, no floor, no ground shadow. Do not use magenta, hot pink or purple colors inside the object. Image 1024x1024, the object centered.
+```
+
+### 464. Постамент «Облако»
+→ `sc_cloud.png`. Где: легендарный постамент витрины. Приложи `sc_malachite.png` (образец стиля и ракурса).
+
+```
+Create a new display pedestal in exactly the same art style, line weight, lighting and camera angle as the attached pedestal. This is a different object, not an edit of it.
+SUBJECT: a soft fluffy cream-white cloud shaped like a round plinth with a flat top where a bug figurine can stand. A thin golden ring with tiny golden stars goes around its middle. The underside has a faint warm peach and gold sunset tint. No pink. The top surface is clearly flat and empty.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (cream, gold, soft peach), light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the object. No gradient, no floor, no ground shadow. Do not use magenta, hot pink or purple colors inside the object. Image 1024x1024, the object centered.
+```
+
+#### Вторая очередь (465–470, после решений Игоря)
+
+### 465. Карточка события App Store «Тайны запасника»
+→ `store_event_dig_card.jpg` (16:9) и `store_event_dig_page.jpg` (9:16). Событие 18.01–01.02. Приложи `banner_dig.jpg`.
+
+```
+Create a wide key-art illustration in exactly the same art style, characters and mood as the attached banner, 16:9 landscape, 1920x1080.
+SCENE: the dusty storage vault under a classical art museum. Wooden crates, rolled canvases and shelves fade into warm darkness. On the right third two chubby cartoon restorer bugs dig treasures out of a heap of dust and straw: a red ant with a small brush holds up an old oil lantern, a green scarab beetle lifts a painted Greek amphora out of an open crate, a bronze helmet shines half-buried next to them. Golden dust sparkles in the lantern light. The central third of the image stays calm and uncluttered for a title added later.
+STYLE: cute cozy painted mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E) on every shape, soft cel shading, warm museum palette (burgundy, gold, cream, warm wood brown). No text, no letters, no logos, no UI, no watermark.
+```
+
+Затем в том же чате: `Now make the same scene as a portrait 9:16 image, 1080x1920, same characters and style, the bugs and the crate in the lower half, calm upper third.`
+
+### 466. Фон ивента «Лунный Новый год»
+→ `bg_event_lunar.jpg`. Где: фон мерджа или пропуска 1–8 февраля. Приложи `bg_event_winter.jpg` (образец стиля и глубины). Цельная сцена, без маджента-фона.
+
+```
+Create a new portrait background in exactly the same art style, line weight and depth as the attached image, 9:16 portrait, 1080x1920. A different place, not an edit.
+SCENE: a museum gallery decorated for Lunar New Year. Red paper lanterns with gold tassels hang from the ceiling, plum blossom branches with white and soft-red flowers stand in blue-and-white porcelain vases, a gilded frame holds a painted scroll of a golden goat, red and gold paper-cut ornaments decorate warm cream walls, a polished wooden floor with a red runner carpet. Soft warm evening light. The middle area of the image stays empty and calm for game UI. No characters.
+STYLE: cute cozy painted mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E), soft cel shading, warm museum palette of crimson, gold and cream with small jade-green accents. No text, no letters, no logos, no watermark.
+```
+
+### 467. Баннер «Лунный Новый год»
+→ `banner_lunar.jpg`. Где: карточка ивента на экране «Ивенты». Приложи `banner_winter_tale.jpg` (образец стиля, героев и формата).
+
+```
+Create a new wide event banner in exactly the same art style, characters and format as the attached banner, 3:1, 1536x512. A different scene, not an edit.
+SCENE: the museum entrance at dusk, decorated for Lunar New Year: rows of red paper lanterns with gold tassels, plum blossom branches, red and gold paper-cut ornaments on the columns. On the right two chubby cartoon restorer bugs celebrate: a red ant carries a glowing round lantern on a stick, a green caterpillar holds a little golden goat figurine. The left half is calmer, for a title added later. Full-bleed painted scene.
+STYLE: cute cozy painted mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E), soft cel shading, warm museum palette of crimson, gold and cream. No text, no letters, no logos, no watermark.
+```
+
+### 468. Трофеи «Тайны зала»
+(6 картинок, шаблон) → `trophy_<зал>.png`. Где: появляется в зале после разгадки его тайны. Приложи `sc_malachite.png` (образец стиля). Каждый предмет — в новом чате, подставляя строку SUBJECT.
+
+```
+Create a small museum trophy object in exactly the same art style, line weight and lighting as the attached pedestal. This is a different object, not an edit of it.
+SUBJECT: <one line from the list below>. The object rests on a small burgundy velvet cushion with gold tassels. Three-quarter front view, one single object, centered.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream), light from top-left. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the object. No gradient, no floor, no ground shadow. Do not use magenta, hot pink or purple colors inside the object. Image 1024x1024.
+```
+
+| Файл | Строка SUBJECT |
+|---|---|
+| `trophy_lobby.png` | `the big ornate brass master key of the museum with a red ribbon` |
+| `trophy_renaissance.png` | `an old wooden painter's brush with a worn golden ferrule and a tip dipped in blue paint` |
+| `trophy_post_impressionism.png` | `a wooden painter's palette covered with thick dabs of yellow, blue and orange paint, with a palette knife` |
+| `trophy_dutch_golden_age.png` | `a single large glowing pearl earring on a tiny brass stand` |
+| `trophy_ukiyo_e.png` | `a carved cherry-wood printing block showing a great wave, with a small round baren pad next to it` |
+| `trophy_modern.png` | `a little red-and-gold artist's signature seal stamp with its open ink pad` |
+
+### 469. Баннер «Ночной вернисаж»
+→ `banner_vernissage.jpg`. Где: карточка нового ивента-серии. Приложи `banner_winter_tale.jpg` (образец стиля, героев и формата).
+
+```
+Create a new wide event banner in exactly the same art style, characters and format as the attached banner, 3:1, 1536x512. A different scene, not an edit.
+SCENE: a museum gallery at night during a festive opening evening. Warm spotlights fall on a row of gilded picture frames, paper lanterns and a deep-blue night sky with a crescent moon show through a tall arched window, a red velvet rope runs along the floor. On the right three chubby cartoon restorer bugs stand proudly on a small winners' podium holding tiny brushes: a red ant in the middle, a blue longhorn beetle and a green caterpillar at the sides. The left half is calmer, for a title added later. Full-bleed painted scene.
+STYLE: cute cozy painted mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E), soft cel shading, warm museum palette of burgundy, gold and cream with deep navy blue. No text, no letters, no logos, no watermark.
+```
+
+### 470. Медальон «Ночной вернисаж»
+→ `ev_vernissage.png`. Где: значок ивента в списке и календаре. Приложи `ev_race.png` (образец формы, ободка и стиля).
+
+```
+Edit the attached medallion. Keep the round brass porthole rim with rivets exactly as it is: same shape, size, thickness and lighting. Replace ONLY the picture inside the glass: a deep navy-blue night sky with a golden crescent moon and three small golden stars above a single lit gilded picture frame with a tiny red velvet curtain. Remove the flags and the stopwatch.
+STYLE: cute cozy mobile-game art, chunky cartoon shapes, thick dark-brown outline (#3A1F0E, about 6px at 1024px), soft cel shading with one highlight, warm museum palette (burgundy, gold, cream) plus navy blue. No text, no letters, no watermark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the medallion. No gradient, no shadow on the background. Do not use magenta, hot pink or purple colors inside the medallion. Image 1024x1024, the medallion centered.
+```
+
+Итого: 18 промптов (453–470), 25 картинок. Первая очередь — 12 промптов и 13 картинок.
