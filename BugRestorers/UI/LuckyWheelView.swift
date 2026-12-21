@@ -29,17 +29,17 @@ struct LuckyWheelView: View {
     @State private var tickWork: [DispatchWorkItem] = []
 
     private static let duration = 4.2
+    /// The config this wheel was drawn from, taken once when the popup opens (review round 14): the disc, every
+    /// spin and the "Odds" screen use it, so a Remote Config update while the popup is open cannot grant a
+    /// prize the disc does not show. @State, not a `let`: SwiftUI builds this struct again whenever the parent
+    /// redraws, and a plain property would pick up a new config in the middle of a spin.
+    @State private var snapshot: LuckyWheelConfig
     /// Decoded once (RC JSON), not on every frame of the spin.
-    private let sectors: [WeightedReward]
-    /// The config this wheel was drawn from: every spin and the "Odds" screen use it, so a Remote Config
-    /// update while the popup is open cannot grant a prize the disc does not show (review round 14).
-    private let snapshot: LuckyWheelConfig
+    private var sectors: [WeightedReward] { snapshot.sectors }
 
     init(onClose: @escaping () -> Void) {
         self.onClose = onClose
-        let config = LuckyWheel.shared.config
-        self.snapshot = config
-        self.sectors = config.sectors
+        _snapshot = State(initialValue: LuckyWheel.shared.config)
     }
     private var step: Double { 360 / Double(max(1, sectors.count)) }
 

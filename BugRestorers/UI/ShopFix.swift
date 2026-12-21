@@ -189,7 +189,10 @@ struct ShopHeroOffer: Equatable {
         // 1. A run of fails: the boss bundle (boosters + unlimited lives) when it is on sale, else unlimited lives.
         if state.failStreak >= 2 {
             let p: ProductID = store.isProductEnabled(.offerBossS) ? .offerBossS : .livesUnlimited1h
-            return ShopHeroOffer(product: p, reason: .fail, ribbon: L("offer.fail_streak"), tint: .purple, ends: ends)
+            // Round 14: unlimited lives are not sold on a full bar (RC lives_full_sale_guard): then the next reason.
+            if store.canPurchase(p) {
+                return ShopHeroOffer(product: p, reason: .fail, ribbon: L("offer.fail_streak"), tint: .purple, ends: ends)
+            }
         }
         // 2. Out of lives (or the last one).
         if !economy.hasUnlimitedLives && economy.lives <= 1 {
