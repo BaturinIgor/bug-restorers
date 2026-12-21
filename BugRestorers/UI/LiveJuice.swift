@@ -154,10 +154,54 @@ final class RewardFlight: ObservableObject {
         .museum, .photo, .joker, .gift, .parcel, .boss,
     ]
 
+    /// The app around the flights in logic tests (RewardFlightTests): where the player is, and a manual clock in
+    /// place of the main queue (`advance` runs what is due). The shared instance has none and reads the real app.
+    final class TestEnv {
+        /// Home screen with no level open (`AppRouter.route == .home && game == nil`).
+        var onHome = true
+        /// A full-screen RootView overlay hides the HUD.
+        var overlayCovers = false
+        var reduceMotion = false
+        var snapshotMode = false
+        private(set) var time: Double = 0
+        private var queue: [(at: Double, order: Int, work: () -> Void)] = []
+        private var order = 0
+        let epoch = Date()
+        var date: Date { epoch.addingTimeInterval(time) }
+
+        init() {}
+
+        func schedule(after delay: Double, _ work: @escaping () -> Void) {
+            order += 1
+            queue.append((time + max(0, delay), order, work))
+        }
+
+        /// Moves the clock by `seconds`, running everything due on the way in time order (0 = the next
+        /// run-loop tick, including what that work schedules for "now").
+        func advance(_ seconds: Double) {
+            let target = time + max(0, seconds)
+            while let i = queue.indices.filter({ queue[$0].at <= target })
+                .min(by: { (queue[$0].at, queue[$0].order) < (queue[$1].at, queue[$1].order) }) {
+                let item = queue.remove(at: i)
+                time = max(time, item.at)
+                item.work()
+            }
+            time = target
+        }
+    }
+
+    private let env: TestEnv?
+
+    /// Logic tests: no app observers, no router, no timers of its own (see `TestEnv`).
+    init(testEnv: TestEnv) {
+        env = testEnv
+    }
+
     private init() {
+        env = nil
         let nc = NotificationCenter.default
         nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { _ in
-            Task { @MainActor in RewardFlight.shared.appInactive = true }
+            Task { @MainActor in RewardFlight.shared.resignedActive() }
         }
         nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in RewardFlight.shared.becameActive() }
@@ -173,16 +217,35 @@ final class RewardFlight: ObservableObject {
     /// Bumped when the app goes to the background: landing timers of older flights do nothing.
     private var generation = 0
 
-    private func becameActive() {
+    // Environment: the real app, or the test stand-in.
+    private var onHome: Bool {
+        if let env { return env.onHome }
+        let router = AppRouter.shared
+        return router.route == .home && router.game == nil
+    }
+    private var reduceMotion: Bool { env?.reduceMotion ?? Juice.reduceMotion }
+    private var snapshotMode: Bool { env?.snapshotMode ?? SnapshotMode.isActive }
+    private var now: Date { env?.date ?? Date() }
+    /// Next run-loop tick.
+    private func soon(_ work: @escaping () -> Void) {
+        if let env { env.schedule(after: 0, work) } else { DispatchQueue.main.async(execute: work) }
+    }
+    private func later(_ delay: Double, _ work: @escaping () -> Void) {
+        if let env { env.schedule(after: delay, work) } else { DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work) }
+    }
+
+    func resignedActive() { appInactive = true }
+
+    func becameActive() {
         appInactive = false
         guard !pending.isEmpty, !flushScheduled else { return }
         flushScheduled = true
-        DispatchQueue.main.async { [weak self] in self?.flushPending() }
+        soon { [weak self] in self?.flushPending() }
     }
 
     /// Background: drop every flight and pending sprite; the counters show the real balance (nothing is lost,
     /// `Economy.earn` already saved it).
-    private func enteredBackground() {
+    func enteredBackground() {
         generation &+= 1
         pending = [:]
         held = [:]
@@ -193,7 +256,7 @@ final class RewardFlight: ObservableObject {
 
     /// A sheet / cover (`coversRewardFlight()`) or a full-screen RootView overlay is over the home HUD.
     private var covered: Bool {
-        coverCount > 0 || AppRouter.shared.overlays.contains { $0.coversRewardFlight }
+        coverCount > 0 || (env?.overlayCovers ?? AppRouter.shared.overlays.contains { $0.coversRewardFlight })
     }
 
     func shown(_ c: HUDCurrency, balance: Int) -> Int { max(0, balance - (held[c] ?? 0)) }
@@ -216,11 +279,10 @@ final class RewardFlight: ObservableObject {
         case .gems: c = .gems
         default: return
         }
-        let router = AppRouter.shared
-        guard anchors[c] != nil, router.route == .home, router.game == nil, !SnapshotMode.isActive else { return }
+        guard anchors[c] != nil, onHome, !snapshotMode else { return }
         // Reduce Motion, or a system sheet / cover over the home screen (Hall of Fame, Greenhouse): no sprites,
         // sound or haptics behind it, only the counter hop.
-        if Juice.reduceMotion || covered {
+        if reduceMotion || covered {
             hops[c, default: 0] += 1
             return
         }
@@ -230,7 +292,7 @@ final class RewardFlight: ObservableObject {
         pending[c, default: 0] += amount
         guard !flushScheduled, !appInactive else { return }
         flushScheduled = true
-        DispatchQueue.main.async { [weak self] in self?.flushPending() }
+        soon { [weak self] in self?.flushPending() }
     }
 
     /// Covers (sheets / full-screen covers) presented over RootView; see `coversRewardFlight()`.
@@ -254,9 +316,7 @@ final class RewardFlight: ObservableObject {
 
     /// One flight of `amount` (already added to `held`) into the `c` counter.
     private func launch(_ c: HUDCurrency, _ amount: Int) {
-        let router = AppRouter.shared
-        guard let anchor = anchors[c], router.route == .home, router.game == nil, !covered,
-              !Juice.reduceMotion else {
+        guard let anchor = anchors[c], onHome, !covered, !reduceMotion else {
             // The target went away within the tick: release the held amount, just hop.
             held[c] = max(0, (held[c] ?? 0) - amount)
             hops[c, default: 0] += 1
@@ -271,7 +331,7 @@ final class RewardFlight: ObservableObject {
         let to = CGPoint(x: rtl ? anchor.frame.maxX - icon : anchor.frame.minX + icon, y: anchor.frame.midY)
         let n = Self.spriteCount(amount)
         let lead = 0.2
-        let start = Date().addingTimeInterval(lead)
+        let start = now.addingTimeInterval(lead)
 
         ghostUntil[c] = start.addingTimeInterval(FlyingSprites.duration(count: n) + 0.7)
         withAnimation(.easeOut(duration: 0.2)) { _ = ghosts.insert(c) }
@@ -284,20 +344,21 @@ final class RewardFlight: ObservableObject {
             let total = amount * (j + 1) / n
             let chunk = total - landed
             landed = total
-            DispatchQueue.main.asyncAfter(deadline: .now() + lead + FlyingSprites.landing(j)) { [weak self] in
+            later(lead + FlyingSprites.landing(j)) { [weak self] in
                 guard let self, self.generation == gen else { return }
                 self.held[c] = max(0, (self.held[c] ?? 0) - chunk)
                 if j == 0 || j == n - 1 || j % 2 == 0 { self.hops[c, default: 0] += 1 }
+                guard self.env == nil else { return }
                 SoundEngine.shared.playCoinTick(j)
                 if j % 2 == 0 { Haptics.shared.light() }
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + lead + FlyingSprites.duration(count: n) + 0.1) { [weak self] in
+        later(lead + FlyingSprites.duration(count: n) + 0.1) { [weak self] in
             self?.flights.removeAll { $0.id == flight.id }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + lead + FlyingSprites.duration(count: n) + 0.75) { [weak self] in
+        later(lead + FlyingSprites.duration(count: n) + 0.75) { [weak self] in
             guard let self, self.generation == gen, let until = self.ghostUntil[c],
-                  Date() >= until.addingTimeInterval(-0.05) else { return }
+                  self.now >= until.addingTimeInterval(-0.05) else { return }
             withAnimation(.easeIn(duration: 0.25)) { _ = self.ghosts.remove(c) }
         }
     }

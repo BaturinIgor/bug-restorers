@@ -1,0 +1,483 @@
+{
+ "achievementsUnlocked": [
+  "first_win",
+  "levels_10"
+ ],
+ "adChestSeals": 2,
+ "album": {
+  "albumCompleted": false,
+  "bigStarChestsOpened": 0,
+  "cards": {
+   "sp_garden_1": 1,
+   "sp_garden_2": 2,
+   "sp_garden_4": 1,
+   "sp_meadow_1": 1,
+   "sp_meadow_2": 1
+  },
+  "completedSets": [],
+  "profileFrames": [],
+  "seasonId": "spring",
+  "starChestsOpened": 0,
+  "unseenCards": [
+   "sp_meadow_2"
+  ]
+ },
+ "attAsked": true,
+ "attempt": {
+  "adContinues": 1,
+  "boostersPre": [],
+  "bossMercy": false,
+  "coinContinues": 0,
+  "continues": 1,
+  "freeAttempt": false,
+  "level": 14,
+  "net": false
+ },
+ "blestkiHistory": {},
+ "boosterGiftsGiven": [
+  "ladybug",
+  "magnifier",
+  "undo"
+ ],
+ "boosters": {
+  "ladybug": 2,
+  "magnifier": 1,
+  "undo": 3
+ },
+ "bossFails": {},
+ "bossMercyUsed": [],
+ "clockHighWater": 1797282942.5,
+ "coins": 840,
+ "collectionStars": 4,
+ "completedHalls": [],
+ "completedPaintings": [
+  "mona_lisa",
+  "starry_night",
+  "sunflowers"
+ ],
+ "daily": {
+  "adGoalClaimed": false,
+  "adsHistory": {
+   "2026-12-13": 2,
+   "2026-12-14": 2
+  },
+  "adsWatchedToday": 2,
+  "bestLoginStreak": 3,
+  "dailyPuzzles": {
+   "2026-12-14": {
+    "moveLog": [
+     "ant:2,3",
+     "bee:0,1",
+     "ant:4,4"
+    ],
+    "moves": 7,
+    "par": 6,
+    "stars": 2
+   }
+  },
+  "dayKey": "2026-12-14",
+  "doubleToday": 1,
+  "interstitialsToday": 0,
+  "ladderClaimedSteps": [
+   0,
+   1
+  ],
+  "lastLoginDayKey": "2026-12-14",
+  "lastRewardClaimDayKey": "2026-12-14",
+  "lifeAdsToday": 1,
+  "loginStreak": 3,
+  "rewardCycleDay": 3,
+  "rewardStreak": 3,
+  "tasks": [
+   {
+    "claimed": true,
+    "id": "win_levels_3",
+    "kind": "win_levels",
+    "progress": 3,
+    "rewardCoins": 50,
+    "rewardTokens": 5,
+    "target": 3
+   },
+   {
+    "claimed": false,
+    "id": "use_boosters_2",
+    "kind": "use_boosters",
+    "progress": 1,
+    "rewardCoins": 0,
+    "rewardTokens": 5,
+    "target": 2
+   },
+   {
+    "claimed": false,
+    "id": "watch_ad_1",
+    "kind": "watch_ad",
+    "progress": 1,
+    "rewardCoins": 0,
+    "rewardTokens": 8,
+    "target": 1
+   }
+  ],
+  "tasksBonusClaimed": false
+ },
+ "economyInitialized": true,
+ "equippedSkins": {},
+ "eventTokens": 35,
+ "events": {
+  "pass_2026_12": {
+   "almostDoneOffered": false,
+   "claimedTiers": [
+    "free_1",
+    "free_2"
+   ],
+   "completed": false,
+   "completionLogged": false,
+   "eventId": "pass_2026_12",
+   "goldTrack": false,
+   "joined": true,
+   "joinedAt": 1797108005.25,
+   "pendingTiers": [
+    "free_3"
+   ],
+   "platinumTrack": false,
+   "progress": 6,
+   "seen": true,
+   "tiersSkipped": 0,
+   "tokenPacksBought": 0,
+   "tokens": 35,
+   "tokensEarned": 35,
+   "type": "pass",
+   "winsTowardStamp": 1
+  }
+ },
+ "failStreak": 0,
+ "fame": {
+  "claimedLevel": 2,
+  "claimedPrestige": 0,
+  "eventsCounted": [],
+  "initialized": true,
+  "paintingsCounted": 3,
+  "points": 140
+ },
+ "firstInstallDate": 1797100805.25,
+ "firstTryStreak": 2,
+ "freeUndosUsed": 1,
+ "fun": {
+  "foil": {},
+  "lbRewardedWeeks": [],
+  "lbWeekKey": "2026-W50",
+  "lbWeekStars": 37,
+  "nearMissBought": 0,
+  "nearMissDayKey": "2026-12-14",
+  "nearMissLastShown": 1797279942.5,
+  "nearMissShownToday": 1,
+  "reviewAskedVersion": "",
+  "storySeen": [
+   "intro",
+   "curator_10"
+  ],
+  "surpriseLevels": [
+   7
+  ],
+  "surprisePending": 0,
+  "wheelAdSpins": 0,
+  "wheelDayKey": "2026-12-14",
+  "wheelFreeUsed": true,
+  "wheelSinceBig": 3,
+  "wheelSpinsTotal": 3
+ },
+ "gemContinuesThisAttempt": 0,
+ "gems": 20,
+ "goldenHall": {
+  "completeRewardClaimed": false,
+  "expansions": [],
+  "opened": false,
+  "slots": [],
+  "tasks": {}
+ },
+ "greenhouse": {
+  "adSkipsToday": 0,
+  "dailyGiftClaimed": false,
+  "dayKey": "",
+  "extraPlots": 0,
+  "harvests": {},
+  "harvestsTotal": 0,
+  "introSeen": false,
+  "milestones": [],
+  "nectar": 0,
+  "petals": 0,
+  "plots": [],
+  "seeds": {},
+  "visitorsTotal": 0
+ },
+ "jokers": {
+  "gold": 0,
+  "reminderLogged": false,
+  "seasonId": "",
+  "silver": 0,
+  "usedThisSeason": 0
+ },
+ "lastInterstitialAt": 1797277542.5,
+ "lastRewardedAt": 1797281142.5,
+ "lastSessionStart": 1797282342.5,
+ "league": {
+  "bestTier": 0,
+  "joinedAt": 1797101405.25,
+  "pending": [],
+  "recentScores": [
+   37
+  ],
+  "ref": 3,
+  "tier": 0,
+  "weekKey": "2026-W50",
+  "weekStars": 37,
+  "weeksPlayed": 1
+ },
+ "levelAttempts": {
+  "11": 3,
+  "13": 2,
+  "14": 1
+ },
+ "levelStars": {
+  "1": 3,
+  "10": 3,
+  "11": 2,
+  "12": 3,
+  "13": 3,
+  "2": 3,
+  "3": 3,
+  "4": 3,
+  "5": 3,
+  "6": 2,
+  "7": 3,
+  "8": 3,
+  "9": 3
+ },
+ "levelsCompletedTotal": 13,
+ "lifeRegenAnchor": 1797282642.5,
+ "lives": 3,
+ "maxLevel": 14,
+ "maxSeenDate": 1797282942.5,
+ "milestonesLogged": [
+  10
+ ],
+ "monthlyPass": {
+  "cycle": 1,
+  "cycleStartedAt": 1797100805.25,
+  "freeClaimed": [
+   1,
+   2
+  ],
+  "lastLoginDayKey": "2026-12-14",
+  "loginDays": 3,
+  "premium": false,
+  "premiumCarry": 0,
+  "premiumClaimed": []
+ },
+ "museum": {
+  "bossBonusLevels": [],
+  "cash": 0,
+  "cashAccruedToday": 0,
+  "cashDayKey": "2026-12-14",
+  "decorGifts": [],
+  "earnedTotal": 37,
+  "goldFramesRewarded": [],
+  "introDone": true,
+  "rooms": {
+   "lobby": {
+    "chosen": {
+     "0": "free1",
+     "1": "free1",
+     "2": "free1"
+    },
+    "completed": false,
+    "id": "lobby",
+    "owned": [
+     "0:free1",
+     "1:free1",
+     "2:free1"
+    ],
+    "tasksDone": 3
+   }
+  },
+  "stars": 9
+ },
+ "mythicAwarded": false,
+ "notificationsAsked": true,
+ "offerHistory": {
+  "closesInRow": {
+   "starter": 1
+  },
+  "dayKey": "2026-12-14",
+  "lastShownByTrigger": {
+   "starter": 1797196542.5
+  },
+  "lastShownSession": 4,
+  "shownThisSession": 0,
+  "shownToday": 0,
+  "sleepUntil": {}
+ },
+ "onboarding": {
+  "byTimeBeats": [
+   "today"
+  ],
+  "cliffhangers": [
+   "chest_soon"
+  ],
+  "featuresAnnounced": [
+   "museum",
+   "collections",
+   "skins",
+   "dailyTasks"
+  ],
+  "firstHardGiftGiven": false,
+  "firstRescueFreeUsed": true,
+  "firstSessionEnded": true,
+  "lastBeat": "today",
+  "moments": [
+   "first_boss_teaser"
+  ],
+  "openSummary": {
+   "beatsSeen": 1,
+   "durationSec": 540,
+   "levelFrom": 12,
+   "levelTo": 14,
+   "levelsWon": 2,
+   "sessionNumber": 6,
+   "startedAt": 1797282342.5
+  },
+  "preLevelScenesShown": [
+   "new_species_longhorn"
+  ],
+  "queuedBeats": [
+   "firstPacks"
+  ],
+  "sessionNumber": 6,
+  "sessionSeconds": 540,
+  "sessionStartedAt": 1797282342.5,
+  "shownBeats": [
+   "topBar",
+   "museumIntro",
+   "att",
+   "today"
+  ],
+  "tryOnDeclined": false,
+  "tryOnRetryShown": false,
+  "tutorialStepsLogged": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "ownedSkins": [],
+ "paintingFragments": {
+  "girl_pearl_earring": [
+   0
+  ],
+  "mona_lisa": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "starry_night": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "sunflowers": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ "parcel": {
+  "announcedAt": 1797102605.25,
+  "claimedAt": 1797190805.25,
+  "readyAt": 1797187205.25
+ },
+ "pendingAttemptLevel": 14,
+ "pendingPacks": {
+  "common": 1
+ },
+ "photos": {
+  "acceptChallenges": true,
+  "credits": 0,
+  "photos": [],
+  "shownConsentNote": false,
+  "usedThisWeek": 0,
+  "weekKey": ""
+ },
+ "playerId": "7C9E6679-7425-40DE-944B-E07FC1F90AE7",
+ "purchaseLog": [],
+ "purchases": {
+  "gemPackBonusUsed": [],
+  "gemPiggy": 0,
+  "noAds": false,
+  "pendingPassGold": false,
+  "pendingPassPlatinum": false,
+  "processedTransactionIds": [],
+  "purchaseCount": 0,
+  "starterPackBought": false,
+  "totalSpent": 0
+ },
+ "racesWon": 0,
+ "recentLevelDurations": [
+  48.5,
+  73.25,
+  61.0,
+  95.75,
+  52.0
+ ],
+ "rewardedWatchedTotal": 4,
+ "savedAt": 1797282942.5,
+ "schemaVersion": 2,
+ "segment": "nonpayer",
+ "sessionCount": 6,
+ "settings": {
+  "colorBlindMode": false,
+  "language": "ru",
+  "musicOn": false,
+  "notificationsOn": true,
+  "playerName": "Аня",
+  "soundOn": true,
+  "vibrationOn": true
+ },
+ "showcase": {
+  "dreamReachedLogged": false,
+  "ownedCosmetics": [],
+  "paintingFrames": {},
+  "tryOnDayKey": "",
+  "tryOns": {},
+  "tryOnsToday": 0,
+  "viewedHeroIds": []
+ },
+ "tutorialDone": true,
+ "tutorialRace": {
+  "expired": false,
+  "rewardClaimed": false,
+  "scheduledAt": 1797104405.25,
+  "startsAt": 1797286542.5
+ },
+ "vip": {
+  "expiredLogged": false,
+  "isTrial": false,
+  "renewals": 0,
+  "trialUsed": false,
+  "willAutoRenew": true
+ },
+ "weekSeals": {
+  "exclusiveGranted": false,
+  "seals": 2,
+  "weekKey": "2026-W50"
+ },
+ "yearAlbum": {
+  "claimedMilestones": [],
+  "completedSets": [],
+  "finalClaimed": false,
+  "yearId": ""
+ },
+ "yearUniqueCards": []
+}

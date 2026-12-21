@@ -219,9 +219,18 @@ final class SaveStore: ObservableObject {
     func reportDecodeFallbacks() {
         let reports = pendingDecodeReports
         pendingDecodeReports = []
+        for params in SaveStore.fallbackEvents(reports) {
+            Analytics.log(name: "save_field_fallback", params: params)
+        }
+    }
+
+    /// Parameters of the `save_field_fallback` events for the given decode reports: one event per field,
+    /// at most `SaveDecodeReport.maxEventsPerDecode` per save (`fields_total` keeps the real count).
+    nonisolated static func fallbackEvents(_ reports: [SaveDecodeReport]) -> [[String: Any]] {
+        var out: [[String: Any]] = []
         for report in reports {
             for item in report.fallbacks.prefix(SaveDecodeReport.maxEventsPerDecode) {
-                Analytics.log(name: "save_field_fallback", params: [
+                out.append([
                     "field": String(item.field.prefix(100)),
                     "reason": item.reason,
                     "source": report.source,
@@ -230,6 +239,7 @@ final class SaveStore: ObservableObject {
                 ])
             }
         }
+        return out
     }
 
     private nonisolated static func keepCopy(of url: URL, suffix: String) {
