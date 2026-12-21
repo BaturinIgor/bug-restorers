@@ -39,9 +39,50 @@ CLIPS = [
 FRAME_WIDTH = 236
 
 
-def plan(segments, video_start, video_length=None):
+def find_flashes(video, fps=30):
+    """Seconds (in the video) where a white sync frame starts: the mean of an 8x8 grey thumbnail is over 240."""
+    cmd = ["ffmpeg", "-loglevel", "error", "-i", video, "-vf", f"fps={fps},scale=8:8,format=gray",
+           "-f", "rawvideo", "-"]
+    try:
+        raw = subprocess.run(cmd, capture_output=True, timeout=900).stdout
+    except Exception:
+        return []
+    return flashes_in(raw, fps)
+
+
+def flashes_in(raw, fps=30, size=64, level=240):
+    out, inside = [], False
+    for i in range(len(raw) // size):
+        white = sum(raw[i * size:(i + 1) * size]) / size > level
+        if white and not inside:
+            out.append(i / fps)
+        inside = white
+    return out
+
+
+def mapping(sync_epochs, flashes, video_start, video_end=None, video_length=None):
+    """(scale, offset): video second = scale * epoch + offset. Two flashes found for two sync marks: an exact
+    line through both. One: its offset. None: the end of the recording if known, else its start."""
+    if len(sync_epochs) >= 2 and len(flashes) >= 2 and sync_epochs[-1] > sync_epochs[0]:
+        # Other white frames (a launch screen) can look like a flash: take the pair whose distance fits the marks.
+        want = sync_epochs[-1] - sync_epochs[0]
+        first, last = min(((a, b) for a in flashes for b in flashes if b > a), key=lambda p: abs(p[1] - p[0] - want))
+        scale = (last - first) / want
+        if 0.9 < scale < 1.1:
+            return scale, first - scale * sync_epochs[0], "две вспышки"
+    if sync_epochs and flashes:
+        return 1.0, flashes[0] - sync_epochs[0], "одна вспышка"
+    if video_end and video_length:
+        return 1.0, video_length - video_end, "конец записи"
+    return 1.0, -video_start, "начало записи"
+
+
+def plan(segments, video_start, video_length=None, scale=1.0, offset=None):
     """[(sheet, start in the video, duration, fps, columns, rows, note)] for the steps present in the result.
     Popups after wins (popup_*) get a sheet each."""
+    if offset is None:
+        offset = -video_start
+    shift = offset
     by_name = {}
     for s in segments:
         by_name.setdefault(s["name"], s)
@@ -54,7 +95,7 @@ def plan(segments, video_start, video_length=None):
         seg = by_name.get(step)
         if not seg:
             continue
-        start = seg["epoch"] - video_start + offset
+        start = scale * seg["epoch"] + shift + offset
         if start < 0:
             duration += start
             start = 0
@@ -81,7 +122,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--video")
     ap.add_argument("--perf")
-    ap.add_argument("--video-start", type=float)
+    ap.add_argument("--video-start", type=float, default=0)
+    ap.add_argument("--video-end", type=float, default=0)
     ap.add_argument("--out")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
@@ -93,6 +135,18 @@ def main():
         assert names == ["reward_flight", "win_boss_reveal", "win_boss", "popup_boss_painting_complete"], names
         assert p[0][1] == 10.3 and p[0][2] == 3.0 and p[0][5] == 4, p[0]
         assert p[-1][2] == 1.8, p[-1]          # cut at the end of the video
+        white, dark = bytes([255] * 64), bytes([30] * 64)
+        raw = dark * 30 + white * 8 + dark * 300 + white * 8 + dark * 10
+        assert flashes_in(raw) == [1.0, 338 / 30], flashes_in(raw)
+        scale, off, how = mapping([1000.0, 1010.0], [5.0, 15.5], 0)
+        assert abs(scale - 1.05) < 1e-9 and abs(scale * 1000 + off - 5.0) < 1e-6 and how == "две вспышки"
+        assert mapping([1000.0], [5.0], 0)[1] == -995.0
+        assert mapping([], [], 900.0, video_end=1100.0, video_length=180.0)[1] == -920.0
+        assert mapping([], [], 900.0)[1] == -900.0
+        m = mapping([1000.0, 1200.0], [2.0, 14.0, 214.0], 990.0)
+        assert m[2] == "две вспышки" and abs(m[0] - 1.0) < 1e-9 and abs(m[1] + 986.0) < 1e-6, m
+        p2 = plan(segs, 0, video_length=500.0, scale=1.0, offset=-90.0)
+        assert p2[0][1] == 20.3, p2[0]
         print("selftest ok")
         return
     with open(a.perf, encoding="utf-8") as f:
@@ -100,11 +154,15 @@ def main():
     sheets = os.path.join(a.out, "sheets")
     os.makedirs(sheets, exist_ok=True)
     length = video_length(a.video)
+    flashes = find_flashes(a.video)
+    scale, offset, how = mapping(result.get("sync", []), flashes, a.video_start, a.video_end or None, length)
+    print(f"sync: {how}, flashes at {flashes}, scale {scale:.4f}")
     rows_md = ["# Раскадровки движения", "",
-               f"Запись автосценария (`-perf -motion`), длина {length or '?'} с. Кадры идут слева направо, сверху вниз.", "",
+               f"Запись автосценария (`-perf -motion`), длина {length or '?'} с. Кадры идут слева направо, сверху вниз. "
+               f"Привязка времени: {how}.", "",
                "| Лист | Что смотреть | Секунда записи | Длина, с | Кадров в секунду |", "|---|---|---|---|---|"]
     made = 0
-    for sheet, start, duration, fps, cols, rows, note in plan(result.get("segments", []), a.video_start, length):
+    for sheet, start, duration, fps, cols, rows, note in plan(result.get("segments", []), a.video_start, length, scale, offset):
         target = os.path.join(sheets, f"{sheet}.jpg")
         vf = f"fps={fps},scale={FRAME_WIDTH}:-2,tile={cols}x{rows}:padding=6:margin=6:color=0x202020"
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", str(start), "-t", str(duration), "-i", a.video,

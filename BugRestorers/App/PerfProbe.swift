@@ -335,6 +335,8 @@ final class PerfProbe: NSObject {
     private var worst: [(ms: Double, segment: String, t: Double)] = []
     private var levelResults: [[String: Any]] = []
     private var notes: [String] = []
+    /// Motion mode: wall-clock times of the white sync frames (`syncFlash`).
+    private var syncEpochs: [Double] = []
     private var inactiveSamples = 0
     private let startedEpoch = Date().timeIntervalSince1970
     private let ioQueue = DispatchQueue(label: "perf.probe.io", qos: .utility)
@@ -506,6 +508,7 @@ final class PerfProbe: NSObject {
             "totalSeconds": PerfProbe.round(CACurrentMediaTime() - t0, 1),
             "inactiveSamples": inactiveSamples,
             "notes": notes,
+            "sync": syncEpochs.map { PerfProbe.round($0, 3) },
             "levels": levelResults,
             "segments": segments.map(\.json),
             "samples": samples,
@@ -613,6 +616,7 @@ final class PerfProbe: NSObject {
         await pause(2.5)
         await closePopups(tag: nil, dwell: 0)
         router.homeTab = .museum
+        await syncFlash()
 
         await measure("home", sc.home)
 
@@ -657,7 +661,28 @@ final class PerfProbe: NSObject {
 
         router.homeTab = .museum
         await measure("home_end", sc.homeEnd)
+        if PerfFlags.motion {
+            begin("end")
+            await syncFlash()
+        }
         finish()
+    }
+
+    /// Motion mode: half a second of white over the whole window. The storyboard tool finds the two
+    /// flashes in the recording, which gives the exact mapping between the app's clock and the video's
+    /// (`simctl io recordVideo` starts and paces the file on its own).
+    private func syncFlash() async {
+        guard PerfFlags.motion else { return }
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap { $0.windows }
+        guard let window = windows.first(where: { $0.isKeyWindow }) ?? windows.first else { return }
+        let flash = UIView(frame: window.bounds)
+        flash.backgroundColor = .white
+        flash.isUserInteractionEnabled = false
+        window.addSubview(flash)
+        syncEpochs.append(Date().timeIntervalSince1970)
+        await pause(0.5)
+        flash.removeFromSuperview()
+        await pause(0.35)
     }
 
     /// The greenhouse is a full-screen cover of a home medallion; presented the same way (the home screen stays

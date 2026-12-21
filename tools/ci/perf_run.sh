@@ -166,13 +166,14 @@ else
   echo "recording started at $VSTART"
   run_once motion_1 0 -motion
   sleep 1
+  VEND=$(python3 -c 'import time; print("%.3f" % time.time())')
   kill -INT "$REC" 2>/dev/null || true
   wait "$REC" 2>/dev/null || true
   collect_crashes
   ls -la "$VIDEO" || echo "::warning::no video"
   if [ -f "$VIDEO" ] && command -v ffmpeg >/dev/null; then
     python3 "$ROOT/tools/motion_sheets.py" --video "$VIDEO" --perf "$OUT/runs/motion_1.json" \
-      --video-start "$VSTART" --out "$OUT" || echo "::warning::storyboards failed"
+      --video-start "$VSTART" --video-end "$VEND" --out "$OUT" || echo "::warning::storyboards failed"
   fi
   ls "$OUT"
   ls "$OUT"/sheets/*.jpg >/dev/null 2>&1 || { echo "::error::no storyboard sheets"; exit 1; }
