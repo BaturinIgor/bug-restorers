@@ -210,7 +210,8 @@ struct PlaceChestTile: View {
                 }
                 EvPlaceMedal(place: place, size: large ? 30 : 24).offset(x: -8, y: -6)
             }
-            .juicePulse(highlighted && !claimed, amount: 0.05)
+            // Round 14: short series with a rest (no endless loop); the player's own chest is the only one.
+            .claimPulse(highlighted && !claimed, amount: 0.05)
             // Icon 16 -> amount 12.8 pt (review r11: the 13 pt icon gave 10 pt numbers).
             RewardRow(reward: reward, iconSize: large ? 21 : 16)
                 .lineLimit(1)
@@ -227,6 +228,8 @@ struct PlaceChestTile: View {
         )
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
             .strokeBorder(highlighted ? Theme.accent : Theme.goldDark.opacity(0.4), lineWidth: highlighted ? 2.5 : 1))
+        // Round 14: a tap or a hold says what is in the chest.
+        .rewardTip(bundle: reward)
     }
 }
 
@@ -246,7 +249,8 @@ extension LiveEventDef {
         SoundEngine.shared.play(.click)
         events.markSeen(self)
         if (kind ?? .race) == .double {
-            AppRouter.shared.showToast(L("events.double_info"))
+            // Round 14: no screen of its own, so the card says what doubles and leads to the packs.
+            EventArt.openDoublePacks()
         } else {
             AppRouter.shared.push(.event(id))
         }
@@ -281,6 +285,8 @@ struct EventTimerPill: View {
 struct EventHeroCard: View {
     let event: LiveEventDef
     var finished = false
+    /// The Events tab pulses one "Play" at most (the first unseen event).
+    var pulse = false
     @ObservedObject private var events = LiveEvents.shared
 
     var body: some View {
@@ -314,17 +320,27 @@ struct EventHeroCard: View {
                         Spacer(minLength: 4)
                         if UIKitArt.has("ui_round_play") {
                             KitImage(name: "ui_round_play").frame(width: 38, height: 38)
-                                .juicePulse(!finished && !events.progress(for: event).seen, amount: 0.06)
+                                .claimPulse(pulse && !finished, amount: 0.06)
                         }
                     }
                     if goal > 0 {
                         KitProgressBar(value: Double(value) / Double(goal), fill: kind.barFill, height: 20, label: "\(value)/\(goal)")
                     } else {
-                        Text(L("events.double_info"))
-                            .font(Theme.font(12, .bold))
-                            .foregroundColor(Theme.inkSoft)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
+                        HStack(spacing: 8) {
+                            Text(L("events.double_info"))
+                                .font(Theme.font(12, .bold))
+                                .foregroundColor(Theme.inkSoft)
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(3)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            if kind == .double {
+                                TodayPillLabel(kind: .green, fontSize: 13, height: 26) {
+                                    Text(L("events.double.cta"))
+                                }
+                                .fixedSize()
+                            }
+                        }
                     }
                 }
                 .padding(.horizontal, 12)
@@ -334,37 +350,72 @@ struct EventHeroCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 3))
             .shadow(color: .black.opacity(0.4), radius: 6, y: 4)
+            // Round 14: the "new" badge sits inside the card (it used to hang over the corner).
             .overlay(alignment: .topLeading) {
-                Badge(count: events.progress(for: event).seen ? 0 : 1).offset(x: -4, y: -4)
+                Badge(count: events.progress(for: event).seen ? 0 : 1).padding(8)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TodayPressStyle())
         .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
     private func art(kind: LiveEventType) -> some View {
         if let banner = EventArt.banner(event) {
+            // The event's own banner; a themed season only adds its small accent in the corner.
             Image(uiImage: banner).resizable().interpolation(.medium).aspectRatio(3, contentMode: .fit)
+                .overlay(alignment: .bottomLeading) {
+                    EventThemeAccent(event: event, size: 40).padding(6)
+                }
         } else {
-            // No wide banner: the medallion big on its own sunburst over the kind's colour.
-            ZStack {
-                LinearGradient(colors: [kind.accent.opacity(0.75), kind.accent], startPoint: .top, endPoint: .bottom)
-                if UIKitArt.has("ui_sunburst") {
-                    SoftGlow().opacity(0.45).scaleEffect(1.6)
+            // No wide banner of its own: the event's medallion, big, over the theme's scene (winter) or on
+            // a glow over the kind's colour.
+            let backdrop = EventArt.themeBackdropName(event).flatMap { UIKitArt.image($0) }
+            Color.clear
+                .aspectRatio(3, contentMode: .fit)
+                .overlay {
+                    ZStack {
+                        if let backdrop {
+                            Image(uiImage: backdrop).resizable().interpolation(.medium).scaledToFill()
+                            Color.black.opacity(0.2)
+                        } else {
+                            LinearGradient(colors: [kind.accent.opacity(0.75), kind.accent], startPoint: .top, endPoint: .bottom)
+                        }
+                        if UIKitArt.has("ui_sunburst") {
+                            SoftGlow().opacity(0.45).scaleEffect(1.6)
+                        }
+                        if let icon = EventArt.medallion(event) {
+                            Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                                .frame(height: 96)
+                                .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
+                                .overlay(alignment: .bottomTrailing) {
+                                    if backdrop == nil { EventThemeAccent(event: event, size: 40).offset(x: 8, y: 6) }
+                                }
+                        } else {
+                            PaintedGlyph(systemName: kind.symbolName, art: kind.symbolName == "square.grid.3x3.fill" ? "ev_double" : nil)
+                                .font(.system(size: 54, weight: .bold))
+                                .foregroundColor(.white)
+                        }
+                    }
                 }
-                if let icon = EventArt.medallion(event) {
-                    Image(uiImage: icon).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                        .frame(height: 96)
-                        .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
-                } else {
-                    PaintedGlyph(systemName: kind.symbolName, art: kind.symbolName == "square.grid.3x3.fill" ? "ev_double" : nil)
-                        .font(.system(size: 54, weight: .bold))
-                        .foregroundColor(.white)
-                }
-            }
-            .aspectRatio(3, contentMode: .fit)
-            .clipped()
+                .clipped()
+        }
+    }
+}
+
+/// The theme's small painted accent (Winter Tale: the wreath) drawn over an event's own medallion or banner.
+/// Nothing for events without a theme accent.
+struct EventThemeAccent: View {
+    let event: LiveEventDef
+    let size: CGFloat
+
+    var body: some View {
+        if let name = EventArt.themeAccentName(event) {
+            KitImage(name: name)
+                .frame(width: size, height: size)
+                .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 }
@@ -377,6 +428,8 @@ struct EventTile: View {
     var finished = false
     var wide = false
     var height: CGFloat? = nil
+    /// The Events tab pulses one "Play" at most (the first unseen event).
+    var pulse = false
     @ObservedObject private var events = LiveEvents.shared
 
     /// One height for every tile of the Events tab grid (2-line title included).
@@ -396,6 +449,10 @@ struct EventTile: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                         .strokeBorder(Theme.gold.opacity(0.8), lineWidth: 1.5))
+                            // The event's own banner; the season only adds its small accent.
+                            .overlay(alignment: .bottomLeading) {
+                                EventThemeAccent(event: event, size: 30).padding(4)
+                            }
                         HStack(alignment: .center, spacing: 8) {
                             title(alignment: .leading)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -411,9 +468,34 @@ struct EventTile: View {
                             if UIKitArt.has("ui_round_play") {
                                 KitImage(name: "ui_round_play")
                                     .frame(width: 40, height: 40)
-                                    .juicePulse(!finished && !events.progress(for: event).seen, amount: 0.06)
+                                    .claimPulse(pulse && !finished, amount: 0.06)
                             }
                         }
+                    }
+                } else if kind == .double && wide {
+                    // "Double cards" (round 14): what doubles, in words, and the way to the packs.
+                    HStack(spacing: 12) {
+                        medallion(size: 84)
+                        VStack(alignment: .leading, spacing: 6) {
+                            title(alignment: .leading)
+                            timer
+                            doubleNote(alignment: .leading)
+                            doublePill(fullWidth: false)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.horizontal, 6)
+                } else if kind == .double {
+                    // 10 + 44 + 4 + title (2 lines, 34) + 4 + note (2 lines, 30) + 4 + 26 + 10 = 166 of 178 pt.
+                    VStack(spacing: 4) {
+                        HStack(spacing: 8) {
+                            medallion(size: 44)
+                            timer
+                        }
+                        title(alignment: .center)
+                        doubleNote(alignment: .center)
+                        Spacer(minLength: 0)
+                        doublePill(fullWidth: true)
                     }
                 } else if wide {
                     HStack(spacing: 12) {
@@ -443,15 +525,34 @@ struct EventTile: View {
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.creamGradient))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
             .shadow(color: .black.opacity(0.3), radius: 4, y: 3)
+            // Round 14: the "new" badge sits inside the card (it used to hang over the corner).
             .overlay(alignment: .topTrailing) {
-                Badge(count: events.progress(for: event).seen ? 0 : 1).offset(x: 4, y: -4)
+                Badge(count: events.progress(for: event).seen ? 0 : 1).padding(7)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TodayPressStyle())
         .accessibilityElement(children: .combine)
     }
 
     private var kind: LiveEventType { event.kind ?? .race }
+
+    /// "Every pack gives x2 cards" under the title of the "Double cards" tile.
+    private func doubleNote(alignment: TextAlignment) -> some View {
+        Text(L("events.double.short"))
+            .font(Theme.font(12, .bold))
+            .foregroundColor(Theme.inkSoft)
+            .multilineTextAlignment(alignment)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The tile is the button; the pill shows where the tap leads (the shop's packs).
+    private func doublePill(fullWidth: Bool) -> some View {
+        TodayPillLabel(kind: .green, fontSize: 13, height: 26, fullWidth: fullWidth) {
+            Text(L("events.double.cta"))
+        }
+        .fixedSize(horizontal: !fullWidth, vertical: true)
+    }
 
     private func medallion(size: CGFloat) -> some View {
         ZStack {
@@ -466,6 +567,10 @@ struct EventTile: View {
         }
         .frame(width: size, height: size)
         .shadow(color: .black.opacity(0.3), radius: 3, y: 2)
+        // The season's accent (winter: the wreath) on the event's own medallion.
+        .overlay(alignment: .bottomTrailing) {
+            EventThemeAccent(event: event, size: size * 0.42).offset(x: size * 0.1, y: size * 0.06)
+        }
     }
 
     private func title(alignment: TextAlignment) -> some View {

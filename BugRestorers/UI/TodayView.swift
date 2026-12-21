@@ -55,6 +55,21 @@ struct TodayHubContent: View {
     @ObservedObject private var gate = FeatureGate.shared
     @ObservedObject private var museum = Museum.shared
     @ObservedObject private var parcel = Parcel.shared
+    @ObservedObject private var daily = DailySystems.shared
+
+    /// Round 14: one pulse per screen. The first claimable thing in reading order is the hub's hero; every
+    /// other ready tile keeps its static badge / highlight.
+    private var hero: TodayHero? {
+        let ads = gate.isRevealed(.adLadder)
+        let goal = daily.adGoal
+        return TodayHero.pick(reward: daily.canClaimDailyReward,
+                              tasks: daily.unclaimedDoneTasks > 0,
+                              parcel: parcel.state == .ready,
+                              cash: museum.cashUnlocked && museum.cash >= museum.cashCap && museum.cash > 0,
+                              ladder: ads && !daily.claimableLadderSteps.isEmpty,
+                              adGoal: ads && goal.watched >= goal.target && !goal.claimed,
+                              adChest: ads && daily.canOpenAdChest)
+    }
 
     var body: some View {
         // Spacing scale (docs/15): 12 pt between cards, growing to 28 pt when the screen has room;
@@ -74,6 +89,7 @@ struct TodayHubContent: View {
         }
         .padding(.horizontal, compact ? 16 : 20)
         .padding(.vertical, compact ? 4 : 8)
+        .environment(\.todayHero, hero)
     }
 }
 
@@ -260,15 +276,16 @@ struct TodayDayTile: View {
         .background(TodayTileBackground(art: isToday ? "panel_gold" : (big ? "panel_purple" : "ui_reward_tile"),
                                         fallback: isToday ? Theme.gold : (big ? Theme.purple : Theme.cream),
                                         rewardTileScale: TodayTileBackground.thinRim))
-        .saturation(phase == .claimed ? 0.25 : 1)
-        .opacity(phase == .claimed ? 0.75 : (phase == .future ? 0.9 : 1))
+        // Round 14: claimed days keep their colour (a grey coin read as a silver one), only lighter.
+        .saturation(phase == .claimed ? 0.8 : 1)
+        .opacity(phase == .claimed ? 0.7 : (phase == .future ? 0.9 : 1))
         .overlay(alignment: .bottomTrailing) {
             if phase == .claimed || phase == .todayClaimed {
                 TodayCheckBadge(size: compact ? 20 : 22).offset(x: 3, y: 3)
             }
         }
+        // Today's tile glows; the pulse belongs to the "Claim" pill alone (one pulse per screen).
         .shadow(color: phase == .today ? Theme.goldLight.opacity(0.95) : .clear, radius: phase == .today ? 8 : 0)
-        .juicePulse(phase == .today, amount: 0.05, period: 1.4)
         .zIndex(phase == .today ? 1 : 0)
     }
 
@@ -365,6 +382,7 @@ struct TodayDayTile: View {
 struct TodayRewardCard: View {
     var compact: Bool = false
     @ObservedObject private var daily = DailySystems.shared
+    @Environment(\.todayHero) private var hero
 
     var body: some View {
         let cycle = daily.rewardCycle
@@ -387,7 +405,7 @@ struct TodayRewardCard: View {
                     }
                     .buttonStyle(TodayPillStyle(kind: .green, fontSize: 15, height: 32))
                     .fixedSize()
-                    .juicePulse(true, amount: 0.05, period: 1.3)
+                    .claimPulse(hero == .reward, amount: 0.05)
                 } else {
                     TodayTimerChip(until: daily.nextResetDate)
                         .fixedSize()
@@ -426,7 +444,8 @@ struct TodayRewardCard: View {
             } label: { t }
             .buttonStyle(TodayPressStyle())
         } else {
-            t
+            // Round 14: a tap or a hold on any other day says what its prize is.
+            t.rewardTip(bundle: cycle[i])
         }
     }
 
@@ -461,13 +480,14 @@ struct TodayQuickRow: View {
 struct TodayTasksTile: View {
     let compact: Bool
     @ObservedObject private var daily = DailySystems.shared
+    @Environment(\.todayHero) private var hero
 
     var body: some View {
         let done = daily.tasks.filter(\.isDone).count
         let claimable = daily.unclaimedDoneTasks
         let total = daily.tasks.count
         TodayQuickTile(panel: "ui_reward_tile", art: ["med_tasks"], symbol: "checklist", title: L("today.tasks"),
-                       badge: claimable > 0 ? .count(claimable) : .none, compact: compact, pulse: claimable > 0,
+                       badge: claimable > 0 ? .count(claimable) : .none, compact: compact, pulse: hero == .tasks,
                        accessibility: LF("today.tasks_progress", done, total),
                        action: { AppRouter.shared.push(.dailyTasks) }) {
             KitProgressBar(value: total > 0 ? Double(done) / Double(total) : 0, fill: .green, height: compact ? 22 : 24,
@@ -500,11 +520,12 @@ struct TodayPuzzleTile: View {
 struct TodayCashTile: View {
     let compact: Bool
     @ObservedObject private var museum = Museum.shared
+    @Environment(\.todayHero) private var hero
 
     var body: some View {
         TodayQuickTile(panel: "panel_gold", fallback: Theme.gold, art: ["med_piggy", "it_piggy_ladybug"],
                        symbol: "banknote.fill", title: L("museum.cash"), compact: compact,
-                       pulse: museum.cash >= museum.cashCap && museum.cash > 0,
+                       pulse: hero == .cash,
                        accessibility: "\(museum.cash)/\(museum.cashCap)",
                        action: { collect() }) {
             VStack(spacing: 4) {
@@ -531,13 +552,14 @@ struct TodayCashTile: View {
 struct TodayParcelTile: View {
     let compact: Bool
     @ObservedObject private var parcel = Parcel.shared
+    @Environment(\.todayHero) private var hero
 
     var body: some View {
         let ready = parcel.state == .ready
         TodayQuickTile(panel: "panel_purple", fallback: Theme.purple, onDark: true,
                        art: parcel.state == .claimed ? ["ui_gift_open", "ui_gift"] : ["ui_gift", "it_icon_gift"],
                        symbol: "shippingbox.fill", title: L("parcel.title"), badge: ready ? .dot : .none,
-                       compact: compact, pulse: ready, accessibility: statusText,
+                       compact: compact, pulse: hero == .parcel, accessibility: statusText,
                        action: ready ? { claim() } : nil) {
             status
         }
@@ -583,6 +605,7 @@ struct TodayAdsSection: View {
     var compact: Bool = false
     @ObservedObject private var daily = DailySystems.shared
     @ObservedObject private var ads = AdsService.shared
+    @Environment(\.todayHero) private var hero
 
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 8 : 12) {
@@ -702,7 +725,7 @@ struct TodayAdsSection: View {
         .overlay(alignment: .topTrailing) {
             BadgeMark(value: claimable == 0 ? .none : .count(claimable)).offset(x: 6, y: -4)
         }
-        .juicePulse(claimable > 0, amount: 0.06, period: 1.3)
+        .claimPulse(hero == .ladder, amount: 0.06)
     }
 
     // Daily goal: chest + bar + claim / watch.
@@ -710,7 +733,8 @@ struct TodayAdsSection: View {
         let g = daily.adGoal
         let ready = g.watched >= g.target && !g.claimed
         return TodayMiniTile(art: [g.claimed ? "ui_chest_gold_open" : "ui_chest_gold", "ui_chest_gold"],
-                             symbol: "shippingbox.fill", title: L("today.ad_goal"), compact: compact, pulse: ready) {
+                             symbol: "shippingbox.fill", title: L("today.ad_goal"), compact: compact,
+                             pulse: ready && hero == .adGoal) {
             KitProgressBar(value: Double(g.watched) / Double(max(1, g.target)), fill: .green, height: compact ? 16 : 18,
                            label: "\(min(g.watched, g.target))/\(g.target)")
         } action: {
@@ -738,7 +762,7 @@ struct TodayAdsSection: View {
         let need = daily.adChestTarget
         return TodayMiniTile(art: ["it_piggy_ladybug", "med_piggy"], symbol: "shippingbox.circle.fill",
                              title: L("today.ad_chest"), tint: Color(hex: "#FFF3D6"), compact: compact,
-                             pulse: daily.canOpenAdChest) {
+                             pulse: hero == .adChest) {
             KitProgressBar(value: Double(have) / Double(max(1, need)), fill: .gold, height: compact ? 16 : 18,
                            label: "\(min(have, need))/\(need)")
                 .accessibilityElement(children: .ignore)

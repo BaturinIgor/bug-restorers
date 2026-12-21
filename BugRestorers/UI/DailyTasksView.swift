@@ -16,6 +16,9 @@ struct DailyTasksView: View {
     /// Bonus chest claim animation: lid opens, sparks, bounce.
     @State private var chestBurst = 0
     @State private var chestPop = false
+    /// Round 14: claim effects (keys fly into the pass chest, summary of "Claim all") and the tiles' frames.
+    @StateObject private var fx = ClaimFX()
+    @State private var frames = ClaimFrames()
 
     var body: some View {
         Popup(title: L("tasks.title"), onClose: onClose) {
@@ -32,6 +35,7 @@ struct DailyTasksView: View {
                 }
                 // Only while a Season Pass runs (empty otherwise): the old "…while a season is running" confused.
                 keysInfo
+                claimAllButton
                 ForEach(daily.tasks) { task in
                     taskRow(task)
                 }
@@ -39,7 +43,44 @@ struct DailyTasksView: View {
             }
             .padding(.top, -10)
         }
-        .onAppear { Analytics.screen("daily_tasks") }
+        .claimFXLayer(fx)
+        .onAppear {
+            // A popup over the home screen: the coins and gems of a claim already fly into the HUD (RewardFlight).
+            fx.skipCurrencies = true
+            Analytics.screen("daily_tasks")
+        }
+    }
+
+    /// Round 14 (one pulse per screen): the first finished task; with none, the ready chest.
+    private var heroTaskID: String? { ClaimAll.readyTasks(daily).first?.id }
+
+    /// "Claim all (N)" once two or more tasks are ready: one shared burst, rising pops, a plaque with the total.
+    @ViewBuilder
+    private var claimAllButton: some View {
+        let n = ClaimAll.readyTasks(daily).count
+        if n >= 2 {
+            Button { claimAll() } label: { Text(LF("claim.all", n)) }
+                .buttonStyle(TodayPillStyle(kind: .green, fontSize: 16, height: 38, fullWidth: true))
+        }
+    }
+
+    private func claimAll() {
+        guard ClaimGate.beginAll("tasks") else { return }
+        let got = withAnimation(.spring(response: 0.32, dampingFraction: 0.6)) { ClaimAll.claimTasks(daily) }
+        guard !got.isEmpty else { return }
+        ClaimAll.playSound(count: got.count)
+        fx.burstAll(got, frames: frames)
+        RewardToast.noteClaim(ClaimAll.total(got))
+    }
+
+    private func claim(_ t: DailyTaskProgress) {
+        guard ClaimGate.begin("task:" + t.id, group: "tasks") else { return }
+        let got = withAnimation(.spring(response: 0.32, dampingFraction: 0.6)) { daily.claimTask(t.id) }
+        guard let reward = got else { return }
+        SoundEngine.shared.play(.coin)
+        Haptics.shared.success()
+        fx.burst(reward, from: frames.rect(t.id))
+        RewardToast.noteClaim(reward)
     }
 
     /// What the keys are for: task keys are event tokens, and tokens fill the season pass
@@ -61,6 +102,8 @@ struct DailyTasksView: View {
                     EventTokenIcon(size: 20)
                         .offset(x: 4, y: 4)
                 }
+                // The keys of a claimed task fly in here.
+                .claimTarget(fx, .token)
                 VStack(alignment: .leading, spacing: 4) {
                     let perStep = max(1, pass.int("tokens_per_step", 3))
                     let steps = max(1, events.goal(for: pass))
@@ -75,10 +118,12 @@ struct DailyTasksView: View {
                                    label: reached >= steps ? L("pass.done") : "\(keys % perStep)/\(perStep)")
                 }
             }
-            .padding(.horizontal, 10)
+            // panel_gold rim is 11 pt: 14 pt keeps the bar off it.
+            .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .background(TodayTileBackground(art: "panel_gold", fallback: Theme.gold.opacity(0.3)))
             .accessibilityElement(children: .combine)
+            .rewardTip(id: "tokens")
         }
     }
 
@@ -98,13 +143,13 @@ struct DailyTasksView: View {
                     .frame(width: 52, height: 52)
                     .scaleEffect(chestPop ? 1.25 : 1)
                     .rotationEffect(.degrees(ready ? -4 : 0))
-                    .juicePulse(ready, amount: 0.07, period: 1.1)
                 RingFlash(trigger: chestBurst, color: Theme.goldLight)
                     .frame(width: 70, height: 70)
                 SparkBurst(trigger: chestBurst, count: 30, color: Theme.goldLight, speed: 170)
                     .frame(width: 10, height: 10)
             }
             .frame(width: 56, height: 56)
+            .claimFrame(frames.box("chest"))
             VStack(alignment: .leading, spacing: 5) {
                 Text(L("tasks.bonus.title"))
                     .font(Theme.font(14, .heavy))
@@ -119,9 +164,12 @@ struct DailyTasksView: View {
                     TodayCheckBadge(size: 32)
                 } else if ready {
                     Button {
-                        if daily.claimTasksBonus() != nil {
+                        guard ClaimGate.begin("chest", group: "tasks") else { return }
+                        if let got = daily.claimTasksBonus() {
                             SoundEngine.shared.play(.coin)
                             Haptics.shared.success()
+                            fx.burst(got, from: frames.rect("chest"))
+                            RewardToast.noteClaim(got)
                             chestBurst += 1
                             withAnimation(.spring(response: 0.25, dampingFraction: 0.45)) { chestPop = true }
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -136,15 +184,17 @@ struct DailyTasksView: View {
                     }
                     .buttonStyle(TodayPillStyle(kind: .green, fontSize: 15, height: 34))
                     .fixedSize()
-                    .juicePulse(true, amount: 0.05, period: 1.3)
+                    // The only pulse of the screen once every task is claimed.
+                    .claimPulse(heroTaskID == nil)
                 } else {
                     RewardRow(reward: reward, iconSize: 22, textColor: Theme.goldDark)
                         .fixedSize()
+                        .rewardTip(bundle: reward)
                 }
             }
             .frame(minWidth: 56)
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background(TodayTileBackground(art: "panel_gold", fallback: Theme.gold.opacity(0.3)))
         .accessibilityElement(children: .combine)
@@ -188,48 +238,60 @@ struct DailyTasksView: View {
         }
     }
 
+    /// Round 14: the reward column (coins over keys, real amounts, one key icon) keeps its place and width in
+    /// every state, well inside the painted rim (the "+1" ran under it on the SE); a finished task shows the
+    /// "Claim" pill where its bar was, and only the first finished task pulses.
     private func taskRow(_ t: DailyTaskProgress) -> some View {
-        HStack(spacing: 10) {
-            TodayArtIcon(art: [taskArt(t)].compactMap { $0 }, symbol: symbol(t), size: 50)
+        let ready = t.isDone && !t.claimed
+        return HStack(spacing: 10) {
+            TodayArtIcon(art: [taskArt(t)].compactMap { $0 }, symbol: symbol(t), size: 46)
                 .grayscale(t.claimed ? 0.6 : 0)
             VStack(alignment: .leading, spacing: 5) {
-                // Nunito 15 (the 16 pt serif shrank to ~11 pt in the narrow column).
-                Text(title(t))
-                    .font(Theme.display(15))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-                    .fixedSize(horizontal: false, vertical: true)
-                KitProgressBar(value: Double(min(t.progress, t.target)) / Double(max(1, t.target)), fill: .green,
-                               height: 18, label: "\(min(t.progress, t.target))/\(t.target)")
-            }
-            if t.claimed {
-                TodayCheckBadge(size: 32)
-                    .frame(minWidth: 56)
-            } else if t.isDone {
-                Button {
-                    if daily.claimTask(t.id) != nil {
-                        SoundEngine.shared.play(.coin)
-                        Haptics.shared.success()
-                    }
-                } label: {
-                    DailyTaskRewardLabel(tokens: t.rewardTokens, coins: t.rewardCoins, pass: events.activePass,
-                                         iconSize: 18, fontSize: 15, color: .white)
+                // One line when it fits (15 pt, then 13.5 pt), else two lines.
+                ViewThatFits(in: .horizontal) {
+                    taskTitle(t, size: 15).lineLimit(1).fixedSize()
+                    taskTitle(t, size: 13.5).lineLimit(1).fixedSize()
+                    taskTitle(t, size: 15)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .buttonStyle(TodayPillStyle(kind: .green, fontSize: 15, height: 34))
-                .fixedSize()
-                .juicePulse(true, amount: 0.05, period: 1.3)
-            } else {
-                // The pass ticket with "+N" pass steps (not a dice / brush token of another event).
-                DailyTaskRewardLabel(tokens: t.rewardTokens, coins: t.rewardCoins, pass: events.activePass,
-                                     iconSize: 22, fontSize: 16)
-                    .frame(minWidth: 56)
+                if ready {
+                    Button { claim(t) } label: { Text(L("common.claim")) }
+                        .buttonStyle(TodayPillStyle(kind: .green, fontSize: 14, height: 28, fullWidth: true))
+                        .claimPulse(heroTaskID == t.id)
+                } else {
+                    KitProgressBar(value: Double(min(t.progress, t.target)) / Double(max(1, t.target)), fill: .green,
+                                   height: 18, label: "\(min(t.progress, t.target))/\(t.target)")
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            ZStack {
+                // What a claim really gives, with the one pass key icon and its real count ("+6").
+                DailyTaskRewardLabel(tokens: t.rewardTokens, coins: t.rewardCoins, pass: events.activePass,
+                                     iconSize: 20, fontSize: 15, stacked: true, tips: true)
+                    .opacity(t.claimed ? 0.4 : 1)
+                if t.claimed {
+                    TodayCheckBadge(size: 30)
+                        .transition(.scale(scale: 0.2).combined(with: .opacity))
+                }
+            }
+            .frame(minWidth: 58)
+            .claimFrame(frames.box(t.id))
+            .claimHop(t.claimed ? 1 : 0)
         }
-        .padding(.horizontal, 10)
+        // ui_reward_tile rim at the thin scale is 11 pt: 16 pt keeps every number clear of it.
+        .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(TodayTileBackground(art: "ui_reward_tile", fallback: Theme.cream))
-        .opacity(t.claimed ? 0.8 : 1)
+        .background(TodayTileBackground(art: "ui_reward_tile", fallback: Theme.cream,
+                                        rewardTileScale: TodayTileBackground.thinRim))
+        .opacity(t.claimed ? 0.85 : 1)
+    }
+
+    private func taskTitle(_ t: DailyTaskProgress, size: CGFloat) -> some View {
+        Text(title(t))
+            .font(Theme.display(size))
+            .foregroundColor(Theme.ink)
     }
 }
 

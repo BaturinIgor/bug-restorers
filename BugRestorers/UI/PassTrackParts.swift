@@ -10,6 +10,9 @@
 //    the current step is highlighted and the list opens on it;
 //  - `PassRewardTile`: a big tile in its track's colour; locked tiles stay in colour (lock badge only),
 //    claimable tiles glow with a "Claim" pill, claimed ones are dimmed with a tick.
+//  Round 14: only the first claimable tile pulses (`hero`, short series with a rest); the pill and the badges
+//  sit inside the tile; a claimed tile hops and its tick springs in; other tiles explain their reward on a
+//  tap or a hold; `PassClaimAllButton` claims everything ready at once.
 //
 
 import SwiftUI
@@ -21,64 +24,77 @@ struct PassRewardTile: View {
     let tint: ShopTint
     let state: TrackCellState
     var height: CGFloat = 80
+    /// The first claimable tile of the page: the only one that pulses (round 14: one pulse per screen).
+    var hero = false
+    /// Keeps the tile's global frame: the claim burst pops out of it.
+    var frame: ClaimFrameBox? = nil
     let action: () -> Void
 
     var body: some View {
-        let items = reward?.displayItems ?? []
         // Round 11: no `.disabled` here — a disabled plain button is drawn at half opacity, which made every
         // future reward look switched off. Only claimed (tick) and locked premium (lock) tiles are dimmed.
-        Button {
-            if state == .claimable { action() }
-        } label: {
-            ViewThatFits(in: .horizontal) {
-                itemsRow(Array(items.prefix(3)), extra: max(0, items.count - 3), iconSize: 30)
-                itemsRow(Array(items.prefix(2)), extra: max(0, items.count - 2), iconSize: 28)
-                itemsRow(Array(items.prefix(1)), extra: max(0, items.count - 1), iconSize: 30)
+        // Round 14: a claimable tile is a button with a press state; every other tile explains its reward on
+        // a tap or a hold. The tick springs in and the tile hops when the reward is claimed.
+        Group {
+            if state == .claimable {
+                Button(action: action) { face }
+                    .buttonStyle(TodayPressStyle())
+                    .claimPulse(hero, amount: 0.04)
+                    .accessibilityAddTraits(.isButton)
+            } else {
+                face.rewardTip(bundle: reward ?? .empty)
             }
-            .padding(.horizontal, 6)
-            .padding(.top, 4)
-            .padding(.bottom, state == .claimable ? 14 : 4)
-            .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .glossyTile(tint, cornerRadius: 14, highlight: state == .claimable)
-            .overlay {
-                if state == .claimed {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.32))
-                } else if state == .locked {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.08))
-                }
-            }
-            .saturation(state == .locked ? 0.85 : 1)
-            .overlay(alignment: .topTrailing) { badge.offset(x: 5, y: -5) }
-            .overlay(alignment: .bottom) {
-                if state == .claimable {
-                    Text(L("common.claim"))
-                        .font(Theme.font(12, .heavy))
-                        .foregroundColor(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(1)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 2)
-                        .background(Capsule().fill(LinearGradient(colors: ShopTint.green.colors, startPoint: .top, endPoint: .bottom)))
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.7), lineWidth: 1))
-                        .fixedSize()
-                        .offset(y: 8)
-                }
-            }
-            .juicePulse(state == .claimable, amount: 0.04, period: 1.3)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(state == .claimable ? .isButton : [])
+        .overlay(alignment: .topTrailing) { badge.padding(3).allowsHitTesting(false) }
+        .claimHop(state == .claimed ? 1 : 0)
+        .animation(.spring(response: 0.3, dampingFraction: 0.55), value: state)
+        .modifier(OptionalClaimFrame(box: frame))
     }
 
-    private func itemsRow(_ items: [RewardItem], extra: Int, iconSize: CGFloat) -> some View {
-        HStack(spacing: 6) {
+    private var face: some View {
+        let items = reward?.displayItems ?? []
+        let compact = state == .claimable
+        // Claimable: the "Claim" pill sits inside the tile under smaller icons (it used to hang over the
+        // bottom border): 4 + 49 (icon 30 + amount) + 2 + 22 (pill) + 3 = 80 pt.
+        return VStack(spacing: 2) {
+            ViewThatFits(in: .horizontal) {
+                itemsRow(Array(items.prefix(3)), extra: max(0, items.count - 3), iconSize: 30, compact: compact)
+                itemsRow(Array(items.prefix(2)), extra: max(0, items.count - 2), iconSize: 28, compact: compact)
+                itemsRow(Array(items.prefix(1)), extra: max(0, items.count - 1), iconSize: 30, compact: compact)
+            }
+            if compact {
+                TodayPillLabel(kind: .green, fontSize: 13, height: 22) {
+                    Text(L("common.claim"))
+                }
+                .fixedSize()
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, 4)
+        .padding(.bottom, compact ? 3 : 4)
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .glossyTile(tint, cornerRadius: 14, highlight: state == .claimable)
+        .overlay {
+            if state == .claimed {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.32))
+            } else if state == .locked {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.08))
+            }
+        }
+        .saturation(state == .locked ? 0.85 : 1)
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func itemsRow(_ items: [RewardItem], extra: Int, iconSize: CGFloat, compact: Bool) -> some View {
+        let single = items.count == 1
+        return HStack(spacing: 6) {
             ForEach(items) { item in
                 VStack(spacing: 2) {
-                    RewardIcon(item: item, size: items.count == 1 ? iconSize + 8 : iconSize)
-                        .frame(height: 40)
+                    RewardIcon(item: item, size: compact ? (single ? 28 : 24) : (single ? iconSize + 8 : iconSize))
+                        .frame(height: compact ? 30 : 40)
                     Text(item.amount)
-                        .font(Theme.display(items.count == 1 ? 17 : 14))
+                        .font(Theme.display(single && !compact ? 17 : 14))
                         .foregroundColor(tint.text)
                         .shadow(color: tint.text == .white ? .black.opacity(0.45) : .clear, radius: 0, y: 1)
                         .lineLimit(1)
@@ -98,13 +114,46 @@ struct PassRewardTile: View {
         }
     }
 
+    /// Lock / tick / sparkle in the tile's top right corner, inside the tile (review round 14).
     @ViewBuilder private var badge: some View {
         switch state {
         case .locked: TrackRewardCell.badgeArt("ui_badge_lock", fallback: "lock.fill", color: Theme.inkSoft)
-        case .claimed: TrackRewardCell.badgeArt("ui_badge_check", fallback: "checkmark.circle.fill", color: Theme.green)
+        case .claimed:
+            TrackRewardCell.badgeArt("ui_badge_check", fallback: "checkmark.circle.fill", color: Theme.green)
+                .transition(.scale(scale: 0.2).combined(with: .opacity))
         case .claimable: TrackRewardCell.badgeArt("ui_badge_sparkle", fallback: "gift.fill", color: Theme.accentDark)
         case .pending: EmptyView()
         }
+    }
+}
+
+/// `claimFrame` only when a box is given.
+private struct OptionalClaimFrame: ViewModifier {
+    let box: ClaimFrameBox?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let box {
+            content.claimFrame(box)
+        } else {
+            content
+        }
+    }
+}
+
+/// "Claim all (N)" floating over the bottom of a pass track (shown when two or more rewards are ready).
+struct PassClaimAllButton: View {
+    let count: Int
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(LF("claim.all", count))
+        }
+        .buttonStyle(TodayPillStyle(kind: .green, fontSize: 16, height: 40))
+        .fixedSize()
+        .shadow(color: .black.opacity(0.45), radius: 6, y: 3)
+        .transition(.scale(scale: 0.7).combined(with: .opacity))
     }
 }
 
@@ -119,14 +168,17 @@ struct PassTrackList<Cell: View>: View {
     let current: Int
     /// Column 0 is the free track (left of the rail), the others are paid tracks (right of the rail).
     let columns: [(title: String, tint: ShopTint, art: String?)]
+    /// Extra room under the last row (a floating "Claim all" button must never hide it for good).
+    let bottomInset: CGFloat
     let cell: (_ column: Int, _ step: Int) -> Cell
 
     init(steps: Int, reached: Int, current: Int, columns: [(title: String, tint: ShopTint, art: String?)],
-         @ViewBuilder cell: @escaping (_ column: Int, _ step: Int) -> Cell) {
+         bottomInset: CGFloat = 0, @ViewBuilder cell: @escaping (_ column: Int, _ step: Int) -> Cell) {
         self.steps = steps
         self.reached = reached
         self.current = current
         self.columns = columns
+        self.bottomInset = bottomInset
         self.cell = cell
     }
 
@@ -143,7 +195,8 @@ struct PassTrackList<Cell: View>: View {
                             row(k).id(k)
                         }
                     }
-                    .padding(.vertical, 8)
+                    .padding(.top, 8)
+                    .padding(.bottom, 8 + bottomInset)
                 }
                 .onAppear {
                     let target = max(1, min(steps, current))
@@ -292,6 +345,8 @@ struct PassPrizeBanner: View {
                                 .lineLimit(1)
                                 .fixedSize()
                         }
+                        // Round 14: a tap or a hold says what the item is.
+                        .rewardTip(item)
                     }
                 }
             }
