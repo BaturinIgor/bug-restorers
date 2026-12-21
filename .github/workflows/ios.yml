@@ -156,7 +156,11 @@ jobs:
 
       - name: Perf / motion scenario
         if: inputs.mode == 'perf' || inputs.mode == 'motion'
-        run: bash tools/ci/perf_run.sh "${{ inputs.mode }}" 2>&1 | tee "$RUNNER_TEMP/perf_run.log"
+        env:
+          PERF_PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          set -o pipefail
+          bash tools/ci/perf_run.sh "${{ inputs.mode }}" 2>&1 | tee "$RUNNER_TEMP/perf_run.log"
 
       - name: Push results to branch `perf-results` / `motion-frames`
         if: always() && (inputs.mode == 'perf' || inputs.mode == 'motion')

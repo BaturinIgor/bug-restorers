@@ -100,6 +100,18 @@ print("   finished=%s total=%ss levels=%s home=%s%% hall=%s%% boss=%s%% notes=%s
 PY
 }
 
+# Results so far -> branch perf-results, folder wip/ (the job log cannot be read while the job runs, and a full
+# perf run takes over an hour: the check run is worth seeing after its first minutes).
+publish_wip() {
+  [ -n "${PERF_PUSH_URL:-}" ] || return 0
+  local tmp="${RUNNER_TEMP:-/tmp}/perf-wip"
+  rm -rf "$tmp"
+  git clone -q --depth 1 --branch perf-results "$PERF_PUSH_URL" "$tmp" 2>/dev/null || { mkdir -p "$tmp" && git -C "$tmp" init -q -b perf-results; }
+  rm -rf "$tmp/wip" && mkdir -p "$tmp/wip" && cp -R "$OUT/." "$tmp/wip/"
+  ( cd "$tmp" && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "wip: $1 (${GITHUB_SHA:-})" \
+      && git push -q "$PERF_PUSH_URL" HEAD:perf-results ) >/dev/null 2>&1 || echo "::warning::wip push failed"
+}
+
 flags_for() {
   case "$1" in
     base) ;;
@@ -118,11 +130,20 @@ if [ "$MODE" = perf ]; then
   # thread busy (call graphs). `sample` suspends the process, so this run is never part of the medians.
   # shellcheck disable=SC2046
   run_once check_0 1
+  python3 "$ROOT/tools/perf_report.py" "$OUT" > "$OUT/REPORT.md" 2>&1 || true
+  publish_wip "check run"
+  if ! grep -q '"finished": *true' "$OUT/runs/check_0.json" 2>/dev/null; then
+    # A scenario that does not reach its end would burn the whole job limit: stop here with the evidence.
+    echo "::error::the check run did not finish the scenario; see wip/ in branch perf-results"
+    collect_crashes
+    exit 1
+  fi
   for round in $(seq 1 "$ROUNDS"); do
     for v in $VARIANTS; do
       # shellcheck disable=SC2046
       run_once "${v}_${round}" 0 $(flags_for "$v")
     done
+    [ "$round" = 1 ] && publish_wip "round 1"
   done
   collect_crashes
   python3 "$ROOT/tools/perf_report.py" "$OUT" --sha "${GITHUB_SHA:-}" --run "${GITHUB_RUN_NUMBER:-}" \
