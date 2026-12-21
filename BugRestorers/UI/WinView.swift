@@ -146,6 +146,7 @@ struct WinView: View {
     var body: some View {
         GeometryReader { geo in
         let compact = geo.size.height < 720
+        let _ = WinFitTrace.body()
         ZStack {
             backdrop
                 .contentShape(Rectangle())
@@ -185,6 +186,10 @@ struct WinView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onPreferenceChange(WinFitHeightKey.self) { d in
+                if SnapshotMode.isActive {
+                    let parts = d.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " ")
+                    WinFitTrace.note("fit \(parts) | state C=\(contentHeight) P=\(paintingHeight) B=\(buttonsHeight) geo=\(geo.size.width)x\(geo.size.height) avail=\(avail) scale=\(scale)")
+                }
                 if let c = d["content"], abs(c - contentHeight) > 0.5 { contentHeight = c }
                 if let b = d["buttons"], abs(b - buttonsHeight) > 0.5 { buttonsHeight = b }
                 if let p = d["painting"], abs(p - paintingHeight) > 0.5 { paintingHeight = p }
@@ -225,9 +230,11 @@ struct WinView: View {
         }
         .coordinateSpace(name: "win")
         .onPreferenceChange(WinCoinTileKey.self) { p in
+            WinFitTrace.note("coin tile \(String(describing: p))")
             if let p { coinTileCenter = p }
         }
         .onPreferenceChange(FlightTargetKey.self) { p in
+            WinFitTrace.note("counter \(String(describing: p))")
             if let p { counterIconCenter = p }
         }
         }
@@ -1038,6 +1045,21 @@ struct WinMetaRows: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// TEMP (round 14 diagnostics, screenshot tests only): what the win screen's measure -> state loop does.
+enum WinFitTrace {
+    static var bodies = 0
+    static var passes = 0
+    static var lines: [String] = []
+    static var onRunaway: (([String]) -> Void)?
+    static func body() { if SnapshotMode.isActive { bodies += 1 } }
+    static func note(_ s: @autoclosure () -> String) {
+        guard SnapshotMode.isActive else { return }
+        passes += 1
+        if lines.count < 80 { lines.append("#\(passes) bodies=\(bodies) \(s())") }
+        if passes == 60 { onRunaway?(lines) }
     }
 }
 
