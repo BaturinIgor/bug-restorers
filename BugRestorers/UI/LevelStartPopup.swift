@@ -83,6 +83,34 @@ struct LevelStartPopup: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
                     .background(Capsule().fill(Theme.goldGradient))
+                } else if let m = preview.level.newMechanic, let names = MechanicPair.nameKeys(m),
+                          let lineKey = MechanicPair.tutorialKey(m) {
+                    // Round 14 (item 21): the first level of a 501+ block mixes two known mechanics. It gets its
+                    // own title ("New mix" + both names) and one line on how the two work together.
+                    VStack(spacing: 6) {
+                        VStack(spacing: 1) {
+                            HStack(spacing: 6) {
+                                PaintedGlyph(systemName: "sparkles")
+                                Text(L("level.new_pair"))
+                            }
+                            .font(Theme.font(15, .heavy))
+                            Text("\(L(names.0)) + \(L(names.1))")
+                                .font(Theme.font(14, .bold))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .foregroundColor(Theme.ink)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.goldGradient))
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isHeader)
+                        Text(L(lineKey))
+                            .font(Theme.font(13, .bold))
+                            .foregroundColor(Theme.inkSoft)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 HStack(spacing: 8) {
@@ -104,8 +132,9 @@ struct LevelStartPopup: View {
                     Text(LF("level.par", preview.level.par))
                         .font(Theme.font(15, .bold))
                         .foregroundColor(Theme.inkSoft)
-                        .lineLimit(1)
+                        .lineLimit(2)
                         .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .infoTip(LF("tip.par", preview.level.par), id: "par")
 
@@ -159,7 +188,7 @@ struct LivesEmptyView: View {
                         Text("\(economy.lives)")
                             .font(Theme.display(30))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .minimumScaleFactor(0.75)
                             .foregroundColor(.white)
                     }
                 }
@@ -199,6 +228,7 @@ struct LivesEmptyView: View {
                         }
                     }
                     .disabled(!ads.canOfferRewarded(.extraLife))
+                    .mutedWhen(!ads.canOfferRewarded(.extraLife))
                     .onAppear { ads.rewardedOfferShown(.extraLife) }
 
                     Button {
@@ -238,7 +268,7 @@ struct LivesEmptyView: View {
                     } label: {
                         HStack(spacing: 6) {
                             SymbolArt("infinity.circle.fill", art: "it_heart_infinite", size: 18, color: Theme.ink)
-                            Text(L("lives.unlimited")).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(L("lives.unlimited")).lineLimit(1).minimumScaleFactor(0.75)
                             Spacer(minLength: 4)
                             Text(storeService.displayPrice(.livesUnlimited1h))
                         }

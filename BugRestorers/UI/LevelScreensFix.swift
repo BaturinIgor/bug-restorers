@@ -116,7 +116,7 @@ struct WinRewardTile<Icon: View, Value: View>: View {
                 .frame(height: 36)
             value()
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.75)
         }
         .padding(.horizontal, 6)
         .padding(.top, 7)
@@ -239,17 +239,33 @@ struct GameBoardStageGlow: View {
 
 // MARK: - Review 9: level start
 
-/// The squad on level_start: painted tiles with the bug, its name and a "x N" charge badge; tapping a tile shows
-/// that bug's ability under the row (first bug by default).
+/// The squad on level_start: painted tiles with the bug and a "x N" charge badge. Round 14 (item 21): the rule
+/// of the tapped bug opens in a bubble whose tail points at that bug's tile (it used to be a grey line centred
+/// under the whole row), and the tiles look pressable: raised with a shadow and a painted "i" badge, the
+/// selected one gold and pressed in.
 struct LevelStartSquadRow: View {
     let squad: [Species]
     let charges: [Species: Int]
     @State private var picked: Species?
+    @Environment(\.layoutDirection) private var direction
+
+    static let tileMax: CGFloat = 70
+    static let gap: CGFloat = 6
+
+    /// Centre x of tile `index` in a centred row of `count` tiles inside `width` (left-to-right coordinates;
+    /// `mirrored` for right-to-left languages, where the row runs from the right).
+    static func tileCenterX(index: Int, count: Int, width: CGFloat, mirrored: Bool = false) -> CGFloat {
+        let n = CGFloat(max(1, count))
+        let w = min(tileMax, max(0, (width - gap * (n - 1)) / n))
+        let row = n * w + gap * (n - 1)
+        let x = (width - row) / 2 + CGFloat(max(0, index)) * (w + gap) + w / 2
+        return mirrored ? width - x : x
+    }
 
     var body: some View {
         let shown = picked ?? squad.first
-        VStack(spacing: 6) {
-            HStack(spacing: 6) {
+        VStack(spacing: 2) {
+            HStack(spacing: Self.gap) {
                 ForEach(squad) { s in
                     tile(s, on: s == shown)
                 }
@@ -259,26 +275,56 @@ struct LevelStartSquadRow: View {
                 // when a bug with a one-line rule is tapped after a two-line one.
                 ZStack(alignment: .top) {
                     ForEach(squad) { s in
-                        rule(s).hidden().accessibilityHidden(true)
+                        bubble(s, tailAt: nil).hidden().accessibilityHidden(true)
                     }
-                    rule(shown)
-                        .id(shown)
-                        .transition(.opacity)
+                    bubble(shown, tailAt: squad.firstIndex(of: shown))
                 }
             }
         }
         .animation(.easeOut(duration: 0.2), value: picked)
     }
 
-    private func rule(_ s: Species) -> some View {
+    private static let bubbleFill = Color(hex: "#FFF9EC")
+    private static let tailSize = CGSize(width: 16, height: 8)
+
+    private func bubble(_ s: Species, tailAt index: Int?) -> some View {
         Text(L(s.ruleKey))
             .font(Theme.font(13, .bold))
-            .foregroundColor(Theme.inkSoft)
+            .foregroundColor(Theme.ink)
             .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .minimumScaleFactor(0.8)
+            .lineLimit(3)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Self.bubbleFill))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.gold, lineWidth: 1.5))
+            .overlay {
+                if let index {
+                    GeometryReader { geo in
+                        let x = Self.tileCenterX(index: index, count: squad.count, width: geo.size.width,
+                                                 mirrored: direction == .rightToLeft)
+                        // Kept 14 pt inside the rounded corners.
+                        tail.position(x: min(max(x, 22), max(22, geo.size.width - 22)), y: -Self.tailSize.height / 2 + 1)
+                    }
+                    // Absolute x: laid out left-to-right in every language.
+                    .environment(\.layoutDirection, .leftToRight)
+                    .accessibilityHidden(true)
+                }
+            }
+            .padding(.top, Self.tailSize.height)
+    }
+
+    /// Bubble tail pointing up at the tapped bug: gold outline, the bubble's fill inside (covers the border).
+    private var tail: some View {
+        ZStack(alignment: .bottom) {
+            BubbleTail().fill(Theme.gold)
+                .frame(width: Self.tailSize.width, height: Self.tailSize.height)
+            BubbleTail().fill(Self.bubbleFill)
+                .frame(width: Self.tailSize.width - 5, height: Self.tailSize.height - 2.5)
+                .offset(y: 1.5)
+        }
+        .frame(width: Self.tailSize.width, height: Self.tailSize.height)
     }
 
     private func tile(_ s: Species, on: Bool) -> some View {
@@ -287,12 +333,16 @@ struct LevelStartSquadRow: View {
             Haptics.shared.selection()
         } label: {
             // Review round 10: no name on the tile (it shrank to ~7 pt to fit 74 pt). The bug's name opens the
-            // rule line under the row ("Муравей: клетка и ряд..."), and the tile is the bug alone, larger.
+            // rule bubble under the row ("Муравей: клетка и ряд..."), and the tile is the bug alone, larger.
             SquadBugView(species: s)
                 .frame(width: 44, height: 44)
                 .padding(7)
-                .frame(maxWidth: 70, minHeight: 58)
-            .background(TodayTileBackground(art: on ? "panel_gold" : "ui_reward_tile", fallback: Theme.cream))
+                .frame(maxWidth: Self.tileMax, minHeight: 58)
+            .background(
+                TodayTileBackground(art: on ? "panel_gold" : "ui_reward_tile", fallback: Theme.cream)
+                    // Raised (shadow) while it can be tapped; the open one sits flat.
+                    .shadow(color: .black.opacity(on ? 0 : 0.3), radius: 1.5, x: 0, y: 2.5)
+            )
             .overlay(alignment: .topTrailing) {
                 Text("x\(charges[s] ?? 0)")
                     .font(Theme.display(14))
@@ -307,10 +357,64 @@ struct LevelStartSquadRow: View {
                     .offset(x: 4, y: -6)
                     .environment(\.layoutDirection, .leftToRight)
             }
+            .overlay(alignment: .bottomTrailing) {
+                // Painted "i": this tile opens the bug's rule.
+                if !on, UIKitArt.has("ic_info") {
+                    KitImage(name: "ic_info")
+                        .frame(width: 17, height: 17)
+                        .shadow(color: .black.opacity(0.3), radius: 1, y: 1)
+                        .directionalOffset(x: 3, y: 3)
+                        .accessibilityHidden(true)
+                }
+            }
+            .offset(y: on ? 2 : 0)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("\(s.displayName), x\(charges[s] ?? 0)"))
+        .buttonStyle(TodayPressStyle())
+        .accessibilityLabel(Text(s.displayName))
+        .accessibilityValue(Text(LF("a11y.charges", charges[s] ?? 0)))
         .accessibilityHint(Text(L(s.ruleKey)))
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Upward triangle: the tail of the level-start rule bubble.
+private struct BubbleTail: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Levels 501+ mix two mechanics; the first level of each block carries `newMechanic` "a+b" (Generator.newMechanic).
+enum MechanicPair {
+    /// The ten pair blocks of levels 501-1000, in order.
+    static let all = ["lock+arrow", "resin+mold", "bridge+tunnel", "lock+mold", "arrow+tunnel",
+                      "resin+bridge", "mold+tunnel", "lock+bridge", "arrow+resin", "lock+tunnel"]
+    private static let singles: Set<String> = ["lock", "resin", "arrow", "mold", "bridge", "tunnel"]
+
+    /// "lock+arrow" -> ("lock", "arrow"); nil for a single mechanic or an unknown name.
+    static func parts(_ mechanic: String?) -> (first: String, second: String)? {
+        guard let mechanic else { return nil }
+        let p = mechanic.split(separator: "+").map(String.init)
+        guard p.count == 2, singles.contains(p[0]), singles.contains(p[1]), p[0] != p[1] else { return nil }
+        return (p[0], p[1])
+    }
+
+    /// Catalog key of the pair's tutorial line ("tut.pair.lock_arrow"), nil for anything that is not a pair.
+    static func tutorialKey(_ mechanic: String?) -> String? {
+        guard let p = parts(mechanic) else { return nil }
+        return "tut.pair.\(p.first)_\(p.second)"
+    }
+
+    /// Catalog keys of the two mechanics' names ("mech.lock.name", "mech.arrow.name").
+    static func nameKeys(_ mechanic: String?) -> (String, String)? {
+        guard let p = parts(mechanic) else { return nil }
+        return ("mech.\(p.first).name", "mech.\(p.second).name")
     }
 }
 
