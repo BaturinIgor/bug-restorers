@@ -985,6 +985,16 @@ struct SkinRevealView: View {
 
     private func run() {
         start = Date()
+        if SnapshotMode.isActive {
+            // Screenshot tests: the final frame at once (the sequence runs on timers a capture does not wait for).
+            stage = 5
+            bugScale = 1
+            badgeIn = true
+            burstOut = true
+            finished = true
+            gen += 1
+            return
+        }
         if reduceMotion {
             stage = 5
             bugScale = 1

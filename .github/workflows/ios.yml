@@ -110,26 +110,62 @@ jobs:
         working-directory: BugRestorers
         run: |
           set -o pipefail
-          # The 6.9in store set needs a Pro Max simulator: screens that read UIScreen width leave a black strip otherwise.
-          WANT=iPhone; case ",${{ inputs.sizes }}," in *,store,*) WANT="Pro Max";; esac
-          SIM=$(xcrun simctl list devices available -j | WANT="$WANT" python3 -c "import json,sys,os; w=os.environ['WANT']; d=json.load(sys.stdin)['devices']; c=[x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone') and w in x['name']]; print(c[0])")
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screens"
           export TEST_RUNNER_SCREENSHOT_LANGS="${{ inputs.langs }}"
-          export TEST_RUNNER_SCREENSHOT_SIZES="${{ inputs.sizes }}"
           export TEST_RUNNER_SCREENSHOT_NAMES="${{ inputs.names }}"
-          xcodebuild test -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
-            -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/ScreenshotTests \
-            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions
+          mkdir -p "$RUNNER_TEMP/screens"
+          SIZES="${{ inputs.sizes }}"; [ -n "$SIZES" ] || SIZES=phone
+          RC=0
+          # One test process per size, on a simulator with that screen (tools/ci/pick_sim.py): screens that read
+          # UIScreen (compact home on SE, popup width limits, the 6.9in store set) are laid out as on the device.
+          # A size that fails or stalls does not cost the other sizes.
+          for SIZE in $(echo "$SIZES" | tr ',' ' '); do
+            SIM=$(python3 ../tools/ci/pick_sim.py "$SIZE")
+            echo "size $SIZE -> simulator $SIM"
+            export TEST_RUNNER_SCREENSHOT_SIZES="$SIZE"
+            xcodebuild test -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
+              -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/ScreenshotTests \
+              CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee -a "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions || RC=1
+          done
           ls "$RUNNER_TEMP/screens" | wc -l
+          exit $RC
 
       - name: Push screenshots to branch `screens`
         if: always() && inputs.mode == 'screens'
         run: |
+          mkdir -p "$RUNNER_TEMP/screens"
           cd "$RUNNER_TEMP/screens"
-          git init -q -b screens && git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }} (${{ github.sha }})"
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          MSG="screens run ${{ github.run_number }} (${{ github.sha }})"
           B=screens; case ",${{ inputs.sizes }}," in *,store,*) B=store-screens;; esac
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "screens:$B"
+          git init -q -b screens
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            # The review set: one fresh commit, replaced by every run from main.
+            git add -A
+            git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$MSG"
+            git push -q -f "$REMOTE" "screens:$B"
+          else
+            # A run from a work branch never touches the review set: it goes to screens-<branch without slashes>,
+            # and adds to what earlier runs of that branch left there (partial runs: one size, a few names).
+            B="$B-$(printf '%s' "${{ github.ref_name }}" | tr -d '/')"
+            echo "work branch run: pushing to $B"
+            PUSHED=0
+            for TRY in 1 2 3 4; do
+              if git fetch -q --depth 1 "$REMOTE" "$B" 2>/dev/null; then
+                git reset -q FETCH_HEAD
+                # Reports of this run's sizes are replaced, not kept: a fixed problem must not stay listed.
+                for SIZE in $(echo "${{ inputs.sizes || 'phone' }}" | tr ',' ' '); do
+                  SUF="__$SIZE"; [ "$SIZE" = phone ] && SUF=""
+                  git rm -q --cached --ignore-unmatch "_too_wide$SUF.txt" "_missing$SUF.txt" "_stalled$SUF.txt" "_run$SUF.txt" || true
+                done
+              fi
+              git add --ignore-removal .
+              git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$MSG" || true
+              if git rev-parse -q --verify HEAD >/dev/null && git push -q "$REMOTE" "HEAD:refs/heads/$B"; then PUSHED=1; break; fi
+              sleep $((TRY * 5))
+            done
+            [ "$PUSHED" = 1 ]
+          fi
 
       - name: Snapshot throw-away signing certs
         if: inputs.mode == 'testflight'

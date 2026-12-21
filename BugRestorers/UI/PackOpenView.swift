@@ -16,6 +16,14 @@
 
 import SwiftUI
 
+/// A frame of the pack reveal to start on (screenshot tests): card `index` face down / flipped,
+/// `index` = `result.cards.count` for the summary.
+struct PackOpenPreview {
+    var result: PackOpenResult
+    var index: Int
+    var flipped: Bool = true
+}
+
 struct PackOpenView: View {
     let onClose: () -> Void
 
@@ -54,6 +62,18 @@ struct PackOpenView: View {
     /// Centre of the star meter's icon in "packOpen" space (where the duplicate stars land) and its landing hop.
     @State private var starTarget: CGPoint?
     @State private var starHop = false
+
+    /// `preview` (screenshot tests): the screen opens on that frame of the reveal instead of the sealed pack.
+    /// No pack is opened and nothing is granted; the buttons work as usual from there.
+    init(onClose: @escaping () -> Void, preview: PackOpenPreview? = nil) {
+        self.onClose = onClose
+        if let preview {
+            let count = preview.result.cards.count
+            _result = State(initialValue: preview.result)
+            _index = State(initialValue: max(0, min(preview.index, count)))
+            _flipped = State(initialValue: preview.flipped && preview.index < count)
+        }
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -137,6 +157,8 @@ struct PackOpenView: View {
             Analytics.screen("pack_open")
             if packType == nil { packType = album.nextPendingPack }
             queueTotal = economy.totalPendingPacks
+            // A preview starts past the opening, which is where the star meter gets its value.
+            if result != nil && shownStars == 0 { shownStars = Double(economy.balance(.stars)) }
         }
     }
 

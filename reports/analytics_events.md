@@ -42,6 +42,7 @@
 | settings_changed | смена настройки | setting, value |
 | error_shown | ошибка (реклама, покупка, часы) | kind, code |
 | perf_throttle | перегрев: включено упрощение графики | on, thermal |
+| **save_field_fallback** NEW | поле сейва было в файле, но не прочиталось: взято значение по умолчанию (кусок прогресса сброшен). Шлётся при запуске и при слиянии с iCloud, по одному событию на поле, не больше 10 на сейв | field (путь поля через точку, индексы и числовые ключи = `#`, например `museum.rooms.lobby.chosen`; `_file` = файл не прочитался целиком), reason (type_mismatch / key_missing / value_missing / corrupted / unreadable / other), source (local / cloud), save_schema (версия схемы в файле, 0 = нечитаемый), fields_total (сколько полей сброшено в этом сейве) |
 | tutorial_begin / tutorial_step / tutorial_complete | обучение | step, step_name, duration_sec |
 | onboarding_beat | бит онбординга | beat, level, t_sec, session_number |
 | cliffhanger_shown | «клиффхэнгер» в конце сессии | kind, level, by_time |
@@ -196,3 +197,6 @@
    по `placement`, доход `ad_revenue_paid.value`, свойство `ads_watched_bucket` для сегментации.
 8. **Какой оффер / тариф VIP продаётся?** `offer_shown` → `offer_click` → `purchase` по `offer_id` и `segment`;
    `paywall_shown` → `subscription_start` по `placement` и `default_plan`; отток — `subscription_expired.reason`.
+9. **Не ломает ли новая версия сейвы игроков?** `save_field_fallback` по `app_version` и `field`: в норме событий
+   нет совсем. Любое поле с десятками игроков после релиза — поломка формата сейва: чинить декодер, оригинал файла
+   лежит на устройстве рядом с сейвом (`save.fallback.json`, при `field=_file` — `save.corrupt.json`).

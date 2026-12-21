@@ -4,12 +4,92 @@
 //  truncates ("...") or wraps can be spotted on contact sheets. Writes JPEGs to $SCREENSHOT_DIR
 //  (set via TEST_RUNNER_SCREENSHOT_DIR); skipped when the variable is absent.
 //  Also fails (after all captures are written, list in _too_wide.txt) when a screen or popup asks for more
-//  width than the window, naming the screen and language.
+//  width than the window, naming the screen and language, and (list in _missing.txt) when a screen that needs a
+//  fixture (game, fail, win, the round-14 screens) could not be built or drawn. Reports of a non-phone size end
+//  in __<size>, like the captures. A capture step that never returns is ended by `StallWatchdog`
+//  (_stalled.txt: the screen, the step and the main thread's stack) instead of holding the CI job for hours.
 //
 
 import XCTest
 import SwiftUI
+import Darwin
 @testable import BugRestorers
+
+// MARK: - Stall watchdog
+
+/// Frames of the main thread for the SIGUSR1 handler (allocated up front: a signal handler must not allocate).
+private let stallFrames = UnsafeMutablePointer<UnsafeMutableRawPointer?>.allocate(capacity: 128)
+/// File the handler writes the stack to (opened by the watchdog thread before it sends the signal).
+private var stallFD: Int32 = -1
+
+/// Round 14: the phone-size win capture never returned, so three review rounds had no `win__ru.jpg` and every
+/// CI run with the phone size sat until it was cancelled ("the phone pass takes 2+ hours"). The watchdog thread
+/// notices a capture step longer than `limit`, writes which screen and step it was plus the main thread's stack,
+/// and ends the test process: the job fails in minutes, the captures written so far are still pushed.
+private final class StallWatchdog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var label = "start"
+    private var since = Date()
+    private var active = false
+    private let mainThread: pthread_t
+
+    /// Call on the main thread.
+    init() {
+        mainThread = pthread_self()
+        _ = stallFrames
+        signal(SIGUSR1) { _ in
+            let n = backtrace(stallFrames, 128)
+            backtrace_symbols_fd(stallFrames, n, stallFD)
+        }
+    }
+
+    func start(reportPath: String, limit: TimeInterval) {
+        lock.lock()
+        let wasActive = active
+        active = true
+        since = Date()
+        lock.unlock()
+        guard !wasActive else { return }
+        let thread = Thread { [self] in
+            while true {
+                Thread.sleep(forTimeInterval: 2)
+                lock.lock()
+                let on = active, what = label, waited = Date().timeIntervalSince(since)
+                lock.unlock()
+                guard on else { return }
+                guard waited > limit else { continue }
+                let head = "STALLED after \(Int(waited)) s: \(what)\nMain thread:\n"
+                print("ScreenshotTests: " + head)
+                let fd = open(reportPath, O_WRONLY | O_CREAT | O_TRUNC, 0o644)
+                if fd >= 0 {
+                    _ = head.withCString { write(fd, $0, strlen($0)) }
+                    stallFD = fd
+                    pthread_kill(mainThread, SIGUSR1)
+                    Thread.sleep(forTimeInterval: 3)
+                    close(fd)
+                }
+                fflush(stdout)
+                _exit(1)
+            }
+        }
+        thread.name = "screenshot-stall-watchdog"
+        thread.start()
+    }
+
+    /// The step the main thread is entering now.
+    func beat(_ what: String) {
+        lock.lock()
+        label = what
+        since = Date()
+        lock.unlock()
+    }
+
+    func stop() {
+        lock.lock()
+        active = false
+        lock.unlock()
+    }
+}
 
 @MainActor
 final class ScreenshotTests: XCTestCase {
@@ -32,7 +112,46 @@ final class ScreenshotTests: XCTestCase {
     private var gameFixture: GameController?
     private var winFixture: GameController?
 
-    private func screens() -> [(String, AnyView)] {
+    // Round 14 (meeting item 23): states of the 1.1 content no reviewer had seen. All are found through the
+    // models (boss config, level store, skin catalog, story), never by a hard-coded level or item id.
+    /// Fresh attempt of the current level (no move played): the level start.
+    private var startFixture: GameController?
+    /// First boss level from the current one, two hint moves in.
+    private var bossFixture: GameController?
+    /// First level from 501 that mixes two of the late mechanics (locks, resin, arrows, mold, bridges, tunnels).
+    private var pairFixture: GameController?
+    /// A level whose squad has the species of `legendSkinId`, that bug selected.
+    private var legendFixture: GameController?
+    /// A near miss ("Almost! N cells left"): hint moves played until few cells are left, the level not won.
+    private var tauntFixture: GameController?
+    /// A legendary skin with painted art (first in catalog order).
+    private var legendSkinId: String?
+    /// Story beats by capture name (story_intro / story_boss / story_defeat).
+    private var storyBeats: [(String, StoryBeat)] = []
+    /// First mechanic the curator introduces from the current level on, and its level.
+    private var mechanicFixture: (mechanic: String, level: Int)?
+    /// One opened pack: a new rare card, a duplicate, ... (built once, the same cards for every language).
+    private var packFixture: PackOpenResult?
+    /// Fixture-backed captures that could not be built ("name: why"); the test fails with this list at the end.
+    private var fixtureProblems: [String: String] = [:]
+
+    /// One capture. `prepare` runs right before it for a state of its own (another level, an owned skin, a seen
+    /// story beat); the save and the home tab are put back after such a capture, so the other screens keep the
+    /// shared mid-game player.
+    private struct Shot {
+        let name: String
+        let view: AnyView
+        var prepare: (() -> Void)? = nil
+        var settle: TimeInterval? = nil
+    }
+
+    /// Captures that exist only when their fixture was built: a run that asks for one and cannot draw it fails.
+    private static let fixtureShots = ["game", "fail", "win", "game_start", "showcase", "showcase_item", "golden_hall",
+                                       "skin_reveal", "game_legend", "story_intro", "story_boss", "story_defeat",
+                                       "game_boss", "level_start_boss", "mechanic_intro", "game_pair", "level_start_pair",
+                                       "pack_open_card", "pack_open_dup", "pack_open_summary", "fail_taunt"]
+
+    private func screens() -> [Shot] {
         seedMergeFixture()
         var list: [(String, AnyView)] = [
             ("home", AnyView(HomeView())),
@@ -89,7 +208,102 @@ final class ScreenshotTests: XCTestCase {
         if let c = winFixture {
             list.append(("win", AnyView(WinView(controller: c, session: c.session, bridge: c.bridge))))
         }
-        return list
+        return list.map { Shot(name: $0.0, view: $0.1) } + round14Screens()
+    }
+
+    private func gameScreen(_ c: GameController) -> AnyView {
+        AnyView(GameScreen(controller: c, session: c.session, bridge: c.bridge))
+    }
+
+    /// The screens of meeting item 23 (see the fixture properties above).
+    private func round14Screens() -> [Shot] {
+        var out: [Shot] = []
+        let base = SaveStore.shared.state
+
+        // Level start: the board before the first move.
+        if let c = startFixture { out.append(Shot(name: "game_start", view: gameScreen(c))) }
+
+        // Skin showcase: Collections > Outfits as the player opens it ("Legend of the week" first), and one item.
+        if FeatureGate.shared.isRevealed(CollectionsSegment.outfits.feature) {
+            out.append(Shot(name: "showcase", view: AnyView(HomeView()), prepare: {
+                AppRouter.shared.homeTab = .collections
+                AppRouter.shared.collectionsSegment = .outfits
+            }))
+        } else {
+            fixtureProblems["showcase"] = "outfits are not revealed at level \(base.maxLevel)"
+        }
+        if let item = Showcase.shared.hero ?? Showcase.shared.items(kind: .skin).first(where: { !$0.isOwned }) {
+            out.append(Shot(name: "showcase_item", view: AnyView(ShowcaseItemView(itemId: item.id, onClose: {}))))
+        } else {
+            fixtureProblems["showcase_item"] = "the showcase has no skin on sale"
+        }
+
+        // Golden Hall: opened by its gold frames, two decor tasks done, a legendary on the pedestal.
+        out.append(Shot(name: "golden_hall", view: AnyView(GoldenHallView(onClose: {})), prepare: { [weak self] in
+            self?.prepareGoldenHall()
+        }))
+
+        // Legendary outfit: the reveal (final frame) and the outfit worn in a level.
+        if let id = legendSkinId {
+            let own: () -> Void = {
+                SaveStore.shared.update { s in if !s.ownedSkins.contains(id) { s.ownedSkins.append(id) } }
+            }
+            out.append(Shot(name: "skin_reveal", view: AnyView(SkinRevealView(itemId: id, onClose: {})), prepare: own, settle: 2.0))
+            if let c = legendFixture {
+                out.append(Shot(name: "game_legend", view: gameScreen(c), prepare: {
+                    own()
+                    Album.shared.equipSkin(id)
+                }))
+            }
+        }
+
+        // Story: the curator's intro, a villain before a boss, the beaten villain after it (over the home screen).
+        for (name, beat) in storyBeats {
+            let shot = onHome(name, StoryDialogView(beat: beat, onDone: {}))
+            out.append(Shot(name: shot.0, view: shot.1))
+        }
+
+        // Boss level: its start popup and the board.
+        if let c = bossFixture {
+            let n = c.launch.level.id
+            let shot = onHome("level_start_boss", LevelStartPopup(request: .campaign(n), onClose: {}))
+            out.append(Shot(name: shot.0, view: shot.1, prepare: { [weak self] in self?.prepareProgress(upTo: n) }))
+            out.append(Shot(name: "game_boss", view: gameScreen(c)))
+        }
+
+        // "The curator shows how it works": the next new mechanic.
+        if let m = mechanicFixture {
+            let shot = onHome("mechanic_intro", MechanicIntroView(mechanic: m.mechanic, onDone: {}))
+            out.append(Shot(name: shot.0, view: shot.1, prepare: { [weak self] in self?.prepareProgress(upTo: m.level) }))
+        }
+
+        // Late game: a level from 501 with two mechanics at once.
+        if let c = pairFixture {
+            let n = c.launch.level.id
+            let shot = onHome("level_start_pair", LevelStartPopup(request: .campaign(n), onClose: {}))
+            out.append(Shot(name: shot.0, view: shot.1, prepare: { [weak self] in self?.prepareProgress(upTo: n) }))
+            out.append(Shot(name: "game_pair", view: gameScreen(c)))
+        }
+
+        // Pack reveal step by step: a new card, a duplicate, the summary.
+        if let r = packFixture {
+            let dup = r.cards.firstIndex { !$0.isNew } ?? min(1, r.cards.count - 1)
+            let fresh = r.cards.firstIndex { $0.isNew } ?? 0
+            out.append(Shot(name: "pack_open_card", view: AnyView(PackOpenView(onClose: {}, preview: PackOpenPreview(result: r, index: fresh)))))
+            out.append(Shot(name: "pack_open_dup", view: AnyView(PackOpenView(onClose: {}, preview: PackOpenPreview(result: r, index: dup)))))
+            out.append(Shot(name: "pack_open_summary", view: AnyView(PackOpenView(onClose: {}, preview: PackOpenPreview(result: r, index: r.cards.count)))))
+        }
+
+        // Near-miss fail: the rescue screen with the villain's taunt (the story intro already seen).
+        if let c = tauntFixture {
+            out.append(Shot(name: "fail_taunt", view: AnyView(ZStack {
+                GameScreen(controller: c, session: c.session, bridge: c.bridge)
+                FailView(controller: c, session: c.session, bridge: c.bridge)
+            }), prepare: {
+                SaveStore.shared.update { s in if !s.fun.storySeen.contains("intro") { s.fun.storySeen.append("intro") } }
+            }))
+        }
+        return out
     }
 
     /// Popup-type overlays: in the app they are stacked above Home (RootView `OverlayHost`) and draw their
@@ -190,7 +404,223 @@ final class ScreenshotTests: XCTestCase {
             c.bridge.gameSession(c.session, didWin: 3)
             winFixture = c
         }
+        if gameFixture == nil { fixtureProblems["game"] = "level 12 did not launch"; fixtureProblems["fail"] = "level 12 did not launch" }
+        if winFixture == nil { fixtureProblems["win"] = "level \(chosen ?? before.maxLevel) did not launch" }
+        buildRound14Fixtures(base: before)
         SaveStore.shared.update { $0 = before }
+    }
+
+    // MARK: Round-14 fixtures
+
+    /// Plays up to `count` hint moves (the solver's next move), stopping when the level ends.
+    private func playHints(_ c: GameController, _ count: Int) {
+        for _ in 0..<count {
+            guard c.session.phase == .playing, let h = c.session.hint() else { break }
+            c.session.select(h.species)
+            guard c.session.play(at: h.pos) != nil else { break }
+            c.session.finishMove()
+        }
+    }
+
+    /// A campaign attempt of `level` for a fixture, on the baseline save with `change` applied
+    /// (the caller puts the save back afterwards).
+    private func launchFixture(_ level: Int, base: PlayerState, moves: Int,
+                               change: ((inout PlayerState) -> Void)? = nil) -> GameController? {
+        SaveStore.shared.update { s in
+            s = base
+            s.maxLevel = max(s.maxLevel, level)
+            change?(&s)
+        }
+        guard let launch = GameLauncher.launch(.campaign(level)) else { return nil }
+        let c = GameController(launch: launch)
+        playHints(c, moves)
+        return c
+    }
+
+    /// Late-game mechanics present on a level (levels 201+; from 501 they come in pairs).
+    private static func lateMechanics(_ lv: LevelDef) -> [String] {
+        var out: [String] = []
+        if !(lv.locks ?? []).isEmpty { out.append("lock") }
+        if !(lv.resin ?? []).isEmpty { out.append("resin") }
+        if !(lv.arrows ?? []).isEmpty { out.append("arrow") }
+        if !(lv.mold ?? []).isEmpty { out.append("mold") }
+        if !(lv.bridges ?? []).isEmpty { out.append("bridge") }
+        if !(lv.tunnels ?? []).isEmpty { out.append("tunnel") }
+        return out
+    }
+
+    private func buildRound14Fixtures(base: PlayerState) {
+        let current = max(1, base.maxLevel)
+        let last = max(current, LevelStore.shared.count)
+        let bosses = Economy.shared.bossLevels
+        func problem(_ names: [String], _ why: String) { for n in names { fixtureProblems[n] = why } }
+        /// Levels around the current one, nearest first.
+        let around: [Int] = [current] + (1...30).flatMap { [current - $0, current + $0] }.filter { $0 >= 1 && $0 <= last }
+
+        Self.stage("fixtures: start, boss, pair")
+        startFixture = launchFixture(current, base: base, moves: 0)
+        if startFixture == nil { problem(["game_start"], "level \(current) did not launch") }
+
+        if let n = (current...last).first(where: { bosses.contains($0) }) {
+            bossFixture = launchFixture(n, base: base, moves: 2)
+            if bossFixture == nil { problem(["game_boss", "level_start_boss"], "boss level \(n) did not launch") }
+        } else {
+            problem(["game_boss", "level_start_boss"], "no boss level from \(current) on")
+        }
+
+        let pairFrom = 501
+        if last >= pairFrom,
+           let n = (pairFrom...last).first(where: { Self.lateMechanics(LevelStore.shared.level($0)).count >= 2 }) {
+            pairFixture = launchFixture(n, base: base, moves: 2)
+            if pairFixture == nil { problem(["game_pair", "level_start_pair"], "level \(n) did not launch") }
+        } else {
+            problem(["game_pair", "level_start_pair"], "no level from \(pairFrom) with two mechanics")
+        }
+
+        // Legendary outfit: the first legendary with painted art, on a nearby level whose squad has its species.
+        Self.stage("fixtures: legendary outfit")
+        let legends = SkinCatalog.all.filter { $0.rarity == .legendary && !SkinCatalog.artPending($0) }
+        legendSkinId = legends.first?.id
+        if legends.isEmpty { problem(["skin_reveal", "game_legend"], "no legendary skin with painted art") }
+        search: for skin in legends {
+            for n in around where LevelStore.shared.level(n).squad.contains(where: { skin.speciesList.contains($0.rawValue) }) {
+                let c = launchFixture(n, base: base, moves: 1) { s in
+                    if !s.ownedSkins.contains(skin.id) { s.ownedSkins.append(skin.id) }
+                    for sp in skin.speciesList { s.equippedSkins[sp] = skin.id }
+                }
+                guard let c else { continue }
+                if let sp = Species(rawValue: skin.species) { c.session.select(sp) }
+                legendFixture = c
+                legendSkinId = skin.id
+                break search
+            }
+        }
+        if !legends.isEmpty && legendFixture == nil { problem(["game_legend"], "no level near \(current) with a legendary skin's species") }
+
+        // Near miss: hint moves until "Almost!" (few cells left) while the level is still being played.
+        Self.stage("fixtures: near miss")
+        for n in around where !bosses.contains(n) {
+            guard let c = launchFixture(n, base: base, moves: 0) else { continue }
+            var steps = 0
+            while c.session.phase == .playing, !c.session.rescueInfo.near, steps < 200 {
+                let before = c.session.board.grimeLeft
+                playHints(c, 1)
+                steps += 1
+                if c.session.board.grimeLeft == before { break }
+            }
+            if c.session.phase == .playing, c.session.rescueInfo.near, c.session.rescueInfo.cellsLeft > 0 {
+                tauntFixture = c
+                break
+            }
+        }
+        if tauntFixture == nil { problem(["fail_taunt"], "no level near \(current) where the hint line passes through a near miss") }
+
+        // Story beats, each from the save state the game would show it in.
+        Self.stage("fixtures: story, mechanic, pack")
+        storyBeats = []
+        let storyLevel = max(Story.introLevel, current)
+        SaveStore.shared.update { $0 = base; $0.fun.storySeen.removeAll() }
+        if let beat = Story.beat(beforeLevel: storyLevel), beat.id == "intro" {
+            storyBeats.append(("story_intro", beat))
+        } else {
+            problem(["story_intro"], "Story gave no intro beat before level \(storyLevel)")
+        }
+        SaveStore.shared.update { $0 = base; $0.fun.storySeen = ["intro"] }
+        if let n = (storyLevel...last).first(where: { bosses.contains($0) }) {
+            if let beat = Story.beat(beforeLevel: n) {
+                storyBeats.append(("story_boss", beat))
+            } else {
+                problem(["story_boss"], "Story gave no beat before boss level \(n)")
+            }
+            if n < last, let beat = Story.beat(beforeLevel: n + 1), beat.id.hasPrefix("defeat") {
+                storyBeats.append(("story_defeat", beat))
+            } else {
+                problem(["story_defeat"], "Story gave no defeat beat after boss level \(n)")
+            }
+        } else {
+            problem(["story_boss", "story_defeat"], "no boss level from \(storyLevel) on")
+        }
+
+        // The next mechanic the curator introduces.
+        mechanicFixture = nil
+        for n in current...last {
+            if let m = LevelStore.shared.level(n).newMechanic, MechanicIntro.mechanics.contains(m) {
+                mechanicFixture = (m, n)
+                break
+            }
+        }
+        if mechanicFixture == nil { problem(["mechanic_intro"], "no new mechanic from level \(current) on") }
+
+        // An opened pack: a new rare card first, then duplicates and new cards in turn (from the player's album).
+        let cards = Album.shared.albumCards.filter { !$0.exclusive }
+        let owned = cards.filter { (base.album.cards[$0.id] ?? 0) > 0 }
+        var fresh = cards.filter { (base.album.cards[$0.id] ?? 0) == 0 }
+        var picks: [(card: CardDef, isNew: Bool)] = []
+        if let i = fresh.firstIndex(where: { $0.rarity == 4 }) ?? fresh.indices.max(by: { fresh[$0].rarity < fresh[$1].rarity }) {
+            picks.append((fresh.remove(at: i), true))
+        }
+        var dupIt = owned.makeIterator()
+        var newIt = fresh.makeIterator()
+        let size = max(3, Album.shared.cardsPerPack(.rare))
+        while picks.count < size {
+            if picks.count % 2 == 1, let c = dupIt.next() {
+                picks.append((c, false))
+            } else if let c = newIt.next() {
+                picks.append((c, true))
+            } else if let c = dupIt.next() {
+                picks.append((c, false))
+            } else {
+                break
+            }
+        }
+        if picks.count >= 2 {
+            let results = picks.enumerated().map { i, p in
+                PackCardResult(id: "shot-\(i)-\(p.card.id)", card: p.card, isNew: p.isNew, starsGained: p.isNew ? 0 : p.card.rarity)
+            }
+            packFixture = PackOpenResult(packType: .rare, source: "test", cards: results, completedSets: [],
+                                         albumCompleted: false, bonusReward: RewardBundle())
+        } else {
+            problem(["pack_open_card", "pack_open_dup", "pack_open_summary"], "the album has no cards")
+        }
+    }
+
+    /// Levels 1..<n won (3 stars where not won yet, or everywhere with `allThree`) with their paintings, the
+    /// campaign standing at level `n`: the home screen behind a popup of level `n` shows the same "Play · n".
+    private func prepareProgress(upTo n: Int, allThree: Bool = false) {
+        let paintingIds = PaintingStore.shared.paintings.map(\.id)
+        let upper = min(n - 1, LevelStore.shared.count)
+        let levels = upper >= 1 ? (1...upper).map { LevelStore.shared.level($0, paintingIds: paintingIds) } : []
+        SaveStore.shared.update { s in
+            var done = Set(s.completedPaintings)
+            for lv in levels {
+                if allThree || s.levelStars[lv.id] == nil { s.levelStars[lv.id] = 3 }
+                var frags = Set(s.paintingFragments[lv.paintingId] ?? [])
+                frags.insert(lv.fragment)
+                s.paintingFragments[lv.paintingId] = frags.sorted()
+                if frags.count >= 4 && !done.contains(lv.paintingId) {
+                    done.insert(lv.paintingId)
+                    s.completedPaintings.append(lv.paintingId)
+                }
+            }
+            s.maxLevel = max(s.maxLevel, n)
+            s.levelsCompletedTotal = max(s.levelsCompletedTotal, n - 1)
+        }
+    }
+
+    /// The Golden Hall as a player gets it: enough gold frames to open it (three stars on every level of the
+    /// first paintings), opened through the model, two decor tasks done, a legendary outfit on the pedestal.
+    private func prepareGoldenHall() {
+        let need = GoldenHall.shared.progress.need
+        prepareProgress(upTo: (need + 2) * 4 + 1, allThree: true)
+        GoldenHall.shared.checkOpen()
+        let tasks = GoldenHall.shared.tasks.prefix(2).map(\.index)
+        let legend = legendSkinId
+        SaveStore.shared.update { s in
+            s.goldenHall.opened = true
+            for i in tasks { s.goldenHall.tasks[i] = 0 }
+            if let legend, !s.ownedSkins.contains(legend) { s.ownedSkins.append(legend) }
+        }
+        if let legend { GoldenHall.shared.pedestalSkinId = legend }
     }
 
     /// Mean luminance (0...1) of the level's painting region; 0 when there is no art.
@@ -252,9 +682,12 @@ final class ScreenshotTests: XCTestCase {
         host.view.frame = frame
         window.rootViewController = host
         window.isHidden = false
+        Self.stage("first layout")
         host.view.setNeedsLayout()
         host.view.layoutIfNeeded()
+        Self.stage("settle \(settle) s")
         RunLoop.main.run(until: Date().addingTimeInterval(settle))
+        Self.stage("draw")
         let fmt = UIGraphicsImageRendererFormat()
         fmt.scale = Self.device == "store" ? 3 : 1.5
         let renderer = UIGraphicsImageRenderer(size: Self.size, format: fmt)
@@ -353,39 +786,88 @@ final class ScreenshotTests: XCTestCase {
         GameCenterService.shared.evaluateAchievements()
     }
 
+    private static var watchdog: StallWatchdog?
+    private static var captureLabel = ""
+    /// Names the step the main thread enters now (for the stall report).
+    private static func stage(_ step: String) { watchdog?.beat("\(captureLabel): \(step)") }
+
     func testRenderAllScreensInAllLanguages() throws {
         guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty else {
             throw XCTSkip("SCREENSHOT_DIR not set")
         }
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        // SCREENSHOT_SIZES="phone,se,promax,ipad" adds device passes; files of extra devices end in __<device>.
+        let sizeNames = (ProcessInfo.processInfo.environment["SCREENSHOT_SIZES"] ?? "phone")
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { Self.devices[$0] != nil }
+        let passes = sizeNames.isEmpty ? ["phone"] : sizeNames
+        // Reports (_too_wide, _missing, _stalled, _run) are named like the captures of the run's first size.
+        let reportSuffix = passes[0] == "phone" ? "" : "__\(passes[0])"
+        func reportURL(_ kind: String) -> URL { URL(fileURLWithPath: dir).appendingPathComponent("_\(kind)\(reportSuffix).txt") }
+        for kind in ["too_wide", "missing", "stalled", "run"] { try? FileManager.default.removeItem(at: reportURL(kind)) }
+
+        let watchdog = StallWatchdog()
+        Self.watchdog = watchdog
+        Self.captureLabel = "fixtures"
+        watchdog.start(reportPath: reportURL("stalled").path, limit: 150)
+        defer { watchdog.stop(); Self.watchdog = nil }
+
+        Self.stage("mid-game save")
         applyMidGameFixture()
         // Snapshot mode: no fly-in of tabs / delayed intros, so the first language looks like the others.
         SnapshotMode.isActive = true
         defer { SnapshotMode.isActive = false }
+        Self.stage("game fixtures")
         buildGameFixtures()
         let saved = CoreLocale.languageOverride
         defer { CoreLocale.languageOverride = saved }
         var written = 0
         var tooWide: [String] = []
+        var notDrawn: [String] = []
+        var runLog: [String] = []
         // SCREENSHOT_LANGS="ar,uk" limits a run to some languages (quick re-checks).
         let only = Set((ProcessInfo.processInfo.environment["SCREENSHOT_LANGS"] ?? "")
             .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
-        // SCREENSHOT_SIZES="phone,se,promax,ipad" adds device passes; files of extra devices end in __<device>.
-        let sizeNames = (ProcessInfo.processInfo.environment["SCREENSHOT_SIZES"] ?? "phone")
-            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { Self.devices[$0] != nil }
+        // SCREENSHOT_NAMES="game,win" limits a run to some screens (store set).
+        let names = Set((ProcessInfo.processInfo.environment["SCREENSHOT_NAMES"] ?? "")
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+        var known = Set<String>()
         defer { Self.size = CGSize(width: 393, height: 852); Self.insets = (59, 34); Self.device = "phone" }
-        for device in (sizeNames.isEmpty ? ["phone"] : sizeNames) {
+        for device in passes {
         let spec = Self.devices[device]!
         Self.device = device
         Self.size = spec.0
         Self.insets = (spec.1, spec.2)
         let suffix = device == "phone" ? "" : "__\(device)"
+        // Views that read the device screen (compact home, popup width limits) follow the simulator, not the
+        // capture window: CI runs every size on a simulator of that size (tools/ci/pick_sim.py); say so when not.
+        let screen = UIScreen.main.bounds.size
+        let sameScreen = abs(screen.width - Self.size.width) < 1 && abs(screen.height - Self.size.height) < 1
+        runLog.append("\(device): capture \(Int(Self.size.width))x\(Int(Self.size.height)), simulator screen \(Int(screen.width))x\(Int(screen.height))"
+                      + (sameScreen ? "" : " (DIFFERENT: UIScreen-dependent layout is not the device's)"))
         for lang in AppLanguage.allCases where lang != .system && (only.isEmpty || only.contains(lang.rawValue)) {
             CoreLocale.languageOverride = lang.rawValue
-            // SCREENSHOT_NAMES="game,win" limits a run to some screens (store set).
-            let names = Set((ProcessInfo.processInfo.environment["SCREENSHOT_NAMES"] ?? "")
-                .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
-            for (name, view) in screens() where names.isEmpty || names.contains(name) { try autoreleasepool {
+            Self.captureLabel = "screen list [\(lang.rawValue)\(suffix)]"
+            Self.stage("build")
+            let shots = screens()
+            known.formUnion(shots.map(\.name))
+            for shot in shots where names.isEmpty || names.contains(shot.name) { try autoreleasepool {
+                let name = shot.name
+                let started = Date()
+                Self.captureLabel = "\(name) [\(lang.rawValue)\(suffix)]"
+                Self.stage("prepare")
+                // A capture with a state of its own: the shared save and the home tab come back right after it.
+                let baseline = SaveStore.shared.state
+                let tab = AppRouter.shared.homeTab
+                let segment = AppRouter.shared.collectionsSegment
+                shot.prepare?()
+                defer {
+                    if shot.prepare != nil {
+                        SaveStore.shared.update { $0 = baseline }
+                        AppRouter.shared.homeTab = tab
+                        AppRouter.shared.collectionsSegment = segment
+                    }
+                }
+                let view = shot.view
                 let content = view
                     .environment(\.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
                     .environment(\.locale, Locale(identifier: lang.rawValue))
@@ -393,23 +875,47 @@ final class ScreenshotTests: XCTestCase {
                 let probe = (popupProbes[name] ?? view)
                     .environment(\.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
                     .environment(\.locale, Locale(identifier: lang.rawValue))
+                Self.stage("width probe (sizeThatFits)")
                 let width = contentWidth(probe)
                 if width > Self.size.width + 0.5 {
                     tooWide.append("\(name) [\(lang.rawValue)\(suffix)]: \(Int(width.rounded())) pt > \(Int(Self.size.width)) pt")
                 }
-                guard let img = snapshot(content, settle: Self.settleTime(name)), let data = img.jpegData(compressionQuality: Self.device == "store" ? 0.92 : 0.72) else { return }
+                guard let img = snapshot(content, settle: shot.settle ?? Self.settleTime(name)),
+                      let data = img.jpegData(compressionQuality: Self.device == "store" ? 0.92 : 0.72) else {
+                    notDrawn.append("\(name) [\(lang.rawValue)\(suffix)]: the capture gave no image")
+                    return
+                }
+                Self.stage("write")
                 let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)__\(lang.rawValue)\(suffix).jpg")
                 try data.write(to: url)
                 written += 1
+                runLog.append(String(format: "%@ [%@%@] %.1f s", name, lang.rawValue, suffix, Date().timeIntervalSince(started)))
             } }
         }
         }
+        Self.captureLabel = "reports"
+        Self.stage("write")
+        try? runLog.joined(separator: "\n").write(to: reportURL("run"), atomically: true, encoding: .utf8)
         XCTAssertGreaterThan(written, 0)
         // Reported after every capture is written, so one overflow does not cost the other screenshots.
         if !tooWide.isEmpty {
             let report = tooWide.joined(separator: "\n")
-            try? report.write(to: URL(fileURLWithPath: dir).appendingPathComponent("_too_wide.txt"), atomically: true, encoding: .utf8)
+            try? report.write(to: reportURL("too_wide"), atomically: true, encoding: .utf8)
             XCTFail("Content wider than the window (\(tooWide.count)):\n" + report)
+        }
+        // A screen that was asked for (or all of them) and is not in the set: its fixture could not be built, the
+        // name is unknown, or the capture gave nothing. Round 14: `win` was silently absent for three rounds.
+        var missing = notDrawn
+        for name in Self.fixtureShots.sorted() where !known.contains(name) && (names.isEmpty || names.contains(name)) {
+            missing.append("\(name): \(fixtureProblems[name] ?? "fixture not built")")
+        }
+        for name in names.sorted() where !known.contains(name) && !Self.fixtureShots.contains(name) {
+            missing.append("\(name): no screen with this name (SCREENSHOT_NAMES)")
+        }
+        if !missing.isEmpty {
+            let report = missing.joined(separator: "\n")
+            try? report.write(to: reportURL("missing"), atomically: true, encoding: .utf8)
+            XCTFail("Screens missing from the set (\(missing.count)):\n" + report)
         }
     }
 }

@@ -133,8 +133,11 @@ struct StoryDialogView: View {
 
     private func startTyping() {
         typing?.cancel()
-        shownChars = reduceMotion ? text.count : 0
-        guard !reduceMotion else { return }
+        // Screenshot tests: the whole line and "Skip" at once (typing runs on a Task a capture does not wait for).
+        let instant = reduceMotion || SnapshotMode.isActive
+        if SnapshotMode.isActive { canSkip = true }
+        shownChars = instant ? text.count : 0
+        guard !instant else { return }
         let total = text.count
         SoundEngine.shared.play(.tick)
         typing = Task { @MainActor in
