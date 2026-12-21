@@ -142,7 +142,9 @@ final class StoryTests: XCTestCase {
             for lang in ["en", "ru"] {
                 let text = entry?[lang]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                 XCTAssertFalse(text.isEmpty, "\(key) has no \(lang) text")
-                XCTAssertLessThanOrEqual(text.count, 90, "\(key) (\(lang)) is longer than 90 characters")
+                // A dialog line fits the box on iPhone SE; a bark fits the small bubble over the board.
+                let limit = key.hasPrefix("story.bark.") ? 45 : 90
+                XCTAssertLessThanOrEqual(text.count, limit, "\(key) (\(lang)) is longer than \(limit) characters")
             }
         }
         // Nothing in the file is left without a place in the story.
@@ -249,6 +251,7 @@ final class StoryTests: XCTestCase {
             }
             XCTAssertFalse(levels.contains(nil), "\(h.id): a beat is missing (\(levels))")
             let l = levels.compactMap { $0 }
+            guard l.count == 4 else { continue }
             XCTAssertTrue(l[0] < l[1] && l[1] < l[2] && l[2] <= l[3], "\(h.id): order \(l)")
             XCTAssertTrue(h.levels.contains(l[0]) && l[2] == h.finale, "\(h.id): \(l)")
         }
