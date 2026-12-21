@@ -19,6 +19,12 @@ struct CardView: View {
     private var species: Species { Species(rawValue: card.species) ?? .ant }
     private var isFoil: Bool { owned && (foil ?? Foil.owns(card.id)) }
 
+    /// Round 14: the name is drawn only where it gets at least 12 pt (width * 0.105 >= 12). On the album grid
+    /// (83-100 pt cards) it used to shrink to 3.6 pt; there the plate shows bigger rarity stars instead and the
+    /// name lives on the opened card.
+    static let nameMinWidth: CGFloat = 115
+    static func showsName(width: CGFloat) -> Bool { width >= nameMinWidth }
+
     var body: some View {
         let rc = Theme.rarityColor(card.rarity)
         let setColor = Album.shared.sets.first(where: { $0.id == card.setId }).map { Color(hex: $0.color) } ?? Theme.gold
@@ -29,8 +35,10 @@ struct CardView: View {
         let inset = framed ? CardFrameArt.border(width: width) * 0.82 : width * 0.05
         let innerW = width - inset * 2
         let innerH = height - inset * 2
-        let sceneH = innerH * 0.66
+        let showsName = Self.showsName(width: width)
+        let sceneH = innerH * (showsName ? 0.66 : 0.80)
         let corner = width * 0.12
+        let nameFont = max(12, width * 0.105)
         ZStack {
             RoundedRectangle(cornerRadius: corner, style: .continuous).fill(Theme.creamGradient)
             VStack(spacing: 0) {
@@ -40,16 +48,21 @@ struct CardView: View {
                     // Foil lives on the picture only, so the name plate always stays readable (Igor, build 103).
                     .overlay { if isFoil { FoilShine(cornerRadius: 0, animated: width >= 160) } }
                     .contentShape(Rectangle()) // overflow of the .fill art must not catch taps (Igor, build 76)
-                // name plate: stars + the full name (two lines, shrinks instead of clipping)
+                // name plate: stars + the full name (two lines, 12 pt or more); stars alone on a small card
                 VStack(spacing: width * 0.015) {
-                    RarityStars(rarity: card.rarity, size: max(7, width * 0.075))
-                    Text(owned ? card.name : "? ? ?")
-                        .font(Theme.font(max(9, width * 0.105), .heavy))
-                        .foregroundColor(Theme.ink)
-                        .multilineTextAlignment(.center)
-                        .labelLines(owned ? card.name : "? ? ?", minScale: 0.4)
-                        .padding(.horizontal, width * 0.03)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    if showsName {
+                        RarityStars(rarity: card.rarity, size: max(7, width * 0.075))
+                        Text(owned ? card.name : "? ? ?")
+                            .font(Theme.font(nameFont, .heavy))
+                            .foregroundColor(Theme.ink)
+                            .multilineTextAlignment(.center)
+                            .readableLines(owned ? card.name : "? ? ?", minScale: max(0.75, 12 / nameFont))
+                            .padding(.horizontal, width * 0.03)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        RarityStars(rarity: card.rarity, size: max(7, min(width * 0.115, (innerW - 8) / 6.2)))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                 }
                 .padding(.top, width * 0.02)
                 .padding(.bottom, framed ? width * 0.025 : width * 0.04)
@@ -72,9 +85,16 @@ struct CardView: View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            if isNew {
+            if isNew, !showsNewText, UIKitArt.has("ui_badge_new") {
+                // Small card: the painted gold seal (the 8 pt "NEW" capsule was unreadable).
+                KitImage(name: "ui_badge_new")
+                    .frame(width: max(20, width * 0.26), height: max(20, width * 0.26))
+                    .shadow(color: .black.opacity(0.35), radius: 1, y: 1)
+                    .padding(.top, 1)
+                    .padding(.trailing, 1)
+            } else if isNew {
                 Text(L("card.new"))
-                    .font(Theme.font(max(8, width * 0.1), .heavy))
+                    .font(Theme.font(max(12, width * 0.1), .heavy))
                     .foregroundColor(.white)
                     .lineLimit(1)
                     .fixedSize()
@@ -87,7 +107,14 @@ struct CardView: View {
             }
         }
         .shadow(color: card.rarity >= 4 && owned ? rc.opacity(0.7) : .black.opacity(0.3), radius: card.rarity >= 4 ? 8 : 4, x: 0, y: 3)
+        // VoiceOver: one element per card: the name (also where the grid does not draw it), rarity, "new".
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(owned ? card.name : L("a11y.card_locked")))
+        .accessibilityValue(Text(isNew ? LF("a11y.stars", card.rarity) + ", " + L("card.new_long") : LF("a11y.stars", card.rarity)))
     }
+
+    /// The "NEW" capsule needs a 12 pt font (width * 0.1 >= 12); smaller cards get the painted seal.
+    private var showsNewText: Bool { width >= 120 }
 
     /// Set scene (art 226-237) with the portrait, or the locked silhouette.
     @ViewBuilder private func scene(setColor: Color, size: CGSize) -> some View {
@@ -254,8 +281,8 @@ struct CardDetailView: View {
                 HStack(spacing: 8) {
                     Text(species.displayName)
                         .font(Theme.display(20))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
                         .foregroundColor(Theme.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     RarityStars(rarity: card.rarity, size: 16)
@@ -279,7 +306,7 @@ struct CardDetailView: View {
                         .font(Theme.font(16, .heavy))
                         .foregroundColor(Theme.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.75)
                         .infoTip(L("tip.species_level"), id: "species_level")
                         .layoutPriority(1)
                     // two lines rather than "…" in long languages
@@ -311,8 +338,10 @@ struct CardDetailView: View {
 
             if owned {
                 if equipped {
-                    PrimaryButton(L("card.in_squad"), systemImage: "checkmark.circle.fill", art: "ic_check", kind: .secondary, fullWidth: true) {}
+                    // A state, not an action: the cream pill with the painted check (the grey pill read as broken).
+                    CreamButton(L("card.in_squad"), art: "ic_check", fullWidth: true, fontSize: 20) {}
                         .disabled(true)
+                        .accessibilityAddTraits(.isSelected)
                 } else {
                     PrimaryButton(L("card.equip"), systemImage: "person.crop.circle.badge.plus", art: "ic_beetle", kind: .green, fullWidth: true) {
                         if album.equip(card.id) {

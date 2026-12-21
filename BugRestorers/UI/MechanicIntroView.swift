@@ -158,8 +158,9 @@ struct MechanicIntroView: View {
             VStack(spacing: 16) {
                 Text(L("mech.title"))
                     .font(Theme.heading(26))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .multilineTextAlignment(.center)
                     .foregroundColor(Theme.goldLight)
                     .shadow(color: .black, radius: 2)
                 HStack(alignment: .bottom, spacing: 8) {

@@ -126,11 +126,13 @@ struct CompactRewardTile: View {
         let items = Array(reward.displayItems.prefix(3))
         let single = items.count == 1
         VStack(spacing: 4) {
+            // 12 pt, never smaller: a caption wider than the tile ("Уровень 10" on iPhone SE) wraps.
             Text(caption)
                 .font(Theme.font(12, .heavy))
                 .foregroundColor(Theme.inkSoft)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             if single, let item = items.first {
                 PaintedRewardIcon(item: item, size: 42)
                 Text(PaintedRewardText.amount(item, in: reward))
@@ -153,13 +155,16 @@ struct CompactRewardTile: View {
                 }
             }
         }
-        // Review 12 (SE): "Уровень 10" ran onto the painted rim at 6 pt.
+        // Round 14 (SE): the caption still lay on the painted rim (15 pt rim, 8 pt inset). The rim is now
+        // the thin 11 pt one and the content clears it on every side.
         .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.top, 15)
+        .padding(.bottom, 13)
         // maxHeight: tiles in a row (with .fixedSize(vertical) on the row) share the tallest tile's height.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TodayTileBackground(art: highlighted ? "panel_gold" : "ui_reward_tile",
-                                        fallback: highlighted ? Theme.gold.opacity(0.4) : Theme.cream))
+                                        fallback: highlighted ? Theme.gold.opacity(0.4) : Theme.cream,
+                                        rewardTileScale: TodayTileBackground.thinRim))
         .accessibilityElement(children: .combine)
     }
 }

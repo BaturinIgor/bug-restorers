@@ -351,7 +351,7 @@ struct ShopHeroOfferCard: View {
                         .foregroundColor(.white)
                         .shadow(color: .black.opacity(0.5), radius: 0, y: 1.5)
                         .lineLimit(2)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.75)
                         .fixedSize(horizontal: false, vertical: true)
                     if grid {
                         ShopContentsGrid(reward: p.contents, columns: 2, iconSize: 22, textColor: .white)
@@ -412,8 +412,9 @@ struct ShopUpsellStrip: View {
                         .font(Theme.heading(16))
                         .foregroundColor(tint.text)
                         .shadow(color: tint.text == .white ? .black.opacity(0.4) : .clear, radius: 0, y: 1)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(subtitle)
                         .font(Theme.font(12, .bold))
                         .foregroundColor(tint.text.opacity(0.9))
@@ -487,7 +488,7 @@ struct ShopWorthPrice: View {
             .foregroundColor(Color.white.opacity(0.75))
             .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.75)
             .overlay(
                 Capsule().fill(Theme.red).frame(height: 2.5)
                     .rotationEffect(.degrees(-12))
@@ -508,7 +509,7 @@ struct ShopValueRibbon: View {
             .font(Theme.display(fontSize))
             .foregroundColor(Theme.ink)
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.8)
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
             .background(

@@ -40,8 +40,9 @@ struct GemPiggyCard: View {
                         .font(Theme.heading(18))
                         .foregroundColor(.white)
                         .shadow(color: .black.opacity(0.45), radius: 0, y: 1)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(full ? L("shop.piggy.full") : L("shop.piggy.sub"))
                         .font(Theme.font(13, .heavy))
                         .foregroundColor(.white.opacity(0.95))
@@ -61,8 +62,8 @@ struct GemPiggyCard: View {
             BuyButton(product: .gemPiggy, placement: placement, title: L("shop.piggy.open"))
                 .frame(maxWidth: 260)
                 .disabled(!canOpen)
-                .grayscale(canOpen ? 0 : 1)
-                .opacity(canOpen ? 1 : 0.6)
+                // Round 14: the same green pill, toned down (grey read as a broken button).
+                .mutedWhen(!canOpen)
             if !canOpen {
                 HStack(spacing: 5) {
                     Text(LF("shop.piggy.min_gems", cfg.minOpen))
