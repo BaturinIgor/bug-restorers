@@ -33,7 +33,7 @@ struct WheelOddsButton: View {
                         .font(Theme.font(13, .heavy))
                         .foregroundColor(color)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.9)
+                        .fixedSize()
                 }
                 .frame(minHeight: 30)
             }
@@ -69,7 +69,7 @@ struct WheelOddsSheet: View {
                             .font(Theme.heading(22))
                             .foregroundColor(Theme.ink)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .minimumScaleFactor(0.75)
                         Spacer(minLength: 0)
                     }
                     ForEach(Array(config.oddsRows.enumerated()), id: \.offset) { _, row in
@@ -110,7 +110,7 @@ struct WheelOddsSheet: View {
                         .font(Theme.display(16))
                         .foregroundColor(Theme.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.8)
                 }
             }
             .frame(width: 92, alignment: .leading)
