@@ -175,6 +175,9 @@ V2 = {
     'idle_hint_enabled': (B, 'true', 'Update 1.1: soft glow on a good move after idle_hint_delay_s without a touch'),
     'idle_hint_max_level': (N, '30', 'Idle nudge only up to this level (never on hard / very hard / boss levels, once per attempt)'),
     'idle_hint_delay_s': (N, '10', 'Seconds without a touch before the idle nudge'),
+    # ---- Round 14, honest store (GameCore/PassSaleGuard.swift, StoreService.canPurchase)
+    'pass_sale_guard': (B, 'true', 'Round 14: the gold track of the season pass is not sold when the last step is out of reach (steps done + days left x keys per day / keys per step < steps); the screen shows the next pass and the honest forecast instead'),
+    'lives_full_sale_guard': (B, 'true', 'Round 14: the hour of unlimited lives is not sold while the lives are full (the button is dimmed with a note)'),
 }
 
 

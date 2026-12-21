@@ -136,7 +136,9 @@ final class IAPBundleTests: XCTestCase {
         XCTAssertEqual(ProductID.gemPiggy.contents, .empty, "the gems inside are set at grant time")
         XCTAssertFalse(ProductID.gemPiggy.isGemPack, "no first-purchase x2")
         XCTAssertEqual(economy.gemPiggyConfig, GemPiggyConfig(enabled: true, perWin: 5, threeStarBonus: 2, cap: 360, minOpen: 250))
-        XCTAssertGreaterThan(economy.gemPiggyConfig.valueVsBestPack, 1.4, "a full piggy vs the base $0.99 pack (no first-purchase x2): ~x1.5")
+        // Round 14: a full piggy against the real packs next to it in price ($0.99 / 80 and $4.99 / 440): ~x1.36.
+        let neighbours = [ProductID.gemsXS, .gemsS].map { GemPackDeal(gems: $0.gemsAmount, price: $0.fallbackPriceUSD) }
+        XCTAssertGreaterThan(GemPiggyValue.ratio(piggyGems: 360, piggyPrice: ProductID.gemPiggy.fallbackPriceUSD, packs: neighbours), 1.3)
         XCTAssertNotNil(RCFallbacks.values[RCKey.gemPiggy.rawValue])
         // Partial / odd RC: missing keys keep defaults, min_open never above the cap.
         rc.overrides[RCKey.gemPiggy.rawValue] = #"{"per_win":5,"cap":30}"#

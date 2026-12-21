@@ -31,10 +31,15 @@ struct LuckyWheelView: View {
     private static let duration = 4.2
     /// Decoded once (RC JSON), not on every frame of the spin.
     private let sectors: [WeightedReward]
+    /// The config this wheel was drawn from: every spin and the "Odds" screen use it, so a Remote Config
+    /// update while the popup is open cannot grant a prize the disc does not show (review round 14).
+    private let snapshot: LuckyWheelConfig
 
     init(onClose: @escaping () -> Void) {
         self.onClose = onClose
-        self.sectors = LuckyWheel.shared.config.sectors
+        let config = LuckyWheel.shared.config
+        self.snapshot = config
+        self.sectors = config.sectors
     }
     private var step: Double { 360 / Double(max(1, sectors.count)) }
 
@@ -45,6 +50,10 @@ struct LuckyWheelView: View {
                     .frame(width: 290, height: 342)
                 resultArea
                     .frame(minHeight: 96)
+                // Review round 14: the chance of every prize, as on the card packs.
+                WheelOddsButton(config: snapshot)
+                    .disabled(spinning)
+                    .opacity(spinning ? 0.5 : 1)
             }
             // The stage starts right under the ribbon (the cream strip above the pointer read as empty).
             .padding(.top, -14)
@@ -175,7 +184,7 @@ struct LuckyWheelView: View {
     // MARK: Spin
 
     private func start(_ kind: LuckyWheel.SpinKind) {
-        guard !spinning, let idx = wheel.spin(kind) else { return }
+        guard !spinning, let idx = wheel.spin(kind, snapshot: snapshot) else { return }
         tickWork.forEach { $0.cancel() }
         tickWork = []
         spinning = true

@@ -76,6 +76,8 @@ struct PassView: View {
                                 AppRouter.shared.openShop(source: "pass_gems")
                             }
                         }
+                        // Round 14: the full gem price of the road to the grand prize, next to the one-step button.
+                        PassGemsToPrizeLabel(gems: events.passReach(event).gemsToGrandPrize)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -110,8 +112,19 @@ struct PassView: View {
         events.tiers(for: event).filter { $0.id.hasPrefix("gold_") }.reduce(RewardBundle.empty) { $0 + $1.reward }
     }
 
+    /// Review round 14 (GameCore/PassSaleGuard.swift, RC `pass_sale_guard`): when the last step is out of reach
+    /// the gold track is not sold; the timer to the next pass and the honest forecast stand in its place.
     @ViewBuilder
     private func purchaseButtons(gold: Bool, platinum: Bool) -> some View {
+        if case .blocked(let reachable, let total, let nextStart) = events.passSaleState(event) {
+            PassSaleBlockedNote(eventId: event.id, reachable: reachable, total: total, nextPassStart: nextStart)
+        } else {
+            saleButtons(gold: gold, platinum: platinum)
+        }
+    }
+
+    @ViewBuilder
+    private func saleButtons(gold: Bool, platinum: Bool) -> some View {
         if !gold {
             HStack(spacing: 8) {
                 BuyButton(product: .eventPass, placement: "pass", title: L("pass.buy_gold"))

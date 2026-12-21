@@ -394,7 +394,11 @@ final class Economy: ObservableObject {
             case .stars:
                 s.collectionStars += amount
                 s.blestkiHistory[DayKey.key(for: Date()), default: 0] += amount
-            case .eventTokens: s.eventTokens += amount
+            case .eventTokens:
+                s.eventTokens += amount
+                // The player's own pace for the pass forecast (PassSaleGuard.swift): the keys of the daily
+                // tasks are counted there separately, so they stay out of this history.
+                if source != .daily { s.passKeyDays = PassReach.recording(amount, into: s.passKeyDays, today: Date()) }
             case .gems: s.gems += amount
             case .blestki:
                 s.collectionStars += amount

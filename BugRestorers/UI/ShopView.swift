@@ -1384,6 +1384,8 @@ struct BuyButton: View {
                 case .pending:
                     AppRouter.shared.showToast(L("shop.pending"))
                 case .failed(let reason):
+                    // A second tap while the first purchase is still running is not a failure to report.
+                    if reason == StoreService.busyReason { break }
                     AppRouter.shared.showToast(reason == "already_owned" ? L("shop.already_owned") : L("shop.failed"))
                 }
             }

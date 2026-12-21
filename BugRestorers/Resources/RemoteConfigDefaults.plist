@@ -176,6 +176,8 @@
 	<string>{}</string>
 	<key>level_start_max_boosters</key>
 	<integer>2</integer>
+	<key>lives_full_sale_guard</key>
+	<true/>
 	<key>lives_max</key>
 	<integer>4</integer>
 	<key>lives_refill_cost_coins</key>
@@ -220,6 +222,8 @@
 	<string>{"rarity_weights":[50,28,14,6,2],"packs":{"single":{"cards":1,"min_rarity":1},"common":{"cards":3,"min_rarity":1},"rare":{"cards":4,"min_rarity":3},"gold":{"cards":6,"min_rarity":4}}}</string>
 	<key>pass_platinum_enabled</key>
 	<false/>
+	<key>pass_sale_guard</key>
+	<true/>
 	<key>pass_tracks</key>
 	<string>{"free":{"coins_per_step":25,"booster_every":5,"rare_pack_every":10,"gems_at":{"10":5,"20":5,"30":5}},"gold":{"coins_per_step":120,"booster_every":2,"gold_pack_every":10,"gems_at":{"10":20,"20":20,"30":20},"skin_at":30,"skin_rarity":"epic"}}</string>
 	<key>pass_unlock_level</key>

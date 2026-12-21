@@ -79,11 +79,12 @@ struct GemPiggyCard: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .glossyTile(.purple, cornerRadius: 18, highlight: canOpen)
-        .overlay(alignment: .topTrailing) { valueRibbon(cfg.valueVsBestPack) }
+        .overlay(alignment: .topTrailing) { valueRibbon(storeService.gemPiggyValueRatio) }
         .accessibilityElement(children: .contain)
     }
 
-    /// "x1.2 better value" corner ribbon: a full piggy vs the best gem pack, gems per dollar (list prices).
+    /// "x1.2 better value" corner ribbon: the gems inside now vs the real gem packs next to the piggy in price
+    /// (review round 14, GemPiggyValue); hidden until the piggy can be opened and while it is no better deal.
     @ViewBuilder private func valueRibbon(_ ratio: Double) -> some View {
         if ratio > 1.05 {
             let shown = (ratio * 10).rounded(.down) / 10
