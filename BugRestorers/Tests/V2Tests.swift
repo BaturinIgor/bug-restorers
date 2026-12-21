@@ -139,17 +139,75 @@ final class V2Tests: XCTestCase {
     }
 
     func testBossMercyAfterFourFails() {
+        // Boss 75 is not in RC `boss_mercy_levels`: the general rule (4 fails in a row, once per boss).
+        XCTAssertNil(economy.bossMercyEarlyFails(level: 75))
         for _ in 0..<3 {
-            _ = economy.startLevel(45, options: LevelLaunchOptions(freeAttempt: true))
-            economy.failLevel(level: 45, options: LevelLaunchOptions(freeAttempt: true))
+            _ = economy.startLevel(75, options: LevelLaunchOptions(freeAttempt: true))
+            economy.failLevel(level: 75, options: LevelLaunchOptions(freeAttempt: true))
         }
-        XCTAssertEqual(economy.bossFailStreak(level: 45), 3)
+        XCTAssertEqual(economy.bossFailStreak(level: 75), 3)
+        XCTAssertFalse(economy.bossMercyAvailable(level: 75))
+        economy.failLevel(level: 75, options: LevelLaunchOptions(freeAttempt: true))
+        XCTAssertTrue(economy.bossMercyAvailable(level: 75))
+        economy.consumeBossMercy(level: 75)
+        XCTAssertFalse(economy.bossMercyAvailable(level: 75), "once per boss")
+        XCTAssertFalse(economy.bossMercyAvailable(level: 74), "not a boss")
+    }
+
+    /// Round 14 balance pass: bosses 45, 325 and 500 (RC `boss_mercy_levels`) get the mercy charge after the first
+    /// fail, on every attempt until the boss is beaten.
+    func testEarlyBossMercyAfterFirstFailEveryAttempt() {
+        for boss in [45, 325, 500] {
+            XCTAssertEqual(economy.bossMercyEarlyFails(level: boss), 1, "default of boss \(boss)")
+            XCTAssertFalse(economy.bossMercyAvailable(level: boss), "never on the first attempt")
+            let free = LevelLaunchOptions(freeAttempt: true)
+            _ = economy.startLevel(boss, options: free)
+            economy.failLevel(level: boss, options: free)
+            XCTAssertTrue(economy.bossMercyAvailable(level: boss), "after one fail")
+            // The 2nd attempt takes the mercy; it stays for the 3rd one.
+            var withMercy = LevelLaunchOptions(freeAttempt: true)
+            withMercy.bossMercy = true
+            let attempt = economy.startLevel(boss, options: withMercy) ?? 2
+            XCTAssertTrue(store.state.attempt.bossMercy)
+            economy.consumeBossMercy(level: boss)   // GameLauncher calls it again: no duplicate entry
+            XCTAssertEqual(store.state.bossMercyUsed.filter { $0 == boss }.count, 1)
+            economy.failLevel(level: boss, options: withMercy)
+            XCTAssertTrue(economy.bossMercyAvailable(level: boss), "still there on the 3rd attempt")
+            // The win resets the fail streak: a replay starts without mercy.
+            _ = economy.startLevel(boss, options: withMercy)
+            economy.completeLevel(level: boss, stars: 1, attempt: attempt + 1, durationSec: 60, hardness: 2,
+                                  options: withMercy)
+            XCTAssertEqual(economy.bossFailStreak(level: boss), 0)
+            XCTAssertFalse(economy.bossMercyAvailable(level: boss), "no mercy after the win")
+        }
+    }
+
+    func testEarlyBossMercyFollowsRemoteConfig() {
+        // Another boss switched on from the console, with its own number of fails.
+        rc.overrides[RCKey.bossMercyLevels.rawValue] = #"{"75":2,"44":1,"100":0,"125":99}"#
+        XCTAssertNil(economy.bossMercyEarlyFails(level: 45), "the list replaces the default")
+        XCTAssertEqual(economy.bossMercyEarlyFails(level: 75), 2)
+        XCTAssertNil(economy.bossMercyEarlyFails(level: 100), "0 fails is out of range: ignored")
+        XCTAssertNil(economy.bossMercyEarlyFails(level: 125), "99 is out of range: ignored")
+        let free = LevelLaunchOptions(freeAttempt: true)
+        economy.failLevel(level: 75, options: free)
+        XCTAssertFalse(economy.bossMercyAvailable(level: 75))
+        economy.failLevel(level: 75, options: free)
+        XCTAssertTrue(economy.bossMercyAvailable(level: 75))
+        economy.failLevel(level: 44, options: free)
+        XCTAssertFalse(economy.bossMercyAvailable(level: 44), "level 44 is not a boss")
+        // Boss 45 is back on the general rule: 4 fails, once.
+        for _ in 0..<3 { economy.failLevel(level: 45, options: free) }
         XCTAssertFalse(economy.bossMercyAvailable(level: 45))
-        economy.failLevel(level: 45, options: LevelLaunchOptions(freeAttempt: true))
+        economy.failLevel(level: 45, options: free)
         XCTAssertTrue(economy.bossMercyAvailable(level: 45))
         economy.consumeBossMercy(level: 45)
         XCTAssertFalse(economy.bossMercyAvailable(level: 45), "once per boss")
-        XCTAssertFalse(economy.bossMercyAvailable(level: 44), "not a boss")
+        // An empty or broken list switches the early mercy off / falls back to the bundled default.
+        rc.overrides[RCKey.bossMercyLevels.rawValue] = "{}"
+        XCTAssertNil(economy.bossMercyEarlyFails(level: 325))
+        rc.overrides[RCKey.bossMercyLevels.rawValue] = "not json"
+        XCTAssertEqual(economy.bossMercyEarlyFails(level: 325), 1)
     }
 
     func testFreeAttemptLosesNoLife() {

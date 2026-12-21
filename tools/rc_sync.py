@@ -175,6 +175,9 @@ V2 = {
     'idle_hint_enabled': (B, 'true', 'Update 1.1: soft glow on a good move after idle_hint_delay_s without a touch'),
     'idle_hint_max_level': (N, '30', 'Idle nudge only up to this level (never on hard / very hard / boss levels, once per attempt)'),
     'idle_hint_delay_s': (N, '10', 'Seconds without a touch before the idle nudge'),
+    # ---- Round 14 balance pass (reports/balance_r14.md, tools/sim_bots.py mercy)
+    'boss_mercy_levels': (J, '{"45":1,"325":1,"500":1}',
+                          'Boss level -> fails in a row after which the +1 mercy charge is given on every attempt until the boss is beaten (others: boss_mercy_after_fails, once). Round 14: the human-like bot wins 45 / 500 13-18% on the first try, 66-91% with the charge'),
 }
 
 

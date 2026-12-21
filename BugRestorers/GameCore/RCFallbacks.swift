@@ -55,6 +55,7 @@ enum RCFallbacks {
         "boss_coins_mult": #"3"#,
         "boss_levels": #"{"fixed":[30,45],"every":25,"from":75,"extra_every":40,"extra_from":220}"#,
         "boss_mercy_after_fails": #"4"#,
+        "boss_mercy_levels": #"{"45":1,"325":1,"500":1}"#,
         "boss_tokens": #"3"#,
         "combo_bonus_cap": #"20"#,
         "continue_coins_max_per_attempt": #"1"#,
