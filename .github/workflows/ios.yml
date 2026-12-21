@@ -2,6 +2,9 @@
 #   mode=compile    : builds for the simulator, no signing, no secrets needed (checks that the code compiles)
 #   mode=test       : compile + unit tests on a simulator
 #   mode=testflight : signed Release archive, uploaded to App Store Connect / TestFlight
+#   mode=perf       : Release build on a simulator plays its own scenario (-perf, App/PerfProbe.swift) 3 times per
+#                     variant; fps / stalls / CPU / memory per screen -> branch perf-results (tools/perf_report.py)
+#   mode=motion     : the same scenario under a screen recording, cut into storyboard sheets -> branch motion-frames
 # Secrets (Settings -> Secrets and variables -> Actions): see docs/13-ci-secrets-appstore.md
 name: iOS build
 
@@ -9,11 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "compile | test | screens | testflight"
+        description: "compile | test | screens | testflight | perf | motion"
         required: true
         default: compile
         type: choice
-        options: [compile, test, screens, testflight]
+        options: [compile, test, screens, testflight, perf, motion]
       marketing_version:
         description: "Version shown in the store (empty = 1.1.0)"
         required: false
@@ -130,6 +133,46 @@ jobs:
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }} (${{ github.sha }})"
           B=screens; case ",${{ inputs.sizes }}," in *,store,*) B=store-screens;; esac
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "screens:$B"
+
+      - name: Perf build (Release, simulator, no Firebase)
+        if: inputs.mode == 'perf' || inputs.mode == 'motion'
+        working-directory: BugRestorers
+        run: |
+          set -o pipefail
+          # No Firebase in these runs: the bot's wins must not reach production analytics, and Remote Config
+          # stays on the bundled defaults (the same game in every run).
+          rm -f Resources/Secrets/GoogleService-Info.plist
+          xcodegen generate
+          # The owner's phone is an iPhone 16; else the newest plain iPhone.
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; p=[x for n in ('iPhone 16','iPhone 17') for x in c if x['name']==n] or c; print(p[0]['udid'])")
+          xcrun simctl list devices available | grep "$SIM"
+          xcodebuild build -project BugRestorers.xcodeproj -scheme BugRestorers -configuration Release \
+            -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" -clonedSourcePackagesDirPath ~/spm \
+            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/perf_build.log" | xcbeautify --renderer github-actions
+          APP="$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/BugRestorers.app"
+          test -d "$APP"
+          echo "PERF_SIM=$SIM" >> "$GITHUB_ENV"
+          echo "PERF_APP=$APP" >> "$GITHUB_ENV"
+
+      - name: Perf / motion scenario
+        if: inputs.mode == 'perf' || inputs.mode == 'motion'
+        run: bash tools/ci/perf_run.sh "${{ inputs.mode }}" 2>&1 | tee "$RUNNER_TEMP/perf_run.log"
+
+      - name: Push results to branch `perf-results` / `motion-frames`
+        if: always() && (inputs.mode == 'perf' || inputs.mode == 'motion')
+        run: |
+          B=perf-results; [ "${{ inputs.mode }}" = motion ] && B=motion-frames
+          cd "$RUNNER_TEMP"
+          [ -d perf-out ] || exit 0
+          cp perf_run.log perf-out/run.log 2>/dev/null || true
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          # History is kept (one folder per run) so rounds can be compared; `latest` is the newest run.
+          git clone -q --depth 1 --branch "$B" "$URL" pub 2>/dev/null || { mkdir pub && git -C pub init -q -b "$B"; }
+          D="runs/$(date -u +%Y%m%d)-${{ github.run_number }}-${GITHUB_SHA:0:7}"
+          mkdir -p "pub/$D" && cp -R perf-out/. "pub/$D/" && rm -rf pub/latest && cp -R "pub/$D" pub/latest
+          cd pub && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$B run ${{ github.run_number }} (${{ github.sha }}, ${{ github.ref_name }})"
+          git push -q "$URL" "HEAD:$B"
 
       - name: Snapshot throw-away signing certs
         if: inputs.mode == 'testflight'
@@ -255,5 +298,6 @@ jobs:
           path: |
             ${{ runner.temp }}/*.log
             ${{ runner.temp }}/tests.xcresult
+            ${{ runner.temp }}/motion_full.mp4
           if-no-files-found: ignore
           retention-days: 7

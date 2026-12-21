@@ -573,7 +573,7 @@ final class AppRouter: ObservableObject {
     }
 
     func startGameCenterIfNeeded() {
-        guard !gameCenterStarted else { return }
+        guard !gameCenterStarted, !PerfFlags.enabled else { return }
         gameCenterStarted = true
         GameCenterService.shared.authenticate()
     }
@@ -707,6 +707,7 @@ struct RootView: View {
         .task {
             let shownAt = Date()
             await boot.launch()
+            if PerfFlags.enabled { PerfHooks.afterBoot() }
             // Igor (Dec 10): the splash flashed by too fast; keep the key art up for at least 2.8 s.
             let minSplash = SnapshotMode.isActive ? 0 : 2.8
             let left = minSplash - Date().timeIntervalSince(shownAt)
