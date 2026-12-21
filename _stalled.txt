@@ -1,0 +1,112 @@
+STALLED after 150 s: win [ru]: first layout
+Main thread:
+0   BugRestorersTests                   0x0000000107cf34ec $s17BugRestorersTests13StallWatchdog33_5F818A04BF8D9C31C1C9082DC48A87E6LLCADycfcys5Int32VcfU_ + 44
+1   BugRestorersTests                   0x0000000107cf3554 $s17BugRestorersTests13StallWatchdog33_5F818A04BF8D9C31C1C9082DC48A87E6LLCADycfcys5Int32VcfU_To + 12
+2   libsystem_platform.dylib            0x00000001043cb540 _sigtramp + 52
+3   libswiftCore.dylib                  0x00000001981a22fc _ZN5swift16_getWitnessTableEPKNS_35TargetProtocolConformanceDescriptorINS_9InProcessEEEPKNS_14TargetMetadataIS1_EEPKPKv + 2036
+4   libswiftCore.dylib                  0x00000001981a22fc _ZN5swift16_getWitnessTableEPKNS_35TargetProtocolConformanceDescriptorINS_9InProcessEEEPKNS_14TargetMetadataIS1_EEPKPKv + 2036
+5   SwiftUI                             0x00000001d34ea780 $s7SwiftUI6ButtonV4bodyQrvg + 156
+6   SwiftUICore                         0x00000001d3be1054 $s7SwiftUI16ViewBodyAccessorV06updateD02of7changedyx_SbtFyyScMYcXEfU_ + 864
+7   SwiftUICore                         0x00000001d3be0cc4 $s7SwiftUI16ViewBodyAccessorV06updateD02of7changedyx_SbtF + 180
+8   SwiftUICore                         0x00000001d3be116c $s7SwiftUI16ViewBodyAccessorVyxGAA0dE0A2aEP06updateD02of7changedy9ContainerQz_SbtFTW + 12
+9   SwiftUICore                         0x00000001d3d07af4 $s7SwiftUI11DynamicBody33_A4C1D658B3717A3062FEFC91A812D6EBLLV11updateValueyyFyyXEfU_ + 936
+10  SwiftUICore                         0x00000001d3d0744c $s7SwiftUI11DynamicBody33_A4C1D658B3717A3062FEFC91A812D6EBLLV11updateValueyyF + 840
+11  SwiftUICore                         0x00000001d3a882d4 $s14AttributeGraph0A0VyACyxGqd__c5ValueQyd__RszAA12StatefulRuleRd__lufcADSPyqd__GXEfU_ySv_So11AGAttributeatcyXEfU_ySv_AJtcfu_TA + 28
+12  AttributeGraph                      0x00000001c42cb6c0 _ZN2AG5Graph11UpdateStack6updateEv + 488
+13  AttributeGraph                      0x00000001c42da590 _ZN2AG8Subgraph6updateEj + 952
+14  SwiftUICore                         0x00000001d3f4ca50 $s7SwiftUI9GraphHostC14runTransaction_2do2idyAA0F0VSg_yyXEs6UInt32VSgtF03$s7a3UI9cD97C17flushTransactionsyyFyycAA16AsyncTransaction33_F9F204BD2F8DB167A76F17F3FB1B3335LLVYbcfu_yycfu0_AA0pF001_rstuvwxyZ5B3335LLVTf1ncnn_nTf4nnng_nTm + 352
+15  SwiftUICore                         0x00000001d3f322dc $s7SwiftUI9GraphHostC17flushTransactionsyyF + 176
+16  SwiftUICore                         0x00000001d43bfbc8 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE6render8interval17updateDisplayList15targetTimestampySd_SbAA4TimeVSgtFyyXEfU_ + 720
+17  SwiftUICore                         0x00000001d43be2c0 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE6render8interval17updateDisplayList15targetTimestampySd_SbAA4TimeVSgtF + 460
+18  UIKitCore                           0x00000001853d5250 block_destroy_helper.37 + 2896
+19  SwiftUI                             0x00000001d3474a8c $s7SwiftUI14_UIHostingViewC14layoutSubviewsyyF + 80
+20  SwiftUI                             0x00000001d3474ac0 $s7SwiftUI14_UIHostingViewC14layoutSubviewsyyFTo + 32
+21  UIKitCore                           0x000000018564dd74 block_destroy_helper.13 + 9888
+22  UIKitCore                           0x000000018564e11c block_destroy_helper.13 + 10824
+23  UIKitCore                           0x0000000186ab0548 -[UIView(CALayerDelegate) layoutSublayersOfLayer:] + 2648
+24  QuartzCore                          0x000000018cfa7548 _ZN2CA5Layer15perform_update_EPS0_P7CALayerjNS_17LayerUpdateReasonEPNS_11TransactionE + 456
+25  QuartzCore                          0x000000018cfa6d94 _ZN2CA5Layer17update_if_needed_EPNS_11TransactionENS_17LayerUpdateReasonE + 600
+26  UIKitCore                           0x0000000186aa0114 -[UIView(Hierarchy) layoutBelowIfNeeded] + 328
+27  BugRestorersTests                   0x0000000107d0a058 $s17BugRestorersTests010ScreenshotC0C8snapshot33_5F818A04BF8D9C31C1C9082DC48A87E6LL_6settleSo7UIImageCSgx_Sdt7SwiftUI4ViewRzlF + 3076
+28  BugRestorersTests                   0x0000000107d13960 $s17BugRestorersTests010ScreenshotC0C022testRenderAllScreensInG9LanguagesyyKFyyKXEfU5_ + 4300
+29  BugRestorersTests                   0x0000000107d18390 $s17BugRestorersTests010ScreenshotC0C022testRenderAllScreensInG9LanguagesyyKFyyKXEfU5_TA + 100
+30  BugRestorersTests                   0x0000000107d14750 $s10ObjectiveC15autoreleasepool8invokingq_q_yxYKXE_txYKs5ErrorRzRi__r0_lF + 124
+31  BugRestorersTests                   0x0000000107d107b8 $s17BugRestorersTests010ScreenshotC0C022testRenderAllScreensInG9LanguagesyyKF + 10456
+32  BugRestorersTests                   0x0000000107d14800 $s17BugRestorersTests010ScreenshotC0C022testRenderAllScreensInG9LanguagesyyKFTo + 56
+33  CoreFoundation                      0x00000001804ca690 __invoking___ + 144
+34  CoreFoundation                      0x00000001804c78f4 -[NSInvocation invoke] + 276
+35  XCTestCore                          0x0000000105399714 +[XCTFailableInvocation invokeErrorConventionInvocation:completion:] + 88
+36  XCTestCore                          0x00000001053996b4 __90+[XCTFailableInvocation invokeInvocation:withTestMethodConvention:lastObservedErrorIssue:]_block_invoke + 24
+37  XCTestCore                          0x00000001053990e4 __81+[XCTFailableInvocation invokeWithAsynchronousWait:lastObservedErrorIssue:block:]_block_invoke + 304
+38  XCTestCore                          0x000000010538a588 __49+[XCTSwiftErrorObservation observeErrorsInBlock:]_block_invoke + 28
+39  XCTestCore                          0x00000001054049e8 $sSo24XCTSwiftErrorObservationC10XCTestCoreE14_observeErrors33_4641E344ACA55A25D2B1EC985574C54DLL2inSo0abC6ResultCSgyyXE_tFZ + 312
+40  XCTestCore                          0x0000000105404a68 $sSo24XCTSwiftErrorObservationC10XCTestCoreE14_observeErrors33_4641E344ACA55A25D2B1EC985574C54DLL2inSo0abC6ResultCSgyyXE_tFZTo + 44
+41  XCTestCore                          0x000000010538a49c +[XCTSwiftErrorObservation observeErrorsInBlock:] + 164
+42  XCTestCore                          0x0000000105398ec4 +[XCTFailableInvocation invokeWithAsynchronousWait:lastObservedErrorIssue:block:] + 180
+43  XCTestCore                          0x0000000105399514 +[XCTFailableInvocation invokeInvocation:withTestMethodConvention:lastObservedErrorIssue:] + 148
+44  XCTestCore                          0x00000001053999b8 +[XCTFailableInvocation invokeInvocation:lastObservedErrorIssue:] + 68
+45  XCTestCore                          0x00000001053be670 -[XCTestCase invokeTestMethod:] + 60
+46  XCTestCore                          0x00000001053becc4 __24-[XCTestCase invokeTest]_block_invoke.90 + 64
+47  XCTestCore                          0x00000001053c4028 -[XCTestCase(XCTIssueHandling) _caughtUnhandledDeveloperExceptionPermittingControlFlowInterruptions:caughtInterruptionException:whileExecutingBlock:] + 160
+48  XCTestCore                          0x00000001053be8b8 -[XCTestCase invokeTest] + 524
+49  XCTestCore                          0x00000001053c0264 __26-[XCTestCase performTest:]_block_invoke.127 + 32
+50  XCTestCore                          0x00000001053c4028 -[XCTestCase(XCTIssueHandling) _caughtUnhandledDeveloperExceptionPermittingControlFlowInterruptions:caughtInterruptionException:whileExecutingBlock:] + 160
+51  XCTestCore                          0x00000001053bfc60 __26-[XCTestCase performTest:]_block_invoke.117 + 492
+52  XCTestCore                          0x00000001053874e0 +[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:] + 164
+53  XCTestCore                          0x00000001053873e8 +[XCTContext runInContextForTestCase:markAsReportingBase:block:] + 96
+54  XCTestCore                          0x00000001053bf730 -[XCTestCase performTest:] + 248
+55  XCTestCore                          0x00000001053bb6a0 -[XCTest runTest] + 44
+56  XCTestCore                          0x00000001053ca6e8 -[XCTestSuite runTestBasedOnRepetitionPolicy:testRun:] + 60
+57  XCTestCore                          0x00000001053ca518 __27-[XCTestSuite performTest:]_block_invoke + 176
+58  XCTestCore                          0x00000001053c9b14 __59-[XCTestSuite _performProtectedSectionForTest:testSection:]_block_invoke + 40
+59  XCTestCore                          0x00000001053874e0 +[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:] + 164
+60  XCTestCore                          0x00000001053873e8 +[XCTContext runInContextForTestCase:markAsReportingBase:block:] + 96
+61  XCTestCore                          0x00000001053c9a90 -[XCTestSuite _performProtectedSectionForTest:testSection:] + 140
+62  XCTestCore                          0x00000001053c9fc8 -[XCTestSuite performTest:] + 208
+63  XCTestCore                          0x00000001053bb6a0 -[XCTest runTest] + 44
+64  XCTestCore                          0x00000001053ca6e8 -[XCTestSuite runTestBasedOnRepetitionPolicy:testRun:] + 60
+65  XCTestCore                          0x00000001053ca518 __27-[XCTestSuite performTest:]_block_invoke + 176
+66  XCTestCore                          0x00000001053c9b14 __59-[XCTestSuite _performProtectedSectionForTest:testSection:]_block_invoke + 40
+67  XCTestCore                          0x00000001053874e0 +[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:] + 164
+68  XCTestCore                          0x00000001053873e8 +[XCTContext runInContextForTestCase:markAsReportingBase:block:] + 96
+69  XCTestCore                          0x00000001053c9a90 -[XCTestSuite _performProtectedSectionForTest:testSection:] + 140
+70  XCTestCore                          0x00000001053c9fc8 -[XCTestSuite performTest:] + 208
+71  XCTestCore                          0x00000001053bb6a0 -[XCTest runTest] + 44
+72  XCTestCore                          0x00000001053ca6e8 -[XCTestSuite runTestBasedOnRepetitionPolicy:testRun:] + 60
+73  XCTestCore                          0x00000001053ca518 __27-[XCTestSuite performTest:]_block_invoke + 176
+74  XCTestCore                          0x00000001053c9b14 __59-[XCTestSuite _performProtectedSectionForTest:testSection:]_block_invoke + 40
+75  XCTestCore                          0x00000001053874e0 +[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:] + 164
+76  XCTestCore                          0x00000001053873e8 +[XCTContext runInContextForTestCase:markAsReportingBase:block:] + 96
+77  XCTestCore                          0x00000001053c9a90 -[XCTestSuite _performProtectedSectionForTest:testSection:] + 140
+78  XCTestCore                          0x00000001053c9fc8 -[XCTestSuite performTest:] + 208
+79  XCTestCore                          0x00000001053bb6a0 -[XCTest runTest] + 44
+80  XCTestCore                          0x00000001053e68f8 __89-[XCTTestRunSession executeTestsWithIdentifiers:skippingTestsWithIdentifiers:completion:]_block_invoke + 96
+81  XCTestCore                          0x00000001053874e0 +[XCTContext _runInChildOfContext:forTestCase:markAsReportingBase:block:] + 164
+82  XCTestCore                          0x00000001053873e8 +[XCTContext runInContextForTestCase:markAsReportingBase:block:] + 96
+83  XCTestCore                          0x00000001053e67a8 -[XCTTestRunSession executeTestsWithIdentifiers:skippingTestsWithIdentifiers:completion:] + 296
+84  XCTestCore                          0x00000001053dcaf4 __72-[XCTExecutionWorker enqueueTestIdentifiersToRun:testIdentifiersToSkip:]_block_invoke_2 + 128
+85  XCTestCore                          0x00000001053dd9b4 __XCTAsyncEnumerateWithWaiter_block_invoke + 212
+86  XCTestCore                          0x00000001053ddb48 __XCTAsyncEnumerate_block_invoke.100 + 52
+87  XCTestCore                          0x00000001053dc96c XCTAsyncEnumerateWithWaiter + 480
+88  XCTestCore                          0x00000001053dc73c __72-[XCTExecutionWorker enqueueTestIdentifiersToRun:testIdentifiersToSkip:]_block_invoke + 120
+89  XCTestCore                          0x00000001053dcc28 -[XCTExecutionWorker runWithError:] + 76
+90  XCTestCore                          0x00000001053dab2c __25-[XCTestDriver _runTests]_block_invoke.289 + 52
+91  XCTestCore                          0x00000001053ebd08 -[XCTestObservationCenter _observeTestExecutionForTestBundle:inBlock:] + 96
+92  XCTestCore                          0x00000001053da50c -[XCTestDriver _runTests] + 1124
+93  XCTestCore                          0x00000001053dc3fc _XCTestMain + 116
+94  libXCTestBundleInject.dylib         0x000000010432948c __RunTests_block_invoke_2 + 0
+95  CoreFoundation                      0x00000001803e6c50 __CFMachPortPerform + 164
+96  CoreFoundation                      0x0000000180423628 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__ + 56
+97  CoreFoundation                      0x0000000180422c78 __CFRunLoopDoSource1 + 476
+98  CoreFoundation                      0x0000000180421d44 __CFRunLoopRun + 2100
+99  CoreFoundation                      0x000000018041c904 _CFRunLoopRunSpecificWithOptions + 496
+100 GraphicsServices                    0x00000001933599c0 GSEventRunModal + 116
+101 UIKitCore                           0x00000001864a54cc -[UIApplication _run] + 776
+102 UIKitCore                           0x0000000186b9f910 UIApplicationMain + 120
+103 SwiftUI                             0x00000001d2ecdfa4 $s7SwiftUI17KitRendererCommon33_ACC2C5639A7D76F611E170E831FCA491LLys5NeverOyXlXpFAESpySpys4Int8VGSgGXEfU_ + 164
+104 SwiftUI                             0x00000001d2ecdd18 $s7SwiftUI6runAppys5NeverOxAA0D0RzlF + 180
+105 SwiftUI                             0x00000001d2c5f094 $s7SwiftUI3AppPAAE4mainyyFZ + 148
+106 BugRestorers.debug.dylib            0x000000010b2269ec $s12BugRestorers0aB3AppV5$mainyyFZ + 40
+107 BugRestorers.debug.dylib            0x000000010b226bc8 __debug_main_executable_dylib_entry_point + 12
+108 dyld                                0x00000001046570e4 start_sim + 20
+109 ???                                 0x00000001045144e4 0x0 + 4367402212
