@@ -37,7 +37,7 @@ struct ProfileView: View {
                                 .textInputAutocapitalization(.words)
                                 .disableAutocorrection(true)
                                 .submitLabel(.done)
-                                .minimumScaleFactor(0.6)
+                                .minimumScaleFactor(0.75)
                                 .padding(.vertical, 8)
                                 .padding(.horizontal, 6)
                                 .background(RoundedRectangle(cornerRadius: 12).fill(Theme.cream))
@@ -77,7 +77,8 @@ struct ProfileView: View {
                         }
                     }
 
-                    PrimaryButton(L("settings.title"), systemImage: "gearshape.fill", art: "ic_settings", kind: .secondary, fullWidth: true, fontSize: 18) {
+                    // Round 14: a cream pill (the grey one read as a disabled button on the cream page).
+                    CreamButton(L("settings.title"), art: "ic_settings", fullWidth: true, fontSize: 18) {
                         AppRouter.shared.replace(.profile, with: .settings)
                     }
                 }
@@ -145,12 +146,12 @@ struct ProfileView: View {
                 .font(Theme.display(20))
                 .foregroundColor(Theme.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.75)
             Text(title)
                 .font(Theme.font(12, .bold))
                 .foregroundColor(Theme.inkSoft)
                 .multilineTextAlignment(.center)
-                .labelLines(title)   // one-word titles shrink instead of breaking mid-word
+                .readableLines(title, minScale: 1)   // 12 pt, never smaller; two lines when the title has two words
                 .frame(height: 32)
         }
         .frame(maxWidth: .infinity)

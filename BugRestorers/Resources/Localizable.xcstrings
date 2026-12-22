@@ -105525,7 +105525,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meisterrestaurator"
+            "value": "Meister­restaurator"
           }
         },
         "es": {
@@ -105567,7 +105567,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meesterrestaurateur"
+            "value": "Meester­restaurateur"
           }
         },
         "pl": {
@@ -105585,7 +105585,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mästerkonservator"
+            "value": "Mäster­konservator"
           }
         },
         "th": {
@@ -105775,7 +105775,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Museumslegende"
+            "value": "Museums­legende"
           }
         },
         "es": {
@@ -105817,7 +105817,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Museumlegende"
+            "value": "Museum­legende"
           }
         },
         "pl": {
@@ -106817,7 +106817,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunstmecenas"
+            "value": "Kunst­mecenas"
           }
         },
         "pl": {
@@ -108013,7 +108013,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перфекционист"
+            "value": "Перфек­ционист"
           }
         },
         "ar": {
@@ -108031,13 +108031,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perfeccionista"
+            "value": "Perfeccio­nista"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perfectionniste"
+            "value": "Perfection­niste"
           }
         },
         "id": {
@@ -108073,13 +108073,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perfekcjonista"
+            "value": "Perfekcjo­nista"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perfeccionista"
+            "value": "Perfeccio­nista"
           }
         },
         "sv": {
@@ -108097,13 +108097,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mükemmeliyetçi"
+            "value": "Mükemmeli­yetçi"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перфекціоніст"
+            "value": "Перфек­ціоніст"
           }
         },
         "vi": {
@@ -109013,7 +109013,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Охотник за сокровищами"
+            "value": "Охотник за сокро­вищами"
           }
         },
         "ar": {
@@ -109263,7 +109263,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коллекционер"
+            "value": "Коллек­ционер"
           }
         },
         "ar": {
@@ -109287,7 +109287,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collectionneur"
+            "value": "Collection­neur"
           }
         },
         "id": {
@@ -222279,7 +222279,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blütenblätter"
+            "value": "Blüten­blätter"
           }
         },
         "es": {
@@ -222321,7 +222321,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloemblaadjes"
+            "value": "Bloem­blaadjes"
           }
         },
         "pl": {
@@ -252126,6 +252126,2631 @@
           "stringUnit": {
             "state": "translated",
             "value": "博物館漫步的擲骰次數"
+          }
+        }
+      }
+    },
+    "vip.per_week_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/wk"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/нед."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/أسبوع"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/Wo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/sem."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/sem."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/mgg"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/sett."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/週"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/주"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/wk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/tydz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/sem."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/v."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/สัปดาห์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/hf."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/тиж."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/tuần"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/周"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@/週"
+          }
+        }
+      }
+    },
+    "ach.earned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earned"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получено"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم نيله"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erhalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenu"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diraih"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottenuto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "獲得済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "획득 완료"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behaald"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdobyte"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtido"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppnådd"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ได้รับแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kazanıldı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отримано"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đạt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已获得"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已獲得"
+          }
+        }
+      }
+    },
+    "level.new_pair": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New mix"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новое сочетание"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مزيج جديد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Mischung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva mezcla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau mélange"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paduan baru"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuova combinazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい組み合わせ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새로운 조합"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe mix"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowe połączenie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nova combinação"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny blandning"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่วนผสมใหม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni karışım"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нове поєднання"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết hợp mới"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新组合"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新組合"
+          }
+        }
+      }
+    },
+    "tut.pair.lock_arrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locks and arrows together: eat the key first, then send a ray to the lock. An arrow can turn it round a corner."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замки и стрелки вместе: сначала съешь ключ, потом веди луч к замку. Стрелка повернёт его за угол."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأقفال والأسهم معًا: كُل المفتاح أولًا ثم وجّه شعاعًا إلى القفل. السهم يحرفه حول الزاوية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlösser und Pfeile zusammen: Friss zuerst den Schlüssel, dann lenke einen Strahl zum Schloss. Ein Pfeil führt ihn um die Ecke."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Candados y flechas a la vez: cómete primero la llave y luego lleva un rayo al candado. Una flecha lo hace doblar la esquina."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadenas et flèches ensemble : mange d'abord la clé, puis envoie un rayon vers le cadenas. Une flèche lui fait tourner le coin."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gembok dan panah sekaligus: makan kuncinya dulu, lalu arahkan sinar ke gembok. Panah bisa membelokkannya di tikungan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucchetti e frecce insieme: mangia prima la chiave, poi manda un raggio al lucchetto. Una freccia gli fa girare l'angolo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錠と矢印がいっしょに登場。先に鍵を食べてから、光線を錠へ送ろう。矢印が角を曲げてくれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자물쇠와 화살표가 함께 나와요. 먼저 열쇠를 먹고 광선을 자물쇠로 보내세요. 화살표가 모퉁이를 돌려 줘요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sloten en pijlen samen: eet eerst de sleutel en stuur dan een straal naar het slot. Een pijl buigt hem om de hoek."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kłódki i strzałki razem: najpierw zjedz klucz, potem poprowadź promień do kłódki. Strzałka skręci go za róg."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadeados e setas juntos: coma a chave primeiro e depois leve um raio até o cadeado. Uma seta faz o raio virar a esquina."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås och pilar tillsammans: ät nyckeln först och skicka sedan en stråle till låset. En pil vänder den runt hörnet."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แม่กุญแจกับลูกศรมาพร้อมกัน: กินลูกกุญแจก่อน แล้วส่งลำแสงไปที่แม่กุญแจ ลูกศรจะพาลำแสงเลี้ยวมุมให้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitler ve oklar bir arada: önce anahtarı ye, sonra ışını kilide yönlendir. Ok onu köşeden döndürür."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замки і стрілки разом: спершу з'їж ключ, потім веди промінь до замка. Стрілка поверне його за ріг."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa và mũi tên cùng lúc: ăn chìa trước, rồi đưa tia tới ổ khóa. Mũi tên sẽ bẻ tia qua góc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁和箭头同时出现：先吃掉钥匙，再把射线引向锁。箭头能让射线拐弯。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖和箭頭同時出現：先吃掉鑰匙，再把射線引向鎖。箭頭能讓射線轉彎。"
+          }
+        }
+      }
+    },
+    "tut.pair.resin_mold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resin and mould together: resin stops a ray. Make sure the ray still eats the whole mould patch."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смола и плесень вместе: смола останавливает луч. Следи, чтобы он успел доесть пятно плесени целиком."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الراتنج والعفن معًا: الراتنج يوقف الشعاع. تأكد من أن الشعاع يأكل بقعة العفن كلها مع ذلك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harz und Schimmel zusammen: Harz stoppt einen Strahl. Achte darauf, dass er trotzdem die ganze Schimmelfläche frisst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resina y moho a la vez: la resina detiene el rayo. Asegúrate de que aun así se coma toda la mancha de moho."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résine et moisissure ensemble : la résine arrête un rayon. Veille à ce qu'il mange quand même toute la zone de moisissure."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resin dan jamur sekaligus: resin menghentikan sinar. Pastikan sinar tetap menghabiskan seluruh area jamur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resina e muffa insieme: la resina ferma un raggio. Assicurati che mangi comunque tutta la macchia di muffa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "樹脂とカビがいっしょに登場。樹脂は光線を止めます。それでもカビのかたまりを食べきれるようにしよう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "송진과 곰팡이가 함께 나와요. 송진은 광선을 멈춰요. 그래도 곰팡이 덩어리를 다 먹도록 하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hars en schimmel samen: hars stopt een straal. Zorg dat hij toch de hele schimmelvlek opeet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Żywica i pleśń razem: żywica zatrzymuje promień. Dopilnuj, żeby mimo to zjadł całą plamę pleśni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resina e mofo juntos: a resina para o raio. Garanta que ele ainda coma a mancha de mofo inteira."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kåda och mögel tillsammans: kåda stoppar en stråle. Se till att den ändå äter upp hela mögelfläcken."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยางไม้กับรามาพร้อมกัน: ยางไม้ทำให้ลำแสงหยุด ดูให้ดีว่าลำแสงยังกินรากลุ่มนั้นได้หมด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reçine ve küf bir arada: reçine ışını durdurur. Işının yine de küf alanının tamamını yediğinden emin ol."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смола і цвіль разом: смола зупиняє промінь. Стеж, щоб він устиг доїсти пляму цвілі повністю."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhựa cây và nấm mốc cùng lúc: nhựa cây chặn tia lại. Hãy chắc rằng tia vẫn ăn hết cả mảng nấm mốc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "树脂和霉菌同时出现：树脂会让射线停下。要确保射线仍能吃完整片霉菌。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "樹脂和黴菌同時出現：樹脂會讓射線停下。要確保射線仍能吃完整片黴菌。"
+          }
+        }
+      }
+    },
+    "tut.pair.bridge_tunnel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two-tone cells and tunnels together: a ray comes out of the second hole and eats a two-tone cell if either colour matches."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Двухцветные клетки и туннели вместе: луч выходит из второй норы и ест двухцветную клетку, если подошёл любой её цвет."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخانات ثنائية اللون والأنفاق معًا: يخرج الشعاع من الفتحة الثانية ويأكل الخانة ثنائية اللون إذا طابق أحد لونيها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zweifarbige Felder und Tunnel zusammen: Ein Strahl kommt aus dem zweiten Loch und frisst ein zweifarbiges Feld, wenn eine der Farben passt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casillas bicolor y túneles a la vez: el rayo sale por el segundo agujero y se come una casilla bicolor si coincide uno de sus colores."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cases bicolores et tunnels ensemble : un rayon ressort par le second trou et mange une case bicolore si l'une de ses couleurs convient."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petak dua warna dan terowongan sekaligus: sinar keluar dari lubang kedua dan memakan petak dua warna jika salah satu warnanya cocok."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caselle bicolori e tunnel insieme: un raggio esce dal secondo buco e mangia una casella bicolore se uno dei due colori coincide."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "二色のマスとトンネルがいっしょに登場。光線はもう片方の穴から出て、どちらかの色が合えば二色のマスを食べます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "두 색 칸과 터널이 함께 나와요. 광선은 다른 구멍으로 나와서, 두 색 중 하나만 맞아도 두 색 칸을 먹어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tweekleurige vakjes en tunnels samen: een straal komt uit het tweede gat en eet een tweekleurig vakje als een van de kleuren klopt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pola dwukolorowe i tunele razem: promień wychodzi z drugiej dziury i zjada pole dwukolorowe, jeśli pasuje któryś z jego kolorów."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casas bicolores e túneis juntos: o raio sai pelo segundo buraco e come uma casa bicolor se uma das cores combinar."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tvåfärgade rutor och tunnlar tillsammans: en stråle kommer ut ur det andra hålet och äter en tvåfärgad ruta om någon av färgerna stämmer."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ช่องสองสีกับอุโมงค์มาพร้อมกัน: ลำแสงโผล่ออกจากรูที่สองและกินช่องสองสีได้ ถ้าตรงกับสีใดสีหนึ่ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki renkli kareler ve tüneller bir arada: ışın ikinci delikten çıkar ve renklerinden biri uyuyorsa iki renkli kareyi yer."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Двоколірні клітинки й тунелі разом: промінь виходить з другого отвору і їсть двоколірну клітинку, якщо підійшов будь-який її колір."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ô hai màu và đường hầm cùng lúc: tia chui ra ở lỗ thứ hai và ăn ô hai màu nếu khớp một trong hai màu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双色格和隧道同时出现：射线从第二个洞钻出来，只要有一种颜色相符，就能吃掉双色格。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雙色格和隧道同時出現：射線從第二個洞鑽出來，只要有一種顏色相符，就能吃掉雙色格。"
+          }
+        }
+      }
+    },
+    "tut.pair.lock_mold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locks and mould together: a ray stops before a lock, and mould left unfinished hardens. Start with the key."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замки и плесень вместе: луч останавливается перед замком, и недоеденная плесень твердеет. Начни с ключа."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأقفال والعفن معًا: يتوقف الشعاع قبل القفل، والعفن الذي لم يُؤكل كله يتصلّب. ابدأ بالمفتاح."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlösser und Schimmel zusammen: Ein Strahl stoppt vor einem Schloss, und angebissener Schimmel härtet aus. Fang mit dem Schlüssel an."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Candados y moho a la vez: el rayo se detiene ante un candado y el moho a medio comer se endurece. Empieza por la llave."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadenas et moisissure ensemble : un rayon s'arrête devant un cadenas, et la moisissure entamée durcit. Commence par la clé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gembok dan jamur sekaligus: sinar berhenti di depan gembok, dan jamur yang tidak habis akan mengeras. Mulailah dari kuncinya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucchetti e muffa insieme: un raggio si ferma davanti a un lucchetto e la muffa lasciata a metà si indurisce. Parti dalla chiave."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錠とカビがいっしょに登場。光線は錠の手前で止まり、食べ残したカビは固まります。まず鍵から食べよう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자물쇠와 곰팡이가 함께 나와요. 광선은 자물쇠 앞에서 멈추고, 먹다 남은 곰팡이는 굳어요. 열쇠부터 먹으세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sloten en schimmel samen: een straal stopt voor een slot, en aangevreten schimmel verhardt. Begin met de sleutel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kłódki i pleśń razem: promień zatrzymuje się przed kłódką, a niedojedzona pleśń twardnieje. Zacznij od klucza."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadeados e mofo juntos: o raio para antes do cadeado, e o mofo deixado pela metade endurece. Comece pela chave."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås och mögel tillsammans: en stråle stannar framför ett lås, och mögel som inte äts upp hårdnar. Börja med nyckeln."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แม่กุญแจกับรามาพร้อมกัน: ลำแสงหยุดก่อนถึงแม่กุญแจ และราที่กินไม่หมดจะแข็งตัว เริ่มจากลูกกุญแจก่อน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitler ve küf bir arada: ışın kilidin önünde durur, yarım kalan küf de sertleşir. Anahtarla başla."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замки і цвіль разом: промінь зупиняється перед замком, і недоїдена цвіль твердне. Почни з ключа."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa và nấm mốc cùng lúc: tia dừng trước ổ khóa, và nấm mốc ăn dở sẽ cứng lại. Hãy bắt đầu từ chìa khóa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁和霉菌同时出现：射线会在锁前停下，没吃完的霉菌会变硬。先从钥匙下手。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖和黴菌同時出現：射線會在鎖前停下，沒吃完的黴菌會變硬。先從鑰匙下手。"
+          }
+        }
+      }
+    },
+    "tut.pair.arrow_tunnel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrows and tunnels together: a ray turns at an arrow and dives into a hole. Trace its path before you tap."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стрелки и туннели вместе: луч поворачивает на стрелке и ныряет в нору. Проследи его путь до нажатия."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسهم والأنفاق معًا: ينعطف الشعاع عند السهم ويغوص في فتحة. تتبّع مساره قبل أن تضغط."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pfeile und Tunnel zusammen: Ein Strahl biegt am Pfeil ab und taucht in ein Loch. Verfolge seinen Weg, bevor du tippst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flechas y túneles a la vez: el rayo gira en una flecha y se mete por un agujero. Sigue su camino antes de tocar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flèches et tunnels ensemble : un rayon tourne sur une flèche et plonge dans un trou. Suis son trajet avant de toucher."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panah dan terowongan sekaligus: sinar berbelok di panah lalu masuk ke lubang. Ikuti jalurnya sebelum mengetuk."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecce e tunnel insieme: un raggio gira su una freccia e si tuffa in un buco. Segui il suo percorso prima di toccare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "矢印とトンネルがいっしょに登場。光線は矢印で曲がり、穴に入ります。タップする前に道すじをたどろう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화살표와 터널이 함께 나와요. 광선은 화살표에서 꺾여 구멍으로 들어가요. 탭하기 전에 길을 따라가 보세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pijlen en tunnels samen: een straal draait bij een pijl en duikt een gat in. Volg zijn weg voordat je tikt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strzałki i tunele razem: promień skręca na strzałce i wpada do dziury. Prześledź jego drogę, zanim dotkniesz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setas e túneis juntos: o raio vira na seta e entra num buraco. Acompanhe o caminho dele antes de tocar."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilar och tunnlar tillsammans: en stråle svänger vid en pil och dyker ner i ett hål. Följ dess väg innan du trycker."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลูกศรกับอุโมงค์มาพร้อมกัน: ลำแสงเลี้ยวที่ลูกศรแล้วมุดลงรู ไล่ดูเส้นทางของลำแสงก่อนแตะ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oklar ve tüneller bir arada: ışın okta döner ve bir deliğe girer. Dokunmadan önce yolunu takip et."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стрілки й тунелі разом: промінь повертає на стрілці й пірнає в отвір. Простеж його шлях, перш ніж торкатися."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mũi tên và đường hầm cùng lúc: tia rẽ ở mũi tên rồi lặn vào lỗ. Hãy dò đường đi của tia trước khi chạm."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "箭头和隧道同时出现：射线在箭头处转向，再钻进洞里。点击之前先看清它的路线。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "箭頭和隧道同時出現：射線在箭頭處轉向，再鑽進洞裡。點擊之前先看清它的路線。"
+          }
+        }
+      }
+    },
+    "tut.pair.resin_bridge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resin and two-tone cells together: a ray of either colour passes through a two-tone cell, and resin stops it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смола и двухцветные клетки вместе: луч любого из двух цветов проходит двухцветную клетку, а смола его останавливает."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الراتنج والخانات ثنائية اللون معًا: شعاع أيٍّ من اللونين يعبر الخانة ثنائية اللون، والراتنج يوقفه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harz und zweifarbige Felder zusammen: Ein Strahl jeder der beiden Farben läuft durch ein zweifarbiges Feld, und Harz stoppt ihn."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resina y casillas bicolor a la vez: un rayo de cualquiera de los dos colores atraviesa la casilla bicolor, y la resina lo detiene."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résine et cases bicolores ensemble : un rayon de l'une ou l'autre couleur traverse une case bicolore, et la résine l'arrête."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resin dan petak dua warna sekaligus: sinar salah satu dari dua warna itu melewati petak dua warna, dan resin menghentikannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resina e caselle bicolori insieme: un raggio di uno dei due colori attraversa una casella bicolore, e la resina lo ferma."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "樹脂と二色のマスがいっしょに登場。どちらかの色の光線は二色のマスを通りぬけ、樹脂で止まります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "송진과 두 색 칸이 함께 나와요. 두 색 중 어느 색 광선이든 두 색 칸을 지나가고, 송진에서 멈춰요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hars en tweekleurige vakjes samen: een straal in een van beide kleuren gaat door een tweekleurig vakje, en hars stopt hem."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Żywica i pola dwukolorowe razem: promień każdego z dwóch kolorów przechodzi przez pole dwukolorowe, a żywica go zatrzymuje."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resina e casas bicolores juntas: um raio de qualquer uma das duas cores atravessa a casa bicolor, e a resina o para."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kåda och tvåfärgade rutor tillsammans: en stråle i någon av de två färgerna går igenom en tvåfärgad ruta, och kåda stoppar den."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยางไม้กับช่องสองสีมาพร้อมกัน: ลำแสงสีใดสีหนึ่งในสองสีวิ่งผ่านช่องสองสีได้ ส่วนยางไม้ทำให้ลำแสงหยุด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reçine ve iki renkli kareler bir arada: iki renkten herhangi birinin ışını iki renkli kareden geçer, reçine ise onu durdurur."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смола і двоколірні клітинки разом: промінь будь-якого з двох кольорів проходить двоколірну клітинку, а смола його зупиняє."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhựa cây và ô hai màu cùng lúc: tia của một trong hai màu sẽ đi xuyên ô hai màu, còn nhựa cây chặn tia lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "树脂和双色格同时出现：两种颜色中任一种的射线都能穿过双色格，而树脂会让它停下。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "樹脂和雙色格同時出現：兩種顏色中任一種的射線都能穿過雙色格，而樹脂會讓它停下。"
+          }
+        }
+      }
+    },
+    "tut.pair.mold_tunnel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mould and tunnels together: through a tunnel a ray reaches the far end of a patch. Eat the mould in one move."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плесень и туннели вместе: через туннель луч достанет дальний край пятна. Съешь плесень одним ходом."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العفن والأنفاق معًا: عبر النفق يصل الشعاع إلى الطرف البعيد من البقعة. كُل العفن بحركة واحدة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schimmel und Tunnel zusammen: Durch einen Tunnel erreicht ein Strahl das andere Ende einer Fläche. Friss den Schimmel in einem Zug."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moho y túneles a la vez: a través de un túnel el rayo llega al otro extremo de una mancha. Cómete el moho en una sola jugada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moisissure et tunnels ensemble : par un tunnel, un rayon atteint l'autre bout d'une zone. Mange la moisissure en un seul coup."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamur dan terowongan sekaligus: lewat terowongan, sinar mencapai ujung jauh sebuah area. Habiskan jamur dalam satu langkah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muffa e tunnel insieme: attraverso un tunnel un raggio raggiunge l'altra estremità di una macchia. Mangia la muffa in una sola mossa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カビとトンネルがいっしょに登場。トンネルを通れば、光線はかたまりの反対側まで届きます。カビは1手で食べきろう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곰팡이와 터널이 함께 나와요. 터널을 지나면 광선이 덩어리 반대쪽 끝까지 닿아요. 곰팡이는 한 번에 먹으세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schimmel en tunnels samen: via een tunnel bereikt een straal het andere eind van een vlek. Eet de schimmel in één zet op."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pleśń i tunele razem: przez tunel promień dosięgnie drugiego końca plamy. Zjedz pleśń w jednym ruchu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mofo e túneis juntos: por um túnel o raio alcança a outra ponta de uma mancha. Coma o mofo em uma só jogada."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mögel och tunnlar tillsammans: genom en tunnel når en stråle andra änden av en fläck. Ät upp möglet i ett enda drag."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รากับอุโมงค์มาพร้อมกัน: ผ่านอุโมงค์แล้วลำแสงจะไปถึงปลายอีกด้านของกลุ่มรา กินราให้หมดในตาเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Küf ve tüneller bir arada: ışın tünelden geçerek bir alanın öbür ucuna ulaşır. Küfü tek hamlede ye."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цвіль і тунелі разом: через тунель промінь дістане дальній край плями. З'їж цвіль за один хід."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nấm mốc và đường hầm cùng lúc: qua đường hầm, tia vươn tới đầu kia của một mảng. Hãy ăn hết nấm mốc trong một nước đi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "霉菌和隧道同时出现：射线穿过隧道就能够到一片霉菌的另一头。要一步把霉菌吃完。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黴菌和隧道同時出現：射線穿過隧道就能碰到一片黴菌的另一頭。要一步把黴菌吃完。"
+          }
+        }
+      }
+    },
+    "tut.pair.lock_bridge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locks and two-tone cells together: you can't tap a two-tone cell, and a ray stops before a lock. Key first."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замки и двухцветные клетки вместе: на двухцветную клетку нажать нельзя, а луч останавливается перед замком. Сначала ключ."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأقفال والخانات ثنائية اللون معًا: لا يمكنك الضغط على الخانة ثنائية اللون، والشعاع يتوقف قبل القفل. المفتاح أولًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlösser und zweifarbige Felder zusammen: Ein zweifarbiges Feld kannst du nicht antippen, und ein Strahl stoppt vor einem Schloss. Erst der Schlüssel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Candados y casillas bicolor a la vez: no puedes tocar una casilla bicolor, y el rayo se detiene ante un candado. Primero la llave."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadenas et cases bicolores ensemble : impossible de toucher une case bicolore, et un rayon s'arrête devant un cadenas. La clé d'abord."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gembok dan petak dua warna sekaligus: petak dua warna tidak bisa diketuk, dan sinar berhenti di depan gembok. Kunci dulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucchetti e caselle bicolori insieme: non puoi toccare una casella bicolore, e un raggio si ferma davanti a un lucchetto. Prima la chiave."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錠と二色のマスがいっしょに登場。二色のマスはタップできず、光線は錠の手前で止まります。まずは鍵から。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자물쇠와 두 색 칸이 함께 나와요. 두 색 칸은 탭할 수 없고, 광선은 자물쇠 앞에서 멈춰요. 열쇠가 먼저예요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sloten en tweekleurige vakjes samen: op een tweekleurig vakje kun je niet tikken, en een straal stopt voor een slot. Eerst de sleutel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kłódki i pola dwukolorowe razem: pola dwukolorowego nie można dotknąć, a promień zatrzymuje się przed kłódką. Najpierw klucz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadeados e casas bicolores juntos: não dá para tocar numa casa bicolor, e o raio para antes do cadeado. Primeiro a chave."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås och tvåfärgade rutor tillsammans: du kan inte trycka på en tvåfärgad ruta, och en stråle stannar framför ett lås. Nyckeln först."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แม่กุญแจกับช่องสองสีมาพร้อมกัน: แตะช่องสองสีไม่ได้ และลำแสงหยุดก่อนถึงแม่กุญแจ เอาลูกกุญแจก่อน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitler ve iki renkli kareler bir arada: iki renkli kareye dokunamazsın, ışın da kilidin önünde durur. Önce anahtar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замки і двоколірні клітинки разом: двоколірної клітинки торкнутися не можна, а промінь зупиняється перед замком. Спершу ключ."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa và ô hai màu cùng lúc: bạn không thể chạm vào ô hai màu, và tia dừng trước ổ khóa. Chìa khóa trước đã."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁和双色格同时出现：双色格不能点击，射线会在锁前停下。先拿钥匙。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖和雙色格同時出現：雙色格無法點擊，射線會在鎖前停下。先拿鑰匙。"
+          }
+        }
+      }
+    },
+    "tut.pair.arrow_resin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrows and resin together: an arrow turns a ray, resin stops it. See which one the ray meets first."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стрелки и смола вместе: стрелка поворачивает луч, смола его останавливает. Смотри, что луч встретит первым."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسهم والراتنج معًا: السهم يحرف الشعاع والراتنج يوقفه. انظر أيّهما يلقاه الشعاع أولًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pfeile und Harz zusammen: Ein Pfeil lenkt einen Strahl um, Harz stoppt ihn. Schau, worauf der Strahl zuerst trifft."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flechas y resina a la vez: una flecha desvía el rayo y la resina lo detiene. Fíjate en cuál encuentra primero."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flèches et résine ensemble : une flèche dévie un rayon, la résine l'arrête. Regarde laquelle il rencontre en premier."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panah dan resin sekaligus: panah membelokkan sinar, resin menghentikannya. Lihat mana yang ditemui sinar lebih dulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecce e resina insieme: una freccia devia un raggio, la resina lo ferma. Guarda quale delle due incontra per prima."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "矢印と樹脂がいっしょに登場。矢印は光線を曲げ、樹脂は止めます。光線がどちらに先に当たるか見よう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화살표와 송진이 함께 나와요. 화살표는 광선을 꺾고 송진은 멈춰요. 광선이 어느 쪽을 먼저 만나는지 보세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pijlen en hars samen: een pijl buigt een straal af, hars stopt hem. Kijk wat de straal het eerst tegenkomt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strzałki i żywica razem: strzałka skręca promień, żywica go zatrzymuje. Sprawdź, na co promień trafi najpierw."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setas e resina juntas: a seta desvia o raio e a resina o para. Veja qual das duas o raio encontra primeiro."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilar och kåda tillsammans: en pil vänder en stråle, kåda stoppar den. Se vilken strålen möter först."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลูกศรกับยางไม้มาพร้อมกัน: ลูกศรเปลี่ยนทิศลำแสง ยางไม้ทำให้หยุด ดูว่าลำแสงจะเจออะไรก่อน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oklar ve reçine bir arada: ok ışını döndürür, reçine durdurur. Işının önce hangisine rastladığına bak."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стрілки і смола разом: стрілка повертає промінь, смола його зупиняє. Дивись, що промінь зустріне першим."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mũi tên và nhựa cây cùng lúc: mũi tên đổi hướng tia, nhựa cây chặn tia lại. Hãy xem tia gặp cái nào trước."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "箭头和树脂同时出现：箭头让射线转向，树脂让它停下。看清射线先碰到哪一个。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "箭頭和樹脂同時出現：箭頭讓射線轉向，樹脂讓它停下。看清射線先碰到哪一個。"
+          }
+        }
+      }
+    },
+    "tut.pair.lock_tunnel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locks and tunnels together: the key may lie beyond a tunnel. Send a ray into the hole to open the lock."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замки и туннели вместе: ключ может лежать за туннелем. Отправь луч в нору, чтобы открыть замок."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأقفال والأنفاق معًا: قد يكون المفتاح خلف نفق. أرسل شعاعًا إلى الفتحة لتفتح القفل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlösser und Tunnel zusammen: Der Schlüssel kann hinter einem Tunnel liegen. Schick einen Strahl ins Loch, um das Schloss zu öffnen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Candados y túneles a la vez: la llave puede estar al otro lado de un túnel. Manda un rayo por el agujero para abrir el candado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadenas et tunnels ensemble : la clé peut se trouver au-delà d'un tunnel. Envoie un rayon dans le trou pour ouvrir le cadenas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gembok dan terowongan sekaligus: kuncinya bisa berada di seberang terowongan. Kirim sinar ke lubang untuk membuka gembok."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucchetti e tunnel insieme: la chiave può trovarsi oltre un tunnel. Manda un raggio nel buco per aprire il lucchetto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錠とトンネルがいっしょに登場。鍵はトンネルの先にあるかもしれません。光線を穴に送って錠を開けよう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자물쇠와 터널이 함께 나와요. 열쇠가 터널 너머에 있을 수 있어요. 광선을 구멍으로 보내 자물쇠를 여세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sloten en tunnels samen: de sleutel kan achter een tunnel liggen. Stuur een straal het gat in om het slot te openen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kłódki i tunele razem: klucz może leżeć za tunelem. Wyślij promień do dziury, żeby otworzyć kłódkę."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadeados e túneis juntos: a chave pode estar do outro lado de um túnel. Mande um raio pelo buraco para abrir o cadeado."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås och tunnlar tillsammans: nyckeln kan ligga bortom en tunnel. Skicka en stråle ner i hålet för att öppna låset."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แม่กุญแจกับอุโมงค์มาพร้อมกัน: ลูกกุญแจอาจอยู่อีกฝั่งของอุโมงค์ ส่งลำแสงลงรูเพื่อเปิดแม่กุญแจ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitler ve tüneller bir arada: anahtar bir tünelin ötesinde olabilir. Kilidi açmak için ışını deliğe gönder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замки й тунелі разом: ключ може лежати за тунелем. Відправ промінь в отвір, щоб відкрити замок."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa và đường hầm cùng lúc: chìa khóa có thể nằm bên kia đường hầm. Hãy đưa tia vào lỗ để mở khóa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁和隧道同时出现：钥匙可能在隧道的另一头。把射线送进洞里来开锁。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖和隧道同時出現：鑰匙可能在隧道的另一頭。把射線送進洞裡來開鎖。"
+          }
+        }
+      }
+    },
+    "gh.seed_today_go": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seed of the day →"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Семечко дня →"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بذرة اليوم ←"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samen des Tages →"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semilla del día →"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graine du jour →"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benih hari ini →"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seme del giorno →"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の種 →"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘의 씨앗 →"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaadje van de dag →"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasionko dnia →"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semente do dia →"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagens frö →"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมล็ดประจำวัน →"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günün tohumu →"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Насінинка дня →"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hạt giống hôm nay →"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日种子 →"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日種子 →"
+          }
+        }
+      }
+    },
+    "a11y.get_more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get more"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пополнить"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احصل على المزيد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr holen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conseguir más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En obtenir plus"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambah"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottieni altro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "補充する"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 받기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meer halen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdobądź więcej"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conseguir mais"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skaffa fler"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รับเพิ่ม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha fazla al"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поповнити"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhận thêm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取更多"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得更多"
+          }
+        }
+      }
+    },
+    "a11y.stars": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stars: %ld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звёзд: %ld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النجوم: %ld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sterne: %ld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estrellas: %ld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étoiles : %ld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bintang: %ld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stelle: %ld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星：%ld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별: %ld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sterren: %ld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gwiazdki: %ld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estrelas: %ld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärnor: %ld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดาว: %ld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yıldız: %ld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зірок: %ld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao: %ld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星星：%ld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星星：%ld"
+          }
+        }
+      }
+    },
+    "a11y.charges": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charges: %ld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зарядов: %ld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشحنات: %ld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladungen: %ld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargas: %ld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charges : %ld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muatan: %ld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cariche: %ld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャージ：%ld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "충전: %ld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladingen: %ld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ładunki: %ld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargas: %ld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laddningar: %ld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชาร์จ: %ld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şarj: %ld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зарядів: %ld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lượt dùng: %ld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次数：%ld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次數：%ld"
+          }
+        }
+      }
+    },
+    "a11y.in_stock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In stock: %ld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В запасе: %ld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في المخزون: %ld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Vorrat: %ld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En reserva: %ld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En stock : %ld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stok: %ld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In scorta: %ld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所持数：%ld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보유: %ld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op voorraad: %ld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W zapasie: %ld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em estoque: %ld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I lager: %ld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มีอยู่: %ld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stokta: %ld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У запасі: %ld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang có: %ld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "库存：%ld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "庫存：%ld"
+          }
+        }
+      }
+    },
+    "a11y.coins_amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coins: %ld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Монеты: %ld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العملات: %ld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Münzen: %ld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monedas: %ld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pièces : %ld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koin: %ld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monete: %ld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コイン：%ld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코인: %ld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Munten: %ld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monety: %ld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moedas: %ld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mynt: %ld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เหรียญ: %ld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altın: %ld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Монети: %ld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xu: %ld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金币：%ld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金幣：%ld"
+          }
+        }
+      }
+    },
+    "a11y.card_locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card not found yet"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта ещё не открыта"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البطاقة لم تُكتشف بعد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte noch nicht gefunden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carta aún sin descubrir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte pas encore trouvée"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartu belum ditemukan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carta non ancora trovata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ見つけていないカード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 찾지 못한 카드"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaart nog niet gevonden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta jeszcze nieodkryta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carta ainda não encontrada"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kortet är inte hittat än"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่พบการ์ดใบนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kart henüz bulunmadı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картку ще не відкрито"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa tìm thấy thẻ này"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未获得的卡牌"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未獲得的卡牌"
+          }
+        }
+      }
+    },
+    "a11y.colors_left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cells left by colour"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось клеток по цветам"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخانات المتبقية حسب اللون"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übrige Felder nach Farbe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casillas restantes por color"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cases restantes par couleur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sisa petak per warna"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caselle rimaste per colore"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色ごとの残りマス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "색깔별 남은 칸"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resterende vakjes per kleur"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozostałe pola według koloru"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casas restantes por cor"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutor kvar per färg"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ช่องที่เหลือแยกตามสี"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renge göre kalan kareler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залишилось клітинок за кольорами"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số ô còn lại theo màu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各颜色剩余格数"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各顏色剩餘格數"
           }
         }
       }

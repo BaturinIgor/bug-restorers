@@ -147,7 +147,11 @@ struct SquadSlot: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel(Text("\(species.displayName) \(charges)"))
+        // VoiceOver (round 14): name, charges, the rule as a hint, the chosen bug marked as selected.
+        .accessibilityLabel(Text(species.displayName))
+        .accessibilityValue(Text(LF("a11y.charges", charges)))
+        .accessibilityHint(Text(L(species.ruleKey)))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -220,6 +224,9 @@ struct BoosterBar: View {
             }
         }
         .accessibilityLabel(Text(b.displayName))
+        .accessibilityValue(Text(free ? L("game.free")
+                                 : (count > 0 ? LF("a11y.in_stock", count) : LF("a11y.coins_amount", b.priceCoins))))
+        .accessibilityHint(Text(L(b.ruleKey)))
     }
 }
 

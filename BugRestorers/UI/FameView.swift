@@ -70,12 +70,14 @@ struct FamePlaque: View {
             }
             if let label {
                 Text(label)
-                    .font(Theme.font(size * (label.count > 2 ? 0.26 : 0.36), .heavy))
+                    // Round 14: never under 12 pt on the small home badge (was 8.8 pt for "50+1").
+                    .font(Theme.font(max(12, size * (label.count > 2 ? 0.26 : 0.36)), .heavy))
                     .monospacedDigit()
                     .foregroundColor(art ? Color(hex: "#5A2A12") : .white)
                     .shadow(color: art ? .white.opacity(0.6) : .black.opacity(0.6), radius: 0, x: 0, y: art ? 1 : 2)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.75)
+                    .allowsTightening(true)
                     .frame(width: size * 0.5)
                     // the cream circle sits a little above the ribbon
                     .offset(y: art ? -size * 0.03 : 0)
@@ -162,15 +164,18 @@ struct FameView: View {
                                 Text(LF("fame.level", fame.level))
                                     .font(Theme.heading(22))
                                     .foregroundColor(Theme.ink)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.8)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityAddTraits(.isHeader)
                                 HStack(spacing: 6) {
                                     FameMedal(tier: fame.tier, size: 30)
                                     Text(L(fame.tier.titleKey))
                                         .font(Theme.font(15, .heavy))
                                         .foregroundColor(Theme.inkSoft)
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.6)
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.8)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                             Spacer(minLength: 0)
@@ -210,9 +215,11 @@ struct FameView: View {
                                 Text(L("fame.next_rewards"))
                                     .font(Theme.heading(17))
                                     .foregroundColor(Theme.ink)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
-                                HStack(spacing: 8) {
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.8)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                HStack(spacing: 6) {
                                     ForEach(next) { item in rewardTile(item) }
                                 }
                                 .fixedSize(horizontal: false, vertical: true)
@@ -239,7 +246,7 @@ struct FameView: View {
                                     .lineLimit(2)
                                     .multilineTextAlignment(.center)
                                     .fixedSize(horizontal: false, vertical: true)
-                                HStack(spacing: 8) {
+                                HStack(spacing: 6) {
                                     ForEach(ready, id: \.self) { l in
                                         CompactRewardTile(caption: LF("fame.level", l), reward: fame.levelReward(l),
                                                           highlighted: true)
@@ -250,20 +257,25 @@ struct FameView: View {
                             .frame(maxWidth: .infinity)
                             .creamPanel()
                         }
-                        PrimaryButton(claimTitle, art: "ui_chest_gold", kind: .green, fullWidth: true) {
-                            guard fame.hasClaimable else { Haptics.shared.warning(); return }
-                            let r = fame.claimAll()
-                            Haptics.shared.success()
-                            SoundEngine.shared.play(.sparkle)
-                            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { claimed = r }
-                            burst += 1
-                        }
-                        .juicePulse(true, amount: 0.03)
-                        .padding(.horizontal, 12)
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 16)
+            }
+            // Round 14: the Claim button is pinned under the scroll, so on iPhone SE (where the panels do
+            // not fit one screen) it is visible without scrolling.
+            if fame.hasClaimable {
+                PrimaryButton(claimTitle, art: "ui_chest_gold", kind: .green, fullWidth: true) {
+                    guard fame.hasClaimable else { Haptics.shared.warning(); return }
+                    let r = fame.claimAll()
+                    Haptics.shared.success()
+                    SoundEngine.shared.play(.sparkle)
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { claimed = r }
+                    burst += 1
+                }
+                .juicePulse(true, amount: 0.03)
+                .padding(.horizontal, 28)
+                .padding(.bottom, 10)
             }
         }
         .frame(maxWidth: 640)

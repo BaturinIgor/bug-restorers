@@ -35,6 +35,8 @@ enum TutorialOverlay {
         case "frame": return "tut.frame"
         case "varnish": return "tut.varnish"
         case _ where mechanics201.contains(m): return "tut.\(m)"
+        // Round 14: first level of a 501+ mechanic-pair block ("lock+arrow" -> tut.pair.lock_arrow).
+        case _ where MechanicPair.tutorialKey(m) != nil: return MechanicPair.tutorialKey(m)
         default: return nil
         }
     }

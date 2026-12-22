@@ -43,7 +43,8 @@ struct AchievementsView: View {
                         categoryTabs
 
                         // Review r10: one fixed tile height for every tile, a short last row centred.
-                        AchievementGridLayout(columns: 3, spacing: 10) {
+                        // Round 14: 8 pt gaps (wider tiles on iPhone SE) and no lone tile in the last row.
+                        AchievementGridLayout(columns: 3, spacing: 8) {
                             ForEach(shown, id: \.rawValue) { a in
                                 cell(a, reward: gameCenter.rewardGems(a))
                             }
@@ -55,8 +56,8 @@ struct AchievementsView: View {
                                       count: AchievementCategory.allCases.count)
 
                         if gameCenter.isAuthenticated {
-                            PrimaryButton("Game Center", systemImage: "gamecontroller.fill", art: "medal_trophy", kind: .secondary,
-                                          fullWidth: true, fontSize: 16) {
+                            // Cream pill: the grey secondary pill read as a disabled button (round 14).
+                            CreamButton("Game Center", art: "medal_trophy", fullWidth: true, fontSize: 16) {
                                 gameCenter.showAchievements()
                             }
                         }
@@ -108,7 +109,7 @@ struct AchievementsView: View {
                             Text(c.title)
                                 .font(Theme.font(13, .heavy))
                                 .lineLimit(1)
-                                .minimumScaleFactor(0.75)
+                                .minimumScaleFactor(0.93)   // 12 pt floor
                             Text("\(done)/\(list.count)")
                                 .font(Theme.display(12))
                                 .monospacedDigit()
@@ -175,47 +176,63 @@ struct AchievementsView: View {
             detail = a
         } label: {
             VStack(spacing: 4) {
-                medal(a, unlocked: unlocked, size: 58)
+                // An earned medal is bigger and takes the room of the progress bar (the tile used to end in
+                // an empty strip where the bar and the reward had been).
+                medal(a, unlocked: unlocked, size: unlocked ? 70 : 58)
                     .overlay(alignment: .bottomTrailing) {
                         if unlocked {
                             SymbolArt("checkmark.seal.fill", art: "ui_badge_check", size: 16, color: Theme.green)
-                                .offset(x: 4, y: 2)
+                                .offset(x: 2, y: 0)
                         }
                     }
-                // One-word titles ("Meesterrestaurateur") shrink on one line instead of breaking mid-word.
+                    .accessibilityHidden(true)
+                // 12 pt, never smaller. Long one-word titles carry soft hyphens in the catalog
+                // ("Meester-restaurateur"), so they wrap instead of shrinking.
                 Text(L(a.titleKey))
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)
-                    .labelLines(L(a.titleKey))
+                    .readableLines(L(a.titleKey), minScale: 1)
                     .frame(height: 32)
                 if unlocked {
-                    Color.clear.frame(height: 17)
+                    Text(L("ach.earned"))
+                        .font(Theme.font(12, .heavy))
+                        .foregroundColor(Theme.greenDark)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 8)
+                        .frame(height: 20)
+                        .background(Capsule().fill(Color.white.opacity(0.6)))
+                        .frame(height: 27)
                 } else {
                     KitProgressBar(value: Double(p) / Double(max(1, a.target)), fill: .green, height: 17, label: "\(p)/\(a.target)")
-                }
-                if reward > 0 && !unlocked {
-                    HStack(spacing: 3) {
-                        GemIcon(size: 16)
-                        Text("+\(reward)").font(Theme.display(15)).foregroundColor(Theme.ink)
+                    if reward > 0 {
+                        HStack(spacing: 3) {
+                            GemIcon(size: 16)
+                            Text("+\(reward)").font(Theme.display(15)).foregroundColor(Theme.ink)
+                        }
+                        .frame(height: 18)
+                    } else {
+                        Color.clear.frame(height: 18)
                     }
-                    .frame(height: 18)
-                } else {
-                    Color.clear.frame(height: 18)
                 }
             }
-            // Review 12 (SE): "Коллекционер" ran onto the painted rim at 6 pt.
-            .padding(.horizontal, 9)
-            .padding(.vertical, 8)
+            // The thin rim is 11 pt: the text column clears it on both sides.
+            .padding(.horizontal, 11)
+            .padding(.vertical, 10)
             // Fills the height the grid gives every tile (all tiles one height).
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Painted tiles (gold panel when earned) instead of flat cream cards.
             .background(TodayTileBackground(art: unlocked ? "panel_gold" : "ui_reward_tile",
-                                            fallback: unlocked ? Theme.goldLight : Theme.cream))
+                                            fallback: unlocked ? Theme.goldLight : Theme.cream,
+                                            rewardTileScale: TodayTileBackground.thinRim))
             .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        // Pressing a tile answers (it opens the description): the tiles used to look like static pictures.
+        .buttonStyle(TodayPressStyle())
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     /// The description and full progress of one achievement (kept off the grid so it stays uncluttered).
@@ -263,30 +280,43 @@ struct AchievementGridLayout: Layout {
         subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }.max() ?? 0
     }
 
+    /// How many tiles each row holds. Full rows of `columns`; a single tile never stands alone in the last
+    /// row: one tile moves down from the row above (7 -> 3, 2, 2; 4 -> 2, 2).
+    static func rowSizes(count: Int, columns: Int) -> [Int] {
+        let cols = max(1, columns)
+        guard count > 0 else { return [] }
+        var rows = Array(repeating: cols, count: count / cols)
+        let rest = count % cols
+        if rest > 0 { rows.append(rest) }
+        if rest == 1, cols > 2, rows.count >= 2 {
+            rows[rows.count - 2] = cols - 1
+            rows[rows.count - 1] = 2
+        }
+        return rows
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let total = proposal.width ?? (CGFloat(max(1, columns)) * 110 + spacing * CGFloat(max(0, columns - 1)))
         let w = cellWidth(total)
         let h = cellHeight(subviews, width: w)
-        let cols = max(1, columns)
-        let rows = (subviews.count + cols - 1) / cols
+        let rows = Self.rowSizes(count: subviews.count, columns: columns).count
         let height = rows > 0 ? CGFloat(rows) * h + CGFloat(rows - 1) * spacing : 0
         return CGSize(width: total, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let cols = max(1, columns)
         let w = cellWidth(bounds.width)
         let h = cellHeight(subviews, width: w)
-        let count = subviews.count
-        for (i, s) in subviews.enumerated() {
-            let row = i / cols
-            let col = i % cols
-            let inRow = min(cols, count - row * cols)
+        var index = 0
+        for (row, inRow) in Self.rowSizes(count: subviews.count, columns: columns).enumerated() {
             let rowWidth = CGFloat(inRow) * w + CGFloat(max(0, inRow - 1)) * spacing
             let x0 = bounds.minX + (bounds.width - rowWidth) / 2
-            let x = x0 + CGFloat(col) * (w + spacing)
             let y = bounds.minY + CGFloat(row) * (h + spacing)
-            s.place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(width: w, height: h))
+            for col in 0..<inRow where index < subviews.count {
+                subviews[index].place(at: CGPoint(x: x0 + CGFloat(col) * (w + spacing), y: y), anchor: .topLeading,
+                                      proposal: ProposedViewSize(width: w, height: h))
+                index += 1
+            }
         }
     }
 }

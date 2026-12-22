@@ -91,8 +91,18 @@ struct BoosterCircle: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(booster.displayName))
+            // VoiceOver (round 14): what the small label under the button shows (free / stock / price).
+            .accessibilityValue(Text(a11yValue))
+            .accessibilityHint(Text(L(booster.ruleKey)))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { if enabled { action() } }
+    }
+
+    @MainActor private var a11yValue: String {
+        if free { return L("game.free") }
+        if count > 0 { return LF("a11y.in_stock", count) }
+        if Economy.shared.canBuyWithCoins(booster) { return LF("a11y.coins_amount", booster.priceCoins) }
+        return LF("gems.price_a11y", Economy.shared.boosterPriceGems(booster))
     }
 
     private var circle: some View {
@@ -136,7 +146,8 @@ struct BoosterCircle: View {
         }
         .font(Theme.font(12, .heavy))
         .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        // 12 pt and never smaller: the capsule sizes to its text (it overlaps the 58 pt circle's edge anyway).
+        .fixedSize()
         .foregroundColor(.white)
         .padding(.horizontal, 6)
         .padding(.vertical, 2)

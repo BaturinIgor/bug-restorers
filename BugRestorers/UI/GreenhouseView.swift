@@ -48,6 +48,7 @@ struct GreenhouseView: View {
             ZStack {
                 VStack(spacing: compact ? 8 : 12) {
                     header
+                    counters
                     herbariumBar
                     TimelineView(.animation(minimumInterval: 1, paused: !hasGrowing)) { tl in
                         grid(width: min(geo.size.width - 32, 520), compact: compact, now: tl.date)
@@ -137,37 +138,80 @@ struct GreenhouseView: View {
                 .shadow(color: .black.opacity(0.8), radius: 0, x: 0, y: 2)
                 .shadow(color: .black.opacity(0.6), radius: 3, x: 0, y: 0)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.75)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 4)
                 .background(Capsule().fill(Color.black.opacity(0.5)))
                 .overlay(Capsule().strokeBorder(Theme.goldFrameGradient, lineWidth: 1.2))
+                .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
-            HStack(spacing: 6) {
-                counter(.nectar, gh.state.nectar).ghFrame("nectar")
-                    .infoTip(L("tip.nectar"), title: L("gh.nectar"), id: "gh_nectar")
-                counter(.petal, gh.state.petals).ghFrame("petals")
-                    .infoTip(L("tip.petals"), title: L("gh.petals"), id: "gh_petals")
-            }
+            // Balances the close button, so the title stays centred (the counters moved to their own row).
+            Color.clear.frame(width: 40, height: 40).accessibilityHidden(true)
         }
     }
 
+    /// Round 14: the two counters have names. They used to be two bare numbers next to the title and nobody
+    /// knew which was nectar and which was petals; now a row of two equal pills "icon, name, number".
+    private var counters: some View {
+        HStack(spacing: 8) {
+            counter(.nectar, gh.state.nectar).ghFrame("nectar")
+                .infoTip(L("tip.nectar"), title: L("gh.nectar"), id: "gh_nectar")
+            counter(.petal, gh.state.petals).ghFrame("petals")
+                .infoTip(L("tip.petals"), title: L("gh.petals"), id: "gh_petals")
+        }
+        // Both pills share the height of the taller one (a long name takes two lines on iPhone SE).
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func counter(_ k: GHIcon.Kind, _ n: Int) -> some View {
-        HStack(spacing: 3) {
+        let name = k == .nectar ? L("gh.nectar") : L("gh.petals")
+        return HStack(spacing: 4) {
             GHIcon(kind: k, size: 20)
+            // 12 pt, never smaller and never "…": "Taç yaprakları" / "Blüten-blätter" wrap to a second line.
+            Text(name)
+                .font(Theme.font(12, .heavy))
+                .foregroundColor(Theme.textOnDark)
+                .lineLimit(ReadableLines.breakable(name) ? 2 : 1)
+                .multilineTextAlignment(.leading)
+                .allowsTightening(true)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
             Text("\(n)")
                 .font(Theme.display(15))
                 .monospacedDigit()
                 .foregroundColor(.white)
                 .lineLimit(1)
                 .fixedSize()
+                .layoutPriority(1)
         }
-        .padding(.horizontal, 8)
-        .frame(height: 30)
-        .background(Capsule().fill(Color.black.opacity(0.45)))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, minHeight: 30, maxHeight: .infinity)
+        .background(Capsule().fill(Color.black.opacity(0.5)))
         .overlay(Capsule().strokeBorder(Theme.goldFrameGradient, lineWidth: 1.2))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(k == .nectar ? L("gh.nectar") : L("gh.petals")): \(n)"))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(name))
+        .accessibilityValue(Text("\(n)"))
+    }
+
+    // MARK: Seeds
+
+    /// Free seeds in the pouch (all plants).
+    private var freeSeedsTotal: Int { gh.state.seeds.values.reduce(0, +) }
+
+    /// Round 14: with no seed in the pouch and today's free seed not taken yet, the first empty pot offers it
+    /// right there ("Seed of the day ->") instead of sending the player to look for the tile at the bottom.
+    private var offersSeedOfDay: Bool { freeSeedsTotal == 0 && gh.dailyGiftAvailable }
+
+    private enum PulseTarget { case pot, gift, exchange, none }
+
+    /// One pulsing element on the screen: the first empty pot, else the free seed tile, else the exchange tile.
+    private var pulseTarget: PulseTarget {
+        if reduceMotion { return .none }
+        if firstEmpty != nil { return .pot }
+        if gh.dailyGiftAvailable { return .gift }
+        if gh.config.petalPacks.contains(where: { gh.state.petals >= $0.petals }) { return .exchange }
+        return .none
     }
 
     // MARK: Herbarium bar
@@ -194,7 +238,7 @@ struct GreenhouseView: View {
                             .font(Theme.heading(16))
                             .foregroundColor(.white)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)   // shrinks next to the reward note instead of "Herba…"
+                            .minimumScaleFactor(0.75)   // shrinks next to the reward note instead of "Herba…"
                         Spacer(minLength: 4)
                         if let m = gh.nextMilestone {
                             let note = LF("gh.next_reward", m.pages)
@@ -298,14 +342,19 @@ struct GreenhouseView: View {
                             if p.tier >= 4 { GHVisitorBug(size: size * 0.24).offset(y: -size * 0.78) }
                         }
                     } else {
-                        // Painted plus only (review round 12: no code-drawn green circle / SF glyph).
-                        KitImage(name: "ui_round_plus")
-                            .frame(width: size * 0.34, height: size * 0.34)
+                        // Round 14: the painted seed over an empty pot says what goes there; the painted plus
+                        // (review round 12) stays as its badge.
+                        emptyPotMark(size: size)
                             .offset(y: -size * 0.42)
-                            .juicePulse(i == firstEmpty && !reduceMotion, amount: 0.05, period: 1.4)
+                            .juicePulse(i == firstEmpty && pulseTarget == .pot, amount: 0.05, period: 1.4)
                     }
-                    statusPill(i, plot: plot, plant: p, ready: ready, now: now, width: size * 0.74)
-                        .offset(y: size * 0.04)
+                    if p == nil, i == firstEmpty, offersSeedOfDay {
+                        seedOfDayPill(width: size * 0.92)
+                            .offset(y: size * 0.04)
+                    } else {
+                        statusPill(i, plot: plot, plant: p, ready: ready, now: now, width: size * 0.74)
+                            .offset(y: size * 0.04)
+                    }
                     if watering == i {
                         GHWateringCan(size: size * 0.42)
                             .offset(x: size * 0.18, y: -size * 0.7)
@@ -324,6 +373,39 @@ struct GreenhouseView: View {
     }
 
     private var firstEmpty: Int? { gh.plots.firstIndex { $0.isEmpty } }
+
+    /// Seed (gh_icon_seed) with the painted plus as a corner badge; the plus alone when the seed art is missing.
+    @ViewBuilder private func emptyPotMark(size: CGFloat) -> some View {
+        if UIKitArt.has("gh_icon_seed") {
+            KitImage(name: "gh_icon_seed")
+                .frame(width: size * 0.3, height: size * 0.36)
+                .shadow(color: .black.opacity(0.35), radius: 2, y: 2)
+                .overlay(alignment: .bottomTrailing) {
+                    KitImage(name: "ui_round_plus")
+                        .frame(width: size * 0.2, height: size * 0.2)
+                        .directionalOffset(x: size * 0.1, y: size * 0.03)
+                }
+        } else {
+            KitImage(name: "ui_round_plus")
+                .frame(width: size * 0.34, height: size * 0.34)
+        }
+    }
+
+    /// "Seed of the day ->" under the first empty pot: 12 pt, two lines when the phrase is long, one fixed width.
+    private func seedOfDayPill(width: CGFloat) -> some View {
+        Text(L("gh.seed_today_go"))
+            .font(Theme.display(12))
+            .foregroundColor(.white)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .frame(width: width)
+            .frame(minHeight: 22)
+            .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Theme.greenDark))
+            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Theme.goldLight.opacity(0.9), lineWidth: 1))
+    }
 
     /// One fixed width for every state (time ticking, "Harvest", "Plant"): the pill never resizes under the pot.
     @ViewBuilder private func statusPill(_ i: Int, plot: GreenhousePlot, plant: GreenhousePlant?, ready: Bool, now: Date,
@@ -414,7 +496,7 @@ struct GreenhouseView: View {
     private var bottomRow: some View {
         HStack(spacing: 8) {
             bottomTile(art: "gh_seed_gift", symbol: "gift.fill", title: L("gh.daily_gift"),
-                       active: gh.dailyGiftAvailable) {
+                       active: gh.dailyGiftAvailable, pulses: pulseTarget == .gift) {
                 if let p = gh.claimDailyGift() {
                     SoundEngine.shared.play(.packOpen)
                     Haptics.shared.success()
@@ -428,7 +510,8 @@ struct GreenhouseView: View {
                 withAnimation(.spring(response: 0.3)) { sheet = .herbarium }
             }
             bottomTile(art: "gh_icon_petal", symbol: "camera.macro", title: L("gh.exchange"),
-                       active: gh.config.petalPacks.contains { gh.state.petals >= $0.petals }) {
+                       active: gh.config.petalPacks.contains { gh.state.petals >= $0.petals },
+                       pulses: pulseTarget == .exchange) {
                 withAnimation(.spring(response: 0.3)) { sheet = .petals }
             }
             // IAP greenhouse_kit: only once the App Store returned the product.
@@ -441,7 +524,8 @@ struct GreenhouseView: View {
         }
     }
 
-    private func bottomTile(art: String, symbol: String, title: String, active: Bool, action: @escaping () -> Void) -> some View {
+    private func bottomTile(art: String, symbol: String, title: String, active: Bool, pulses: Bool = false,
+                            action: @escaping () -> Void) -> some View {
         Button {
             SoundEngine.shared.play(.click)
             Haptics.shared.tap()
@@ -468,7 +552,8 @@ struct GreenhouseView: View {
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(active ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Color.white.opacity(0.25)), lineWidth: active ? 2 : 1))
             .overlay(alignment: .topTrailing) { if active { BadgeMark(value: .dot).offset(x: 3, y: -3) } }
-            .juicePulse(active && !reduceMotion, amount: 0.03, period: 1.5)
+            // Round 14: at most one pulsing element on the screen (`pulseTarget`); the dot still marks the tile.
+            .juicePulse(active && pulses, amount: 0.03, period: 1.5)
         }
         .buttonStyle(.plain)
     }
@@ -480,6 +565,15 @@ struct GreenhouseView: View {
         if gh.isReady(i) {
             harvest(i)
         } else if gh.plots[i].isEmpty {
+            if i == firstEmpty, offersSeedOfDay, let gift = gh.claimDailyGift() {
+                // "Seed of the day ->": take today's free seed and open the picker on its tier, ready to plant.
+                SoundEngine.shared.play(.packOpen)
+                Haptics.shared.success()
+                show(LF("gh.gift_claimed", L(gift.nameKey)))
+                seedTier = gift.tier
+                withAnimation(.spring(response: 0.3)) { sheet = .seeds(i) }
+                return
+            }
             seedTier = (1...GreenhouseCatalog.tiers).last { gh.isTierOpen($0) } ?? 1
             SoundEngine.shared.play(.click)
             withAnimation(.spring(response: 0.3)) { sheet = .seeds(i) }
@@ -535,7 +629,10 @@ struct GreenhouseView: View {
     private func close() { withAnimation(.easeOut(duration: 0.2)) { sheet = nil } }
 
     private func a11y(_ i: Int, plant: GreenhousePlant?, ready: Bool) -> String {
-        guard let plant else { return LF("gh.a11y_empty", i + 1) }
+        guard let plant else {
+            if i == firstEmpty, offersSeedOfDay { return "\(LF("gh.a11y_empty", i + 1)), \(L("gh.daily_gift"))" }
+            return LF("gh.a11y_empty", i + 1)
+        }
         return "\(L(plant.nameKey)), \(ready ? L("gh.harvest") : TimeFormat.short(Int(gh.secondsLeft(i))))"
     }
 
@@ -730,7 +827,7 @@ struct GHSeedPicker: View {
             .frame(maxWidth: .infinity)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.55)))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.goldDark.opacity(0.5), lineWidth: 1))
-            .opacity(afford ? 1 : 0.6)
+            .mutedWhen(!afford)
         }
         .buttonStyle(GHPressStyle())
         .accessibilityLabel(Text(L(p.nameKey)))
@@ -967,8 +1064,8 @@ struct GHActionRow<Icon: View, Price: View>: View {
                             .frame(width: 76)
                     }
                     .buttonStyle(BulgeButtonStyle(kind: kind, fullWidth: false, fontSize: 16))
-                    .saturation(enabled ? 1 : 0)
-                    .opacity(enabled ? 1 : 0.6)
+                    // Round 14: same pill, toned down (a grey pill read as broken).
+                    .mutedWhen(!enabled)
                     .disabled(!enabled && !tappableWhenOff)
                     .fixedSize()
                 }
