@@ -6,6 +6,7 @@ Commands:
   bundle        - registers BUNDLE_ID (explicit, iOS) if missing and enables Game Center + iCloud
   meta_show     - store listing: version state, locales present, text lengths
   meta_push [locales] - l10n/appstore_metadata.json -> appInfo + version localizations (never submits)
+  event <name>         - In-App Event draft from store/event/<name>.json (texts, dates, card + page art); no submit
   promo_push [locales] - promotional text only -> the live version (and the editable one); needs no review
   shots_push [locales] - $SHOTS_DIR/<locale>/<APP_IPHONE_67|APP_IPAD_PRO_3GEN_129>/*.png -> screenshot sets (replaces)
   review_prep   - App Review notes, demoAccountRequired=false, copyright (contact untouched)
@@ -1077,15 +1078,74 @@ def cmd_app_avail(confirm=None):
         call2("POST", "/v2/appAvailabilities", body)
         say(f"- app made available in {len(terr)} territories")
 
+def _upload_asset(kind, rel_name, rel_type, rel_id, path, extra):
+    import hashlib
+    data = open(path, "rb").read()
+    a = {"fileName": os.path.basename(path), "fileSize": len(data)}; a.update(extra)
+    x = call("POST", f"/{kind}", {"data": {"type": kind, "attributes": a,
+        "relationships": {rel_name: {"data": {"type": rel_type, "id": rel_id}}}}})["data"]
+    for op in x["attributes"].get("uploadOperations") or []:
+        hdr = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
+        up = requests.request(op["method"], op["url"], data=data[op["offset"]: op["offset"] + op["length"]], headers=hdr, timeout=120)
+        if up.status_code >= 400: raise RuntimeError(f"upload -> {up.status_code}")
+    at = {"uploaded": True}
+    if kind != "appEventScreenshots": at["sourceFileChecksum"] = hashlib.md5(data).hexdigest()
+    call("PATCH", f"/{kind}/{x['id']}", {"data": {"type": kind, "id": x["id"], "attributes": at}})
+    return x["id"]
+
+def cmd_event(name=None):
+    name = name or "winter"
+    """In-App Event from store/event/<name>.json (+ card/detail images): creates or updates it, all locales, media.
+    Never submits: the event stays a draft until it is sent to App Review."""
+    root = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "store", "event")
+    cfg = json.load(open(os.path.join(root, f"{name}.json"), encoding="utf-8"))
+    aid = app_id()
+    ev = next((e for e in paged(f"/v1/apps/{aid}/appEvents") if e["attributes"].get("referenceName") == cfg["referenceName"]), None)
+    sched = [{"territories": territories(), "publishStart": cfg["publishStart"], "eventStart": cfg["eventStart"], "eventEnd": cfg["eventEnd"]}]
+    attrs = {"referenceName": cfg["referenceName"], "badge": cfg["badge"], "purpose": cfg["purpose"], "priority": "HIGH",
+             "primaryLocale": "en-US", "territorySchedules": sched}
+    if ev:
+        call("PATCH", f"/appEvents/{ev['id']}", {"data": {"type": "appEvents", "id": ev["id"], "attributes": attrs}})
+        say(f"- event {ev['id']} updated ({ev['attributes'].get('eventState')})")
+    else:
+        ev = call("POST", "/appEvents", {"data": {"type": "appEvents", "attributes": attrs,
+            "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
+        say(f"- event {ev['id']} created")
+    have = {l["attributes"]["locale"]: l for l in paged(f"/v1/appEvents/{ev['id']}/localizations")}
+    for loc, (nm, short, long_) in cfg["texts"].items():
+        try:
+            a = {"name": nm, "shortDescription": short, "longDescription": long_}
+            if loc in have:
+                lid = have[loc]["id"]
+                call("PATCH", f"/appEventLocalizations/{lid}", {"data": {"type": "appEventLocalizations", "id": lid, "attributes": a}})
+            else:
+                a["locale"] = loc
+                lid = call("POST", "/appEventLocalizations", {"data": {"type": "appEventLocalizations", "attributes": a,
+                    "relationships": {"appEvent": {"data": {"type": "appEvents", "id": ev["id"]}}}}})["data"]["id"]
+            got = set()
+            for x in paged(f"/v1/appEventLocalizations/{lid}/appEventScreenshots"):
+                st = ((x["attributes"].get("assetDeliveryState") or {}).get("state"))
+                if st in ("COMPLETE", "UPLOAD_COMPLETE"): got.add(x["attributes"].get("appEventAssetType"))
+                else: call("DELETE", f"/appEventScreenshots/{x['id']}")
+            for t, f in (("EVENT_CARD", cfg["card"]), ("EVENT_DETAILS_PAGE", cfg["detail"])):
+                if t not in got:
+                    _upload_asset("appEventScreenshots", "appEventLocalization", "appEventLocalizations", lid,
+                                  os.path.join(root, f), {"appEventAssetType": t})
+            say(f"- {loc}: texts + media ok")
+        except Exception as e:
+            say(f"- {loc}: ERROR {str(e)[:300]}")
+    e2 = call("GET", f"/appEvents/{ev['id']}")["data"]["attributes"]
+    say(f"- event state {e2.get('eventState')}")
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
     try:
         if c in ("meta_push", "shots_push", "promo_push"):
             {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push, "promo_push": cmd_promo_push}[c](set(",".join(args).split(",")) - {""} or None)
-        elif c in ("attach_build", "submit", "iap_submit", "app_avail", "check_version"):
+        elif c in ("attach_build", "submit", "iap_submit", "app_avail", "check_version", "event"):
             {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail,
-             "check_version": cmd_check_version}[c](args[0] if args else None)
+             "check_version": cmd_check_version, "event": cmd_event}[c](args[0] if args else None)
         else:
             {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,

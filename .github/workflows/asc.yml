@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "status | versions | check_version <x.y.z> | builds | bundle | testflight | iaps | subs | gamecenter | meta_show | meta_push [locales] | shots_push [locales] | review_show | review_prep | iap_status | iap_shots | attach_build <n> | submit [yes]"
+        description: "status | versions | check_version <x.y.z> | builds | bundle | testflight | iaps | subs | gamecenter | meta_show | meta_push [locales] | shots_push [locales] | review_show | review_prep | iap_status | iap_shots | attach_build <n> | submit [yes] | event <name>"
         required: true
         default: status
 jobs:

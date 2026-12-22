@@ -1,0 +1,117 @@
+{
+ "referenceName": "Winter Tale 2026",
+ "badge": "SPECIAL_EVENT",
+ "purpose": "APPROPRIATE_FOR_ALL_USERS",
+ "publishStart": "2026-12-23T00:00:00Z",
+ "eventStart": "2026-12-23T12:00:00Z",
+ "eventEnd": "2027-01-11T23:59:00Z",
+ "card": "winter_card.jpg",
+ "detail": "winter_page.jpg",
+ "texts": {
+  "en-US": [
+   "Winter Tale",
+   "Holiday season in the bug museum",
+   "Collect the winter card album, play festive events and win seasonal rewards. Until January 11."
+  ],
+  "ru": [
+   "Зимняя сказка",
+   "Праздники в музее жуков",
+   "Собери зимний альбом карточек, играй в праздничные события и забирай сезонные награды. До 11 января."
+  ],
+  "de-DE": [
+   "Wintermärchen",
+   "Festtage im Käfermuseum",
+   "Sammle das Winter-Kartenalbum, spiele festliche Events und hol dir Saisonbelohnungen. Bis 11. Januar."
+  ],
+  "fr-FR": [
+   "Conte d'hiver",
+   "Les fêtes au musée des insectes",
+   "Complète l'album de cartes d'hiver, joue aux événements festifs et gagne des récompenses. Jusqu'au 11 janvier."
+  ],
+  "es-ES": [
+   "Cuento de invierno",
+   "Fiestas en el museo de los bichos",
+   "Completa el álbum de cartas de invierno, juega eventos festivos y gana premios. Hasta el 11 de enero."
+  ],
+  "es-MX": [
+   "Cuento de invierno",
+   "Fiestas en el museo de los bichos",
+   "Completa el álbum de cartas de invierno, juega eventos festivos y gana premios. Hasta el 11 de enero."
+  ],
+  "it": [
+   "Fiaba d'inverno",
+   "Le feste al museo degli insetti",
+   "Completa l'album di carte invernale, gioca agli eventi festivi e vinci premi stagionali. Fino all'11 gennaio."
+  ],
+  "pt-BR": [
+   "Conto de inverno",
+   "Festas no museu dos insetos",
+   "Complete o álbum de cartas de inverno, jogue eventos festivos e ganhe prêmios da temporada. Até 11 de janeiro."
+  ],
+  "ja": [
+   "冬のおとぎ話",
+   "虫たちの美術館にホリデーがやってきた",
+   "冬のカードアルバムを集め、ホリデーイベントで季節限定の報酬をゲット。1月11日まで。"
+  ],
+  "ko": [
+   "겨울 동화",
+   "벌레 미술관의 연말 축제",
+   "겨울 카드 앨범을 모으고 축제 이벤트에서 시즌 보상을 받으세요. 1월 11일까지."
+  ],
+  "zh-Hans": [
+   "冬日童话",
+   "虫虫博物馆的节日季",
+   "收集冬季卡牌图鉴，参加节日活动，赢取限定奖励。1月11日截止。"
+  ],
+  "zh-Hant": [
+   "冬日童話",
+   "蟲蟲博物館的節慶季",
+   "收集冬季卡牌圖鑑，參加節慶活動，贏取限定獎勵。1月11日截止。"
+  ],
+  "tr": [
+   "Kış Masalı",
+   "Böcek müzesinde bayram zamanı",
+   "Kış kart albümünü topla, bayram etkinliklerini oyna ve sezon ödüllerini kazan. 11 Ocak'a kadar."
+  ],
+  "pl": [
+   "Zimowa opowieść",
+   "Święta w muzeum żuczków",
+   "Zbierz zimowy album kart, graj w świąteczne wydarzenia i zdobywaj sezonowe nagrody. Do 11 stycznia."
+  ],
+  "nl-NL": [
+   "Wintersprookje",
+   "Feestdagen in het kevermuseum",
+   "Verzamel het winterkaartenalbum, speel feestelijke events en win seizoensbeloningen. Tot 11 januari."
+  ],
+  "sv": [
+   "Vintersaga",
+   "Högtid på skalbaggsmuseet",
+   "Samla vinterns kortalbum, spela festliga event och vinn säsongsbelöningar. Till 11 januari."
+  ],
+  "id": [
+   "Dongeng Musim Dingin",
+   "Musim liburan di museum serangga",
+   "Kumpulkan album kartu musim dingin, mainkan event meriah, dan raih hadiah musiman. Sampai 11 Januari."
+  ],
+  "th": [
+   "นิทานฤดูหนาว",
+   "เทศกาลแห่งความสุขในพิพิธภัณฑ์แมลง",
+   "สะสมอัลบั้มการ์ดฤดูหนาว เล่นอีเวนต์เทศกาล และรับรางวัลประจำฤดูกาล ถึง 11 มกราคม"
+  ],
+  "vi": [
+   "Chuyện cổ tích mùa đông",
+   "Mùa lễ hội ở bảo tàng bọ",
+   "Sưu tập album thẻ mùa đông, chơi sự kiện lễ hội và nhận phần thưởng theo mùa. Đến hết 11 tháng 1."
+  ],
+  "uk": [
+   "Зимова казка",
+   "Свята в музеї жуків",
+   "Збери зимовий альбом карток, грай у святкові події та забирай сезонні нагороди. До 11 січня."
+  ],
+  "ar-SA": [
+   "حكاية الشتاء",
+   "موسم الأعياد في متحف الخنافس",
+   "اجمع ألبوم بطاقات الشتاء، العب الفعاليات الاحتفالية واربح جوائز الموسم. حتى 11 يناير."
+  ]
+ }
+}
