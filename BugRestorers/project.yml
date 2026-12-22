@@ -116,6 +116,9 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIStatusBarHidden: false
         ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.dawnwell.bugrestorers
+            CFBundleURLSchemes: [bugrestorers]
         GADApplicationIdentifier: ${ADMOB_APP_ID}
         NSUserTrackingUsageDescription: Your data will be used to show you more relevant ads and keep the game free.
         SKAdNetworkItems:

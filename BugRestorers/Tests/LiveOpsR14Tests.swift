@@ -410,4 +410,13 @@ final class LiveOpsR14Tests: XCTestCase {
         XCTAssertEqual(doubles("2026-12-31T12:00:00Z"), [])
         XCTAssertEqual(doubles("2027-01-02T12:00:00Z"), ["winter_double_2026w53"])
     }
+
+    /// App Store In-App Event deep links (store/event/*.json `deepLink`).
+    func testEventLinks() {
+        XCTAssertEqual(AppRouter.eventLinkKey(URL(string: "bugrestorers://events")!), "")
+        XCTAssertEqual(AppRouter.eventLinkKey(URL(string: "bugrestorers://event/dig")!), "dig")
+        XCTAssertEqual(AppRouter.eventLinkKey(URL(string: "BugRestorers://event/Pass_2027_01")!), "pass_2027_01")
+        XCTAssertNil(AppRouter.eventLinkKey(URL(string: "bugrestorers://shop")!))
+        XCTAssertNil(AppRouter.eventLinkKey(URL(string: "https://bugrestorers.app/r/#abc")!))
+    }
 }

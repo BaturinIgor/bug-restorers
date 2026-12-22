@@ -195,6 +195,7 @@ final class AppRouter: ObservableObject {
     private var queued: [Overlay] = []
     /// A challenge link opened before the museum was reached.
     private var pendingChallenge: String?
+    private var pendingEventLink: String?
     private var toastTask: Task<Void, Never>?
     private var gameCenterStarted = false
 
@@ -445,6 +446,10 @@ final class AppRouter: ObservableObject {
             pendingChallenge = nil
             enqueue(.photoChallenge(link))
         }
+        if let key = pendingEventLink {
+            pendingEventLink = nil
+            openEventLink(key)
+        }
     }
 
     /// Closes the game. After a win: painting complete, then one beat / popup, then packs.
@@ -606,11 +611,34 @@ final class AppRouter: ObservableObject {
 
     /// Photo challenge links: `https://bugrestorers.app/r/#<payload>` (Universal Link) or the custom scheme.
     func handleURL(_ url: URL) {
+        if let key = AppRouter.eventLinkKey(url) {
+            if route == .home { openEventLink(key) } else { pendingEventLink = key }
+            return
+        }
         guard PhotoChallenge.from(url: url) != nil else { return }
         if route == .home {
             enqueue(.photoChallenge(url.absoluteString))
         } else {
             pendingChallenge = url.absoluteString
+        }
+    }
+
+    /// App Store In-App Event links: `bugrestorers://events` (the Events tab) and `bugrestorers://event/<kind or id>`
+    /// (that event's screen when it is running, otherwise the Events tab). Returns nil for any other link.
+    static func eventLinkKey(_ url: URL) -> String? {
+        guard url.scheme?.lowercased() == "bugrestorers" else { return nil }
+        let host = (url.host ?? "").lowercased()
+        guard host == "event" || host == "events" else { return nil }
+        return url.pathComponents.first { $0 != "/" }?.lowercased() ?? ""
+    }
+
+    /// Players who have not unlocked Events yet simply land on home: nothing locked is opened.
+    func openEventLink(_ key: String) {
+        guard FeatureGate.shared.isRevealed(.events), game == nil else { return }
+        homeTab = .events
+        let active = LiveEvents.shared.activeEvents
+        if !key.isEmpty, let e = active.first(where: { $0.id == key }) ?? active.first(where: { $0.kind.rawValue == key }) {
+            enqueue(.event(e.id))
         }
     }
 }

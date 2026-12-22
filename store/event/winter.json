@@ -1,6 +1,8 @@
 {
  "referenceName": "Winter Tale 2026",
  "badge": "SPECIAL_EVENT",
+ "deepLink": "bugrestorers://events",
+ "purchaseRequirement": "NO_COST_ASSOCIATED",
  "purpose": "APPROPRIATE_FOR_ALL_USERS",
  "publishStart": "2026-12-23T00:00:00Z",
  "eventStart": "2026-12-23T12:00:00Z",

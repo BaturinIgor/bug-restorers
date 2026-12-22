@@ -1,6 +1,8 @@
 {
  "referenceName": "Storeroom Secrets Jan 2027",
  "badge": "CHALLENGE",
+ "deepLink": "bugrestorers://event/dig",
+ "purchaseRequirement": "NO_COST_ASSOCIATED",
  "purpose": "APPROPRIATE_FOR_ALL_USERS",
  "publishStart": "2027-01-11T00:00:00Z",
  "eventStart": "2027-01-18T00:00:00Z",

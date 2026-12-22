@@ -1104,6 +1104,8 @@ def cmd_event(name=None):
     sched = [{"territories": territories(), "publishStart": cfg["publishStart"], "eventStart": cfg["eventStart"], "eventEnd": cfg["eventEnd"]}]
     attrs = {"referenceName": cfg["referenceName"], "badge": cfg["badge"], "purpose": cfg["purpose"], "priority": "HIGH",
              "primaryLocale": "en-US", "territorySchedules": sched}
+    for k in ("deepLink", "purchaseRequirement"):
+        if cfg.get(k): attrs[k] = cfg[k]
     if ev:
         call("PATCH", f"/appEvents/{ev['id']}", {"data": {"type": "appEvents", "id": ev["id"], "attributes": attrs}})
         say(f"- event {ev['id']} updated ({ev['attributes'].get('eventState')})")
