@@ -495,6 +495,8 @@ struct PlayerState: Codable, Equatable {
     var bossMercyUsed: [Int] = []
     /// dayKey -> blestki earned (last 14 days; Dream ETA).
     var blestkiHistory: [String: Int] = [:]
+    /// dayKey -> season pass keys earned outside the daily tasks (last 7 days; PassSaleGuard.swift, round 14).
+    var passKeyDays: [String: Int] = [:]
     /// PlayerSegment raw value (refreshed by StoreService).
     var segment: String = "nonpayer"
     /// Year album: unique cards collected this year and whether the mythic skin was awarded.
@@ -593,6 +595,7 @@ extension PlayerState {
         bossFails = c.value(.bossFails, [:])
         bossMercyUsed = c.value(.bossMercyUsed, [])
         blestkiHistory = c.value(.blestkiHistory, [:])
+        passKeyDays = c.value(.passKeyDays, [:])
         segment = c.value(.segment, "nonpayer")
         yearUniqueCards = c.value(.yearUniqueCards, [])
         mythicAwarded = c.value(.mythicAwarded, false)

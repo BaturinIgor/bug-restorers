@@ -12,6 +12,8 @@ Commands:
   iap_shots     - review screenshot for each product lacking one (store/review/map.json, branch store-review-shots)
   attach_build <n> - waits for build <n> to be VALID (30 min), attaches it to the editable version
   submit [yes]  - submits READY_TO_SUBMIT products + the version to App Review; without `yes` a dry run
+  versions      - read only: every store version with its state and build, review submissions, last builds
+  check_version <x.y.z> - read only: exit 1 unless x.y.z is above every version already released in the App Store
 Prints a markdown report (also appended to $GITHUB_STEP_SUMMARY)."""
 import json, os, sys, time, json
 import jwt, requests
@@ -926,6 +928,55 @@ def cmd_versions():
     for b in call("GET", "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 3}).get("data", []):
         say(f"- build {b['attributes'].get('version')} processing={b['attributes'].get('processingState')}")
 
+# States of a version whose train is closed: it is (or was) live, or approved and waiting for release.
+RELEASED = {"READY_FOR_SALE", "READY_FOR_DISTRIBUTION", "REPLACED_WITH_NEW_VERSION", "PROCESSING_FOR_APP_STORE",
+            "PROCESSING_FOR_DISTRIBUTION", "PENDING_APPLE_RELEASE", "PENDING_DEVELOPER_RELEASE",
+            "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE"}
+
+def version_tuple(s):
+    """'1.2' -> (1, 2, 0). Raises ValueError for anything but 1-3 dot-separated numbers."""
+    parts = str(s).strip().split(".")
+    if not 1 <= len(parts) <= 3 or not all(p.isdigit() for p in parts):
+        raise ValueError(f"'{s}' is not a version like 1.2.0")
+    return tuple(int(p) for p in parts) + (0,) * (3 - len(parts))
+
+def version_verdict(build, store_versions):
+    """build: 'x.y.z'; store_versions: [(versionString, state)]. Returns (ok, lines). Pure: no network."""
+    want = version_tuple(build)
+    lines, released = [], []
+    for vs, state in store_versions:
+        try:
+            t = version_tuple(vs)
+        except ValueError:
+            lines.append(f"- store version `{vs}` ({state}): not numeric, skipped"); continue
+        if state in RELEASED: released.append((t, vs, state))
+    if not released:
+        lines.append(f"- OK: {build} (nothing released in the App Store yet)")
+        return True, lines
+    top = max(released)
+    if want > top[0]:
+        lines.append(f"- OK: {build} is above {top[1]} ({top[2]})")
+        return True, lines
+    lines.append(f"- FAIL: build version {build} is not above {top[1]} ({top[2]}). "
+                 "Bump MARKETING_VERSION in BugRestorers/project.yml.")
+    return False, lines
+
+def cmd_check_version(vs=None):
+    """Read only. Exit 1 when the build's marketing version is not above the released store version."""
+    if not vs: raise RuntimeError("usage: check_version <x.y.z>")
+    version_tuple(vs)
+    data = call("GET", f"/apps/{app_id()}/appStoreVersions", params={"filter[platform]": "IOS", "limit": 50}).get("data", [])
+    rows = [(v["attributes"].get("versionString"), _state(v["attributes"])) for v in data]
+    for vstr, state in rows:
+        say(f"- store: {vstr} {state}")
+    ok, lines = version_verdict(vs, rows)
+    for l in lines: say(l)
+    editable = [vstr for vstr, state in rows if state in EDITABLE]
+    if ok and editable and version_tuple(editable[0]) != version_tuple(vs):
+        say(f"- note: the editable store version is {editable[0]}, the build is {vs}: "
+            "the version string in App Store Connect has to match before this build can be attached")
+    if not ok: raise RuntimeError(f"version {vs} is not above the released store version")
+
 def cmd_sub_items():
     aid = app_id()
     for x in call("GET", "/reviewSubmissions", params={"filter[app]": aid, "limit": 3}).get("data", []):
@@ -1001,8 +1052,9 @@ if __name__ == "__main__":
     try:
         if c in ("meta_push", "shots_push"):
             {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
-        elif c in ("attach_build", "submit", "iap_submit", "app_avail"):
-            {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail}[c](args[0] if args else None)
+        elif c in ("attach_build", "submit", "iap_submit", "app_avail", "check_version"):
+            {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail,
+             "check_version": cmd_check_version}[c](args[0] if args else None)
         else:
             {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,

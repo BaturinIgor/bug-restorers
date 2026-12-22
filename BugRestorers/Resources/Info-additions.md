@@ -24,7 +24,9 @@ in the target, not part of Info.plist.
 
 > Your data will be used to show you more relevant ads and keep the game free.
 
-For Russian, add the same key to `InfoPlist.xcstrings` (ru):
+The text is localized in `Resources/InfoPlist.xcstrings` (20 languages, the same list as `Localizable.xcstrings`);
+Xcode compiles it into `<lang>.lproj/InfoPlist.strings`, checked by `StoreHonestyTests.testTrackingPromptIsLocalizedInEveryLanguage`.
+The English value there must stay equal to the one in `project.yml`. Russian:
 
 > Данные помогут показывать более подходящую рекламу, чтобы игра оставалась бесплатной.
 

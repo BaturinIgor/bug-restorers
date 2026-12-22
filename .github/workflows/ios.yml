@@ -18,7 +18,7 @@ on:
         type: choice
         options: [compile, test, screens, testflight, perf, motion]
       marketing_version:
-        description: "Version shown in the store (empty = 1.1.0)"
+        description: "Version shown in the store (empty = MARKETING_VERSION from BugRestorers/project.yml)"
         required: false
         default: ""
       langs:
@@ -53,7 +53,6 @@ jobs:
       DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.dawnwell.bugrestorers' }}
       ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-9867750696429328~5395236714' }}
-      MARKETING_VERSION: ${{ inputs.marketing_version || '1.1.0' }}
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
@@ -81,6 +80,35 @@ jobs:
             mkdir -p "$RUNNER_TEMP/asc"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
             echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
           fi
+
+      # The version comes from BugRestorers/project.yml (one place to bump). It used to be a default written in
+      # this file ('1.1.0'), so the build after a release silently kept the old version (review round 14).
+      - name: Marketing version (project.yml; the input overrides it for this run)
+        env:
+          VERSION_INPUT: ${{ inputs.marketing_version }}
+        run: |
+          FROM_PROJECT=$(sed -nE 's/^[[:space:]]*MARKETING_VERSION:[[:space:]]*"?([0-9]+(\.[0-9]+){1,2})"?[[:space:]]*$/\1/p' BugRestorers/project.yml | head -1)
+          test -n "$FROM_PROJECT" || { echo "::error::no MARKETING_VERSION: \"x.y.z\" in BugRestorers/project.yml"; exit 1; }
+          V="${VERSION_INPUT:-$FROM_PROJECT}"
+          echo "$V" | grep -Eq '^[0-9]+(\.[0-9]+){1,2}$' || { echo "::error::marketing_version '$V' is not x.y or x.y.z"; exit 1; }
+          if [ "$V" != "$FROM_PROJECT" ]; then
+            sed -i '' -E "s/^([[:space:]]*MARKETING_VERSION:).*$/\1 \"$V\"/" BugRestorers/project.yml
+            echo "version override for this run: $FROM_PROJECT -> $V"
+          fi
+          echo "MARKETING_VERSION=$V" >> "$GITHUB_ENV"
+          echo "Marketing version: $V (build $BUILD_NUMBER)"
+
+      # Only reads App Store Connect: stops a TestFlight build whose version is not above the live one (Apple
+      # would reject the upload after a 20-minute archive, or the build would land in a closed version train).
+      - name: Version guard (must be above the version live in the App Store)
+        if: inputs.mode == 'testflight'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests || python3 -m pip install --quiet pyjwt cryptography requests
+          python3 tools/ci/asc.py check_version "$MARKETING_VERSION"
 
       - name: Generate Xcode project
         working-directory: BugRestorers

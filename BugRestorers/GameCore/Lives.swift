@@ -68,6 +68,12 @@ extension Economy {
 
     var hasUnlimitedLives: Bool { unlimitedLivesUntil != nil }
 
+    /// Round 14 (RC `lives_full_sale_guard`): the hour of unlimited lives is not sold on a full bar, where it
+    /// gives next to nothing. The lives popup keeps the button, dimmed, with a note (LevelStartPopup.swift).
+    var unlimitedLivesSaleBlocked: Bool {
+        rc.bool(.livesFullSaleGuard) && !hasUnlimitedLives && lives >= maxLives
+    }
+
     /// Seconds to the next life (nil when full). For TimerLabel use `nextLifeDate`.
     func secondsToNextLife(now: Date = Date()) -> Int? {
         let s = store.state

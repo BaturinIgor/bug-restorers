@@ -192,6 +192,10 @@ enum RCKey: String, CaseIterable {
     case idleHintEnabled = "idle_hint_enabled"
     case idleHintMaxLevel = "idle_hint_max_level"
     case idleHintDelaySec = "idle_hint_delay_s"
+    /// Round 14: gold track not sold when the grand prize is out of reach (PassSaleGuard.swift).
+    case passSaleGuard = "pass_sale_guard"
+    /// Round 14: unlimited lives not sold while the lives are full.
+    case livesFullSaleGuard = "lives_full_sale_guard"
 
     /// In-code fallback, identical to RemoteConfigDefaults.plist (except events_schedule,
     /// whose full calendar lives only in the plist / JSON defaults).

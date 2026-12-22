@@ -90,13 +90,23 @@ struct OfferPopup: View {
                 .foregroundColor(Theme.red)
         }
         if pid == .starterPack, let exp = StoreService.shared.starterOfferExpiresAt {
-            TimerLabel(until: exp, color: Theme.red)
+            // Review round 14: a neutral timer (the red one read as pressure on a 9+ audience).
+            TimerLabel(until: exp, color: Theme.inkSoft)
         }
-        // Price anchor: the contents' worth at base prices, crossed out, at a store price point ($5.99).
-        // Review 11: the crossed-out worth centred above the button (it was pressed against the frame).
+        // Review round 14: the bundle never cost its "worth", so the crossed-out price was a made-up discount.
+        // Now a plain readable line "Worth $7.99 inside": the contents at the shop's own base prices
+        // (ShopValue.worthPrice: StoreKit price x base-price ratio, rounded down to a store price point).
+        // No line before the StoreKit prices load or when the contents are not worth more than the price.
         VStack(spacing: 6) {
             if let worth = ShopValue.worthPrice(pid) {
-                ShopWorthPrice(worth: worth, fontSize: 16)
+                Text(LF("offer.worth_inside", worth))
+                    .font(Theme.font(15, .heavy))
+                    .foregroundColor(Theme.inkSoft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(Theme.ink.opacity(0.08)))
             }
             BuyButton(product: pid, placement: "offer_\(offer.trigger)", onSuccess: onClose)
                 .simultaneousGesture(TapGesture().onEnded { StoreService.shared.offerClicked(offer) })

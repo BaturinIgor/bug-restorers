@@ -1038,6 +1038,20 @@
       "valueType": "NUMBER",
       "description": "Seconds without a touch before the idle nudge"
     },
+    "pass_sale_guard": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the gold track of the season pass is not sold when the last step is out of reach (steps done + days left x keys per day / keys per step < steps); the screen shows the next pass and the honest forecast instead"
+    },
+    "lives_full_sale_guard": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the hour of unlimited lives is not sold while the lives are full (the button is dimmed with a note)"
+    },
     "boss_mercy_levels": {
       "defaultValue": {
         "value": "{\"45\":1,\"325\":1,\"500\":1}"

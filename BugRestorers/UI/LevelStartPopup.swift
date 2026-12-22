@@ -226,10 +226,12 @@ struct LivesEmptyView: View {
                 }
 
                 // Round-12 review: lives sold 0% of IAP because the hour of unlimited lives hid on a full bar.
-                // Now always offered while it is not running (a full bar still burns no life for an hour).
+                // Round 14: on a full bar it is still shown, but dimmed with a note and not sold (it gives next
+                // to nothing there; RC `lives_full_sale_guard`).
                 if !economy.hasUnlimitedLives {
+                    let blocked = economy.unlimitedLivesSaleBlocked
                     Button {
-                        guard !buying else { return }
+                        guard !buying, !blocked else { return }
                         buying = true
                         Task { @MainActor in
                             _ = await storeService.purchase(.livesUnlimited1h, placement: "lives_empty")
@@ -244,7 +246,16 @@ struct LivesEmptyView: View {
                         }
                     }
                     .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 17))
-                    .disabled(buying)
+                    .disabled(buying || blocked)
+                    .grayscale(blocked ? 1 : 0)
+                    .opacity(blocked ? 0.6 : 1)
+                    if blocked {
+                        Text(L("lives.unlimited.full_note"))
+                            .font(Theme.font(13, .bold))
+                            .foregroundColor(Theme.inkSoft)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 // VIP link (more lives, faster regen) for players who can already see the VIP tab.

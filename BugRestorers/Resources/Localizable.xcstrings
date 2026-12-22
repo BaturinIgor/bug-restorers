@@ -110507,13 +110507,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "JACKPOT!"
+            "value": "Grand prize!"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "ДЖЕКПОТ!"
+            "value": "Главный приз!"
           }
         },
         "ar": {
@@ -110525,91 +110525,91 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "JACKPOT!"
+            "value": "Hauptpreis!"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¡PREMIO GORDO!"
+            "value": "¡Gran premio!"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "JACKPOT !"
+            "value": "Grand prix !"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "JACKPOT!"
+            "value": "Hadiah utama!"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "JACKPOT!"
+            "value": "Primo premio!"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "大当たり！"
+            "value": "大賞！"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "잭팟!"
+            "value": "최고 상품!"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "JACKPOT!"
+            "value": "Hoofdprijs!"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "JACKPOT!"
+            "value": "Nagroda główna!"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "JACKPOT!"
+            "value": "Grande prêmio!"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "JACKPOT!"
+            "value": "Storvinst!"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แจ็กพอต!"
+            "value": "รางวัลใหญ่!"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "BÜYÜK İKRAMİYE!"
+            "value": "Büyük ödül!"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "ДЖЕКПОТ!"
+            "value": "Головний приз!"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "TRÚNG LỚN!"
+            "value": "Giải lớn!"
           }
         },
         "zh-Hans": {
@@ -246641,6 +246641,881 @@
           "stringUnit": {
             "state": "translated",
             "value": "領取：等級 %ld"
+          }
+        }
+      }
+    },
+    "pass.guard.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New pass in"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новая дорожка через"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكرة جديدة بعد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Pass in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo pase en"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau passe dans"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pass baru dalam"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovo pass tra"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のパスまで"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 패스까지"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe pas over"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowa przepustka za"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo passe em"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nytt pass om"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พาสใหม่ในอีก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni bilete kalan:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова доріжка через"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vé mới sau"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距新通行证还有"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距新通行證還有"
+          }
+        }
+      }
+    },
+    "pass.guard.reach": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll reach about %ld of %ld tiers. Save the gold track for the next pass."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Успеешь ≈ %ld из %ld ступеней. Золотую лучше взять в новой."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستصل إلى نحو %ld من %ld درجة. الأفضل شراء المسار الذهبي في التذكرة القادمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du schaffst etwa %ld von %ld Stufen. Hol dir Gold lieber im nächsten Pass."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llegarás a unos %ld de %ld escalones. Mejor compra la ruta de oro en el próximo pase."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu atteindras environ %ld paliers sur %ld. Garde la voie or pour le prochain passe."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamu akan mencapai sekitar %ld dari %ld tingkat. Jalur emas lebih baik di pass berikutnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arriverai a circa %ld gradini su %ld. Meglio prendere il percorso Oro nel prossimo pass."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到達できるのは約%ld／%ld段階です。ゴールドコースは次のパスがおすすめです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "약 %ld/%ld단계까지 갈 수 있어요. 골드 트랙은 다음 패스에서 구매하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je haalt ongeveer %ld van %ld treden. Neem het gouden spoor liever in de volgende pas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdążysz na około %ld z %ld stopni. Złotą ścieżkę lepiej kupić w następnej przepustce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você chega a cerca de %ld de %ld etapas. Melhor pegar a Trilha Ouro no próximo passe."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hinner ungefär %ld av %ld steg. Ta guldspåret i nästa pass i stället."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุณจะไปถึงประมาณ %ld จาก %ld ขั้น ซื้อแทร็กทองในพาสถัดไปดีกว่า"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaklaşık %ld/%ld kademeye ulaşırsın. Altın yolu sonraki bilette almak daha iyi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встигнеш ≈ %ld із %ld ступенів. Золоту краще взяти в новій."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn sẽ đạt khoảng %ld/%ld bậc. Nên mua Nhánh Vàng ở vé sau."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预计可到达约 %ld/%ld 级。黄金档建议留到下一期通行证。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預計可到達約 %ld/%ld 階。黃金獎勵線建議留到下一期通行證。"
+          }
+        }
+      }
+    },
+    "pass.guard.gems_to_prize": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To the grand prize: %ld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До главного приза ещё %ld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حتى الجائزة الكبرى: %ld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis zum Hauptpreis: %ld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta el gran premio: %ld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu'au grand prix : %ld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menuju hadiah utama: %ld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino al premio finale: %ld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大賞まであと %ld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최고 상품까지 %ld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tot de hoofdprijs: %ld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do nagrody głównej: %ld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até o grande prêmio: %ld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Till storvinsten: %ld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถึงรางวัลใหญ่อีก %ld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Büyük ödüle kalan: %ld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До головного призу ще %ld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đến giải lớn còn %ld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距大奖还需 %ld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距大獎還需 %ld"
+          }
+        }
+      }
+    },
+    "offer.worth_inside": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worth %@ inside"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внутри на %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بداخله ما قيمته %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhalt im Wert von %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenido por valor de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenu d'une valeur de %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isi senilai %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenuto del valore di %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中身は%@相当"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구성품 가치 %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhoud ter waarde van %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W środku za %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conteúdo no valor de %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Innehåll värt %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ของข้างในมูลค่า %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İçindekilerin değeri %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усередині на %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bên trong trị giá %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内含价值 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "內含價值 %@"
+          }
+        }
+      }
+    },
+    "lives.unlimited.full_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your lives are full, so you don't need unlimited lives right now."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жизни полные: бесконечные сейчас не нужны."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرواحك ممتلئة، فلا حاجة الآن إلى أرواح بلا حدود."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Leben sind voll – unbegrenzte brauchst du gerade nicht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus vidas están llenas: ahora no necesitas vidas ilimitadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes vies sont au max : pas besoin de vies illimitées pour l'instant."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyawamu penuh, jadi belum perlu nyawa tanpa batas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai tutte le vite: ora quelle illimitate non servono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライフは満タンなので、今は無制限ライフは必要ありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라이프가 가득 차서 지금은 무제한 라이프가 필요 없어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je levens zijn vol: onbeperkte levens heb je nu niet nodig."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masz pełne życia – nielimitowane nie są teraz potrzebne."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas vidas estão cheias: você não precisa de vidas ilimitadas agora."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina liv är fulla – du behöver inte obegränsade liv just nu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชีวิตของคุณเต็มแล้ว ตอนนี้ยังไม่ต้องใช้ชีวิตไม่จำกัด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canların dolu; şu an sınırsız cana ihtiyacın yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Життя повні: безлімітні зараз не потрібні."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mạng đã đầy nên bạn chưa cần mạng vô hạn lúc này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体力已满，现在不需要无限体力。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生命已滿，現在不需要無限生命。"
+          }
+        }
+      }
+    },
+    "wheel.odds.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chance of each prize per spin."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шанс каждого приза за одно вращение."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فرصة كل جائزة في الدورة الواحدة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chance auf jeden Preis pro Dreh."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probabilidad de cada premio por giro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chance de chaque lot par tour."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peluang tiap hadiah per putaran."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probabilità di ogni premio per giro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1回のスピンで各賞品が当たる確率です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 번 돌릴 때 각 상품이 나올 확률입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kans op elke prijs per draai."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szansa na każdą nagrodę w jednym obrocie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chance de cada prêmio por giro."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chans för varje pris per snurr."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โอกาสได้รางวัลแต่ละอย่างต่อการหมุนหนึ่งครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her çevirişte her ödülün çıkma şansı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шанс кожного призу за одне обертання."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tỉ lệ nhận mỗi phần thưởng trong một lượt quay."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次转动获得各奖品的概率。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次轉動獲得各獎品的機率。"
+          }
+        }
+      }
+    },
+    "wheel.odds.pity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The grand prize lands at least once every %ld spins."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Главный приз выпадает не реже чем раз в %ld вращений."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحصل على الجائزة الكبرى مرة على الأقل كل %ld دورة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Hauptpreis kommt mindestens einmal in %ld Drehs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El gran premio sale al menos una vez cada %ld giros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le grand prix tombe au moins une fois tous les %ld tours."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hadiah utama pasti keluar setidaknya sekali tiap %ld putaran."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il primo premio esce almeno una volta ogni %ld giri."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大賞は%ld回に1回は必ず当たります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최고 상품은 %ld번 중 최소 한 번은 나옵니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De hoofdprijs valt minstens één keer per %ld draaien."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nagroda główna wypada co najmniej raz na %ld obrotów."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O grande prêmio sai pelo menos uma vez a cada %ld giros."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storvinsten kommer minst en gång per %ld snurr."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รางวัลใหญ่จะออกอย่างน้อยหนึ่งครั้งในทุก %ld ครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Büyük ödül en az %ld çevirişte bir çıkar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Головний приз випадає щонайменше раз на %ld обертань."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải lớn chắc chắn xuất hiện ít nhất một lần sau mỗi %ld lượt quay."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 %ld 次转动至少出一次大奖。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每 %ld 次轉動至少出一次大獎。"
           }
         }
       }

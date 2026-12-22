@@ -178,6 +178,9 @@ V2 = {
     # ---- Round 14 balance pass (reports/balance_r14.md, tools/sim_bots.py mercy)
     'boss_mercy_levels': (J, '{"45":1,"325":1,"500":1}',
                           'Boss level -> fails in a row after which the +1 mercy charge is given on every attempt until the boss is beaten (others: boss_mercy_after_fails, once). Round 14: the human-like bot wins 45 / 500 13-18% on the first try, 66-91% with the charge'),
+    # ---- Round 14, honest store (GameCore/PassSaleGuard.swift, StoreService.canPurchase)
+    'pass_sale_guard': (B, 'true', 'Round 14: the gold track of the season pass is not sold when the last step is out of reach (steps done + days left x keys per day / keys per step < steps); the screen shows the next pass and the honest forecast instead'),
+    'lives_full_sale_guard': (B, 'true', 'Round 14: the hour of unlimited lives is not sold while the lives are full (the button is dimmed with a note)'),
 }
 
 

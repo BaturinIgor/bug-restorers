@@ -237,10 +237,16 @@ final class StoreService: ObservableObject {
             // Hides it from offers too (isEligible); restore still applies an owned entitlement.
             return !s.purchases.noAds && AdsService.interstitialsEnabled
         case .eventPass:
-            if let pass = LiveEvents.shared.activePass { return !LiveEvents.shared.hasGoldTrack(pass) }
+            // Round 14 (PassSaleGuard.swift): not sold, in the pass screen or in any offer, while the grand
+            // prize of the running pass is out of reach.
+            if let pass = LiveEvents.shared.activePass {
+                return !LiveEvents.shared.hasGoldTrack(pass) && LiveEvents.shared.passGoldSaleAllowed
+            }
             return !s.purchases.pendingPassGold && !s.purchases.pendingPassPlatinum
         case .eventPassPlatinum:
-            if let pass = LiveEvents.shared.activePass { return !LiveEvents.shared.hasGoldTrack(pass) }
+            if let pass = LiveEvents.shared.activePass {
+                return !LiveEvents.shared.hasGoldTrack(pass) && LiveEvents.shared.passGoldSaleAllowed
+            }
             return !s.purchases.pendingPassPlatinum
         case .eventPassUpgrade:
             guard let pass = LiveEvents.shared.activePass else { return false }
@@ -255,6 +261,9 @@ final class StoreService: ObservableObject {
         case .gemPiggy:
             // Gem piggy bank: only once it holds RC gem_piggy.min_open gems.
             return economy.gemPiggyCanOpen
+        case .livesUnlimited1h:
+            // Round 14 (RC `lives_full_sale_guard`): an hour of unlimited lives on a full bar sells almost nothing.
+            return !economy.unlimitedLivesSaleBlocked
         default:
             return true
         }
@@ -271,22 +280,33 @@ final class StoreService: ObservableObject {
     /// Last real purchase failure (not cancel / pending / busy): RootView shows "Write to us" (Feedback.swift).
     @Published var lastFailure: PurchaseFailure? = nil
 
+    /// `purchase` answers `.failed(busyReason)` while another purchase is running: not an error to show.
+    static let busyReason = "busy"
+
+    /// Tests: stands in for `loadProducts()` inside `purchase` (a load that can be held open).
+    var productsLoader: (() async -> Void)? = nil
+
     private func failed(_ id: ProductID, _ reason: String) -> PurchaseOutcome {
         lastFailure = PurchaseFailure(product: id, reason: reason, at: Date())
         return .failed(reason)
     }
 
     func purchase(_ id: ProductID, placement: String) async -> PurchaseOutcome {
-        guard purchaseInProgress == nil else { return .failed("busy") }
+        guard purchaseInProgress == nil else { return .failed(StoreService.busyReason) }
         guard canPurchase(id) else { return .failed("already_owned") }
-        if products[id] == nil { await loadProducts() }
+        // Review round 14: the flag goes up BEFORE the first `await`. It used to be set after
+        // `await loadProducts()`, so a second tap while the products were still loading (first launch,
+        // slow network) passed the guard above and a consumable could be bought twice.
+        purchaseInProgress = id
+        defer { purchaseInProgress = nil }
+        if products[id] == nil {
+            if let productsLoader { await productsLoader() } else { await loadProducts() }
+        }
         guard let product = products[id] else {
             Analytics.log(.iapFailed(productId: id.rawValue, reason: "failed"))
             Analytics.log(.errorShown(kind: "purchase", code: "product_unavailable"))
             return failed(id, "product_unavailable")
         }
-        purchaseInProgress = id
-        defer { purchaseInProgress = nil }
         Analytics.log(.iapInitiated(productId: id.rawValue, price: priceValue(id), currency: currencyCode(id), placement: placement))
         do {
             let result = try await product.purchase()
