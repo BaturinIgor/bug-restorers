@@ -44,7 +44,7 @@ struct CollectionsView: View {
             Text(L("tab.collections"))
                 .font(Theme.heading(24))
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.75)
                 .foregroundColor(Theme.textOnDark)
             Spacer()
             BlestkiPill(amount: economy.blestki)
@@ -88,11 +88,12 @@ struct CollectionsView: View {
         } label: {
             // The badge sits beside the title, inside the capsule (it used to float over the word: «Альбо(15)»).
             HStack(spacing: 4) {
+                // Round 14: 13 pt at full size; the capsule takes the width its word needs (was shrinking to 8 pt).
                 Text(seg.title)
-                    .font(Theme.font(14, .heavy))
+                    .font(Theme.font(13, .heavy))
                     .foregroundColor(on ? Theme.ink : Theme.textOnDarkSoft)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .fixedSize()
                     .allowsTightening(true)
                 BadgeMark(value: badge(seg))
                     .scaleEffect(0.9)

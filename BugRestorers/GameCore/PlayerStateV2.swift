@@ -53,6 +53,9 @@ struct MuseumState: Codable, Equatable {
     var cashAccruedToday: Int = 0
     /// Golden-hall-style poster / decor gifts (e.g. "poster_starry_night" from the day-2 parcel).
     var decorGifts: [String] = []
+    /// Halls finished whose "hall opened" reward is not granted yet: it is given when the celebration scene
+    /// closes (so the coins fly to the counter) or at the next launch (`Museum.settleRoomRewards`). Round 14.
+    var pendingRoomRewards: [String] = []
 }
 
 extension MuseumState {
@@ -69,6 +72,7 @@ extension MuseumState {
         cashDayKey = c.value(.cashDayKey, "")
         cashAccruedToday = c.value(.cashAccruedToday, 0)
         decorGifts = c.value(.decorGifts, [])
+        pendingRoomRewards = c.value(.pendingRoomRewards, [])
     }
 }
 

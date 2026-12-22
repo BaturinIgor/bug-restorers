@@ -825,8 +825,60 @@ struct SkinBugView: View {
 
 // MARK: - Preview field
 
-/// 5x5 live preview of a skin (hero card, "Take into squad" preview, 2.6 s loop): the painted bug runs in with
-/// its `run`, bites 3 cells with its `bite`, leaves its `trail`.
+/// The move the skin preview plays: a 5x5 piece of a real board (grime colours 0-5, a 3x3 block of one colour
+/// in the middle) and what the skin's own species eats when it is tapped in the centre, by the game's own `Rules`.
+/// Pure data, so it is testable.
+struct SkinPreviewScene {
+    static let side = 5
+    static let tap = Pos(2, 2)
+    /// Row-major grime colours. The block of colour 0 gives every species a good bite from the centre:
+    /// the ant eats the row (3), the longhorn the column (3), the bee both diagonals (5), the scarab the
+    /// cross (5), the caterpillar the whole block (9).
+    static let grime: [Int] = [4, 4, 1, 1, 1,
+                               4, 0, 0, 0, 5,
+                               3, 0, 0, 0, 5,
+                               3, 0, 0, 0, 5,
+                               3, 2, 2, 2, 2]
+    /// The middle of the picture: the part of the painting the 5x5 piece shows.
+    static let artRegion = CGRect(x: 0.3, y: 0.3, width: 0.4, height: 0.4)
+
+    let species: Species
+    let before: Board
+    let after: Board
+    let outcome: MoveOutcome
+
+    init(species: Species) {
+        self.species = species
+        let start = Board(width: Self.side, height: Self.side, cells: Self.grime.map { Cell(grime: $0, layers: 1) })
+        var cells = Rules.cellsToEat(board: start, species: species, at: Self.tap)
+        if cells.isEmpty { cells = [Self.tap] }
+        var board = start
+        outcome = Rules.apply(board: &board, cells: cells)
+        before = start
+        after = board
+    }
+
+    /// Painting pixels under the 25 cells (the flat colours the board shows where it has no picture).
+    static func pixels(of painting: Painting?) -> [RGB] {
+        guard let painting, painting.width > 0, painting.height > 0 else { return [] }
+        var out: [RGB] = []
+        out.reserveCapacity(side * side)
+        for r in 0..<side {
+            for c in 0..<side {
+                let fx = artRegion.minX + (CGFloat(c) + 0.5) / CGFloat(side) * artRegion.width
+                let fy = artRegion.minY + (CGFloat(r) + 0.5) / CGFloat(side) * artRegion.height
+                out.append(painting.color(x: min(painting.width - 1, Int(fx * CGFloat(painting.width))),
+                                          y: min(painting.height - 1, Int(fy * CGFloat(painting.height)))))
+            }
+        }
+        return out
+    }
+}
+
+/// Preview of a skin on a real piece of the board (hero card, "Take into squad" preview). Round 14 (item 13):
+/// the field is drawn by the game's own `BoardRenderer` (painted grime tiles over a painting, the real eat
+/// animation with the skin's run, bite and trail), not by a code-drawn sketch. The move plays three times when
+/// the preview appears and then rests on a still frame (the bug in mid-bite): no endless loop.
 struct SkinPreviewField: View {
     @Environment(\.decorPaused) private var decorPaused
     @Environment(\.decorFPSScale) private var decorFPSScale
@@ -834,16 +886,36 @@ struct SkinPreviewField: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var onScreen = false
-    private static let loop: Double = 2.6
+    @State private var started: Date?
+    @State private var finished = false
+    @State private var art: CGImage?
+    static let plays = 3
+    /// Pause on the cleaned piece between two plays.
+    static let gap: Double = 0.45
 
     var body: some View {
-        let style = SkinFXStyle(skin: skin)
+        let species = Species(rawValue: skin.species) ?? .ant
+        let scene = SkinPreviewScene(species: species)
+        let painting = PaintingStore.shared.paintings.first
+        let anim = EatAnimation(species: species, art: skin.art, golden: false, outcome: scene.outcome,
+                                before: scene.before, skin: skin)
+        let snap = BoardSnapshot(board: scene.after, pixels: SkinPreviewScene.pixels(of: painting), colorBlind: false,
+                                 preview: [], art: art, artRegion: CGRect(x: 0, y: 0, width: 1, height: 1))
+        let still = reduceMotion || decorPaused || SnapshotMode.isActive || finished || started == nil
+        // The still frame: the bug on its second cell, the first one already clean.
+        let restT = anim.eatTime(min(1, max(0, anim.cells.count - 1))) + 0.03
+        let cycle = anim.total + Self.gap
         TimelineView(.animation(minimumInterval: 1.0 / (30 * decorFPSScale),
-                                paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused || SnapshotMode.isActive)) { tl in
+                                paused: still || !onScreen || scenePhase != .active)) { tl in
             Canvas { ctx, size in
-                let still = reduceMotion || decorPaused || SnapshotMode.isActive
-                let t = still ? 1.2 : tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: SkinPreviewField.loop)
-                draw(ctx, size: size, t: t, style: style)
+                var t = restT
+                if !still, let started {
+                    let elapsed = tl.date.timeIntervalSince(started)
+                    if elapsed >= 0, elapsed < cycle * Double(Self.plays) {
+                        t = elapsed.truncatingRemainder(dividingBy: cycle)
+                    }
+                }
+                BoardRenderer.draw(ctx, size: size, snap: snap, anim: t < anim.total ? anim : nil, t: t)
             }
         }
         .aspectRatio(1, contentMode: .fit)
@@ -851,80 +923,20 @@ struct SkinPreviewField: View {
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 3))
         .onAppear { onScreen = true }
         .onDisappear { onScreen = false }
+        // Plays on every appearance (and for a new skin), then stops the timeline for good.
+        .task(id: skin.id) {
+            finished = false
+            started = Date()
+            if art == nil, let id = painting?.id {
+                let region = SkinPreviewScene.artRegion
+                let piece = await Task.detached(priority: .utility) {
+                    ArtImages.painting(id).flatMap { ArtImages.boardPiece($0, region: region, maxSide: 256)?.image }
+                }.value
+                if !Task.isCancelled { art = piece }
+            }
+            try? await Task.sleep(nanoseconds: UInt64((cycle * Double(Self.plays) + 0.1) * 1_000_000_000))
+            if !Task.isCancelled { finished = true }
+        }
         .accessibilityHidden(true)
-    }
-
-    private func draw(_ ctx: GraphicsContext, size: CGSize, t: Double, style: SkinFXStyle) {
-        let n = 5
-        let cell = size.width / CGFloat(n)
-        let eaten = [Pos(2, 1), Pos(2, 2), Pos(2, 3)]
-        let times = [0.5, 0.62, 0.74]
-        for r in 0..<n {
-            for c in 0..<n {
-                let rect = CGRect(x: CGFloat(c) * cell, y: CGFloat(r) * cell, width: cell, height: cell)
-                ctx.fill(Path(rect), with: .color(Theme.cream))
-                ctx.fill(Path(rect), with: .color(style.color(r * n + c).opacity(0.35)))
-                let k = eaten.firstIndex(of: Pos(r, c))
-                if k == nil || t < times[k!] {
-                    ctx.fill(Path(roundedRect: rect.insetBy(dx: 1.5, dy: 1.5), cornerRadius: cell * 0.18),
-                             with: .color(Theme.grimeColors[(r + c) % 3]))
-                }
-            }
-        }
-        let life = SkinFX.param(skin, "trail", "life", 0.9)
-        for (k, p) in eaten.enumerated() {
-            let dt = t - times[k]
-            guard dt >= 0 else { continue }
-            let c = BoardRenderer.center(p, cell: cell)
-            if let b = skin.slots.bite, dt < 0.4 {
-                SkinFX.drawBite(ctx, preset: b, center: c, cell: cell, dt: dt, style: style, pixel: style.color(k), seed: k)
-            }
-            if let tr = skin.slots.trail {
-                SkinFX.drawTrail(ctx, preset: tr, center: c, cell: cell, dt: dt, life: life, style: style, seed: k)
-            }
-        }
-        // the bug: run in (0...0.5), bite along the row (0.5...0.86), leave (0.86...1.2)
-        let run = RunStyle(skin.slots.run)
-        let start = CGPoint(x: -cell, y: size.height + cell)
-        let first = BoardRenderer.center(eaten[0], cell: cell)
-        let last = BoardRenderer.center(eaten[2], cell: cell)
-        var pos: CGPoint
-        var lean = 0.0
-        if t < 0.5 {
-            var u = CGFloat(t / 0.5)
-            if run.jerky { u = (floor(u * 6) + CGFloat(Juice.easeOut(Double(u * 6 - floor(u * 6))))) / 6 }
-            if run.arc {
-                let ctrl = CGPoint(x: start.x, y: first.y - cell * 2)
-                pos = CGPoint(x: (1 - u) * (1 - u) * start.x + 2 * (1 - u) * u * ctrl.x + u * u * first.x,
-                              y: (1 - u) * (1 - u) * start.y + 2 * (1 - u) * u * ctrl.y + u * u * first.y)
-            } else {
-                pos = CGPoint(x: start.x + (first.x - start.x) * u, y: start.y + (first.y - start.y) * u)
-            }
-            if run.hop { pos.y -= abs(sin(u * .pi * 3)) * cell * 0.4 }
-            lean = -0.3
-        } else if t < 0.86 {
-            let u = CGFloat((t - 0.5) / 0.36)
-            pos = CGPoint(x: first.x + (last.x - first.x) * u, y: first.y)
-        } else {
-            let u = CGFloat(min(1, (t - 0.86) / 0.34))
-            pos = CGPoint(x: last.x + cell * 2 * u, y: last.y)
-        }
-        if run.teleport && t < 0.45 { return }
-        let s = cell * 1.3
-        // Fabergé "egg" run: pops in with a bounce instead of a drawn egg
-        let pop: CGFloat = run.egg && t < 0.5 ? CGFloat(Juice.backOut(t / 0.5)) : 1
-        let biting = t >= 0.5 && t < 0.86
-        let jaw: CGFloat = biting ? CGFloat(0.5 - 0.5 * cos((t - 0.5) / 0.12 * 2 * .pi)) : 0.2
-        let walk = BugSprites.walkPose(t, fps: 12)
-        let pose = biting ? BugSprites.bitePose(jaw: jaw) : (run.glide ? "master" : walk.pose)
-        let squash: CGFloat = biting ? 1 - 0.06 * CGFloat(sin((t - 0.5) / 0.12 * .pi)) : 1
-        var c = ctx
-        c.translateBy(x: pos.x, y: pos.y)
-        if run.spin && t < 0.5 { c.rotate(by: .radians(t * 20)) }
-        let species = Species(rawValue: skin.species) ?? .ant
-        SkinPainter.draw(c, in: CGRect(x: -s / 2 * pop, y: -s / 2 * pop, width: s * pop, height: s * pop), species: species,
-                         art: skin.art, skin: skin, legPhase: run.glide ? 0 : t * 26, jaw: jaw,
-                         tilt: .radians(lean), stretch: CGSize(width: 1 / squash, height: squash),
-                         lift: biting || run.glide ? 0 : walk.lift, pose: pose)
     }
 }

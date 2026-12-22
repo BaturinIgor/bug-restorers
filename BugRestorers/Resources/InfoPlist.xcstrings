@@ -1,0 +1,132 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSUserTrackingUsageDescription": {
+      "comment": "Text of the iOS App Tracking Transparency prompt (the system alert after the game's own pre-prompt).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data will be used to show you more relevant ads and keep the game free."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данные помогут показывать более подходящую рекламу, чтобы игра оставалась бесплатной."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سنستخدم بياناتك لعرض إعلانات تناسبك أكثر ولتبقى اللعبة مجانية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten helfen, passendere Werbung zu zeigen, damit das Spiel kostenlos bleibt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos se usarán para mostrarte anuncios más relevantes y mantener el juego gratis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes données servent à afficher des pubs plus pertinentes et à garder le jeu gratuit."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datamu dipakai untuk menampilkan iklan yang lebih relevan agar game tetap gratis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi dati servono a mostrarti annunci più pertinenti e a mantenere il gioco gratuito."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "より関連性の高い広告を表示し、ゲームを無料で提供し続けるためにデータを使用します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 알맞은 광고를 보여 드리고 게임을 무료로 유지하기 위해 데이터를 사용합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je gegevens worden gebruikt om relevantere advertenties te tonen en het spel gratis te houden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje dane posłużą do wyświetlania trafniejszych reklam, dzięki czemu gra pozostaje darmowa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus dados serão usados para mostrar anúncios mais relevantes e manter o jogo gratuito."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina data används för att visa mer relevanta annonser och hålla spelet gratis."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เราจะใช้ข้อมูลของคุณเพื่อแสดงโฆษณาที่ตรงใจมากขึ้นและให้เกมเล่นฟรีต่อไป"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verilerin, sana daha uygun reklamlar göstermek ve oyunu ücretsiz tutmak için kullanılır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дані допоможуть показувати доречнішу рекламу, щоб гра залишалася безкоштовною."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu của bạn được dùng để hiển thị quảng cáo phù hợp hơn và giữ cho trò chơi miễn phí."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的数据将用于展示更相关的广告，并让游戏保持免费。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的資料將用於顯示更相關的廣告，並讓遊戲維持免費。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

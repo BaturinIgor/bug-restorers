@@ -1,6 +1,9 @@
 # XcodeGen spec: `xcodegen generate` (in this folder) creates BugRestorers.xcodeproj.
 # The CI workflow (.github/workflows/ios.yml) does it on every build; locally: `brew install xcodegen`.
-# Env (optional): DEVELOPMENT_TEAM (Apple team id), BUNDLE_ID, ADMOB_APP_ID, MARKETING_VERSION.
+# Env (optional): DEVELOPMENT_TEAM (Apple team id), BUNDLE_ID, ADMOB_APP_ID.
+# The store version lives HERE (settings.base.MARKETING_VERSION), not in the CI workflow: bump it when the
+# previous version goes live. ios.yml reads it from this file; its `marketing_version` input only overrides it
+# for one run, and mode=testflight fails when the version is not above the one live in the App Store.
 name: BugRestorers
 options:
   deploymentTarget:
@@ -27,7 +30,7 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: ${MARKETING_VERSION}
+    MARKETING_VERSION: "1.2.0"
     CURRENT_PROJECT_VERSION: "1"
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 targets:
@@ -113,6 +116,9 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIStatusBarHidden: false
         ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.dawnwell.bugrestorers
+            CFBundleURLSchemes: [bugrestorers]
         GADApplicationIdentifier: ${ADMOB_APP_ID}
         NSUserTrackingUsageDescription: Your data will be used to show you more relevant ads and keep the game free.
         SKAdNetworkItems:

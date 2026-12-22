@@ -1,0 +1,247 @@
+id,role,par,slack,mech,regular,novice,strong,greedy,target,flags,action
+205,hard,16,2,locks,0.75,0.292,0.833,0.667,48-55%,off_target_by_15,easier than its role allows (75% vs 48-55%): re-seed
+210,very_hard,16,1,locks,0.584,0.5,0.875,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+213,normal,14,3,locks,0.521,0.167,0.667,1.0,72-88%,off_target_by_15,harder than its role allows (52% vs 72-88%): re-seed
+220,boss,21,1,locks,0.473,0.167,0.625,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+225,boss,16,1,locks,0.389,0.167,0.792,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+235,hard,17,2,locks,0.896,0.292,1.0,1.0,48-55%,off_target_by_15,easier than its role allows (90% vs 48-55%): re-seed
+240,very_hard,17,1,locks,0.396,0.292,0.417,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+250,boss,20,1,locks,0.388,0.042,0.75,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+256,normal,11,3,locks+resin,0.48,0.208,0.667,1.0,72-88%,off_target_by_15,harder than its role allows (48% vs 72-88%): re-seed
+260,boss,16,1,locks+resin,0.209,0.042,0.542,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+265,hard,14,2,resin,0.209,0.125,0.417,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+270,very_hard,18,1,locks+resin,0.416,0.25,0.667,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+280,very_hard,16,1,locks+resin,0.292,0.083,0.292,0.917,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+285,hard,21,2,resin,0.438,0.25,0.542,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+295,hard,15,2,resin,0.354,0.542,0.417,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+300,boss,21,1,locks+resin,0.361,0.208,0.167,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+305,hard,14,1,arrows,0.459,0.167,0.875,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+310,very_hard,17,1,resin+arrows,0.188,0.042,0.333,0.625,45-52%,first_try_under_20,ease to 45-52%: +1 charge (slack 1 -> 2) or another seed
+311,normal,19,2,arrows,0.958,0.375,1.0,1.0,62-78%,off_target_by_15,easier than its role allows (96% vs 62-78%): re-seed
+312,normal,21,2,arrows,0.062,0.042,0.042,0.125,62-78%,first_try_under_20,ease to 62-78%: +1 charge (slack 2 -> 3) or another seed
+315,hard,15,1,arrows,0.375,0.125,0.458,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+317,normal,17,2,arrows,0.312,0.083,0.833,0.375,62-78%,off_target_by_15,harder than its role allows (31% vs 62-78%): re-seed
+319,normal,19,2,arrows,0.312,0.208,0.5,1.0,62-78%,off_target_by_15,harder than its role allows (31% vs 62-78%): re-seed
+320,very_hard,20,1,locks+arrows,0.875,0.292,0.917,1.0,45-52%,off_target_by_15,easier than its role allows (88% vs 45-52%): re-seed
+322,normal,16,2,resin+arrows,0.938,0.583,1.0,0.583,62-78%,off_target_by_15,easier than its role allows (94% vs 62-78%): re-seed
+323,ramp,16,2,arrows,0.334,0.042,0.5,1.0,57-73%,off_target_by_15,harder than its role allows (33% vs 57-73%): re-seed
+325,boss,19,1,arrows,0.362,0.167,0.75,0.958,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+330,very_hard,18,1,resin+arrows,0.791,0.25,1.0,1.0,45-52%,off_target_by_15,easier than its role allows (79% vs 45-52%): re-seed
+332,normal,17,2,arrows,0.375,0.0,0.708,1.0,62-78%,off_target_by_15,harder than its role allows (38% vs 62-78%): re-seed
+334,normal,16,2,resin+arrows,0.083,0.0,0.0,0.0,62-78%,first_try_under_20,ease to 62-78%: +1 charge (slack 2 -> 3) or another seed
+336,normal,14,2,locks+arrows,0.938,0.75,1.0,1.0,62-78%,off_target_by_15,easier than its role allows (94% vs 62-78%): re-seed
+338,ramp,18,2,resin+arrows,0.416,0.208,0.75,0.5,57-73%,off_target_by_15,harder than its role allows (42% vs 57-73%): re-seed
+339,ramp,14,2,arrows,0.375,0.208,0.542,0.958,57-73%,off_target_by_15,harder than its role allows (38% vs 57-73%): re-seed
+340,boss,17,1,locks+arrows,0.416,0.125,0.833,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+344,normal,19,2,locks+arrows,0.146,0.0,0.0,0.292,62-78%,first_try_under_20,ease to 62-78%: +1 charge (slack 2 -> 3) or another seed
+345,hard,19,1,arrows,0.75,0.458,0.625,0.792,48-55%,off_target_by_15,easier than its role allows (75% vs 48-55%): re-seed
+347,normal,14,2,arrows,0.979,0.5,1.0,1.0,62-78%,off_target_by_15,easier than its role allows (98% vs 62-78%): re-seed
+348,ramp,16,2,locks+arrows,0.938,0.583,1.0,1.0,57-73%,off_target_by_15,easier than its role allows (94% vs 57-73%): re-seed
+349,ramp,15,2,arrows,0.188,0.042,0.458,1.0,57-73%,first_try_under_20,ease to 57-73%: +1 charge (slack 2 -> 3) or another seed
+354,normal,17,2,locks+mold,0.438,0.417,0.708,1.0,62-78%,off_target_by_15,harder than its role allows (44% vs 62-78%): re-seed
+357,normal,10,2,mold,0.959,0.542,1.0,1.0,62-78%,off_target_by_15,easier than its role allows (96% vs 62-78%): re-seed
+360,very_hard,15,1,locks+mold,0.771,0.25,0.875,0.583,45-52%,off_target_by_15,easier than its role allows (77% vs 45-52%): re-seed
+362,normal,15,2,resin+mold,0.938,0.625,1.0,1.0,62-78%,off_target_by_15,easier than its role allows (94% vs 62-78%): re-seed
+365,hard,17,1,mold,0.771,0.125,0.917,0.833,48-55%,off_target_by_15,easier than its role allows (77% vs 48-55%): re-seed
+372,normal,19,2,locks+mold,0.938,0.75,1.0,1.0,62-78%,off_target_by_15,easier than its role allows (94% vs 62-78%): re-seed
+375,boss,20,1,mold,0.375,0.208,0.542,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+380,boss,18,1,resin+mold,0.417,0.083,0.792,0.958,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+385,hard,16,1,mold,0.5,0.125,0.792,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+389,normal,16,2,mold,1.0,0.792,1.0,1.0,62-78%,off_target_by_15,easier than its role allows (100% vs 62-78%): re-seed
+390,very_hard,17,1,locks+mold,0.75,0.25,1.0,0.0,45-52%,off_target_by_15,easier than its role allows (75% vs 45-52%): re-seed
+396,normal,14,2,locks+mold,0.938,0.458,0.958,0.958,62-78%,off_target_by_15,easier than its role allows (94% vs 62-78%): re-seed
+398,ramp,16,2,resin+mold,0.895,0.625,0.958,1.0,57-73%,off_target_by_15,easier than its role allows (90% vs 57-73%): re-seed
+400,boss,14,1,arrows+mold,0.361,0.167,0.208,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+404,normal,16,2,arrows+bridges,0.291,0.167,0.5,1.0,54-70%,off_target_by_15,harder than its role allows (29% vs 54-70%): re-seed
+405,hard,17,1,bridges,0.562,0.292,0.75,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+406,normal,15,2,mold+bridges,0.334,0.167,0.458,1.0,54-70%,off_target_by_15,harder than its role allows (33% vs 54-70%): re-seed
+408,normal,20,2,locks+bridges,0.25,0.0,0.542,0.042,54-70%,off_target_by_15,harder than its role allows (25% vs 54-70%): re-seed
+410,very_hard,13,1,resin+bridges,0.562,0.208,0.75,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+411,normal,15,2,bridges,0.354,0.167,0.708,0.375,54-70%,off_target_by_15,harder than its role allows (35% vs 54-70%): re-seed
+415,hard,13,1,bridges,0.666,0.458,0.875,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+420,boss,19,1,arrows+bridges,0.347,0.083,0.375,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+428,normal,18,2,arrows+bridges,0.208,0.25,0.25,1.0,54-70%,off_target_by_15,harder than its role allows (21% vs 54-70%): re-seed
+431,normal,14,2,bridges,0.895,0.375,1.0,1.0,54-70%,off_target_by_15,easier than its role allows (90% vs 54-70%): re-seed
+433,normal,17,2,bridges,0.334,0.208,0.458,0.5,54-70%,off_target_by_15,harder than its role allows (33% vs 54-70%): re-seed
+434,normal,16,2,resin+bridges,0.895,0.25,1.0,0.583,54-70%,off_target_by_15,easier than its role allows (90% vs 54-70%): re-seed
+435,hard,15,1,bridges,0.334,0.125,0.333,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+438,normal,17,2,mold+bridges,0.375,0.208,0.667,1.0,54-70%,off_target_by_15,harder than its role allows (38% vs 54-70%): re-seed
+440,very_hard,15,1,locks+bridges,0.125,0.125,0.083,1.0,45-52%,first_try_under_20|greedy_beats_hard_level,ease to 45-52%: +1 charge (slack 1 -> 2) or another seed; brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+442,normal,18,2,resin+bridges,0.25,0.208,0.208,1.0,54-70%,off_target_by_15,harder than its role allows (25% vs 54-70%): re-seed
+448,ramp,14,2,locks+bridges,0.271,0.083,0.25,1.0,49-65%,off_target_by_15,harder than its role allows (27% vs 49-65%): re-seed
+450,boss,15,1,resin+bridges,0.375,0.208,0.625,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+451,breather,13,3,tunnels,0.979,0.542,1.0,1.0,64-80%,off_target_by_15,easier than its role allows (98% vs 64-80%): re-seed
+455,hard,16,1,tunnels,0.834,0.625,1.0,1.0,48-55%,off_target_by_15,easier than its role allows (83% vs 48-55%): re-seed
+458,ramp,15,2,bridges+tunnels,0.895,0.5,0.958,1.0,49-65%,off_target_by_15,easier than its role allows (90% vs 49-65%): re-seed
+461,breather,13,3,tunnels,0.979,0.667,1.0,1.0,64-80%,off_target_by_15,easier than its role allows (98% vs 64-80%): re-seed
+470,very_hard,13,1,tunnels,0.333,0.208,0.375,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+473,ramp,17,2,tunnels,0.896,0.625,0.958,1.0,49-65%,off_target_by_15,easier than its role allows (90% vs 49-65%): re-seed
+474,ramp,15,2,arrows+tunnels,0.917,0.5,1.0,1.0,49-65%,off_target_by_15,easier than its role allows (92% vs 49-65%): re-seed
+475,boss,15,1,tunnels,0.319,0.208,0.5,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+478,normal,16,2,bridges+tunnels,0.354,0.167,0.792,0.542,54-70%,off_target_by_15,harder than its role allows (35% vs 54-70%): re-seed
+480,very_hard,17,1,locks+tunnels,0.605,0.333,0.625,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+481,normal,16,2,tunnels,0.854,0.417,1.0,1.0,54-70%,off_target_by_15,easier than its role allows (85% vs 54-70%): re-seed
+484,normal,14,2,arrows+tunnels,0.354,0.375,0.458,1.0,54-70%,off_target_by_15,harder than its role allows (35% vs 54-70%): re-seed
+485,hard,16,1,tunnels,0.959,0.458,1.0,1.0,48-55%,off_target_by_15,easier than its role allows (96% vs 48-55%): re-seed
+490,very_hard,19,1,locks+tunnels,0.396,0.083,0.458,0.958,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+495,hard,15,1,tunnels,0.562,0.292,0.75,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+499,ramp,15,2,tunnels,0.25,0.125,0.292,0.75,49-65%,off_target_by_15,harder than its role allows (25% vs 49-65%): re-seed
+500,boss,17,1,locks+tunnels,0.153,0.083,0.0,0.583,30-38%,first_try_under_20,ease to 30-38%: +1 charge (slack 1 -> 2) or another seed
+505,hard,19,1,locks+arrows,0.416,0.125,0.75,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+507,normal,14,2,locks+arrows,0.312,0.125,0.375,1.0,52-68%,off_target_by_15,harder than its role allows (31% vs 52-68%): re-seed
+510,very_hard,19,1,locks+arrows,0.416,0.208,0.667,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+515,hard,16,1,locks+arrows,0.729,0.125,0.875,0.167,48-55%,off_target_by_15,easier than its role allows (73% vs 48-55%): re-seed
+530,very_hard,16,1,locks+arrows,0.625,0.167,0.75,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+534,normal,13,2,locks+arrows,0.334,0.375,0.125,0.542,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+535,hard,17,1,locks+arrows,0.875,0.583,0.958,0.917,48-55%,off_target_by_15,easier than its role allows (88% vs 48-55%): re-seed
+538,ramp,18,2,locks+arrows,0.834,0.417,1.0,1.0,47-63%,off_target_by_15,easier than its role allows (83% vs 47-63%): re-seed
+539,ramp,16,2,locks+arrows,0.833,0.5,1.0,0.75,47-63%,off_target_by_15,easier than its role allows (83% vs 47-63%): re-seed
+540,boss,22,1,locks+arrows,0.208,0.083,0.125,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+543,normal,14,2,locks+arrows,0.938,0.542,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (94% vs 52-68%): re-seed
+545,hard,19,1,locks+arrows,0.667,0.292,0.958,0.917,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+550,boss,13,1,locks+arrows,0.333,0.125,0.292,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+555,hard,15,1,resin+mold,0.48,0.0,0.667,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+557,normal,15,2,resin+mold,0.834,0.458,0.875,1.0,52-68%,off_target_by_15,easier than its role allows (83% vs 52-68%): re-seed
+558,normal,15,2,resin+mold,0.938,0.667,0.958,1.0,52-68%,off_target_by_15,easier than its role allows (94% vs 52-68%): re-seed
+562,normal,18,2,resin+mold,0.855,0.417,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (86% vs 52-68%): re-seed
+563,normal,16,2,resin+mold,0.334,0.083,0.667,0.542,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+565,hard,15,1,resin+mold,0.708,0.208,0.958,0.75,48-55%,off_target_by_15,easier than its role allows (71% vs 48-55%): re-seed
+570,very_hard,15,1,resin+mold,0.375,0.25,0.5,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+579,ramp,13,2,resin+mold,0.312,0.292,0.417,1.0,47-63%,off_target_by_15,harder than its role allows (31% vs 47-63%): re-seed
+580,boss,15,1,resin+mold,0.195,0.083,0.167,1.0,30-38%,first_try_under_20|greedy_beats_hard_level,ease to 30-38%: +1 charge (slack 1 -> 2) or another seed; brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+584,normal,19,2,resin+mold,0.333,0.0,0.792,0.917,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+588,normal,17,2,resin+mold,0.354,0.25,0.583,1.0,52-68%,off_target_by_15,harder than its role allows (35% vs 52-68%): re-seed
+590,very_hard,16,1,resin+mold,0.75,0.292,0.917,0.167,45-52%,off_target_by_15,easier than its role allows (75% vs 45-52%): re-seed
+593,normal,16,2,resin+mold,0.854,0.5,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (85% vs 52-68%): re-seed
+594,normal,16,2,resin+mold,0.938,0.417,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (94% vs 52-68%): re-seed
+595,hard,15,1,resin+mold,0.083,0.042,0.083,1.0,48-55%,first_try_under_20|greedy_beats_hard_level,ease to 48-55%: +1 charge (slack 1 -> 2) or another seed; brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+600,boss,16,1,resin+mold,0.236,0.208,0.208,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+604,normal,16,2,bridges+tunnels,0.334,0.042,0.75,1.0,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+605,hard,17,1,bridges+tunnels,0.791,0.375,0.917,1.0,48-55%,off_target_by_15,easier than its role allows (79% vs 48-55%): re-seed
+608,normal,14,2,bridges+tunnels,0.312,0.042,0.583,1.0,52-68%,off_target_by_15,harder than its role allows (31% vs 52-68%): re-seed
+610,very_hard,12,1,bridges+tunnels,0.459,0.208,0.625,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+612,normal,19,2,bridges+tunnels,0.354,0.167,0.208,1.0,52-68%,off_target_by_15,harder than its role allows (35% vs 52-68%): re-seed
+615,hard,13,1,bridges+tunnels,0.209,0.125,0.375,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+618,ramp,20,2,bridges+tunnels,0.229,0.25,0.167,1.0,47-63%,off_target_by_15,harder than its role allows (23% vs 47-63%): re-seed
+619,ramp,18,2,bridges+tunnels,0.312,0.0,0.792,1.0,47-63%,off_target_by_15,harder than its role allows (31% vs 47-63%): re-seed
+620,boss,17,1,bridges+tunnels,0.444,0.208,0.5,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+625,boss,16,1,bridges+tunnels,0.25,0.083,0.042,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+629,normal,13,2,bridges+tunnels,0.312,0.167,0.5,1.0,52-68%,off_target_by_15,harder than its role allows (31% vs 52-68%): re-seed
+634,normal,16,2,bridges+tunnels,0.312,0.167,0.583,0.667,52-68%,off_target_by_15,harder than its role allows (31% vs 52-68%): re-seed
+636,normal,14,2,bridges+tunnels,0.334,0.167,0.5,1.0,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+638,normal,16,2,bridges+tunnels,0.896,0.417,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (90% vs 52-68%): re-seed
+639,normal,15,2,bridges+tunnels,0.334,0.167,0.75,1.0,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+640,very_hard,19,1,bridges+tunnels,0.146,0.083,0.417,0.917,45-52%,first_try_under_20|greedy_beats_hard_level,ease to 45-52%: +1 charge (slack 1 -> 2) or another seed; brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+643,normal,15,2,bridges+tunnels,0.209,0.083,0.083,1.0,52-68%,off_target_by_15,harder than its role allows (21% vs 52-68%): re-seed
+644,normal,18,2,bridges+tunnels,0.312,0.292,0.458,0.75,52-68%,off_target_by_15,harder than its role allows (31% vs 52-68%): re-seed
+645,hard,16,1,bridges+tunnels,0.417,0.167,0.25,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+649,ramp,17,2,bridges+tunnels,0.312,0.0,0.708,1.0,47-63%,off_target_by_15,harder than its role allows (31% vs 47-63%): re-seed
+650,boss,15,1,bridges+tunnels,0.194,0.083,0.208,0.875,30-38%,first_try_under_20,ease to 30-38%: +1 charge (slack 1 -> 2) or another seed
+654,normal,23,2,locks+mold,0.354,0.125,0.125,1.0,52-68%,off_target_by_15,harder than its role allows (35% vs 52-68%): re-seed
+660,boss,22,1,locks+mold,0.541,0.167,0.417,0.792,30-38%,off_target_by_15,easier than its role allows (54% vs 30-38%): re-seed
+661,breather,17,3,locks+mold,0.396,0.25,0.792,1.0,62-78%,off_target_by_15,harder than its role allows (40% vs 62-78%): re-seed
+665,hard,16,1,locks+mold,0.666,0.292,0.917,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+670,very_hard,14,1,locks+mold,0.521,0.0,0.667,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+672,normal,20,2,locks+mold,0.875,0.583,0.958,1.0,52-68%,off_target_by_15,easier than its role allows (88% vs 52-68%): re-seed
+673,ramp,17,2,locks+mold,0.812,0.583,1.0,0.417,47-63%,off_target_by_15,easier than its role allows (81% vs 47-63%): re-seed
+675,boss,13,1,locks+mold,0.527,0.125,0.458,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+680,very_hard,14,1,locks+mold,0.604,0.25,0.875,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+681,normal,14,2,locks+mold,0.959,0.792,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (96% vs 52-68%): re-seed
+684,normal,16,2,locks+mold,0.875,0.458,1.0,0.417,52-68%,off_target_by_15,easier than its role allows (88% vs 52-68%): re-seed
+685,hard,20,1,locks+mold,0.625,0.333,0.833,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+690,very_hard,21,1,locks+mold,0.375,0.25,0.5,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+691,normal,16,2,locks+mold,0.855,0.583,0.917,1.0,52-68%,off_target_by_15,easier than its role allows (86% vs 52-68%): re-seed
+694,normal,17,2,locks+mold,0.875,0.333,0.958,1.0,52-68%,off_target_by_15,easier than its role allows (88% vs 52-68%): re-seed
+695,hard,15,1,locks+mold,0.146,0.125,0.083,0.583,48-55%,first_try_under_20,ease to 48-55%: +1 charge (slack 1 -> 2) or another seed
+697,normal,16,2,locks+mold,0.333,0.125,0.5,0.0,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+698,ramp,19,2,locks+mold,0.291,0.042,0.833,0.0,47-63%,off_target_by_15,harder than its role allows (29% vs 47-63%): re-seed
+700,boss,17,1,locks+mold,0.153,0.0,0.417,1.0,30-38%,first_try_under_20|greedy_beats_hard_level,ease to 30-38%: +1 charge (slack 1 -> 2) or another seed; brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+702,breather,17,3,arrows+tunnels,0.958,0.583,0.875,1.0,62-78%,off_target_by_15,easier than its role allows (96% vs 62-78%): re-seed
+705,hard,20,1,arrows+tunnels,0.312,0.167,0.458,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+714,normal,13,2,arrows+tunnels,0.875,0.333,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (88% vs 52-68%): re-seed
+715,hard,16,1,arrows+tunnels,0.75,0.292,0.833,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+723,ramp,15,2,arrows+tunnels,0.791,0.5,0.958,1.0,47-63%,off_target_by_15,easier than its role allows (79% vs 47-63%): re-seed
+725,boss,16,1,arrows+tunnels,0.694,0.375,0.958,0.583,30-38%,off_target_by_15,easier than its role allows (69% vs 30-38%): re-seed
+733,normal,15,2,arrows+tunnels,0.834,0.417,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (83% vs 52-68%): re-seed
+739,ramp,13,2,arrows+tunnels,0.875,0.25,1.0,1.0,47-63%,off_target_by_15,easier than its role allows (88% vs 47-63%): re-seed
+740,boss,15,1,arrows+tunnels,0.416,0.125,0.583,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+741,breather,17,3,arrows+tunnels,0.396,0.375,0.708,1.0,62-78%,off_target_by_15,harder than its role allows (40% vs 62-78%): re-seed
+745,hard,16,1,arrows+tunnels,0.729,0.25,0.917,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+747,normal,12,2,arrows+tunnels,0.875,0.583,0.958,1.0,52-68%,off_target_by_15,easier than its role allows (88% vs 52-68%): re-seed
+750,boss,18,1,arrows+tunnels,0.639,0.25,0.625,0.917,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+755,hard,11,1,resin+bridges,0.688,0.125,0.833,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+759,normal,14,2,resin+bridges,0.917,0.417,1.0,0.917,52-68%,off_target_by_15,easier than its role allows (92% vs 52-68%): re-seed
+760,very_hard,15,1,resin+bridges,0.5,0.167,0.625,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+770,very_hard,15,1,resin+bridges,0.688,0.458,0.833,0.333,45-52%,off_target_by_15,easier than its role allows (69% vs 45-52%): re-seed
+771,normal,15,2,resin+bridges,0.875,0.25,0.917,1.0,52-68%,off_target_by_15,easier than its role allows (88% vs 52-68%): re-seed
+773,ramp,19,2,resin+bridges,0.875,0.333,0.917,1.0,47-63%,off_target_by_15,easier than its role allows (88% vs 47-63%): re-seed
+775,boss,15,1,resin+bridges,0.264,0.0,0.375,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+777,breather,14,3,resin+bridges,0.334,0.042,0.458,1.0,62-78%,off_target_by_15,harder than its role allows (33% vs 62-78%): re-seed
+779,ramp,18,2,resin+bridges,0.791,0.625,0.875,1.0,47-63%,off_target_by_15,easier than its role allows (79% vs 47-63%): re-seed
+780,boss,17,1,resin+bridges,0.527,0.042,0.708,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+782,breather,13,3,resin+bridges,0.438,0.042,0.875,1.0,62-78%,off_target_by_15,harder than its role allows (44% vs 62-78%): re-seed
+785,hard,17,1,resin+bridges,0.52,0.167,0.542,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+790,very_hard,16,1,resin+bridges,0.625,0.25,0.542,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+791,normal,17,2,resin+bridges,0.834,0.292,0.917,1.0,52-68%,off_target_by_15,easier than its role allows (83% vs 52-68%): re-seed
+795,hard,16,1,resin+bridges,0.605,0.25,0.833,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+797,normal,15,2,resin+bridges,0.334,0.042,0.542,1.0,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+798,ramp,18,2,resin+bridges,0.271,0.083,0.333,1.0,47-63%,off_target_by_15,harder than its role allows (27% vs 47-63%): re-seed
+800,boss,15,1,resin+bridges,0.709,0.292,0.875,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+805,hard,17,1,mold+tunnels,0.562,0.25,0.542,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+809,normal,18,2,mold+tunnels,0.188,0.208,0.208,1.0,52-68%,first_try_under_20,ease to 52-68%: +1 charge (slack 2 -> 3) or another seed
+810,very_hard,15,1,mold+tunnels,0.688,0.333,1.0,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+813,normal,19,2,mold+tunnels,0.895,0.667,1.0,0.917,52-68%,off_target_by_15,easier than its role allows (90% vs 52-68%): re-seed
+815,hard,16,1,mold+tunnels,0.396,0.167,0.667,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+817,normal,12,2,mold+tunnels,0.855,0.5,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (86% vs 52-68%): re-seed
+824,ramp,14,2,mold+tunnels,0.291,0.083,0.375,0.667,47-63%,off_target_by_15,harder than its role allows (29% vs 47-63%): re-seed
+825,boss,16,1,mold+tunnels,0.292,0.292,0.333,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+826,breather,17,3,mold+tunnels,0.458,0.125,0.75,0.0,62-78%,off_target_by_15,harder than its role allows (46% vs 62-78%): re-seed
+844,normal,21,2,mold+tunnels,0.334,0.333,0.458,0.25,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+845,hard,18,1,mold+tunnels,0.25,0.0,0.792,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+855,hard,19,1,locks+bridges,0.5,0.292,0.25,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+858,ramp,17,2,locks+bridges,0.25,0.292,0.458,1.0,47-63%,off_target_by_15,harder than its role allows (25% vs 47-63%): re-seed
+859,ramp,18,2,locks+bridges,0.312,0.208,0.833,1.0,47-63%,off_target_by_15,harder than its role allows (31% vs 47-63%): re-seed
+860,boss,20,1,locks+bridges,0.57,0.083,0.833,0.042,30-38%,off_target_by_15,easier than its role allows (57% vs 30-38%): re-seed
+865,hard,16,1,locks+bridges,0.25,0.167,0.208,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+870,very_hard,21,1,locks+bridges,0.834,0.458,0.958,1.0,45-52%,off_target_by_15,easier than its role allows (83% vs 45-52%): re-seed
+880,very_hard,16,1,locks+bridges,0.75,0.125,0.917,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+883,normal,15,2,locks+bridges,0.333,0.375,0.417,1.0,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+885,hard,16,1,locks+bridges,0.896,0.542,0.958,1.0,48-55%,off_target_by_15,easier than its role allows (90% vs 48-55%): re-seed
+888,normal,19,2,locks+bridges,0.833,0.5,0.875,0.958,52-68%,off_target_by_15,easier than its role allows (83% vs 52-68%): re-seed
+890,very_hard,17,1,locks+bridges,0.771,0.542,0.917,0.917,45-52%,off_target_by_15,easier than its role allows (77% vs 45-52%): re-seed
+896,normal,13,2,locks+bridges,0.916,0.5,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (92% vs 52-68%): re-seed
+897,normal,11,2,locks+bridges,0.834,0.458,0.917,1.0,52-68%,off_target_by_15,easier than its role allows (83% vs 52-68%): re-seed
+900,boss,15,1,locks+bridges,0.361,0.083,0.542,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+910,very_hard,17,1,resin+arrows,0.458,0.25,0.708,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+911,normal,18,2,resin+arrows,0.875,0.458,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (88% vs 52-68%): re-seed
+912,normal,16,2,resin+arrows,0.958,0.708,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (96% vs 52-68%): re-seed
+914,normal,15,2,resin+arrows,0.312,0.167,0.583,0.375,52-68%,off_target_by_15,harder than its role allows (31% vs 52-68%): re-seed
+915,hard,17,1,resin+arrows,0.729,0.5,0.875,0.083,48-55%,off_target_by_15,easier than its role allows (73% vs 48-55%): re-seed
+919,normal,17,2,resin+arrows,0.271,0.375,0.083,1.0,52-68%,off_target_by_15,harder than its role allows (27% vs 52-68%): re-seed
+925,boss,17,1,resin+arrows,0.57,0.167,0.708,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+927,breather,15,3,resin+arrows,0.438,0.583,0.667,1.0,62-78%,off_target_by_15,harder than its role allows (44% vs 62-78%): re-seed
+929,normal,18,2,resin+arrows,0.896,0.417,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (90% vs 52-68%): re-seed
+930,very_hard,15,1,resin+arrows,0.75,0.333,0.792,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+938,ramp,15,2,resin+arrows,0.833,0.625,1.0,1.0,47-63%,off_target_by_15,easier than its role allows (83% vs 47-63%): re-seed
+941,breather,17,3,resin+arrows,0.459,0.5,0.792,1.0,62-78%,off_target_by_15,harder than its role allows (46% vs 62-78%): re-seed
+942,breather,17,3,resin+arrows,0.958,0.875,1.0,1.0,62-78%,off_target_by_15,easier than its role allows (96% vs 62-78%): re-seed
+945,hard,19,1,resin+arrows,0.916,0.75,1.0,1.0,48-55%,off_target_by_15,easier than its role allows (92% vs 48-55%): re-seed
+946,normal,12,2,resin+arrows,0.938,0.542,1.0,1.0,52-68%,off_target_by_15,easier than its role allows (94% vs 52-68%): re-seed
+949,ramp,14,2,resin+arrows,0.875,0.333,0.958,1.0,47-63%,off_target_by_15,easier than its role allows (88% vs 47-63%): re-seed
+950,boss,15,1,resin+arrows,0.264,0.042,0.292,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+951,breather,21,3,locks+tunnels,0.979,0.917,1.0,1.0,62-78%,off_target_by_15,easier than its role allows (98% vs 62-78%): re-seed
+955,hard,18,1,locks+tunnels,0.354,0.208,0.708,0.958,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+957,normal,17,2,locks+tunnels,0.25,0.167,0.292,0.875,52-68%,off_target_by_15,harder than its role allows (25% vs 52-68%): re-seed
+959,normal,16,2,locks+tunnels,0.354,0.292,0.583,1.0,52-68%,off_target_by_15,harder than its role allows (35% vs 52-68%): re-seed
+964,normal,18,2,locks+tunnels,0.291,0.125,0.667,0.25,52-68%,off_target_by_15,harder than its role allows (29% vs 52-68%): re-seed
+965,hard,18,1,locks+tunnels,0.542,0.167,0.625,0.917,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+970,very_hard,19,1,locks+tunnels,0.291,0.125,0.333,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+972,normal,17,2,locks+tunnels,0.334,0.042,0.667,1.0,52-68%,off_target_by_15,harder than its role allows (33% vs 52-68%): re-seed
+973,ramp,16,2,locks+tunnels,0.833,0.292,0.958,1.0,47-63%,off_target_by_15,easier than its role allows (83% vs 47-63%): re-seed
+975,boss,15,1,locks+tunnels,0.236,0.083,0.25,1.0,30-38%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+985,hard,16,1,locks+tunnels,0.396,0.333,0.583,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+989,normal,15,2,locks+tunnels,0.834,0.458,0.875,1.0,52-68%,off_target_by_15,easier than its role allows (83% vs 52-68%): re-seed
+990,very_hard,21,1,locks+tunnels,0.479,0.208,0.917,1.0,45-52%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+995,hard,15,1,locks+tunnels,0.458,0.292,0.833,1.0,48-55%,greedy_beats_hard_level,brain-teaser rule: seed where the deterministic greedy order fails and the random-tie greedy bot wins <= 30%
+996,normal,14,2,locks+tunnels,0.291,0.375,0.208,1.0,52-68%,off_target_by_15,harder than its role allows (29% vs 52-68%): re-seed
+1000,boss,16,1,locks+tunnels,0.139,0.167,0.25,0.708,30-38%,first_try_under_20,ease to 30-38%: +1 charge (slack 1 -> 2) or another seed

@@ -2,6 +2,9 @@
 #   mode=compile    : builds for the simulator, no signing, no secrets needed (checks that the code compiles)
 #   mode=test       : compile + unit tests on a simulator
 #   mode=testflight : signed Release archive, uploaded to App Store Connect / TestFlight
+#   mode=perf       : Release build on a simulator plays its own scenario (-perf, App/PerfProbe.swift) 3 times per
+#                     variant; fps / stalls / CPU / memory per screen -> branch perf-results (tools/perf_report.py)
+#   mode=motion     : the same scenario under a screen recording, cut into storyboard sheets -> branch motion-frames
 # Secrets (Settings -> Secrets and variables -> Actions): see docs/13-ci-secrets-appstore.md
 name: iOS build
 
@@ -9,13 +12,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "compile | test | screens | testflight"
+        description: "compile | test | screens | testflight | perf | motion"
         required: true
         default: compile
         type: choice
-        options: [compile, test, screens, testflight]
+        options: [compile, test, screens, testflight, perf, motion]
       marketing_version:
-        description: "Version shown in the store (empty = 1.1.0)"
+        description: "Version shown in the store (empty = MARKETING_VERSION from BugRestorers/project.yml)"
         required: false
         default: ""
       langs:
@@ -28,6 +31,10 @@ on:
         default: ""
       names:
         description: "screens: only these screens, comma-separated (empty = all)"
+        required: false
+        default: ""
+      perf_rounds:
+        description: "perf: measured rounds per variant (empty = 3; 0 = only the check runs: screenshots and call graphs, about 25 min)"
         required: false
         default: ""
 
@@ -46,7 +53,6 @@ jobs:
       DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
       BUNDLE_ID: ${{ vars.BUNDLE_ID || 'com.dawnwell.bugrestorers' }}
       ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-9867750696429328~5395236714' }}
-      MARKETING_VERSION: ${{ inputs.marketing_version || '1.1.0' }}
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
@@ -74,6 +80,35 @@ jobs:
             mkdir -p "$RUNNER_TEMP/asc"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
             echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
           fi
+
+      # The version comes from BugRestorers/project.yml (one place to bump). It used to be a default written in
+      # this file ('1.1.0'), so the build after a release silently kept the old version (review round 14).
+      - name: Marketing version (project.yml; the input overrides it for this run)
+        env:
+          VERSION_INPUT: ${{ inputs.marketing_version }}
+        run: |
+          FROM_PROJECT=$(sed -nE 's/^[[:space:]]*MARKETING_VERSION:[[:space:]]*"?([0-9]+(\.[0-9]+){1,2})"?[[:space:]]*$/\1/p' BugRestorers/project.yml | head -1)
+          test -n "$FROM_PROJECT" || { echo "::error::no MARKETING_VERSION: \"x.y.z\" in BugRestorers/project.yml"; exit 1; }
+          V="${VERSION_INPUT:-$FROM_PROJECT}"
+          echo "$V" | grep -Eq '^[0-9]+(\.[0-9]+){1,2}$' || { echo "::error::marketing_version '$V' is not x.y or x.y.z"; exit 1; }
+          if [ "$V" != "$FROM_PROJECT" ]; then
+            sed -i '' -E "s/^([[:space:]]*MARKETING_VERSION:).*$/\1 \"$V\"/" BugRestorers/project.yml
+            echo "version override for this run: $FROM_PROJECT -> $V"
+          fi
+          echo "MARKETING_VERSION=$V" >> "$GITHUB_ENV"
+          echo "Marketing version: $V (build $BUILD_NUMBER)"
+
+      # Only reads App Store Connect: stops a TestFlight build whose version is not above the live one (Apple
+      # would reject the upload after a 20-minute archive, or the build would land in a closed version train).
+      - name: Version guard (must be above the version live in the App Store)
+        if: inputs.mode == 'testflight'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests || python3 -m pip install --quiet pyjwt cryptography requests
+          python3 tools/ci/asc.py check_version "$MARKETING_VERSION"
 
       - name: Generate Xcode project
         working-directory: BugRestorers
@@ -110,26 +145,109 @@ jobs:
         working-directory: BugRestorers
         run: |
           set -o pipefail
-          # The 6.9in store set needs a Pro Max simulator: screens that read UIScreen width leave a black strip otherwise.
-          WANT=iPhone; case ",${{ inputs.sizes }}," in *,store,*) WANT="Pro Max";; esac
-          SIM=$(xcrun simctl list devices available -j | WANT="$WANT" python3 -c "import json,sys,os; w=os.environ['WANT']; d=json.load(sys.stdin)['devices']; c=[x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone') and w in x['name']]; print(c[0])")
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screens"
           export TEST_RUNNER_SCREENSHOT_LANGS="${{ inputs.langs }}"
-          export TEST_RUNNER_SCREENSHOT_SIZES="${{ inputs.sizes }}"
           export TEST_RUNNER_SCREENSHOT_NAMES="${{ inputs.names }}"
-          xcodebuild test -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
-            -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/ScreenshotTests \
-            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions
+          mkdir -p "$RUNNER_TEMP/screens"
+          SIZES="${{ inputs.sizes }}"; [ -n "$SIZES" ] || SIZES=phone
+          RC=0
+          # One test process per size, on a simulator with that screen (tools/ci/pick_sim.py): screens that read
+          # UIScreen (compact home on SE, popup width limits, the 6.9in store set) are laid out as on the device.
+          # A size that fails or stalls does not cost the other sizes.
+          for SIZE in $(echo "$SIZES" | tr ',' ' '); do
+            SIM=$(python3 ../tools/ci/pick_sim.py "$SIZE")
+            echo "size $SIZE -> simulator $SIM"
+            export TEST_RUNNER_SCREENSHOT_SIZES="$SIZE"
+            xcodebuild test -project BugRestorers.xcodeproj -scheme BugRestorers -destination "id=$SIM" \
+              -clonedSourcePackagesDirPath ~/spm -only-testing:BugRestorersTests/ScreenshotTests \
+              CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee -a "$RUNNER_TEMP/screens.log" | xcbeautify --renderer github-actions || RC=1
+          done
           ls "$RUNNER_TEMP/screens" | wc -l
+          exit $RC
 
       - name: Push screenshots to branch `screens`
         if: always() && inputs.mode == 'screens'
         run: |
+          mkdir -p "$RUNNER_TEMP/screens"
           cd "$RUNNER_TEMP/screens"
-          git init -q -b screens && git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }} (${{ github.sha }})"
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          MSG="screens run ${{ github.run_number }} (${{ github.sha }})"
           B=screens; case ",${{ inputs.sizes }}," in *,store,*) B=store-screens;; esac
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "screens:$B"
+          git init -q -b screens
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            # The review set: one fresh commit, replaced by every run from main.
+            git add -A
+            git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$MSG"
+            git push -q -f "$REMOTE" "screens:$B"
+          else
+            # A run from a work branch never touches the review set: it goes to screens-<branch without slashes>,
+            # and adds to what earlier runs of that branch left there (partial runs: one size, a few names).
+            B="$B-$(printf '%s' "${{ github.ref_name }}" | tr -d '/')"
+            echo "work branch run: pushing to $B"
+            PUSHED=0
+            for TRY in 1 2 3 4; do
+              if git fetch -q --depth 1 "$REMOTE" "$B" 2>/dev/null; then
+                git reset -q FETCH_HEAD
+                # Reports of this run's sizes are replaced, not kept: a fixed problem must not stay listed.
+                for SIZE in $(echo "${{ inputs.sizes || 'phone' }}" | tr ',' ' '); do
+                  SUF="__$SIZE"; [ "$SIZE" = phone ] && SUF=""
+                  git rm -q --cached --ignore-unmatch "_too_wide$SUF.txt" "_missing$SUF.txt" "_stalled$SUF.txt" "_run$SUF.txt" || true
+                done
+              fi
+              git add --ignore-removal .
+              git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$MSG" || true
+              if git rev-parse -q --verify HEAD >/dev/null && git push -q "$REMOTE" "HEAD:refs/heads/$B"; then PUSHED=1; break; fi
+              sleep $((TRY * 5))
+            done
+            [ "$PUSHED" = 1 ]
+          fi
+
+      - name: Perf build (Release, simulator, no Firebase)
+        if: inputs.mode == 'perf' || inputs.mode == 'motion'
+        working-directory: BugRestorers
+        run: |
+          set -o pipefail
+          # No Firebase in these runs: the bot's wins must not reach production analytics, and Remote Config
+          # stays on the bundled defaults (the same game in every run).
+          rm -f Resources/Secrets/GoogleService-Info.plist
+          xcodegen generate
+          # The owner's phone is an iPhone 16; else the newest plain iPhone.
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; p=[x for n in ('iPhone 16','iPhone 17') for x in c if x['name']==n] or c; print(p[0]['udid'])")
+          xcrun simctl list devices available | grep "$SIM"
+          xcodebuild build -project BugRestorers.xcodeproj -scheme BugRestorers -configuration Release \
+            -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" -clonedSourcePackagesDirPath ~/spm \
+            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/perf_build.log" | xcbeautify --renderer github-actions
+          APP="$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/BugRestorers.app"
+          test -d "$APP"
+          echo "PERF_SIM=$SIM" >> "$GITHUB_ENV"
+          echo "PERF_APP=$APP" >> "$GITHUB_ENV"
+
+      - name: Perf / motion scenario
+        if: inputs.mode == 'perf' || inputs.mode == 'motion'
+        env:
+          PERF_PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          PERF_ROUNDS: ${{ inputs.perf_rounds }}
+        run: |
+          set -o pipefail
+          bash tools/ci/perf_run.sh "${{ inputs.mode }}" 2>&1 | tee "$RUNNER_TEMP/perf_run.log"
+
+      - name: Push results to branch `perf-results` / `motion-frames`
+        if: always() && (inputs.mode == 'perf' || inputs.mode == 'motion')
+        run: |
+          B=perf-results; [ "${{ inputs.mode }}" = motion ] && B=motion-frames
+          cd "$RUNNER_TEMP"
+          [ -d perf-out ] || exit 0
+          cp perf_run.log perf-out/run.log 2>/dev/null || true
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          # History is kept (one folder per run) so rounds can be compared; `latest` is the newest run.
+          git clone -q --depth 1 --branch "$B" "$URL" pub 2>/dev/null || { mkdir pub && git -C pub init -q -b "$B"; }
+          D="runs/$(date -u +%Y%m%d)-${{ github.run_number }}-${GITHUB_SHA:0:7}"
+          # A check-only perf run (perf_rounds=0) has no medians: it never replaces `latest`.
+          L=latest; [ "${{ inputs.mode }}" = perf ] && [ "${{ inputs.perf_rounds }}" = 0 ] && L=latest-check
+          mkdir -p "pub/$D" && cp -R perf-out/. "pub/$D/" && rm -rf "pub/$L" && cp -R "pub/$D" "pub/$L"
+          cd pub && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$B run ${{ github.run_number }} (${{ github.sha }}, ${{ github.ref_name }})"
+          git push -q "$URL" "HEAD:$B"
 
       - name: Snapshot throw-away signing certs
         if: inputs.mode == 'testflight'
@@ -255,5 +373,6 @@ jobs:
           path: |
             ${{ runner.temp }}/*.log
             ${{ runner.temp }}/tests.xcresult
+            ${{ runner.temp }}/motion_full.mp4
           if-no-files-found: ignore
           retention-days: 7

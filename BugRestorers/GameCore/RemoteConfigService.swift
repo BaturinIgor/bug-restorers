@@ -25,6 +25,8 @@ enum RCKey: String, CaseIterable {
     case foilCards = "foil_cards"
     case nearMissOffer = "near_miss_offer"
     case storyEnabled = "story_enabled"
+    case storyChapters = "story_chapters"
+    case bossPresence = "boss_presence"
     case reviewPrompt = "review_prompt"
     case lbWeeklyReward = "lb_weekly_reward"
     case boardMilestones = "board_milestones"
@@ -135,6 +137,9 @@ enum RCKey: String, CaseIterable {
     case bossBonusStars = "boss_bonus_stars"
     case bossTokens = "boss_tokens"
     case bossMercyAfterFails = "boss_mercy_after_fails"
+    /// Round 14 balance pass: {"45":1} = on boss 45 the mercy charge comes after 1 fail in a row and stays on
+    /// every further attempt until the boss is beaten (`Economy.bossMercyEarlyFails`).
+    case bossMercyLevels = "boss_mercy_levels"
     case adsSoftCap = "ads_soft_cap"
     case adsLifeDailyCap = "ads_life_daily_cap"
     case adsDoubleDailyCap = "ads_double_daily_cap"
@@ -189,6 +194,23 @@ enum RCKey: String, CaseIterable {
     case idleHintEnabled = "idle_hint_enabled"
     case idleHintMaxLevel = "idle_hint_max_level"
     case idleHintDelaySec = "idle_hint_delay_s"
+    /// Round 14: gold track not sold when the grand prize is out of reach (PassSaleGuard.swift).
+    case passSaleGuard = "pass_sale_guard"
+    /// Round 14: unlimited lives not sold while the lives are full.
+    case livesFullSaleGuard = "lives_full_sale_guard"
+    // Round 14, LiveOps stream
+    /// Daily tasks pool: kinds, weights, rotation and the bonus "watch a video" task (DailyTaskPool.swift).
+    case dailyTasksPool = "daily_tasks_pool"
+    /// Level coins growth per 100 levels (Economy.levelCoinsGrowth).
+    case rewardLevelCoinsGrowth = "reward_level_coins_growth"
+    /// Museum Fame plain steps that grow with the fame level (MuseumFame.reward).
+    case fameStepCoins = "fame_step_coins"
+    /// Museum wings: levels per wing and stars per room (MuseumContent.wings).
+    case museumWing = "museum_wing"
+    /// Generated calendar rules (EventCalendar.passInSeasonalWeeks).
+    case eventsCalendar = "events_calendar"
+    /// Round 14: kill switch of the update 1.1 "living game" effects (`LiveJuice`): flights, hops, wave, idle nudge.
+    case juiceV11 = "juice_v11"
 
     /// In-code fallback, identical to RemoteConfigDefaults.plist (except events_schedule,
     /// whose full calendar lives only in the plist / JSON defaults).

@@ -21,7 +21,9 @@ struct GreenhouseSlot: View {
     var body: some View {
         if gh.isUnlocked {
             HomeMedallion(art: UIKitArt.has("med_greenhouse") ? "med_greenhouse" : "med_album", symbol: "leaf.fill",
-                          caption: L("gh.title"), badge: gh.hasAction ? .count(max(1, gh.readyCount)) : .none,
+                          caption: L("gh.title"),
+                          // Round 14: the home badge limit counts the greenhouse too (HomeBadgeBudget).
+                          badge: gh.hasAction && HomeBadgeBudget.allows(.greenhouse) ? .count(max(1, gh.readyCount)) : .none,
                           wobble: gh.readyCount > 0) {
                 open = true
                 Analytics.log(name: "greenhouse_open", params: ["ready": gh.readyCount])

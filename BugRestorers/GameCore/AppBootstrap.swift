@@ -106,12 +106,15 @@ final class AppBootstrap: ObservableObject {
         Economy.shared.bootstrapIfNeeded()
         // Force-quit mid-level: the pending paid attempt costs its life now (once, cold launch only).
         Economy.shared.settlePendingAttemptOnLaunch()
+        // A "hall opened" reward whose scene never closed (kill mid-scene) is paid now, once.
+        Museum.shared.settleRoomRewards()
         Album.shared.ensureSeason()
         DailySystems.shared.start()
         LiveEvents.shared.start()
         MuseumFame.shared.start()
         // Treats / ratings listen to CoreBus from launch (a win must not be missed before their first UI use).
         _ = SurpriseChest.shared
+        _ = StoryDirector.shared
         _ = ReviewPrompter.shared
         StoreService.shared.start()
         Passes.shared.start()
@@ -131,6 +134,7 @@ final class AppBootstrap: ObservableObject {
             Task { await ConsentService.shared.refreshOnLaunch() }
         }
         Analytics.refreshUserProperties()
+        store.reportDecodeFallbacks()
         CloudProgress.shared.start()
         let loadMs = Int(Date().timeIntervalSince(t0) * 1_000)
         Analytics.log(.appOpenCustom(coldStart: true, loadMs: loadMs))
@@ -184,12 +188,15 @@ final class AppBootstrap: ObservableObject {
             case "vibration": s.settings.vibrationOn = value
             case "notifications": s.settings.notificationsOn = value
             case "color_blind": s.settings.colorBlindMode = value
+            case "less_effects": s.settings.lessEffects = value
             default: break
             }
         }
         Analytics.log(.settingsChanged(setting: name, value: value ? "on" : "off"))
         switch name {
+        case "sound": SoundEngine.shared.soundSettingChanged()
         case "music": SoundEngine.shared.updateMusic()
+        case "less_effects": Perf.shared.lessEffects = value
         case "notifications":
             Analytics.setUserProperty(.notifications, value ? "on" : "off")
             if value {

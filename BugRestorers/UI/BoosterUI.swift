@@ -91,8 +91,18 @@ struct BoosterCircle: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(booster.displayName))
+            // VoiceOver (round 14): what the small label under the button shows (free / stock / price).
+            .accessibilityValue(Text(a11yValue))
+            .accessibilityHint(Text(L(booster.ruleKey)))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { if enabled { action() } }
+    }
+
+    @MainActor private var a11yValue: String {
+        if free { return L("game.free") }
+        if count > 0 { return LF("a11y.in_stock", count) }
+        if Economy.shared.canBuyWithCoins(booster) { return LF("a11y.coins_amount", booster.priceCoins) }
+        return LF("gems.price_a11y", Economy.shared.boosterPriceGems(booster))
     }
 
     private var circle: some View {
@@ -136,7 +146,8 @@ struct BoosterCircle: View {
         }
         .font(Theme.font(12, .heavy))
         .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        // 12 pt and never smaller: the capsule sizes to its text (it overlaps the 58 pt circle's edge anyway).
+        .fixedSize()
         .foregroundColor(.white)
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
@@ -297,20 +308,24 @@ struct BoosterModeBar: View {
 }
 
 /// Cells the pending Vacuum / Rainbow would clear; the vacuum's 3x3 frame.
+/// Round 14 (heat): it was a 20 fps timeline for as long as the player aimed (no scenePhase / on-screen pause).
+/// Now a still highlight; every 5 s the glow breathes twice and the dashes take two steps (1.6 s, `PeriodicBurst`:
+/// ticks only during the burst and only while on screen, active, not `decorPaused`, not eco, Reduce Motion off).
 struct BoosterModeHighlight: View {
-    @Environment(\.decorPaused) private var decorPaused
-    @Environment(\.decorFPSScale) private var decorFPSScale
     let mode: GameController.BoosterMode
     let cells: [Pos]
     let cell: CGFloat
     let board: Board
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let sweep = 1.6
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / (20 * decorFPSScale), paused: reduceMotion || decorPaused)) { tl in
+        PeriodicBurst(period: 5, sweep: Self.sweep) { burst in
             Canvas { ctx, _ in
-                let t = tl.date.timeIntervalSinceReferenceDate
-                let glow = reduceMotion ? 0.3 : 0.22 + 0.12 * sin(t * 2 * .pi / 0.8)
+                // Both end on their start values, so the burst joins the still picture without a jump.
+                let glow = 0.3 + (burst.map { 0.12 * sin($0 * 2 * .pi / 0.8) } ?? 0)
+                let dash: [CGFloat] = [cell * 0.3, cell * 0.15]
+                let phase = CGFloat((burst ?? 0) / Self.sweep) * 2 * (dash[0] + dash[1])
                 for p in cells {
                     let r = BoardRenderer.cellRect(p, cell: cell).insetBy(dx: 2, dy: 2)
                     ctx.fill(Path(roundedRect: r, cornerRadius: cell * 0.2), with: .color(Color.white.opacity(glow)))
@@ -323,8 +338,7 @@ struct BoosterModeHighlight: View {
                                        width: cell * CGFloat(min(3, board.width)), height: cell * CGFloat(min(3, board.height)))
                     ctx.stroke(Path(roundedRect: frame.insetBy(dx: 1, dy: 1), cornerRadius: cell * 0.25),
                                with: .color(Theme.accent),
-                               style: StrokeStyle(lineWidth: max(3, cell * 0.1), dash: [cell * 0.3, cell * 0.15],
-                                                  dashPhase: reduceMotion ? 0 : CGFloat(t * 20)))
+                               style: StrokeStyle(lineWidth: max(3, cell * 0.1), dash: dash, dashPhase: phase))
                 }
             }
         }

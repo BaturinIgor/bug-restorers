@@ -189,7 +189,10 @@ struct ShopHeroOffer: Equatable {
         // 1. A run of fails: the boss bundle (boosters + unlimited lives) when it is on sale, else unlimited lives.
         if state.failStreak >= 2 {
             let p: ProductID = store.isProductEnabled(.offerBossS) ? .offerBossS : .livesUnlimited1h
-            return ShopHeroOffer(product: p, reason: .fail, ribbon: L("offer.fail_streak"), tint: .purple, ends: ends)
+            // Round 14: unlimited lives are not sold on a full bar (RC lives_full_sale_guard): then the next reason.
+            if store.canPurchase(p) {
+                return ShopHeroOffer(product: p, reason: .fail, ribbon: L("offer.fail_streak"), tint: .purple, ends: ends)
+            }
         }
         // 2. Out of lives (or the last one).
         if !economy.hasUnlimitedLives && economy.lives <= 1 {
@@ -351,7 +354,7 @@ struct ShopHeroOfferCard: View {
                         .foregroundColor(.white)
                         .shadow(color: .black.opacity(0.5), radius: 0, y: 1.5)
                         .lineLimit(2)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.75)
                         .fixedSize(horizontal: false, vertical: true)
                     if grid {
                         ShopContentsGrid(reward: p.contents, columns: 2, iconSize: 22, textColor: .white)
@@ -412,8 +415,9 @@ struct ShopUpsellStrip: View {
                         .font(Theme.heading(16))
                         .foregroundColor(tint.text)
                         .shadow(color: tint.text == .white ? .black.opacity(0.4) : .clear, radius: 0, y: 1)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(subtitle)
                         .font(Theme.font(12, .bold))
                         .foregroundColor(tint.text.opacity(0.9))
@@ -487,7 +491,7 @@ struct ShopWorthPrice: View {
             .foregroundColor(Color.white.opacity(0.75))
             .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.75)
             .overlay(
                 Capsule().fill(Theme.red).frame(height: 2.5)
                     .rotationEffect(.degrees(-12))
@@ -508,7 +512,7 @@ struct ShopValueRibbon: View {
             .font(Theme.display(fontSize))
             .foregroundColor(Theme.ink)
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.8)
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
             .background(

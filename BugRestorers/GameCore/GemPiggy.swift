@@ -11,6 +11,7 @@
 //
 
 import Foundation
+import StoreKit
 
 /// RC `gem_piggy`.
 struct GemPiggyConfig: Equatable {
@@ -44,15 +45,46 @@ struct GemPiggyConfig: Equatable {
     func gemsPerWin(stars: Int) -> Int {
         perWin + (stars >= 3 ? threeStarBonus : 0)
     }
+}
 
-    /// How many times more gems per dollar a full piggy gives than the base (cheapest) gem pack at its list
-    /// price, without the first-purchase x2 (round 12: 360 / $2.99 vs 80 / $0.99 = x1.5; the old "best pack"
-    /// anchor read x1.1). The shop card shows it as a "x1.5 better value" ribbon when it is above 1.05.
-    var valueVsBestPack: Double {
-        let piggyRate = Double(cap) / max(0.01, ProductID.gemPiggy.fallbackPriceUSD)
-        guard let base = ProductID.gemPacks.min(by: { $0.fallbackPriceUSD < $1.fallbackPriceUSD }) else { return 0 }
-        let baseRate = Double(base.gemsAmount) / max(0.01, base.fallbackPriceUSD)
-        return baseRate > 0 ? piggyRate / baseRate : 0
+/// A real gem pack of the shop as it would be bought now: `gems` include the first-purchase bonus when the
+/// player still has it, `price` is in the same currency as the piggy's price.
+struct GemPackDeal: Equatable {
+    var gems: Int
+    var price: Double
+}
+
+/// The "xN better value" ribbon of the piggy card (review round 14). It used to compare a FULL piggy with
+/// the cheapest pack at list prices, whatever the piggy held and whatever the packs really gave (a first
+/// purchase gives x2), so the ribbon could promise more than the purchase delivered. Now: the gems inside
+/// the piggy now, against the real shop packs next to it in price (the nearest one not dearer than the piggy
+/// and the nearest dearer one), whichever of the two gives more gems per unit of money.
+enum GemPiggyValue {
+    /// Piggy gems per unit of money divided by the better neighbour pack's; 0 when there is nothing to compare.
+    static func ratio(piggyGems: Int, piggyPrice: Double, packs: [GemPackDeal]) -> Double {
+        guard piggyGems > 0, piggyPrice > 0 else { return 0 }
+        let real = packs.filter { $0.gems > 0 && $0.price > 0 }
+        let below = real.filter { $0.price <= piggyPrice }.max { $0.price < $1.price }
+        let above = real.filter { $0.price > piggyPrice }.min { $0.price < $1.price }
+        let rates = [below, above].compactMap { $0 }.map { Double($0.gems) / $0.price }
+        guard let best = rates.max(), best > 0 else { return 0 }
+        return (Double(piggyGems) / piggyPrice) / best
+    }
+}
+
+extension StoreService {
+    /// Value of opening the piggy now against the real gem packs on sale (`GemPiggyValue`); 0 while it cannot
+    /// be opened (nothing to buy yet). App Store prices when all of them are loaded, list prices otherwise.
+    var gemPiggyValueRatio: Double {
+        guard economy.gemPiggyCanOpen else { return 0 }
+        let packs = ProductID.gemPacks.filter { isProductEnabled($0) }
+        let live = products[.gemPiggy] != nil && packs.allSatisfy { products[$0] != nil }
+        func price(_ id: ProductID) -> Double { live ? priceValue(id) : id.fallbackPriceUSD }
+        let bonus = gemsFirstPurchaseMultiplier
+        let deals = packs.map {
+            GemPackDeal(gems: $0.gemsAmount * (firstPurchaseBonusAvailable($0) ? bonus : 1), price: price($0))
+        }
+        return GemPiggyValue.ratio(piggyGems: economy.gemPiggyGems, piggyPrice: price(.gemPiggy), packs: deals)
     }
 }
 

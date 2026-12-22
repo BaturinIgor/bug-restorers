@@ -99,6 +99,7 @@ struct GoldenHallView: View {
             SoundEngine.shared.setMusicTheme(.goldenHall)
             let days = OnboardingDirector.shared.secondsSinceInstall / 86_400
             Analytics.log(.goldenHallOpen(daysSinceInstall: days, goldFrames: museum.goldFrameCount))
+            Story.goldenHall(.opened)
         }
         .onDisappear { SoundEngine.shared.setMusicTheme(.normal) }
     }
@@ -547,8 +548,10 @@ struct GoldenSlotsGrid: View {
                 ZStack {
                     if !id.isEmpty {
                         // MuseumFrame draws its frame ~1.16x the given size: fit it inside the slot.
+                        // Round 14: one painted glint in the hall, on its first hung painting.
                         MuseumFrame(painting: PaintingStore.shared.painting(id: id), tier: .gold,
-                                    legendaryFrame: Showcase.shared.frame(for: id), size: max(10, side / 1.16 - 1))
+                                    legendaryFrame: Showcase.shared.frame(for: id), size: max(10, side / 1.16 - 1),
+                                    glint: i == hall.slots.firstIndex(where: { !$0.isEmpty }))
                             .modifier(PopBounce(trigger: hung[i] ?? 0))
                     } else {
                         RoundedRectangle(cornerRadius: 6)
@@ -824,7 +827,8 @@ struct GoldenTasksGrid: View {
                 .foregroundColor(Theme.goldLight)
                 .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(hall.tasks) { task in
                     tile(task)
@@ -872,10 +876,10 @@ struct GoldenTasksGrid: View {
                         .font(Theme.font(12, .semibold))
                         .foregroundColor(task.done ? Theme.ink.opacity(0.8) : Theme.inkSoft)
                         .multilineTextAlignment(.center)
-                        .lineLimit(2)
+                        .lineLimit(3)
                         .allowsTightening(true)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 30, alignment: .top)
+                        .frame(height: 45, alignment: .top)
                 }
             }
             .padding(.vertical, 6)

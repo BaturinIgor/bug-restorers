@@ -14,9 +14,148 @@
 //  sound like a machine gun); star chimes ascend E6 / G6 / C7; coin ticks rise a semitone per coin.
 //  The same effect is never started twice within 30 ms.
 //
+//  Round 14 (heat): the AVAudioEngine no longer renders silence all session long. `AudioRig` owns the engine on
+//  its own serial queue: it starts on the first sound, pauses a few seconds after the last one has ended
+//  (`EngineIdle`), and stays paused while sound is off, during a full-screen ad and in the background. Nothing of
+//  it runs on the main thread, so waking the engine never costs a frame.
+//
 
 import Foundation
 import AVFoundation
+import UIKit
+
+/// When an idle sound engine may be paused: `idleSeconds` after the last scheduled sound has ended.
+/// Pure bookkeeping (times in seconds of any monotonic clock), used by `AudioRig` on its queue.
+struct EngineIdle {
+    /// Silence after the last sound before the engine is paused.
+    static let idleSeconds: TimeInterval = 4
+
+    /// When the last scheduled sound ends.
+    private(set) var quietAt: TimeInterval = 0
+
+    /// A sound of `duration` seconds starts at `now` (0 = the engine was only woken up).
+    mutating func noteSound(now: TimeInterval, duration: TimeInterval) {
+        quietAt = max(quietAt, now + max(0, duration))
+    }
+
+    /// Seconds until the engine may pause; <= 0 means now.
+    func pauseIn(now: TimeInterval) -> TimeInterval {
+        quietAt + EngineIdle.idleSeconds - now
+    }
+}
+
+/// The AVAudioEngine and its pool of player nodes, all touched on one private serial queue.
+/// - Runs only while there is something to hear: started by the first sound (or `warm`), paused `EngineIdle`
+///   seconds after the last sound has ended, and paused at once when effects are not allowed (sound off,
+///   full-screen ad, background). An idle engine kept a real-time render thread awake about 43 times a second.
+/// - `engine.start()` and `player.play()` never run on the main thread, so the first sound after a pause costs
+///   no frame; the pause keeps the engine prepared, so starting again takes a few milliseconds. The engine is
+///   only paused after its sounds have ended, so there is nothing to click.
+final class AudioRig: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "bugrestorers.sound.rig", qos: .userInitiated)
+    private let engine = AVAudioEngine()
+    private var players: [AVAudioPlayerNode] = []
+    private var next = 0
+    private var allowed = false
+    private var idle = EngineIdle()
+    private var idleCheckArmed = false
+    private var probeOff = false
+
+    private static var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+
+    /// Attaches `count` player nodes (mono `format`) and prepares the engine. Call once.
+    func configure(format: AVAudioFormat, players count: Int) {
+        queue.async {
+            guard self.players.isEmpty else { return }
+            for _ in 0..<count {
+                let p = AVAudioPlayerNode()
+                self.engine.attach(p)
+                self.engine.connect(p, to: self.engine.mainMixerNode, format: format)
+                self.players.append(p)
+            }
+            self.engine.mainMixerNode.outputVolume = 0.9
+            self.engine.prepare()
+        }
+    }
+
+    /// Perf probe (`-nosound`): the engine stops outright and stays off for the run.
+    func probeStop() {
+        queue.sync {
+            self.allowed = false
+            self.probeOff = true
+            self.players.forEach { $0.stop() }
+            self.engine.stop()
+        }
+    }
+
+    var probeRunning: Bool { queue.sync { engine.isRunning } }
+
+    /// Effects may play (sound on, no ad, foreground). false: every player stops and the engine pauses now.
+    func setAllowed(_ on: Bool) {
+        queue.async {
+            self.allowed = on && !self.probeOff
+            if !self.allowed { self.pauseNow() }
+        }
+    }
+
+    /// Starts the engine ahead of the first sound; it pauses again after `EngineIdle.idleSeconds` of silence.
+    func warm() {
+        queue.async {
+            guard self.allowed, self.startIfNeeded() else { return }
+            self.idle.noteSound(now: AudioRig.now, duration: 0)
+            self.armIdleCheck()
+        }
+    }
+
+    /// Plays `buffer` (`seconds` long) on the next player node of the pool.
+    func play(_ buffer: AVAudioPCMBuffer, volume: Float, seconds: Double) {
+        queue.async {
+            guard self.allowed, self.startIfNeeded() else { return }
+            let p = self.players[self.next]
+            self.next = (self.next + 1) % self.players.count
+            p.volume = volume
+            p.scheduleBuffer(buffer, at: nil, options: [.interrupts], completionHandler: nil)
+            if !p.isPlaying { p.play() }
+            self.idle.noteSound(now: AudioRig.now, duration: seconds)
+            self.armIdleCheck()
+        }
+    }
+
+    // MARK: On the queue
+
+    private func startIfNeeded() -> Bool {
+        guard !players.isEmpty else { return false }
+        if engine.isRunning { return true }
+        do {
+            try engine.start()
+        } catch {
+            print("[SoundEngine] start failed: \(error)")
+        }
+        return engine.isRunning
+    }
+
+    private func pauseNow() {
+        players.forEach { $0.stop() }
+        if engine.isRunning { engine.pause() }
+    }
+
+    /// One pending check at a time: when it fires and the last sound ended long enough ago, the engine pauses;
+    /// a later sound simply moves the deadline and the check sleeps again.
+    private func armIdleCheck() {
+        guard !idleCheckArmed else { return }
+        idleCheckArmed = true
+        let wait = max(0.1, idle.pauseIn(now: AudioRig.now))
+        queue.asyncAfter(deadline: .now() + wait) {
+            self.idleCheckArmed = false
+            guard self.engine.isRunning else { return }
+            if self.idle.pauseIn(now: AudioRig.now) > 0.05 {
+                self.armIdleCheck()
+            } else {
+                self.pauseNow()
+            }
+        }
+    }
+}
 
 @MainActor
 final class SoundEngine {
@@ -47,10 +186,10 @@ final class SoundEngine {
     }
 
     private let sampleRate: Double = 44_100
-    private let engine = AVAudioEngine()
+    private let rig = AudioRig()
     private let format: AVAudioFormat?
-    private var players: [AVAudioPlayerNode] = []
-    private var nextPlayer = 0
+    /// The app is in the background: nothing is scheduled, the engine is paused.
+    private var inBackground = false
     private var buffers: [Sfx: AVAudioPCMBuffer] = [:]
     /// [variant][step]
     private var crunchBuffers: [[AVAudioPCMBuffer]] = []
@@ -104,17 +243,8 @@ final class SoundEngine {
         try? session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         try? session.setActive(true)
         renderAll()
-        if let format {
-            for _ in 0..<12 {
-                let p = AVAudioPlayerNode()
-                engine.attach(p)
-                engine.connect(p, to: engine.mainMixerNode, format: format)
-                players.append(p)
-            }
-        }
-        engine.mainMixerNode.outputVolume = 0.9
-        engine.prepare()
-        startEngine()
+        if let format { rig.configure(format: format, players: 12) }
+        syncRig(warm: true)
         observe()
         updateMusic()
     }
@@ -122,13 +252,26 @@ final class SoundEngine {
     /// Pauses all audio while a full-screen ad plays.
     func setSuspended(_ value: Bool) {
         suspended = value
-        if value {
-            players.forEach { $0.stop() }
-            musicPlayer?.pause()
-        } else {
-            startEngine()
-            updateMusic()
-        }
+        if value { musicPlayer?.pause() }
+        syncRig(warm: !value)
+        if !value { updateMusic() }
+    }
+
+    /// Settings > Sound was toggled: with sound off the engine is paused at once (it used to keep rendering
+    /// silence); switching it on wakes the engine ahead of the first effect.
+    func soundSettingChanged() {
+        syncRig(warm: true)
+    }
+
+    /// Effects may play: sound on, no full-screen ad, app in the foreground.
+    private var effectsAllowed: Bool { started && soundOn && !suspended && !inBackground }
+
+    /// Tells the rig whether effects may play (not allowed = players stopped, engine paused now). `warm` starts
+    /// the engine ahead of the first sound, off the main thread; it pauses again by itself when nothing plays.
+    private func syncRig(warm: Bool) {
+        let on = effectsAllowed
+        rig.setAllowed(on)
+        if on && warm { rig.warm() }
     }
 
     // MARK: Playback
@@ -408,40 +551,37 @@ final class SoundEngine {
         return true
     }
 
+    /// Hands the buffer to the rig (its own queue): the main thread never starts the engine or a player node.
     private func schedule(_ buffer: AVAudioPCMBuffer, volume: Float) {
-        guard soundOn, !suspended, started, !players.isEmpty else { return }
-        if !engine.isRunning { startEngine() }
-        guard engine.isRunning else { return }
-        let p = players[nextPlayer]
-        nextPlayer = (nextPlayer + 1) % players.count
-        p.volume = volume
-        p.scheduleBuffer(buffer, at: nil, options: [.interrupts], completionHandler: nil)
-        if !p.isPlaying { p.play() }
-    }
-
-    private func startEngine() {
-        guard started, !engine.isRunning, !players.isEmpty else { return }
-        do {
-            try engine.start()
-        } catch {
-            print("[SoundEngine] start failed: \(error)")
-        }
+        guard effectsAllowed else { return }
+        rig.play(buffer, volume: volume, seconds: Double(buffer.frameLength) / sampleRate)
     }
 
     private func observe() {
         let nc = NotificationCenter.default
-        observers.append(nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.startEngine() }
-        })
+        // A route / format change stops the engine by itself; the rig starts it again with the next sound.
         observers.append(nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
             let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
             let ended = raw.flatMap { AVAudioSession.InterruptionType(rawValue: $0) } == .ended
             Task { @MainActor in
                 if ended {
                     try? AVAudioSession.sharedInstance().setActive(true)
-                    self?.startEngine()
+                    self?.syncRig(warm: true)
                     self?.updateMusic()
                 }
+            }
+        })
+        // Background: stop rendering at once. Foreground: wake the engine before the first tap needs it.
+        observers.append(nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                self?.inBackground = true
+                self?.syncRig(warm: false)
+            }
+        })
+        observers.append(nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                self?.inBackground = false
+                self?.syncRig(warm: true)
             }
         })
     }
@@ -801,6 +941,16 @@ final class SoundEngine {
             return v
         }
     }
+
+    // MARK: Perf probe (App/PerfProbe.swift)
+
+    /// `-nosound`: stops the engine outright, so a run without it can be compared with a normal one.
+    func probeStopEngine() {
+        musicPlayer?.stop()
+        rig.probeStop()
+    }
+
+    var probeEngineRunning: Bool { rig.probeRunning }
 }
 
 // MARK: - v2 types (docs/10 4.4)

@@ -567,6 +567,9 @@ struct ShowcaseItemView: View {
                 Spacer()
             }
         }
+        // Fills the screen: a card that fits without scrolling left the view shorter than the screen, and the
+        // background then ended with black bands above and below it (round 14 phone screenshots).
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .museumBackground("bg_collections")
         .onAppear { showcase.logView(placement: "item") }
     }
@@ -637,23 +640,24 @@ struct ShowcaseItemBody: View {
 struct SkinSlotsList: View {
     let skin: SkinDef
 
-    private var rows: [(String, String)] {
-        var out: [(String, String)] = [("paintbrush.fill", "skin.slot.look")]
-        if skin.slots.run != nil { out.append(("figure.run", "skin.slot.run")) }
-        if skin.slots.bite != nil { out.append(("mouth.fill", "skin.slot.bite")) }
-        if skin.slots.trail != nil { out.append(("scribble.variable", "skin.slot.trail")) }
-        if skin.slots.sfx != nil { out.append(("music.note", "skin.slot.sfx")) }
-        if skin.slots.feast != nil { out.append(("sparkles", "skin.slot.feast")) }
-        if skin.slots.idle != nil { out.append(("zzz", "skin.slot.idle")) }
-        return out
-    }
-
     var body: some View {
+        // The same painted medals as on the reveal screen (round 15: this list showed four SF Symbols on a
+        // screen that sells a 900-gem outfit).
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
-            ForEach(rows, id: \.1) { row in
-                Label { Text(L(row.1)) } icon: { PaintedGlyph(systemName: row.0) }
-                    .font(Theme.font(13, .bold))
-                    .foregroundColor(Theme.ink)
+            ForEach(ShowcasePerk.all(for: skin)) { p in
+                HStack(spacing: 5) {
+                    if UIKitArt.has(p.art) {
+                        KitImage(name: p.art).frame(width: 20, height: 20)
+                    } else {
+                        KitStar(kind: .gold, size: 16)
+                    }
+                    Text(L(p.key))
+                        .font(Theme.font(13, .bold))
+                        .foregroundColor(Theme.ink)
+                        .labelLines(L(p.key), 2, minScale: 0.92)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -748,6 +752,13 @@ struct SkinRevealView: View {
         .onChange(of: idleOn) { _ in
             updateLoops()
             scheduleHappy()
+        }
+        // Round 14 (QA S3): the sequence runs on `asyncAfter` steps. Left for the background half-way, they all
+        // fired at once on return (drumroll, whoosh, sparkle and stamp together, a row of haptics) and the screen
+        // could sit on a half-open stage. Going to the background now jumps straight to the final state, quietly:
+        // the item was granted before this screen opened, only the show is cut short.
+        .onChange(of: scenePhase) { phase in
+            if phase == .background, !finished { complete(skipped: true, quiet: true) }
         }
     }
 
@@ -892,27 +903,36 @@ struct SkinRevealView: View {
                                 Color.clear
                             }
                         }
-                        .frame(width: 80 * s, height: 80 * s)
+                        .frame(width: 64 * s, height: 64 * s)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.backgroundDeep))
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)],
-                              alignment: .leading, spacing: 5 * s) {
-                        ForEach(perks) { p in
-                            HStack(spacing: 5) {
-                                if UIKitArt.has(p.art) {
-                                    KitImage(name: p.art).frame(width: 20 * s, height: 20 * s)
-                                } else {
-                                    KitStar(kind: .gold, size: 16 * s)
+                    // Two columns of a width computed from the panel: the flexible grid got only about half of
+                    // the free width next to the preview, and one-word perks ("Анимация", "Animation") were cut
+                    // inside the word (round 15 phone shots, ru and de).
+                    let gridW = width - 40 - (compact ? 0 : 74 * s)
+                    let col = max(60, (gridW - 6) / 2)
+                    let rows = stride(from: 0, to: perks.count, by: 2).map { Array(perks[$0..<min($0 + 2, perks.count)]) }
+                    VStack(alignment: .leading, spacing: 5 * s) {
+                        ForEach(rows, id: \.first?.id) { row in
+                            HStack(alignment: .center, spacing: 6) {
+                                ForEach(row) { p in
+                                    HStack(spacing: 4) {
+                                        if UIKitArt.has(p.art) {
+                                            KitImage(name: p.art).frame(width: 18 * s, height: 18 * s)
+                                        } else {
+                                            KitStar(kind: .gold, size: 15 * s)
+                                        }
+                                        Text(L(p.key))
+                                            .font(Theme.font(chipFont, .heavy))
+                                            .foregroundColor(.white)
+                                            .shadow(color: .black.opacity(0.4), radius: 0, y: 1)
+                                            .labelLines(L(p.key), 2, minScale: 0.92)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    .frame(width: col, alignment: .leading)
                                 }
-                                Text(L(p.key))
-                                    .font(Theme.font(chipFont, .heavy))
-                                    .foregroundColor(.white)
-                                    .shadow(color: .black.opacity(0.4), radius: 0, y: 1)
-                                    .labelLines(L(p.key), 2, minScale: 0.92)
-                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                 }
@@ -985,6 +1005,16 @@ struct SkinRevealView: View {
 
     private func run() {
         start = Date()
+        if SnapshotMode.isActive {
+            // Screenshot tests: the final frame at once (the sequence runs on timers a capture does not wait for).
+            stage = 5
+            bugScale = 1
+            badgeIn = true
+            burstOut = true
+            finished = true
+            gen += 1
+            return
+        }
         if reduceMotion {
             stage = 5
             bugScale = 1
@@ -1051,12 +1081,25 @@ struct SkinRevealView: View {
         }
     }
 
-    /// Final state (end of the sequence, or a tap that skips to it).
-    private func complete(skipped: Bool) {
+    /// Final state (end of the sequence, or a tap that skips to it). `quiet`: the app is leaving for the
+    /// background, so the final state is set at once with no fanfare and no haptics.
+    private func complete(skipped: Bool, quiet: Bool = false) {
         guard !finished else { return }
         finished = true
         gen += 1
-        if skipped {
+        if quiet {
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) {
+                stage = 5
+                bugScale = 1
+                squash = false
+                badgeIn = true
+                burstOut = true
+                flash = 0
+                seamPulse = false
+            }
+        } else if skipped {
             withAnimation(.easeOut(duration: 0.25)) {
                 stage = 5
                 bugScale = 1
@@ -1068,8 +1111,10 @@ struct SkinRevealView: View {
         } else if !reduceMotion {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { stage = 5 }
         }
-        SoundEngine.shared.play(.fanfare)
-        Haptics.shared.success()
+        if !quiet {
+            SoundEngine.shared.play(.fanfare)
+            Haptics.shared.success()
+        }
         updateLoops()
         scheduleHappy()
         let ms = Int(Date().timeIntervalSince(start) * 1000)

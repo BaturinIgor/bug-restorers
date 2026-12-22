@@ -26,6 +26,8 @@ struct VIPView: View {
     @State private var restoring = false
 
     var body: some View {
+        // Round 14 (SE): the purchase button and its price stay pinned under the page, always on screen
+        // (Guideline 3.1.2: the billed amount next to the button, no scrolling needed to see it).
         Group {
             if let onClose {
                 VStack(spacing: 0) {
@@ -36,18 +38,27 @@ struct VIPView: View {
                     .padding(.horizontal, 14)
                     .padding(.top, 6)
                     // Fits the screen; scrolls only when it truly cannot (iPhone SE + long languages).
-                    VIPPageScroll { content.padding(16) }
+                    VIPPageScroll { compact in
+                        content(compact: compact)
+                            .padding(.horizontal, 16)
+                            .padding(.top, compact ? 0 : 8)
+                            .padding(.bottom, 12)
+                    }
+                    ctaBar
                 }
                 .museumBackground("bg_shop")
             } else {
                 // Embedded in the shop: the close X stays at the top of the paywall (44 pt hit area).
-                VIPPageScroll {
-                    content
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
-                        .padding(.bottom, 16)
+                VStack(spacing: 0) {
+                    VIPPageScroll { compact in
+                        content(compact: compact)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
+                            .padding(.bottom, 12)
+                    }
+                    .overlay(alignment: .topTrailing) { closeButton(dismissEmbedded).padding(.trailing, 8) }
+                    ctaBar
                 }
-                .overlay(alignment: .topTrailing) { closeButton(dismissEmbedded).padding(.trailing, 8) }
             }
         }
         .onAppear {
@@ -80,49 +91,77 @@ struct VIPView: View {
         }
     }
 
-    private var content: some View {
+    private func content(compact: Bool) -> some View {
         VStack(spacing: 10) {
-            hero
+            hero(compact: compact)
             if economy.isVIP { memberCard }
             benefits
             plans
-            cta
-            // Links right under the CTA (visible without scrolling in long languages like ru),
-            // the auto-renew legal text below them in a compact caption.
-            links
-            terms
+            // Links and the auto-renew terms on one dark plaque (round 14: the 12 pt text lay on the painted
+            // chests and could not be read). The button itself is pinned under the page (`ctaBar`).
+            VStack(spacing: 8) {
+                links
+                terms
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.62)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Theme.goldLight.opacity(0.35), lineWidth: 1))
         }
+    }
+
+    /// The purchase button with its price line, pinned under the scrolling page.
+    private var ctaBar: some View {
+        cta
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
+            .frame(maxWidth: .infinity)
+            .background(
+                Theme.backgroundDeep.opacity(0.8)
+                    .overlay(alignment: .top) {
+                        Rectangle().fill(Theme.goldFrameGradient).frame(height: 1.5).opacity(0.7)
+                    }
+                    .ignoresSafeArea(edges: .bottom)
+            )
     }
 
     // MARK: Sections
 
-    private var hero: some View {
-        VStack(spacing: 2) {
+    private func hero(compact: Bool) -> some View {
+        // Compact (iPhone SE, the shop tab): a smaller crown so the three plans stay above the pinned button.
+        let art: CGFloat = compact ? 52 : 76
+        return VStack(spacing: 2) {
             ZStack {
                 Circle()
                     .fill(RadialGradient(colors: [Theme.goldLight.opacity(0.55), Theme.goldLight.opacity(0)],
-                                         center: .center, startRadius: 4, endRadius: 62))
-                    .frame(width: 124, height: 124)
-                if let art = ["med_vip", "it_icon_crown"].first(where: { UIKitArt.has($0) }) {
-                    KitImage(name: art)
-                        .frame(width: 76, height: 76)
+                                         center: .center, startRadius: 4, endRadius: art * 0.82))
+                    .frame(width: art * 1.64, height: art * 1.64)
+                if let name = ["med_vip", "it_icon_crown"].first(where: { UIKitArt.has($0) }) {
+                    KitImage(name: name)
+                        .frame(width: art, height: art)
                         .shadow(color: Theme.goldLight.opacity(0.6), radius: 8)
                         .juicePulse(true, amount: 0.03, period: 1.8)
                 } else {
                     PaintedGlyph(systemName: "crown.fill")
-                        .font(.system(size: 44, weight: .heavy))
+                        .font(.system(size: art * 0.58, weight: .heavy))
                         .foregroundStyle(Theme.goldGradient)
                 }
             }
-            .frame(height: 96)
+            .frame(height: compact ? 62 : 96)
+            .accessibilityHidden(true)
+            // Two lines for the long club names (pt-BR "Clube dos Restauradores") instead of shrinking under 0.75.
             Text(L("vip.title"))
-                .font(Theme.heading(28))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .font(Theme.heading(compact ? 25 : 28))
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
                 .foregroundStyle(Theme.goldGradient)
                 .shadow(color: .black.opacity(0.5), radius: 2, y: 2)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 44)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             Text(L("vip.subtitle"))
                 .font(Theme.font(13, .semibold))
                 .foregroundColor(Theme.textOnDarkSoft)
@@ -180,10 +219,9 @@ struct VIPView: View {
             Task { await storeService.showManageSubscriptions() }
         } label: {
             Text(L("vip.manage"))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
-        .buttonStyle(BulgeButtonStyle(kind: .secondary, fontSize: 15))
+        // Round 14: the secondary action is a cream pill (the grey one read as switched off).
+        .buttonStyle(CreamPillButtonStyle(fontSize: 15))
     }
 
     /// Perks as a two-column grid of painted icons with short captions (no long list to scroll).
@@ -217,22 +255,28 @@ struct VIPView: View {
             ZStack {
                 Circle().fill(Color(hex: "#FFF6E2"))
                 Circle().strokeBorder(Theme.goldFrameGradient, lineWidth: 2)
-                SymbolArt(symbol, art: Self.perkArt(symbol), size: 18, color: Theme.accentDark)
-                    .frame(width: 26, height: 26)
+                if symbol == "crown.fill" {
+                    // Round 14: the bare gold frame read as an empty slot; now a framed portrait.
+                    VIPFrameIcon(height: 27)
+                } else {
+                    SymbolArt(symbol, art: Self.perkArt(symbol), size: 18, color: Theme.accentDark)
+                        .frame(width: 26, height: 26)
+                }
             }
             .frame(width: 38, height: 38)
-            // 12 pt floor; wraps (ru "+2 к запасу жизней, новая жизнь каждые 20 мин"), never "…".
+            .accessibilityHidden(true)
+            // 12 pt, never smaller: wraps to as many lines as it needs (ru "+2 к запасу жизней, новая жизнь
+            // каждые 20 мин" takes four), the row's cards share the taller height.
             Text(text)
                 .font(Theme.font(12, .bold))
                 .foregroundColor(Theme.ink)
-                .lineLimit(4)
-                .minimumScaleFactor(0.85)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, minHeight: 62, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 58, maxHeight: .infinity, alignment: .leading)
         .glossyTile(.cream, cornerRadius: 14)
     }
 
@@ -270,41 +314,54 @@ struct VIPView: View {
         .padding(.top, 10)   // room for the badge riding on the top edge
     }
 
-    /// Plan as a centred card (modern paywall pattern): name, big price, per-week, trial; the selected
-    /// card is gold, glows and carries a check; "best value" rides on the top edge.
+    /// Plan as a centred card (modern paywall pattern): name, the billed price big with its period under it,
+    /// per-week, trial; the selected card is gold, glows and carries a check; "best value" rides on the top edge.
     private func planCard(_ pid: ProductID) -> some View {
         let isSelected = selected == pid
         let isCurrent = economy.isVIP && economy.vipState.productId == pid.rawValue
         let trial = storeService.trialDaysIfEligible(pid)
+        let three = visiblePlans.count > 2
+        let price = Self.priceParts(priceLine(pid))
         return Button {
             selected = pid
             Haptics.shared.selection()
         } label: {
-            VStack(spacing: 4) {
+            VStack(spacing: 3) {
+                // Round 14: nothing on the card shrinks under 0.75. The long plan names ("Hebdomadaire") get a
+                // smaller serif on the three-card row; the price is split in "$49.99" + "/ year".
                 Text(L("vip.plan.\(pid.rawValue)"))
-                    .font(Theme.heading(20))
+                    .font(Theme.heading(three ? 17 : 20))
                     .foregroundColor(Theme.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text(priceLine(pid))
-                    .font(Theme.display(20))
-                    .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.75)
+                VStack(spacing: 0) {
+                    Text(price.amount)
+                        .font(Theme.display(20))
+                        .foregroundColor(Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    if let period = price.period {
+                        Text(period)
+                            .font(Theme.font(13, .heavy))
+                            .foregroundColor(Theme.ink)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(priceLine(pid)))
                 if let perWeek = storeService.pricePerWeek(pid), pid != .vipWeekly {
-                    // Three cards on SE are ~100 pt wide: wraps to 2 lines at 12 pt instead of shrinking below 12.
-                    // Review 11: one line ("$0.96 в неделю" broke in two inside the pill).
-                    // Review 12 (SE): one line ended in "$0.96 в неде…"; one line when it fits, else two
-                    // centred lines in a rounded pill (12 pt floor kept, never "…").
+                    // Round 14: "≈ $0.96/нед." on ONE line ("$0.96 в / неделю" broke in two on every device);
+                    // a long local price still wraps to two centred lines at 12 pt instead of shrinking.
                     ViewThatFits(in: .horizontal) {
-                        Text(LF("vip.per_week", perWeek))
+                        Text(LF("vip.per_week_short", perWeek))
                             .lineLimit(1)
                             .fixedSize()
                             .padding(.horizontal, 4)
                             .padding(.vertical, 2)
                             .frame(maxWidth: .infinity)
                             .background(Capsule().fill(Color.white.opacity(0.55)))
-                        Text(LF("vip.per_week", perWeek))
+                        Text(LF("vip.per_week_short", perWeek))
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
@@ -315,6 +372,7 @@ struct VIPView: View {
                     }
                     .font(Theme.font(12, .heavy))
                     .foregroundColor(Theme.accentDark)
+                    .accessibilityLabel(Text(LF("vip.per_week", perWeek)))
                 }
                 if pid == .vipWeekly {
                     // Review 11: the weekly card was half empty. It shows the club perks at a glance (the same for
@@ -323,7 +381,7 @@ struct VIPView: View {
                         .font(Theme.font(12, .heavy))
                         .foregroundColor(Theme.accentDark)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.9)
+                        .fixedSize()
                         .padding(.horizontal, 4)
                         .padding(.vertical, 2)
                         .frame(maxWidth: .infinity)
@@ -331,16 +389,17 @@ struct VIPView: View {
                     weeklyPerks
                 }
                 if let trial {
+                    // Ink on the gold (selected) card: green on gold was hard to read on the SE.
                     Text(LF("vip.trial_days", trial))
                         .font(Theme.font(12, .heavy))
-                        .foregroundColor(Theme.greenDark)
+                        .foregroundColor(isSelected ? Theme.ink : Theme.greenDark)
                         .lineLimit(2)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 5)
             .padding(.top, 16)
             .padding(.bottom, 10)
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 132, maxHeight: .infinity, alignment: .top)
@@ -350,6 +409,7 @@ struct VIPView: View {
                 // Review 11: inside the card (it rode over the "best value" ribbon).
                 if isSelected, UIKitArt.has("ui_badge_check") {
                     KitImage(name: "ui_badge_check").frame(width: 22, height: 22).offset(x: -4, y: 4)
+                        .accessibilityHidden(true)
                 }
             }
             .overlay(alignment: .top) {
@@ -359,7 +419,18 @@ struct VIPView: View {
             .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// "$49.99 / year" -> ("$49.99", "/ year"): the amount stays the biggest text of the card and the period
+    /// sits under it, so neither has to shrink on a 100 pt card. A string without " / " stays whole.
+    static func priceParts(_ line: String) -> (amount: String, period: String?) {
+        guard let r = line.range(of: " / ") else { return (line, nil) }
+        let amount = String(line[line.startIndex..<r.lowerBound])
+        let period = String(line[r.upperBound...])
+        guard !amount.isEmpty, !period.isEmpty else { return (line, nil) }
+        return (amount, "/ " + period)
     }
 
     /// Gems a day, extra lives and the VIP frame as three small painted icons with numbers (no text to wrap).
@@ -377,7 +448,8 @@ struct VIPView: View {
         .font(Theme.font(12, .heavy))
         .foregroundColor(Theme.ink)
         .lineLimit(1)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(LF("vip.benefit.daily_gems", economy.vipDailyGems)), \(L("vip.benefit.frame"))"))
     }
 
     private var perkGems: some View {
@@ -395,17 +467,9 @@ struct VIPView: View {
         }
     }
 
+    /// Round 14: a framed portrait (it_frame_gold + the mascot), not the bare frame that read as an empty slot.
     private var perkFrame: some View {
-        SymbolArt("crown.fill", art: Self.perkArt("crown.fill"), size: 14, color: Theme.accentDark)
-            .frame(width: 16, height: 16)
-    }
-
-    private func planName(_ pid: ProductID) -> some View {
-        Text(L("vip.plan.\(pid.rawValue)"))
-            .font(Theme.font(17, .heavy))
-            .foregroundColor(Theme.ink)
-            .lineLimit(1)
-            .fixedSize(horizontal: true, vertical: false)
+        VIPFrameIcon(height: 20)
     }
 
     @ViewBuilder private func planBadges(_ pid: ProductID, isCurrent: Bool) -> some View {
@@ -445,7 +509,8 @@ struct VIPView: View {
                 AppRouter.shared.showToast(L("vip.welcome"))
             }
             .disabled(!canBuy)
-            .opacity(canBuy ? 1 : 0.5)
+            // Unavailable: the same button toned down (round 14), not a half-transparent ghost.
+            .mutedWhen(!canBuy)
             if trial == nil {
                 Text(LF("vip.cta_note", priceLine(selected)))
                     .font(Theme.font(13, .heavy))
@@ -461,7 +526,7 @@ struct VIPView: View {
         // Review 11: 12 pt regular, inside the page scroll (it ran under the bottom edge before).
         Text(LF("vip.terms", L("vip.group_name")))
             .font(Theme.font(12, .regular))
-            .foregroundColor(Theme.textOnDarkSoft)
+            .foregroundColor(Theme.textOnDark)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -475,16 +540,18 @@ struct VIPView: View {
             // mid-word when it was allowed a 2nd line).
             VStack(spacing: 6) {
                 HStack(spacing: 10) { legalLinks }
-                HStack(spacing: 10) { restoreLinks }
+                // Restore and Manage each on their own row when they do not share one (de, tr, vi): 12 pt kept.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { restoreLinks }.fixedSize()
+                    VStack(spacing: 6) { restoreLinksStacked }
+                }
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
             .multilineTextAlignment(.center)
         }
-        .font(Theme.font(12, .bold))
+        .font(Theme.font(13, .bold))
         .foregroundColor(Theme.goldLight)
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 16)
     }
 
     private var sep: some View { Text("|").foregroundColor(Theme.textOnDarkSoft) }
@@ -497,6 +564,23 @@ struct VIPView: View {
     }
 
     @ViewBuilder private var restoreLinks: some View {
+        restoreButton
+        if economy.vipState.product != nil {
+            sep
+            manageLink
+        }
+    }
+
+    @ViewBuilder private var restoreLinksStacked: some View {
+        restoreButton
+        if economy.vipState.product != nil { manageLink }
+    }
+
+    private var manageLink: some View {
+        Button(L("vip.manage")) { Task { await storeService.showManageSubscriptions() } }
+    }
+
+    private var restoreButton: some View {
         Button {
             guard !restoring else { return }
             restoring = true
@@ -508,10 +592,6 @@ struct VIPView: View {
         } label: {
             // Keeps the width of the wider label so the links next to it do not shift while restoring.
             StableText(restoring ? L("common.wait") : L("shop.restore"), variants: [L("common.wait"), L("shop.restore")])
-        }
-        if economy.vipState.product != nil {
-            sep
-            Button(L("vip.manage")) { Task { await storeService.showManageSubscriptions() } }
         }
     }
 
@@ -532,17 +612,21 @@ struct VIPView: View {
 }
 
 /// The paywall page: content at least as tall as the viewport (so it lays out like a fixed page when it fits) and
-/// scrollable with a visible indicator when it does not, so the legal text below the CTA is always reachable
+/// scrollable with a visible indicator when it does not, so the legal text is always reachable
 /// (review 11: ViewThatFits kept the unscrolled layout and the terms ran past the bottom edge).
+/// The content is told when the viewport is compact (iPhone SE, the shop tab) so it can use the smaller hero.
 private struct VIPPageScroll<Content: View>: View {
-    let content: Content
+    let content: (Bool) -> Content
 
-    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    init(@ViewBuilder content: @escaping (Bool) -> Content) { self.content = content }
+
+    /// Viewport heights under this get the compact hero (SE full screen: ~510 pt, iPhone 16: ~620 pt).
+    static var compactHeight: CGFloat { 580 }
 
     var body: some View {
         GeometryReader { geo in
             ScrollView(.vertical, showsIndicators: true) {
-                content
+                content(geo.size.height < Self.compactHeight)
                     .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .top)
             }
         }

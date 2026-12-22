@@ -193,6 +193,17 @@ extension SkinCatalog {
     /// A sellable skin held back from every shop path (showcase, hero, set rest, dream) because its art is pending.
     static func saleBlocked(_ s: SkinDef) -> Bool { s.sellable && artPending(s) }
 
+    /// Round 14: a frame / pedestal whose own painted PNG is not bundled yet (`ShowcaseArt`: sc_stained, sc_vine,
+    /// sc_musicbox, sc_cloud, sc_golden_family). It would be drawn by code, so it is not sold or given as a prize.
+    static func artPending(_ c: CosmeticDef) -> Bool {
+        (c.kind == .frame || c.kind == .pedestal) && !ShowcaseArt.hasOwnArt(id: c.id, kind: c.kind)
+    }
+
+    /// A sellable frame / pedestal held back from the showcase and the fame rewards until its art is in. It comes
+    /// back by itself once the PNG is in Resources/UIArt. Owners keep theirs; unsellable gifts ("Golden family",
+    /// the throne) are never blocked.
+    static func saleBlocked(_ c: CosmeticDef) -> Bool { c.sellable && artPending(c) }
+
     /// Every skins.json skin, in file order.
     static var all: [SkinDef] { (SkinsFile.bundled?.skins ?? []).compactMap { catalogById[$0.id] } }
 

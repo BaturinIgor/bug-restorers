@@ -40,8 +40,9 @@ struct GemPiggyCard: View {
                         .font(Theme.heading(18))
                         .foregroundColor(.white)
                         .shadow(color: .black.opacity(0.45), radius: 0, y: 1)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(full ? L("shop.piggy.full") : L("shop.piggy.sub"))
                         .font(Theme.font(13, .heavy))
                         .foregroundColor(.white.opacity(0.95))
@@ -61,8 +62,8 @@ struct GemPiggyCard: View {
             BuyButton(product: .gemPiggy, placement: placement, title: L("shop.piggy.open"))
                 .frame(maxWidth: 260)
                 .disabled(!canOpen)
-                .grayscale(canOpen ? 0 : 1)
-                .opacity(canOpen ? 1 : 0.6)
+                // Round 14: the same green pill, toned down (grey read as a broken button).
+                .mutedWhen(!canOpen)
             if !canOpen {
                 HStack(spacing: 5) {
                     Text(LF("shop.piggy.min_gems", cfg.minOpen))
@@ -79,11 +80,12 @@ struct GemPiggyCard: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .glossyTile(.purple, cornerRadius: 18, highlight: canOpen)
-        .overlay(alignment: .topTrailing) { valueRibbon(cfg.valueVsBestPack) }
+        .overlay(alignment: .topTrailing) { valueRibbon(storeService.gemPiggyValueRatio) }
         .accessibilityElement(children: .contain)
     }
 
-    /// "x1.2 better value" corner ribbon: a full piggy vs the best gem pack, gems per dollar (list prices).
+    /// "x1.2 better value" corner ribbon: the gems inside now vs the real gem packs next to the piggy in price
+    /// (review round 14, GemPiggyValue); hidden until the piggy can be opened and while it is no better deal.
     @ViewBuilder private func valueRibbon(_ ratio: Double) -> some View {
         if ratio > 1.05 {
             let shown = (ratio * 10).rounded(.down) / 10

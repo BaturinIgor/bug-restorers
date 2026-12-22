@@ -272,7 +272,7 @@ App Store Connect → App Privacy → **Get Started** → «Do you or your third
 
 Связанные требования:
 - `NSUserTrackingUsageDescription` в Info.plist, ATT-запрос до загрузки рекламы с IDFA (`05`, A4, A6). Если декларируешь Tracking, Apple требует ATT-запрос.
-- `PrivacyInfo.xcprivacy` таргета: `NSPrivacyTracking = true`, `NSPrivacyTrackingDomains` (возьми из privacy manifest Google Mobile Ads SDK), `NSPrivacyCollectedDataTypes` = таблица выше, `NSPrivacyAccessedAPITypes`: `UserDefaults` (CA92.1), `FileTimestamp` (C617.1), если используются. Манифесты Firebase/AdMob идут внутри SPM-пакетов.
+- `PrivacyInfo.xcprivacy` таргета: `NSPrivacyTracking = false` и **без** ключа `NSPrivacyTrackingDomains` (так прошло ревью Apple; `true` без доменов даёт ITMS-91064, а домены Google в манифесте iOS блокирует без согласия ATT, и ломается неперсонализированная реклама; наш код к трекинговым доменам не ходит). Трекинг при этом объявлен в карточке App Privacy и через ATT. `NSPrivacyCollectedDataTypes` = таблица выше, `NSPrivacyAccessedAPITypes`: `UserDefaults` (CA92.1), `FileTimestamp` (C617.1), если используются. Манифесты Firebase/AdMob идут внутри SPM-пакетов.
 - Если включишь в GA4 «Google signals» или User-ID, пересмотри таблицу.
 
 ---

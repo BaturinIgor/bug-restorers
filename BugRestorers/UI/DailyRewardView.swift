@@ -3,8 +3,10 @@
 //  UI
 //
 //  daily_reward: 7-day cycle (day 7 = rare pack + gems, all prizes shown on the wide tile), shown automatically once a day.
-//  Game feel (docs/08-game-feel.md 6): today's tile wobbles while it can be claimed; claiming flashes
-//  the tile and bursts sparks and confetti.
+//  Game feel (docs/08-game-feel.md 6): claiming flashes the tile and bursts sparks and confetti.
+//  Round 14: the only pulsing element is the "Claim" button (short series with a rest, `claimPulse`); the
+//  claimed tile hops, its tick springs in over the prize (never over the day number) and the prize's painted
+//  items pop out of the tile (`ClaimFX`); the coins and gems fly into the home HUD (`RewardFlight`).
 //
 
 import SwiftUI
@@ -16,6 +18,8 @@ struct DailyRewardView: View {
     @State private var burst = 0
     @State private var claimedDay = -1
     @State private var tileFlash: Double = 0
+    @StateObject private var fx = ClaimFX()
+    @State private var frames = ClaimFrames()
 
     var body: some View {
         Popup(title: L("daily_reward.title"), onClose: onClose) {
@@ -67,26 +71,45 @@ struct DailyRewardView: View {
                     }
                 } else if daily.canClaimDailyReward {
                     PrimaryButton(L("common.claim"), systemImage: "gift.fill", kind: .green, fullWidth: true) {
-                        let day = daily.rewardCycleDay
-                        if let r = daily.claimDailyReward() {
-                            SoundEngine.shared.play(.coin)
-                            SoundEngine.shared.play(.sparkle)
-                            Haptics.shared.success()
-                            claimedDay = day
-                            burst += 1
-                            tileFlash = 0.8
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) {
-                                withAnimation(.easeOut(duration: 0.5)) { tileFlash = 0 }
-                            }
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { claimed = r }
-                        }
+                        claim()
                     }
+                    .claimPulse(true, amount: 0.04)
                 } else {
                     TimerLabel(until: daily.nextResetDate, prefix: L("daily_reward.next"), color: Theme.ink)
                 }
             }
         }
-        .onAppear { Analytics.screen("daily_reward") }
+        .claimFXLayer(fx)
+        .onAppear {
+            // A popup over the home screen: the coins and gems of the claim already fly into the HUD (RewardFlight).
+            fx.skipCurrencies = true
+            Analytics.screen("daily_reward")
+        }
+    }
+
+    /// One claim per tap series: the gate refuses a second tap, the model refuses a second grant.
+    private func claim() {
+        guard ClaimGate.begin("daily_reward", group: "daily_reward") else { return }
+        let day = daily.rewardCycleDay
+        var got: RewardBundle?
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
+            got = daily.claimDailyReward()
+            if let got {
+                claimedDay = day
+                claimed = got
+            }
+        }
+        guard let got else { return }
+        SoundEngine.shared.play(.coin)
+        SoundEngine.shared.play(.sparkle)
+        Haptics.shared.success()
+        burst += 1
+        tileFlash = 0.8
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) {
+            withAnimation(.easeOut(duration: 0.5)) { tileFlash = 0 }
+        }
+        fx.burst(got, from: frames.rect("day_\(day)"))
+        RewardToast.noteClaim(got)
     }
 
     @ViewBuilder private func itemArt(_ item: RewardItem, size: CGFloat) -> some View {
@@ -113,7 +136,6 @@ struct DailyRewardView: View {
         }
         .frame(width: 58, height: 52)
         .background(SoftGlow().frame(width: 84, height: 84))
-        .juicePulse(true, amount: 0.05, period: 1.6)
         .overlay(alignment: .bottomTrailing) {
             PaintedGlyph(systemName: "info.circle.fill")
                 .font(.system(size: 14, weight: .bold))
@@ -149,7 +171,8 @@ struct DailyRewardView: View {
     private func dayTile(_ d: Int) -> some View {
         let today = daily.rewardCycleDay
         let reward = daily.rewardCycle[d]
-        let isPast = d < today
+        // The day claimed right now counts as past at once (day 7 wraps the cycle back to day 1).
+        let isPast = d < today || d == claimedDay
         let isToday = d == today && daily.canClaimDailyReward
         let big = d == 6
         return Group {
@@ -172,17 +195,18 @@ struct DailyRewardView: View {
                         .foregroundColor(isToday ? .white : Theme.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    // Past days: the prize stays visible but dimmed; the tick sits in the tile's corner.
+                    // Past days: the prize keeps its colour (a grey coin reads as a silver one), a little
+                    // lighter; the tick sits on the prize's corner, never on the day number.
                     prizeArt(reward, size: 24)
                         .frame(height: 30)
-                        .saturation(isPast ? 0.25 : 1)
-                        .opacity(isPast ? 0.55 : 1)
+                        .saturation(isPast ? 0.85 : 1)
+                        .opacity(isPast ? 0.7 : 1)
                     Text(reward.displayItems.first.map { PaintedRewardText.amount($0, in: reward) } ?? "")
                         .font(Theme.font(12, .heavy))
                         .foregroundColor(isToday ? .white : Theme.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .opacity(isPast ? 0.6 : 1)
+                        .opacity(isPast ? 0.75 : 1)
                 }
                 .padding(.horizontal, 3)
             }
@@ -193,17 +217,38 @@ struct DailyRewardView: View {
                   : (d == 6 ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.creamDark))))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
             .strokeBorder(isToday ? Theme.goldLight : Theme.goldDark.opacity(0.4), lineWidth: isToday ? 3 : 1))
-        .juiceWobble(isToday, angle: 5, period: 2.4)
+        .claimFrame(frames.box("day_\(d)"))
+        .claimHop(d == claimedDay ? 1 : 0)
         .overlay(RoundedRectangle(cornerRadius: 12).fill(Color.white).opacity(d == claimedDay ? tileFlash : 0)
             .allowsHitTesting(false))
         .overlay(SparkBurst(trigger: d == claimedDay ? burst : 0, count: 30, speed: 260, confetti: true))
         .zIndex(d == claimedDay ? 1 : 0)
-        .overlay(alignment: .topTrailing) {
+        // Small tiles (61 pt wide on SE): the tick overlaps the prize's lower right corner, between the day
+        // line (ends 22 pt from the top) and the amount line (starts at 60 pt). The wide day 7 tile has room
+        // for it in the top right corner, clear of its centred title.
+        .overlay(alignment: big ? .topTrailing : .center) {
             if isPast {
-                TodayCheckBadge(size: 22)
-                    .offset(x: 5, y: -5)
+                TodayCheckBadge(size: big ? 22 : 18)
+                    .offset(x: big ? -5 : 16, y: big ? 5 : 7)
                     .allowsHitTesting(false)
+                    .transition(.scale(scale: 0.2).combined(with: .opacity))
             }
+        }
+        .modifier(DailyRewardTileTip(reward: reward, big: big))
+    }
+}
+
+/// Tap or hold on a day tile explains its prize (day 7 has its own "what is inside" tip on the chest).
+private struct DailyRewardTileTip: ViewModifier {
+    let reward: RewardBundle
+    let big: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if big {
+            content
+        } else {
+            content.rewardTip(bundle: reward)
         }
     }
 }

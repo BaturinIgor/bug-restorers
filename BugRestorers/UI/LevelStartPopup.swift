@@ -49,6 +49,14 @@ struct LevelStartPopup: View {
 
     private var isBoss: Bool { preview.context.isCampaign && preview.level.isBoss }
 
+    /// A short screen and an extra plate on top (boss card or the 501+ "new mix").
+    private var tight: Bool {
+        guard UIScreen.main.bounds.height < 700 else { return false }
+        if isBoss { return true }
+        if let m = preview.level.newMechanic { return MechanicPair.nameKeys(m) != nil }
+        return false
+    }
+
     var body: some View {
         Popup(title: title, onClose: onClose) {
             VStack(spacing: 14) {
@@ -83,8 +91,39 @@ struct LevelStartPopup: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
                     .background(Capsule().fill(Theme.goldGradient))
+                } else if let m = preview.level.newMechanic, let names = MechanicPair.nameKeys(m),
+                          let lineKey = MechanicPair.tutorialKey(m) {
+                    // Round 14 (item 21): the first level of a 501+ block mixes two known mechanics. It gets its
+                    // own title ("New mix" + both names) and one line on how the two work together.
+                    VStack(spacing: 6) {
+                        VStack(spacing: 1) {
+                            HStack(spacing: 6) {
+                                PaintedGlyph(systemName: "sparkles")
+                                Text(L("level.new_pair"))
+                            }
+                            .font(Theme.font(15, .heavy))
+                            Text("\(L(names.0)) + \(L(names.1))")
+                                .font(Theme.font(14, .bold))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .foregroundColor(Theme.ink)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.goldGradient))
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isHeader)
+                        Text(L(lineKey))
+                            .font(Theme.font(13, .bold))
+                            .foregroundColor(Theme.inkSoft)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
+                // iPhone SE: a boss card or a "new mix" plate on top makes the popup taller than the screen (the
+                // Play button fell off the bottom edge), so the two generic rows give way there.
+                if !tight {
                 HStack(spacing: 8) {
                     // The thing to clean: painted grime plaque (it_grime; drawn fallback inside GrimeBadgeIcon).
                     GrimeBadgeIcon(size: 26)
@@ -94,20 +133,24 @@ struct LevelStartPopup: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                }
 
                 // Review 9: painted bug tiles with name + "x N" charges, the tapped bug's ability under the row
                 // (the bare numbers 1-4 under the bugs read as nothing).
                 LevelStartSquadRow(squad: preview.level.squad, charges: preview.level.typedCharges)
 
+                if !tight {
                 HStack(spacing: 6) {
                     KitStar(kind: .gold, size: 20)
                     Text(LF("level.par", preview.level.par))
                         .font(Theme.font(15, .bold))
                         .foregroundColor(Theme.inkSoft)
-                        .lineLimit(1)
+                        .lineLimit(2)
                         .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .infoTip(LF("tip.par", preview.level.par), id: "par")
+                }
 
                 if preview.context.isCampaign && economy.store.state.firstTryStreak > 0 {
                     StreakTierPanel(streak: economy.store.state.firstTryStreak)
@@ -159,7 +202,7 @@ struct LivesEmptyView: View {
                         Text("\(economy.lives)")
                             .font(Theme.display(30))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .minimumScaleFactor(0.75)
                             .foregroundColor(.white)
                     }
                 }
@@ -199,6 +242,7 @@ struct LivesEmptyView: View {
                         }
                     }
                     .disabled(!ads.canOfferRewarded(.extraLife))
+                    .mutedWhen(!ads.canOfferRewarded(.extraLife))
                     .onAppear { ads.rewardedOfferShown(.extraLife) }
 
                     Button {
@@ -226,10 +270,12 @@ struct LivesEmptyView: View {
                 }
 
                 // Round-12 review: lives sold 0% of IAP because the hour of unlimited lives hid on a full bar.
-                // Now always offered while it is not running (a full bar still burns no life for an hour).
+                // Round 14: on a full bar it is still shown, but dimmed with a note and not sold (it gives next
+                // to nothing there; RC `lives_full_sale_guard`).
                 if !economy.hasUnlimitedLives {
+                    let blocked = economy.unlimitedLivesSaleBlocked
                     Button {
-                        guard !buying else { return }
+                        guard !buying, !blocked else { return }
                         buying = true
                         Task { @MainActor in
                             _ = await storeService.purchase(.livesUnlimited1h, placement: "lives_empty")
@@ -238,13 +284,22 @@ struct LivesEmptyView: View {
                     } label: {
                         HStack(spacing: 6) {
                             SymbolArt("infinity.circle.fill", art: "it_heart_infinite", size: 18, color: Theme.ink)
-                            Text(L("lives.unlimited")).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(L("lives.unlimited")).lineLimit(1).minimumScaleFactor(0.75)
                             Spacer(minLength: 4)
                             Text(storeService.displayPrice(.livesUnlimited1h))
                         }
                     }
                     .buttonStyle(BulgeButtonStyle(kind: .gold, fullWidth: true, fontSize: 17))
-                    .disabled(buying)
+                    .disabled(buying || blocked)
+                    .grayscale(blocked ? 1 : 0)
+                    .opacity(blocked ? 0.6 : 1)
+                    if blocked {
+                        Text(L("lives.unlimited.full_note"))
+                            .font(Theme.font(13, .bold))
+                            .foregroundColor(Theme.inkSoft)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 // VIP link (more lives, faster regen) for players who can already see the VIP tab.

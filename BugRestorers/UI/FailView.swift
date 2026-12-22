@@ -22,6 +22,11 @@ struct FailView: View {
     /// Decided once when the screen opens (Treats.swift near-miss offer).
     @State private var nearMissOffer = false
 
+    /// The coin "Save" button is the screen's one live button: a near miss with a coin price and no free gift.
+    nonisolated static func coinsLead(near: Bool, hasCoinsPrice: Bool, freeGift: Bool) -> Bool {
+        near && hasCoinsPrice && !freeGift
+    }
+
     private var isTutorial: Bool { controller.launch.context == .tutorial }
     private var info: RescueInfo { session.rescueInfo }
     private var offer: ContinueOffer? { bridge.continueOffer }
@@ -45,10 +50,15 @@ struct FailView: View {
                     } else {
                         if let offer {
                             RescuePreviewCard(controller: controller, session: session, package: offer.package, k: offer.k)
+                            // Round 14: one live element on this screen, the main call to action. On a near
+                            // miss that is "Save" for coins; without it, the near-miss purchase. Everything else
+                            // (title, villain, mini board, the other buttons) stands still.
+                            let coinsLead = FailView.coinsLead(near: info.near, hasCoinsPrice: offer.coinsPrice != nil,
+                                                               freeGift: offer.freeGift)
                             if nearMissOffer && !offer.freeGift {
-                                NearMissButton { controller.rescueWithNearMiss() }
+                                NearMissButton(live: !coinsLead) { controller.rescueWithNearMiss() }
                             }
-                            RescueButtons(controller: controller, bridge: bridge, offer: offer, near: info.near) {
+                            RescueButtons(controller: controller, bridge: bridge, offer: offer, near: coinsLead) {
                                 gemSheet = true
                                 Analytics.log(.rescueGemSheet(packShown: "gems_small", bought: false))
                             }
@@ -118,6 +128,10 @@ struct RescueHeader: View {
     let info: RescueInfo
     /// Campaign level (0 = none): picks the villain who teases a near miss (Story.swift).
     var level: Int = 0
+    /// Round 14 (one live element per screen): the teasing villain leans in once when the popup opens and then
+    /// stands still (it wobbled forever next to a pulsing title and two glinting buttons). Starts upright when
+    /// nothing should move (Reduce Motion, screenshots).
+    @State private var tauntTilt: Double = (Juice.reduceMotion || SnapshotMode.isActive) ? 0 : -9
 
     /// Cleared share of the board from the cell counts: at least 1% once anything is cleared
     /// (big boards rounded down to "0%"), at most 99% while grime is left.
@@ -137,22 +151,29 @@ struct RescueHeader: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundColor(Theme.accentDark)
                     .multilineTextAlignment(.center)
-                    .juicePulse(true, amount: 0.05, period: 1.0)
                 if level > 0, let taunt = Story.nearMissTaunt(level: level),
                    let img = BugSprites.image(taunt.speaker, pose: taunt.pose) {
                     HStack(spacing: 8) {
                         img.resizable().interpolation(.high).aspectRatio(contentMode: .fit)
                             .frame(width: 52, height: 52)
-                            .juiceWobble(true, angle: 6, period: 0.9)
+                            .rotationEffect(.degrees(tauntTilt), anchor: .bottom)
+                            .onAppear {
+                                guard tauntTilt != 0 else { return }
+                                withAnimation(.interpolatingSpring(stiffness: 160, damping: 6)) { tauntTilt = 0 }
+                            }
                         Text(L(taunt.key))
                             .font(Theme.font(14, .bold))
                             .foregroundColor(Theme.ink)
+                            .lineLimit(3)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 10).padding(.vertical, 6)
                             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.creamDark))
                     }
                     .transition(.scale.combined(with: .opacity))
                 }
             }
+            if !info.near && level > 0 { BossFailTaunt(level: level) }   // round 14: the boss's line (Story API)
             // Audit Dec 11 (4.6): what a give-up costs - the streak and its tier lights / gifts (BoardLookFix), shown
             // for any streak (a fail or give-up burns it from 1 up; a rescue keeps it).
             if level > 0 && Economy.shared.store.state.firstTryStreak > 0 {
@@ -232,19 +253,19 @@ struct RescueMiniBoard: View {
     var art: CGImage? = nil
     var artPreDusted = false
     var dusty = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Fixed "idle" time of the still picture: the ghost move at the bright point of its old pulse.
+    static let stillIdle: Double = 0.3
 
     var body: some View {
-        // Ticks only while the ghost move pulses (paused with Reduce Motion or without a ghost).
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion || ghost.isEmpty)) { tl in
-            Canvas { ctx, size in
-                let snap = BoardSnapshot(board: board, pixels: pixels,
-                                         colorBlind: SaveStore.shared.state.settings.colorBlindMode,
-                                         preview: Set(ghost.map { board.index($0) }), idleLife: !reduceMotion,
-                                         dusty: dusty, art: art, artPreDusted: artPreDusted)
-                BoardRenderer.draw(ctx, size: size, snap: snap, anim: nil, t: 0,
-                                   idle: tl.date.timeIntervalSinceReferenceDate)
-            }
+        // Round 14 (one live element per screen, heat): a still picture with the ghost move highlighted. It was a
+        // 15 fps timeline that redrew the whole mini board for as long as the popup was up.
+        Canvas { ctx, size in
+            let snap = BoardSnapshot(board: board, pixels: pixels,
+                                     colorBlind: SaveStore.shared.state.settings.colorBlindMode,
+                                     preview: Set(ghost.map { board.index($0) }), idleLife: false,
+                                     dusty: dusty, art: art, artPreDusted: artPreDusted)
+            BoardRenderer.draw(ctx, size: size, snap: snap, anim: nil, t: 0, idle: RescueMiniBoard.stillIdle)
         }
         .aspectRatio(CGFloat(max(1, board.width)) / CGFloat(max(1, board.height)), contentMode: .fit)
         .accessibilityHidden(true)
@@ -455,8 +476,10 @@ struct PauseView: View {
     }
 }
 
-/// "So close!" $0.99 rescue: pulsing gold button with the local price (StoreKit display price).
+/// "So close!" $0.99 rescue: red button with the local price (StoreKit display price). `live`: it is the
+/// screen's one live element (a light band crosses it now and then); otherwise it stands still.
 struct NearMissButton: View {
+    var live = true
     let action: () -> Void
     @ObservedObject private var store = StoreService.shared
 
@@ -474,8 +497,7 @@ struct NearMissButton: View {
         }
         .buttonStyle(BulgeButtonStyle(kind: .red, fullWidth: true, fontSize: 17))
         .shadow(color: Theme.goldLight.opacity(0.9), radius: 12)
-        .juiceGlint(true, period: 1.6)
-        .juicePulse(true, amount: 0.03, period: 1.1)
+        .juiceGlint(live, period: 1.8)
         .disabled(store.purchaseInProgress != nil)
     }
 }

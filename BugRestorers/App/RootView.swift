@@ -195,6 +195,7 @@ final class AppRouter: ObservableObject {
     private var queued: [Overlay] = []
     /// A challenge link opened before the museum was reached.
     private var pendingChallenge: String?
+    private var pendingEventLink: String?
     private var toastTask: Task<Void, Never>?
     private var gameCenterStarted = false
 
@@ -315,6 +316,8 @@ final class AppRouter: ObservableObject {
             default: return false
             }
         }
+        // Level 0: a beat that follows an event (hall opened, the boss gave up), not a level start.
+        guard n > 0 else { stackDidChange(); return }
         playCampaign(n)
     }
 
@@ -443,6 +446,7 @@ final class AppRouter: ObservableObject {
             pendingChallenge = nil
             enqueue(.photoChallenge(link))
         }
+        takePendingEventLink()
     }
 
     /// Closes the game. After a win: painting complete, then one beat / popup, then packs.
@@ -453,6 +457,7 @@ final class AppRouter: ObservableObject {
             overlays = suspended
         }
         suspended = []
+        defer { if route == .home { takePendingEventLink() } }
 
         var after: [Overlay] = []
         if won, let f = finished {
@@ -519,6 +524,7 @@ final class AppRouter: ObservableObject {
         case .pack: return Economy.shared.totalPendingPacks > 0 ? .packOpen : nil
         case .museumTaskReady: return nil   // the museum pulses the task button instead (no window)
         case .beat: return r.payload.flatMap { BeatID(rawValue: $0) }.map { .beat($0) }
+        case .story: return r.payload.flatMap { Story.eventBeat(id: $0) }.map { .story($0, 0) }
         case .parcel: return nil
         case .offer:
             guard let id = r.payload, let trigger = OfferTrigger(rawValue: id),
@@ -563,7 +569,12 @@ final class AppRouter: ObservableObject {
         withAnimation(.easeInOut(duration: 0.6)) { route = next }
         if next == .home {
             startGameCenterIfNeeded()
-            homeAutoPopups()
+            // A link from an App Store event card wins over the automatic popup of the session start.
+            if pendingEventLink != nil { takePendingEventLink() } else { homeAutoPopups() }
+            if let link = pendingChallenge {
+                pendingChallenge = nil
+                enqueue(.photoChallenge(link))
+            }
         }
     }
 
@@ -573,7 +584,7 @@ final class AppRouter: ObservableObject {
     }
 
     func startGameCenterIfNeeded() {
-        guard !gameCenterStarted else { return }
+        guard !gameCenterStarted, !PerfFlags.enabled else { return }
         gameCenterStarted = true
         GameCenterService.shared.authenticate()
     }
@@ -603,12 +614,48 @@ final class AppRouter: ObservableObject {
 
     /// Photo challenge links: `https://bugrestorers.app/r/#<payload>` (Universal Link) or the custom scheme.
     func handleURL(_ url: URL) {
+        if let key = AppRouter.eventLinkKey(url) {
+            openEventLink(key)
+            return
+        }
         guard PhotoChallenge.from(url: url) != nil else { return }
         if route == .home {
             enqueue(.photoChallenge(url.absoluteString))
         } else {
             pendingChallenge = url.absoluteString
         }
+    }
+
+    /// App Store In-App Event links: `bugrestorers://events` (the Events tab) and `bugrestorers://event/<kind or id>`
+    /// (that event's screen when it is running, otherwise the Events tab). Returns nil for any other link.
+    static func eventLinkKey(_ url: URL) -> String? {
+        guard url.scheme?.lowercased() == "bugrestorers" else { return nil }
+        let host = (url.host ?? "").lowercased()
+        guard host == "event" || host == "events" else { return nil }
+        return url.pathComponents.first { $0 != "/" }?.lowercased() ?? ""
+    }
+
+    /// Opens what the link asked for, or keeps it for later. A link is never dropped: one that arrives during the
+    /// splash, the tutorial or a level waits in `pendingEventLink` and is taken by `takePendingEventLink()` when
+    /// home is on screen (round 15 QA: the cold start from an App Store event card lost it).
+    func openEventLink(_ key: String) {
+        guard route == .home, game == nil else { pendingEventLink = key; return }
+        guard FeatureGate.shared.isRevealed(.events) else {
+            // Events open later in the game: say when, instead of doing nothing.
+            showToast(L("tab.events") + ": " + LF("museum.hall_opens_at", FeatureGate.shared.revealLevel(.events)))
+            return
+        }
+        homeTab = .events
+        let active = LiveEvents.shared.activeEvents
+        if !key.isEmpty, let e = active.first(where: { $0.id == key }) ?? active.first(where: { $0.kind?.rawValue == key }) {
+            enqueue(.event(e.id))
+        }
+    }
+
+    func takePendingEventLink() {
+        guard route == .home, game == nil, let key = pendingEventLink else { return }
+        pendingEventLink = nil
+        openEventLink(key)
     }
 }
 
@@ -707,6 +754,7 @@ struct RootView: View {
         .task {
             let shownAt = Date()
             await boot.launch()
+            if PerfFlags.enabled { PerfHooks.afterBoot() }
             // Igor (Dec 10): the splash flashed by too fast; keep the key art up for at least 2.8 s.
             let minSplash = SnapshotMode.isActive ? 0 : 2.8
             let left = minSplash - Date().timeIntervalSince(shownAt)
@@ -716,6 +764,10 @@ struct RootView: View {
         .onChange(of: scenePhase) { phase in
             boot.scenePhaseChanged(phase)
         }
+        // Round 14: Settings > "Fewer effects" -> Perf (`decorPaused` for the whole tree, LiveJuice flights off).
+        // Synced from the save itself, so a cloud restore / "delete my data" is picked up too.
+        .onAppear { Perf.shared.lessEffects = store.state.settings.lessEffects }
+        .onChange(of: store.state.settings.lessEffects) { on in Perf.shared.lessEffects = on }
         .onOpenURL { url in router.handleURL(url) }
         .onChange(of: economy.lastBoosterOverflow) { result in
             // "Storage full: +50 coins" (cap 9 per booster, doc 09 2.1).

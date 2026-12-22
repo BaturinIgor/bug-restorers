@@ -54,7 +54,7 @@ V2 = {
                    'Yearly album: seasons, milestones, final reward, mythic Leonardo (10 4.7)'),
     # ---- docs/09 9.2 new keys
     'combo_bonus_cap': (N, '20', 'Cap of the combo bonus coins'),
-    'level_chest': (J, '{"every":10,"coins":50,"boosters":0,"packs":{"common":1}}', 'Chest of every 10th level (round 8: no booster, free boosters were imba)'),
+    'level_chest': (J, '{"every":10,"coins":50,"boosters":0,"packs":{"common":1},"coins_per_100_levels":10,"coins_growth_max":100}', 'Chest of every 10th level (round 8: no booster, free boosters were imba; round 14: +coins_per_100_levels coins per 100 levels, at most coins_growth_max)'),
     'daily_reward_cycle': (J, '[{"coins":100},{"packs":{"common":1}},{"coins":150},{"packs":{"rare":1}},{"coins":200},{"packs":{"common":1}},{"coins":300,"packs":{"rare":1},"gems":5,"boosters":{"ladybug":1}}]',
                            '7-day daily reward cycle (Dec 9: coins 100/200/300 -> 60/120/200)'),
     'daily_tasks_reward': (J, '{"tokens_per_task":6,"coins_per_task":30}', 'Reward of one daily task (round 8: 6 tokens = exactly 1 pass step)'),
@@ -101,7 +101,7 @@ V2 = {
     'museum_rooms': (J, '[{"id":"lobby","stars":50,"tasks":6,"task_costs":[5,6,8,9,10,12],"intro_free":true},{"id":"renaissance","stars":75},{"id":"post_impressionism","stars":63},{"id":"dutch_golden_age","stars":63},{"id":"ukiyo_e","stars":75},{"id":"modern","stars":81},{"id":"impressionism","stars":75},{"id":"romanticism","stars":81},{"id":"baroque","stars":81},{"id":"russian_classics","stars":81},{"id":"islamic_art","stars":81},{"id":"chinese_painting","stars":81},{"id":"art_nouveau","stars":81},{"id":"sculpture_garden","stars":81},{"id":"masterpieces","stars":56},{"id":"winter_garden","stars":68},{"id":"clock_room","stars":68},{"id":"greenhouse","stars":68}]',
                      'Museum rooms (09 1.2, 10 change 10); tasks default 8'),
     'museum_task_weights': (J, '[0.08,0.10,0.11,0.12,0.13,0.14,0.15,0.17]', 'Share of the room budget per task'),
-    'decor_luxury_coins': (J, '{"base":600,"per_level":6}', 'Luxury decor price (round 8: 250 + 5/level -> 600 + 6/level, the coin goal of the museum)'),
+    'decor_luxury_coins': (J, '{"base":600,"per_level":6,"max":2400}', 'Luxury decor price (round 8: 600 + 6/level, the coin goal of the museum; round 14: a ceiling "max", the price was 3600 on level 500 and kept growing)'),
     'decor_premium_gems': (N, '59', 'Premium decor price (3 per room)'),
     'museum_cash': (J, '{"per_visitor_hour":2,"cap":50,"from_level":20,"vip_mult":2}', 'Museum cash desk (Dec 9: 1/h cap 30 -> 5/h cap 150; round 8: 2/h cap 50, passive coins were 14% of income)'),
     'photo_enabled': (B, 'true', 'Restore your photo'),
@@ -121,10 +121,10 @@ V2 = {
     'offers_global': (J, '{"per_session":1,"per_day":2,"same_trigger_hours":72,"ignore_pause_after":3,"ignore_pause_days":7,"quiet_after_purchase_hours":24,"min_day":3,"min_day_exempt":["starter","boss_fail"],"first_session_quiet":true}',
                       'Offer coolers'),
     'segments': (J, '{"lapsed_days":14,"minnow_max":10,"dolphin_max":50}', 'Payer segments (USD in 30 days)'),
-    'ui_reveal_levels': (J, '{"top_bar":3,"museum":4,"today":9,"collections":10,"skins":10,"shop":10,"golden_hall_teaser":18,"museum_cash":20,"ad_ladder":21,"photo":22,"events":17,"gems":25,"pass":30,"level_start_popup":30,"vip":40,"daily_puzzle":60,"masterpiece":60}',
+    'ui_reveal_levels': (J, '{"top_bar":3,"museum":4,"today":9,"collections":10,"skins":10,"shop":10,"golden_hall_teaser":18,"museum_cash":20,"ad_ladder":21,"photo":22,"events":17,"gems":25,"pass":30,"level_start_popup":30,"vip":40,"daily_puzzle":25,"masterpiece":60}',
                          'Feature reveal levels (10 2.3)'),
     'popup_session_start_max': (N, '1', 'Automatic popups at session start'),
-    'home_badges_max': (N, '2', 'Badges on the home screen at once'),
+    'home_badges_max': (N, '2', 'Red badges on the home screen at once, Fame and Greenhouse medallions and the tab bar included (round 14)'),
     # ---- docs/10 5.6 new keys
     'onboarding': (J, '{"enabled":true,"quick_win_levels":3,"museum_intro_skippable":false,"att_min_level":22,"att_min_session":2,"tryon_level":8,"tryon_skin":"leg_starry_ant","tryon_retry_after_level":12,"first_pack_guarantee":{"species":"ant","rarity":2},"first_hard_level":13,"first_hard_gift":{"boosters":{"magnifier":2,"undo":2,"ladybug":1}},"first_rescue_free":true,"race_teaser_level":17,"race_teaser_fallback_min":22,"golden_teaser_fallback_min":26,"parcel_level":19,"parcel_fallback_min":26,"next_bug_hint":true,"session_gap_min":5,"session_max_min":45}',
                    'First session (10 section 2); enabled=false restores 09'),
@@ -135,8 +135,8 @@ V2 = {
                           'Notification permission ask and window (10 change 13)'),
     'ads_inter_min_session': (N, '2', 'No interstitial in session 1'),
     'blestki_sources': (J, '{"gold_frame":2,"boss_first_win":5,"room_done":10,"masterpiece_done":10}', 'Blestki for mastery'),
-    'museum_room_done_reward': (J, '{"blestki":10,"packs":{"common":1}}', 'Room done reward (10 change 22)'),
-    'showcase': (J, '{"hero_rotation_days":14,"prices":{"legendary":{"gems":900,"blestki":1500},"epic":{"gems":400,"blestki":600},"frame":{"gems":300,"blestki":500},"pedestal":{"gems":250,"blestki":400}},"set_rest_discount":0.2,"archive_after_days":60,"tryon_daily_max":3,"tryon_per_item_hours":24,"blestki_from_level":10,"gems_from_level":25,"launch_date":"2027-03-01"}',
+    'museum_room_done_reward': (J, '{"coins":300,"gems":10,"blestki":25,"packs":{"rare":1},"bonus_every":3,"bonus":{"packs":{"gold":1}}}', 'Hall open reward (round 14: was 10 blestki + a common pack); every bonus_every-th hall (by its position) adds "bonus"'),
+    'showcase': (J, '{"hero_rotation_days":14,"prices":{"legendary":{"gems":900,"blestki":1500},"epic":{"gems":400,"blestki":600},"frame":{"gems":300,"blestki":500},"pedestal":{"gems":250,"blestki":400}},"set_rest_discount":0.2,"archive_after_days":60,"tryon_daily_max":3,"tryon_per_item_hours":24,"blestki_from_level":10,"gems_from_level":25,"launch_date":"2026-12-12"}',
                  'Legends showcase'),
     'golden_hall': (J, '{"enabled":true,"gold_frames_required":12,"tasks_blestki":[100,150,200,200,250,300],"tasks_gems":[60,90,120,120,150,180],"slots":12,"expansion_prices":{"blestki":[250,400],"gems":[150,240]},"complete_reward":{"packs":{"gold":1},"title":"golden_keeper"}}',
                     'Golden Hall'),
@@ -159,6 +159,8 @@ V2 = {
     'pack_odds': (J, '{"rarity_weights":[50,28,14,6,2],"packs":{"single":{"cards":1,"min_rarity":1},"common":{"cards":3,"min_rarity":1},"rare":{"cards":4,"min_rarity":3},"gold":{"cards":6,"min_rarity":4}}}', 'Card pack odds (Dec 10: more cards for F2P album progress)'),
     'event_tokens_to_coins': (N, '2', 'Coins per event token earned while no season pass is running'),
     'story_enabled': (B, 'true', 'Story dialogs: curator / villains before levels (Story.swift, docs/09 14)'),
+    'story_chapters': (B, 'true', 'Round 14: the story follows the museum halls, one chapter and villain per hall (StoryChapters.swift); false = the 1.1.0 beats'),
+    'boss_presence': (B, 'true', 'Round 14: the hall villain sits on the board frame on boss levels with a health bar of the cells left (display only, rules unchanged)'),
     # ---- "Museum Walk" lap milestones beyond the lap tiers (BoardMilestones.swift, tools/sim_board.py)
     'board_milestones': (J, '{"daily_rolls":4,"daily_rolls_long":0,"long_event_days":10,"pack_rolls":10,"pack_gems":60,"pack_limit":25,"grand_skin":"leg_golden_ladybug","milestones":[{"lap":10,"rolls":5,"reward":{"coins":200}},{"lap":15,"rolls":5,"reward":{"gems":5,"packs":{"common":1}}},{"lap":20,"rolls":8,"reward":{"coins":300,"packs":{"rare":1}}},{"lap":25,"rolls":8,"reward":{"gems":10,"boosters":{"ladybug":1}}},{"lap":30,"rolls":10,"reward":{"coins":500,"packs":{"rare":1}}},{"lap":35,"rolls":15,"reward":{"gems":15,"boosters":{"magnifier":2}}},{"lap":40,"rolls":20,"reward":{"packs":{"gold":1}}},{"lap":45,"rolls":25,"reward":{"gems":20,"packs":{"rare":1}}},{"lap":50,"rolls":30,"reward":{"coins":1000,"gems":30,"packs":{"gold":1}}},{"lap":75,"rolls":40,"reward":{"gems":50,"packs":{"gold":2}}},{"lap":100,"rolls":0,"reward":{"gems":100,"packs":{"gold":2},"skins":["leg_golden_ladybug"]}}]}',
                          'Dice board: milestone laps (rewards + bonus rolls; lap 100 = exclusive skin, never sold), free daily rolls (events <= long_event_days), roll packs for gems'),
@@ -175,6 +177,21 @@ V2 = {
     'idle_hint_enabled': (B, 'true', 'Update 1.1: soft glow on a good move after idle_hint_delay_s without a touch'),
     'idle_hint_max_level': (N, '30', 'Idle nudge only up to this level (never on hard / very hard / boss levels, once per attempt)'),
     'idle_hint_delay_s': (N, '10', 'Seconds without a touch before the idle nudge'),
+    # ---- Round 14 balance pass (reports/balance_r14.md, tools/sim_bots.py mercy)
+    'boss_mercy_levels': (J, '{"45":1,"325":1,"500":1}',
+                          'Boss level -> fails in a row after which the +1 mercy charge is given on every attempt until the boss is beaten (others: boss_mercy_after_fails, once). Round 14: the human-like bot wins 45 / 500 13-18% on the first try, 66-91% with the charge'),
+    # ---- Round 14, honest store (GameCore/PassSaleGuard.swift, StoreService.canPurchase)
+    'pass_sale_guard': (B, 'true', 'Round 14: the gold track of the season pass is not sold when the last step is out of reach (steps done + days left x keys per day / keys per step < steps); the screen shows the next pass and the honest forecast instead'),
+    'lives_full_sale_guard': (B, 'true', 'Round 14: the hour of unlimited lives is not sold while the lives are full (the button is dimmed with a note)'),
+    # ---- Round 14, LiveOps stream: daily tasks from a pool, late-game economy, calendar
+    'daily_tasks_pool': (J, '{"enabled":true,"count":3,"avoid_repeat":true,"kinds":[{"id":"win_levels","target":5,"weight":10,"group":"levels"},{"id":"earn_stars","target":10,"weight":8,"group":"levels"},{"id":"first_try","target":3,"weight":6,"group":"levels"},{"id":"three_stars","target":1,"weight":4,"group":"levels"},{"id":"hard_level","target":1,"weight":5,"min_level":16,"group":"levels"},{"id":"use_boosters","target":2,"weight":5,"min_level":13},{"id":"museum_task","target":1,"weight":6},{"id":"spin_wheel","target":1,"weight":6},{"id":"daily_puzzle","target":1,"weight":6},{"id":"greenhouse","target":2,"weight":6},{"id":"open_pack","target":1,"weight":4},{"id":"event_play","target":3,"weight":6}],"max_per_group":2,"bonus":{"id":"watch_ad","target":1}}',
+                         'Daily tasks: `count` a day from `kinds` by weight (only kinds the player can do today; at most max_per_group of one group; yesterday\'s kinds last), deterministic by date + player. `bonus` = the 4th "watch a video" task: not needed for the chest, hidden for VIP / no ads / no video. enabled=false: the old fixed three'),
+    'reward_level_coins_growth': (J, '{"per_100_levels":3,"max":30}', 'Level coins: + per_100_levels x floor(level / 100), at most max (flat, after the very hard x2 / boss mult)'),
+    'fame_step_coins': (J, '{"base":50,"per_level":10,"gem_step_per_level":5}', 'Museum Fame plain steps: coin step = base + per_level x level (was 50 + 5 x level), gem step = 5 gems + base + gem_step_per_level x level (was 50 flat)'),
+    'museum_wing': (J, '{"levels":50,"room_stars":56}', 'Museum wings past the bundled halls: levels per wing (2 rooms) and stars per room (68 -> 56: 2.24 stars a level, the average player earns about 2)'),
+    'events_calendar': (J, '{"pass_in_seasonal_weeks":true}', 'Generated calendar: a 2-week seasonal main event (dig / board / merge) keeps the rotation pass of its pass weeks, so task keys always have a pass within 7 days'),
+    # ---- Round 14 kill switch of the update 1.1 "living game" effects (UI/LiveJuice.swift `LiveJuice`)
+    'juice_v11': (B, 'true', 'Update 1.1 live effects: reward flights into the HUD, menu hops, the restore wave and the idle nudge. false = all off, rewards are credited at once (reward logic unchanged)'),
 }
 
 

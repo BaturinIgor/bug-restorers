@@ -54,7 +54,7 @@ struct MergeEventView: View {
                     board(state: state)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     generators
-                        .frame(width: 66)
+                        .frame(width: 74)
                 }
                 MinigameRewardTrack(event: event, popup: $popup)
             }
@@ -100,7 +100,7 @@ struct MergeEventView: View {
                 .foregroundColor(.white)
                 .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.86)   // 12 pt floor
                 .padding(.horizontal, 14)
                 .padding(.vertical, 2)
                 .background(Capsule().fill(LinearGradient(colors: [Color(hex: "#B3261E"), Color(hex: "#7A1712")],
@@ -238,7 +238,19 @@ struct MergeEventView: View {
 
     // MARK: Generators
 
+    /// Round 14: the captions are 12 pt and never shrink. The column is 74 pt wide (uk "Годинники" fits) and,
+    /// on a short screen (iPhone SE), the art steps down 42 -> 36 -> 30 -> 26 pt instead of squeezing the text.
     private var generators: some View {
+        ViewThatFits(in: .vertical) {
+            generatorColumn(art: 42)
+            generatorColumn(art: 36)
+            generatorColumn(art: 30)
+            generatorColumn(art: 26)
+        }
+        .frame(maxHeight: 360)
+    }
+
+    private func generatorColumn(art: CGFloat) -> some View {
         VStack(spacing: 6) {
             ForEach(MergeChain.allCases, id: \.rawValue) { chain in
                 Button {
@@ -247,7 +259,7 @@ struct MergeEventView: View {
                     VStack(spacing: 1) {
                         // Round 11: the price badge sits under the art (it used to cover the generator's corner).
                         DigArt(name: chain.generatorArt, fallback: "shippingbox.fill", tint: Theme.accentDark)
-                            .frame(width: 42, height: 42)
+                            .frame(width: art, height: art)
                             .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1.5)
                             .modifier(PopBounce(trigger: genPop[chain.rawValue] ?? 0))
                         HStack(spacing: 1) {
@@ -261,7 +273,8 @@ struct MergeEventView: View {
                             .font(Theme.font(12, .heavy))
                             .foregroundColor(Theme.ink)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .allowsTightening(true)
+                            .fixedSize()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.vertical, 3)
@@ -272,11 +285,10 @@ struct MergeEventView: View {
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.gold, lineWidth: 1.5))
                     .shadow(color: .black.opacity(0.25), radius: 2, y: 2)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TodayPressStyle())
                 .accessibilityLabel(Text(LF("merge.generator_a11y", L(chain.titleKey))))
             }
         }
-        .frame(maxHeight: 340)
     }
 
     // MARK: Actions
@@ -400,7 +412,7 @@ struct PopBounce: ViewModifier {
     }
 }
 
-/// Merge event header: back, the title on ONE line (minimumScaleFactor), timer. Same look as `EventHeader`.
+/// Merge event header: back, the title (one line; two when a themed title is long), timer. Same look as `EventHeader`.
 private struct MergeEventHeader: View {
     let event: LiveEventDef
     let onClose: () -> Void
@@ -413,8 +425,10 @@ private struct MergeEventHeader: View {
                 Text(event.theme == nil ? kind.title : event.displayTitle)
                     .font(Theme.heading(24))
                     .foregroundColor(Theme.textOnDark)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    // Round 14: never under 0.75; a long themed title takes two lines instead.
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize(horizontal: false, vertical: true)
                     .shadow(color: .black.opacity(0.75), radius: 2, y: 1)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)

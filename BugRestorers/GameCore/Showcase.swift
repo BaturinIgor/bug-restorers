@@ -58,7 +58,7 @@ final class Showcase: ObservableObject {
     /// Game launch (RC showcase.launch_date); content of month m appears at launch + m x 30 days.
     var launchDate: Date {
         ISODate.parse(cfg.string("launch_date", "") + "T00:00:00Z") ?? ISODate.parse(cfg.string("launch_date", ""))
-            ?? Date(timeIntervalSince1970: 1_803_859_200)   // 2027-03-01
+            ?? Date(timeIntervalSince1970: 1_797_033_600)   // 2026-12-12, the day 1.0 went live
     }
 
     /// Launch content (month 0) is always out, also in builds made before the launch date.
@@ -88,6 +88,8 @@ final class Showcase: ObservableObject {
                                     isOwned: owned.contains(s.id), releasedAt: rel, setId: s.setId))
         }
         for c in SkinCatalog.cosmetics where c.sellable {
+            // art pending (round 14): not offered; an owner still sees it as owned
+            if SkinCatalog.saleBlocked(c) && !ownedCos.contains(c.id) { continue }
             let rel = releaseDate(month: c.releaseMonth)
             guard rel <= now else { continue }
             let key = c.kind == .frame ? "frame" : "pedestal"
@@ -141,6 +143,8 @@ final class Showcase: ObservableObject {
         if item.kind == .setRest, let setId = item.setId { return buySetRest(setId, currency: currency) }
         guard !item.isOwned else { return false }
         if item.kind == .skin, let s = SkinCatalog.skin(item.id), SkinCatalog.saleBlocked(s) { return false }
+        if item.kind == .frame || item.kind == .pedestal, let c = SkinCatalog.cosmetic(item.id),
+           SkinCatalog.saleBlocked(c) { return false }
         let amount: Int
         switch currency {
         case .gems:

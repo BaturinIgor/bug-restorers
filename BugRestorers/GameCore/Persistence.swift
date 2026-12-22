@@ -25,6 +25,8 @@ final class SaveStore: ObservableObject {
     private var lastCloudPush: Date = .distantPast
     private var cloudPushScheduled = false
     private var observers: [NSObjectProtocol] = []
+    /// Fields that did not decode when the save was read; sent as `save_field_fallback` by `reportDecodeFallbacks()`.
+    private(set) var pendingDecodeReports: [SaveDecodeReport] = []
 
     /// Default save location: Application Support/GameCore/save.json
     nonisolated static var defaultURL: URL? {
@@ -44,22 +46,34 @@ final class SaveStore: ObservableObject {
         self.fileURL = fileURL
         self.cloudSync = cloudSync
         var loaded: PlayerState = PlayerState()
+        var reports: [SaveDecodeReport] = []
         if let url = fileURL, let data = try? Data(contentsOf: url) {
-            if let s = SaveStore.decode(data) {
+            let (s, fallbacks, schema) = SaveStore.decodeReporting(data)
+            if let s {
                 loaded = s
+                if !fallbacks.isEmpty {
+                    // A field was reset to its default: keep the original file for support (the next save overwrites it).
+                    SaveStore.keepCopy(of: url, suffix: "fallback.json")
+                }
             } else {
                 // Keep the unreadable file for support instead of silently overwriting it.
-                let backup = url.deletingPathExtension().appendingPathExtension("corrupt.json")
-                try? FileManager.default.removeItem(at: backup)
-                try? FileManager.default.copyItem(at: url, to: backup)
+                SaveStore.keepCopy(of: url, suffix: "corrupt.json")
+            }
+            if !fallbacks.isEmpty {
+                reports.append(SaveDecodeReport(source: "local", schema: schema, fallbacks: fallbacks))
             }
         }
-        if cloudSync, let cloudData = NSUbiquitousKeyValueStore.default.data(forKey: SaveStore.cloudKeyName),
-           let cloudState = SaveStore.decode(cloudData),
-           SaveStore.shouldAdoptCloud(cloudState, over: loaded) {
-            loaded = cloudState
+        if cloudSync, let cloudData = NSUbiquitousKeyValueStore.default.data(forKey: SaveStore.cloudKeyName) {
+            let (cloudState, fallbacks, schema) = SaveStore.decodeReporting(cloudData)
+            if !fallbacks.isEmpty {
+                reports.append(SaveDecodeReport(source: "cloud", schema: schema, fallbacks: fallbacks))
+            }
+            if let cloudState, SaveStore.shouldAdoptCloud(cloudState, over: loaded) {
+                loaded = cloudState
+            }
         }
         self.state = loaded
+        self.pendingDecodeReports = reports
         if cloudSync { observeCloud() }
     }
 
@@ -143,8 +157,13 @@ final class SaveStore: ObservableObject {
     }
 
     private func mergeFromCloud() {
-        guard let data = NSUbiquitousKeyValueStore.default.data(forKey: cloudKey),
-              let cloudState = SaveStore.decode(data) else { return }
+        guard let data = NSUbiquitousKeyValueStore.default.data(forKey: cloudKey) else { return }
+        let (decoded, fallbacks, schema) = SaveStore.decodeReporting(data)
+        if !fallbacks.isEmpty {
+            pendingDecodeReports.append(SaveDecodeReport(source: "cloud", schema: schema, fallbacks: fallbacks))
+            reportDecodeFallbacks()
+        }
+        guard let cloudState = decoded else { return }
         // Only take the cloud save if it has strictly more progress (another device played further).
         if SaveStore.shouldAdoptCloud(cloudState, over: state) {
             state = cloudState
@@ -168,10 +187,76 @@ final class SaveStore: ObservableObject {
     }
 
     nonisolated static func decode(_ data: Data) -> PlayerState? {
+        decodeReporting(data).0
+    }
+
+    /// Decodes a save and also returns the fields that were present but did not decode (their defaults were used).
+    /// A file that does not decode at all gives `nil` and one `_file` entry. `schema` is the version written in
+    /// the save, before migration (0 = unreadable).
+    nonisolated static func decodeReporting(_ data: Data) -> (state: PlayerState?, fallbacks: [SaveFieldFallback], schema: Int) {
         let dec = JSONDecoder()
         dec.dateDecodingStrategy = .secondsSince1970
-        guard var s = try? dec.decode(PlayerState.self, from: data) else { return nil }
+        var failure: Error?
+        let (decoded, fallbacks) = SaveDecodeLog.collect { () -> PlayerState? in
+            do {
+                return try dec.decode(PlayerState.self, from: data)
+            } catch {
+                failure = error
+                return nil
+            }
+        }
+        guard var s = decoded else {
+            let reason = failure.map { SaveDecodeLog.reason($0) } ?? "other"
+            return (nil, [SaveFieldFallback(field: "_file", reason: reason == "other" ? "unreadable" : reason)], 0)
+        }
+        let schema = s.schemaVersion
         s.migrateToV2()
-        return s
+        return (s, fallbacks, schema)
     }
+
+    /// Sends one `save_field_fallback` per field collected while the save was read, then forgets them.
+    /// Called after analytics is configured (`AppBootstrap.launch`) and after a cloud merge.
+    func reportDecodeFallbacks() {
+        let reports = pendingDecodeReports
+        pendingDecodeReports = []
+        for params in SaveStore.fallbackEvents(reports) {
+            Analytics.log(name: "save_field_fallback", params: params)
+        }
+    }
+
+    /// Parameters of the `save_field_fallback` events for the given decode reports: one event per field,
+    /// at most `SaveDecodeReport.maxEventsPerDecode` per save (`fields_total` keeps the real count).
+    nonisolated static func fallbackEvents(_ reports: [SaveDecodeReport]) -> [[String: Any]] {
+        var out: [[String: Any]] = []
+        for report in reports {
+            for item in report.fallbacks.prefix(SaveDecodeReport.maxEventsPerDecode) {
+                out.append([
+                    "field": String(item.field.prefix(100)),
+                    "reason": item.reason,
+                    "source": report.source,
+                    "save_schema": report.schema,
+                    "fields_total": report.fallbacks.count
+                ])
+            }
+        }
+        return out
+    }
+
+    private nonisolated static func keepCopy(of url: URL, suffix: String) {
+        let backup = url.deletingPathExtension().appendingPathExtension(suffix)
+        try? FileManager.default.removeItem(at: backup)
+        try? FileManager.default.copyItem(at: url, to: backup)
+    }
+}
+
+/// What went wrong while one save (local file or iCloud copy) was decoded.
+struct SaveDecodeReport: Equatable {
+    /// "local" or "cloud".
+    let source: String
+    /// `schemaVersion` written in that save, before migration (0 = the file did not decode at all).
+    let schema: Int
+    let fallbacks: [SaveFieldFallback]
+
+    /// Analytics events sent per decoded save at most.
+    static let maxEventsPerDecode = 10
 }

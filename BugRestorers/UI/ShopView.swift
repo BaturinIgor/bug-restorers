@@ -56,6 +56,8 @@ enum ShopTab: String, CaseIterable, Identifiable {
     }
 
     static func initial(for source: String) -> ShopTab {
+        // "Double cards" event card (EventArt.doublePacksSource): straight to the packs.
+        if source.contains("packs") { return .packs }
         if source.contains("gems") { return .gems }
         if source.contains("vip") { return .vip }
         if source.contains("pass") { return .passes }
@@ -124,7 +126,7 @@ struct ShopView: View {
             } label: {
                 Text(LF("shop.more", hidden))
             }
-            .buttonStyle(BulgeButtonStyle(kind: .secondary, fullWidth: true, fontSize: 15))
+            .buttonStyle(CreamPillButtonStyle(fullWidth: true, fontSize: 15))
         }
     }
 
@@ -339,7 +341,7 @@ struct ShopView: View {
                 Text(L("shop.title"))
                     .font(Theme.heading(26))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.75)
                     .foregroundColor(Theme.textOnDark)
                     .padding(.leading, 16)
                 Spacer()
@@ -425,7 +427,7 @@ struct ShopView: View {
                     .font(Theme.font(13, .heavy))
                     .foregroundColor(Theme.goldLight)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.93)
                     .frame(minHeight: 30)
             }
             .buttonStyle(.plain)
@@ -528,8 +530,8 @@ struct ShopView: View {
                 .font(Theme.font(14, .heavy))
                 .foregroundColor(.white)
                 .shadow(color: .black.opacity(0.4), radius: 0, y: 1)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
+                .lineLimit(3)
+                .minimumScaleFactor(0.86)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if UIKitArt.has("gems_3") {
@@ -554,15 +556,16 @@ struct ShopView: View {
                 Text(L("vip.daily.title"))
                     .font(Theme.heading(15))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     GemIcon(size: 22)
                     Text("+\(economy.vipDailyGems)")
                         .font(Theme.display(20))
                         .foregroundColor(Theme.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.75)
                 }
             }
             Spacer(minLength: 4)
@@ -596,13 +599,15 @@ struct ShopView: View {
                 Text(skin.name)
                     .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(LF("shop.skins.for", L("species.\(skin.species).name")))
                     .font(Theme.font(12, .semibold))
                     .foregroundColor(Theme.inkSoft)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
+                    .minimumScaleFactor(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 4)
             // One column width for "Equip" and the gem price: rows line up and the button never resizes on purchase.
@@ -611,7 +616,7 @@ struct ShopView: View {
                     Button(L("shop.skins.equip")) {
                         if Album.shared.equipSkin(skin.id) { AppRouter.shared.showToast(L("shop.skins.equipped")) }
                     }
-                    .buttonStyle(BulgeButtonStyle(kind: .secondary, fullWidth: true, fontSize: 14))
+                    .buttonStyle(CreamPillButtonStyle(fullWidth: true, fontSize: 14))
                 } else {
                     GemPriceButton(price: economy.skinPriceGems, fullWidth: true) { economy.buySkinWithGems(skin.id) }
                 }
@@ -814,8 +819,9 @@ struct ShopView: View {
                 Text(b.displayName)
                     .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(b.descriptionText)
                     .font(Theme.font(12, .semibold))
                     .foregroundColor(Theme.inkSoft)
@@ -919,8 +925,9 @@ struct ShopView: View {
                         .font(Theme.heading(18))
                         .foregroundColor(tint.text)
                         .shadow(color: tint.text == .white ? .black.opacity(0.4) : .clear, radius: 0, y: 1)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let badge {
                         Text(badge)
                             .font(Theme.font(12, .heavy))
@@ -938,8 +945,8 @@ struct ShopView: View {
                         Text(subtitle)
                             .font(Theme.font(13, .semibold))
                             .foregroundColor(Theme.inkSoft)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
+                            .lineLimit(3)
+                            .minimumScaleFactor(0.93)
                     }
                     if let timer {
                         TimerLabel(until: timer, font: Theme.font(12, .bold), color: tint.text)
@@ -961,7 +968,7 @@ struct ShopView: View {
             .overlay(alignment: .topTrailing) {
                 if claimable > 0 { Badge(count: claimable).offset(x: 4, y: -6) }
             }
-            .opacity(action == nil ? 0.7 : 1)
+            .mutedWhen(action == nil)
         }
         .buttonStyle(.plain)
         .disabled(action == nil)
@@ -987,8 +994,9 @@ struct ShopView: View {
                 Text(title)
                     .font(Theme.font(16, .heavy))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let subtitle {
                     Text(subtitle)
                         .font(Theme.font(12, .semibold))
@@ -1100,7 +1108,7 @@ struct GemPackTile: View {
                 .shadow(color: .black.opacity(0.45), radius: 0, y: 1.5)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.75)
             BuyButton(product: product, placement: placement)
         }
         .padding(.horizontal, 7)
@@ -1229,8 +1237,10 @@ struct ProductTile: View {
             Text(L("product.\(product.rawValue)"))
                 .font(Theme.heading(15))
                 .foregroundColor(Theme.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.center)
             if product.contents.isEmpty {
                 Text(L("product.\(product.rawValue).desc"))
                     .font(Theme.font(12, .semibold))
@@ -1320,8 +1330,9 @@ struct BundleCard: View {
                     .font(Theme.heading(18))
                     .foregroundColor(.white)
                     .shadow(color: .black.opacity(0.45), radius: 0, y: 1.5)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize(horizontal: false, vertical: true)
                 if product.contents.isEmpty {
                     Text(L("product.\(product.rawValue).desc"))
                         .font(Theme.font(12, .bold))
@@ -1384,6 +1395,8 @@ struct BuyButton: View {
                 case .pending:
                     AppRouter.shared.showToast(L("shop.pending"))
                 case .failed(let reason):
+                    // A second tap while the first purchase is still running is not a failure to report.
+                    if reason == StoreService.busyReason { break }
                     AppRouter.shared.showToast(reason == "already_owned" ? L("shop.already_owned") : L("shop.failed"))
                 }
             }
@@ -1391,21 +1404,24 @@ struct BuyButton: View {
             if busy {
                 ProgressView().tint(.white)
             } else if let title, let subtitle {
-                // Two-line CTA (VIP trial): own sizes so the button style's 0.6 scale-down doesn't shrink both
-                // lines to captions; the subtitle (billed price) may wrap instead of shrinking.
+                // Two-line CTA (VIP trial). Round 14: nothing shrinks below 0.75 any more. The title steps
+                // 21 pt -> 18 pt -> 18 pt on two lines (uk / ru / ar on iPhone SE); the billed price stays on
+                // one 13 pt line when it fits and wraps to two 12 pt lines when it does not.
                 VStack(spacing: 2) {
-                    Text(title)
-                        .font(Theme.display(21))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                    // One line, shrinking: a wrapped subtitle (ru/pt-BR/pl) overflowed the pill face.
-                    // Small caption under the main line ("then $49.99/year, cancel anytime").
-                    Text(subtitle)
-                        .font(Theme.font(13, .bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                        .multilineTextAlignment(.center)
-                        .opacity(0.95)
+                    ViewThatFits(in: .horizontal) {
+                        Text(title).font(Theme.display(21)).lineLimit(1).fixedSize()
+                        Text(title).font(Theme.display(18)).lineLimit(1).fixedSize()
+                        Text(title).font(Theme.display(18)).lineLimit(2).minimumScaleFactor(0.8)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ViewThatFits(in: .horizontal) {
+                        Text(subtitle).font(Theme.font(13, .bold)).lineLimit(1).fixedSize()
+                        Text(subtitle).font(Theme.font(12, .bold)).lineLimit(3).minimumScaleFactor(1)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .opacity(0.95)
                 }
                 .frame(maxWidth: .infinity)
             } else if let title {
@@ -1414,15 +1430,18 @@ struct BuyButton: View {
                     Spacer(minLength: 4)
                     Text(priceText ?? storeService.displayPrice(product))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.55)
+                        .minimumScaleFactor(0.75)
                         .layoutPriority(1)
                 }
             } else {
-                // Long local prices ("S$ 149.98", "1 490,00 ₽") must shrink, never end in "…".
-                Text(storeService.displayPrice(product))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
-                    .allowsTightening(true)
+                // Long local prices ("S$ 149.98", "1 490,00 ₽") must never end in "…": the price keeps its
+                // size when it fits and steps down to 13 pt in a narrow three-column tile.
+                let price = storeService.displayPrice(product)
+                ViewThatFits(in: .horizontal) {
+                    Text(price).lineLimit(1).fixedSize()
+                    Text(price).font(Theme.display(14)).lineLimit(1).fixedSize()
+                    Text(price).font(Theme.display(13)).lineLimit(1).minimumScaleFactor(0.75).allowsTightening(true)
+                }
             }
         }
         .buttonStyle(BulgeButtonStyle(kind: .green, fullWidth: true, fontSize: 17))
@@ -1456,6 +1475,9 @@ struct PackOddsButton: View {
                 for t in types { Album.shared.logOddsView(t) }
                 shown = true
             } label: {
+                // Round 14: the link carries its own dark plaque, so it reads on every card colour (gold text
+                // on a cream tile and brown text on a green one were both near invisible). `color` is kept
+                // for the callers but no longer decides the contrast.
                 HStack(spacing: 5) {
                     Text("%")
                         .font(Theme.display(12))
@@ -1463,13 +1485,21 @@ struct PackOddsButton: View {
                         .frame(width: 20, height: 20)
                         .background(Circle().fill(Theme.goldGradient))
                         .overlay(Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1))
+                        .accessibilityHidden(true)
                     Text(L("pack.odds"))
                         .font(Theme.font(13, .heavy))
-                        .foregroundColor(color)
+                        .foregroundColor(Theme.cream)
+                        .underline()
                         .lineLimit(1)
-                        .minimumScaleFactor(0.9)
+                        .fixedSize()
                 }
-                .frame(minHeight: 30)
+                .padding(.leading, 3)
+                .padding(.trailing, 10)
+                .frame(height: 26)
+                .background(Capsule().fill(Theme.ink.opacity(0.86)))
+                .overlay(Capsule().strokeBorder(Theme.goldLight.opacity(0.55), lineWidth: 1))
+                .frame(minHeight: 32)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .sheet(isPresented: $shown) {
@@ -1533,8 +1563,8 @@ struct PackOddsSheet: View {
                 Text(type.displayName)
                     .font(Theme.heading(22))
                     .foregroundColor(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
             }
             ForEach(Array(album.oddsTable(for: type).enumerated()), id: \.offset) { _, row in
@@ -1588,12 +1618,13 @@ struct LegendOfWeekRow: View {
                     Text(L("showcase.hero"))
                         .font(Theme.font(12, .heavy))
                         .foregroundColor(Theme.accentDark)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .lineLimit(2)
+                        .minimumScaleFactor(1)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(SkinText.name(item))
                         .font(Theme.font(16, .heavy))
                         .foregroundColor(Theme.ink)
-                        .labelLines(SkinText.name(item), minScale: 0.5)
+                        .readableLines(SkinText.name(item))
                 }
                 Spacer(minLength: 0)
                 if UIKitArt.has("ui_round_play") {

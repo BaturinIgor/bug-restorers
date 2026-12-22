@@ -549,6 +549,12 @@ struct LeagueRewardsPopup: View {
                         rule(up: false, text: LF("league.rule_down", t.demote))
                     }
                 }
+                // Round 14 (honesty): the rivals are bots, said plainly in the rules.
+                Text(L("rivals.note"))
+                    .font(Theme.font(13, .bold))
+                    .foregroundColor(Theme.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 PrimaryButton(L("common.play"), systemImage: "play.fill", art: "ic_play", kind: .green, fullWidth: true, fontSize: 20) {
                     onClose()
                     AppRouter.shared.homeTab = .map

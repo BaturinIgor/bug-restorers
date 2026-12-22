@@ -124,6 +124,14 @@ enum LiveEventType: String, Codable, CaseIterable {
         case .merge: return CoreLocale.text("event.merge", fallback: "Restorer's Workshop")
         }
     }
+
+    /// One short word for narrow places (the home medallion caption); the full title everywhere else.
+    var shortTitle: String {
+        switch self {
+        case .merge: return CoreLocale.text("event.merge.short", fallback: "Workshop")
+        default: return title
+        }
+    }
 }
 
 struct LiveEventDef: Codable, Identifiable, Equatable {
@@ -328,7 +336,9 @@ final class LiveEvents: ObservableObject {
         let fromRC = all.filter { $0.kind != nil && $0.end > $0.start }.sorted { $0.start < $1.start }
         // Rolling calendar (EventCalendar.swift): RC first, the generated weekly rotation fills the gaps.
         calendarWeek = EventCalendar.weekIndex(of: now)
-        schedule = autoCalendar ? EventCalendar.merged(rc: fromRC, now: now) : fromRC
+        // Round 14: the rotation's pass stays beside a seasonal mini-game (RC `events_calendar`).
+        let seasonalPass = rc.object(.eventsCalendar).bool("pass_in_seasonal_weeks", false)
+        schedule = autoCalendar ? EventCalendar.merged(rc: fromRC, now: now, passInSeasonalWeeks: seasonalPass) : fromRC
     }
 
     /// Fills weeks without RC events from `EventCalendar` (on for the app; injected test stores opt in).

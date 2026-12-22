@@ -13,10 +13,69 @@ import Foundation
 
 extension KeyedDecodingContainer {
     /// Decodes `key` if present and valid, otherwise returns `fallback`.
+    /// A key that is in the JSON but does not decode (its type changed, a nested struct lost a required key) also
+    /// gives `fallback`; while a save is being decoded that case is recorded in `SaveDecodeLog`, so the app reports
+    /// `save_field_fallback` instead of resetting a piece of progress in silence.
     func value<T: Decodable>(_ key: Key, _ fallback: T) -> T {
-        // `try?` flattens the optional returned by decodeIfPresent (Swift 5 semantics).
-        guard let result = try? decodeIfPresent(T.self, forKey: key) else { return fallback }
-        return result
+        do {
+            // Missing key or JSON null: the default (a field added in a later version).
+            guard let result = try decodeIfPresent(T.self, forKey: key) else { return fallback }
+            return result
+        } catch {
+            SaveDecodeLog.note(path: codingPath + [key], error: error)
+            return fallback
+        }
+    }
+}
+
+/// A save field that was present in the JSON but could not be decoded: its default was used instead.
+struct SaveFieldFallback: Equatable {
+    /// Dotted path of the field; array indexes and numeric dictionary keys are "#"
+    /// ("boosters", "museum.rooms.lobby.chosen", "daily.tasks.#.target"). "_file" = the whole file was unreadable.
+    let field: String
+    /// type_mismatch / key_missing / value_missing / corrupted / unreadable / other.
+    let reason: String
+}
+
+/// Collects `SaveFieldFallback`s while a save is decoded (`SaveStore.decodeReporting`). The tolerant
+/// `value(_:_:)` helper also decodes Remote Config objects: outside `collect` nothing is recorded.
+/// Decoding is synchronous, so the collector lives in the decoding thread's dictionary (no locks, no actor).
+enum SaveDecodeLog {
+    private static let threadKey = "BugRestorers.SaveDecodeLog"
+    /// Distinct fields kept per decode (a broken array would otherwise repeat one path hundreds of times).
+    static let maxFields = 20
+
+    private final class Collector {
+        var items: [SaveFieldFallback] = []
+    }
+
+    /// Runs `body`; returns its result and the fields that fell back to their default meanwhile.
+    static func collect<T>(_ body: () -> T) -> (T, [SaveFieldFallback]) {
+        let dict = Thread.current.threadDictionary
+        let outer = dict[threadKey]
+        let collector = Collector()
+        dict[threadKey] = collector
+        let out = body()
+        if let outer { dict[threadKey] = outer } else { dict.removeObject(forKey: threadKey) }
+        return (out, collector.items)
+    }
+
+    static func note(path: [CodingKey], error: Error) {
+        guard let collector = Thread.current.threadDictionary[threadKey] as? Collector else { return }
+        let field = path.map { $0.intValue != nil ? "#" : $0.stringValue }.joined(separator: ".")
+        guard collector.items.count < maxFields, !collector.items.contains(where: { $0.field == field }) else { return }
+        collector.items.append(SaveFieldFallback(field: field, reason: reason(error)))
+    }
+
+    static func reason(_ error: Error) -> String {
+        guard let e = error as? DecodingError else { return "other" }
+        switch e {
+        case .typeMismatch: return "type_mismatch"
+        case .keyNotFound: return "key_missing"
+        case .valueNotFound: return "value_missing"
+        case .dataCorrupted: return "corrupted"
+        @unknown default: return "other"
+        }
     }
 }
 
@@ -33,6 +92,9 @@ struct PlayerSettings: Codable, Equatable {
     /// Color-blind mode: stronger grime patterns on the board.
     var colorBlindMode: Bool = false
     var playerName: String = ""
+    /// Round 14 "Fewer effects": every decorative loop is paused (`Perf.decorOff`) and rewards are credited
+    /// at once, without the LiveJuice flights / hops. Off by default; old saves decode it as false.
+    var lessEffects: Bool = false
 }
 
 extension PlayerSettings {
@@ -45,6 +107,7 @@ extension PlayerSettings {
         language = c.value(.language, "system")
         colorBlindMode = c.value(.colorBlindMode, false)
         playerName = c.value(.playerName, "")
+        lessEffects = c.value(.lessEffects, false)
     }
 }
 
@@ -138,6 +201,9 @@ struct DailyTaskProgress: Codable, Equatable, Identifiable {
     /// v2: coins per task (`daily_tasks_reward.coins_per_task`).
     var rewardCoins: Int = 0
     var isDone: Bool { progress >= target }
+    /// The bonus "watch a video" task: its own reward, never needed for the all-tasks chest (round 14).
+    /// By kind, so a 1.1.0 save with today's old video task follows the new rule without a migration.
+    var isBonus: Bool { kind == DailyTaskKind.watchAd.rawValue }
 }
 
 extension DailyTaskProgress {
@@ -436,6 +502,8 @@ struct PlayerState: Codable, Equatable {
     var bossMercyUsed: [Int] = []
     /// dayKey -> blestki earned (last 14 days; Dream ETA).
     var blestkiHistory: [String: Int] = [:]
+    /// dayKey -> season pass keys earned outside the daily tasks (last 7 days; PassSaleGuard.swift, round 14).
+    var passKeyDays: [String: Int] = [:]
     /// PlayerSegment raw value (refreshed by StoreService).
     var segment: String = "nonpayer"
     /// Year album: unique cards collected this year and whether the mythic skin was awarded.
@@ -534,6 +602,7 @@ extension PlayerState {
         bossFails = c.value(.bossFails, [:])
         bossMercyUsed = c.value(.bossMercyUsed, [])
         blestkiHistory = c.value(.blestkiHistory, [:])
+        passKeyDays = c.value(.passKeyDays, [:])
         segment = c.value(.segment, "nonpayer")
         yearUniqueCards = c.value(.yearUniqueCards, [])
         mythicAwarded = c.value(.mythicAwarded, false)

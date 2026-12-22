@@ -56,8 +56,9 @@ struct AlbumView: View {
                 HStack(spacing: 8) {
                     Text(LF("album.season", album.seasonName))
                         .font(Theme.heading(21))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.55)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundColor(Theme.textOnDark)
                         .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
                     Spacer(minLength: 4)
@@ -109,12 +110,12 @@ struct AlbumView: View {
                     SymbolArt("rectangle.stack.fill", art: "it_pack_blue", size: 17, color: .white)
                     Text(LF("album.open_packs", economy.totalPendingPacks))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.75)
                 }
             }
             .buttonStyle(BulgeButtonStyle(kind: .primary, fullWidth: true, fontSize: 16))
             .disabled(economy.totalPendingPacks == 0)
-            .opacity(economy.totalPendingPacks == 0 ? 0.6 : 1)
+            .mutedWhen(economy.totalPendingPacks == 0)
             .juicePulse(economy.totalPendingPacks > 0, amount: 0.03, period: 1.6)
 
             Button {
@@ -238,8 +239,8 @@ struct AlbumView: View {
                 Text(CoreLocale.text("event.winter_tale.title", fallback: "Winter Tale"))
                     .font(Theme.heading(22))
                     .foregroundColor(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
                     .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
                 Spacer()
                 CollectionRing(value: Double(ownedCount) / Double(max(1, cards.count)), color: Color(hex: "#7FC8FF"),
@@ -362,7 +363,7 @@ struct AlbumView: View {
                     .font(Theme.heading(min(18, size.width * 0.11)))
                     .foregroundColor(.white)
                     .multilineTextAlignment(.center)
-                    .labelLines(set.name, minScale: 0.5)
+                    .readableLines(set.name)
                     .shadow(color: .black.opacity(0.85), radius: 0, x: 0, y: 1.5)
                     .padding(.horizontal, border + 4)
                     .padding(.top, 14)
@@ -491,8 +492,8 @@ struct AlbumSetView: View {
                 Text(complete ? L("album.set_done") : L("album.set_reward"))
                     .font(Theme.heading(18))
                     .foregroundColor(complete ? Theme.goldLight : .white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.75)
                     .shadow(color: .black.opacity(0.8), radius: 0, x: 0, y: 1.5)
                 RewardRow(reward: set.reward, iconSize: 18)
                     .padding(.horizontal, 8)
@@ -721,7 +722,9 @@ struct StarChestView: View {
                     Text("\(kind.cost)")
                 }
             }
-            .buttonStyle(BulgeButtonStyle(kind: can ? .green : .secondary, fontSize: 15))
+            // Round 14: the same green pill toned down when the chest is not affordable (was a grey pill).
+            .buttonStyle(BulgeButtonStyle(kind: .green, fontSize: 15))
+            .mutedWhen(!can)
             .disabled(!can)
             .fixedSize()
         }

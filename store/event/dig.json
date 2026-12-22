@@ -1,0 +1,119 @@
+{
+ "referenceName": "Storeroom Secrets Jan 2027",
+ "badge": "CHALLENGE",
+ "deepLink": "bugrestorers://event/dig",
+ "purchaseRequirement": "NO_COST_ASSOCIATED",
+ "purpose": "APPROPRIATE_FOR_ALL_USERS",
+ "publishStart": "2027-01-11T00:00:00Z",
+ "eventStart": "2027-01-18T00:00:00Z",
+ "eventEnd": "2027-02-01T00:00:00Z",
+ "card": "dig_card.jpg",
+ "detail": "dig_page.jpg",
+ "texts": {
+  "en-US": [
+   "Storeroom Secrets",
+   "Dig up lost exhibits in the storeroom",
+   "Clear the museum storeroom floor by floor, uncover amphoras and helmets, and open treasure chests. Two weeks only."
+  ],
+  "ru": [
+   "Тайны запасника",
+   "Найди потерянные экспонаты в запаснике",
+   "Расчищай запасник музея этаж за этажом, находи амфоры и шлемы и открывай сундуки с наградами. Всего две недели."
+  ],
+  "de-DE": [
+   "Geheimnisse des Depots",
+   "Finde verlorene Exponate im Depot",
+   "Räume das Museumsdepot Etage für Etage frei, entdecke Amphoren und Helme und öffne Schatztruhen. Nur zwei Wochen."
+  ],
+  "fr-FR": [
+   "Secrets de la réserve",
+   "Retrouve les pièces perdues de la réserve",
+   "Déblaie la réserve du musée étage par étage, découvre amphores et casques et ouvre des coffres. Deux semaines."
+  ],
+  "es-ES": [
+   "Secretos del almacén",
+   "Encuentra piezas perdidas en el almacén",
+   "Despeja el almacén del museo planta a planta, descubre ánforas y cascos y abre cofres. Solo dos semanas."
+  ],
+  "es-MX": [
+   "Secretos del almacén",
+   "Encuentra piezas perdidas en el almacén",
+   "Despeja el almacén del museo piso por piso, descubre ánforas y cascos y abre cofres. Solo dos semanas."
+  ],
+  "it": [
+   "Segreti del deposito",
+   "Ritrova i reperti perduti nel deposito",
+   "Libera il deposito del museo piano dopo piano, scopri anfore ed elmi e apri i forzieri. Solo due settimane."
+  ],
+  "pt-BR": [
+   "Segredos do depósito",
+   "Encontre peças perdidas no depósito",
+   "Limpe o depósito do museu andar por andar, descubra ânforas e elmos e abra baús de tesouro. Só duas semanas."
+  ],
+  "ja": [
+   "収蔵庫のひみつ",
+   "収蔵庫で失われた展示品を見つけよう",
+   "美術館の収蔵庫を1階ずつ片づけ、アンフォラや兜を見つけて宝箱を開けよう。2週間限定。"
+  ],
+  "ko": [
+   "수장고의 비밀",
+   "수장고에서 잃어버린 전시품을 찾아라",
+   "미술관 수장고를 한 층씩 정리하며 암포라와 투구를 찾고 보물 상자를 여세요. 단 2주간."
+  ],
+  "zh-Hans": [
+   "库房的秘密",
+   "在库房里找回失落的展品",
+   "一层一层清理博物馆库房，发现陶罐和头盔，打开宝箱。仅限两周。"
+  ],
+  "zh-Hant": [
+   "庫房的秘密",
+   "在庫房裡找回失落的展品",
+   "一層一層清理博物館庫房，發現陶罐和頭盔，打開寶箱。僅限兩週。"
+  ],
+  "tr": [
+   "Deponun Sırları",
+   "Depodaki kayıp eserleri bul",
+   "Müze deposunu kat kat temizle, amforaları ve miğferleri ortaya çıkar, hazine sandıklarını aç. Sadece iki hafta."
+  ],
+  "pl": [
+   "Sekrety magazynu",
+   "Odnajdź zaginione eksponaty w magazynie",
+   "Odkopuj muzealny magazyn piętro po piętrze, znajduj amfory i hełmy, otwieraj skrzynie. Tylko dwa tygodnie."
+  ],
+  "nl-NL": [
+   "Geheimen van het depot",
+   "Vind verloren stukken in het depot",
+   "Ruim het museumdepot verdieping voor verdieping op, ontdek amforen en helmen en open schatkisten. Twee weken."
+  ],
+  "sv": [
+   "Magasinets hemligheter",
+   "Hitta försvunna föremål i magasinet",
+   "Röj museets magasin våning för våning, hitta amforor och hjälmar och öppna skattkistor. Bara två veckor."
+  ],
+  "id": [
+   "Rahasia Gudang",
+   "Temukan koleksi yang hilang di gudang",
+   "Bersihkan gudang museum lantai demi lantai, temukan amfora dan helm, lalu buka peti harta. Hanya dua minggu."
+  ],
+  "th": [
+   "ความลับห้องเก็บของ",
+   "ค้นหาของจัดแสดงที่หายไปในห้องเก็บของ",
+   "เคลียร์ห้องเก็บของพิพิธภัณฑ์ทีละชั้น ค้นพบไหโบราณและหมวกเกราะ แล้วเปิดหีบสมบัติ เพียงสองสัปดาห์"
+  ],
+  "vi": [
+   "Bí mật nhà kho",
+   "Tìm hiện vật thất lạc trong nhà kho",
+   "Dọn kho bảo tàng từng tầng, tìm bình cổ và mũ giáp rồi mở rương kho báu. Chỉ trong hai tuần."
+  ],
+  "uk": [
+   "Таємниці запасника",
+   "Знайди втрачені експонати в запаснику",
+   "Розчищай запасник музею поверх за поверхом, знаходь амфори й шоломи та відкривай скрині. Лише два тижні."
+  ],
+  "ar-SA": [
+   "أسرار المخزن",
+   "اعثر على القطع المفقودة في المخزن",
+   "نظّف مخزن المتحف طابقًا بعد طابق، اكتشف الجرار والخوذات وافتح صناديق الكنز. لأسبوعين فقط."
+  ]
+ }
+}

@@ -417,7 +417,7 @@
     },
     "level_chest": {
       "defaultValue": {
-        "value": "{\"every\":10,\"coins\":50,\"boosters\":0,\"packs\":{\"common\":1}}"
+        "value": "{\"every\":10,\"coins\":50,\"boosters\":0,\"packs\":{\"common\":1},\"coins_per_100_levels\":10,\"coins_growth_max\":100}"
       },
       "valueType": "JSON",
       "description": "Chest of every 10th level"
@@ -704,7 +704,7 @@
     },
     "decor_luxury_coins": {
       "defaultValue": {
-        "value": "{\"base\":600,\"per_level\":6}"
+        "value": "{\"base\":600,\"per_level\":6,\"max\":2400}"
       },
       "valueType": "JSON",
       "description": "Luxury decor price"
@@ -837,7 +837,7 @@
     },
     "ui_reveal_levels": {
       "defaultValue": {
-        "value": "{\"top_bar\":3,\"museum\":4,\"today\":9,\"collections\":10,\"skins\":10,\"shop\":10,\"golden_hall_teaser\":18,\"museum_cash\":20,\"ad_ladder\":21,\"photo\":22,\"events\":17,\"gems\":25,\"pass\":30,\"level_start_popup\":30,\"vip\":40,\"daily_puzzle\":60,\"masterpiece\":60}"
+        "value": "{\"top_bar\":3,\"museum\":4,\"today\":9,\"collections\":10,\"skins\":10,\"shop\":10,\"golden_hall_teaser\":18,\"museum_cash\":20,\"ad_ladder\":21,\"photo\":22,\"events\":17,\"gems\":25,\"pass\":30,\"level_start_popup\":30,\"vip\":40,\"daily_puzzle\":25,\"masterpiece\":60}"
       },
       "valueType": "JSON",
       "description": "Feature reveal levels (10 2.3)"
@@ -900,14 +900,14 @@
     },
     "museum_room_done_reward": {
       "defaultValue": {
-        "value": "{\"blestki\":10,\"packs\":{\"common\":1}}"
+        "value": "{\"coins\":300,\"gems\":10,\"blestki\":25,\"packs\":{\"rare\":1},\"bonus_every\":3,\"bonus\":{\"packs\":{\"gold\":1}}}"
       },
       "valueType": "JSON",
       "description": "Room done reward (10 change 22)"
     },
     "showcase": {
       "defaultValue": {
-        "value": "{\"hero_rotation_days\":14,\"prices\":{\"legendary\":{\"gems\":900,\"blestki\":1500},\"epic\":{\"gems\":400,\"blestki\":600},\"frame\":{\"gems\":300,\"blestki\":500},\"pedestal\":{\"gems\":250,\"blestki\":400}},\"set_rest_discount\":0.2,\"archive_after_days\":60,\"tryon_daily_max\":3,\"tryon_per_item_hours\":24,\"blestki_from_level\":10,\"gems_from_level\":25,\"launch_date\":\"2027-03-01\"}"
+        "value": "{\"hero_rotation_days\":14,\"prices\":{\"legendary\":{\"gems\":900,\"blestki\":1500},\"epic\":{\"gems\":400,\"blestki\":600},\"frame\":{\"gems\":300,\"blestki\":500},\"pedestal\":{\"gems\":250,\"blestki\":400}},\"set_rest_discount\":0.2,\"archive_after_days\":60,\"tryon_daily_max\":3,\"tryon_per_item_hours\":24,\"blestki_from_level\":10,\"gems_from_level\":25,\"launch_date\":\"2026-12-12\"}"
       },
       "valueType": "JSON",
       "description": "Legends showcase"
@@ -1037,6 +1037,83 @@
       },
       "valueType": "NUMBER",
       "description": "Seconds without a touch before the idle nudge"
+    },
+    "juice_v11": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Update 1.1 live effects: reward flights into the HUD, menu hops, the restore wave and the idle nudge. false = all off, rewards are credited at once (reward logic unchanged)"
+    },
+    "boss_mercy_levels": {
+      "defaultValue": {
+        "value": "{\"45\":1,\"325\":1,\"500\":1}"
+      },
+      "valueType": "JSON",
+      "description": "Boss level -> fails in a row after which the +1 mercy charge is given on every attempt until the boss is beaten (others: boss_mercy_after_fails, once). Round 14: the human-like bot wins 45 / 500 13-18% on the first try, 66-91% with the charge"
+    },
+    "pass_sale_guard": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the gold track of the season pass is not sold when the last step is out of reach (steps done + days left x keys per day / keys per step < steps); the screen shows the next pass and the honest forecast instead"
+    },
+    "lives_full_sale_guard": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the hour of unlimited lives is not sold while the lives are full (the button is dimmed with a note)"
+    },
+    "daily_tasks_pool": {
+      "defaultValue": {
+        "value": "{\"enabled\":true,\"count\":3,\"avoid_repeat\":true,\"kinds\":[{\"id\":\"win_levels\",\"target\":5,\"weight\":10,\"group\":\"levels\"},{\"id\":\"earn_stars\",\"target\":10,\"weight\":8,\"group\":\"levels\"},{\"id\":\"first_try\",\"target\":3,\"weight\":6,\"group\":\"levels\"},{\"id\":\"three_stars\",\"target\":1,\"weight\":4,\"group\":\"levels\"},{\"id\":\"hard_level\",\"target\":1,\"weight\":5,\"min_level\":16,\"group\":\"levels\"},{\"id\":\"use_boosters\",\"target\":2,\"weight\":5,\"min_level\":13},{\"id\":\"museum_task\",\"target\":1,\"weight\":6},{\"id\":\"spin_wheel\",\"target\":1,\"weight\":6},{\"id\":\"daily_puzzle\",\"target\":1,\"weight\":6},{\"id\":\"greenhouse\",\"target\":2,\"weight\":6},{\"id\":\"open_pack\",\"target\":1,\"weight\":4},{\"id\":\"event_play\",\"target\":3,\"weight\":6}],\"max_per_group\":2,\"bonus\":{\"id\":\"watch_ad\",\"target\":1}}"
+      },
+      "valueType": "JSON",
+      "description": "Daily tasks: `count` a day from `kinds` by weight (only kinds the player can do today; at most max_per_group of one group; yesterday's kinds last), deterministic by date + player. `bonus` = the 4th \"watch a video\" task: not needed for the chest, hidden for VIP / no ads / no video. enabled=false: the old fixed three"
+    },
+    "reward_level_coins_growth": {
+      "defaultValue": {
+        "value": "{\"per_100_levels\":3,\"max\":30}"
+      },
+      "valueType": "JSON",
+      "description": "Level coins: + per_100_levels x floor(level / 100), at most max (flat, after the very hard x2 / boss mult)"
+    },
+    "fame_step_coins": {
+      "defaultValue": {
+        "value": "{\"base\":50,\"per_level\":10,\"gem_step_per_level\":5}"
+      },
+      "valueType": "JSON",
+      "description": "Museum Fame plain steps: coin step = base + per_level x level (was 50 + 5 x level), gem step = 5 gems + base + gem_step_per_level x level (was 50 flat)"
+    },
+    "museum_wing": {
+      "defaultValue": {
+        "value": "{\"levels\":50,\"room_stars\":56}"
+      },
+      "valueType": "JSON",
+      "description": "Museum wings past the bundled halls: levels per wing (2 rooms) and stars per room (68 -> 56: 2.24 stars a level, the average player earns about 2)"
+    },
+    "events_calendar": {
+      "defaultValue": {
+        "value": "{\"pass_in_seasonal_weeks\":true}"
+      },
+      "valueType": "JSON",
+      "description": "Generated calendar: a 2-week seasonal main event (dig / board / merge) keeps the rotation pass of its pass weeks, so task keys always have a pass within 7 days"
+    },
+    "story_chapters": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the story follows the museum halls, one chapter and villain per hall (StoryChapters.swift); false = the 1.1.0 beats"
+    },
+    "boss_presence": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the hall villain sits on the board frame on boss levels with a health bar of the cells left (display only, rules unchanged)"
     }
   }
 }

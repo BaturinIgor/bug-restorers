@@ -38,6 +38,11 @@ struct FunState: Codable, Equatable {
     var nearMissBought: Int = 0
     // Story.swift: seen beat ids.
     var storySeen: [String] = []
+    // Story chapters (StoryChapters.swift, round 14): the next level to play when hall chapters first ran
+    // (0 = never; beats behind it are skipped, so a 1.1.0 player gets no backlog of dialogs), and the last
+    // level a beat was shown before (one beat per level start).
+    var storyBaseline: Int = 0
+    var storyBeatLevel: Int = 0
     // Feedback.swift: last system rating request.
     var reviewAskedAt: Date? = nil
     var reviewAskedVersion: String = ""
@@ -63,6 +68,8 @@ extension FunState {
         nearMissLastShown = c.value(.nearMissLastShown, nil)
         nearMissBought = c.value(.nearMissBought, 0)
         storySeen = c.value(.storySeen, [])
+        storyBaseline = c.value(.storyBaseline, 0)
+        storyBeatLevel = c.value(.storyBeatLevel, 0)
         reviewAskedAt = c.value(.reviewAskedAt, nil)
         reviewAskedVersion = c.value(.reviewAskedVersion, "")
         lbWeekKey = c.value(.lbWeekKey, "")
@@ -85,6 +92,39 @@ struct LuckyWheelConfig: Codable, Equatable {
     var pity: Int = 12
     var sectors: [WeightedReward] = []
     enum CodingKeys: String, CodingKey { case minLevel = "min_level", adSpins = "ad_spins", pity, sectors }
+}
+
+/// One line of the wheel's "Odds" screen (review round 14): a prize and its chance per spin.
+struct WheelOddsRow: Equatable {
+    var reward: RewardBundle
+    /// 0...100.
+    var percent: Double
+    var big: Bool
+}
+
+extension LuckyWheelConfig {
+    /// Chance of each prize per spin from the sector weights, in sector order; sectors with the same prize are
+    /// one line. The pity rule (`pity` spins without the big prize -> the big prize) only adds to the big one.
+    var oddsRows: [WheelOddsRow] {
+        let total = sectors.reduce(0) { $0 + max(0, $1.weight) }
+        guard total > 0 else { return [] }
+        var rows: [WheelOddsRow] = []
+        for s in sectors where s.weight > 0 {
+            let pct = max(0, s.weight) / total * 100
+            if let i = rows.firstIndex(where: { $0.reward == s.reward }) {
+                rows[i].percent += pct
+                rows[i].big = rows[i].big || s.big == true
+            } else {
+                rows.append(WheelOddsRow(reward: s.reward, percent: pct, big: s.big == true))
+            }
+        }
+        return rows
+    }
+
+    /// Spins after which the big prize is guaranteed (0 = no guarantee or no big sector).
+    var guaranteedBigEvery: Int {
+        pity > 0 && sectors.contains { $0.big == true } ? pity : 0
+    }
 }
 
 struct SurpriseChestConfig: Codable, Equatable {
@@ -167,6 +207,9 @@ final class LuckyWheel: ObservableObject {
         return c
     }
 
+    /// Forgets the cached config: the next `config` reads Remote Config again (tests).
+    func dropConfigCache() { cachedConfig = nil }
+
     static let defaultSectors: [WeightedReward] = [
         WeightedReward(reward: .coins(40), weight: 24),
         WeightedReward(reward: .booster(.magnifier, 1), weight: 12),
@@ -214,13 +257,16 @@ final class LuckyWheel: ObservableObject {
     var hasSpin: Bool { freeSpinAvailable }
 
     /// Picks the sector, grants it right away (a kill mid-animation keeps the prize) and returns its index.
-    func spin(_ kind: SpinKind) -> Int? {
+    /// `snapshot`: the config the open wheel was drawn from (review round 14). The cached RC config expires
+    /// after 60 s, so a Remote Config update while the popup was open made `spin` pick from a new sector list
+    /// while the disc still showed the old one: the pointer stopped on one prize and another was granted.
+    func spin(_ kind: SpinKind, snapshot: LuckyWheelConfig? = nil) -> Int? {
         rollover()
         switch kind {
         case .free: guard freeSpinAvailable else { return nil }
         case .ad: guard adSpinsLeft > 0 else { return nil }
         }
-        let cfg = config
+        let cfg = snapshot.flatMap { $0.sectors.count >= 2 ? $0 : nil } ?? config
         var idx = WeightedPick.index(cfg.sectors, unit: random()) ?? 0
         if cfg.pity > 0, store.state.fun.wheelSinceBig + 1 >= cfg.pity,
            let big = cfg.sectors.firstIndex(where: { $0.big == true }) {
@@ -235,6 +281,7 @@ final class LuckyWheel: ObservableObject {
         }
         economy.grant(sector.reward, source: kind == .ad ? .ad : .daily)
         Analytics.log(name: "wheel_spin", params: ["kind": kind.rawValue, "sector": idx, "big": isBig ? 1 : 0])
+        DailyTaskHook.report(.spinWheel)
         objectWillChange.send()
         return idx
     }

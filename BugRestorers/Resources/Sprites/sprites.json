@@ -59,7 +59,13 @@
  "leg_archaeologist_scarab": [
   "master"
  ],
+ "leg_astronomer_scarab": [
+  "master"
+ ],
  "leg_clockwork_longhorn": [
+  "master"
+ ],
+ "leg_conductor_ant": [
   "master"
  ],
  "leg_crystal_dragonfly": [
@@ -74,13 +80,34 @@
  "leg_golden_ladybug": [
   "master"
  ],
+ "leg_greenhouse_bee": [
+  "master"
+ ],
+ "leg_ice_longhorn": [
+  "master"
+ ],
+ "leg_jade_dragon": [
+  "master"
+ ],
+ "leg_monet_bee": [
+  "master"
+ ],
+ "leg_pharaoh_scarab": [
+  "master"
+ ],
  "leg_phoenix_caterpillar": [
+  "master"
+ ],
+ "leg_porcelain_caterpillar": [
   "master"
  ],
  "leg_snowflake_ant": [
   "master"
  ],
  "leg_spring_caterpillar": [
+  "master"
+ ],
+ "leg_stained_bee": [
   "master"
  ],
  "leg_starry_ant": [

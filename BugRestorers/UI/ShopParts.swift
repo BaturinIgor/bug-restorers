@@ -168,10 +168,10 @@ struct ShopCornerRibbon: View {
             .foregroundColor(.white)
             .shadow(color: .black.opacity(0.35), radius: 0, y: 1)
             .lineLimit(1)
-            .minimumScaleFactor(0.55)
+            // Round 14: 12 pt, never smaller; the ribbon is as wide as its word.
+            .fixedSize()
             .padding(.horizontal, 10)
             .padding(.vertical, 3)
-            .frame(maxWidth: 120)
             .background(
                 Capsule()
                     .fill(LinearGradient(colors: [color.opacity(0.85), color], startPoint: .top, endPoint: .bottom))
@@ -189,12 +189,12 @@ struct ShopValueBadge: View {
 
     var body: some View {
         Text(text)
-            .font(Theme.display(size * 0.34))
+            // Round 14: 12 pt floor at full size ("+100%" fits a 36 pt stamp), no shrinking.
+            .font(Theme.display(max(12, size * 0.3)))
             .foregroundColor(.white)
             .shadow(color: .black.opacity(0.4), radius: 0, y: 1)
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
-            .padding(4)
+            .fixedSize()
             .frame(width: size, height: size)
             .background(
                 ZStack {
@@ -244,8 +244,8 @@ struct ShopSectionTitle: View {
                 .font(Theme.heading(18))
                 .foregroundColor(Theme.goldLight)
                 .shadow(color: .black.opacity(0.5), radius: 0, y: 1)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
             Spacer(minLength: 0)
         }
     }

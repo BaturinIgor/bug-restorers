@@ -394,7 +394,11 @@ final class Economy: ObservableObject {
             case .stars:
                 s.collectionStars += amount
                 s.blestkiHistory[DayKey.key(for: Date()), default: 0] += amount
-            case .eventTokens: s.eventTokens += amount
+            case .eventTokens:
+                s.eventTokens += amount
+                // The player's own pace for the pass forecast (PassSaleGuard.swift): the keys of the daily
+                // tasks are counted there separately, so they stay out of this history.
+                if source != .daily { s.passKeyDays = PassReach.recording(amount, into: s.passKeyDays, today: Date()) }
             case .gems: s.gems += amount
             case .blestki:
                 s.collectionStars += amount
@@ -548,13 +552,30 @@ final class Economy: ObservableObject {
         return hardness >= 2 ? base * 2 : base
     }
 
+    /// Round 14 (design review: "rewards are flat for all 1000 levels while prices grow"): extra coins of a
+    /// counted win, RC `reward_level_coins_growth` = `per_100_levels` x floor(level / 100), at most `max`.
+    /// Flat: added after the very hard x2 and the boss multiplier, so it never multiplies.
+    func levelCoinsGrowth(level: Int) -> Int {
+        let cfg = rc.object(.rewardLevelCoinsGrowth)
+        return Economy.steppedGrowth(level: level, per100: cfg.int("per_100_levels", 0), cap: cfg.int("max", 0))
+    }
+
+    /// `per100` x floor(level / 100), never above `cap` and never negative (0 below level 100).
+    nonisolated static func steppedGrowth(level: Int, per100: Int, cap: Int) -> Int {
+        guard level >= 100, per100 > 0, cap > 0 else { return 0 }
+        return min(cap, (level / 100) * per100)
+    }
+
     /// The every-10th-level chest (RC `level_chest`: 50 coins + 1 booster + 1 common pack, docs/09 9.1).
     /// The booster rotates through the unlocked free-drop boosters (never Rainbow).
+    /// Round 14: the coins grow by `coins_per_100_levels` per 100 levels, at most `coins_growth_max` on top.
     func chestReward(forLevel level: Int) -> RewardBundle? {
         let cfg = rc.object(.levelChest)
         let every = max(1, cfg.int("every", 10))
         guard level > 0, level % every == 0 else { return nil }
-        var r = RewardBundle.coins(cfg.int("coins", 50))
+        let growth = Economy.steppedGrowth(level: level, per100: cfg.int("coins_per_100_levels", 0),
+                                           cap: cfg.int("coins_growth_max", 0))
+        var r = RewardBundle.coins(cfg.int("coins", 50) + growth)
         for (k, v) in cfg.intMap("packs") where v > 0 { r.packs[k] = v }
         if cfg["packs"] == nil { r.packs[PackType.common.rawValue] = 1 }
         let n = cfg.int("boosters", 1)
@@ -653,6 +674,7 @@ final class Economy: ObservableObject {
             return r
         }
         let coins = levelRewardCoins(stars: st, hardness: hardness) * max(1, coinsMultiplier)
+            + levelCoinsGrowth(level: level)
         var reward = RewardBundle.coins(coins)
         let chest = firstCompletion ? chestReward(forLevel: level) : nil
         if let chest { reward = reward + chest }

@@ -6,12 +6,16 @@ Commands:
   bundle        - registers BUNDLE_ID (explicit, iOS) if missing and enables Game Center + iCloud
   meta_show     - store listing: version state, locales present, text lengths
   meta_push [locales] - l10n/appstore_metadata.json -> appInfo + version localizations (never submits)
+  event <name>         - In-App Event draft from store/event/<name>.json (texts, dates, card + page art); no submit
+  promo_push [locales] - promotional text only -> the live version (and the editable one); needs no review
   shots_push [locales] - $SHOTS_DIR/<locale>/<APP_IPHONE_67|APP_IPAD_PRO_3GEN_129>/*.png -> screenshot sets (replaces)
   review_prep   - App Review notes, demoAccountRequired=false, copyright (contact untouched)
   iap_status    - every IAP/subscription: state, review shot, localizations, prices, territories, blockers
   iap_shots     - review screenshot for each product lacking one (store/review/map.json, branch store-review-shots)
   attach_build <n> - waits for build <n> to be VALID (30 min), attaches it to the editable version
   submit [yes]  - submits READY_TO_SUBMIT products + the version to App Review; without `yes` a dry run
+  versions      - read only: every store version with its state and build, review submissions, last builds
+  check_version <x.y.z> - read only: exit 1 unless x.y.z is above every version already released in the App Store
 Prints a markdown report (also appended to $GITHUB_STEP_SUMMARY)."""
 import json, os, sys, time, json
 import jwt, requests
@@ -545,6 +549,36 @@ def cmd_meta_push(only=None):
     say(f"- done, {errors} errors")
     if errors: raise RuntimeError(f"{errors} locale errors")
 
+LIVE = {"READY_FOR_SALE", "READY_FOR_DISTRIBUTION"}
+
+def cmd_promo_push(only=None):
+    """Promotional text only (it changes without App Review): l10n/appstore_metadata.json -> the LIVE version's
+    localizations, and the editable version's too when there is one (so the next release keeps the text).
+    PATCHes `promotionalText` of localizations that already exist; creates nothing, touches no other field,
+    never submits. meta_push cannot do this: it writes to the editable version only."""
+    m = store_meta()
+    aid = app_id()
+    vs = call("GET", f"/apps/{aid}/appStoreVersions", params={"filter[platform]": "IOS", "limit": 20}).get("data", [])
+    targets = [v for v in vs if {v["attributes"].get("appStoreState"), v["attributes"].get("appVersionState")} & (LIVE | EDITABLE)]
+    if not targets: raise RuntimeError("no live or editable appStoreVersion")
+    errors = 0
+    for v in targets:
+        say(f"- version {v['attributes'].get('versionString')} ({_state(v['attributes'])})")
+        have = {l["attributes"]["locale"]: l["id"] for l in paged(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")}
+        for ours, L in m["locales"].items():
+            if only and ours not in only: continue
+            loc = ASC_LOCALE.get(ours, ours)
+            if loc not in have:
+                say(f"  - {loc}: no localization in this version, skipped"); continue
+            try:
+                call("PATCH", f"/appStoreVersionLocalizations/{have[loc]}", {"data": {"type": "appStoreVersionLocalizations",
+                     "id": have[loc], "attributes": {"promotionalText": L["promotional_text"]}}})
+                say(f"  - {loc}: promo text set ({len(L['promotional_text'])} chars)")
+            except Exception as e:
+                errors += 1; say(f"  - {loc}: ERROR {e}")
+    say(f"- done, {errors} errors")
+    if errors: raise RuntimeError(f"{errors} locale errors")
+
 SHOT_TYPES = ["APP_IPHONE_67", "APP_IPAD_PRO_3GEN_129"]
 
 def cmd_shots_push(only=None):
@@ -630,7 +664,9 @@ The game is free to play. It offers optional consumable and non-consumable in-ap
 Ads: rewarded video ads are optional and are shown only when the player taps a "watch ad" button for a bonus. There are no forced ads.
 App Tracking Transparency: the ATT prompt is not shown on first launch; it appears after a few play sessions.
 Game Center is optional (leaderboards and achievements); the game is fully playable without signing in.
-There is no user-generated content, chat or social feature between players."""
+There is no user-generated content, chat or social feature between players.
+
+In-App Events (submitted together with this version): their links bugrestorers://events and bugrestorers://event/dig open the Events tab of the game. The Events tab unlocks at level 17; before that the link opens the home screen with a note that says when Events open."""
 
 def cmd_review_prep():
     v, _ = editable_version()
@@ -642,7 +678,7 @@ def cmd_review_prep():
     say(f"- review detail: demoAccountRequired={r.get('demoAccountRequired')}, notes {len(r.get('notes') or '')} chars (contact untouched)")
     if "copyright" in v["attributes"]:
         a = call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"],
-            "attributes": {"copyright": "2026 dawnwell"}}})["data"]["attributes"]
+            "attributes": {"copyright": "2026 Igor Baturin"}}})["data"]["attributes"]
         say(f"- version {a.get('versionString')}: copyright {a.get('copyright')!r}")
     else:
         say("- copyright field not on appStoreVersions in this API version; not set")
@@ -812,7 +848,9 @@ def cmd_submit(confirm=None):
     if any(x["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW") for x in ex):
         say("- already submitted, nothing to do"); return
     if not real:
-        say("- would create reviewSubmission (IOS), add item appStoreVersion, PATCH submitted=true"); return
+        for e in paged(f"/v1/apps/{aid}/appEvents"):
+            say(f"- event {e['attributes'].get('referenceName')}: {e['attributes'].get('eventState')}")
+        say("- would create reviewSubmission (IOS), add item appStoreVersion and draft events, PATCH submitted=true"); return
     rs = next((x for x in ex if x["attributes"].get("state") == "READY_FOR_REVIEW"), None)
     if not rs:
         rs = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
@@ -826,6 +864,18 @@ def cmd_submit(confirm=None):
         say(f"- item added {it['id']} (appStoreVersion {va.get('versionString')})")
     else:
         say("- version already an item of this submission")
+    have_ev = {((i.get("relationships", {}).get("appEvent") or {}).get("data") or {}).get("id") for i in
+               call("GET", f"/reviewSubmissions/{rs['id']}/items", params={"include": "appEvent", "limit": 50}).get("data", [])}
+    for e in paged(f"/v1/apps/{aid}/appEvents"):
+        if "noevents" in " ".join(sys.argv[1:]): break
+        if e["attributes"].get("eventState") not in ("DRAFT", "READY_FOR_REVIEW", "REJECTED") or e["id"] in have_ev: continue
+        try:
+            call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+                "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}},
+                "appEvent": {"data": {"type": "appEvents", "id": e["id"]}}}}})
+            say(f"- item added: event {e['attributes'].get('referenceName')}")
+        except RuntimeError as err:
+            say(f"- event {e['attributes'].get('referenceName')}: NOT added, {str(err)[:400]}")
     s = call("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"],
         "attributes": {"submitted": True}}})["data"]
     say(f"- reviewSubmission {rs['id']}: {s['attributes'].get('state')}")
@@ -926,6 +976,55 @@ def cmd_versions():
     for b in call("GET", "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 3}).get("data", []):
         say(f"- build {b['attributes'].get('version')} processing={b['attributes'].get('processingState')}")
 
+# States of a version whose train is closed: it is (or was) live, or approved and waiting for release.
+RELEASED = {"READY_FOR_SALE", "READY_FOR_DISTRIBUTION", "REPLACED_WITH_NEW_VERSION", "PROCESSING_FOR_APP_STORE",
+            "PROCESSING_FOR_DISTRIBUTION", "PENDING_APPLE_RELEASE", "PENDING_DEVELOPER_RELEASE",
+            "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE"}
+
+def version_tuple(s):
+    """'1.2' -> (1, 2, 0). Raises ValueError for anything but 1-3 dot-separated numbers."""
+    parts = str(s).strip().split(".")
+    if not 1 <= len(parts) <= 3 or not all(p.isdigit() for p in parts):
+        raise ValueError(f"'{s}' is not a version like 1.2.0")
+    return tuple(int(p) for p in parts) + (0,) * (3 - len(parts))
+
+def version_verdict(build, store_versions):
+    """build: 'x.y.z'; store_versions: [(versionString, state)]. Returns (ok, lines). Pure: no network."""
+    want = version_tuple(build)
+    lines, released = [], []
+    for vs, state in store_versions:
+        try:
+            t = version_tuple(vs)
+        except ValueError:
+            lines.append(f"- store version `{vs}` ({state}): not numeric, skipped"); continue
+        if state in RELEASED: released.append((t, vs, state))
+    if not released:
+        lines.append(f"- OK: {build} (nothing released in the App Store yet)")
+        return True, lines
+    top = max(released)
+    if want > top[0]:
+        lines.append(f"- OK: {build} is above {top[1]} ({top[2]})")
+        return True, lines
+    lines.append(f"- FAIL: build version {build} is not above {top[1]} ({top[2]}). "
+                 "Bump MARKETING_VERSION in BugRestorers/project.yml.")
+    return False, lines
+
+def cmd_check_version(vs=None):
+    """Read only. Exit 1 when the build's marketing version is not above the released store version."""
+    if not vs: raise RuntimeError("usage: check_version <x.y.z>")
+    version_tuple(vs)
+    data = call("GET", f"/apps/{app_id()}/appStoreVersions", params={"filter[platform]": "IOS", "limit": 50}).get("data", [])
+    rows = [(v["attributes"].get("versionString"), _state(v["attributes"])) for v in data]
+    for vstr, state in rows:
+        say(f"- store: {vstr} {state}")
+    ok, lines = version_verdict(vs, rows)
+    for l in lines: say(l)
+    editable = [vstr for vstr, state in rows if state in EDITABLE]
+    if ok and editable and version_tuple(editable[0]) != version_tuple(vs):
+        say(f"- note: the editable store version is {editable[0]}, the build is {vs}: "
+            "the version string in App Store Connect has to match before this build can be attached")
+    if not ok: raise RuntimeError(f"version {vs} is not above the released store version")
+
 def cmd_sub_items():
     aid = app_id()
     for x in call("GET", "/reviewSubmissions", params={"filter[app]": aid, "limit": 3}).get("data", []):
@@ -995,14 +1094,161 @@ def cmd_app_avail(confirm=None):
         call2("POST", "/v2/appAvailabilities", body)
         say(f"- app made available in {len(terr)} territories")
 
+def _upload_asset(kind, rel_name, rel_type, rel_id, path, extra):
+    import hashlib
+    data = open(path, "rb").read()
+    a = {"fileName": os.path.basename(path), "fileSize": len(data)}; a.update(extra)
+    x = call("POST", f"/{kind}", {"data": {"type": kind, "attributes": a,
+        "relationships": {rel_name: {"data": {"type": rel_type, "id": rel_id}}}}})["data"]
+    for op in x["attributes"].get("uploadOperations") or []:
+        hdr = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
+        up = requests.request(op["method"], op["url"], data=data[op["offset"]: op["offset"] + op["length"]], headers=hdr, timeout=120)
+        if up.status_code >= 400: raise RuntimeError(f"upload -> {up.status_code}")
+    at = {"uploaded": True}
+    if kind != "appEventScreenshots": at["sourceFileChecksum"] = hashlib.md5(data).hexdigest()
+    call("PATCH", f"/{kind}/{x['id']}", {"data": {"type": kind, "id": x["id"], "attributes": at}})
+    return x["id"]
+
+def cmd_event(name=None):
+    name = name or "winter"
+    """In-App Event from store/event/<name>.json (+ card/detail images): creates or updates it, all locales, media.
+    Never submits: the event stays a draft until it is sent to App Review."""
+    root = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "store", "event")
+    cfg = json.load(open(os.path.join(root, f"{name}.json"), encoding="utf-8"))
+    aid = app_id()
+    ev = next((e for e in paged(f"/v1/apps/{aid}/appEvents") if e["attributes"].get("referenceName") == cfg["referenceName"]), None)
+    sched = [{"territories": territories(), "publishStart": cfg["publishStart"], "eventStart": cfg["eventStart"], "eventEnd": cfg["eventEnd"]}]
+    attrs = {"referenceName": cfg["referenceName"], "badge": cfg["badge"], "purpose": cfg["purpose"], "priority": "HIGH",
+             "primaryLocale": "en-US", "territorySchedules": sched}
+    for k in ("deepLink", "purchaseRequirement"):
+        if cfg.get(k): attrs[k] = cfg[k]
+    if ev:
+        call("PATCH", f"/appEvents/{ev['id']}", {"data": {"type": "appEvents", "id": ev["id"], "attributes": attrs}})
+        say(f"- event {ev['id']} updated ({ev['attributes'].get('eventState')})")
+    else:
+        ev = call("POST", "/appEvents", {"data": {"type": "appEvents", "attributes": attrs,
+            "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
+        say(f"- event {ev['id']} created")
+    have = {l["attributes"]["locale"]: l for l in paged(f"/v1/appEvents/{ev['id']}/localizations")}
+    for loc, (nm, short, long_) in cfg["texts"].items():
+        try:
+            a = {"name": nm, "shortDescription": short, "longDescription": long_}
+            if loc in have:
+                lid = have[loc]["id"]
+                call("PATCH", f"/appEventLocalizations/{lid}", {"data": {"type": "appEventLocalizations", "id": lid, "attributes": a}})
+            else:
+                a["locale"] = loc
+                lid = call("POST", "/appEventLocalizations", {"data": {"type": "appEventLocalizations", "attributes": a,
+                    "relationships": {"appEvent": {"data": {"type": "appEvents", "id": ev["id"]}}}}})["data"]["id"]
+            got = set()
+            for x in paged(f"/v1/appEventLocalizations/{lid}/appEventScreenshots"):
+                st = ((x["attributes"].get("assetDeliveryState") or {}).get("state"))
+                if st in ("COMPLETE", "UPLOAD_COMPLETE"): got.add(x["attributes"].get("appEventAssetType"))
+                else: call("DELETE", f"/appEventScreenshots/{x['id']}")
+            for t, f in (("EVENT_CARD", cfg["card"]), ("EVENT_DETAILS_PAGE", cfg["detail"])):
+                if t not in got:
+                    _upload_asset("appEventScreenshots", "appEventLocalization", "appEventLocalizations", lid,
+                                  os.path.join(root, f), {"appEventAssetType": t})
+            say(f"- {loc}: texts + media ok")
+        except Exception as e:
+            say(f"- {loc}: ERROR {str(e)[:300]}")
+    e2 = call("GET", f"/appEvents/{ev['id']}")["data"]["attributes"]
+    say(f"- event state {e2.get('eventState')}")
+
+def cmd_release_prep(number=None):
+    """Fills the editable version for an update: What's New in every store locale (only that field, so the
+    per-country ASO keywords stay as they are), review notes, copyright, release after approval, 7-day phased
+    release, build. Never submits."""
+    v, _ = editable_version()
+    if not v: raise RuntimeError("no editable appStoreVersion (create it first: set_version <x.y.z>)")
+    m = store_meta()
+    say(f"- version {v['attributes'].get('versionString')} ({_state(v['attributes'])}); texts are for {m.get('version')}")
+    if m.get("version") != v["attributes"].get("versionString"):
+        raise RuntimeError("l10n/appstore_metadata.json is for another version")
+    back = {ASC_LOCALE.get(k, k): k for k in m["locales"]}
+    errors = 0
+    for l in paged(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations"):
+        loc = l["attributes"]["locale"]
+        ours = back.get(loc) or ("en-US" if loc.startswith("en") else None)
+        if not ours: say(f"- {loc}: no text in the repo, left as is"); errors += 1; continue
+        try:
+            call("PATCH", f"/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": l["id"],
+                "attributes": {"whatsNew": m["locales"][ours]["whats_new"],
+                               "marketingUrl": m["locales"][ours].get("marketing_url") or m["support_url"]}}})
+            say(f"- {loc}: whatsNew set ({len(m['locales'][ours]['whats_new'])} chars), keywords {len((l['attributes'].get('keywords') or '').encode())} bytes kept"
+                + ", marketingUrl set")
+        except Exception as e:
+            errors += 1; say(f"- {loc}: ERROR {str(e)[:300]}")
+    a = call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"],
+        "attributes": {"copyright": "2026 Igor Baturin", "releaseType": "AFTER_APPROVAL"}}})["data"]["attributes"]
+    say(f"- copyright {a.get('copyright')!r}, release {a.get('releaseType')}")
+    d = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail").get("data")
+    if d:
+        call("PATCH", f"/appStoreReviewDetails/{d['id']}", {"data": {"type": "appStoreReviewDetails", "id": d["id"],
+            "attributes": {"demoAccountRequired": False, "notes": REVIEW_NOTES}}})
+        say(f"- review notes set ({len(REVIEW_NOTES)} chars)")
+    else:
+        say("- review detail MISSING: fill the review contact in App Store Connect"); errors += 1
+    try:
+        ph = call("GET", f"/appStoreVersions/{v['id']}/appStoreVersionPhasedRelease").get("data")
+    except RuntimeError:
+        ph = None
+    if not ph:
+        ph = call("POST", "/appStoreVersionPhasedReleases", {"data": {"type": "appStoreVersionPhasedReleases",
+            "attributes": {"phasedReleaseState": "INACTIVE"},
+            "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})["data"]
+    say(f"- phased release: {ph['attributes'].get('phasedReleaseState')}")
+    if number: cmd_attach_build(number)
+    cmd_review_show()
+    if errors: raise RuntimeError(f"{errors} problems above")
+
+def cmd_event_submit(confirm=None):
+    """Sends every In-App Event that is a draft (or was rejected and edited) to App Review, in a submission of its own.
+    Runs only as `event_submit yes`; anything else is a dry run. Never touches a submission that holds a version."""
+    real = confirm == "yes"
+    say(f"- mode: {'SUBMIT' if real else 'DRY RUN (use `event_submit yes`)'}")
+    aid = app_id()
+    evs = paged(f"/v1/apps/{aid}/appEvents")
+    for e in evs: say(f"- event {e['id']} {e['attributes'].get('referenceName')}: {e['attributes'].get('eventState')}")
+    todo = [e for e in evs if e["attributes"].get("eventState") in ("DRAFT", "READY_FOR_REVIEW", "REJECTED")]
+    if not todo: say("- nothing to submit"); return
+    ex = call("GET", "/reviewSubmissions", params={"filter[app]": aid, "filter[platform]": "IOS",
+                                                   "filter[state]": "READY_FOR_REVIEW", "limit": 5}).get("data", [])
+    rs, have = None, set()
+    for x in ex:
+        items = call("GET", f"/reviewSubmissions/{x['id']}/items", params={"include": "appEvent,appStoreVersion", "limit": 50}).get("data", [])
+        rels = [i.get("relationships", {}) for i in items]
+        other = [r for r in rels if not (r.get("appEvent") or {}).get("data")]
+        say(f"- open reviewSubmission {x['id']}: {len(items)} items, {len(other)} not events")
+        if other: raise RuntimeError("an open submission holds items that are not events; not touching it")
+        rs, have = x, {r["appEvent"]["data"]["id"] for r in rels}
+    if not real:
+        say(f"- would submit {len(todo)} events"); return
+    if not rs:
+        rs = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
+        say(f"- reviewSubmission created {rs['id']}")
+    for e in todo:
+        if e["id"] in have: continue
+        call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}},
+            "appEvent": {"data": {"type": "appEvents", "id": e["id"]}}}}})
+        say(f"- item added: {e['attributes'].get('referenceName')}")
+    s = call("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"],
+        "attributes": {"submitted": True}}})["data"]
+    say(f"- reviewSubmission {rs['id']}: {s['attributes'].get('state')}")
+    for e in todo:
+        say(f"- event {e['id']} now {call('GET', '/appEvents/' + e['id'])['data']['attributes'].get('eventState')}")
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
     try:
-        if c in ("meta_push", "shots_push"):
-            {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push}[c](set(",".join(args).split(",")) - {""} or None)
-        elif c in ("attach_build", "submit", "iap_submit", "app_avail"):
-            {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail}[c](args[0] if args else None)
+        if c in ("meta_push", "shots_push", "promo_push"):
+            {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push, "promo_push": cmd_promo_push}[c](set(",".join(args).split(",")) - {""} or None)
+        elif c in ("attach_build", "submit", "iap_submit", "app_avail", "check_version", "event", "event_submit", "release_prep", "set_version"):
+            {"release_prep": cmd_release_prep, "set_version": cmd_set_version, "attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail,
+             "check_version": cmd_check_version, "event": cmd_event, "event_submit": cmd_event_submit}[c](args[0] if args else None)
         else:
             {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,

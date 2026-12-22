@@ -18,10 +18,9 @@ struct EventsView: View {
     var body: some View {
         let active = events.activeEvents
         let finishedRace = finishedRaceEvent(active: active)
-        // Hero: the event with the big illustrated banner (winter first), else the first running one.
-        let hero = active.first(where: { EventArt.isWinter($0) && EventArt.banner($0) != nil })
-            ?? active.first(where: { EventArt.banner($0) != nil })
-            ?? active.first
+        // Hero: the first running event with a wide banner of its own (round 14: the winter theme no longer
+        // lends its banner to every event), else the first running one.
+        let hero = EventArt.hero(of: active)
         let rest = active.filter { $0.id != hero?.id }
         let tiles: [EventTileItem] = (finishedRace.map { [EventTileItem(event: $0, finished: true)] } ?? [])
             + rest.map { EventTileItem(event: $0, finished: false) }
@@ -30,6 +29,8 @@ struct EventsView: View {
         let upcoming = events.upcomingEvents(withinDays: Double(EventCalendarView.days)).filter { $0.start > events.now }
             .sorted { $0.start < $1.start }
         let calendarRows = active + upcoming
+        // One pulse per screen: the "Play" of the first event the player has not opened yet.
+        let pulseID = (([hero].compactMap { $0 }) + rest).first(where: { !events.progress(for: $0).seen })?.id
 
         VStack(spacing: 10) {
             HStack(spacing: 8) {
@@ -62,7 +63,7 @@ struct EventsView: View {
                     }
 
                     if let hero {
-                        EventHeroCard(event: hero)
+                        EventHeroCard(event: hero, pulse: hero.id == pulseID)
                     }
 
                     if active.isEmpty && events.race == nil {
@@ -79,7 +80,8 @@ struct EventsView: View {
                                 HStack(spacing: 12) {
                                     ForEach(pair) { item in
                                         EventTile(event: item.event, finished: item.finished,
-                                                  wide: pair.count == 1, height: EventTile.fixedHeight)
+                                                  wide: pair.count == 1, height: EventTile.fixedHeight,
+                                                  pulse: !item.finished && item.event.id == pulseID)
                                     }
                                 }
                             }
@@ -164,7 +166,7 @@ struct EventCard: View {
             SoundEngine.shared.play(.click)
             events.markSeen(event)
             if kind == .double {
-                AppRouter.shared.showToast(L("events.double_info"))
+                EventArt.openDoublePacks()
             } else {
                 AppRouter.shared.push(.event(event.id))
             }
@@ -214,10 +216,10 @@ struct EventCard: View {
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.creamGradient))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.gold, lineWidth: 2))
             .overlay(alignment: .topTrailing) {
-                Badge(count: events.progress(for: event).seen ? 0 : 1).offset(x: 4, y: -4)
+                Badge(count: events.progress(for: event).seen ? 0 : 1).padding(7)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TodayPressStyle())
     }
 }
 
@@ -269,21 +271,71 @@ struct EventDetailHost: View {
 }
 
 /// Header of an event screen: back, title, timer.
+/// Round 14: the title takes one line whenever it can ("Зимний · Сезонная дорожка" on iPhone SE): 24 pt, then
+/// 22 / 20 / 18 pt, and only a title too long even for 18 pt wraps to two lines as before. `wallet` adds the
+/// page's coin and gem counters next to the timer (the season pass: claimed rewards fly into them).
 struct EventHeader: View {
     let event: LiveEventDef
     let onClose: () -> Void
+    var wallet: ClaimFX? = nil
 
     var body: some View {
         let kind = event.kind ?? .race
+        let title = event.theme == nil ? kind.title : event.displayTitle
         VStack(spacing: 6) {
-            ScreenHeader(title: event.theme == nil ? kind.title : event.displayTitle, onBack: onClose)
-            if event.end > LiveEvents.shared.now {
-                TimerLabel(until: LiveEvents.shared.displayEnd(event), prefix: L("events.ends_in"), font: Theme.font(15, .bold), color: Theme.goldLight)
-            } else {
-                Text(L("events.finished"))
-                    .font(Theme.font(15, .bold))
-                    .foregroundColor(Theme.red)
+            HStack(spacing: 10) {
+                IconButton("chevron.backward", size: 40, action: onClose)
+                ViewThatFits(in: .horizontal) {
+                    oneLine(title, 24)
+                    oneLine(title, 22)
+                    oneLine(title, 20)
+                    oneLine(title, 18)
+                    Text(title)
+                        .font(Theme.heading(22))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.65)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundColor(Theme.textOnDark)
+                .shadow(color: .black.opacity(0.75), radius: 2, y: 1)
+                Spacer(minLength: 0)
             }
+            .padding(.horizontal, 14)
+            .padding(.top, 6)
+            if let wallet {
+                // Timer on the left, wallet on the right; a locale too long for one row stacks them.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        timer.fixedSize()
+                        Spacer(minLength: 8)
+                        ClaimWallet(fx: wallet, size: 13)
+                    }
+                    VStack(spacing: 4) {
+                        timer
+                        ClaimWallet(fx: wallet, size: 13)
+                    }
+                }
+                .padding(.horizontal, 16)
+            } else {
+                timer
+            }
+        }
+    }
+
+    private func oneLine(_ title: String, _ size: CGFloat) -> some View {
+        Text(title)
+            .font(Theme.heading(size))
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    @ViewBuilder private var timer: some View {
+        if event.end > LiveEvents.shared.now {
+            TimerLabel(until: LiveEvents.shared.displayEnd(event), prefix: L("events.ends_in"), font: Theme.font(15, .bold), color: Theme.goldLight)
+        } else {
+            Text(L("events.finished"))
+                .font(Theme.font(15, .bold))
+                .foregroundColor(Theme.red)
         }
     }
 }
@@ -320,6 +372,8 @@ struct EventTiersList: View {
                         .frame(width: 34, height: 34)
                         .background(Circle().fill(reached ? Theme.green : Theme.creamDark))
                     RewardRow(reward: tier.reward, iconSize: 16)
+                        // Round 14: a tap or a hold says what the reward is.
+                        .rewardTip(bundle: tier.reward)
                     Spacer()
                     PaintedGlyph(systemName: claimed || (reached && !p.pendingTiers.contains(tier.id)) ? "checkmark.circle.fill"
                                       : (reached ? "gift.fill" : "lock.fill"))
@@ -349,8 +403,11 @@ extension LiveEventType {
 
 // MARK: - Winter Tale art (Gemini 270-284)
 
-/// Banner / badge / screen background of themed events: the Winter Tale art when
-/// `event.theme == EventCalendar.winterTheme`, nil (default look) otherwise or when the art is missing.
+/// Banner / badge / screen background of events. Round 14 (item 10): every event shows the art of its own
+/// kind (ev_race, ev_pass, ev_double, ev_merge, banner_merge...); the Winter Tale theme only adds a small
+/// painted accent (`themeAccentName`: the wreath) and, on the hero card of an event with no banner of its
+/// own, the winter scene as the backdrop behind the event's own medallion (`themeBackdropName`). Before, the
+/// theme replaced the banner and the medallion of every event, so the whole tab showed one picture.
 enum EventArt {
     static func isWinter(_ e: LiveEventDef) -> Bool { e.theme == EventCalendar.winterTheme }
     static func isValentine(_ e: LiveEventDef) -> Bool { e.theme == BoardRules.valentineTheme }
@@ -359,53 +416,107 @@ enum EventArt {
     /// First of `names` that exists in UIArt.
     private static func first(_ names: [String]) -> String? { names.first { UIKitArt.has($0) } }
 
-    static func bannerName(_ e: LiveEventDef) -> String? {
-        if isWinter(e) { return first(["banner_winter_tale"]) }
+    /// Candidate banner art of the event's own kind, best first (pure: no file lookups).
+    static func bannerCandidates(_ e: LiveEventDef) -> [String] {
         switch e.kind {
-        case .dig: return first(["banner_dig"])
-        case .board: return first(isValentine(e) ? ["banner_valentine", "banner_board"] : ["banner_board"])
-        case .merge: return first(["banner_merge"])
+        case .dig: return ["banner_dig"]
+        case .board: return isValentine(e) ? ["banner_valentine", "banner_board"] : ["banner_board"]
+        case .merge: return ["banner_merge"]
         // Review 11: painted stamps banner when it ships (else the tile draws the mini stamp album).
-        case .stamp: return first(["banner_stamps"])
-        default: return nil
+        case .stamp: return ["banner_stamps"]
+        default: return []
         }
     }
 
-    /// Round badge (events list, home side buttons): winter (art 271), dig (287), board (293), merge (301).
+    /// The wide banner of the event's own kind; nil when the kind has none (the theme never lends one).
+    static func bannerName(_ e: LiveEventDef) -> String? { first(bannerCandidates(e)) }
+
+    /// Round badge (events list, home side buttons): dig (287), board (293), merge (301); the winter badge
+    /// (271) only for winter events whose kind has no badge of its own.
     static func iconName(_ e: LiveEventDef) -> String? {
-        if isWinter(e) { return first(["icon_event_winter"]) }
+        let own: String?
         switch e.kind {
-        case .dig: return first(["icon_event_dig"])
-        case .board: return first(["icon_event_board"])
-        case .merge: return first(["icon_event_merge"])
-        default: return nil
+        case .dig: own = first(["icon_event_dig"])
+        case .board: own = first(["icon_event_board"])
+        case .merge: own = first(["icon_event_merge"])
+        default: own = nil
+        }
+        return own ?? (isWinter(e) ? first(["icon_event_winter"]) : nil)
+    }
+
+    /// Candidate medallions of an event, best first (pure): the kind's own art, then the Valentine board's
+    /// heart, and the theme medallion (ev_winter) only as the last resort.
+    static func medallionCandidates(_ e: LiveEventDef) -> [String] {
+        var names: [String] = []
+        if isValentine(e) && e.kind == .board { names.append("ev_valentine") }
+        names += medallionCandidates(e.kind)
+        if isValentine(e) && e.kind != .board { names.append("ev_valentine") }
+        if isWinter(e) { names.append("ev_winter") }
+        return names
+    }
+
+    static func medallionCandidates(_ kind: LiveEventType?) -> [String] {
+        switch kind {
+        case .race: return ["ev_race"]
+        case .dig: return ["ev_dig"]
+        case .board: return ["ev_board"]
+        case .merge: return ["ev_merge"]
+        case .pass: return ["ev_pass"]
+        // "Double cards" has its own picture (two gold cards); the album medallion is its fallback.
+        case .double: return ["ev_double", "ev_album"]
+        case .puzzleEvent, .special, .stamp: return ["ev_album"]
+        case .none: return []
         }
     }
 
     /// Round gold-rimmed medallion (art 333-341: ev_*) for the Events tab and the home event slot; falls back
     /// to the older badge art (iconName), nil when neither exists.
     static func medallionName(_ e: LiveEventDef) -> String? {
-        if isWinter(e) { return first(["ev_winter"]) ?? iconName(e) }
-        if isValentine(e) { return first(["ev_valentine", "ev_board"]) ?? iconName(e) }
-        return medallionName(e.kind) ?? iconName(e)
+        first(medallionCandidates(e)) ?? iconName(e)
     }
 
-    static func medallionName(_ kind: LiveEventType?) -> String? {
-        switch kind {
-        case .race: return first(["ev_race"])
-        case .dig: return first(["ev_dig"])
-        case .board: return first(["ev_board"])
-        case .merge: return first(["ev_merge"])
-        case .pass: return first(["ev_pass"])
-        case .puzzleEvent, .special, .double, .stamp: return first(["ev_album"])
-        case .none: return nil
-        }
+    static func medallionName(_ kind: LiveEventType?) -> String? { first(medallionCandidates(kind)) }
+
+    /// Candidate theme accents (pure): a small painted detail drawn over the event's own medallion / banner.
+    static func themeAccentCandidates(_ e: LiveEventDef) -> [String] {
+        isWinter(e) ? ["winter_wreath", "winter_bell", "ui_badge_bow"] : []
     }
+
+    static func themeAccentName(_ e: LiveEventDef) -> String? { first(themeAccentCandidates(e)) }
+
+    /// The theme's wide scene: the backdrop of the hero card of a themed event with no banner of its own
+    /// (its own medallion is drawn on top).
+    static func themeBackdropName(_ e: LiveEventDef) -> String? {
+        if isWinter(e) { return first(["banner_winter_tale"]) }
+        // Any other theme sent by Remote Config ("lunar", "vernissage"): its painted scene `banner_<theme>`.
+        return e.theme.flatMap { safeThemeArt("banner_", $0) }
+    }
+
+    /// `prefix + theme` when the theme is a plain word and that art is bundled.
+    static func safeThemeArt(_ prefix: String, _ theme: String) -> String? {
+        guard !theme.isEmpty, theme.count <= 24, theme.allSatisfy({ $0.isLetter || $0 == "_" }) else { return nil }
+        return first([prefix + theme])
+    }
+
+    /// The hero of the Events tab: the first running event with a banner of its own, else the first one.
+    static func hero(of active: [LiveEventDef]) -> LiveEventDef? {
+        active.first(where: { bannerName($0) != nil }) ?? active.first
+    }
+
+    /// "Double cards" has no screen of its own: say what doubles and open the shop on the packs tab.
+    @MainActor static func openDoublePacks() {
+        AppRouter.shared.showToast(L("events.double_info"))
+        AppRouter.shared.openShop(source: doublePacksSource)
+    }
+
+    /// Shop source of the "Double cards" jump (`ShopTab.initial` opens the packs tab for it).
+    static let doublePacksSource = "events_double_packs"
 
     static func medallion(_ e: LiveEventDef) -> UIImage? { medallionName(e).flatMap { UIKitArt.image($0) } }
 
     static func backgroundName(_ e: LiveEventDef) -> String? {
         if isWinter(e) { return first(["bg_event_winter"]) }
+        if let t = e.theme, let own = safeThemeArt("bg_event_", t) { return own }
         switch e.kind {
         case .race: return first(["bg_race"])
         case .dig: return first(["bg_event_dig"])

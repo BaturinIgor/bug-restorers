@@ -16,6 +16,14 @@
 
 import SwiftUI
 
+/// A frame of the pack reveal to start on (screenshot tests): card `index` face down / flipped,
+/// `index` = `result.cards.count` for the summary.
+struct PackOpenPreview {
+    var result: PackOpenResult
+    var index: Int
+    var flipped: Bool = true
+}
+
 struct PackOpenView: View {
     let onClose: () -> Void
 
@@ -55,6 +63,18 @@ struct PackOpenView: View {
     @State private var starTarget: CGPoint?
     @State private var starHop = false
 
+    /// `preview` (screenshot tests): the screen opens on that frame of the reveal instead of the sealed pack.
+    /// No pack is opened and nothing is granted; the buttons work as usual from there.
+    init(onClose: @escaping () -> Void, preview: PackOpenPreview? = nil) {
+        self.onClose = onClose
+        if let preview {
+            let count = preview.result.cards.count
+            _result = State(initialValue: preview.result)
+            _index = State(initialValue: max(0, min(preview.index, count)))
+            _flipped = State(initialValue: preview.flipped && preview.index < count)
+        }
+    }
+
     var body: some View {
         GeometryReader { geo in
         ZStack {
@@ -81,7 +101,7 @@ struct PackOpenView: View {
 
                 if let result {
                     if index < result.cards.count {
-                        revealing(result)
+                        revealing(result, size: geo.size)
                     } else {
                         summary(result, size: geo.size)
                     }
@@ -137,6 +157,8 @@ struct PackOpenView: View {
             Analytics.screen("pack_open")
             if packType == nil { packType = album.nextPendingPack }
             queueTotal = economy.totalPendingPacks
+            // A preview starts past the opening, which is where the star meter gets its value.
+            if result != nil && shownStars == 0 { shownStars = Double(economy.balance(.stars)) }
         }
     }
 
@@ -372,9 +394,12 @@ struct PackOpenView: View {
         )
     }
 
-    private func revealing(_ r: PackOpenResult) -> some View {
+    private func revealing(_ r: PackOpenResult, size: CGSize) -> some View {
         let item = r.cards[index]
-        return VStack(spacing: 16) {
+        // iPhone SE: a smaller card and tighter rows, so "Show all" stays on the screen.
+        let small = size.height < 700
+        let cardW: CGFloat = small ? 184 : 220
+        return VStack(spacing: small ? 10 : 16) {
             Text(LF("pack.card_of", index + 1, r.cards.count))
                 .font(Theme.font(16, .bold))
                 .foregroundColor(Theme.textOnDarkSoft)
@@ -383,17 +408,24 @@ struct PackOpenView: View {
             ZStack {
                 // Review 11: rarity glow behind the revealed card (SoftGlow tinted by rarity, stronger for 4-5 stars).
                 if flipped {
-                    SoftGlow(color: rarityColor)
-                        .frame(width: item.card.rarity >= 4 ? 400 : 320, height: item.card.rarity >= 4 ? 400 : 320)
-                        .opacity(item.card.rarity >= 4 ? 0.95 : (item.card.rarity >= 3 ? 0.6 : 0.35))
+                    // The glow takes no room in the layout: as a 400 pt frame it was wider than an iPhone SE
+                    // and pushed the close button and "Show all" off the screen (round 15).
+                    Color.clear
+                        .frame(width: cardW, height: cardW)
+                        .overlay {
+                            SoftGlow(color: rarityColor)
+                                .frame(width: item.card.rarity >= 4 ? 400 : 320, height: item.card.rarity >= 4 ? 400 : 320)
+                                .opacity(item.card.rarity >= 4 ? 0.95 : (item.card.rarity >= 3 ? 0.6 : 0.35))
+                        }
+                        .allowsHitTesting(false)
                         .transition(.opacity)
                 }
-                CardBack(width: 220)
+                CardBack(width: cardW)
                     .shadow(color: rare ? rarityColor.opacity(0.9) : .clear, radius: 22)
                     .modifier(ShakeEffect(amount: 3, shakes: 5, animatableData: tease))
                     .opacity(flipped ? 0 : 1)
-                CardView(card: item.card, owned: true, isNew: item.isNew, width: 220, foil: item.foil)
-                    .overlay(rare ? HoloFoil().clipShape(RoundedRectangle(cornerRadius: 220 * 0.12, style: .continuous)) : nil)
+                CardView(card: item.card, owned: true, isNew: item.isNew, width: cardW, foil: item.foil)
+                    .overlay(rare ? HoloFoil().clipShape(RoundedRectangle(cornerRadius: cardW * 0.12, style: .continuous)) : nil)
                     .overlay(alignment: .top) {
                         if item.foil {
                             Text(L("card.foil"))
@@ -426,7 +458,7 @@ struct PackOpenView: View {
                             .minimumScaleFactor(0.6)
                             .foregroundColor(Theme.goldLight)
                             .shadow(color: Theme.accentDark, radius: 0, x: 0, y: 2)
-                            .background(BurstRays(color: Theme.goldLight, rays: 12).frame(width: 220, height: 120).opacity(0.7))
+                            .background(SoftGlow(color: Theme.goldLight).frame(width: 260, height: 120).opacity(0.7))
                             .overlay(SparkBurst(trigger: newBurst, count: 16, color: Theme.goldLight, speed: 170))
                             .scaleEffect(newScale)
                     } else {
@@ -648,7 +680,8 @@ struct PackOpenView: View {
         let best = r.cards.map(\.card.rarity).max() ?? 1
         chargeColor = Theme.rarityColor(best)
         shownStars = Double(max(0, economy.balance(.stars) - r.cards.reduce(0) { $0 + $1.starsGained }))
-        SoundEngine.shared.play(.charge)
+        // Round 14 (psychologist's note on loot boxes): no rising swell while the pack charges, one soft click.
+        SoundEngine.shared.play(.tick)
         chargeStart = Date()
         // Review 11: a longer, readable shake before the pack bursts (0.6 s, haptic ticks building up).
         for i in 0..<8 {
@@ -713,18 +746,17 @@ struct PackOpenView: View {
         }
     }
 
-    /// After the flip: 5 stars fanfare, NEW burst, or duplicate stars flying into the meter.
+    /// After the flip: NEW burst, or duplicate stars flying into the meter.
+    /// Sound (round 14): exactly one "ding" for a rare card (4-5 stars) and nothing that climbs in pitch: no
+    /// fanfare or chime stack on the reveal, flat ticks for the duplicate stars. Haptics are unchanged.
     private func celebrate(_ item: PackCardResult) {
-        if item.card.rarity >= 5 { SoundEngine.shared.play(.fanfare) }
+        if item.card.rarity >= 4 { SoundEngine.shared.playStar(2) }
         if item.foil {
-            // foil copy: an extra shimmer chime + double haptic
-            SoundEngine.shared.play(.sparkle)
+            // foil copy: a double haptic
             Haptics.shared.success()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { Haptics.shared.light() }
         }
         if item.isNew {
-            SoundEngine.shared.play(.sparkle)
-            SoundEngine.shared.playStar(2)
             Haptics.shared.success()
             newBurst += 1
             newScale = reduceMotion ? 1 : 1.6
@@ -738,7 +770,7 @@ struct PackOpenView: View {
                 // Lands exactly when FlyingSprites' j-th star reaches the meter (was 0.08 j + 0.6: ticks lagged the stars).
                 let arrive = reduceMotion ? 0.08 * Double(j) : FlyingSprites.landing(j)
                 DispatchQueue.main.asyncAfter(deadline: .now() + arrive) {
-                    SoundEngine.shared.playStar(j % 3)
+                    SoundEngine.shared.play(.tick)
                     Haptics.shared.light()
                     withAnimation(.easeOut(duration: 0.15)) {
                         shownStars = base + Double(item.starsGained) * Double(j + 1) / Double(n)

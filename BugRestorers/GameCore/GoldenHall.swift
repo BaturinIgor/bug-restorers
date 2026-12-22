@@ -93,6 +93,7 @@ final class GoldenHall: ObservableObject {
             let reward = cfg.decode("complete_reward", as: RewardBundle.self) ?? RewardBundle.pack(.gold)
             economy.grant(reward, source: .museum)
         }
+        if store === SaveStore.shared { Story.goldenHall(.taskDone) }
         return true
     }
 

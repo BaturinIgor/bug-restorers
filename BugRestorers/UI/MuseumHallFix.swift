@@ -39,10 +39,8 @@ struct RoomOpenedScene: View {
         return UIKitArt.has("hall_masterpieces_restored") ? "hall_masterpieces_restored" : nil
     }
 
-    private var rewardItems: [RewardItem] {
-        let bundle = RemoteConfigService.shared.json(.museumRoomDoneReward, as: RewardBundle.self) ?? RewardBundle.pack(.common)
-        return bundle.displayItems
-    }
+    /// Round 14: the hall's own reward (every third hall adds a gold pack), HallOpenReward in HallReveal.swift.
+    private var rewardItems: [RewardItem] { HallOpenReward.items(roomId: roomId) }
 
     /// Fixed glint spots over the hall (fractions of the screen).
     private static let glints: [(x: CGFloat, y: CGFloat, s: CGFloat)] = [
@@ -333,6 +331,8 @@ struct RoomOpenedScene: View {
     private func finish() {
         OnboardingDirector.shared.markShown(.lobbyOpen)
         onClose()
+        // The reward is granted now, over the open home screen: coins and gems fly to their counters.
+        HallOpenReward.sceneClosed(roomId: roomId)
         let isLobby = Museum.shared.roomDefs.first?.id == roomId
         if isLobby && GoldenHall.shared.isTeaserVisible {
             AppRouter.shared.enqueue(.goldenDoors)

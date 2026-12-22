@@ -63,8 +63,9 @@ struct CollectionRing: View {
                 .foregroundColor(.white)
                 .shadow(color: .black.opacity(0.7), radius: 0, x: 0, y: 1)
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .padding(.horizontal, line * 1.3)
+                .minimumScaleFactor(0.8)
+                .allowsTightening(true)
+                .padding(.horizontal, line * 0.6)
         }
         .frame(width: size, height: size)
         .overlay(Circle().strokeBorder(Theme.goldLight, lineWidth: max(1.5, size * 0.035)))
