@@ -370,6 +370,8 @@ final class EconomyTests: XCTestCase {
     }
 
     func testDailyTasksProgressFromSignals() {
+        // Round 14: the day's tasks come from a pool (DailyTaskPoolTests); the fixed pair of 1.1 is behind the switch.
+        rc.overrides[RCKey.dailyTasksPool.rawValue] = #"{"enabled":false}"#
         let daily = DailySystems(store: store, rc: rc, economy: economy)
         daily.rolloverIfNeeded()
         for level in 1...5 {

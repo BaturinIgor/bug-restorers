@@ -61,9 +61,10 @@ enum EventCalendar {
 
     /// RC schedule (already filtered to known types) plus the generated rotation where RC leaves gaps.
     /// Sorted by start, like `LiveEvents.schedule`.
-    static func merged(rc: [LiveEventDef], now: Date) -> [LiveEventDef] {
+    /// `passInSeasonalWeeks` (RC `events_calendar.pass_in_seasonal_weeks`, round 14): see `events(forWeekStarting:)`.
+    static func merged(rc: [LiveEventDef], now: Date, passInSeasonalWeeks: Bool = false) -> [LiveEventDef] {
         var out = rc
-        for e in generated(around: now) where !isCovered(e, by: rc) {
+        for e in generated(around: now, passInSeasonalWeeks: passInSeasonalWeeks) where !isCovered(e, by: rc) {
             if !out.contains(where: { $0.id == e.id }) { out.append(e) }
         }
         return out.sorted { $0.start < $1.start }
@@ -91,11 +92,12 @@ enum EventCalendar {
     // MARK: Generation
 
     /// Generated events for the weeks from `weeksBack` before to `weeksAhead` after the week of `now`.
-    static func generated(around now: Date) -> [LiveEventDef] {
+    static func generated(around now: Date, passInSeasonalWeeks: Bool = false) -> [LiveEventDef] {
         let monday = weekStart(of: now)
         var out: [LiveEventDef] = []
         for k in -weeksBack...weeksAhead {
-            out += events(forWeekStarting: monday.addingTimeInterval(Double(k) * week))
+            out += events(forWeekStarting: monday.addingTimeInterval(Double(k) * week),
+                          passInSeasonalWeeks: passInSeasonalWeeks)
         }
         return out
     }
@@ -132,7 +134,11 @@ enum EventCalendar {
     }
 
     /// The generated events of one ISO week.
-    static func events(forWeekStarting monday: Date) -> [LiveEventDef] {
+    /// `passInSeasonalWeeks` (round 14): a seasonal dig / board / merge used to replace the whole rotation, so
+    /// Jan 18 .. Feb 1 2027 had no Season Pass at all and the keys of wins and daily tasks only turned into
+    /// coins. With the flag the rotation's pass weeks keep their pass beside the seasonal event (the other
+    /// rotation events still give way), so a free player again has a pass within 7 days.
+    static func events(forWeekStarting monday: Date, passInSeasonalWeeks: Bool = false) -> [LiveEventDef] {
         let idx = weekIndex(of: monday)
         let key = weekKey(monday)
         let next = monday.addingTimeInterval(week)
@@ -141,6 +147,9 @@ enum EventCalendar {
         // 1. Main event (whole week); 2-week seasonal events (dig, board) replace the rotation.
         if let seasonal = seasonalMain(forWeekStarting: monday) {
             out.append(seasonal)
+            if passInSeasonalWeeks, rotationType(idx) == .pass {
+                out.append(rotationMain(monday: monday, key: key, next: next, idx: idx))
+            }
         } else {
             out.append(rotationMain(monday: monday, key: key, next: next, idx: idx))
         }
@@ -211,8 +220,13 @@ enum EventCalendar {
         return start < feb15 && feb1 < end
     }
 
+    /// The rotation's main event type of week `idx`.
+    static func rotationType(_ idx: Int) -> LiveEventType {
+        mainRotation[((idx % mainRotation.count) + mainRotation.count) % mainRotation.count]
+    }
+
     private static func rotationMain(monday: Date, key: String, next: Date, idx: Int) -> LiveEventDef {
-        let main = mainRotation[((idx % mainRotation.count) + mainRotation.count) % mainRotation.count]
+        let main = rotationType(idx)
         var params: [String: JSONValue]
         switch main {
         case .puzzleEvent:

@@ -455,6 +455,7 @@ final class Greenhouse: ObservableObject {
             s.greenhouse.plots[index] = plot
         }
         Analytics.log(name: "greenhouse_plant", params: ["plant": p.id, "tier": p.tier, "free": free ? 1 : 0])
+        DailyTaskHook.report(.greenhouse)
         objectWillChange.send()
         return true
     }
@@ -505,6 +506,7 @@ final class Greenhouse: ObservableObject {
         store.update { s in s.greenhouse.plots[index].watered = true }
         cut(index, seconds: r.timeIntervalSince(a) * max(0, min(0.9, config.waterCut)))
         Analytics.log(name: "greenhouse_water", params: ["plant": plots[index].plant ?? ""])
+        DailyTaskHook.report(.greenhouse)
         return true
     }
 
@@ -609,6 +611,7 @@ final class Greenhouse: ObservableObject {
         Analytics.log(name: "greenhouse_harvest", params: ["plant": id, "tier": p.tier, "page": page ? 1 : 0,
                                                            "visitor": visitor == nil ? 0 : 1, "nectar": nectar,
                                                            "petals": petals, "pages_done": pagesDone])
+        DailyTaskHook.report(.greenhouse)
         objectWillChange.send()
         return Harvest(plant: id, nectar: nectar, petals: petals, pageCompleted: page, visitor: visitor, milestones: ms)
     }
@@ -694,6 +697,7 @@ final class Greenhouse: ObservableObject {
             s.greenhouse.seeds[p.id, default: 0] += 1
         }
         Analytics.log(name: "greenhouse_daily_gift", params: ["plant": p.id])
+        DailyTaskHook.report(.greenhouse)
         objectWillChange.send()
         return p
     }

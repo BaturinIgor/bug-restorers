@@ -2,7 +2,7 @@
 //  DailyTasksView.swift
 //  UI
 //
-//  daily_tasks: 3 tasks per day (win levels, use boosters, watch a video); reward: pass keys, shown as
+//  daily_tasks: 3 tasks per day from a pool (DailyTaskPool.swift) + the bonus video task; reward: pass keys, shown as
 //  "+N" pass steps on the pass ticket (coins when no pass runs: the keys convert, LiveEvents.onTokens).
 //  Also daily_puzzle: one generated 8x8 level per day for everyone, result shared as a grid.
 //
@@ -13,6 +13,8 @@ struct DailyTasksView: View {
     let onClose: () -> Void
     @ObservedObject private var daily = DailySystems.shared
     @ObservedObject private var events = LiveEvents.shared
+    /// The bonus video row appears / hides with the ad state.
+    @ObservedObject private var ads = AdsService.shared
     /// Bonus chest claim animation: lid opens, sparks, bounce.
     @State private var chestBurst = 0
     @State private var chestPop = false
@@ -36,6 +38,11 @@ struct DailyTasksView: View {
                     taskRow(task)
                 }
                 bonusChest
+                // Round 14: the video is a bonus fourth task below the chest (it never gates the chest; hidden
+                // for VIP / "no ads" and while no video is ready, `DailySystems.bonusTask`).
+                if let bonus = daily.bonusTask {
+                    taskRow(bonus)
+                }
             }
             .padding(.top, -10)
         }
@@ -161,36 +168,23 @@ struct DailyTasksView: View {
         }
     }
 
+    // Title, medal and fallback symbol of every kind live in DailyTaskKind (DailyTaskPool.swift).
     private func title(_ t: DailyTaskProgress) -> String {
-        switch DailyTaskKind(rawValue: t.kind) {
-        case .winLevels: return LF("tasks.win", t.target)
-        case .useBoosters: return LF("tasks.boosters", t.target)
-        case .watchAd: return LF("tasks.video", t.target)
-        case .none: return t.kind
-        }
+        guard let kind = DailyTaskKind(rawValue: t.kind) else { return t.kind }
+        return LF(kind.titleKey, t.target)
     }
 
     private func symbol(_ t: DailyTaskProgress) -> String {
-        switch DailyTaskKind(rawValue: t.kind) {
-        case .winLevels: return "checkmark.seal.fill"
-        case .useBoosters: return "wand.and.stars"
-        case .watchAd: return "play.rectangle.fill"
-        case .none: return "star.fill"
-        }
+        DailyTaskKind(rawValue: t.kind)?.symbol ?? "star.fill"
     }
 
-    private func taskArt(_ t: DailyTaskProgress) -> String? {
-        switch DailyTaskKind(rawValue: t.kind) {
-        case .winLevels: return "medal_checkered"
-        case .useBoosters: return "medal_magnifier"
-        case .watchAd: return "medal_play"
-        case .none: return "medal_stars"
-        }
+    private func taskArt(_ t: DailyTaskProgress) -> [String] {
+        DailyTaskKind(rawValue: t.kind)?.art ?? ["medal_stars"]
     }
 
     private func taskRow(_ t: DailyTaskProgress) -> some View {
         HStack(spacing: 10) {
-            TodayArtIcon(art: [taskArt(t)].compactMap { $0 }, symbol: symbol(t), size: 50)
+            TodayArtIcon(art: taskArt(t), symbol: symbol(t), size: 50)
                 .grayscale(t.claimed ? 0.6 : 0)
             VStack(alignment: .leading, spacing: 5) {
                 // Nunito 15 (the 16 pt serif shrank to ~11 pt in the narrow column).
@@ -237,6 +231,8 @@ struct DailyPuzzleView: View {
     let onClose: () -> Void
     @ObservedObject private var daily = DailySystems.shared
     @ObservedObject private var gameCenter = GameCenterService.shared
+    /// Round 14: before level 62 the puzzle is a junior tier (fewer species, "picked for your level").
+    private var tier: DailyPuzzleTier { DailyPuzzleTier.tier(maxLevel: SaveStore.shared.state.maxLevel) }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -258,12 +254,12 @@ struct DailyPuzzleView: View {
                 .font(Theme.display(18))
                 .foregroundColor(Theme.goldLight)
             HStack(spacing: -10) {
-                ForEach([Species.ant, .longhorn, .bee, .caterpillar], id: \.self) { s in
+                ForEach(tier.params.species, id: \.self) { s in
                     SquadBugView(species: s).frame(width: 64, height: 64)
                 }
             }
             VStack(spacing: 10) {
-                Text(L("daily.description"))
+                Text(L(tier.isRanked ? "daily.description" : "daily.description_junior"))
                     .font(Theme.bodyFont)
                     .foregroundColor(Theme.ink)
                     .multilineTextAlignment(.center)

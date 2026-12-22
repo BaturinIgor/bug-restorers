@@ -120,8 +120,10 @@ enum GameLauncher {
             let seed = DailySystems.dailyPuzzleSeed(for: Date())
             let all = paintings.paintings
             let p = all[Int(seed % UInt64(max(1, all.count)))]
-            let lv = Generator.dailyLevel(date: Date(), paintingId: p.id)
-                ?? LevelStore.generatedLevel(62, paintingIds: [p.id])
+            // Round 14: the puzzle opens on level 25; juniors get a tier without mechanics they have not met.
+            let tier = DailyPuzzleTier.tier(maxLevel: SaveStore.shared.state.maxLevel)
+            let lv = tier.level(date: Date(), paintingId: p.id)
+                ?? LevelStore.generatedLevel(tier.paramsLevel, paintingIds: [p.id])
             return (lv, p, p.fragmentPixels(for: lv), .daily)
         case .masterpiece(let eventId, let fragment):
             let event = LiveEvents.shared.event(id: eventId)
@@ -336,7 +338,10 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
             let first = DailySystems.shared.todayPuzzleResult == nil
             DailySystems.shared.recordDailyPuzzle(moves: session.moves, par: session.par, stars: stars,
                                                   moveLog: session.shareSpeciesSequence.map(\.rawValue))
-            GameCenterService.shared.submitDailyPuzzle(moves: session.moves)
+            // Only the classic puzzle is the same for everyone (junior tiers stay off the leaderboard).
+            if DailyPuzzleTier.tier(maxLevel: SaveStore.shared.state.maxLevel).isRanked {
+                GameCenterService.shared.submitDailyPuzzle(moves: session.moves)
+            }
             if first {
                 dailyCoins = 50
                 Economy.shared.earn(.coins, 50, source: .daily)

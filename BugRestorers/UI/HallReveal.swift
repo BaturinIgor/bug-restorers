@@ -492,3 +492,35 @@ struct HallBeforeAfter: View {
             .saturation(restored ? 1 : 0.75)
     }
 }
+
+// MARK: - "Hall opened" reward (round 14)
+
+/// The reward of a finished hall (RC `museum_room_done_reward`: 300 coins, 10 gems, a rare pack, 25 blestki;
+/// every third hall adds a gold pack). `Museum.perform` only marks the hall as waiting; the reward is granted
+/// when the "Hall opened" scene (RoomOpenedScene) closes, so `RewardFlight` flies the coins and gems from the
+/// "Hooray!" button to the home counters. A kill in between loses nothing: `Museum.settleRoomRewards` pays at
+/// the next launch. Halls finished before round 14 were paid by the old rule and get nothing again.
+@MainActor
+enum HallOpenReward {
+    /// Pause between the scene's close and the grant: the overlay fades for 0.2 s, and a flight starts only
+    /// over the uncovered home screen.
+    static let grantDelay: TimeInterval = 0.3
+
+    /// Icons of the scene's reward plate.
+    static func items(roomId: String) -> [RewardItem] {
+        Museum.shared.roomReward(roomId).displayItems
+    }
+
+    /// The player closed the scene of `roomId`. Other moments of a finished hall (the story beat) start here.
+    static func sceneClosed(roomId: String) {
+        let museum = Museum.shared
+        guard museum.isRoomRewardPending(roomId) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + grantDelay) {
+            guard let reward = museum.claimRoomReward(roomId) else { return }
+            // Packs and blestki have no counter on the home screen: one soft chime for them.
+            if reward.packs.values.reduce(0, +) > 0 || reward.blestki > 0 {
+                SoundEngine.shared.play(.coin, volume: 0.6)
+            }
+        }
+    }
+}

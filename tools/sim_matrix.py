@@ -277,8 +277,8 @@ LATE_VARIANTS = [
     ('room_reward', {'museum_room_done': {'coins': 300, 'gems': 10, 'packs': {'rare': 1}, 'blestki': 25}}),
     ('room_reward+gold_every_3', {'museum_room_done': {'coins': 300, 'gems': 10, 'packs': {'rare': 1}, 'blestki': 25},
                                   'room_gold_pack_every': 3}),
-    ('level_coins_+5_per_100', {'level_coins_per_100': 5, 'level_coins_growth_cap': 40, 'chest_coins_per_100': 10}),
-    ('level_coins_+10_per_100', {'level_coins_per_100': 10, 'level_coins_growth_cap': 90, 'chest_coins_per_100': 20}),
+    ('level_coins_+5_per_100', {'level_coins_per_100': 5, 'level_coins_growth_cap': 40, 'chest_coins_per_100_extra': 10}),
+    ('level_coins_+10_per_100', {'level_coins_per_100': 10, 'level_coins_growth_cap': 90, 'chest_coins_per_100_extra': 20}),
     # not in the meeting's list: the painting chest (400 coins + magnifier per 4 levels) paid again on 501-1000
     ('painting_chest_501+', {'painting_unique_levels': 1000}),
     ('daily_puzzle_25', {'daily_puzzle_level': 25}),
@@ -286,7 +286,7 @@ LATE_VARIANTS = [
     ('decor_cap_2400', {'decor_luxury_coins_per_level': 3, 'decor_luxury_cap': 2400}),
     ('all', {'museum_room_done': {'coins': 300, 'gems': 10, 'packs': {'rare': 1}, 'blestki': 25},
              'room_gold_pack_every': 3, 'level_coins_per_100': 5, 'level_coins_growth_cap': 40,
-             'chest_coins_per_100': 10, 'daily_puzzle_level': 25, 'wing_room_stars': 56,
+             'chest_coins_per_100_extra': 10, 'daily_puzzle_level': 25, 'wing_room_stars': 56,
              'decor_luxury_coins_per_level': 3, 'decor_luxury_cap': 2400}),
 ]
 LATE_SEGMENTS = ('f2p_noads', 'f2p_ads', 'minnow')

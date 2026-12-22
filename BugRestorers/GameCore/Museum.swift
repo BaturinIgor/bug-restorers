@@ -153,10 +153,16 @@ final class MuseumContent {
         return file?.rooms.first { $0.id == cid }?.palette ?? [:]
     }
 
-    // MARK: Wings past the bundled rooms (docs/10 5.3: every +50 levels a wing of 2 rooms of 68 stars; 81 was not finishable on pace)
+    // MARK: Wings past the bundled rooms (docs/10 5.3: every +50 levels a wing of 2 rooms; 81 and 68 stars were not finishable on pace)
 
-    static let wingLevels = 50
-    static let wingRoomStars = 68
+    /// RC `museum_wing` (round 14: 68 -> 56 stars a room = 2.24 stars a level; 68 was 2.72, more than the
+    /// average player earns, so the wings never finished on pace). Clamped: 10...500 levels, 8...400 stars.
+    static var wingLevels: Int {
+        max(10, min(500, RemoteConfigService.shared.object(.museumWing).int("levels", 50)))
+    }
+    static var wingRoomStars: Int {
+        max(8, min(400, RemoteConfigService.shared.object(.museumWing).int("room_stars", 56)))
+    }
 
     /// "wing<k>_a" / "wing<k>_b" reuse the tasks and palette of a bundled room (the lobby excluded), in turn.
     func contentRoomId(_ roomId: String) -> String {
@@ -173,12 +179,13 @@ final class MuseumContent {
         let weights = RemoteConfigService.shared.json(.museumTaskWeights, as: [Double].self)
             ?? [0.08, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15, 0.17]
         let stars = MuseumContent.wingRoomStars
+        let levels = MuseumContent.wingLevels
         let costs = weights.map { max(1, Int((Double(stars) * $0).rounded())) }
-        let half = MuseumContent.wingLevels / 2
+        let half = levels / 2
         var out: [MuseumRoomDef] = []
         var k = 1
-        while last + (k - 1) * MuseumContent.wingLevels + 1 <= maxLevel + MuseumContent.wingLevels && k <= 200 {
-            let from = last + (k - 1) * MuseumContent.wingLevels + 1
+        while last + (k - 1) * levels + 1 <= maxLevel + levels && k <= 200 {
+            let from = last + (k - 1) * levels + 1
             out.append(MuseumRoomDef(id: "wing\(k)_a", nameKey: "museum.room.wing", stars: stars, taskCosts: costs,
                                      introFree: false, levels: from...(from + half - 1), paintingHall: nil))
             out.append(MuseumRoomDef(id: "wing\(k)_b", nameKey: "museum.room.wing", stars: stars, taskCosts: costs,
@@ -186,6 +193,34 @@ final class MuseumContent {
             k += 1
         }
         return out
+    }
+}
+
+/// RC `museum_room_done_reward` (round 14): the reward of a finished hall, `{"coins":300,"gems":10,"blestki":25,
+/// "packs":{"rare":1},"bonus_every":3,"bonus":{"packs":{"gold":1}}}`. Every `bonus_every`-th hall (by its place
+/// in the museum: 3rd, 6th...) adds `bonus`. Builds before round 14 read the same value as a plain reward.
+struct HallRewardConfig: Equatable {
+    var base: RewardBundle
+    var bonusEvery: Int
+    var bonus: RewardBundle
+
+    init(base: RewardBundle, bonusEvery: Int = 0, bonus: RewardBundle = RewardBundle()) {
+        self.base = base
+        self.bonusEvery = max(0, bonusEvery)
+        self.bonus = bonus
+    }
+
+    /// `base`: the RC value decoded as a reward (nil = unreadable: the old common pack); `object`: the same value
+    /// as a dictionary, for the bonus fields.
+    init(base: RewardBundle?, object: RCObject) {
+        self.init(base: base ?? RewardBundle.pack(.common), bonusEvery: object.int("bonus_every", 0),
+                  bonus: object.decode("bonus", as: RewardBundle.self) ?? RewardBundle())
+    }
+
+    /// Reward of the hall number `ordinal` (1 = the lobby).
+    func reward(ordinal: Int) -> RewardBundle {
+        guard bonusEvery > 0, ordinal > 0, ordinal % bonusEvery == 0 else { return base }
+        return base + bonus
     }
 }
 
@@ -333,16 +368,55 @@ final class Museum: ObservableObject {
 
     private func roomCompleted(_ roomId: String) {
         ReviewPrompter.shared.happyMoment("hall")
-        let reward = rc.json(.museumRoomDoneReward, as: RewardBundle.self) ?? RewardBundle.pack(.common)
-        if reward.blestki > 0 {
-            economy.earnBlestki(reward.blestki, source: "room_done")
+        // Round 14: the reward waits for the "hall opened" scene (granted when it closes, so the coins fly to
+        // the counter: HallOpenReward, UI/HallReveal.swift). An older hall still waiting is paid now.
+        settleRoomRewards()
+        store.update { s in
+            if !s.museum.pendingRoomRewards.contains(roomId) { s.museum.pendingRoomRewards.append(roomId) }
         }
-        var rest = reward
-        rest.blestki = 0
-        economy.grant(rest, source: .museum)
         Analytics.log(.museumRoomDone(room: roomId, daysSinceInstall: store.state.daysSinceInstall()))
         Analytics.setUserProperty(.museumRoom, Analytics.museumRoomProperty(store.state))
         lastRoomDone = roomId
+    }
+
+    // MARK: "Hall opened" reward (round 14)
+
+    /// RC `museum_room_done_reward`.
+    var roomRewardConfig: HallRewardConfig {
+        HallRewardConfig(base: rc.json(.museumRoomDoneReward, as: RewardBundle.self),
+                         object: rc.object(.museumRoomDoneReward))
+    }
+
+    /// 1-based place of the hall among all halls (the lobby = 1, wings go on counting). Nil for an unknown id.
+    func roomOrdinal(_ roomId: String) -> Int? {
+        roomDefs.firstIndex { $0.id == roomId }.map { $0 + 1 }
+    }
+
+    /// What finishing `roomId` gives: the base reward, plus the bonus on every `bonus_every`-th hall.
+    func roomReward(_ roomId: String) -> RewardBundle {
+        roomRewardConfig.reward(ordinal: roomOrdinal(roomId) ?? 1)
+    }
+
+    /// The reward of `roomId` is waiting for its scene.
+    func isRoomRewardPending(_ roomId: String) -> Bool { store.state.museum.pendingRoomRewards.contains(roomId) }
+
+    /// Grants the waiting reward of `roomId` (once: the save drops the hall first). Nil when nothing waits:
+    /// halls finished before round 14 were paid on the spot by the old rule and get nothing again.
+    @discardableResult
+    func claimRoomReward(_ roomId: String) -> RewardBundle? {
+        guard isRoomRewardPending(roomId) else { return nil }
+        let reward = roomReward(roomId)
+        store.update { $0.museum.pendingRoomRewards.removeAll { $0 == roomId } }
+        if reward.blestki > 0 { economy.earnBlestki(reward.blestki, source: "room_done") }
+        var rest = reward
+        rest.blestki = 0
+        economy.grant(rest, source: .museum)
+        return reward
+    }
+
+    /// Pays every waiting hall reward (launch after a kill during the scene; a new hall before the old scene).
+    func settleRoomRewards() {
+        for id in store.state.museum.pendingRoomRewards { claimRoomReward(id) }
     }
 
     // MARK: Decor
@@ -436,10 +510,17 @@ final class Museum: ObservableObject {
         }
     }
 
-    /// RC `decor_luxury_coins`: 250 + 3 x level.
+    /// RC `decor_luxury_coins`: base + per_level x level, at most `max` (round 14: the price kept growing,
+    /// 3 600 coins on level 500; no "max" or 0 = no ceiling).
     func luxuryPrice() -> Int {
         let cfg = rc.object(.decorLuxuryCoins)
-        return max(0, cfg.int("base", 250) + cfg.int("per_level", 3) * store.state.maxLevel)
+        return Museum.luxuryPrice(base: cfg.int("base", 250), perLevel: cfg.int("per_level", 3),
+                                  cap: cfg.int("max", 0), level: store.state.maxLevel)
+    }
+
+    nonisolated static func luxuryPrice(base: Int, perLevel: Int, cap: Int, level: Int) -> Int {
+        let price = max(0, base + perLevel * max(0, level))
+        return cap > 0 ? min(price, max(cap, base)) : price
     }
 
     func premiumPrice() -> Int { max(1, rc.int(.decorPremiumGems)) }
