@@ -397,7 +397,7 @@ struct PackOpenView: View {
     private func revealing(_ r: PackOpenResult, size: CGSize) -> some View {
         let item = r.cards[index]
         // iPhone SE: a smaller card and tighter rows, so "Show all" stays on the screen.
-        let small = size.height < 640
+        let small = size.height < 700
         let cardW: CGFloat = small ? 184 : 220
         return VStack(spacing: small ? 10 : 16) {
             Text(LF("pack.card_of", index + 1, r.cards.count))
