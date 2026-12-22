@@ -1,0 +1,2 @@
+story_defeat: Story gave no defeat beat after boss level 45
+story_intro: Story gave no intro beat before level 40
