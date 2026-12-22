@@ -1137,15 +1137,53 @@ def cmd_event(name=None):
     e2 = call("GET", f"/appEvents/{ev['id']}")["data"]["attributes"]
     say(f"- event state {e2.get('eventState')}")
 
+def cmd_event_submit(confirm=None):
+    """Sends every In-App Event that is a draft (or was rejected and edited) to App Review, in a submission of its own.
+    Runs only as `event_submit yes`; anything else is a dry run. Never touches a submission that holds a version."""
+    real = confirm == "yes"
+    say(f"- mode: {'SUBMIT' if real else 'DRY RUN (use `event_submit yes`)'}")
+    aid = app_id()
+    evs = paged(f"/v1/apps/{aid}/appEvents")
+    for e in evs: say(f"- event {e['id']} {e['attributes'].get('referenceName')}: {e['attributes'].get('eventState')}")
+    todo = [e for e in evs if e["attributes"].get("eventState") in ("DRAFT", "READY_FOR_REVIEW", "REJECTED")]
+    if not todo: say("- nothing to submit"); return
+    ex = call("GET", "/reviewSubmissions", params={"filter[app]": aid, "filter[platform]": "IOS",
+                                                   "filter[state]": "READY_FOR_REVIEW", "limit": 5}).get("data", [])
+    rs, have = None, set()
+    for x in ex:
+        items = call("GET", f"/reviewSubmissions/{x['id']}/items", params={"include": "appEvent,appStoreVersion", "limit": 50}).get("data", [])
+        rels = [i.get("relationships", {}) for i in items]
+        other = [r for r in rels if not (r.get("appEvent") or {}).get("data")]
+        say(f"- open reviewSubmission {x['id']}: {len(items)} items, {len(other)} not events")
+        if other: raise RuntimeError("an open submission holds items that are not events; not touching it")
+        rs, have = x, {r["appEvent"]["data"]["id"] for r in rels}
+    if not real:
+        say(f"- would submit {len(todo)} events"); return
+    if not rs:
+        rs = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]
+        say(f"- reviewSubmission created {rs['id']}")
+    for e in todo:
+        if e["id"] in have: continue
+        call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}},
+            "appEvent": {"data": {"type": "appEvents", "id": e["id"]}}}}})
+        say(f"- item added: {e['attributes'].get('referenceName')}")
+    s = call("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"],
+        "attributes": {"submitted": True}}})["data"]
+    say(f"- reviewSubmission {rs['id']}: {s['attributes'].get('state')}")
+    for e in todo:
+        say(f"- event {e['id']} now {call('GET', '/appEvents/' + e['id'])['data']['attributes'].get('eventState')}")
+
 if __name__ == "__main__":
     argv = (" ".join(sys.argv[1:]) or "status").split()
     c, args = argv[0], argv[1:]
     try:
         if c in ("meta_push", "shots_push", "promo_push"):
             {"meta_push": cmd_meta_push, "shots_push": cmd_shots_push, "promo_push": cmd_promo_push}[c](set(",".join(args).split(",")) - {""} or None)
-        elif c in ("attach_build", "submit", "iap_submit", "app_avail", "check_version", "event"):
+        elif c in ("attach_build", "submit", "iap_submit", "app_avail", "check_version", "event", "event_submit"):
             {"attach_build": cmd_attach_build, "submit": cmd_submit, "iap_submit": cmd_iap_submit, "app_avail": cmd_app_avail,
-             "check_version": cmd_check_version, "event": cmd_event}[c](args[0] if args else None)
+             "check_version": cmd_check_version, "event": cmd_event, "event_submit": cmd_event_submit}[c](args[0] if args else None)
         else:
             {"review_prep": cmd_review_prep, "iap_status": cmd_iap_status, "iap_shots": cmd_iap_shots, "status": cmd_status, "bundle": cmd_bundle, "testflight": cmd_testflight,
              "iaps": cmd_iaps, "builds": cmd_builds, "compliance": cmd_compliance, "subs": cmd_subs, "gamecenter": cmd_gamecenter, "crashes": cmd_crashes, "certs": cmd_certs, "diag": cmd_diag, "certs_snapshot": cmd_certs_snapshot, "certs_revoke_new": cmd_certs_revoke_new, "certs_revoke_api": cmd_certs_revoke_api, "age_show": cmd_age_show, "review_show": cmd_review_show, "age_set": cmd_age_set,
