@@ -670,7 +670,8 @@ struct PackOpenView: View {
         let best = r.cards.map(\.card.rarity).max() ?? 1
         chargeColor = Theme.rarityColor(best)
         shownStars = Double(max(0, economy.balance(.stars) - r.cards.reduce(0) { $0 + $1.starsGained }))
-        SoundEngine.shared.play(.charge)
+        // Round 14 (psychologist's note on loot boxes): no rising swell while the pack charges, one soft click.
+        SoundEngine.shared.play(.tick)
         chargeStart = Date()
         // Review 11: a longer, readable shake before the pack bursts (0.6 s, haptic ticks building up).
         for i in 0..<8 {
@@ -735,18 +736,17 @@ struct PackOpenView: View {
         }
     }
 
-    /// After the flip: 5 stars fanfare, NEW burst, or duplicate stars flying into the meter.
+    /// After the flip: NEW burst, or duplicate stars flying into the meter.
+    /// Sound (round 14): exactly one "ding" for a rare card (4-5 stars) and nothing that climbs in pitch: no
+    /// fanfare or chime stack on the reveal, flat ticks for the duplicate stars. Haptics are unchanged.
     private func celebrate(_ item: PackCardResult) {
-        if item.card.rarity >= 5 { SoundEngine.shared.play(.fanfare) }
+        if item.card.rarity >= 4 { SoundEngine.shared.playStar(2) }
         if item.foil {
-            // foil copy: an extra shimmer chime + double haptic
-            SoundEngine.shared.play(.sparkle)
+            // foil copy: a double haptic
             Haptics.shared.success()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { Haptics.shared.light() }
         }
         if item.isNew {
-            SoundEngine.shared.play(.sparkle)
-            SoundEngine.shared.playStar(2)
             Haptics.shared.success()
             newBurst += 1
             newScale = reduceMotion ? 1 : 1.6
@@ -760,7 +760,7 @@ struct PackOpenView: View {
                 // Lands exactly when FlyingSprites' j-th star reaches the meter (was 0.08 j + 0.6: ticks lagged the stars).
                 let arrive = reduceMotion ? 0.08 * Double(j) : FlyingSprites.landing(j)
                 DispatchQueue.main.asyncAfter(deadline: .now() + arrive) {
-                    SoundEngine.shared.playStar(j % 3)
+                    SoundEngine.shared.play(.tick)
                     Haptics.shared.light()
                     withAnimation(.easeOut(duration: 0.15)) {
                         shownStars = base + Double(item.starsGained) * Double(j + 1) / Double(n)

@@ -70,6 +70,36 @@ struct TodayPressStyle: ButtonStyle {
     }
 }
 
+/// The one pulsing element of the Today hub (round 14, "one pulse per screen"): the first thing that can be
+/// claimed, in reading order. Everything else that is ready keeps its static badge.
+enum TodayHero: Equatable {
+    case reward, tasks, parcel, cash, ladder, adGoal, adChest
+
+    static func pick(reward: Bool, tasks: Bool, parcel: Bool, cash: Bool, ladder: Bool, adGoal: Bool,
+                     adChest: Bool) -> TodayHero? {
+        if reward { return .reward }
+        if tasks { return .tasks }
+        if parcel { return .parcel }
+        if cash { return .cash }
+        if ladder { return .ladder }
+        if adGoal { return .adGoal }
+        if adChest { return .adChest }
+        return nil
+    }
+}
+
+private struct TodayHeroKey: EnvironmentKey {
+    static let defaultValue: TodayHero? = nil
+}
+
+extension EnvironmentValues {
+    /// The hub's single pulsing element; nil outside the hub or when nothing is ready.
+    var todayHero: TodayHero? {
+        get { self[TodayHeroKey.self] }
+        set { self[TodayHeroKey.self] = newValue }
+    }
+}
+
 /// A vertical hub tile: glossy panel, painted medallion, serif title (two lines max) and a bottom slot
 /// (progress bar, pill, timer). The whole tile is the button when `action` is set.
 struct TodayQuickTile<Bottom: View>: View {
@@ -107,7 +137,8 @@ struct TodayQuickTile<Bottom: View>: View {
                 .overlay(alignment: .topTrailing) {
                     BadgeMark(value: badge).offset(x: 8, y: -4)
                 }
-                .juicePulse(pulse, amount: 0.06, period: 1.3)
+                // Round 14: short series with a rest; only the hub's hero gets `pulse` (TodayHero).
+                .claimPulse(pulse, amount: 0.06)
             Text(title)
                 .font(Theme.heading(compact ? 12.5 : 14))
                 .foregroundColor(onDark ? .white : Theme.ink)
@@ -148,7 +179,7 @@ struct TodayMiniTile<Middle: View, Action: View>: View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
                 TodayArtIcon(art: art, symbol: symbol, size: compact ? 28 : 32)
-                    .juicePulse(pulse, amount: 0.07, period: 1.2)
+                    .claimPulse(pulse, amount: 0.07)
                 Text(title)
                     .font(Theme.heading(compact ? 12 : 13))
                     .foregroundColor(Theme.ink)

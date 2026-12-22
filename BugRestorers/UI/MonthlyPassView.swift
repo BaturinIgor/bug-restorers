@@ -5,6 +5,9 @@
 //  «Месячный пропуск»: 30 login days, a free and a premium (monthly_pass) reward per day.
 //  «Годовой альбом»: album sets collected across the 6 album seasons of the year, milestones
 //  and the final legendary reward (skin + profile frame).
+//  Round 14 (monthly pass): only the first ready tile pulses; a claim pops the reward's painted items out of
+//  the tile and flies the coins and gems into the page wallet next to the day counter (`ClaimFX`); "Claim all
+//  (N)" floats over the track when two or more rewards are ready; a second tap does nothing (`ClaimGate`).
 //
 
 import SwiftUI
@@ -13,21 +16,32 @@ struct MonthlyPassView: View {
     let onClose: () -> Void
     @ObservedObject private var passes = Passes.shared
     @ObservedObject private var storeService = StoreService.shared
+    @StateObject private var fx = ClaimFX()
+    @State private var frames = ClaimFrames()
 
     var body: some View {
         let m = passes.monthly
         let days = max(1, passes.monthlyDays)
+        let ready = ClaimAll.readyMonthly(passes)
         // Pinned to the screen width (round 10: the header ran edge to edge, the back button sat at x = 0).
         GeometryReader { geo in
             VStack(spacing: 8) {
                 ScreenHeader(title: L("pass.monthly.title"), onBack: onClose)
                     .padding(.horizontal, 4)
                 VStack(spacing: 8) {
-                    Text(LF("pass.monthly.day", m.loginDays, days))
-                        .font(Theme.font(16, .heavy))
-                        .foregroundColor(Theme.textOnDark)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                    // The day counter with the page wallet: claimed coins and gems fly into it. A locale too
+                    // long for one row stacks them.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            dayText(m.loginDays, days).fixedSize()
+                            Spacer(minLength: 8)
+                            ClaimWallet(fx: fx, size: 13)
+                        }
+                        VStack(spacing: 4) {
+                            dayText(m.loginDays, days)
+                            ClaimWallet(fx: fx, size: 13)
+                        }
+                    }
                     KitProgressBar(value: Double(m.loginDays) / Double(days), fill: .gold, height: 18)
                     PassPrizeBanner(grandPrize: passes.monthlyConfig.reward(day: days, premium: true),
                                     caption: LF("pass.banner.grand_day", days),
@@ -56,16 +70,26 @@ struct MonthlyPassView: View {
                 // right; opens on today.
                 PassTrackList(steps: days, reached: m.loginDays, current: max(1, m.loginDays),
                               columns: [(title: L("pass.free"), tint: ShopTint.blue, art: "it_icon_gift"),
-                                        (title: L("pass.premium"), tint: ShopTint.gold, art: "it_icon_crown")]) { c, d in
+                                        (title: L("pass.premium"), tint: ShopTint.gold, art: "it_icon_crown")],
+                              bottomInset: ready.count >= 2 ? 52 : 0) { c, d in
                     cell(passes.monthlyConfig.reward(day: d, premium: c == 1), day: d, isPremium: c == 1,
-                         reached: d <= m.loginDays, unlocked: c == 0 || m.premium)
+                         reached: d <= m.loginDays, unlocked: c == 0 || m.premium,
+                         hero: ready.first == ClaimAll.MonthlyCell(day: d, premium: c == 1))
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
                 .frame(maxHeight: .infinity)
+                .overlay(alignment: .bottom) {
+                    if ready.count >= 2 {
+                        PassClaimAllButton(count: ready.count) { claimAll() }
+                            .padding(.bottom, 14)
+                    }
+                }
+                .animation(.spring(response: 0.3, dampingFraction: 0.7), value: ready.count >= 2)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
         }
+        .claimFXLayer(fx)
         .museumBackground("bg_shop")
         .onAppear {
             Analytics.screen("monthly_pass")
@@ -84,16 +108,52 @@ struct MonthlyPassView: View {
         return PackType.allCases.filter { t in premium.contains { $0.packCount(t) > 0 } }
     }
 
-    private func cell(_ reward: RewardBundle, day: Int, isPremium: Bool, reached: Bool, unlocked: Bool) -> some View {
+    private func dayText(_ day: Int, _ days: Int) -> some View {
+        Text(LF("pass.monthly.day", day, days))
+            .font(Theme.font(16, .heavy))
+            .foregroundColor(Theme.textOnDark)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+    }
+
+    private static let claimGroup = "monthly_pass"
+
+    private func cell(_ reward: RewardBundle, day: Int, isPremium: Bool, reached: Bool, unlocked: Bool,
+                      hero: Bool) -> some View {
         let claimed = passes.isMonthlyClaimed(day: day, premium: isPremium)
         let canClaim = passes.canClaimMonthly(day: day, premium: isPremium)
         let state: TrackCellState = claimed ? .claimed : (canClaim ? .claimable : (unlocked ? .pending : .locked))
-        return PassRewardTile(reward: reward, tint: isPremium ? .gold : .blue, state: state) {
-            if let r = passes.claimMonthly(day: day, premium: isPremium) {
-                SoundEngine.shared.play(.coin)
-                Haptics.shared.success()
-                if r.packs.values.reduce(0, +) > 0 { AppRouter.shared.push(.packOpen) }
-            }
+        let key = ClaimAll.monthlyKey(day: day, premium: isPremium)
+        return PassRewardTile(reward: reward, tint: isPremium ? .gold : .blue, state: state, hero: hero,
+                              frame: frames.box(key)) {
+            // The gate refuses a second tap, the model refuses a second grant.
+            guard ClaimGate.begin(key, group: Self.claimGroup) else { return }
+            guard let got = passes.claimMonthly(day: day, premium: isPremium) else { return }
+            SoundEngine.shared.play(.coin)
+            Haptics.shared.success()
+            fx.burst(got, from: frames.rect(key))
+            RewardToast.noteClaim(got)
+            openPacks(got, after: 0.7)
+        }
+    }
+
+    /// "Claim all (N)": every claimable day, one shared animation and sound, the total on a plaque.
+    private func claimAll() {
+        guard ClaimGate.beginAll(Self.claimGroup) else { return }
+        let claimed = ClaimAll.claimMonthly(passes)
+        guard !claimed.isEmpty else { return }
+        ClaimAll.playSound(count: claimed.count)
+        fx.burstAll(claimed, frames: frames)
+        let total = ClaimAll.total(claimed)
+        RewardToast.noteClaim(total)
+        openPacks(total, after: 2.3)
+    }
+
+    /// Claimed packs open once the claim animation has played.
+    private func openPacks(_ reward: RewardBundle, after delay: Double) {
+        guard reward.packs.values.reduce(0, +) > 0 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (Juice.reduceMotion ? 0 : delay)) {
+            AppRouter.shared.push(.packOpen)
         }
     }
 }

@@ -56,6 +56,8 @@ enum ShopTab: String, CaseIterable, Identifiable {
     }
 
     static func initial(for source: String) -> ShopTab {
+        // "Double cards" event card (EventArt.doublePacksSource): straight to the packs.
+        if source.contains("packs") { return .packs }
         if source.contains("gems") { return .gems }
         if source.contains("vip") { return .vip }
         if source.contains("pass") { return .passes }

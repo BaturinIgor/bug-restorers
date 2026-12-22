@@ -75,8 +75,8 @@ struct DigEventView: View {
             exhibitRow(layout: layout, state: state, caption: false)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 4)
-        .frame(minHeight: 62)
+        .padding(.vertical, 5)
+        .frame(minHeight: 68)
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.black.opacity(0.5)))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.goldFrameGradient, lineWidth: 1.5))
     }
@@ -101,18 +101,28 @@ struct DigEventView: View {
 
     private func exhibitBadge(_ exhibit: DigExhibit, found: Bool) -> some View {
         let name = L("dig.exhibit.\(exhibit.rawValue)")
+        // Round 14: the goal sits on a light painted medallion (ui_round_gold: cream disc, gold rim). Not found
+        // yet: a dark sepia silhouette, clear on the cream (it was near-black on a dark brown strip); found:
+        // the exhibit in full colour with a tick.
+        let medallion = UIKitArt.has("ui_round_gold")
         return VStack(spacing: 1) {
             ZStack {
-                Circle()
-                    .fill(RadialGradient(colors: [found ? Theme.goldLight.opacity(0.9) : Color.white.opacity(0.18), .clear],
-                                         center: .center, startRadius: 2, endRadius: 20))
+                if medallion {
+                    KitImage(name: "ui_round_gold")
+                        .shadow(color: found ? Theme.goldLight.opacity(0.9) : .black.opacity(0.35), radius: found ? 4 : 1.5, y: found ? 0 : 1)
+                } else {
+                    Circle()
+                        .fill(RadialGradient(colors: [found ? Theme.goldLight.opacity(0.9) : Color.white.opacity(0.18), .clear],
+                                             center: .center, startRadius: 2, endRadius: 20))
+                }
                 DigArt(name: exhibit.art, fallback: "questionmark.circle.fill", tint: Theme.gold)
-                    .frame(width: 34, height: 34)
-                    .colorMultiply(found ? .white : Color(white: 0.12))
-                    .opacity(found ? 1 : 0.75)
-                    .shadow(color: found ? .clear : Theme.gold.opacity(0.55), radius: 2)
+                    .frame(width: medallion ? 27 : 34, height: medallion ? 27 : 34)
+                    .saturation(found || !medallion ? 1 : 0)
+                    .colorMultiply(found ? .white : (medallion ? Color(red: 0.36, green: 0.25, blue: 0.16) : Color(white: 0.12)))
+                    .opacity(found ? 1 : (medallion ? 0.9 : 0.75))
+                    .shadow(color: found || medallion ? .clear : Theme.gold.opacity(0.55), radius: 2)
             }
-            .frame(width: 38, height: 38)
+            .frame(width: medallion ? 42 : 38, height: medallion ? 42 : 38)
             .overlay(alignment: .bottomTrailing) {
                 if found {
                     if UIKitArt.has("ui_badge_check") {
@@ -198,8 +208,10 @@ struct DigEventView: View {
                 if let hint = state.hintCell {
                     DigArt(name: "dig_magnifier", fallback: "magnifyingglass", tint: Theme.blue)
                         .frame(width: cell * 0.8, height: cell * 0.8)
+                        // Round 14: the screen's one pulse, in short series with a rest (before `position`,
+                        // so the magnifier breathes around its own centre).
+                        .claimPulse(true, amount: 0.12)
                         .position(x: (CGFloat(hint % w) + 0.5) * cell, y: (CGFloat(hint / w) + 0.5) * cell)
-                        .juicePulse(true, amount: 0.12)
                         .allowsHitTesting(false)
                 }
                 // 7. Crumble puffs
@@ -345,10 +357,10 @@ struct DigEventView: View {
             )
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(active ? Color.white : Theme.gold, lineWidth: active ? 3 : 1.5))
+            // The armed tool is marked by its gold fill, white rim and glow (no second pulse on the screen).
             .shadow(color: active ? Theme.goldLight.opacity(0.8) : .black.opacity(0.25), radius: active ? 8 : 2, y: 2)
-            .juicePulse(active, amount: 0.04)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TodayPressStyle())
     }
 
     private var finishedPanel: some View {

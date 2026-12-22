@@ -63,6 +63,13 @@ struct EventCalendarView: View {
                 }
                 .clipped()
             }
+            // Round 14: the axis fades out at its trailing edge, so it is clear that it swipes sideways.
+            .mask(
+                LinearGradient(stops: [.init(color: .black, location: 0),
+                                       .init(color: .black, location: 0.84),
+                                       .init(color: .black.opacity(0.12), location: 1)],
+                               startPoint: .leading, endPoint: .trailing)
+            )
         }
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.creamGradient))
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -181,7 +188,7 @@ struct EventCalendarView: View {
             .opacity(running ? 1 : 0.7)
             .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TodayPressStyle())
         .offset(x: x)
         .accessibilityLabel(Text(e.displayTitle))
     }
@@ -218,6 +225,10 @@ struct EventCalendarMedallion: View {
             }
         }
         .frame(width: size, height: size)
+        // The event's own medallion; the season (winter) only adds its small accent.
+        .overlay(alignment: .bottomTrailing) {
+            EventThemeAccent(event: event, size: size * 0.44).offset(x: size * 0.1, y: size * 0.08)
+        }
     }
 }
 
@@ -260,7 +271,7 @@ struct EventCalendarNameCell: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TodayPressStyle())
         .accessibilityElement(children: .combine)
     }
 }
