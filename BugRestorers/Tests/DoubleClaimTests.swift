@@ -110,6 +110,8 @@ final class DoubleClaimTests: XCTestCase {
     // MARK: Daily tasks
 
     func testDailyTaskRewardIsGrantedOnce() throws {
+        // The fixed pair of 1.1 (5 wins, 3 boosters): the pool of round 14 may not deal the win task today.
+        rc.overrides[RCKey.dailyTasksPool.rawValue] = #"{"enabled":false}"#
         let daily = makeDaily()
         for level in 1...5 {
             _ = economy.completeLevel(level: level, stars: 1, attempt: 2, durationSec: 30, hardness: 0)

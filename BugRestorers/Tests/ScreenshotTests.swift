@@ -527,7 +527,9 @@ final class ScreenshotTests: XCTestCase {
         storyBeats = []
         let storyLevel = max(Story.introLevel, current)
         SaveStore.shared.update { $0 = base; $0.fun.storySeen.removeAll() }
-        if let beat = Story.beat(beforeLevel: storyLevel), beat.id == "intro" {
+        // Round 14 chapters: the intro is the lobby's `enter` beat; a veteran save skips what is behind it, so
+        // the beat is asked for by its chapter, not by the level.
+        if let beat = Story.chapterBeat(StoryChapters.lobby, .enter, level: Story.introLevel) {
             storyBeats.append(("story_intro", beat))
         } else {
             problem(["story_intro"], "Story gave no intro beat before level \(storyLevel)")
@@ -539,7 +541,8 @@ final class ScreenshotTests: XCTestCase {
             } else {
                 problem(["story_boss"], "Story gave no beat before boss level \(n)")
             }
-            if n < last, let beat = Story.beat(beforeLevel: n + 1), beat.id.hasPrefix("defeat") {
+            let chapter = Story.plan().chapterFinishing(at: n)?.id ?? StoryChapters.lobby
+            if let beat = Story.chapterBeat(chapter, .defeat, level: n) {
                 storyBeats.append(("story_defeat", beat))
             } else {
                 problem(["story_defeat"], "Story gave no defeat beat after boss level \(n)")

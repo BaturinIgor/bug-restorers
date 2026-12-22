@@ -317,6 +317,8 @@ final class StoryTests: XCTestCase {
         XCTAssertFalse(earlier.isEmpty)
         for h in earlier {
             for kind in [StoryBeatKind.enter, .mid, .boss, .defeat] {
+                // The lobby's `enter` beat is the old intro, which this player saw in 1.1.0.
+                if h.id == StoryChapters.lobby && kind == .enter { continue }
                 XCTAssertFalse(p.seen.contains(StoryChapters.beatId(h.id, kind)), h.id)
             }
         }
