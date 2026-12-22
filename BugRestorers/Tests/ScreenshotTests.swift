@@ -24,8 +24,9 @@ private var stallFD: Int32 = -1
 
 /// Round 14: the phone-size win capture never returned, so three review rounds had no `win__ru.jpg` and every
 /// CI run with the phone size sat until it was cancelled ("the phone pass takes 2+ hours"). The watchdog thread
-/// notices a capture step longer than `limit`, writes which screen and step it was plus the main thread's stack,
-/// and ends the test process: the job fails in minutes, the captures written so far are still pushed.
+/// notices a capture step longer than `limit`, writes which screen and step it was plus a few stacks of the
+/// main thread, and ends the test process: the job fails in minutes, the captures written so far are still
+/// pushed. (That capture was the win screen's fit rules laying it out without end: `WinFit`, WinFitTests.)
 private final class StallWatchdog: @unchecked Sendable {
     private let lock = NSLock()
     private var label = "start"
@@ -66,8 +67,8 @@ private final class StallWatchdog: @unchecked Sendable {
                     _ = head.withCString { write(fd, $0, strlen($0)) }
                     stallFD = fd
                     // Several samples: one stack does not tell a loop from one slow call.
-                    for sample in 1...8 {
-                        let mark = "--- sample \(sample), win screen bodies=\(WinFitTrace.bodies) fit passes=\(WinFitTrace.passes)\n"
+                    for sample in 1...3 {
+                        let mark = "--- sample \(sample)\n"
                         _ = mark.withCString { write(fd, $0, strlen($0)) }
                         pthread_kill(mainThread, SIGUSR1)
                         Thread.sleep(forTimeInterval: 0.7)
@@ -885,20 +886,6 @@ final class ScreenshotTests: XCTestCase {
                 let width = contentWidth(probe)
                 if width > Self.size.width + 0.5 {
                     tooWide.append("\(name) [\(lang.rawValue)\(suffix)]: \(Int(width.rounded())) pt > \(Int(Self.size.width)) pt")
-                }
-                if name == "win" {
-                    WinFitTrace.bodies = 0; WinFitTrace.passes = 0; WinFitTrace.lines = []
-                    let traceURL = reportURL("winfit")
-                    WinFitTrace.onRunaway = { lines in
-                        try? lines.joined(separator: "\n").write(to: traceURL, atomically: true, encoding: .utf8)
-                    }
-                }
-                defer {
-                    if name == "win" {
-                        WinFitTrace.onRunaway = nil
-                        runLog.append("win fit: bodies=\(WinFitTrace.bodies) passes=\(WinFitTrace.passes)")
-                        runLog.append(contentsOf: WinFitTrace.lines.prefix(30))
-                    }
                 }
                 guard let img = snapshot(content, settle: shot.settle ?? Self.settleTime(name)),
                       let data = img.jpegData(compressionQuality: Self.device == "store" ? 0.92 : 0.72) else {

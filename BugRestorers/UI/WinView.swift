@@ -61,9 +61,10 @@ struct WinView: View {
     @State private var raysOn = false
     /// Tapped the backdrop: the end state at once, pending steps do nothing.
     @State private var skipped = false
-    /// Fit to screen: measured natural heights of the content stack, the painting (inside it) and the buttons.
+    /// Fit to screen: measured natural heights of the content stack and the buttons, and of the content without
+    /// its painting (`WinFit.rest`; negative = not measured yet).
     @State private var contentHeight: CGFloat = 0
-    @State private var paintingHeight: CGFloat = 0
+    @State private var fitRest: CGFloat = -1
     @State private var buttonsHeight: CGFloat = 0
 
     private var stars: Int {
@@ -146,7 +147,6 @@ struct WinView: View {
     var body: some View {
         GeometryReader { geo in
         let compact = geo.size.height < 720
-        let _ = WinFitTrace.body()
         ZStack {
             backdrop
                 .contentShape(Rectangle())
@@ -186,13 +186,13 @@ struct WinView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onPreferenceChange(WinFitHeightKey.self) { d in
-                if SnapshotMode.isActive {
-                    let parts = d.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " ")
-                    WinFitTrace.note("fit \(parts) | state C=\(contentHeight) P=\(paintingHeight) B=\(buttonsHeight) geo=\(geo.size.width)x\(geo.size.height) avail=\(avail) scale=\(scale)")
-                }
                 if let c = d["content"], abs(c - contentHeight) > 0.5 { contentHeight = c }
                 if let b = d["buttons"], abs(b - buttonsHeight) > 0.5 { buttonsHeight = b }
-                if let p = d["painting"], abs(p - paintingHeight) > 0.5 { paintingHeight = p }
+                // Content and painting of the same pass, as one number (see `WinFit`).
+                if let c = d["content"], let p = d["painting"] {
+                    let rest = WinFit.rest(stored: fitRest, content: c, painting: p)
+                    if rest != fitRest { fitRest = rest }
+                }
             }
 
             // Coin counter the coins fly into
@@ -230,11 +230,9 @@ struct WinView: View {
         }
         .coordinateSpace(name: "win")
         .onPreferenceChange(WinCoinTileKey.self) { p in
-            WinFitTrace.note("coin tile \(String(describing: p))")
             if let p { coinTileCenter = p }
         }
         .onPreferenceChange(FlightTargetKey.self) { p in
-            WinFitTrace.note("counter \(String(describing: p))")
             if let p { counterIconCenter = p }
         }
         }
@@ -275,18 +273,12 @@ struct WinView: View {
     /// The painting's image height: the default share of the screen, or less when the content would not fit
     /// (the rest of the content keeps its size; the painting goes down to 56 pt before anything is scaled).
     private func paintingMaxHeight(screenHeight: CGFloat, compact: Bool, available: CGFloat) -> CGFloat {
-        let preferred = screenHeight * (compact ? 0.15 : 0.2)
-        guard contentHeight > 0, paintingHeight > 0 else { return preferred }
-        let rest = contentHeight - paintingHeight
-        // The painting view adds a 6 pt frame on each side around the image.
-        let room = available - rest - 12
-        return max(56, min(preferred, room))
+        WinFit.paintingMaxHeight(preferred: screenHeight * (compact ? 0.15 : 0.2), available: available, rest: fitRest)
     }
 
     /// Scale for the content stack so it fits the height left above the buttons (1 when it fits).
     private func fitScale(available: CGFloat) -> CGFloat {
-        guard contentHeight > 0, available > 0 else { return 1 }
-        return max(0.5, min(1, available / contentHeight))
+        WinFit.scale(available: available, content: contentHeight)
     }
 
     /// Banner with stars + the fragment card (painting, fragment bar, rewards, extra rows).
@@ -1048,18 +1040,44 @@ struct WinMetaRows: View {
     }
 }
 
-/// TEMP (round 14 diagnostics, screenshot tests only): what the win screen's measure -> state loop does.
-enum WinFitTrace {
-    static var bodies = 0
-    static var passes = 0
-    static var lines: [String] = []
-    static var onRunaway: (([String]) -> Void)?
-    static func body() { if SnapshotMode.isActive { bodies += 1 } }
-    static func note(_ s: @autoclosure () -> String) {
-        guard SnapshotMode.isActive else { return }
-        passes += 1
-        if lines.count < 80 { lines.append("#\(passes) bodies=\(bodies) \(s())") }
-        if passes == 60 { onRunaway?(lines) }
+/// Win screen fit math (pure; WinFitTests). The screen measures its own content and sizes the painting from that
+/// measurement, so these rules have to settle whatever the measurements do.
+/// Round 14: they did not. The content and painting heights were stored with separate 0.5 pt thresholds, and
+/// heights are snapped to device pixels: on a 393x852 phone the content moved 2/3 pt per pass (over its
+/// threshold) and the painting 1/3 pt (under its own), so the stored pair never matched, the painting's height
+/// alternated between two values and the screen was laid out again without end (the screenshot test never came
+/// back from its first layout: 28 700 body evaluations in 150 s, three review rounds without `win__ru.jpg`).
+/// Now the painting's room comes from one number taken from one pass, replaced only by a real change, and the
+/// room is a whole number of points.
+enum WinFit {
+    /// The painting view adds a 6 pt frame on each side around the image.
+    static let paintingFrame: CGFloat = 12
+    static let minPainting: CGFloat = 56
+    /// Pixel snapping moves "content minus painting" by a fraction of a point from pass to pass; a real change
+    /// (a row appears, another text size) is larger.
+    static let restTolerance: CGFloat = 2
+
+    /// Height of everything in the content but the painting: the stored value after a pass measured `content`
+    /// and `painting` (`stored` < 0 = nothing measured yet).
+    static func rest(stored: CGFloat, content: CGFloat, painting: CGFloat) -> CGFloat {
+        let measured = content - painting
+        return abs(measured - stored) > restTolerance ? measured : stored
+    }
+
+    /// The painting's image height: `preferred`, or less when the content would not fit into `available`
+    /// (the rest of the content keeps its size; the painting goes down to 56 pt before anything is scaled).
+    static func paintingMaxHeight(preferred: CGFloat, available: CGFloat, rest: CGFloat) -> CGFloat {
+        guard rest > 0 else { return preferred }
+        return max(minPainting, min(preferred, (available - rest - paintingFrame).rounded(.down)))
+    }
+
+    /// Scale for the content stack so it fits `available` (1 when it fits). A miss of under half a percent
+    /// (a pixel or two, left over by `restTolerance`) goes into the gap above the buttons instead of a 0.998
+    /// scale that only softens the text.
+    static func scale(available: CGFloat, content: CGFloat) -> CGFloat {
+        guard content > 0, available > 0 else { return 1 }
+        let s = available / content
+        return s >= 0.995 ? 1 : max(0.5, s)
     }
 }
 
