@@ -44,16 +44,30 @@ extension Economy {
 
     func bossFailStreak(level: Int) -> Int { store.state.bossFails[level] ?? 0 }
 
-    /// After `boss_mercy_after_fails` (4) fails in a row on a boss, once per boss.
+    /// Round 14 balance pass (reports/balance_r14.md): bosses the human-like bot wins under 20% on the first try
+    /// get the mercy charge early. RC `boss_mercy_levels` maps a boss level to the fails in a row after which the
+    /// +1 charge is given on EVERY further attempt until the boss is beaten (default {"45":1,"325":1,"500":1}:
+    /// the bot then passes on the 2nd-3rd attempt). Nil = the level follows the general rule below.
+    /// Entries outside 1...20 are ignored (a typo in the console must not switch the mercy on from attempt 1).
+    func bossMercyEarlyFails(level: Int) -> Int? {
+        guard level > 0, let map = rc.json(.bossMercyLevels, as: [String: Int].self),
+              let n = map[String(level)], (1...20).contains(n) else { return nil }
+        return n
+    }
+
+    /// After `boss_mercy_after_fails` (4) fails in a row on a boss, once per boss; a boss of
+    /// `boss_mercy_levels`: after its own number of fails, on every attempt until it is beaten.
     func bossMercyAvailable(level: Int) -> Bool {
-        isBossLevel(level) && bossFailStreak(level: level) >= max(1, rc.int(.bossMercyAfterFails))
+        guard isBossLevel(level) else { return false }
+        if let early = bossMercyEarlyFails(level: level) { return bossFailStreak(level: level) >= early }
+        return bossFailStreak(level: level) >= max(1, rc.int(.bossMercyAfterFails))
             && !store.state.bossMercyUsed.contains(level)
     }
 
     func consumeBossMercy(level: Int) {
         guard bossMercyAvailable(level: level) else { return }
         store.update { s in
-            s.bossMercyUsed.append(level)
+            if !s.bossMercyUsed.contains(level) { s.bossMercyUsed.append(level) }
             if s.attempt.level == level { s.attempt.bossMercy = true }
         }
     }

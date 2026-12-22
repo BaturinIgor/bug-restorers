@@ -135,6 +135,9 @@ enum RCKey: String, CaseIterable {
     case bossBonusStars = "boss_bonus_stars"
     case bossTokens = "boss_tokens"
     case bossMercyAfterFails = "boss_mercy_after_fails"
+    /// Round 14 balance pass: {"45":1} = on boss 45 the mercy charge comes after 1 fail in a row and stays on
+    /// every further attempt until the boss is beaten (`Economy.bossMercyEarlyFails`).
+    case bossMercyLevels = "boss_mercy_levels"
     case adsSoftCap = "ads_soft_cap"
     case adsLifeDailyCap = "ads_life_daily_cap"
     case adsDoubleDailyCap = "ads_double_daily_cap"
