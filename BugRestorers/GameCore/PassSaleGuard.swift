@@ -120,9 +120,12 @@ extension LiveEvents {
 
     /// Keys per day of the daily tasks: the player's own task list (RC `daily_tasks_reward.tokens_per_task`).
     var passTaskKeysPerDay: Int {
-        let saved = store.state.daily.tasks
-        let list = saved.isEmpty ? DailySystems.makeTasks() : saved
-        return list.reduce(0) { $0 + max(0, $1.rewardTokens) }
+        // The chest tasks only: the bonus video task depends on ads and is not counted on.
+        let saved = store.state.daily.tasks.filter { !$0.isBonus }
+        if !saved.isEmpty { return saved.reduce(0) { $0 + max(0, $1.rewardTokens) } }
+        let perTask = max(0, rc.object(.dailyTasksReward).int("tokens_per_task", 4))
+        let count = max(1, rc.object(.dailyTasksPool).int("count", 3))
+        return perTask * count
     }
 
     /// Forecast of a pass for this player now.
