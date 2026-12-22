@@ -907,25 +907,32 @@ struct SkinRevealView: View {
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.backgroundDeep))
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    // The preview is 64 pt and the icons 18 pt so that the longest one-word perk ("Анимация") keeps
-                    // its line at 13 pt: at 80 / 20 it broke inside the word and ended with "…" on a 393 pt phone.
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible(), spacing: 4)],
-                              alignment: .leading, spacing: 5 * s) {
-                        ForEach(perks) { p in
-                            HStack(spacing: 4) {
-                                if UIKitArt.has(p.art) {
-                                    KitImage(name: p.art).frame(width: 18 * s, height: 18 * s)
-                                } else {
-                                    KitStar(kind: .gold, size: 15 * s)
+                    // Two columns of a width computed from the panel: the flexible grid got only about half of
+                    // the free width next to the preview, and one-word perks ("Анимация", "Animation") were cut
+                    // inside the word (round 15 phone shots, ru and de).
+                    let gridW = width - 40 - (compact ? 0 : 74 * s)
+                    let col = max(60, (gridW - 6) / 2)
+                    let rows = stride(from: 0, to: perks.count, by: 2).map { Array(perks[$0..<min($0 + 2, perks.count)]) }
+                    VStack(alignment: .leading, spacing: 5 * s) {
+                        ForEach(rows, id: \.first?.id) { row in
+                            HStack(alignment: .center, spacing: 6) {
+                                ForEach(row) { p in
+                                    HStack(spacing: 4) {
+                                        if UIKitArt.has(p.art) {
+                                            KitImage(name: p.art).frame(width: 18 * s, height: 18 * s)
+                                        } else {
+                                            KitStar(kind: .gold, size: 15 * s)
+                                        }
+                                        Text(L(p.key))
+                                            .font(Theme.font(chipFont, .heavy))
+                                            .foregroundColor(.white)
+                                            .shadow(color: .black.opacity(0.4), radius: 0, y: 1)
+                                            .labelLines(L(p.key), 2, minScale: 0.92)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    .frame(width: col, alignment: .leading)
                                 }
-                                Text(L(p.key))
-                                    .font(Theme.font(chipFont, .heavy))
-                                    .foregroundColor(.white)
-                                    .shadow(color: .black.opacity(0.4), radius: 0, y: 1)
-                                    .labelLines(L(p.key), 2, minScale: 0.92)
-                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                 }
