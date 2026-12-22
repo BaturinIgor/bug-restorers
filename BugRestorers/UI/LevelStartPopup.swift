@@ -49,6 +49,14 @@ struct LevelStartPopup: View {
 
     private var isBoss: Bool { preview.context.isCampaign && preview.level.isBoss }
 
+    /// A short screen and an extra plate on top (boss card or the 501+ "new mix").
+    private var tight: Bool {
+        guard UIScreen.main.bounds.height < 700 else { return false }
+        if isBoss { return true }
+        if let m = preview.level.newMechanic { return MechanicPair.nameKeys(m) != nil }
+        return false
+    }
+
     var body: some View {
         Popup(title: title, onClose: onClose) {
             VStack(spacing: 14) {
@@ -113,6 +121,9 @@ struct LevelStartPopup: View {
                     }
                 }
 
+                // iPhone SE: a boss card or a "new mix" plate on top makes the popup taller than the screen (the
+                // Play button fell off the bottom edge), so the two generic rows give way there.
+                if !tight {
                 HStack(spacing: 8) {
                     // The thing to clean: painted grime plaque (it_grime; drawn fallback inside GrimeBadgeIcon).
                     GrimeBadgeIcon(size: 26)
@@ -122,11 +133,13 @@ struct LevelStartPopup: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                }
 
                 // Review 9: painted bug tiles with name + "x N" charges, the tapped bug's ability under the row
                 // (the bare numbers 1-4 under the bugs read as nothing).
                 LevelStartSquadRow(squad: preview.level.squad, charges: preview.level.typedCharges)
 
+                if !tight {
                 HStack(spacing: 6) {
                     KitStar(kind: .gold, size: 20)
                     Text(LF("level.par", preview.level.par))
@@ -137,6 +150,7 @@ struct LevelStartPopup: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .infoTip(LF("tip.par", preview.level.par), id: "par")
+                }
 
                 if preview.context.isCampaign && economy.store.state.firstTryStreak > 0 {
                     StreakTierPanel(streak: economy.store.state.firstTryStreak)

@@ -164,6 +164,9 @@ struct RescueHeader: View {
                         Text(L(taunt.key))
                             .font(Theme.font(14, .bold))
                             .foregroundColor(Theme.ink)
+                            .lineLimit(3)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 10).padding(.vertical, 6)
                             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.creamDark))
                     }

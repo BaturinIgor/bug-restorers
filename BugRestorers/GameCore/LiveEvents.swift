@@ -124,6 +124,14 @@ enum LiveEventType: String, Codable, CaseIterable {
         case .merge: return CoreLocale.text("event.merge", fallback: "Restorer's Workshop")
         }
     }
+
+    /// One short word for narrow places (the home medallion caption); the full title everywhere else.
+    var shortTitle: String {
+        switch self {
+        case .merge: return CoreLocale.text("event.merge.short", fallback: "Workshop")
+        default: return title
+        }
+    }
 }
 
 struct LiveEventDef: Codable, Identifiable, Equatable {

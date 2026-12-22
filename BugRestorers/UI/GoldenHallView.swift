@@ -875,10 +875,10 @@ struct GoldenTasksGrid: View {
                         .font(Theme.font(12, .semibold))
                         .foregroundColor(task.done ? Theme.ink.opacity(0.8) : Theme.inkSoft)
                         .multilineTextAlignment(.center)
-                        .lineLimit(2)
+                        .lineLimit(3)
                         .allowsTightening(true)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 30, alignment: .top)
+                        .frame(height: 45, alignment: .top)
                 }
             }
             .padding(.vertical, 6)

@@ -448,7 +448,7 @@ struct MuseumView: View {
             } else if let e = urgentEvent {
                 let kind = e.kind ?? .race
                 // Review round 9: the caption names the event, the time left is a badge on the rim.
-                HomeMedallion(art: EventArt.medallionName(e) ?? "med_events", symbol: kind.symbolName, caption: kind.title,
+                HomeMedallion(art: EventArt.medallionName(e) ?? "med_events", symbol: kind.symbolName, caption: kind.shortTitle,
                               // Ticks in its own leaf timeline (was frozen between the 30 s LiveEvents refreshes,
                               // so "12:34" in the last hour stood still); local clock + trusted time left.
                               timerBadgeUntil: events.displayEnd(e),

@@ -151,7 +151,7 @@ final class GameController: ObservableObject {
             }
             .store(in: &cancellables)
         // Known before the first layout, so the board is sized once (not re-scaled when onAppear sets it).
-        let tut = TutorialOverlay.textKey(for: launch).map { L($0) }
+        let tut = TutorialOverlay.textKey(for: launch)   // a catalog key: read in the language of the moment
         tutorialText = tut
         tutorialSlot = tut
         // Decoded before the screen was inserted (LevelPrep): the first frame already shows the real picture.
@@ -901,7 +901,7 @@ struct GameScreen: View {
                 header
                 if let slot = controller.tutorialSlot {
                     // Space reserved for the whole attempt; the bubble only fades (board size stays fixed).
-                    TutorialBubble(text: controller.tutorialText ?? slot)
+                    TutorialBubble(text: L(controller.tutorialText ?? slot))
                         .padding(.horizontal, 16)
                         .opacity(controller.tutorialText == nil ? 0 : 1)
                         .allowsHitTesting(controller.tutorialText != nil)

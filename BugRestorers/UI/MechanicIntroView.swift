@@ -226,6 +226,7 @@ struct MechanicIntroView: View {
 
 enum MechanicDemoPainter {
     static let grime: [Color] = [Color(hex: "#9C7A3C"), Color(hex: "#5E6B7A"), Color(hex: "#5F7F45")]
+    static let grimeTiles = ["tile_rust", "tile_dust", "tile_moss"]
 
     static func draw(_ ctx: GraphicsContext, size: CGSize, demo: MechanicDemo, t: Double) {
         let pad: CGFloat = 10
@@ -251,9 +252,17 @@ enum MechanicDemoPainter {
             }
             let rr = r.offsetBy(dx: shake, dy: 0)
             if let col = c.color {
-                ctx.fill(Path(roundedRect: rr, cornerRadius: 7), with: .color(grime[col % grime.count]))
-                if c.layers > 1 {
-                    ctx.stroke(Path(roundedRect: rr.insetBy(dx: 4, dy: 4), cornerRadius: 5), with: .color(.black.opacity(0.35)), lineWidth: 3)
+                // The painted grime tiles of the board (the flat colours stay only as a fallback).
+                let tile = grimeTiles[col % grimeTiles.count] + (c.layers > 1 ? "_double" : "")
+                if let ui = UIKitArt.image(tile) ?? UIKitArt.image(grimeTiles[col % grimeTiles.count]) {
+                    var g = ctx
+                    g.clip(to: Path(roundedRect: rr, cornerRadius: 7))
+                    g.draw(Image(uiImage: ui), in: rr)
+                } else {
+                    ctx.fill(Path(roundedRect: rr, cornerRadius: 7), with: .color(grime[col % grime.count]))
+                    if c.layers > 1 {
+                        ctx.stroke(Path(roundedRect: rr.insetBy(dx: 4, dy: 4), cornerRadius: 5), with: .color(.black.opacity(0.35)), lineWidth: 3)
+                    }
                 }
                 if c.special == "bridge" {
                     var tri = Path()

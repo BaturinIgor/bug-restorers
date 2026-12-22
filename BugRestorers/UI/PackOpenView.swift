@@ -101,7 +101,7 @@ struct PackOpenView: View {
 
                 if let result {
                     if index < result.cards.count {
-                        revealing(result)
+                        revealing(result, size: geo.size)
                     } else {
                         summary(result, size: geo.size)
                     }
@@ -394,9 +394,12 @@ struct PackOpenView: View {
         )
     }
 
-    private func revealing(_ r: PackOpenResult) -> some View {
+    private func revealing(_ r: PackOpenResult, size: CGSize) -> some View {
         let item = r.cards[index]
-        return VStack(spacing: 16) {
+        // iPhone SE: a smaller card and tighter rows, so "Show all" stays on the screen.
+        let small = size.height < 640
+        let cardW: CGFloat = small ? 184 : 220
+        return VStack(spacing: small ? 10 : 16) {
             Text(LF("pack.card_of", index + 1, r.cards.count))
                 .font(Theme.font(16, .bold))
                 .foregroundColor(Theme.textOnDarkSoft)
@@ -410,12 +413,12 @@ struct PackOpenView: View {
                         .opacity(item.card.rarity >= 4 ? 0.95 : (item.card.rarity >= 3 ? 0.6 : 0.35))
                         .transition(.opacity)
                 }
-                CardBack(width: 220)
+                CardBack(width: cardW)
                     .shadow(color: rare ? rarityColor.opacity(0.9) : .clear, radius: 22)
                     .modifier(ShakeEffect(amount: 3, shakes: 5, animatableData: tease))
                     .opacity(flipped ? 0 : 1)
-                CardView(card: item.card, owned: true, isNew: item.isNew, width: 220, foil: item.foil)
-                    .overlay(rare ? HoloFoil().clipShape(RoundedRectangle(cornerRadius: 220 * 0.12, style: .continuous)) : nil)
+                CardView(card: item.card, owned: true, isNew: item.isNew, width: cardW, foil: item.foil)
+                    .overlay(rare ? HoloFoil().clipShape(RoundedRectangle(cornerRadius: cardW * 0.12, style: .continuous)) : nil)
                     .overlay(alignment: .top) {
                         if item.foil {
                             Text(L("card.foil"))
@@ -448,7 +451,7 @@ struct PackOpenView: View {
                             .minimumScaleFactor(0.6)
                             .foregroundColor(Theme.goldLight)
                             .shadow(color: Theme.accentDark, radius: 0, x: 0, y: 2)
-                            .background(BurstRays(color: Theme.goldLight, rays: 12).frame(width: 220, height: 120).opacity(0.7))
+                            .background(SoftGlow(color: Theme.goldLight).frame(width: 260, height: 120).opacity(0.7))
                             .overlay(SparkBurst(trigger: newBurst, count: 16, color: Theme.goldLight, speed: 170))
                             .scaleEffect(newScale)
                     } else {
