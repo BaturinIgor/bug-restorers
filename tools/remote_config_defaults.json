@@ -1038,6 +1038,34 @@
       "valueType": "NUMBER",
       "description": "Seconds without a touch before the idle nudge"
     },
+    "juice_v11": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Update 1.1 live effects: reward flights into the HUD, menu hops, the restore wave and the idle nudge. false = all off, rewards are credited at once (reward logic unchanged)"
+    },
+    "boss_mercy_levels": {
+      "defaultValue": {
+        "value": "{\"45\":1,\"325\":1,\"500\":1}"
+      },
+      "valueType": "JSON",
+      "description": "Boss level -> fails in a row after which the +1 mercy charge is given on every attempt until the boss is beaten (others: boss_mercy_after_fails, once). Round 14: the human-like bot wins 45 / 500 13-18% on the first try, 66-91% with the charge"
+    },
+    "pass_sale_guard": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the gold track of the season pass is not sold when the last step is out of reach (steps done + days left x keys per day / keys per step < steps); the screen shows the next pass and the honest forecast instead"
+    },
+    "lives_full_sale_guard": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the hour of unlimited lives is not sold while the lives are full (the button is dimmed with a note)"
+    },
     "daily_tasks_pool": {
       "defaultValue": {
         "value": "{\"enabled\":true,\"count\":3,\"avoid_repeat\":true,\"kinds\":[{\"id\":\"win_levels\",\"target\":5,\"weight\":10,\"group\":\"levels\"},{\"id\":\"earn_stars\",\"target\":10,\"weight\":8,\"group\":\"levels\"},{\"id\":\"first_try\",\"target\":3,\"weight\":6,\"group\":\"levels\"},{\"id\":\"three_stars\",\"target\":1,\"weight\":4,\"group\":\"levels\"},{\"id\":\"hard_level\",\"target\":1,\"weight\":5,\"min_level\":16,\"group\":\"levels\"},{\"id\":\"use_boosters\",\"target\":2,\"weight\":5,\"min_level\":13},{\"id\":\"museum_task\",\"target\":1,\"weight\":6},{\"id\":\"spin_wheel\",\"target\":1,\"weight\":6},{\"id\":\"daily_puzzle\",\"target\":1,\"weight\":6},{\"id\":\"greenhouse\",\"target\":2,\"weight\":6},{\"id\":\"open_pack\",\"target\":1,\"weight\":4},{\"id\":\"event_play\",\"target\":3,\"weight\":6}],\"max_per_group\":2,\"bonus\":{\"id\":\"watch_ad\",\"target\":1}}"
@@ -1072,27 +1100,6 @@
       },
       "valueType": "JSON",
       "description": "Generated calendar: a 2-week seasonal main event (dig / board / merge) keeps the rotation pass of its pass weeks, so task keys always have a pass within 7 days"
-    },
-    "boss_mercy_levels": {
-      "defaultValue": {
-        "value": "{\"45\":1,\"325\":1,\"500\":1}"
-      },
-      "valueType": "JSON",
-      "description": "Boss level -> fails in a row after which the +1 mercy charge is given on every attempt until the boss is beaten (others: boss_mercy_after_fails, once). Round 14: the human-like bot wins 45 / 500 13-18% on the first try, 66-91% with the charge"
-    },
-    "pass_sale_guard": {
-      "defaultValue": {
-        "value": "true"
-      },
-      "valueType": "BOOLEAN",
-      "description": "Round 14: the gold track of the season pass is not sold when the last step is out of reach (steps done + days left x keys per day / keys per step < steps); the screen shows the next pass and the honest forecast instead"
-    },
-    "lives_full_sale_guard": {
-      "defaultValue": {
-        "value": "true"
-      },
-      "valueType": "BOOLEAN",
-      "description": "Round 14: the hour of unlimited lives is not sold while the lives are full (the button is dimmed with a note)"
     }
   }
 }

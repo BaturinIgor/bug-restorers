@@ -547,8 +547,10 @@ struct GoldenSlotsGrid: View {
                 ZStack {
                     if !id.isEmpty {
                         // MuseumFrame draws its frame ~1.16x the given size: fit it inside the slot.
+                        // Round 14: one painted glint in the hall, on its first hung painting.
                         MuseumFrame(painting: PaintingStore.shared.painting(id: id), tier: .gold,
-                                    legendaryFrame: Showcase.shared.frame(for: id), size: max(10, side / 1.16 - 1))
+                                    legendaryFrame: Showcase.shared.frame(for: id), size: max(10, side / 1.16 - 1),
+                                    glint: i == hall.slots.firstIndex(where: { !$0.isEmpty }))
                             .modifier(PopBounce(trigger: hung[i] ?? 0))
                     } else {
                         RoundedRectangle(cornerRadius: 6)

@@ -181,9 +181,10 @@ final class MuseumFame: ObservableObject {
         }
     }
 
-    /// Sellable showcase frames that can be fame rewards (sorted by id for a stable order).
+    /// Sellable showcase frames that can be fame rewards (sorted by id for a stable order). Round 14: a frame
+    /// without its painted art (`SkinCatalog.saleBlocked`) is not a prize either: the level pays gems + a pack.
     static var frameIds: [String] {
-        SkinCatalog.frames.filter { $0.sellable }.map { $0.id }.sorted()
+        SkinCatalog.frames.filter { $0.sellable && !SkinCatalog.saleBlocked($0) }.map { $0.id }.sorted()
     }
 
     /// Reward of `level` for this player (frames already owned are replaced by gems).

@@ -16,6 +16,14 @@ final class Perf: ObservableObject {
     @Published private(set) var hot = false
     /// Warm (thermal .fair) but not hot yet: decorative timelines run at half rate.
     @Published private(set) var eco = false
+    /// Round 14: Settings > "Fewer effects" (`PlayerSettings.lessEffects`, synced by RootView). Pauses every
+    /// decorative loop exactly like a hot device and turns the LiveJuice flights / hops off.
+    @Published var lessEffects = false
+
+    /// What the app injects as `decorPaused`: hot device / Low Power Mode, or the player asked for fewer effects.
+    var decorOff: Bool { Perf.decorOff(hot: hot, lessEffects: lessEffects) }
+
+    nonisolated static func decorOff(hot: Bool, lessEffects: Bool) -> Bool { hot || lessEffects }
 
     /// Multiplier for decorative TimelineView frame rates (1 normal, 0.5 eco).
     var fpsScale: Double { eco ? 0.5 : 1 }

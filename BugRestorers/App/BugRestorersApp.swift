@@ -30,7 +30,7 @@ struct BugRestorersApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(\.decorPaused, perf.hot)
+                .environment(\.decorPaused, perf.decorOff)
                 .environment(\.decorFPSScale, perf.fpsScale)
         }
     }

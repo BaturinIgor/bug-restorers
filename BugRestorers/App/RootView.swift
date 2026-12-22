@@ -717,6 +717,10 @@ struct RootView: View {
         .onChange(of: scenePhase) { phase in
             boot.scenePhaseChanged(phase)
         }
+        // Round 14: Settings > "Fewer effects" -> Perf (`decorPaused` for the whole tree, LiveJuice flights off).
+        // Synced from the save itself, so a cloud restore / "delete my data" is picked up too.
+        .onAppear { Perf.shared.lessEffects = store.state.settings.lessEffects }
+        .onChange(of: store.state.settings.lessEffects) { on in Perf.shared.lessEffects = on }
         .onOpenURL { url in router.handleURL(url) }
         .onChange(of: economy.lastBoosterOverflow) { result in
             // "Storage full: +50 coins" (cap 9 per booster, doc 09 2.1).

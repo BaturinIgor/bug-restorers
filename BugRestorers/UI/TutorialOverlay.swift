@@ -70,9 +70,12 @@ struct TutorialHand: View {
         hand
             .scaleEffect(tap ? 0.88 : 1)
             .offset(x: tap ? -6 : 0, y: tap ? -8 : 0)
-            .onAppear {
+            // Round 14 (heat): the bob ran without any pause. `decorLoop` runs it only while the hand is on screen,
+            // the app is active and the device is cool; otherwise the hand stands still on its target.
+            .decorLoop(start: {
+                tap = false
                 withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) { tap = true }
-            }
+            }, stop: { tap = false })
     }
 
     /// Painted pointer hand (ui_hand_pointer) only: no SF hand glyph, even as a fallback (review round 12).

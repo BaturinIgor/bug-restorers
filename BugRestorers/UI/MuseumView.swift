@@ -714,6 +714,7 @@ struct HandPointer: View {
 
 struct MuseumRoomPage: View {
     @Environment(\.decorPaused) private var decorPaused
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.decorFPSScale) private var decorFPSScale
     enum Part { case all, backdrop, content }
     let def: MuseumRoomDef
@@ -814,7 +815,7 @@ struct MuseumRoomPage: View {
             guard let v = museum.chosenVariant(t), let opt = museum.options(for: t).first(where: { $0.variant == v }) else { return nil }
             return (opt, i, v == .premium)
         }
-        return TimelineView(.animation(minimumInterval: 1.0 / (10 * decorFPSScale), paused: reduceMotion || !decor.contains(where: { $0.2 }) || decorPaused)) { tl in
+        return TimelineView(.animation(minimumInterval: 1.0 / (10 * decorFPSScale), paused: reduceMotion || !decor.contains(where: { $0.2 }) || decorPaused || scenePhase != .active)) { tl in
             Canvas { ctx, size in
                 let t = tl.date.timeIntervalSinceReferenceDate
                 // Bare room: dusty walls and floor.
@@ -840,15 +841,19 @@ struct MuseumRoomPage: View {
         // Clamped: a zero-width first layout pass made this negative (invalid frame size).
         let frame = max(24, min(64, (size.width - side * 2) / CGFloat(cols) - 18))
         let low = (wallBottom ?? 0) > 260
+        // Round 14: one glint per screen, on the first gold / legendary frame of the wall.
+        let glintAt = slots.firstIndex { $0.done && (museum.frameTier(paintingId: $0.painting.id) == .gold
+                                                      || showcase.frame(for: $0.painting.id) != nil) }
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: cols), spacing: 14) {
-            ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
+            ForEach(Array(slots.enumerated()), id: \.offset) { index, slot in
                 if slot.done {
                     Button {
                         SoundEngine.shared.play(.click)
                         AppRouter.shared.push(.paintingDetail(slot.painting.id))
                     } label: {
                         MuseumFrame(painting: slot.painting, tier: museum.frameTier(paintingId: slot.painting.id),
-                                    legendaryFrame: showcase.frame(for: slot.painting.id), size: frame)
+                                    legendaryFrame: showcase.frame(for: slot.painting.id), size: frame,
+                                    glint: index == glintAt)
                     }
                     .buttonStyle(.plain)
                 } else {
@@ -1228,10 +1233,7 @@ struct Spotlight: View {
 
 /// Pedestals (doc 10 4.4.7): malachite, music box, crystal cube, cloud, throne; plain marble by default.
 struct PedestalShape: View {
-    @Environment(\.decorPaused) private var decorPaused
-    @Environment(\.decorFPSScale) private var decorFPSScale
     let pedestalId: String?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if let art = ShowcaseArt.pedestal(pedestalId) {
@@ -1241,56 +1243,57 @@ struct PedestalShape: View {
         }
     }
 
+    /// Stand-in for a pedestal without painted art. Round 14 (heat): a still picture; it was a 15 fps timeline
+    /// (cloud bob, crystal rays) with no scenePhase / on-screen pause. Painted art (`ShowcaseArt.pedestal`)
+    /// replaces it as soon as the PNG is in UIArt.
     private var codePedestal: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / (15 * decorFPSScale), paused: reduceMotion || decorPaused)) { tl in
-            Canvas { ctx, size in
-                let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
-                let id = pedestalId ?? ""
-                let colors: [Color] = []   // cosmetics carry no palette: per-id colours below
-                let body = CGRect(x: size.width * 0.2, y: size.height * 0.2, width: size.width * 0.6, height: size.height * 0.8)
-                if id.contains("cloud") {
-                    let bob = CGFloat(sin(t * 2 * .pi / 3)) * 2
-                    for (dx, r) in [(-0.22, 0.28), (0.0, 0.34), (0.22, 0.28)] {
-                        let c = CGPoint(x: size.width * (0.5 + CGFloat(dx)), y: size.height * 0.6 + bob)
-                        ctx.fill(Path(ellipseIn: CGRect(x: c.x - size.width * CGFloat(r), y: c.y - size.height * 0.3,
-                                                        width: size.width * CGFloat(r) * 2, height: size.height * 0.6)),
-                                 with: .color(Theme.cream))
-                    }
-                    return
+        Canvas { ctx, size in
+            let t = 0.0
+            let id = pedestalId ?? ""
+            let colors: [Color] = []   // cosmetics carry no palette: per-id colours below
+            let body = CGRect(x: size.width * 0.2, y: size.height * 0.2, width: size.width * 0.6, height: size.height * 0.8)
+            if id.contains("cloud") {
+                let bob = CGFloat(sin(t * 2 * .pi / 3)) * 2
+                for (dx, r) in [(-0.22, 0.28), (0.0, 0.34), (0.22, 0.28)] {
+                    let c = CGPoint(x: size.width * (0.5 + CGFloat(dx)), y: size.height * 0.6 + bob)
+                    ctx.fill(Path(ellipseIn: CGRect(x: c.x - size.width * CGFloat(r), y: c.y - size.height * 0.3,
+                                                    width: size.width * CGFloat(r) * 2, height: size.height * 0.6)),
+                             with: .color(Theme.cream))
                 }
-                let main = colors.first ?? (id.contains("malachite") ? Theme.green : (id.contains("crystal") ? Theme.blue.opacity(0.5) : Theme.creamDark))
-                ctx.fill(Path(body), with: .linearGradient(Gradient(colors: [main, main.opacity(0.7)]),
-                                                           startPoint: CGPoint(x: body.minX, y: 0), endPoint: CGPoint(x: body.maxX, y: 0)))
-                if id.contains("malachite") {
-                    for k in 0..<4 {
-                        var wave = Path()
-                        let y = body.minY + body.height * CGFloat(k + 1) / 5
-                        wave.move(to: CGPoint(x: body.minX, y: y))
-                        wave.addQuadCurve(to: CGPoint(x: body.maxX, y: y), control: CGPoint(x: body.midX, y: y - 5))
-                        ctx.stroke(wave, with: .color(colors.count > 1 ? colors[1] : Theme.green.opacity(0.6)), lineWidth: 1.5)
-                    }
-                }
-                if id.contains("crystal") {
-                    for k in 0..<3 {
-                        let a = t * 0.6 + Double(k) * 2.1
-                        var ray = Path()
-                        ray.move(to: CGPoint(x: body.midX, y: body.midY))
-                        ray.addLine(to: CGPoint(x: body.midX + CGFloat(cos(a)) * body.width * 0.45, y: body.midY + CGFloat(sin(a)) * body.height * 0.4))
-                        ctx.stroke(ray, with: .color(Color.white.opacity(0.6)), lineWidth: 1.5)
-                    }
-                }
-                if id.contains("throne") {
-                    ctx.fill(Path(CGRect(x: body.minX, y: 0, width: body.width, height: body.height * 0.4)), with: .color(Theme.red))
-                }
-                if id.contains("musicbox") {
-                    ctx.fill(Path(CGRect(x: body.minX - 2, y: body.minY, width: body.width + 4, height: 5)), with: .color(Theme.goldLight))
-                }
-                // capital
-                ctx.fill(Path(CGRect(x: size.width * 0.12, y: size.height * 0.16, width: size.width * 0.76, height: 6)),
-                         with: .color(Theme.gold))
-                ctx.fill(Path(CGRect(x: size.width * 0.12, y: size.height - 6, width: size.width * 0.76, height: 6)),
-                         with: .color(Theme.goldDark))
+                return
             }
+            let main = colors.first ?? (id.contains("malachite") ? Theme.green : (id.contains("crystal") ? Theme.blue.opacity(0.5) : Theme.creamDark))
+            ctx.fill(Path(body), with: .linearGradient(Gradient(colors: [main, main.opacity(0.7)]),
+                                                       startPoint: CGPoint(x: body.minX, y: 0), endPoint: CGPoint(x: body.maxX, y: 0)))
+            if id.contains("malachite") {
+                for k in 0..<4 {
+                    var wave = Path()
+                    let y = body.minY + body.height * CGFloat(k + 1) / 5
+                    wave.move(to: CGPoint(x: body.minX, y: y))
+                    wave.addQuadCurve(to: CGPoint(x: body.maxX, y: y), control: CGPoint(x: body.midX, y: y - 5))
+                    ctx.stroke(wave, with: .color(colors.count > 1 ? colors[1] : Theme.green.opacity(0.6)), lineWidth: 1.5)
+                }
+            }
+            if id.contains("crystal") {
+                for k in 0..<3 {
+                    let a = t * 0.6 + Double(k) * 2.1
+                    var ray = Path()
+                    ray.move(to: CGPoint(x: body.midX, y: body.midY))
+                    ray.addLine(to: CGPoint(x: body.midX + CGFloat(cos(a)) * body.width * 0.45, y: body.midY + CGFloat(sin(a)) * body.height * 0.4))
+                    ctx.stroke(ray, with: .color(Color.white.opacity(0.6)), lineWidth: 1.5)
+                }
+            }
+            if id.contains("throne") {
+                ctx.fill(Path(CGRect(x: body.minX, y: 0, width: body.width, height: body.height * 0.4)), with: .color(Theme.red))
+            }
+            if id.contains("musicbox") {
+                ctx.fill(Path(CGRect(x: body.minX - 2, y: body.minY, width: body.width + 4, height: 5)), with: .color(Theme.goldLight))
+            }
+            // capital
+            ctx.fill(Path(CGRect(x: size.width * 0.12, y: size.height * 0.16, width: size.width * 0.76, height: 6)),
+                     with: .color(Theme.gold))
+            ctx.fill(Path(CGRect(x: size.width * 0.12, y: size.height - 6, width: size.width * 0.76, height: 6)),
+                     with: .color(Theme.goldDark))
         }
         .accessibilityHidden(true)
     }

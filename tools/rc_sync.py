@@ -188,6 +188,8 @@ V2 = {
     'fame_step_coins': (J, '{"base":50,"per_level":10,"gem_step_per_level":5}', 'Museum Fame plain steps: coin step = base + per_level x level (was 50 + 5 x level), gem step = 5 gems + base + gem_step_per_level x level (was 50 flat)'),
     'museum_wing': (J, '{"levels":50,"room_stars":56}', 'Museum wings past the bundled halls: levels per wing (2 rooms) and stars per room (68 -> 56: 2.24 stars a level, the average player earns about 2)'),
     'events_calendar': (J, '{"pass_in_seasonal_weeks":true}', 'Generated calendar: a 2-week seasonal main event (dig / board / merge) keeps the rotation pass of its pass weeks, so task keys always have a pass within 7 days'),
+    # ---- Round 14 kill switch of the update 1.1 "living game" effects (UI/LiveJuice.swift `LiveJuice`)
+    'juice_v11': (B, 'true', 'Update 1.1 live effects: reward flights into the HUD, menu hops, the restore wave and the idle nudge. false = all off, rewards are credited at once (reward logic unchanged)'),
 }
 
 

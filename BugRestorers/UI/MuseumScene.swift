@@ -298,7 +298,8 @@ struct VisitorModel {
     }
 }
 
-/// Visitors layer of a room (30 fps, eco tier >= 20 fps; static with Reduce Motion).
+/// Visitors layer of a room (30 fps, eco tier >= 20 fps; static with Reduce Motion). Sprites only, no filters
+/// in the frame: shell colours are baked variants (`BugSprites.tintedImage`).
 struct VisitorsLayer: View {
     @Environment(\.decorPaused) private var decorPaused
     @Environment(\.decorFPSScale) private var decorFPSScale
@@ -328,8 +329,22 @@ struct VisitorsLayer: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onAppear { onScreen = true }
+        .onAppear {
+            onScreen = true
+            prewarm()
+        }
         .onDisappear { onScreen = false }
+    }
+
+    /// Round 14 (heat): every visitor wears its own shell colour. The recoloured walk frames are baked once into
+    /// `BugSprites`' bounded cache (off the main thread here, so the hall's first frame does not pay for it);
+    /// the per-bug hue filter in every frame is gone.
+    private func prewarm() {
+        let ids = Array(0..<max(0, min(8, count))) + [50, 99]
+        BugSprites.prewarmTinted(ids.map { i -> (id: String, hue: Angle) in
+            let (art, species) = VisitorModel.art(i)
+            return (id: species.rawValue, hue: BugSprites.hueShift(species: species, art: art))
+        })
     }
 
     private func draw(_ ctx: GraphicsContext, size: CGSize, t: Double, now: Date) {
@@ -424,36 +439,48 @@ struct VisitorsLayer: View {
 
 // MARK: - Frames
 
-/// A painting on the museum wall in the frame of its tier; gold frames glint every 6 s; a legendary frame
-/// from the showcase (Fabergé, cherubs, aurora, stained glass, vine) replaces the gold one.
+/// A painting on the museum wall in the frame of its tier; a legendary frame from the showcase (Fabergé, cherubs,
+/// aurora, stained glass, vine) or the "Golden family" gift frame replaces the gold one.
+/// Round 14: the glint is one painted sparkle (`PaintedGlint`), and only on the frame the screen marks with
+/// `glint` (one per screen). Before, every gold frame ran its own code-drawn light band.
 struct MuseumFrame: View {
     let painting: Painting
     let tier: FrameTier
     var legendaryFrame: String? = nil
     var size: CGFloat = 70
+    /// The one frame of the screen that twinkles (gold tier / legendary only).
+    var glint = false
 
     var body: some View {
         if let art = ShowcaseArt.frame(legendaryFrame), let px = UIKitArt.pixelSize(art.name), px.height > 0 {
-            // Painted legendary frame (sc_*): the painting is cut to the frame's oval opening.
+            // Painted frame (sc_*): the painting sits inside the frame's opening.
             let box = size * 1.16
             let aspect = px.width / px.height
             let w = aspect >= 1 ? box : box * aspect
             let h = aspect >= 1 ? box / aspect : box
             let o = art.opening
+            // Whole painting inside the opening (an oval: fitted into the ellipse's inscribed box, mat around
+            // it), not cut to it (owner build 49: collected paintings looked cropped).
+            let fit: CGFloat = art.oval ? 0.72 : 0.94
             ZStack {
-                // Whole painting inside the oval (fitted into the ellipse's inscribed box, mat around it),
-                // not cut to the oval (owner build 49: collected paintings looked cropped).
                 ZStack {
-                    Ellipse().fill(Theme.backgroundDeep)
+                    if art.oval {
+                        Ellipse().fill(Theme.backgroundDeep)
+                    } else {
+                        Rectangle().fill(Theme.backgroundDeep)
+                    }
                     PaintingThumb(painting: painting, revealed: Set(0..<4))
                         .aspectRatio(CGFloat(max(1, painting.width)) / CGFloat(max(1, painting.height)), contentMode: .fit)
-                        .frame(width: w * o.width * 0.72, height: h * o.height * 0.72)
+                        .frame(width: w * o.width * fit, height: h * o.height * fit)
                 }
                 .frame(width: w * o.width, height: h * o.height)
                 .position(x: w * o.midX, y: h * o.midY)
                 KitImage(name: art.name)
             }
             .frame(width: w, height: h)
+            .overlay(alignment: .topLeading) {
+                if glint { PaintedGlint(size: max(14, size * 0.3)).offset(x: w * 0.08, y: h * 0.06) }
+            }
             .frame(width: box, height: box)
             .shadow(color: .black.opacity(0.45), radius: 4, x: 0, y: 3)
         } else {
@@ -468,7 +495,11 @@ struct MuseumFrame: View {
             .background(frameFill)
             .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             .overlay(LegendaryFrameOverlay(frameId: legendaryFrame).allowsHitTesting(false))
-            .juiceGlint(tier == .gold, period: 6, opacity: 0.6)
+            .overlay(alignment: .topLeading) {
+                if glint && (tier == .gold || legendaryFrame != nil) {
+                    PaintedGlint(size: max(14, size * 0.3)).offset(x: -size * 0.06, y: -size * 0.06)
+                }
+            }
             .shadow(color: .black.opacity(0.45), radius: 4, x: 0, y: 3)
     }
 
@@ -481,54 +512,172 @@ struct MuseumFrame: View {
     }
 }
 
-/// Painted showcase art (UIArt sc_*, prompts 33x) for legendary frames and pedestals; nil = code-drawn look.
-/// Frame openings measured from each PNG's alpha channel (inner transparent oval), slightly enlarged so the
-/// painting tucks under the moulding.
-enum ShowcaseArt {
-    static func frame(_ id: String?) -> (name: String, opening: CGRect)? {
-        guard let id else { return nil }
-        let pick: (String, CGRect)?
-        if id.contains("faberge") { pick = ("sc_faberge", CGRect(x: 0.20, y: 0.17, width: 0.60, height: 0.59)) }
-        else if id.contains("cherubs") { pick = ("sc_cherubs", CGRect(x: 0.26, y: 0.18, width: 0.48, height: 0.64)) }
-        else if id.contains("aurora") { pick = ("sc_aurora", CGRect(x: 0.14, y: 0.10, width: 0.72, height: 0.80)) }
-        else { pick = nil }
-        guard let pick, UIKitArt.has(pick.0) else { return nil }
-        return pick
+/// One painted sparkle (`it_sparkle`, else `hall_glint_gold`) that twinkles for 0.9 s every `period` seconds and
+/// is invisible in between. Painted art only: nothing is shown when neither PNG is bundled. `PeriodicBurst` ticks
+/// only during the twinkle and only on screen, in the foreground, not `decorPaused`, not eco, Reduce Motion off.
+/// Use one per screen.
+struct PaintedGlint: View {
+    var size: CGFloat
+    var period: Double = 6
+
+    static var art: String? {
+        if UIKitArt.has("it_sparkle") { return "it_sparkle" }
+        if UIKitArt.has("hall_glint_gold") { return "hall_glint_gold" }
+        return nil
     }
 
-    static func pedestal(_ id: String?) -> String? {
-        guard let id else { return nil }
-        let name: String?
-        if id.contains("malachite") { name = "sc_malachite" }
-        else if id.contains("throne") { name = "sc_cushion" }
-        else if id.contains("crystal") { name = "sc_dome" }
-        else { name = nil }
-        guard let name, UIKitArt.has(name) else { return nil }
-        return name
+    /// Brightness 0...1 at burst time `t` of a `sweep` long twinkle (0 outside it).
+    static func brightness(_ t: Double?, sweep: Double) -> Double {
+        guard let t, sweep > 0, t >= 0, t <= sweep else { return 0 }
+        return sin(t / sweep * .pi)
+    }
+
+    var body: some View {
+        if let art = PaintedGlint.art {
+            PeriodicBurst(period: period, sweep: 0.9) { t in
+                let k = PaintedGlint.brightness(t, sweep: 0.9)
+                KitImage(name: art)
+                    .frame(width: size, height: size)
+                    .scaleEffect(CGFloat(0.4 + 0.6 * k))
+                    .rotationEffect(.degrees(30 * k))
+                    .opacity(k)
+            }
+            .frame(width: size, height: size)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 }
 
-/// Legendary frame looks (doc 10 4.4.7), drawn over the frame border.
+/// Painted showcase art (UIArt sc_*, prompts 33x / 457 / 461-464) for frames and pedestals; nil = code-drawn
+/// stand-in. Round 14: the file names of the art that is still being painted are listed here too, so the game
+/// picks each PNG up by itself the day it lands in Resources/UIArt (and `SkinCatalog.saleBlocked` lets the item
+/// back into the showcase).
+enum ShowcaseArt {
+    /// Art file of a frame id (the file may not be bundled yet).
+    static func frameArtName(_ id: String) -> String? {
+        if id.contains("faberge") { return "sc_faberge" }
+        if id.contains("cherubs") { return "sc_cherubs" }
+        if id.contains("aurora") { return "sc_aurora" }
+        if id.contains("stained") { return "sc_stained" }
+        if id.contains("vine") { return "sc_vine" }
+        if id.contains("golden_family") { return "sc_golden_family" }
+        return nil
+    }
+
+    /// Art file of a pedestal id (the file may not be bundled yet).
+    static func pedestalArtName(_ id: String) -> String? {
+        if id.contains("malachite") { return "sc_malachite" }
+        if id.contains("throne") { return "sc_cushion" }
+        if id.contains("crystal") { return "sc_dome" }
+        if id.contains("musicbox") { return "sc_musicbox" }
+        if id.contains("cloud") { return "sc_cloud" }
+        return nil
+    }
+
+    /// The item's own painted art is bundled (not a stand-in).
+    static func hasOwnArt(id: String, kind: ShowcaseKind) -> Bool {
+        switch kind {
+        case .frame: return frameArtName(id).map { UIKitArt.has($0) } ?? false
+        case .pedestal: return pedestalArtName(id).map { UIKitArt.has($0) } ?? false
+        default: return true
+        }
+    }
+
+    /// Oval openings measured by hand from the PNG's alpha channel (inner transparent oval), slightly enlarged so
+    /// the painting tucks under the moulding. Any other frame PNG is measured at run time (`opening(of:)`).
+    private static let ovalOpenings: [String: CGRect] = [
+        "sc_faberge": CGRect(x: 0.20, y: 0.17, width: 0.60, height: 0.59),
+        "sc_cherubs": CGRect(x: 0.26, y: 0.18, width: 0.48, height: 0.64),
+        "sc_aurora": CGRect(x: 0.14, y: 0.10, width: 0.72, height: 0.80),
+    ]
+    /// The painted gold frame that stands in for "Golden family" until `sc_golden_family.png` is painted.
+    static let goldStandIn = "it_frame_gold"
+
+    static func frame(_ id: String?) -> (name: String, opening: CGRect, oval: Bool)? {
+        guard let id, let own = frameArtName(id) else { return nil }
+        if UIKitArt.has(own) {
+            if let o = ovalOpenings[own] { return (own, o, true) }
+            if let o = opening(of: own) { return (own, o, false) }
+            return nil
+        }
+        // "Golden family" comes with the paid photo pack today: shown honestly in the existing painted gold
+        // frame, never in a code-drawn one.
+        if id.contains("golden_family"), UIKitArt.has(goldStandIn), let o = opening(of: goldStandIn) {
+            return (goldStandIn, o, false)
+        }
+        return nil
+    }
+
+    static func pedestal(_ id: String?) -> String? {
+        guard let id, let name = pedestalArtName(id), UIKitArt.has(name) else { return nil }
+        return name
+    }
+
+    // MARK: Opening of a frame PNG
+
+    private static let openingLock = NSLock()
+    private static var openings: [String: CGRect?] = [:]
+
+    /// Transparent opening of a bundled frame PNG as a unit rect, grown 3% so the painting tucks under the
+    /// moulding. Measured once per file and remembered.
+    static func opening(of name: String) -> CGRect? {
+        openingLock.lock()
+        if let known = openings[name] { openingLock.unlock(); return known }
+        openingLock.unlock()
+        var hole: CGRect? = nil
+        if let cg = UIKitArt.image(name)?.cgImage { hole = centreHole(of: cg) }
+        let grown = hole.map { $0.insetBy(dx: -0.03 * $0.width, dy: -0.03 * $0.height) }
+        openingLock.lock()
+        openings[name] = .some(grown)
+        openingLock.unlock()
+        return grown
+    }
+
+    /// The transparent area around the centre of `image` (walks left / right / up / down from the centre while
+    /// alpha stays under ~6%), as a unit rect with a top-left origin. nil when the centre is opaque.
+    static func centreHole(of image: CGImage) -> CGRect? {
+        let w = image.width, h = image.height
+        guard w > 2, h > 2 else { return nil }
+        var alpha = [UInt8](repeating: 0, count: w * h)
+        let drawn: Bool = alpha.withUnsafeMutableBytes { buf in
+            guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w,
+                                      space: CGColorSpaceCreateDeviceGray(),
+                                      bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return false }
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn else { return nil }
+        // memory row 0 is the top row of the image
+        func clear(_ x: Int, _ y: Int) -> Bool { alpha[y * w + x] <= 16 }
+        let cx = w / 2, cy = h / 2
+        guard clear(cx, cy) else { return nil }
+        var l = cx, r = cx, t = cy, b = cy
+        while l > 0, clear(l - 1, cy) { l -= 1 }
+        while r < w - 1, clear(r + 1, cy) { r += 1 }
+        while t > 0, clear(cx, t - 1) { t -= 1 }
+        while b < h - 1, clear(cx, b + 1) { b += 1 }
+        // The hole must be closed by the frame on every side (an image with no frame around the centre is not one).
+        guard l > 0, r < w - 1, t > 0, b < h - 1 else { return nil }
+        return CGRect(x: CGFloat(l) / CGFloat(w), y: CGFloat(t) / CGFloat(h),
+                      width: CGFloat(r - l + 1) / CGFloat(w), height: CGFloat(b - t + 1) / CGFloat(h))
+    }
+}
+
+/// Stand-in look of a legendary frame that has no painted art yet (doc 10 4.4.7), drawn over the frame border.
+/// Round 14 (heat): a still picture. It was a 15 fps timeline per frame; the frame's life is now the single
+/// `PaintedGlint` of the screen. The painted PNG (`ShowcaseArt.frame`) replaces it as soon as it is bundled.
 struct LegendaryFrameOverlay: View {
-    @Environment(\.decorPaused) private var decorPaused
-    @Environment(\.decorFPSScale) private var decorFPSScale
     let frameId: String?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var onScreen = false
+    /// The moment of the old animation that shows the whole look (the vine fully grown).
+    static let stillTime: Double = 1.5
 
     var body: some View {
         if let id = frameId {
-            TimelineView(.animation(minimumInterval: 1.0 / (15 * decorFPSScale), paused: reduceMotion || !onScreen || scenePhase != .active || decorPaused)) { tl in
-                Canvas { ctx, size in
-                    let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
-                    // cosmetics carry no palette: the painter uses its own colours per frame id
-                    let colors: [Color] = []
-                    LegendaryFramePainter.draw(ctx, size: size, frameId: id, colors: colors, t: t)
-                }
+            Canvas { ctx, size in
+                // cosmetics carry no palette: the painter uses its own colours per frame id
+                LegendaryFramePainter.draw(ctx, size: size, frameId: id, colors: [], t: LegendaryFrameOverlay.stillTime)
             }
-            .onAppear { onScreen = true }
-            .onDisappear { onScreen = false }
         }
     }
 }

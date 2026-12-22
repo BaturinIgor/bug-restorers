@@ -207,6 +207,8 @@ enum RCKey: String, CaseIterable {
     case museumWing = "museum_wing"
     /// Generated calendar rules (EventCalendar.passInSeasonalWeeks).
     case eventsCalendar = "events_calendar"
+    /// Round 14: kill switch of the update 1.1 "living game" effects (`LiveJuice`): flights, hops, wave, idle nudge.
+    case juiceV11 = "juice_v11"
 
     /// In-code fallback, identical to RemoteConfigDefaults.plist (except events_schedule,
     /// whose full calendar lives only in the plist / JSON defaults).

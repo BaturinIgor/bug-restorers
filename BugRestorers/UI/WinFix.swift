@@ -7,8 +7,8 @@
 //    wooden frame of `ui_panel_small` (frame measured from the PNG: ~36 px of 384 at scale 2.2 = ~16 pt) with a
 //    comfortable margin, so the reward tiles never reach the frame (SE through Pro Max and iPad, any language).
 //  - `WinFitTile` / `WinFitGiftTile`: the painted reward tile at an exact width (all tiles in a row equal).
-//  - `WinStarGleam`: a thin, faint white highlight passing over the won star, masked to the star, plus a
-//    twinkle on the star's own painted glint. The star's colours stay those of `ui_star_gold`.
+//  - `WinStarGleam`: a thin, faint white highlight passing over the won star, masked to the star, plus the
+//    painted sparkle (`it_sparkle`) on the star's own glint. The star's colours stay those of `ui_star_gold`.
 //
 
 import SwiftUI
@@ -119,63 +119,92 @@ struct WinFitGiftTile: View {
     }
 }
 
-/// Won-star gloss: a thin faint white band crossing the star now and then (masked to the star's alpha, normal
-/// blending at low opacity, so the painted gold keeps its colour) and a twinkle on the art's own glint
-/// (upper left of `ui_star_gold`). Plain repeatForever animations, no TimelineView.
+/// Won-star gloss: a thin faint white band crosses the star (masked to the star's alpha, normal blending at low
+/// opacity, so the painted gold keeps its colour) while the painted sparkle `it_sparkle` twinkles on the art's own
+/// glint (upper left of `ui_star_gold`).
+/// Round 14: the twinkle is painted art (was the code-drawn `WinTwinkleShape`), the win screen puts the gleam on
+/// one star only, and it is a 1 s burst every 3.6 s (`PeriodicBurst`: nothing runs in between, off screen, in the
+/// background, when `decorPaused`) instead of two repeatForever animations per star.
 struct WinStarGleam: View {
     let size: CGFloat
     let delay: Double
     let active: Bool
-    @State private var sweep = false
-    @State private var twinkle = false
+
+    static let sweep = 1.0
 
     var body: some View {
-        ZStack {
-            LinearGradient(colors: [.clear, Color.white.opacity(0.38), .clear], startPoint: .leading, endPoint: .trailing)
-                .frame(width: size * 0.16, height: size * 1.5)
-                .rotationEffect(.degrees(22))
-                // Off the star for most of the cycle: a quick pass, then a rest.
-                .offset(x: sweep ? size * 1.8 : -size * 1.8)
+        if active {
+            PeriodicBurst(period: 3.6, sweep: Self.sweep) { t in
+                let k = CGFloat(min(1, max(0, (t ?? 0) / Self.sweep)))
+                let twinkle = PaintedGlint.brightness(t, sweep: Self.sweep)
+                ZStack {
+                    LinearGradient(colors: [.clear, Color.white.opacity(0.38), .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: size * 0.16, height: size * 1.5)
+                        .rotationEffect(.degrees(22))
+                        // Off the star at rest: a quick pass, then a rest.
+                        .offset(x: -size * 1.8 + size * 3.6 * k)
+                        .frame(width: size, height: size)
+                        .clipped()
+                        .mask { KitStar(kind: .gold, size: size) }
+                        .opacity(t == nil ? 0 : 1)
+                    if let art = PaintedGlint.art {
+                        KitImage(name: art)
+                            .frame(width: size * 0.3, height: size * 0.3)
+                            .scaleEffect(CGFloat(0.3 + 0.7 * twinkle))
+                            .opacity(twinkle)
+                            .position(x: size * 0.34, y: size * 0.2)
+                    }
+                }
                 .frame(width: size, height: size)
-                .clipped()
-                .mask { KitStar(kind: .gold, size: size) }
-            WinTwinkleShape()
-                .fill(Color.white)
-                .frame(width: size * 0.2, height: size * 0.2)
-                .shadow(color: Color.white.opacity(0.9), radius: 3)
-                .scaleEffect(twinkle ? 1 : 0.2)
-                .opacity(twinkle ? 0.95 : 0)
-                .position(x: size * 0.34, y: size * 0.2)
+            }
+            .frame(width: size, height: size)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
-        .frame(width: size, height: size)
-        .allowsHitTesting(false)
-        .opacity(active ? 1 : 0)
-        // stops while covered / hot / off screen (heat audit, Dec 11)
-        .decorLoop(enabled: active, start: start, stop: { sweep = false; twinkle = false })
-    }
-
-    private func start() {
-        guard !SnapshotMode.isActive else { return }
-        sweep = false
-        twinkle = false
-        withAnimation(.easeInOut(duration: 3.2).delay(0.6 + delay).repeatForever(autoreverses: false)) { sweep = true }
-        withAnimation(.easeInOut(duration: 0.8).delay(1.0 + delay).repeatForever(autoreverses: true)) { twinkle = true }
     }
 }
 
-/// Four-point glint (drawn, not an SF symbol).
-struct WinTwinkleShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let c = CGPoint(x: rect.midX, y: rect.midY)
-        let r = min(rect.width, rect.height) / 2
-        let k = r * 0.22
-        var p = Path()
-        p.move(to: CGPoint(x: c.x, y: c.y - r))
-        p.addQuadCurve(to: CGPoint(x: c.x + r, y: c.y), control: CGPoint(x: c.x + k, y: c.y - k))
-        p.addQuadCurve(to: CGPoint(x: c.x, y: c.y + r), control: CGPoint(x: c.x + k, y: c.y + k))
-        p.addQuadCurve(to: CGPoint(x: c.x - r, y: c.y), control: CGPoint(x: c.x - k, y: c.y + k))
-        p.addQuadCurve(to: CGPoint(x: c.x, y: c.y - r), control: CGPoint(x: c.x - k, y: c.y - k))
-        p.closeSubpath()
-        return p
+/// Round 14 (p. 25): the level chest progress above "Next" on the win screen: painted chest, a "7/10" bar and
+/// "3 more levels to the chest!". Still (no animation of its own). Fixed bar width, the text takes the rest and may
+/// wrap to two lines (13 pt, never under 12), so it fits an iPhone SE in every language.
+struct WinChestStrip: View {
+    let done: Int
+    let every: Int
+    let left: Int
+
+    /// Levels done in the current chest cycle and levels still to win; nil when there is nothing to show
+    /// (the chest was just opened, or the cycle is not a real one).
+    static func progress(level: Int, every: Int) -> (done: Int, left: Int)? {
+        guard every > 1, level > 0 else { return nil }
+        let done = level % every
+        guard done > 0 else { return nil }
+        return (done, every - done)
+    }
+
+    var body: some View {
+        let text = LP("win.chest_left", left)
+        HStack(spacing: 8) {
+            if UIKitArt.has("ui_chest_wood") {
+                KitImage(name: "ui_chest_wood")
+                    .frame(width: 28, height: 28)
+            }
+            ProgressBar(value: Double(done) / Double(max(1, every)), height: 20, label: "\(done)/\(every)")
+                .frame(width: 92)
+                .environment(\.layoutDirection, .leftToRight)
+            Text(text)
+                .font(Theme.font(13, .heavy))
+                .foregroundColor(Theme.textOnDark)
+                .lineLimit(2)
+                .minimumScaleFactor(0.93)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 5)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.45)))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.gold.opacity(0.7), lineWidth: 1.2))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(done)/\(every). " + text))
     }
 }

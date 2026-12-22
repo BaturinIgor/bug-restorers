@@ -68,7 +68,9 @@ final class ExitWatch {
         }
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification,
                                                object: nil, queue: .main) { [weak self] _ in
+            // `crumb` stores the footprint; `sample` also stamps the "alive at" time before the app is suspended.
             self?.crumb("background")
+            self?.sample()
             self?.d.set(false, forKey: K.running)
         }
         NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification,
@@ -80,11 +82,17 @@ final class ExitWatch {
                                                object: nil, queue: .main) { [weak self] _ in
             self?.d.set(false, forKey: K.running)
         }
-        // Cheap 1 s memory sample so the last value before a kill is known.
-        let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.sample() }
+        // Memory sample so the last value before a kill is known. Round 14 (heat): every 5 s (was every second:
+        // two UserDefaults writes = cfprefsd IPC each tick, all session long), with a tolerance so the system can
+        // batch the wake-up. A memory warning, a breadcrumb and the move to the background store it at once.
+        let t = Timer(timeInterval: ExitWatch.sampleInterval, repeats: true) { [weak self] _ in self?.sample() }
+        t.tolerance = 1
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
+
+    /// Seconds between two periodic memory samples.
+    static let sampleInterval: TimeInterval = 5
 
     private func sample() {
         let mb = Self.footprintMB()

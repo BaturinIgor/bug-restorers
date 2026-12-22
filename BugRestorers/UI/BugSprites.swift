@@ -66,16 +66,21 @@ enum BugSprites {
         lock.unlock()
         // Loaded and decoded outside the lock (a background prewarm never blocks a main-thread lookup);
         // decoded once here, so Core Animation does not decode the PNG on the main thread at first draw.
-        let loaded = loadRaw(name)
-        // Review round 13: walk / bite frames are fitted to the master frame (same body height, same bottom centre),
-        // so the bug no longer pulses 10-19 % in size when the frames switch. Code-only, cached with the frame.
-        let raw = p == "master" ? loaded : loaded.map { normalized($0, id: id) }
+        let raw = frame(id, pose: p)
         lock.lock(); defer { lock.unlock() }
         guard let raw else { missing.insert(name); return nil }
         if let img = cache[name] { return img }
         let img = Image(uiImage: raw.preparingForDisplay() ?? raw)
         cache[name] = img
         return img
+    }
+
+    /// The frame's bitmap as it is drawn (`pose` must exist or be "master").
+    /// Review round 13: walk / bite frames are fitted to the master frame (same body height, same bottom centre),
+    /// so the bug no longer pulses 10-19 % in size when the frames switch. Code-only, cached with the frame.
+    private static func frame(_ id: String, pose p: String) -> UIImage? {
+        let loaded = loadRaw("\(id)_\(p)")
+        return p == "master" ? loaded : loaded.map { normalized($0, id: id) }
     }
 
     private static func loadRaw(_ name: String) -> UIImage? {
@@ -208,6 +213,129 @@ enum BugSprites {
         return sat < 0.12 ? nil : Double(h)
     }
 
+    // MARK: Baked hue variants (round 14, heat)
+
+    // The museum visitors and the album card looks are a species sprite with its hue turned. That used to be a
+    // `GraphicsContext` hue-rotation filter on every bug in every frame: an offscreen pass per bug, 30 times a
+    // second, for as long as a hall was on screen. The recoloured frame is now made once (plain pixel maths on the
+    // decoded bitmap), kept in a bounded cache under "id_pose@degrees" and drawn like any other image.
+    private final class ImageBox {
+        let image: Image
+        init(_ image: Image) { self.image = image }
+    }
+
+    /// At most ~12 MB / 64 frames of recoloured sprites (a 256 px frame at 3x is ~2.3 MB); NSCache drops the oldest.
+    /// Emptied on a memory warning (see `tintObserver`): the frames are rebuilt on demand.
+    private static let tinted: NSCache<NSString, ImageBox> = {
+        let c = NSCache<NSString, ImageBox>()
+        c.totalCostLimit = tintedCostLimit
+        c.countLimit = tintedCountLimit
+        return c
+    }()
+    static let tintedCostLimit = 12 * 1_024 * 1_024
+    static let tintedCountLimit = 64
+    private static var tintedMisses: Set<String> = []
+    private static var tintObserver: NSObjectProtocol?
+
+    /// Whole degrees -180...180: the cache key of a hue turn (0 = no turn).
+    static func hueKey(_ hue: Angle) -> Int {
+        var d = Int(hue.degrees.rounded()) % 360
+        if d > 180 { d -= 360 }
+        if d < -180 { d += 360 }
+        return d
+    }
+
+    static func tintedCacheKey(id: String, pose: String, hue: Angle) -> String { "\(id)_\(pose)@\(hueKey(hue))" }
+
+    /// The frame with its hue turned by `hue`, baked once and cached; nil when there is no such art.
+    /// A missing pose falls back to the master frame (as `image(_:pose:)`).
+    static func tintedImage(_ id: String, pose: String, hue: Angle) -> Image? {
+        let deg = hueKey(hue)
+        if deg == 0 { return image(id, pose: pose) }
+        let p = has(id, pose: pose) ? pose : "master"
+        let key = tintedCacheKey(id: id, pose: p, hue: hue)
+        if let box = tinted.object(forKey: key as NSString) { return box.image }
+        lock.lock()
+        let known = tintedMisses.contains(key)
+        if tintObserver == nil {
+            // The cache holds copies that can always be made again: let go of all of them under memory pressure.
+            tintObserver = NotificationCenter.default.addObserver(
+                forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil) { _ in
+                    BugSprites.dropTinted()
+                }
+        }
+        lock.unlock()
+        if known { return nil }
+        guard let raw = frame(id, pose: p), let baked = hueRotated(raw, degrees: Double(deg)) else {
+            lock.lock(); tintedMisses.insert(key); lock.unlock()
+            return nil
+        }
+        let shown = baked.preparingForDisplay() ?? baked
+        let cost = shown.cgImage.map { $0.bytesPerRow * $0.height } ?? 0
+        let box = ImageBox(Image(uiImage: shown))
+        tinted.setObject(box, forKey: key as NSString, cost: cost)
+        return box.image
+    }
+
+    /// Frees every baked hue variant (memory warning). They are rebuilt on demand.
+    static func dropTinted() { tinted.removeAllObjects() }
+
+    /// Bakes the walk + idle frames of these (id, hue) pairs off the main thread (a hall about to show its
+    /// visitors), so the first frame of the hall does not pay for it.
+    static func prewarmTinted(_ looks: [(id: String, hue: Angle)], poses: [String] = ["master", "run_0", "run_1"]) {
+        DispatchQueue.global(qos: .utility).async {
+            for look in looks where has(look.id) {
+                for pose in poses { _ = tintedImage(look.id, pose: pose, hue: look.hue) }
+            }
+        }
+    }
+
+    /// Hue rotation matrix (the same luminance-preserving matrix as the CSS / SVG `hue-rotate` filter), row-major
+    /// 3x3 for RGB.
+    static func hueMatrix(degrees: Double) -> [Double] {
+        let a = degrees * .pi / 180
+        let c = cos(a), s = sin(a)
+        return [
+            0.213 + c * 0.787 - s * 0.213, 0.715 - c * 0.715 - s * 0.715, 0.072 - c * 0.072 + s * 0.928,
+            0.213 - c * 0.213 + s * 0.143, 0.715 + c * 0.285 + s * 0.140, 0.072 - c * 0.072 - s * 0.283,
+            0.213 - c * 0.213 - s * 0.787, 0.715 - c * 0.715 + s * 0.715, 0.072 + c * 0.928 + s * 0.072,
+        ]
+    }
+
+    /// A copy of `image` with every pixel's hue turned by `degrees` (alpha untouched). Works on premultiplied
+    /// RGBA: the matrix has no constant term, so it applies to premultiplied colour as it is.
+    static func hueRotated(_ image: UIImage, degrees: Double) -> UIImage? {
+        guard let cg = image.cgImage else { return nil }
+        let w = cg.width, h = cg.height
+        guard w > 0, h > 0 else { return nil }
+        let m = hueMatrix(degrees: degrees).map { Float($0) }
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        let space = CGColorSpaceCreateDeviceRGB()
+        let info = CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
+        let out: CGImage? = px.withUnsafeMutableBytes { buf -> CGImage? in
+            guard let base = buf.baseAddress,
+                  let ctx = CGContext(data: base, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                      space: space, bitmapInfo: info) else { return nil }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            let p = base.assumingMemoryBound(to: UInt8.self)
+            var i = 0
+            let n = w * h * 4
+            while i < n {
+                let a = Float(p[i + 3])
+                if a > 0 {
+                    let r = Float(p[i]), g = Float(p[i + 1]), b = Float(p[i + 2])
+                    // premultiplied: a channel never exceeds alpha
+                    p[i] = UInt8(max(0, min(a, m[0] * r + m[1] * g + m[2] * b)))
+                    p[i + 1] = UInt8(max(0, min(a, m[3] * r + m[4] * g + m[5] * b)))
+                    p[i + 2] = UInt8(max(0, min(a, m[6] * r + m[7] * g + m[8] * b)))
+                }
+                i += 4
+            }
+            return ctx.makeImage()
+        }
+        return out.map { UIImage(cgImage: $0, scale: image.scale, orientation: image.imageOrientation) }
+    }
+
     // MARK: Drawing
 
     /// Draws a frame centred in `rect` (square fit). Returns false when there is no art (caller draws the vector bug).
@@ -219,7 +347,10 @@ enum BugSprites {
                      flip: Bool = false, tilt: Angle = .zero, stretch: CGSize = CGSize(width: 1, height: 1),
                      lift: CGFloat = 0, hue: Angle = .zero, golden: Bool = false, glow: Bool = false,
                      opacity: Double = 1) -> Bool {
-        guard let img = image(id, pose: pose) else { return false }
+        // Round 14: a hue turn is a baked, cached image (no filter pass per bug per frame). The filter stays only
+        // as the fallback when the bake is not possible.
+        let baked = hue != .zero ? tintedImage(id, pose: pose, hue: hue) : nil
+        guard let img = baked ?? image(id, pose: pose) else { return false }
         var ctx = context
         if opacity < 1 { ctx.opacity = opacity }
         let s = min(rect.width, rect.height)
@@ -238,7 +369,7 @@ enum BugSprites {
         ctx.translateBy(x: c.x, y: c.y - s * lift)
         if tilt != .zero { ctx.rotate(by: .radians(flip ? -tilt.radians : tilt.radians)) }
         ctx.scaleBy(x: (flip ? -1 : 1) * stretch.width, y: stretch.height)
-        if hue != .zero { ctx.addFilter(.hueRotation(hue)) }
+        if hue != .zero && baked == nil { ctx.addFilter(.hueRotation(hue)) }
         if golden {
             ctx.addFilter(.saturation(0.35))
             ctx.addFilter(.colorMultiply(Theme.goldLight))
