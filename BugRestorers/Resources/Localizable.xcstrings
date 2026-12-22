@@ -254754,6 +254754,3678 @@
           }
         }
       }
+    },
+    "story.chapter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chapter %ld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Глава %ld"
+          }
+        }
+      }
+    },
+    "story.ch.lobby.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigh... A clean lobby. It took me so long to dust it all!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ох... Чистый вестибюль. А я так долго его запыливал!"
+          }
+        }
+      }
+    },
+    "story.ch.lobby.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheer up, King. Soon there'll be a ticket desk and a line of guests!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не грусти, Король. Скоро тут будет касса и очередь гостей!"
+          }
+        }
+      }
+    },
+    "story.ch.lobby.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine, keep the lobby. My gang is waiting for you in the halls!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ладно, вестибюль забирай. Но в залах тебя ждёт моя банда!"
+          }
+        }
+      }
+    },
+    "story.ch.lobby.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One more fragment and the lobby is ours. Bugs, to work!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё один фрагмент, и вестибюль наш. Жуки, за дело!"
+          }
+        }
+      }
+    },
+    "story.ch.lobby.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achoo! I retreat. A king needs his nap."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Апчхи! Отступаю. Королю нужен тихий час."
+          }
+        }
+      }
+    },
+    "story.ch.lobby.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lobby is free! But I can smell damp behind that door..."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вестибюль свободен! Но за той дверью уже пахнет сыростью..."
+          }
+        }
+      }
+    },
+    "story.ch.lobby.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lobby is open! The first guests are wiping their feet."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вестибюль открыт! Первые гости уже вытирают ноги."
+          }
+        }
+      }
+    },
+    "story.ch.lobby.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiping their feet? What a waste of good dust..."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вытирают ноги? Столько хорошей пыли пропадает..."
+          }
+        }
+      }
+    },
+    "story.ch.renaissance.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to my Renaissance hall. It's so nobly damp in here!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добро пожаловать в мой зал Возрождения. Здесь так благородно сыро!"
+          }
+        }
+      }
+    },
+    "story.ch.renaissance.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's Sir Mold. He adores old walls. Let's show him a dry cloth!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это Сэр Плесень. Он обожает старые стены. Покажем ему сухую тряпку!"
+          }
+        }
+      }
+    },
+    "story.ch.renaissance.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Mona Lisa is painted on wood. Wood! My favourite breakfast."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Мона Лиза» написана на доске. Дерево! Мой любимый завтрак."
+          }
+        }
+      }
+    },
+    "story.ch.renaissance.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "True, a poplar panel. That's why we keep it away from damp."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Верно, на доске из тополя. Потому мы и бережём её от сырости."
+          }
+        }
+      }
+    },
+    "story.ch.renaissance.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertumnus! A portrait made of fruit and vegetables. My napkin is ready."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Вертумн»! Портрет из фруктов и овощей. Я уже повязал салфетку."
+          }
+        }
+      }
+    },
+    "story.ch.renaissance.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's an emperor's portrait, not lunch! Bugs, save the harvest."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это портрет императора, а не обед! Жуки, спасайте урожай."
+          }
+        }
+      }
+    },
+    "story.ch.renaissance.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How rude. I, a nobleman, wiped away with a cloth!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какая грубость. Меня, дворянина, вытерли тряпкой!"
+          }
+        }
+      }
+    },
+    "story.ch.renaissance.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bravo! You can breathe again in the Renaissance hall."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Браво! В зале Возрождения снова можно дышать."
+          }
+        }
+      }
+    },
+    "story.ch.renaissance.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Renaissance hall is open! Mona Lisa is smiling a little wider."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал Возрождения открыт! Мона Лиза улыбается чуть шире."
+          }
+        }
+      }
+    },
+    "story.ch.renaissance.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smiling, is she... No matter. I know a damper hall."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Улыбается она... Ничего. Я знаю зал посырее."
+          }
+        }
+      }
+    },
+    "story.ch.post_impressionism.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creak-creak. Everything here hangs on nails. And nails are my department."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрип-скрип. Тут всё висит на гвоздях. А гвозди — это ко мне."
+          }
+        }
+      }
+    },
+    "story.ch.post_impressionism.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's Rusty! Grumbles and chews iron. We won't let the paintings fall!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это Ржавчина! Ворчит и грызёт железо. Не дадим картинам упасть!"
+          }
+        }
+      }
+    },
+    "story.ch.post_impressionism.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A painting made of dots? Two years of work! I'll ruin it in two days."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картина из точек? Два года работы! А я испорчу её за два дня."
+          }
+        }
+      }
+    },
+    "story.ch.post_impressionism.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seurat placed dot after dot for about two years. We clean cell by cell!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сёра ставил точку за точкой около двух лет. А мы чистим клетку за клеткой!"
+          }
+        }
+      }
+    },
+    "story.ch.post_impressionism.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Starry Night... Stars should be rusty orange, like me. I'll fix that."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Звёздная ночь»... Звёзды должны быть рыжими, как я. Сейчас исправлю."
+          }
+        }
+      }
+    },
+    "story.ch.post_impressionism.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Van Gogh's stars are golden already. Paws off the sky!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У Ван Гога звёзды и так золотые. Лапы прочь от неба!"
+          }
+        }
+      }
+    },
+    "story.ch.post_impressionism.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They oiled me... What a disgrace for rust."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меня смазали маслом... Какой позор для ржавчины."
+          }
+        }
+      }
+    },
+    "story.ch.post_impressionism.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The nails shine and the paintings hang straight. Great work!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гвозди блестят, картины висят ровно. Отличная работа!"
+          }
+        }
+      }
+    },
+    "story.ch.post_impressionism.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Post-Impressionism hall is open! The Sunflowers reach for the light."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал постимпрессионизма открыт! «Подсолнухи» тянутся к свету."
+          }
+        }
+      }
+    },
+    "story.ch.post_impressionism.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ugh, too bright in here. I'll go creak somewhere else."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тьфу, как тут ярко. Пойду поскриплю в другом месте."
+          }
+        }
+      }
+    },
+    "story.ch.dutch_golden_age.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cough-cough! The Dutch loved candles. And where there are candles, there's me."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кхе-кхе! Голландцы любили свечи. А где свечи, там и я."
+          }
+        }
+      }
+    },
+    "story.ch.dutch_golden_age.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's Soot. Snide and smudgy. But more scared of soap than of anything!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это Копоть. Ехидничает и пачкает. Но больше всего на свете боится мыла!"
+          }
+        }
+      }
+    },
+    "story.ch.dutch_golden_age.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I darkened The Night Watch myself. Night is cozier, isn't it?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Ночной дозор» затемнён моими стараниями. Ночью ведь уютнее, правда?"
+          }
+        }
+      }
+    },
+    "story.ch.dutch_golden_age.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's actually a daytime scene! Darkened varnish made it look like night."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "А ведь это дневная сцена! Ночной её сделал потемневший лак."
+          }
+        }
+      }
+    },
+    "story.ch.dutch_golden_age.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That pearl earring is far too shiny. Let's make it a coal earring!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жемчужная серёжка слишком блестит. Сейчас будет угольная!"
+          }
+        }
+      }
+    },
+    "story.ch.dutch_golden_age.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not the pearl! Bugs, scrub everything till it shines."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только не жемчужину! Жуки, отмоем всё до блеска."
+          }
+        }
+      }
+    },
+    "story.ch.dutch_golden_age.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cough! Soap! It stings! I'm going, I'm going..."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кхе! Мыло! Щиплет! Ухожу, ухожу..."
+          }
+        }
+      }
+    },
+    "story.ch.dutch_golden_age.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now it's daytime in The Night Watch again. Thank you!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вот теперь в «Ночном дозоре» снова день. Спасибо!"
+          }
+        }
+      }
+    },
+    "story.ch.dutch_golden_age.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Dutch hall is open! The pearl shines across the whole museum."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голландский зал открыт! Жемчужина сияет на весь музей."
+          }
+        }
+      }
+    },
+    "story.ch.dutch_golden_age.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shines... Never mind. This museum has plenty more fireplaces."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сияет... Ничего. В музее ещё полно каминов."
+          }
+        }
+      }
+    },
+    "story.ch.ukiyo_e.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waves, showers, waterfalls... The Japanese hall was made for mold!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Волны, ливни, водопады... Японский зал создан для плесени!"
+          }
+        }
+      }
+    },
+    "story.ch.ukiyo_e.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The water here is only painted, sir. But our cloths are real."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вода тут только нарисованная, сэр. А тряпки у нас настоящие."
+          }
+        }
+      }
+    },
+    "story.ch.ukiyo_e.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thousands of sheets were printed from the Great Wave blocks. I'll decorate every one!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С досок «Большой волны» напечатали тысячи листов. Я украшу каждый!"
+          }
+        }
+      }
+    },
+    "story.ch.ukiyo_e.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's a woodblock print, and we'll keep our sheet dry."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это гравюра на дереве, и наш лист мы сохраним сухим."
+          }
+        }
+      }
+    },
+    "story.ch.ukiyo_e.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A red Fuji? In my hall the mountain will be green. Far more refined."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Красная Фудзи? В моём зале гора будет зелёной. Так изысканнее."
+          }
+        }
+      }
+    },
+    "story.ch.ukiyo_e.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuji turns red at sunrise. It never turns green with mold. Go!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фудзи краснеет на рассвете, а не зеленеет от плесени. Вперёд!"
+          }
+        }
+      }
+    },
+    "story.ch.ukiyo_e.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I've been dried like a pressed flower. Unheard of!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меня высушили, как цветок в книге. Неслыханно!"
+          }
+        }
+      }
+    },
+    "story.ch.ukiyo_e.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dry and clean. Hokusai would be pleased."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сухо и чисто. Хокусай был бы доволен."
+          }
+        }
+      }
+    },
+    "story.ch.ukiyo_e.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Japanese hall is open! Guests stand still before The Great Wave."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Японский зал открыт! Гости замирают перед «Большой волной»."
+          }
+        }
+      }
+    },
+    "story.ch.ukiyo_e.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standing still... Nobody ever admired me like that. Hurtful."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замирают... А мной так никто не любовался. Обидно."
+          }
+        }
+      }
+    },
+    "story.ch.modern.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Modern hall. New, shiny... I can't stand new things!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал модерна. Новое, блестящее... Терпеть не могу всё новое!"
+          }
+        }
+      }
+    },
+    "story.ch.modern.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rusty is grumbling, so we're on the right track."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ржавчина ворчит: значит, мы на верном пути."
+          }
+        }
+      }
+    },
+    "story.ch.modern.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Kiss is covered in gold. Gold doesn't rust. Outrageous!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Поцелуй» весь в золоте. А золото не ржавеет. Возмутительно!"
+          }
+        }
+      }
+    },
+    "story.ch.modern.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klimt used real gold leaf. You can't chew through that!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Климт взял настоящее сусальное золото. Его тебе не прогрызть!"
+          }
+        }
+      }
+    },
+    "story.ch.modern.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Scream? I'll creak so loud the whole hall will scream!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Крик»? Сейчас заскриплю так, что закричит весь зал!"
+          }
+        }
+      }
+    },
+    "story.ch.modern.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignore the creaking. Keep cleaning and the hall will be quiet again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не слушай скрип. Чисти, и в зале снова станет тихо."
+          }
+        }
+      }
+    },
+    "story.ch.modern.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creak... That's it. They even oiled the hinges. Nothing left to creak!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрип... Всё. Даже петли смазали. Скрипеть нечем!"
+          }
+        }
+      }
+    },
+    "story.ch.modern.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hear that? Silence. That's the sound of a clean hall."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слышишь? Тишина. Так звучит чистый зал."
+          }
+        }
+      }
+    },
+    "story.ch.modern.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Modern hall is open! Klimt's gold shines like new."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал модерна открыт! Золото Климта сияет как новое."
+          }
+        }
+      }
+    },
+    "story.ch.modern.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"Like new\". The worst words in the world."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Как новое». Худшие слова на свете."
+          }
+        }
+      }
+    },
+    "story.ch.impressionism.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Impressionists chased the light. Cough! And I switch it off."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импрессионисты ловили свет. Кхе! А я его выключаю."
+          }
+        }
+      }
+    },
+    "story.ch.impressionism.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soot in the brightest hall of the museum! Quick, grab the brushes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копоть в самом светлом зале музея! Скорее за щётки."
+          }
+        }
+      }
+    },
+    "story.ch.impressionism.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impression, Sunrise? After me it'll be Impression, Soot."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Впечатление. Восходящее солнце»? После меня будет «Впечатление. Сажа»."
+          }
+        }
+      }
+    },
+    "story.ch.impressionism.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This painting gave Impressionism its name. Too late to rename it!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта картина дала имя всему импрессионизму. Менять название поздно!"
+          }
+        }
+      }
+    },
+    "story.ch.impressionism.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monet painted about 250 pictures of water lilies. Let me smoke up just one!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Моне написал около 250 картин с кувшинками. Дай закоптить хоть одну!"
+          }
+        }
+      }
+    },
+    "story.ch.impressionism.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not a single one! Every water lily counts."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ни одной! Каждая кувшинка на счету."
+          }
+        }
+      }
+    },
+    "story.ch.impressionism.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cough... Too bright. My eyes! Where's my chimney?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кхе... Слишком светло. Глазам больно! Где моя труба?"
+          }
+        }
+      }
+    },
+    "story.ch.impressionism.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The light is back. Monet painted it all day long, and for good reason."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свет вернулся. Моне писал его целыми днями, и не зря."
+          }
+        }
+      }
+    },
+    "story.ch.impressionism.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Impressionism hall is open! It's morning and sunshine here again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал импрессионизма открыт! Тут снова утро и солнце."
+          }
+        }
+      }
+    },
+    "story.ch.impressionism.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morning, sunshine... Yuck. I'm off to where the stoves are burning."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утро, солнце... Фу. Пойду туда, где топят печи."
+          }
+        }
+      }
+    },
+    "story.ch.romanticism.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storms, gales, salty spray. Salt makes iron rust even faster. Lovely!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бури, шторма, солёные брызги. От соли железо ржавеет ещё быстрее. Красота!"
+          }
+        }
+      }
+    },
+    "story.ch.romanticism.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Romantics loved storms. But nobody ordered rust on the frames!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Романтики любили бури. Но ржавчину на рамах никто не заказывал!"
+          }
+        }
+      }
+    },
+    "story.ch.romanticism.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An old ship towed off for scrap. For scrap! The loveliest painting here."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старый корабль ведут на слом. На слом! Самая красивая картина тут."
+          }
+        }
+      }
+    },
+    "story.ch.romanticism.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Temeraire fought at Trafalgar. Turner is saying goodbye to a hero."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Отважный» сражался при Трафальгаре. Тёрнер прощается с героем."
+          }
+        }
+      }
+    },
+    "story.ch.romanticism.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ninth wave is the strongest. And I'm the tenth. Creak!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Девятый вал — самая сильная волна. А я десятый. Скрип!"
+          }
+        }
+      }
+    },
+    "story.ch.romanticism.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the ninth wave the sun comes out. Bugs, hold the course!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После девятого вала выходит солнце. Жуки, держим курс!"
+          }
+        }
+      }
+    },
+    "story.ch.romanticism.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polished to a shine. I don't recognise myself in the mirror!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отполировали до блеска. Не узнаю себя в зеркале!"
+          }
+        }
+      }
+    },
+    "story.ch.romanticism.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The storm is over. Clear skies in the hall again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шторм позади. В зале снова ясная погода."
+          }
+        }
+      }
+    },
+    "story.ch.romanticism.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Romanticism hall is open! The bear cubs in the pine forest greet the guests."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал романтизма открыт! Медвежата в сосновом лесу встречают гостей."
+          }
+        }
+      }
+    },
+    "story.ch.romanticism.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bear cubs... Not one of them creaks. Boring hall."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медвежата... Хоть бы один скрипнул. Скучный зал."
+          }
+        }
+      }
+    },
+    "story.ch.baroque.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baroque! Velvet, gilding, heavy curtains. So damp and dark behind them..."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барокко! Бархат, позолота, тяжёлые шторы. За ними так сыро и темно..."
+          }
+        }
+      }
+    },
+    "story.ch.baroque.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sir Mold is back and picked the fanciest hall. Let's air it out!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сэр Плесень вернулся и выбрал самый пышный зал. Проветрим!"
+          }
+        }
+      }
+    },
+    "story.ch.baroque.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basket of Fruit. Do note: the apple already has a wormhole. My kind of taste!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Корзина с фруктами». Заметь: яблоко уже с червоточиной. Мой вкус!"
+          }
+        }
+      }
+    },
+    "story.ch.baroque.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caravaggio painted the fruit honestly, flaws and all. But nobody invited you!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Караваджо написал фрукты честно, с изъянами. Но тебя туда не звали!"
+          }
+        }
+      }
+    },
+    "story.ch.baroque.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Las Meninas the painter put himself in the picture. I'll add myself too. Large!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В «Менинах» художник написал самого себя. Я тоже впишу себя. Крупно!"
+          }
+        }
+      }
+    },
+    "story.ch.baroque.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velázquez belongs there. You don't. Bugs, wipe off the mold's self-portrait!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Веласкесу там место, а тебе нет. Жуки, сотрём автопортрет плесени!"
+          }
+        }
+      }
+    },
+    "story.ch.baroque.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They aired the place... A draught! My delicate health can't bear it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проветрили... Сквозняк! Моё слабое здоровье этого не вынесет."
+          }
+        }
+      }
+    },
+    "story.ch.baroque.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresh air and not a spot. The Baroque shines again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свежий воздух и ни пятнышка. Барокко снова блестит."
+          }
+        }
+      }
+    },
+    "story.ch.baroque.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Baroque hall is open! The slipper from The Swing is still in mid-air."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал барокко открыт! Туфелька с «Качелей» всё ещё в полёте."
+          }
+        }
+      }
+    },
+    "story.ch.baroque.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "And I'm still in exile. An aristocrat with nowhere to grow!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "А я всё ещё в изгнании. Аристократу негде расти!"
+          }
+        }
+      }
+    },
+    "story.ch.russian_classics.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Russian classics! Stoves, samovars, candles. I feel right at home. Cough!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Русская классика! Печи, самовары, свечи. Тут я как дома. Кхе!"
+          }
+        }
+      }
+    },
+    "story.ch.russian_classics.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soot has reached the Russian hall. Let's roll up our sleeves!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копоть уже в русском зале. Засучим рукава!"
+          }
+        }
+      }
+    },
+    "story.ch.russian_classics.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That girl posed with her peaches for two months. I'll smudge them in a minute!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Девочка позировала с персиками два месяца. А я закопчу их за минуту!"
+          }
+        }
+      }
+    },
+    "story.ch.russian_classics.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vera posed for Serov almost every day. We won't give up work like that!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вера позировала Серову почти каждый день. Такой труд мы не отдадим!"
+          }
+        }
+      }
+    },
+    "story.ch.russian_classics.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown Woman? She's about to become the Invisible Woman. Cough-cough-cough!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Неизвестная»? Сейчас станет «Невидимой». Кхе-кхе-кхе!"
+          }
+        }
+      }
+    },
+    "story.ch.russian_classics.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kramskoi never said who she was. But we won't let you hide her!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Крамской не сказал, кто она. Но спрятать её мы не дадим!"
+          }
+        }
+      }
+    },
+    "story.ch.russian_classics.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrubbed... Now I'm just a little grey cloud. So embarrassing!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмыли... Я теперь просто серое облачко. Стыдно!"
+          }
+        }
+      }
+    },
+    "story.ch.russian_classics.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "But Golden Autumn is golden again. Clean work!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зато «Золотая осень» снова золотая. Чистая работа!"
+          }
+        }
+      }
+    },
+    "story.ch.russian_classics.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Russian Classics hall is open! The Swan Princess has spread her wings."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал русской классики открыт! Царевна-Лебедь расправила крылья."
+          }
+        }
+      }
+    },
+    "story.ch.russian_classics.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wings, feathers... I just want a warm chimney. I'm off!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Крылья, перья... Мне бы трубу потеплее. Ухожу!"
+          }
+        }
+      }
+    },
+    "story.ch.islamic_art.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpets! I adore carpets. They hold so much dust..."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ковры! Обожаю ковры. В них помещается столько пыли..."
+          }
+        }
+      }
+    },
+    "story.ch.islamic_art.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Dust King himself! His throne now sits on the Ardabil Carpet."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сам Пыльный Король! Его трон теперь на Ардебильском ковре."
+          }
+        }
+      }
+    },
+    "story.ch.islamic_art.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The master signed this carpet. I signed it too. In dust, end to end."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мастер подписал этот ковёр. Я тоже расписался. Пылью, во всю длину."
+          }
+        }
+      }
+    },
+    "story.ch.islamic_art.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maqsud of Kashan's signature stays. The royal one gets shaken out!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подпись Максуда Кашани оставим. А королевскую вытряхнем!"
+          }
+        }
+      }
+    },
+    "story.ch.islamic_art.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiles with a bright red pattern? Tiresomely bright. I'll powder them grey."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изразцы с ярко-красным узором? Утомительно ярко. Присыплю серым."
+          }
+        }
+      }
+    },
+    "story.ch.islamic_art.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Iznik masters were the first to make that red. Let's bring it back!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мастера Изника первыми получили этот красный. Вернём его!"
+          }
+        }
+      }
+    },
+    "story.ch.islamic_art.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achoo! They beat my carpet. With me on it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Апчхи! Мой ковёр выбили. Вместе со мной."
+          }
+        }
+      }
+    },
+    "story.ch.islamic_art.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The patterns look new! Time for the King to find another throne."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Узоры как новые! Королю пора искать другой трон."
+          }
+        }
+      }
+    },
+    "story.ch.islamic_art.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Islamic Art hall is open! The squirrels leap in the plane tree again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал искусства исламского мира открыт! Белки снова скачут по платану."
+          }
+        }
+      }
+    },
+    "story.ch.islamic_art.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squirrels, noise, guests... The King retires to his chambers. Do not disturb."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белки, шум, гости... Король удаляется в покои. Не беспокоить."
+          }
+        }
+      }
+    },
+    "story.ch.chinese_painting.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silk scrolls and mist in the mountains. Exquisite humidity!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шёлковые свитки и туман в горах. Изысканная влажность!"
+          }
+        }
+      }
+    },
+    "story.ch.chinese_painting.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That mist is painted in ink, sir. The scrolls will stay dry."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Туман тут написан тушью, сэр. Свитки останутся сухими."
+          }
+        }
+      }
+    },
+    "story.ch.chinese_painting.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The artist hid his signature among the leaves. I'll hide the whole picture under spots!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Художник спрятал подпись в листве. А я спрячу под пятнами всю картину!"
+          }
+        }
+      }
+    },
+    "story.ch.chinese_painting.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It took until 1958 to find that signature. Nobody will have to search for the painting!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ту подпись нашли только в 1958 году. А картину искать не придётся!"
+          }
+        }
+      }
+    },
+    "story.ch.chinese_painting.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This scroll shows more than 800 people. Soon it'll show more than 800 spots!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом свитке больше 800 человек. А будет больше 800 пятен!"
+          }
+        }
+      }
+    },
+    "story.ch.chinese_painting.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scroll is over five metres long. We clean it from end to end!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свиток длиной больше пяти метров. Чистим от края до края!"
+          }
+        }
+      }
+    },
+    "story.ch.chinese_painting.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I was rolled up like a scroll and carried out. The humiliation!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меня свернули, как свиток, и вынесли. Какое унижение!"
+          }
+        }
+      }
+    },
+    "story.ch.chinese_painting.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mountains, rivers and not a single spot. Beautiful work!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Горы, реки и ни одного пятна. Прекрасная работа!"
+          }
+        }
+      }
+    },
+    "story.ch.chinese_painting.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Chinese Painting hall is open! The cranes circle above the palace again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал китайской живописи открыт! Журавли снова кружат над дворцом."
+          }
+        }
+      }
+    },
+    "story.ch.chinese_painting.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cranes get the sky and I get the cellar. Where's the justice?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Журавлям небо, а мне подвал. Где справедливость?"
+          }
+        }
+      }
+    },
+    "story.ch.art_nouveau.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art Nouveau! Posters, cabarets, gas lamps. Nothing smokes better than a gas lamp!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ар-нуво! Афиши, кабаре, газовые фонари. Фонари коптят лучше всех!"
+          }
+        }
+      }
+    },
+    "story.ch.art_nouveau.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soot has crept into the poster hall. Not a single poster gets smoked!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копоть уже в зале афиш. Не дадим закоптить ни одной!"
+          }
+        }
+      }
+    },
+    "story.ch.art_nouveau.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Chat Noir! A portrait of a relative at last. Cough-cough!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Чёрный кот»! Наконец-то портрет родственника. Кхе-кхе!"
+          }
+        }
+      }
+    },
+    "story.ch.art_nouveau.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That cat invited people to a cabaret in Montmartre. He's no relative of soot!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот кот звал зрителей в кабаре на Монмартре. С сажей он не в родстве!"
+          }
+        }
+      }
+    },
+    "story.ch.art_nouveau.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klimt spent three years on that golden portrait. Three coughs will do for me!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Климт писал золотой портрет три года. А мне хватит трёх «кхе»!"
+          }
+        }
+      }
+    },
+    "story.ch.art_nouveau.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We'll defend Adele's gold and silver. Bugs, take your positions!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Золото и серебро Адели мы отстоим. Жуки, по местам!"
+          }
+        }
+      }
+    },
+    "story.ch.art_nouveau.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cough... One little smudge of me is left. And they're scrubbing that too!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кхе... От меня осталось одно пятнышко. И то оттирают!"
+          }
+        }
+      }
+    },
+    "story.ch.art_nouveau.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The posters look fresh off the press. Brilliant!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Афиши как из типографии. Блестяще!"
+          }
+        }
+      }
+    },
+    "story.ch.art_nouveau.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Art Nouveau hall is open! The thrushes are after the strawberries again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал ар-нуво открыт! Дрозды снова тянутся к клубнике."
+          }
+        }
+      }
+    },
+    "story.ch.art_nouveau.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone loves the strawberry thieves. And honest soot gets the soap!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Воришкам клубники все рады. А честной саже достаётся мыло!"
+          }
+        }
+      }
+    },
+    "story.ch.sculpture_garden.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Sculpture Garden! Fences, gates, benches. So much iron out in the rain!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сад скульптур! Ограда, ворота, скамейки. Столько железа под дождём!"
+          }
+        }
+      }
+    },
+    "story.ch.sculpture_garden.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rusty is in the garden. Protect the gates, the hinges and the watering cans!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ржавчина в саду. Берегите ворота, петли и лейки!"
+          }
+        }
+      }
+    },
+    "story.ch.sculpture_garden.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bronze doesn't rust, it turns green. Green! Is that Mold's job or what?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бронза не ржавеет, она зеленеет. Зеленеет! Это что, работа Плесени?"
+          }
+        }
+      }
+    },
+    "story.ch.sculpture_garden.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's patina, and it protects the bronze. Neither of you has any business here!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это патина, она бережёт бронзу. Вам обоим тут делать нечего!"
+          }
+        }
+      }
+    },
+    "story.ch.sculpture_garden.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fountain! Pipes, taps, valves. I'm the boss here. Creak-creak-creak!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фонтан! Трубы, краны, вентили. Тут я хозяин. Скрип-скрип-скрип!"
+          }
+        }
+      }
+    },
+    "story.ch.sculpture_garden.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fountain should babble, not creak. Bugs, let's fix it!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фонтан должен журчать, а не скрипеть. Жуки, чиним!"
+          }
+        }
+      }
+    },
+    "story.ch.sculpture_garden.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They painted the gates. Fresh paint! I can't get through that."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ворота покрасили. Свежей краской! Сквозь неё мне не пробиться."
+          }
+        }
+      }
+    },
+    "story.ch.sculpture_garden.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The gates don't creak and the fountain babbles. The garden is ready for guests."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ворота не скрипят, фонтан журчит. Сад готов к гостям."
+          }
+        }
+      }
+    },
+    "story.ch.sculpture_garden.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Sculpture Garden is open! The statues are pleased: people can finally see them."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сад скульптур открыт! Статуи довольны: их наконец-то видно."
+          }
+        }
+      }
+    },
+    "story.ch.sculpture_garden.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pleased... They're stone. I'm off to the clocks. At least those have gears."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Довольны... Они же каменные. Пойду к часам, там хоть шестерёнки."
+          }
+        }
+      }
+    },
+    "story.ch.masterpieces.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Hall of Masterpieces. The world's finest paintings. All gathering dust just for me."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал шедевров. Лучшие картины мира. И всё это пылится для меня одного."
+          }
+        }
+      }
+    },
+    "story.ch.masterpieces.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The King has taken the main hall! This calls for our finest work."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Король занял главный зал! Здесь нужна самая тонкая работа."
+          }
+        }
+      }
+    },
+    "story.ch.masterpieces.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A masterpiece belongs under a layer of dust. It looks older and more important."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шедевру место под слоем пыли. Так он выглядит старше и важнее."
+          }
+        }
+      }
+    },
+    "story.ch.masterpieces.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A masterpiece doesn't need dust, it needs viewers. And we'll bring them back."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шедевру нужна не пыль, а зрители. Их мы и вернём."
+          }
+        }
+      }
+    },
+    "story.ch.masterpieces.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oh, you again. I'm so tired. Can't we just let the dust rest?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ох, опять ты. Я так устал. Давай просто оставим пыль в покое?"
+          }
+        }
+      }
+    },
+    "story.ch.masterpieces.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The dust can rest in the dustpan! The last masterpiece is waiting."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пыль отдохнёт в совке! Последний шедевр ждёт."
+          }
+        }
+      }
+    },
+    "story.ch.masterpieces.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achoo! My robe... They vacuumed it!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Апчхи! Моя мантия... Её пропылесосили!"
+          }
+        }
+      }
+    },
+    "story.ch.masterpieces.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Hall of Masterpieces is clean. But the King got away. I think I know where..."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал шедевров чист. Но Король сбежал. Кажется, я знаю куда..."
+          }
+        }
+      }
+    },
+    "story.ch.masterpieces.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Hall of Masterpieces is open! The line reaches all the way to the lobby."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал шедевров открыт! Очередь стоит до самого вестибюля."
+          }
+        }
+      }
+    },
+    "story.ch.masterpieces.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go on, make noise. I still have the Golden Hall. You'll never get in there."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шумите, шумите. У меня ещё есть Золотой зал. Туда вам не войти."
+          }
+        }
+      }
+    },
+    "story.ch.winter_garden.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Winter Garden! A glass roof. Far too much sky. I'll smoke it over."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зимний сад! Стеклянная крыша. Слишком много неба. Сейчас закопчу."
+          }
+        }
+      }
+    },
+    "story.ch.winter_garden.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soot on the glass, and the palms get no sun! Quick, to work."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копоть на стёклах, и пальмы без солнца! Скорее за дело."
+          }
+        }
+      }
+    },
+    "story.ch.winter_garden.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palms need light? They'll get used to it. It's pitch dark in a chimney, you know."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пальмам нужен свет? Привыкнут. В трубе вот вообще темно."
+          }
+        }
+      }
+    },
+    "story.ch.winter_garden.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plants can't grow without light. We'll wash every pane!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без света растения не растут. Отмоем каждое стёклышко!"
+          }
+        }
+      }
+    },
+    "story.ch.winter_garden.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last clean window. Cough! One puff and it's night forever."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последнее чистое окошко. Кхе! Дуну разок, и наступит вечная ночь."
+          }
+        }
+      }
+    },
+    "story.ch.winter_garden.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it won't! Bugs, make that glass shine."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не наступит! Жуки, стёкла должны сиять."
+          }
+        }
+      }
+    },
+    "story.ch.winter_garden.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They washed the glass. You can see right through me! Horrible."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стёкла вымыли. Меня видно насквозь! Ужас."
+          }
+        }
+      }
+    },
+    "story.ch.winter_garden.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at all that sun! The palms are already stretching up."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смотри, сколько солнца! Пальмы уже тянутся вверх."
+          }
+        }
+      }
+    },
+    "story.ch.winter_garden.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Winter Garden is open! It's warm here even on the coldest day."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зимний сад открыт! Тут тепло даже в самый мороз."
+          }
+        }
+      }
+    },
+    "story.ch.winter_garden.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm, bright and not a single stove. What kind of garden is this?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тепло, светло и ни одной печки. Что это за сад такой?"
+          }
+        }
+      }
+    },
+    "story.ch.clock_room.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Clock Room. Gears, springs, pendulums. I'm home. Creak!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал часов. Шестерёнки, пружины, маятники. Я дома. Скрип!"
+          }
+        }
+      }
+    },
+    "story.ch.clock_room.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not the clocks! If they stop, the museum will open late."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только не часы! Если они встанут, музей опоздает к открытию."
+          }
+        }
+      }
+    },
+    "story.ch.clock_room.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick... tock... tick... Hear the pauses? That's me eating one gear at a time."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тик... так... тик... Слышишь паузы? Это я ем по одной шестерёнке."
+          }
+        }
+      }
+    },
+    "story.ch.clock_room.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Old clocks need oil and care. Not a rusty appetite!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старым часам нужны масло и забота. А не ржавый аппетит!"
+          }
+        }
+      }
+    },
+    "story.ch.clock_room.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The big clock will strike twelve and stop forever. I've worked it all out."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Большие часы пробьют двенадцать и встанут навсегда. У меня всё рассчитано."
+          }
+        }
+      }
+    },
+    "story.ch.clock_room.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We'll make it before the twelfth chime! Every move counts."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Успеем до двенадцатого удара! Каждый ход на счету."
+          }
+        }
+      }
+    },
+    "story.ch.clock_room.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The clocks are running. Right on the minute. The mechanic in me is almost proud..."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часы идут. Минута в минуту. Механик во мне почти гордится..."
+          }
+        }
+      }
+    },
+    "story.ch.clock_room.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick-tock, tick-tock. The best music a museum can have!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тик-так, тик-так. Лучшая музыка для музея!"
+          }
+        }
+      }
+    },
+    "story.ch.clock_room.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Clock Room is open! Every clock shows the same time. A miracle!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зал часов открыт! Все часы показывают одно время. Чудо!"
+          }
+        }
+      }
+    },
+    "story.ch.clock_room.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The same time... Dull. Every hour used to be a surprise."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одно время... Скукота. Раньше каждый час был сюрпризом."
+          }
+        }
+      }
+    },
+    "story.ch.greenhouse.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Greenhouse! Damp, warm, cozy. I am never, ever leaving."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оранжерея! Сыро, тепло, уютно. Отсюда я не уйду никогда."
+          }
+        }
+      }
+    },
+    "story.ch.greenhouse.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orchids should bloom here, not mold. To work!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь должны цвести орхидеи, а не плесень. За работу!"
+          }
+        }
+      }
+    },
+    "story.ch.greenhouse.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I grow too, and I'm green too. Why does nobody water me?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я тоже расту и тоже зелёный. Почему меня никто не поливает?"
+          }
+        }
+      }
+    },
+    "story.ch.greenhouse.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Because you eat the flowerpots, sir! Flowers need fresh air."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потому что ты ешь горшки, сэр! Цветам нужен свежий воздух."
+          }
+        }
+      }
+    },
+    "story.ch.greenhouse.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My last garden. Nowhere left to retreat: only the drainpipe behind me!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мой последний сад. Отступать некуда: позади только водосток!"
+          }
+        }
+      }
+    },
+    "story.ch.greenhouse.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then down the drain you go. Bugs, forward!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значит, туда тебе и дорога. Жуки, вперёд!"
+          }
+        }
+      }
+    },
+    "story.ch.greenhouse.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farewell, orchids. You were wonderful neighbours."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прощайте, орхидеи. Вы были прекрасными соседями."
+          }
+        }
+      }
+    },
+    "story.ch.greenhouse.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Greenhouse can breathe! Can you smell the flowers?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оранжерея дышит! Чувствуешь, как пахнут цветы?"
+          }
+        }
+      }
+    },
+    "story.ch.greenhouse.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Greenhouse is open! Guests stroll among the flowers."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оранжерея открыта! Гости гуляют среди цветов."
+          }
+        }
+      }
+    },
+    "story.ch.greenhouse.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sir Mold leaves in style. Without looking back. Well, almost."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сэр Плесень уходит красиво. Не оборачиваясь. Ну, почти."
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Golden Hall. My throne room. Not even my gang was allowed in here."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Золотой зал. Мой тронный зал. Сюда я не пускал даже свою банду."
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The golden frames opened the door! Now let's bring back the shine."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Золотые рамы открыли дверь! Теперь вернём залу блеск."
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.mid.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gilding, lights, benches... You're making this hall far too cozy for dust."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позолота, свет, скамейки... Ты делаешь зал слишком уютным для пыли."
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.mid.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half the hall is shining already. The King sighs louder and louder!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Половина зала уже сияет. Король вздыхает всё громче!"
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.boss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only one corner of mine is left. Sigh... I'm too tired even to be angry."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остался один мой уголок. Ох... Я даже злиться устал."
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.boss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One final touch and the Golden Hall is ours. Let's finish in style!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последний штрих, и Золотой зал наш. Давай закончим красиво!"
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.defeat.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's it. Not a speck. A king without dust is just a fluffy little ball."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё. Ни пылинки. Король без пыли — просто пушистый комочек."
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.defeat.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rather charming one, though. The Golden Hall is free!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зато очень симпатичный. Золотой зал свободен!"
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.open.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The museum belongs to the paintings and the guests again. Thanks to you, restorer!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Музей снова принадлежит картинам и гостям. Это твоя заслуга, реставратор!"
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.open.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine. The Golden Hall is yours. But I'm keeping the crown: it suits me."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ладно. Золотой зал твой. Но корону оставлю себе: она мне идёт."
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.open.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it. And visit as a guest. Just wipe your paws and don't sneeze on the paintings."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставь. И заходи как гость. Только вытирай лапы и не чихай на картины."
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.open.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A guest... Nobody has ever invited me before. Achoo! I mean, thank you."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гость... Меня ещё никогда не приглашали. Апчхи! То есть спасибо."
+          }
+        }
+      }
+    },
+    "story.ch.golden_hall.open.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now come along: the halls are waiting for new paintings!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "А теперь пойдём: залы ждут новых картин!"
+          }
+        }
+      }
+    },
+    "story.bark.villain_mold.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damp. Cozy. Mine!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сыро. Уютно. Моё!"
+          }
+        }
+      }
+    },
+    "story.bark.villain_mold.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pardon me, this spot is taken."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прошу прощения, тут занято."
+          }
+        }
+      }
+    },
+    "story.bark.villain_mold.enter.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What delightful dampness!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какая чудесная сырость!"
+          }
+        }
+      }
+    },
+    "story.bark.villain_mold.fail.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Much obliged. I'll stay another week."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Благодарю. Останусь ещё на недельку."
+          }
+        }
+      }
+    },
+    "story.bark.villain_mold.fail.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't be upset. I like it here!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не расстраивайся. Мне тут нравится!"
+          }
+        }
+      }
+    },
+    "story.bark.villain_mold.fail.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The grime wins. How refined!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Грязь победила. Как изысканно!"
+          }
+        }
+      }
+    },
+    "story.bark.villain_rust.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creak-creak. Don't touch!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрип-скрип. Не трогай!"
+          }
+        }
+      }
+    },
+    "story.bark.villain_rust.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You again? Creak..."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Опять ты? Скрип..."
+          }
+        }
+      }
+    },
+    "story.bark.villain_rust.enter.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's all mine. Every last screw!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут всё моё. До последнего винтика!"
+          }
+        }
+      }
+    },
+    "story.bark.villain_rust.fail.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creak! You're out of bugs. I'm still here."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрип! Жуки кончились, а я нет."
+          }
+        }
+      }
+    },
+    "story.bark.villain_rust.fail.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Told you: rust is forever."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говорю же: ржавчина вечна."
+          }
+        }
+      }
+    },
+    "story.bark.villain_rust.fail.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come back tomorrow. I'll have grown."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приходи завтра. Я подрасту."
+          }
+        }
+      }
+    },
+    "story.bark.villain_soot.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cough-cough! Lights out."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кхе-кхе! Гасим свет."
+          }
+        }
+      }
+    },
+    "story.bark.villain_soot.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All clean? I'll fix that!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чистенько? Сейчас исправлю!"
+          }
+        }
+      }
+    },
+    "story.bark.villain_soot.enter.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shh. It's about to get dark."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тс-с. Сейчас станет темно."
+          }
+        }
+      }
+    },
+    "story.bark.villain_soot.fail.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cough-cough! Darkness wins."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кхе-кхе! Темнота победила."
+          }
+        }
+      }
+    },
+    "story.bark.villain_soot.fail.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poor scrubbing. Try again!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плохо трёшь. Попробуй ещё!"
+          }
+        }
+      }
+    },
+    "story.bark.villain_soot.fail.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not one smudge came off. Cough!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ни пятнышка не оттёрли. Кхе!"
+          }
+        }
+      }
+    },
+    "story.bark.villain_dust_king.enter.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achoo! Quiet, I'm ruling."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Апчхи! Не шуми, я правлю."
+          }
+        }
+      }
+    },
+    "story.bark.villain_dust_king.enter.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigh. Cleaning again?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ох. Опять уборка?"
+          }
+        }
+      }
+    },
+    "story.bark.villain_dust_king.enter.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hush. The dust is settling."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тише. Пыль ложится."
+          }
+        }
+      }
+    },
+    "story.bark.villain_dust_king.fail.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigh. Peace at last."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ох. Наконец-то тишина."
+          }
+        }
+      }
+    },
+    "story.bark.villain_dust_king.fail.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dust always comes back."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пыль всегда возвращается."
+          }
+        }
+      }
+    },
+    "story.bark.villain_dust_king.fail.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I didn't even get off my throne."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я даже с трона не вставал."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

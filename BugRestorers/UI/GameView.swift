@@ -888,6 +888,9 @@ struct GameScreen: View {
     @ObservedObject var session: GameSession
     @ObservedObject var bridge: GameSessionBridge
 
+    /// Round 14: the chapter's villain sits on the board of a campaign boss level (nil elsewhere / RC off).
+    private var bossVillain: String? { BossPresence.villain(for: controller.launch) }
+
     var body: some View {
         ZStack {
             // Review 9: the board sits on its painting's hall (blurred, darkened, vignette) instead of flat dark
@@ -923,11 +926,22 @@ struct GameScreen: View {
                 // own aspect (no empty bands inside its slot); "Cells left" hugs it (8 pt) and the board + strip
                 // block is centred in the spare height, so the leftover splits evenly instead of two dead bands.
                 VStack(spacing: 8) {
+                    // Round 14: on a boss level the hall's villain takes the place of "Cells left" - the row moves
+                    // above the board (same height, the board keeps its size) and shows the cells as his health.
+                    if let boss = bossVillain {
+                        BossPerchRow(villain: boss, left: session.board.grimeLeft, total: session.totalCells)
+                            .padding(.horizontal, 16)
+                    }
                     BoardView(controller: controller, session: session)
                         // The grid is the real board ("left/right" in tutorials): never mirror it in RTL.
                         .environment(\.layoutDirection, .leftToRight)
                         .aspectRatio(CGFloat(max(1, session.board.width)) / CGFloat(max(1, session.board.height)),
                                      contentMode: .fit)
+                        .overlay {
+                            if let boss = bossVillain {
+                                BossOnBoard(villain: boss, level: controller.launch.level.id, session: session)
+                            }
+                        }
                         .padding(.horizontal, 16)
                         .background(GameBoardStageGlow())
                         .overlay(alignment: .bottom) {
@@ -940,9 +954,11 @@ struct GameScreen: View {
                         }
                         .layoutPriority(-1)
                     // Review 8: "Cells left" + the cleaned bar under the board (the header overflowed in ru / uk / ar).
-                    CellsLeftStrip(left: session.board.grimeLeft, total: session.totalCells)
-                        .padding(.horizontal, 16)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if bossVillain == nil {
+                        CellsLeftStrip(left: session.board.grimeLeft, total: session.totalCells)
+                            .padding(.horizontal, 16)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .layoutPriority(-1)
@@ -969,7 +985,8 @@ struct GameScreen: View {
             // The play column stays inside the safe area (the background alone bleeds under it).
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
-            if controller.launch.isHardRestoration {
+            // The painted boss frame (boss_frame_*.png, BossPresence) replaces the code-drawn one once it is bundled.
+            if controller.launch.isHardRestoration && !BossPresence.hasFrameArt(for: controller.launch) {
                 HardLevelFrame(boss: controller.launch.isBoss)
                     .allowsHitTesting(false)
             }

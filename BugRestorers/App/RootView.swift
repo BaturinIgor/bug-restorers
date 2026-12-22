@@ -315,6 +315,8 @@ final class AppRouter: ObservableObject {
             default: return false
             }
         }
+        // Level 0: a beat that follows an event (hall opened, the boss gave up), not a level start.
+        guard n > 0 else { stackDidChange(); return }
         playCampaign(n)
     }
 
@@ -519,6 +521,7 @@ final class AppRouter: ObservableObject {
         case .pack: return Economy.shared.totalPendingPacks > 0 ? .packOpen : nil
         case .museumTaskReady: return nil   // the museum pulses the task button instead (no window)
         case .beat: return r.payload.flatMap { BeatID(rawValue: $0) }.map { .beat($0) }
+        case .story: return r.payload.flatMap { Story.eventBeat(id: $0) }.map { .story($0, 0) }
         case .parcel: return nil
         case .offer:
             guard let id = r.payload, let trigger = OfferTrigger(rawValue: id),

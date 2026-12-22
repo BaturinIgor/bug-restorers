@@ -90,6 +90,8 @@
 	<integer>4</integer>
 	<key>boss_mercy_levels</key>
 	<string>{"45":1,"325":1,"500":1}</string>
+	<key>boss_presence</key>
+	<true/>
 	<key>boss_tokens</key>
 	<integer>3</integer>
 	<key>combo_bonus_cap</key>
@@ -285,6 +287,8 @@
 	<key>species_bonus_enabled</key>
 	<true/>
 	<key>star_slip_hint_enabled</key>
+	<true/>
+	<key>story_chapters</key>
 	<true/>
 	<key>story_enabled</key>
 	<true/>

@@ -142,6 +142,8 @@ final class Badges: ObservableObject {
 
 enum PopupKind: String, CaseIterable {
     case unclaimedPurchase, dailyReward, eventEnding, offer, pack, featureUnlock, museumTaskReady, beat, boosterGift, parcel
+    /// A story beat that follows a win (Story.swift: the hall's villain gives up); payload = the beat id.
+    case story
 }
 
 struct PopupRequest: Identifiable, Equatable {
@@ -181,6 +183,7 @@ final class PopupQueue: ObservableObject {
         case .offer: return 4
         case .pack: return 10
         case .featureUnlock: return 11
+        case .story: return 9
         case .beat: return 12
         case .boosterGift: return 13
         case .museumTaskReady: return 14

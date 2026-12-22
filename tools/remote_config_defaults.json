@@ -1100,6 +1100,20 @@
       },
       "valueType": "JSON",
       "description": "Generated calendar: a 2-week seasonal main event (dig / board / merge) keeps the rotation pass of its pass weeks, so task keys always have a pass within 7 days"
+    },
+    "story_chapters": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the story follows the museum halls, one chapter and villain per hall (StoryChapters.swift); false = the 1.1.0 beats"
+    },
+    "boss_presence": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "valueType": "BOOLEAN",
+      "description": "Round 14: the hall villain sits on the board frame on boss levels with a health bar of the cells left (display only, rules unchanged)"
     }
   }
 }

@@ -114,6 +114,7 @@ final class AppBootstrap: ObservableObject {
         MuseumFame.shared.start()
         // Treats / ratings listen to CoreBus from launch (a win must not be missed before their first UI use).
         _ = SurpriseChest.shared
+        _ = StoryDirector.shared
         _ = ReviewPrompter.shared
         StoreService.shared.start()
         Passes.shared.start()
