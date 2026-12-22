@@ -801,6 +801,17 @@ final class SoundEngine {
             return v
         }
     }
+
+    // MARK: Perf probe (App/PerfProbe.swift)
+
+    /// `-nosound`: stops the engine outright, so a run without it can be compared with a normal one.
+    func probeStopEngine() {
+        players.forEach { $0.stop() }
+        musicPlayer?.stop()
+        engine.stop()
+    }
+
+    var probeEngineRunning: Bool { engine.isRunning }
 }
 
 // MARK: - v2 types (docs/10 4.4)

@@ -23,6 +23,9 @@ import SwiftUI
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
+/// Perf probe (`-nojuice`, App/PerfProbe.swift): the 1.1 effects of this file behave as under Reduce Motion.
+enum LiveJuice { static var off = false }
+
 // MARK: - Local flight targets
 
 /// Centre of the view marked `flightTarget(in:)`, in that named coordinate space.
@@ -282,7 +285,7 @@ final class RewardFlight: ObservableObject {
         guard anchors[c] != nil, onHome, !snapshotMode else { return }
         // Reduce Motion, or a system sheet / cover over the home screen (Hall of Fame, Greenhouse): no sprites,
         // sound or haptics behind it, only the counter hop.
-        if reduceMotion || covered {
+        if Juice.reduceMotion || covered || LiveJuice.off {
             hops[c, default: 0] += 1
             return
         }
@@ -502,7 +505,7 @@ struct MenuHop: ViewModifier {
     @State private var visible = false
 
     private var running: Bool {
-        active && visible && !decorPaused && !reduceMotion && scenePhase == .active && !SnapshotMode.isActive
+        active && visible && !decorPaused && !reduceMotion && scenePhase == .active && !SnapshotMode.isActive && !LiveJuice.off
     }
 
     func body(content: Content) -> some View {
@@ -550,7 +553,7 @@ struct RestoreWave: View, Animatable {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             let band = max(24, w * 0.38)
-            let live = !reduceMotion && progress > 0.001 && progress < 0.999
+            let live = !reduceMotion && !LiveJuice.off && progress > 0.001 && progress < 0.999
             if live {
                 ZStack(alignment: .topLeading) {
                     LinearGradient(colors: [Color(hex: "#FFD36B").opacity(0), Color(hex: "#FFD36B").opacity(0.55),

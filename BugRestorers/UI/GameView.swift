@@ -183,6 +183,7 @@ final class GameController: ObservableObject {
     func start() {
         guard !started else { return }
         started = true
+        if PerfFlags.enabled { PerfHooks.gameStarted(self) }
         session.start()
         if launch.startWithHint { hintMove = session.hint() }
         refreshTutorial()
