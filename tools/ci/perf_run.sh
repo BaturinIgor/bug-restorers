@@ -16,7 +16,7 @@ MODE=${1:-perf}
 SIM=${PERF_SIM:?PERF_SIM is not set}
 APP=${PERF_APP:?PERF_APP is not set}
 BID=${BUNDLE_ID:?BUNDLE_ID is not set}
-ROUNDS=${PERF_ROUNDS:-3}
+ROUNDS=${PERF_ROUNDS:-3}   # 0: only the check runs
 VARIANTS=${PERF_VARIANTS:-"base nojuice mute nosound nodecor"}
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${RUNNER_TEMP:-/tmp}/perf-out"
@@ -150,12 +150,14 @@ if [ "$MODE" = perf ]; then
   fi
   run_once check_1 "reward_flight:8,win_boss:8"
   run_once check_2 "level_regular:10,shop:6"
-  for round in $(seq 1 "$ROUNDS"); do
+  round=1
+  while [ "$round" -le "$ROUNDS" ]; do
     for v in $VARIANTS; do
       # shellcheck disable=SC2046
       run_once "${v}_${round}" 0 $(flags_for "$v")
     done
     [ "$round" = 1 ] && publish_wip "round 1"
+    round=$((round + 1))
   done
   collect_crashes
   python3 "$ROOT/tools/perf_report.py" "$OUT" --sha "${GITHUB_SHA:-}" --run "${GITHUB_RUN_NUMBER:-}" \
@@ -164,7 +166,7 @@ if [ "$MODE" = perf ]; then
   [ -n "${GITHUB_STEP_SUMMARY:-}" ] && head -c 900000 "$OUT/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
   ls "$OUT/runs" | wc -l
   # At least the base variant must have produced numbers.
-  ls "$OUT/runs"/base_*.json >/dev/null 2>&1 || { echo "::error::no base results"; exit 1; }
+  [ "$ROUNDS" = 0 ] || ls "$OUT/runs"/base_*.json >/dev/null 2>&1 || { echo "::error::no base results"; exit 1; }
 else
   command -v ffmpeg >/dev/null || brew install ffmpeg >/dev/null 2>&1 || echo "::warning::ffmpeg is not available"
   xcrun simctl terminate "$SIM" "$BID" >/dev/null 2>&1 || true

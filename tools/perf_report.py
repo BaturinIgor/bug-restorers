@@ -235,14 +235,19 @@ THREAD = re.compile(r"^\s+(?P<count>\d+)\s+Thread_(?P<id>\S+)(?P<rest>.*)$")
 
 
 # A waiting leaf under one of these frames is not rest: the main thread is blocked until the renderer answers.
-WAIT_MARKERS = (("MTLSimDriver", "ждёт Metal симулятора (XPC к видеокарте хоста)"),
+WAIT_MARKERS = (("wait_image_queue", "RenderBox ждёт свободную поверхность: слой Canvas/эффектов перерисовывается "
+                                     "быстрее, чем отрисовка забирает кадры"),
+                ("MTLSimDriver", "ждёт Metal симулятора (XPC к видеокарте хоста)"),
                 ("waitUntilScheduled", "ждёт Metal симулятора (XPC к видеокарте хоста)"),
                 ("waitUntilCompleted", "ждёт Metal симулятора (XPC к видеокарте хоста)"),
                 ("IOSurface", "ждёт IOSurface (XPC)"),
                 ("CA::Transaction::commit", "ждёт сервер отрисовки (commit CoreAnimation)"),
                 ("xpc_connection_send_message_with_reply_sync", "ждёт ответа XPC"))
 # What the system was doing in a busy sample: the first match, looked up from the leaf towards the root.
-SYSTEM_MARKERS = (("MTLSimDriver", "Metal симулятора"), ("RB::", "RenderBox: Canvas и эффекты SwiftUI"),
+SYSTEM_MARKERS = (("MTLSimDriver", "Metal симулятора"),
+                  ("TextureCache", "RenderBox: перевод картинок в текстуры"),
+                  ("RBMakeCachedImageTexture", "RenderBox: перевод картинок в текстуры"),
+                  ("RB::", "RenderBox: Canvas и эффекты SwiftUI"), ("RBLayer", "RenderBox: Canvas и эффекты SwiftUI"),
                   ("SKView", "SpriteKit"), ("SKScene", "SpriteKit"), ("SKC", "SpriteKit"), ("CI::", "CoreImage: фильтры"),
                   ("JSONDecoder", "разбор JSON"), ("Decodable.init", "разбор JSON"),
                   ("DisplayList.ViewUpdater", "SwiftUI: обновление слоёв из DisplayList"),

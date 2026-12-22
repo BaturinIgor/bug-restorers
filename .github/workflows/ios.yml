@@ -33,6 +33,10 @@ on:
         description: "screens: only these screens, comma-separated (empty = all)"
         required: false
         default: ""
+      perf_rounds:
+        description: "perf: measured rounds per variant (empty = 3; 0 = only the check runs: screenshots and call graphs, about 25 min)"
+        required: false
+        default: ""
 
 concurrency:
   group: ios-${{ github.ref }}-${{ inputs.mode }}-${{ inputs.sizes }}
@@ -158,6 +162,7 @@ jobs:
         if: inputs.mode == 'perf' || inputs.mode == 'motion'
         env:
           PERF_PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          PERF_ROUNDS: ${{ inputs.perf_rounds }}
         run: |
           set -o pipefail
           bash tools/ci/perf_run.sh "${{ inputs.mode }}" 2>&1 | tee "$RUNNER_TEMP/perf_run.log"
@@ -173,7 +178,9 @@ jobs:
           # History is kept (one folder per run) so rounds can be compared; `latest` is the newest run.
           git clone -q --depth 1 --branch "$B" "$URL" pub 2>/dev/null || { mkdir pub && git -C pub init -q -b "$B"; }
           D="runs/$(date -u +%Y%m%d)-${{ github.run_number }}-${GITHUB_SHA:0:7}"
-          mkdir -p "pub/$D" && cp -R perf-out/. "pub/$D/" && rm -rf pub/latest && cp -R "pub/$D" pub/latest
+          # A check-only perf run (perf_rounds=0) has no medians: it never replaces `latest`.
+          L=latest; [ "${{ inputs.mode }}" = perf ] && [ "${{ inputs.perf_rounds }}" = 0 ] && L=latest-check
+          mkdir -p "pub/$D" && cp -R perf-out/. "pub/$D/" && rm -rf "pub/$L" && cp -R "pub/$D" "pub/$L"
           cd pub && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$B run ${{ github.run_number }} (${{ github.sha }}, ${{ github.ref_name }})"
           git push -q "$URL" "HEAD:$B"
