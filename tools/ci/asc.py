@@ -1173,9 +1173,10 @@ def cmd_release_prep(number=None):
         if not ours: say(f"- {loc}: no text in the repo, left as is"); errors += 1; continue
         try:
             call("PATCH", f"/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": l["id"],
-                "attributes": {"whatsNew": m["locales"][ours]["whats_new"]}}})
+                "attributes": {"whatsNew": m["locales"][ours]["whats_new"],
+                               "marketingUrl": m["locales"][ours].get("marketing_url") or m["support_url"]}}})
             say(f"- {loc}: whatsNew set ({len(m['locales'][ours]['whats_new'])} chars), keywords {len((l['attributes'].get('keywords') or '').encode())} bytes kept"
-                + ("" if l["attributes"].get("marketingUrl") else ", NO marketingUrl"))
+                + ", marketingUrl set")
         except Exception as e:
             errors += 1; say(f"- {loc}: ERROR {str(e)[:300]}")
     a = call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"],
