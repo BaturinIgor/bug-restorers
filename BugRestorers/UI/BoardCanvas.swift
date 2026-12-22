@@ -191,13 +191,21 @@ enum BoardRenderer {
                 let r = snap.artRegion
                 let full = CGRect(x: -r.minX / r.width * bw, y: -r.minY / r.height * bh,
                                   width: bw / r.width, height: bh / r.height)
-                ctx.drawLayer { l in
-                    l.clip(to: clip)
-                    if snap.dusty {
-                        if !snap.artPreDusted { l.addFilter(.saturation(0.3)) }
+                if snap.dusty && !snap.artPreDusted {
+                    // Only the live saturation filter needs an off-screen layer.
+                    ctx.drawLayer { l in
+                        l.clip(to: clip)
+                        l.addFilter(.saturation(0.3))
                         l.opacity = 0.85
+                        l.draw(Image(decorative: art, scale: 1), in: full)
                     }
-                    l.draw(Image(decorative: art, scale: 1), in: full)
+                } else {
+                    // One clipped image draw on a copy of the context: no off-screen layer on every frame of a
+                    // move (round 15 perf: this layer was the board's 24-27 fps in the simulator).
+                    var c = ctx
+                    c.clip(to: clip)
+                    if snap.dusty { c.opacity = 0.85 }
+                    c.draw(Image(decorative: art, scale: 1), in: full)
                 }
             }
         }

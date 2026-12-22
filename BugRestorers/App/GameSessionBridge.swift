@@ -272,10 +272,10 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
     // MARK: GameSessionDelegate
 
     func gameSessionDidStart(_ session: GameSession) {
-        Analytics.log(.levelStart(level: key, attempt: launch.attempt, isHard: launch.level.difficulty,
+        Analytics.log(.levelStart(level: key, attempt: attemptNow, isHard: launch.level.difficulty,
                                   boostersPreselected: launch.preselected.map(\.rawValue), source: launch.source))
         if launch.isBoss {
-            Analytics.log(.bossStart(level: key, attempt: launch.attempt, boosters: boostersCSV, mercy: launch.pre.mercy))
+            Analytics.log(.bossStart(level: key, attempt: attemptNow, boosters: boostersCSV, mercy: launch.pre.mercy))
         }
         SoundEngine.shared.setMusicTheme(launch.isHardRestoration ? .hard : .normal)
         if launch.context == .tutorial {
@@ -307,17 +307,17 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
         case .tutorial, .campaign:
             let lv = launch.level
             if session.netTriggered { Economy.shared.consumeNet(level: lv.id) }
-            let r = Economy.shared.completeLevel(level: lv.id, stars: stars, attempt: launch.attempt,
+            let r = Economy.shared.completeLevel(level: lv.id, stars: stars, attempt: attemptNow,
                                                  durationSec: session.durationSec, hardness: lv.difficulty,
                                                  options: launch.options)
             winResult = r
-            Analytics.log(.levelComplete(level: lv.id, attempt: launch.attempt, stars: r.stars, moves: session.moves,
+            Analytics.log(.levelComplete(level: lv.id, attempt: attemptNow, stars: r.stars, moves: session.moves,
                                          par: session.par, durationSec: session.durationSec,
                                          chargesLeft: session.chargesLeft,
                                          boostersUsed: boostersUsedInLevel + launch.preselected.count,
                                          continuesUsed: session.continuesUsed, coinsEarned: r.levelCoins))
             if launch.isBoss {
-                Analytics.log(.bossWin(level: lv.id, attempt: launch.attempt, boosters: boostersCSV, mercy: launch.pre.mercy))
+                Analytics.log(.bossWin(level: lv.id, attempt: attemptNow, boosters: boostersCSV, mercy: launch.pre.mercy))
             }
             if Economy.shared.recordPaintingFragment(paintingId: lv.paintingId, fragment: lv.fragment) {
                 completedPainting = launch.painting
@@ -364,7 +364,7 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
     func gameSessionDidFail(_ session: GameSession) {
         SoundEngine.shared.play(.fail)
         Haptics.shared.warning()
-        Analytics.log(.levelFail(level: key, attempt: launch.attempt, moves: session.moves,
+        Analytics.log(.levelFail(level: key, attempt: attemptNow, moves: session.moves,
                                  cellsLeft: session.cellsLeft, durationSec: session.durationSec))
     }
 
@@ -429,8 +429,15 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
     func useXRay(_ session: GameSession, pay: BoosterPayment? = nil) -> XRayOutcome {
         let rc = RemoteConfigService.shared
         guard let r = session.xray(count: max(1, rc.int(.xrayMoves)), nodeLimit: max(10_000, rc.int(.xrayNodeLimit))) else {
-            if let h = session.hint() { return .plainHint(h) }
-            return .failure
+            guard let h = session.hint() else { return .failure }
+            // The x-ray itself is not charged, but the plain hint costs what it always costs when the player has
+            // a magnifier in stock: on bosses 460 / 540 / 660 / 980 the solver always ran out, and a long press
+            // was an endless free hint (round 15).
+            if Economy.shared.boosterCount(.magnifier) > 0 {
+                _ = charge(.magnifier, session, pay: .stock)
+                Analytics.log(.hintUsed(level: key, moveIndex: session.moves))
+            }
+            return .plainHint(h)
         }
         guard charge(.xray, session, pay: pay) else { return .failure }
         return .result(r)
@@ -519,7 +526,7 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
         Economy.shared.clearPendingAttempt()
         if let plan = launch.tryOn { Showcase.shared.endTryOn(plan, won: false, stars: 0, nextAction: "give_up") }
         if launch.isBoss {
-            Analytics.log(.bossFail(level: key, attempt: launch.attempt, boosters: boostersCSV, mercy: launch.pre.mercy))
+            Analytics.log(.bossFail(level: key, attempt: attemptNow, boosters: boostersCSV, mercy: launch.pre.mercy))
         }
         SoundEngine.shared.setMusicTheme(.normal)
         guard launch.context != .tutorial else { return }
@@ -543,8 +550,19 @@ final class GameSessionBridge: ObservableObject, GameSessionDelegate {
         launch.context != .tutorial && !launch.freeAttempt && launch.tryOn == nil && session.moves > 0
     }
 
+    /// Restarts made after at least one move: each is one more attempt, so a level scouted and restarted from
+    /// the pause menu is no longer a "first try" win (streak, daily task, analytics). Round 15, speedrunner.
+    private(set) var restartsAfterMoves = 0
+    var attemptNow: Int { GameSessionBridge.attempt(launch: launch.attempt, restartsAfterMoves: restartsAfterMoves) }
+    nonisolated static func attempt(launch: Int, restartsAfterMoves: Int) -> Int { launch + max(0, restartsAfterMoves) }
+
     func restart(_ session: GameSession) {
         Analytics.log(.levelRestart(level: key, moves: session.moves))
+        if session.moves > 0, launch.context != .tutorial, launch.tryOn == nil {
+            restartsAfterMoves += 1
+            let level = key
+            Economy.shared.store.update { s in s.levelAttempts[level, default: 0] += 1 }
+        }
         session.restart()
     }
 

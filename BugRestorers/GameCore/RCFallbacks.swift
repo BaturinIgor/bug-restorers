@@ -150,7 +150,7 @@ enum RCFallbacks {
         "segments": #"{"lapsed_days":14,"minnow_max":10,"dolphin_max":50}"#,
         "shop_reveal_levels": #"{"packs":10,"gems":25,"vip_passes":40}"#,
         "shop_tab_max_items": #"8"#,
-        "showcase": #"{"hero_rotation_days":14,"prices":{"legendary":{"gems":900,"blestki":1500},"epic":{"gems":400,"blestki":600},"frame":{"gems":300,"blestki":500},"pedestal":{"gems":250,"blestki":400}},"set_rest_discount":0.2,"archive_after_days":60,"tryon_daily_max":3,"tryon_per_item_hours":24,"blestki_from_level":10,"gems_from_level":25,"launch_date":"2027-03-01"}"#,
+        "showcase": #"{"hero_rotation_days":14,"prices":{"legendary":{"gems":900,"blestki":1500},"epic":{"gems":400,"blestki":600},"frame":{"gems":300,"blestki":500},"pedestal":{"gems":250,"blestki":400}},"set_rest_discount":0.2,"archive_after_days":60,"tryon_daily_max":3,"tryon_per_item_hours":24,"blestki_from_level":10,"gems_from_level":25,"launch_date":"2026-12-12"}"#,
         "skin_prices": #"{"rare":150,"rare_coins":2500,"epic":400,"legendary":900}"#,
         "skin_shop_rotation": #"{"rare":2,"epic":1}"#,
         "species_bonus_enabled": #"true"#,

@@ -446,10 +446,7 @@ final class AppRouter: ObservableObject {
             pendingChallenge = nil
             enqueue(.photoChallenge(link))
         }
-        if let key = pendingEventLink {
-            pendingEventLink = nil
-            openEventLink(key)
-        }
+        takePendingEventLink()
     }
 
     /// Closes the game. After a win: painting complete, then one beat / popup, then packs.
@@ -460,6 +457,7 @@ final class AppRouter: ObservableObject {
             overlays = suspended
         }
         suspended = []
+        defer { if route == .home { takePendingEventLink() } }
 
         var after: [Overlay] = []
         if won, let f = finished {
@@ -571,7 +569,12 @@ final class AppRouter: ObservableObject {
         withAnimation(.easeInOut(duration: 0.6)) { route = next }
         if next == .home {
             startGameCenterIfNeeded()
-            homeAutoPopups()
+            // A link from an App Store event card wins over the automatic popup of the session start.
+            if pendingEventLink != nil { takePendingEventLink() } else { homeAutoPopups() }
+            if let link = pendingChallenge {
+                pendingChallenge = nil
+                enqueue(.photoChallenge(link))
+            }
         }
     }
 
@@ -612,7 +615,7 @@ final class AppRouter: ObservableObject {
     /// Photo challenge links: `https://bugrestorers.app/r/#<payload>` (Universal Link) or the custom scheme.
     func handleURL(_ url: URL) {
         if let key = AppRouter.eventLinkKey(url) {
-            if route == .home { openEventLink(key) } else { pendingEventLink = key }
+            openEventLink(key)
             return
         }
         guard PhotoChallenge.from(url: url) != nil else { return }
@@ -632,14 +635,27 @@ final class AppRouter: ObservableObject {
         return url.pathComponents.first { $0 != "/" }?.lowercased() ?? ""
     }
 
-    /// Players who have not unlocked Events yet simply land on home: nothing locked is opened.
+    /// Opens what the link asked for, or keeps it for later. A link is never dropped: one that arrives during the
+    /// splash, the tutorial or a level waits in `pendingEventLink` and is taken by `takePendingEventLink()` when
+    /// home is on screen (round 15 QA: the cold start from an App Store event card lost it).
     func openEventLink(_ key: String) {
-        guard FeatureGate.shared.isRevealed(.events), game == nil else { return }
+        guard route == .home, game == nil else { pendingEventLink = key; return }
+        guard FeatureGate.shared.isRevealed(.events) else {
+            // Events open later in the game: say when, instead of doing nothing.
+            showToast(L("tab.events") + ": " + LF("museum.hall_opens_at", FeatureGate.shared.revealLevel(.events)))
+            return
+        }
         homeTab = .events
         let active = LiveEvents.shared.activeEvents
         if !key.isEmpty, let e = active.first(where: { $0.id == key }) ?? active.first(where: { $0.kind?.rawValue == key }) {
             enqueue(.event(e.id))
         }
+    }
+
+    func takePendingEventLink() {
+        guard route == .home, game == nil, let key = pendingEventLink else { return }
+        pendingEventLink = nil
+        openEventLink(key)
     }
 }
 

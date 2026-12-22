@@ -26138,7 +26138,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Предложение"
+            "value": "Акция"
           }
         },
         "ar": {
@@ -26168,7 +26168,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penawaran"
+            "value": "Promo"
           }
         },
         "it": {
@@ -26192,7 +26192,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aanbieding"
+            "value": "Aanbod"
           }
         },
         "pl": {
@@ -26210,7 +26210,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erbjudande"
+            "value": "Kampanj"
           }
         },
         "th": {
@@ -26228,7 +26228,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пропозиція"
+            "value": "Акція"
           }
         },
         "vi": {
@@ -99978,7 +99978,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Безкоштовна пробна версія (днів: %ld)"
+            "value": "Спробувати безкоштовно: %ld дн."
           }
         },
         "vi": {
@@ -157007,121 +157007,121 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The sunlight looked so bright that visitors peeked behind the canvas for a lamp."
+            "value": "Kuindzhi left out small details on purpose, so the sunlight in the grove looks dazzling."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Солнечный свет казался таким ярким, что зрители заглядывали за холст в поисках лампы."
+            "value": "Куинджи нарочно убрал мелкие детали, чтобы солнечный свет в роще казался ослепительным."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بدا ضوء الشمس ساطعًا جدًا حتى إن الزوار نظروا خلف اللوحة بحثًا عن مصباح."
+            "value": "تعمّد كويندجي حذف التفاصيل الصغيرة ليبدو ضوء الشمس في البستان مبهرًا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Sonnenlicht wirkte so hell, dass Besucher hinter der Leinwand nach einer Lampe suchten."
+            "value": "Kuindschi ließ kleine Details absichtlich weg, damit das Sonnenlicht im Hain blendend wirkt."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La luz parecía tan intensa que la gente miraba detrás del lienzo buscando una lámpara."
+            "value": "Kuindzhi omitió a propósito los detalles pequeños para que la luz del bosque pareciera deslumbrante."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La lumière semblait si vive que les visiteurs cherchaient une lampe derrière la toile."
+            "value": "Kouïndji a volontairement supprimé les petits détails pour que la lumière du bosquet paraisse éblouissante."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinar mataharinya tampak begitu terang hingga pengunjung mengintip ke balik kanvas mencari lampu."
+            "value": "Kuindzhi sengaja menghilangkan detail kecil agar cahaya matahari di hutan tampak menyilaukan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La luce sembrava così viva che i visitatori guardavano dietro la tela cercando una lampada."
+            "value": "Kuindži tralasciò apposta i piccoli dettagli, così la luce del boschetto sembra abbagliante."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "日差しがあまりに明るく、人々はランプを探してキャンバスの裏をのぞきました。"
+            "value": "クインジは細部をあえて省き、林の日差しをまぶしく見せました。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "햇빛이 너무 밝아서 사람들은 램프가 있나 캔버스 뒤를 들여다봤어요."
+            "value": "쿠인지는 작은 세부를 일부러 생략해 숲의 햇빛이 눈부시게 보이도록 했습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Het zonlicht leek zo fel dat bezoekers achter het doek naar een lamp zochten."
+            "value": "Koeindzji liet kleine details bewust weg, zodat het zonlicht in het bos verblindend lijkt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Światło słońca wyglądało tak jasno, że widzowie zaglądali za płótno, szukając lampy."
+            "value": "Kuindży celowo pominął drobne szczegóły, by światło słońca w gaju wydawało się oślepiające."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A luz do sol parecia tão forte que o público espiava atrás da tela procurando uma lâmpada."
+            "value": "Kuindzhi deixou de fora os pequenos detalhes de propósito, para a luz do bosque parecer ofuscante."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solljuset såg så starkt ut att besökare tittade bakom duken efter en lampa."
+            "value": "Kuindzji utelämnade smådetaljer med flit, så att solljuset i dungen ser bländande ut."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แสงแดดดูสว่างมากจนผู้ชมแอบมองหลังผ้าใบเพื่อหาโคมไฟ"
+            "value": "คูอินจีจงใจตัดรายละเอียดเล็กๆ ออก เพื่อให้แสงแดดในป่าดูเจิดจ้า"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Güneş ışığı öyle parlak görünüyordu ki ziyaretçiler lamba var mı diye tuvalin arkasına baktı."
+            "value": "Kuinci küçük ayrıntıları bilerek atladı; böylece korudaki güneş ışığı göz kamaştırıyor."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сонячне світло здавалося таким яскравим, що глядачі зазирали за полотно, шукаючи лампу."
+            "value": "Куїнджі навмисне прибрав дрібні деталі, щоб сонячне світло в гаю здавалося сліпучим."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ánh nắng trông sáng đến mức khách xem ngó ra sau tấm toan để tìm đèn."
+            "value": "Kuindzhi cố ý bỏ các chi tiết nhỏ để ánh nắng trong rừng bạch dương trông chói lòa."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "画中的阳光太亮了，观众甚至跑到画布后面找灯。"
+            "value": "库因芝故意省去细节，让林中的阳光显得格外耀眼。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "畫中的陽光太亮了，觀眾甚至跑到畫布後面找燈。"
+            "value": "庫因芝故意省去細節，讓林中的陽光顯得格外耀眼。"
           }
         }
       }
@@ -158132,121 +158132,121 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surikov searched for years for the boyarynya's face and found it in his own aunt."
+            "value": "Surikov searched for the boyarynya's face for years and found it in an Old Believer woman from the Urals."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Суриков годами искал лицо для боярыни и нашёл его у своей тётки."
+            "value": "Суриков годами искал лицо для боярыни и нашёл его у староверки с Урала."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بحث سوريكوف سنوات عن وجه النبيلة ووجده في عمته."
+            "value": "بحث سوريكوف سنوات عن وجه النبيلة ووجده لدى امرأة من المؤمنين القدامى من الأورال."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surikow suchte jahrelang nach dem Gesicht der Bojarin und fand es bei seiner Tante."
+            "value": "Surikow suchte jahrelang das Gesicht der Bojarin und fand es bei einer Altgläubigen aus dem Ural."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Súrikov buscó durante años el rostro de la boyarina y lo halló en su propia tía."
+            "value": "Súrikov buscó durante años el rostro de la boyarda y lo halló en una vieja creyente de los Urales."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sourikov a cherché le visage de la boyarine pendant des années et l'a trouvé chez sa propre tante."
+            "value": "Sourikov a cherché des années le visage de la boyarde et l'a trouvé chez une vieille-croyante de l'Oural."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surikov bertahun-tahun mencari wajah sang bangsawati dan menemukannya pada bibinya sendiri."
+            "value": "Surikov bertahun-tahun mencari wajah sang boyarina dan menemukannya pada seorang perempuan Penganut Lama dari Ural."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surikov cercò per anni il volto della boiarda e lo trovò in sua zia."
+            "value": "Surikov cercò per anni il volto della boiarda e lo trovò in una vecchia credente degli Urali."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スリコフは何年も夫人の顔を探し、自分のおばに見つけました。"
+            "value": "スリコフは貴婦人の顔を何年も探し、ウラル地方の古儀式派の女性に見つけました。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "수리코프는 여러 해 동안 귀족 부인의 얼굴을 찾다가 자기 이모에게서 찾았어요."
+            "value": "수리코프는 귀부인의 얼굴을 몇 년이나 찾다가 우랄 지방의 구교도 여성에게서 발견했습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soerikov zocht jarenlang naar het gezicht van de bojarin en vond het bij zijn eigen tante."
+            "value": "Soerikov zocht jarenlang naar het gezicht van de bojarin en vond het bij een oudgelovige vrouw uit de Oeral."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surikow latami szukał twarzy bojaryni i znalazł ją u własnej ciotki."
+            "value": "Surikow latami szukał twarzy bojarzyni i znalazł ją u staroobrzędowczyni z Uralu."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surikov procurou por anos o rosto da boiarda e o encontrou na própria tia."
+            "value": "Surikov procurou por anos o rosto da boiarda e o encontrou em uma velha crente dos Urais."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surikov sökte i åratal efter bojarinnans ansikte och fann det hos sin egen faster."
+            "value": "Surikov letade i åratal efter bojarinnans ansikte och fann det hos en gammaltroende kvinna från Ural."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ซูรีคอฟตามหาใบหน้าของคุณหญิงอยู่หลายปี และพบในตัวป้าของเขาเอง"
+            "value": "ซูริคอฟตามหาใบหน้าของสตรีสูงศักดิ์อยู่หลายปี และพบในหญิงผู้นับถือนิกายเก่าจากเทือกเขาอูราล"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surikov boyarinanın yüzünü yıllarca aradı ve onu kendi teyzesinde buldu."
+            "value": "Surikov, boyar kadının yüzünü yıllarca aradı ve onu Urallı bir Eski İnanan kadında buldu."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Суриков роками шукав обличчя для боярині й знайшов його у своєї тітки."
+            "value": "Суриков роками шукав обличчя для боярині й знайшов його у старовірки з Уралу."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surikov mất nhiều năm tìm gương mặt cho bà quý tộc và tìm thấy nó ở chính dì mình."
+            "value": "Surikov tìm gương mặt nữ quý tộc suốt nhiều năm và thấy nó ở một phụ nữ Cựu tín đồ vùng Ural."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "苏里科夫找了好几年女贵族的脸，最后在自己的姑妈身上找到了。"
+            "value": "苏里科夫为女贵族的面孔寻找多年，最终在一位乌拉尔的旧礼仪派女信徒身上找到了。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "蘇里科夫找了好幾年女貴族的臉，最後在自己的姑媽身上找到了。"
+            "value": "蘇里科夫為女貴族的面孔尋找多年，最終在一位烏拉爾的舊禮儀派女信徒身上找到了。"
           }
         }
       }

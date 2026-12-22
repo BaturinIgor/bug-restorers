@@ -419,4 +419,11 @@ final class LiveOpsR14Tests: XCTestCase {
         XCTAssertNil(AppRouter.eventLinkKey(URL(string: "bugrestorers://shop")!))
         XCTAssertNil(AppRouter.eventLinkKey(URL(string: "https://bugrestorers.app/r/#abc")!))
     }
+
+    /// A restart after a move is one more attempt: no "first try" win after scouting the level.
+    func testRestartCountsAsAttempt() {
+        XCTAssertEqual(GameSessionBridge.attempt(launch: 1, restartsAfterMoves: 0), 1)
+        XCTAssertEqual(GameSessionBridge.attempt(launch: 1, restartsAfterMoves: 2), 3)
+        XCTAssertEqual(GameSessionBridge.attempt(launch: 4, restartsAfterMoves: -1), 4)
+    }
 }

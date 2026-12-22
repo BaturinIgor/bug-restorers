@@ -827,7 +827,8 @@ struct GoldenTasksGrid: View {
                 .foregroundColor(Theme.goldLight)
                 .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(hall.tasks) { task in
                     tile(task)

@@ -408,9 +408,16 @@ struct PackOpenView: View {
             ZStack {
                 // Review 11: rarity glow behind the revealed card (SoftGlow tinted by rarity, stronger for 4-5 stars).
                 if flipped {
-                    SoftGlow(color: rarityColor)
-                        .frame(width: item.card.rarity >= 4 ? 400 : 320, height: item.card.rarity >= 4 ? 400 : 320)
-                        .opacity(item.card.rarity >= 4 ? 0.95 : (item.card.rarity >= 3 ? 0.6 : 0.35))
+                    // The glow takes no room in the layout: as a 400 pt frame it was wider than an iPhone SE
+                    // and pushed the close button and "Show all" off the screen (round 15).
+                    Color.clear
+                        .frame(width: cardW, height: cardW)
+                        .overlay {
+                            SoftGlow(color: rarityColor)
+                                .frame(width: item.card.rarity >= 4 ? 400 : 320, height: item.card.rarity >= 4 ? 400 : 320)
+                                .opacity(item.card.rarity >= 4 ? 0.95 : (item.card.rarity >= 3 ? 0.6 : 0.35))
+                        }
+                        .allowsHitTesting(false)
                         .transition(.opacity)
                 }
                 CardBack(width: cardW)

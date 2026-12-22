@@ -640,23 +640,24 @@ struct ShowcaseItemBody: View {
 struct SkinSlotsList: View {
     let skin: SkinDef
 
-    private var rows: [(String, String)] {
-        var out: [(String, String)] = [("paintbrush.fill", "skin.slot.look")]
-        if skin.slots.run != nil { out.append(("figure.run", "skin.slot.run")) }
-        if skin.slots.bite != nil { out.append(("mouth.fill", "skin.slot.bite")) }
-        if skin.slots.trail != nil { out.append(("scribble.variable", "skin.slot.trail")) }
-        if skin.slots.sfx != nil { out.append(("music.note", "skin.slot.sfx")) }
-        if skin.slots.feast != nil { out.append(("sparkles", "skin.slot.feast")) }
-        if skin.slots.idle != nil { out.append(("zzz", "skin.slot.idle")) }
-        return out
-    }
-
     var body: some View {
+        // The same painted medals as on the reveal screen (round 15: this list showed four SF Symbols on a
+        // screen that sells a 900-gem outfit).
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
-            ForEach(rows, id: \.1) { row in
-                Label { Text(L(row.1)) } icon: { PaintedGlyph(systemName: row.0) }
-                    .font(Theme.font(13, .bold))
-                    .foregroundColor(Theme.ink)
+            ForEach(ShowcasePerk.all(for: skin)) { p in
+                HStack(spacing: 5) {
+                    if UIKitArt.has(p.art) {
+                        KitImage(name: p.art).frame(width: 20, height: 20)
+                    } else {
+                        KitStar(kind: .gold, size: 16)
+                    }
+                    Text(L(p.key))
+                        .font(Theme.font(13, .bold))
+                        .foregroundColor(Theme.ink)
+                        .labelLines(L(p.key), 2, minScale: 0.92)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }

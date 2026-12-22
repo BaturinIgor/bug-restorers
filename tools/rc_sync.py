@@ -136,7 +136,7 @@ V2 = {
     'ads_inter_min_session': (N, '2', 'No interstitial in session 1'),
     'blestki_sources': (J, '{"gold_frame":2,"boss_first_win":5,"room_done":10,"masterpiece_done":10}', 'Blestki for mastery'),
     'museum_room_done_reward': (J, '{"coins":300,"gems":10,"blestki":25,"packs":{"rare":1},"bonus_every":3,"bonus":{"packs":{"gold":1}}}', 'Hall open reward (round 14: was 10 blestki + a common pack); every bonus_every-th hall (by its position) adds "bonus"'),
-    'showcase': (J, '{"hero_rotation_days":14,"prices":{"legendary":{"gems":900,"blestki":1500},"epic":{"gems":400,"blestki":600},"frame":{"gems":300,"blestki":500},"pedestal":{"gems":250,"blestki":400}},"set_rest_discount":0.2,"archive_after_days":60,"tryon_daily_max":3,"tryon_per_item_hours":24,"blestki_from_level":10,"gems_from_level":25,"launch_date":"2027-03-01"}',
+    'showcase': (J, '{"hero_rotation_days":14,"prices":{"legendary":{"gems":900,"blestki":1500},"epic":{"gems":400,"blestki":600},"frame":{"gems":300,"blestki":500},"pedestal":{"gems":250,"blestki":400}},"set_rest_discount":0.2,"archive_after_days":60,"tryon_daily_max":3,"tryon_per_item_hours":24,"blestki_from_level":10,"gems_from_level":25,"launch_date":"2026-12-12"}',
                  'Legends showcase'),
     'golden_hall': (J, '{"enabled":true,"gold_frames_required":12,"tasks_blestki":[100,150,200,200,250,300],"tasks_gems":[60,90,120,120,150,180],"slots":12,"expansion_prices":{"blestki":[250,400],"gems":[150,240]},"complete_reward":{"packs":{"gold":1},"title":"golden_keeper"}}',
                     'Golden Hall'),

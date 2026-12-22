@@ -58,7 +58,7 @@ final class Showcase: ObservableObject {
     /// Game launch (RC showcase.launch_date); content of month m appears at launch + m x 30 days.
     var launchDate: Date {
         ISODate.parse(cfg.string("launch_date", "") + "T00:00:00Z") ?? ISODate.parse(cfg.string("launch_date", ""))
-            ?? Date(timeIntervalSince1970: 1_803_859_200)   // 2027-03-01
+            ?? Date(timeIntervalSince1970: 1_797_033_600)   // 2026-12-12, the day 1.0 went live
     }
 
     /// Launch content (month 0) is always out, also in builds made before the launch date.
