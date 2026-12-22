@@ -487,7 +487,15 @@ enum EventArt {
     /// The theme's wide scene: the backdrop of the hero card of a themed event with no banner of its own
     /// (its own medallion is drawn on top).
     static func themeBackdropName(_ e: LiveEventDef) -> String? {
-        isWinter(e) ? first(["banner_winter_tale"]) : nil
+        if isWinter(e) { return first(["banner_winter_tale"]) }
+        // Any other theme sent by Remote Config ("lunar", "vernissage"): its painted scene `banner_<theme>`.
+        return e.theme.flatMap { safeThemeArt("banner_", $0) }
+    }
+
+    /// `prefix + theme` when the theme is a plain word and that art is bundled.
+    static func safeThemeArt(_ prefix: String, _ theme: String) -> String? {
+        guard !theme.isEmpty, theme.count <= 24, theme.allSatisfy({ $0.isLetter || $0 == "_" }) else { return nil }
+        return first([prefix + theme])
     }
 
     /// The hero of the Events tab: the first running event with a banner of its own, else the first one.
@@ -508,6 +516,7 @@ enum EventArt {
 
     static func backgroundName(_ e: LiveEventDef) -> String? {
         if isWinter(e) { return first(["bg_event_winter"]) }
+        if let t = e.theme, let own = safeThemeArt("bg_event_", t) { return own }
         switch e.kind {
         case .race: return first(["bg_race"])
         case .dig: return first(["bg_event_dig"])
