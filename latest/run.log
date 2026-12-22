@@ -1,121 +1,156 @@
 Monitoring boot status for iPhone 17 (2842ADE0-EA39-4B18-B79F-3874B9EB5ECE).
-[2026-12-21 22:47:45 +0000] Status=2, isTerminal=NO, Elapsed=00:31.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:27 seconds
-
-[2026-12-21 22:47:46 +0000] Status=2, isTerminal=NO, Elapsed=00:32.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:28 seconds
-
-[2026-12-21 22:47:47 +0000] Status=2, isTerminal=NO, Elapsed=00:33.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:29 seconds
-
-[2026-12-21 22:47:48 +0000] Status=2, isTerminal=NO, Elapsed=00:34.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:30 seconds
-
-[2026-12-21 22:47:50 +0000] Status=2, isTerminal=NO, Elapsed=00:35.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:31 seconds
-
-[2026-12-21 22:47:50 +0000] Status=2, isTerminal=NO, Elapsed=00:36.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:32 seconds
-
-[2026-12-21 22:47:51 +0000] Status=2, isTerminal=NO, Elapsed=00:37.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:33 seconds
-
-[2026-12-21 22:47:52 +0000] Status=2, isTerminal=NO, Elapsed=00:38.
+[2026-12-22 02:40:47 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:34 seconds
 
-[2026-12-21 22:47:53 +0000] Status=2, isTerminal=NO, Elapsed=00:39.
+[2026-12-22 02:40:48 +0000] Status=2, isTerminal=NO, Elapsed=00:42.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:35 seconds
 
-[2026-12-21 22:47:55 +0000] Status=2, isTerminal=NO, Elapsed=00:40.
+[2026-12-22 02:40:49 +0000] Status=2, isTerminal=NO, Elapsed=00:43.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:36 seconds
 
-[2026-12-21 22:47:55 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
+[2026-12-22 02:40:50 +0000] Status=2, isTerminal=NO, Elapsed=00:44.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:37 seconds
 
-[2026-12-21 22:47:56 +0000] Status=2, isTerminal=NO, Elapsed=00:42.
+[2026-12-22 02:40:51 +0000] Status=2, isTerminal=NO, Elapsed=00:45.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:38 seconds
 
-[2026-12-21 22:47:57 +0000] Status=2, isTerminal=NO, Elapsed=00:43.
+[2026-12-22 02:40:52 +0000] Status=2, isTerminal=NO, Elapsed=00:46.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:39 seconds
 
-[2026-12-21 22:47:58 +0000] Status=2, isTerminal=NO, Elapsed=00:44.
+[2026-12-22 02:40:53 +0000] Status=2, isTerminal=NO, Elapsed=00:47.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:40 seconds
 
-[2026-12-21 22:48:02 +0000] Status=2, isTerminal=NO, Elapsed=00:48.
+[2026-12-22 02:40:54 +0000] Status=2, isTerminal=NO, Elapsed=00:48.
 	Waiting on Data Migration
-		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:41 seconds
 
-[2026-12-21 22:48:04 +0000] Status=2, isTerminal=NO, Elapsed=00:50.
+[2026-12-22 02:40:55 +0000] Status=2, isTerminal=NO, Elapsed=00:49.
 	Waiting on Data Migration
-		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:42 seconds
+
+[2026-12-22 02:40:56 +0000] Status=2, isTerminal=NO, Elapsed=00:50.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:43 seconds
+
+[2026-12-22 02:40:57 +0000] Status=2, isTerminal=NO, Elapsed=00:51.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:44 seconds
 
-[2026-12-21 22:48:06 +0000] Status=2, isTerminal=NO, Elapsed=00:52.
+[2026-12-22 02:40:58 +0000] Status=2, isTerminal=NO, Elapsed=00:52.
 	Waiting on Data Migration
-		Reason:Running plugin com.apple.keyboards.migrator (KeyboardMigrator.migrator)
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:45 seconds
 
-[2026-12-21 22:48:08 +0000] Status=4, isTerminal=NO, Elapsed=00:54.
+[2026-12-22 02:40:59 +0000] Status=2, isTerminal=NO, Elapsed=00:53.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:46 seconds
+
+[2026-12-22 02:41:00 +0000] Status=2, isTerminal=NO, Elapsed=00:54.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:47 seconds
+
+[2026-12-22 02:41:01 +0000] Status=2, isTerminal=NO, Elapsed=00:55.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:48 seconds
+
+[2026-12-22 02:41:02 +0000] Status=2, isTerminal=NO, Elapsed=00:56.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:49 seconds
+
+[2026-12-22 02:41:03 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:50 seconds
+
+[2026-12-22 02:41:04 +0000] Status=2, isTerminal=NO, Elapsed=00:58.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:51 seconds
+
+[2026-12-22 02:41:05 +0000] Status=2, isTerminal=NO, Elapsed=00:59.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:52 seconds
+
+[2026-12-22 02:41:06 +0000] Status=2, isTerminal=NO, Elapsed=01:00.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:53 seconds
+
+[2026-12-22 02:41:11 +0000] Status=2, isTerminal=NO, Elapsed=01:05.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:54 seconds
+
+[2026-12-22 02:41:13 +0000] Status=2, isTerminal=NO, Elapsed=01:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:58 seconds
+
+[2026-12-22 02:41:14 +0000] Status=2, isTerminal=NO, Elapsed=01:08.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+		Migration Elapsed:01:00 seconds
+
+[2026-12-22 02:41:15 +0000] Status=2, isTerminal=NO, Elapsed=01:09.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.mdm.migrator (MCMDM.migrator)
+		Migration Elapsed:01:01 seconds
+
+[2026-12-22 02:41:18 +0000] Status=2, isTerminal=NO, Elapsed=01:11.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.keyboards.migrator (KeyboardMigrator.migrator)
+		Migration Elapsed:01:02 seconds
+
+[2026-12-22 02:41:18 +0000] Status=4, isTerminal=NO, Elapsed=01:12.
 	Waiting on System App
 
-[2026-12-21 22:48:09 +0000] Status=4, isTerminal=NO, Elapsed=00:55.
+[2026-12-22 02:41:19 +0000] Status=4, isTerminal=NO, Elapsed=01:12.
 	Waiting on System App
 
-[2026-12-21 22:48:10 +0000] Status=4, isTerminal=NO, Elapsed=00:55.
+[2026-12-22 02:41:20 +0000] Status=4, isTerminal=NO, Elapsed=01:14.
 	Waiting on System App
 
-[2026-12-21 22:48:10 +0000] Status=4, isTerminal=NO, Elapsed=00:56.
+[2026-12-22 02:41:21 +0000] Status=4, isTerminal=NO, Elapsed=01:15.
 	Waiting on System App
 
-[2026-12-21 22:48:11 +0000] Status=4, isTerminal=NO, Elapsed=00:56.
+[2026-12-22 02:41:23 +0000] Status=4, isTerminal=NO, Elapsed=01:17.
 	Waiting on System App
 
-[2026-12-21 22:48:12 +0000] Status=4, isTerminal=NO, Elapsed=00:57.
-	Waiting on System App
-
-[2026-12-21 22:48:13 +0000] Status=4, isTerminal=NO, Elapsed=00:58.
-	Waiting on System App
-
-[2026-12-21 22:48:19 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:05.
+[2026-12-22 02:41:30 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:23.
 	Finished
 
     iPhone 17 (2842ADE0-EA39-4B18-B79F-3874B9EB5ECE) (Booted) 
-recording started at 1797893447.077
-== motion_1: pid 20602, args: -perf -motion
-   finished=True total=207.5s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=29.4% hall=30% boss=25.6% notes=[]
+recording started at 1797907527.392
+== motion_1: pid 24076, args: -perf -motion
+   finished=True total=210.7s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=49.7% hall=26.5% boss=26.9% notes=[]
 Recording completed. Writing to disk.
 
 Wrote video to: /Users/runner/work/_temp/motion_full.mp4
--rw-r--r--@ 1 runner  staff  458006677 Dec 21 22:55 /Users/runner/work/_temp/motion_full.mp4
+-rw-r--r--@ 1 runner  staff  393339249 Dec 22 02:49 /Users/runner/work/_temp/motion_full.mp4
+sync: две вспышки, flashes at [42.56666666666667, 240.7], scale 0.9765
 20 sheets
 motion_small.mp4
 record.log
