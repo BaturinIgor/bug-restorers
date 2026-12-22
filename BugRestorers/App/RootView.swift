@@ -637,7 +637,7 @@ final class AppRouter: ObservableObject {
         guard FeatureGate.shared.isRevealed(.events), game == nil else { return }
         homeTab = .events
         let active = LiveEvents.shared.activeEvents
-        if !key.isEmpty, let e = active.first(where: { $0.id == key }) ?? active.first(where: { $0.kind.rawValue == key }) {
+        if !key.isEmpty, let e = active.first(where: { $0.id == key }) ?? active.first(where: { $0.kind?.rawValue == key }) {
             enqueue(.event(e.id))
         }
     }
