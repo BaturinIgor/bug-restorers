@@ -1,0 +1,227 @@
+Monitoring boot status for iPhone 17 (2842ADE0-EA39-4B18-B79F-3874B9EB5ECE).
+[2026-12-22 01:42:01 +0000] Status=2, isTerminal=NO, Elapsed=00:52.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:46 seconds
+
+[2026-12-22 01:42:02 +0000] Status=2, isTerminal=NO, Elapsed=00:53.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:47 seconds
+
+[2026-12-22 01:42:03 +0000] Status=2, isTerminal=NO, Elapsed=00:54.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:48 seconds
+
+[2026-12-22 01:42:04 +0000] Status=2, isTerminal=NO, Elapsed=00:55.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:49 seconds
+
+[2026-12-22 01:42:05 +0000] Status=2, isTerminal=NO, Elapsed=00:56.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:50 seconds
+
+[2026-12-22 01:42:06 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:51 seconds
+
+[2026-12-22 01:42:07 +0000] Status=2, isTerminal=NO, Elapsed=00:58.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:52 seconds
+
+[2026-12-22 01:42:08 +0000] Status=2, isTerminal=NO, Elapsed=00:59.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:53 seconds
+
+[2026-12-22 01:42:09 +0000] Status=2, isTerminal=NO, Elapsed=01:00.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:54 seconds
+
+[2026-12-22 01:42:10 +0000] Status=2, isTerminal=NO, Elapsed=01:01.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:55 seconds
+
+[2026-12-22 01:42:13 +0000] Status=2, isTerminal=NO, Elapsed=01:05.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:57 seconds
+
+[2026-12-22 01:42:14 +0000] Status=2, isTerminal=NO, Elapsed=01:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:59 seconds
+
+[2026-12-22 01:42:15 +0000] Status=2, isTerminal=NO, Elapsed=01:07.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:01:00 seconds
+
+[2026-12-22 01:42:18 +0000] Status=2, isTerminal=NO, Elapsed=01:09.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:01:01 seconds
+
+[2026-12-22 01:42:19 +0000] Status=2, isTerminal=NO, Elapsed=01:11.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:01:03 seconds
+
+[2026-12-22 01:42:22 +0000] Status=2, isTerminal=NO, Elapsed=01:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.message.AccountsMigrator (MessageAccountsMigrator.migrator)
+		Migration Elapsed:01:05 seconds
+
+[2026-12-22 01:42:22 +0000] Status=4, isTerminal=NO, Elapsed=01:14.
+	Waiting on System App
+
+[2026-12-22 01:42:24 +0000] Status=4, isTerminal=NO, Elapsed=01:15.
+	Waiting on System App
+
+[2026-12-22 01:42:24 +0000] Status=4, isTerminal=NO, Elapsed=01:16.
+	Waiting on System App
+
+[2026-12-22 01:42:25 +0000] Status=4, isTerminal=NO, Elapsed=01:17.
+	Waiting on System App
+
+[2026-12-22 01:42:26 +0000] Status=4, isTerminal=NO, Elapsed=01:18.
+	Waiting on System App
+
+[2026-12-22 01:42:27 +0000] Status=4, isTerminal=NO, Elapsed=01:19.
+	Waiting on System App
+
+[2026-12-22 01:42:28 +0000] Status=4, isTerminal=NO, Elapsed=01:20.
+	Waiting on System App
+
+[2026-12-22 01:42:30 +0000] Status=4, isTerminal=NO, Elapsed=01:22.
+	Waiting on System App
+
+[2026-12-22 01:42:33 +0000] Status=4, isTerminal=NO, Elapsed=01:24.
+	Waiting on System App
+
+[2026-12-22 01:42:37 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:29.
+	Finished
+
+    iPhone 17 (2842ADE0-EA39-4B18-B79F-3874B9EB5ECE) (Booted) 
+== check_0: pid 18156, args: -perf 
+   finished=True total=287.9s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=3.9% hall=25.5% boss=29.1% notes=[]
+== check_1: pid 26866, args: -perf 
+   finished=True total=275.8s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=28% hall=22.9% boss=27.2% notes=[]
+== check_2: pid 37730, args: -perf 
+   finished=True total=278.4s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=18.5% hall=26.9% boss=25.3% notes=[]
+# Замер производительности «Жуки-реставраторы»
+
+Коммит `753a579`, прогон CI 198. Симулятор: iPhone 17 (iPhone18,3), iOS 26.5, экран 402x874@3x 60 Гц, сборка Release.
+
+Каждое число: медиана прогонов одного варианта на одном коммите. CPU: проценты одного ядра, установившийся режим экрана (первые 2 с после открытия считаются отдельно, колонка «открытие»).
+
+| Вариант | Что выключено | Прогонов засчитано |
+|---|---|---|
+
+## Кто занимает главный поток (`sample`, контрольный прогон base)
+
+Выборки стека главного потока. Каждая выборка попадает в одну из трёх корзин: покой (цикл событий спит), ожидание (главный поток заблокирован, пока не ответит отрисовка) и работа. Работа записана на самую глубокую функцию игры в стеке (вместе с тем, что система делает внутри неё), а где кода игры в стеке нет, на вид системной работы. Экран определён по часам самого `sample` (ему нужно от 3 до 20 с, чтобы подключиться). Это один прогон, и `sample` сам тормозит приложение: порядок величин, не точные доли.
+
+### home 100%
+
+Файл `check_0_launch.12s.sample.txt`, 42 выборок: покой 88%, ожидание отрисовки 0%, работа 12%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 2.4% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 2.4% | `(система) AttributeGraph` |
+| 2.4% | `(система) SwiftUI: обновление слоёв из DisplayList` |
+| 2.4% | `specialized RangeReplaceableCollection<>.removeLast(_:)` |
+| 2.4% | `(система) CoreAnimation: commit слоёв` |
+
+### level_boss 100%
+
+Файл `check_0_level_boss.12s.sample.txt`, 2258 выборок: покой 33%, ожидание отрисовки 48%, работа 19%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 40% | ожидание: RenderBox ждёт свободную поверхность: слой Canvas/эффектов перерисовывается быстрее, чем отрисовка забирает кадры |
+| 4% | ожидание: ждёт сервер отрисовки (commit CoreAnimation) |
+| 2% | ожидание: ждёт ответа XPC |
+| 2% | ожидание: ждёт Metal симулятора (XPC к видеокарте хоста) |
+| 6.0% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 2.0% | `(система) SwiftUI: обновление слоёв из DisplayList` |
+| 1.3% | `(система) Metal симулятора` |
+| 1.3% | `(система) CoreAnimation: commit слоёв` |
+| 1.2% | `(система) RenderBox: Canvas и эффекты SwiftUI` |
+| 0.7% | `(система) AttributeGraph` |
+
+### golden_hall 96%
+
+Файл `check_1_reward_flight.8s.sample.txt`, 356 выборок: покой 7%, ожидание отрисовки 75%, работа 18%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 67% | ожидание: RenderBox ждёт свободную поверхность: слой Canvas/эффектов перерисовывается быстрее, чем отрисовка забирает кадры |
+| 5% | ожидание: ждёт сервер отрисовки (commit CoreAnimation) |
+| 2% | ожидание: ждёт Metal симулятора (XPC к видеокарте хоста) |
+| 1% | ожидание: ждёт ответа XPC |
+| 3.9% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 2.5% | `(система) декодирование картинок` |
+| 2.5% | `SoundEngine.updateMusic()` |
+| 1.7% | `specialized static BugSprites.loadRaw(_:)` |
+| 1.4% | `closure #1 in static ArtImages.painting(_:)` |
+| 0.8% | `(система) SwiftUI: сборка списков видов` |
+| 0.6% | `(система) RenderBox: Canvas и эффекты SwiftUI` |
+| 0.6% | `@nonobjc AVAudioPlayer.init(contentsOf:)` |
+
+### win_boss 99%
+
+Файл `check_1_win_boss.8s.sample.txt`, 1229 выборок: покой 82%, ожидание отрисовки 1%, работа 18%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 8.8% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 3.0% | `(система) SwiftUI: обновление слоёв из DisplayList` |
+| 1.8% | `(система) AttributeGraph` |
+| 1.5% | `(система) CoreAnimation: commit слоёв` |
+
+### level_regular 100%
+
+Файл `check_2_level_regular.10s.sample.txt`, 2734 выборок: покой 18%, ожидание отрисовки 50%, работа 32%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 30% | ожидание: RenderBox ждёт свободную поверхность: слой Canvas/эффектов перерисовывается быстрее, чем отрисовка забирает кадры |
+| 12% | ожидание: ждёт сервер отрисовки (commit CoreAnimation) |
+| 4% | ожидание: ждёт ответа XPC |
+| 3% | ожидание: ждёт Metal симулятора (XPC к видеокарте хоста) |
+| 10.1% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 1.9% | `(система) RenderBox: Canvas и эффекты SwiftUI` |
+| 1.9% | `(система) CoreAnimation: commit слоёв` |
+| 1.8% | `(система) SwiftUI: обновление слоёв из DisplayList` |
+| 1.7% | `(система) Metal симулятора` |
+| 1.2% | `MuseumContent.rooms.getter` |
+| 0.8% | `(система) AttributeGraph` |
+| 0.7% | `specialized RemoteConfigService.json<A>(_:as:)` |
+| 0.7% | `GameController.hitTier(_:at:)` |
+| 0.7% | `specialized RewardBundle.init(from:)` |
+| 0.7% | `(система) CoreGraphics: растеризация` |
+| 0.6% | `GULOSLogBasic` |
+
+### shop 100%
+
+Файл `check_2_shop.6s.sample.txt`, 2775 выборок: покой 86%, ожидание отрисовки 0%, работа 14%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 4.9% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 3.8% | `(система) SwiftUI: обновление слоёв из DisplayList` |
+| 1.6% | `(система) CoreAnimation: commit слоёв` |
+| 0.8% | `(система) AttributeGraph` |
+| 0.6% | `(система) RenderBox: Canvas и эффекты SwiftUI` |
+
+
+       3
