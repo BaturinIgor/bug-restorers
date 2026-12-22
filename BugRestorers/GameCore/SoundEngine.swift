@@ -59,6 +59,7 @@ final class AudioRig: @unchecked Sendable {
     private var allowed = false
     private var idle = EngineIdle()
     private var idleCheckArmed = false
+    private var probeOff = false
 
     private static var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
@@ -77,11 +78,23 @@ final class AudioRig: @unchecked Sendable {
         }
     }
 
+    /// Perf probe (`-nosound`): the engine stops outright and stays off for the run.
+    func probeStop() {
+        queue.sync {
+            self.allowed = false
+            self.probeOff = true
+            self.players.forEach { $0.stop() }
+            self.engine.stop()
+        }
+    }
+
+    var probeRunning: Bool { queue.sync { engine.isRunning } }
+
     /// Effects may play (sound on, no ad, foreground). false: every player stops and the engine pauses now.
     func setAllowed(_ on: Bool) {
         queue.async {
-            self.allowed = on
-            if !on { self.pauseNow() }
+            self.allowed = on && !self.probeOff
+            if !self.allowed { self.pauseNow() }
         }
     }
 
@@ -933,12 +946,11 @@ final class SoundEngine {
 
     /// `-nosound`: stops the engine outright, so a run without it can be compared with a normal one.
     func probeStopEngine() {
-        players.forEach { $0.stop() }
         musicPlayer?.stop()
-        engine.stop()
+        rig.probeStop()
     }
 
-    var probeEngineRunning: Bool { engine.isRunning }
+    var probeEngineRunning: Bool { rig.probeRunning }
 }
 
 // MARK: - v2 types (docs/10 4.4)
