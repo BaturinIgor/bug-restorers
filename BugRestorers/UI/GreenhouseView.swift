@@ -307,8 +307,23 @@ struct GreenhouseView: View {
                             }
                         }
                     }
+                    // Painted shelf (art 458) under each row of three pots: the plank's top face is the line the
+                    // pots stand on, the brackets hang below it behind the next row.
+                    .background(alignment: .bottom) {
+                        if UIKitArt.has("gh_shelf") {
+                            let sw = cell * CGFloat(cols) * 0.97
+                            let sh = sw * 268 / 1024
+                            KitImage(name: "gh_shelf")
+                                .frame(width: sw, height: sh)
+                                .offset(y: sh * 0.80)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .zIndex(Double(rows - r))
                 }
             }
+            .padding(.bottom, UIKitArt.has("gh_shelf") ? cell * CGFloat(cols) * 0.97 * 268 / 1024 * 0.5 : 0)
             .frame(width: g.size.width, height: g.size.height, alignment: .bottom)
         }
     }
