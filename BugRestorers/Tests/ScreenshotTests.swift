@@ -818,6 +818,13 @@ final class ScreenshotTests: XCTestCase {
         watchdog.start(reportPath: reportURL("stalled").path, limit: 150)
         defer { watchdog.stop(); Self.watchdog = nil }
 
+        // The host app's launch ends by applying the saved language (AppBootstrap): a short filtered run
+        // (one language, a few screens) used to be overtaken by it and came out in the system language.
+        Self.stage("app start")
+        let launchDeadline = Date().addingTimeInterval(20)
+        while !AppBootstrap.shared.isReady && Date() < launchDeadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        }
         Self.stage("mid-game save")
         applyMidGameFixture()
         // Snapshot mode: no fly-in of tabs / delayed intros, so the first language looks like the others.
@@ -849,6 +856,7 @@ final class ScreenshotTests: XCTestCase {
         // capture window: CI runs every size on a simulator of that size (tools/ci/pick_sim.py); say so when not.
         let screen = UIScreen.main.bounds.size
         let sameScreen = abs(screen.width - Self.size.width) < 1 && abs(screen.height - Self.size.height) < 1
+        if !AppBootstrap.shared.isReady { runLog.append("the app launch did not finish in 20 s: the language may be reset mid-run") }
         runLog.append("\(device): capture \(Int(Self.size.width))x\(Int(Self.size.height)), simulator screen \(Int(screen.width))x\(Int(screen.height))"
                       + (sameScreen ? "" : " (DIFFERENT: UIScreen-dependent layout is not the device's)"))
         for lang in AppLanguage.allCases where lang != .system && (only.isEmpty || only.contains(lang.rawValue)) {
@@ -862,6 +870,7 @@ final class ScreenshotTests: XCTestCase {
                 let started = Date()
                 Self.captureLabel = "\(name) [\(lang.rawValue)\(suffix)]"
                 Self.stage("prepare")
+                CoreLocale.languageOverride = lang.rawValue
                 // A capture with a state of its own: the shared save and the home tab come back right after it.
                 let baseline = SaveStore.shared.state
                 let tab = AppRouter.shared.homeTab
