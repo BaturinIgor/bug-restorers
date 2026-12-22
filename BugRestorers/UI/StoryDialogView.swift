@@ -215,6 +215,11 @@ struct StoryChapterCard: View {
                 .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
                 .lineLimit(1)
                 .fixedSize()
+                // A plaque: the label sits at the height of the dimmed HUD and was read through its numbers.
+                .padding(.horizontal, 14)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Theme.ink.opacity(0.92)))
+                .overlay(Capsule().strokeBorder(Theme.goldDark, lineWidth: 1.5))
             Color.clear
                 .aspectRatio(1.5, contentMode: .fit)
                 .overlay {

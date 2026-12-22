@@ -567,6 +567,9 @@ struct ShowcaseItemView: View {
                 Spacer()
             }
         }
+        // Fills the screen: a card that fits without scrolling left the view shorter than the screen, and the
+        // background then ended with black bands above and below it (round 14 phone screenshots).
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .museumBackground("bg_collections")
         .onAppear { showcase.logView(placement: "item") }
     }
@@ -899,18 +902,20 @@ struct SkinRevealView: View {
                                 Color.clear
                             }
                         }
-                        .frame(width: 80 * s, height: 80 * s)
+                        .frame(width: 64 * s, height: 64 * s)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.backgroundDeep))
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)],
+                    // The preview is 64 pt and the icons 18 pt so that the longest one-word perk ("Анимация") keeps
+                    // its line at 13 pt: at 80 / 20 it broke inside the word and ended with "…" on a 393 pt phone.
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible(), spacing: 4)],
                               alignment: .leading, spacing: 5 * s) {
                         ForEach(perks) { p in
-                            HStack(spacing: 5) {
+                            HStack(spacing: 4) {
                                 if UIKitArt.has(p.art) {
-                                    KitImage(name: p.art).frame(width: 20 * s, height: 20 * s)
+                                    KitImage(name: p.art).frame(width: 18 * s, height: 18 * s)
                                 } else {
-                                    KitStar(kind: .gold, size: 16 * s)
+                                    KitStar(kind: .gold, size: 15 * s)
                                 }
                                 Text(L(p.key))
                                     .font(Theme.font(chipFont, .heavy))

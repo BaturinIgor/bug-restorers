@@ -164,15 +164,22 @@ struct ShowcaseLegendStageCard: View {
                 SoundEngine.shared.play(.click)
                 AppRouter.shared.push(.showcaseItem(item.id))
             } label: {
-                Text(L("showcase.details"))
-                    .font(Theme.font(13, .heavy))
-                    .foregroundColor(Theme.goldLight)
-                    .underline()
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
-                    .multilineTextAlignment(.trailing)
+                // The word on one line where it fits; next to "try on" and the heart it does not in most
+                // languages (it was cut inside the word: "Подробн-ее"), and then the round info button stands in.
+                ViewThatFits(in: .horizontal) {
+                    Text(L("showcase.details"))
+                        .font(Theme.font(13, .heavy))
+                        .foregroundColor(Theme.goldLight)
+                        .underline()
+                        .lineLimit(1)
+                        .fixedSize()
+                    KitImage(name: "ic_info")
+                        .frame(width: 30, height: 30)
+                        .frame(width: 42, height: 42)
+                }
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(Text(L("showcase.details")))
         }
     }
 
