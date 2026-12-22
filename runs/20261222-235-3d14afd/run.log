@@ -1,0 +1,455 @@
+Monitoring boot status for iPhone 17 (2842ADE0-EA39-4B18-B79F-3874B9EB5ECE).
+[2026-12-22 14:34:07 +0000] Status=2, isTerminal=NO, Elapsed=00:55.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:49 seconds
+
+[2026-12-22 14:34:08 +0000] Status=2, isTerminal=NO, Elapsed=00:56.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:50 seconds
+
+[2026-12-22 14:34:09 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:51 seconds
+
+[2026-12-22 14:34:10 +0000] Status=2, isTerminal=NO, Elapsed=00:58.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:52 seconds
+
+[2026-12-22 14:34:11 +0000] Status=2, isTerminal=NO, Elapsed=00:59.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:53 seconds
+
+[2026-12-22 14:34:12 +0000] Status=2, isTerminal=NO, Elapsed=01:00.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:54 seconds
+
+[2026-12-22 14:34:13 +0000] Status=2, isTerminal=NO, Elapsed=01:01.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:55 seconds
+
+[2026-12-22 14:34:14 +0000] Status=2, isTerminal=NO, Elapsed=01:02.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:56 seconds
+
+[2026-12-22 14:34:15 +0000] Status=2, isTerminal=NO, Elapsed=01:03.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:57 seconds
+
+[2026-12-22 14:34:16 +0000] Status=2, isTerminal=NO, Elapsed=01:04.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:58 seconds
+
+[2026-12-22 14:34:17 +0000] Status=2, isTerminal=NO, Elapsed=01:05.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:59 seconds
+
+[2026-12-22 14:34:22 +0000] Status=2, isTerminal=NO, Elapsed=01:10.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:01:01 seconds
+
+[2026-12-22 14:34:22 +0000] Status=2, isTerminal=NO, Elapsed=01:11.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:01:04 seconds
+
+[2026-12-22 14:34:25 +0000] Status=2, isTerminal=NO, Elapsed=01:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:01:05 seconds
+
+[2026-12-22 14:34:26 +0000] Status=2, isTerminal=NO, Elapsed=01:15.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.keyboards.migrator (KeyboardMigrator.migrator)
+		Migration Elapsed:01:07 seconds
+
+[2026-12-22 14:34:29 +0000] Status=2, isTerminal=NO, Elapsed=01:17.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.cleanup.migrator (MCCleanup.migrator)
+		Migration Elapsed:01:09 seconds
+
+[2026-12-22 14:34:30 +0000] Status=4, isTerminal=NO, Elapsed=01:18.
+	Waiting on System App
+
+[2026-12-22 14:34:30 +0000] Status=4, isTerminal=NO, Elapsed=01:19.
+	Waiting on System App
+
+[2026-12-22 14:34:31 +0000] Status=4, isTerminal=NO, Elapsed=01:20.
+	Waiting on System App
+
+[2026-12-22 14:34:32 +0000] Status=4, isTerminal=NO, Elapsed=01:20.
+	Waiting on System App
+
+[2026-12-22 14:34:33 +0000] Status=4, isTerminal=NO, Elapsed=01:21.
+	Waiting on System App
+
+[2026-12-22 14:34:38 +0000] Status=4, isTerminal=NO, Elapsed=01:26.
+	Waiting on System App
+
+[2026-12-22 14:34:43 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:31.
+	Finished
+
+    iPhone 17 (2842ADE0-EA39-4B18-B79F-3874B9EB5ECE) (Booted) 
+== check_0: pid 21690, args: -perf 
+   finished=True total=293.7s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=21% hall=29.8% boss=18.6% notes=[]
+== check_1: pid 32389, args: -perf 
+   finished=True total=274.7s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=22.6% hall=20% boss=28.1% notes=[]
+== check_2: pid 43061, args: -perf 
+   finished=True total=275.8s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=14.4% hall=26.6% boss=26.5% notes=[]
+== base_1: pid 53807, args: -perf 
+   finished=True total=275s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=15.3% hall=26.9% boss=29.9% notes=[]
+== nojuice_1: pid 64984, args: -perf -nojuice
+   finished=True total=276.1s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=18.1% hall=27.7% boss=26.7% notes=[]
+== mute_1: pid 75976, args: -perf -mute
+   finished=True total=275.1s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=24.3% hall=25.7% boss=26.8% notes=[]
+== nosound_1: pid 87754, args: -perf -nosound
+   finished=True total=276.8s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=17.9% hall=25.2% boss=31% notes=[]
+== nodecor_1: pid 98507, args: -perf -nodecor
+   finished=True total=275.3s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=5.8% hall=12.8% boss=24% notes=[]
+== base_2: pid 12473, args: -perf 
+   finished=True total=275.3s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=17.6% hall=27.6% boss=29.6% notes=[]
+== nojuice_2: pid 24953, args: -perf -nojuice
+   finished=True total=276.2s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=15.1% hall=24.9% boss=35.2% notes=[]
+== mute_2: pid 28566, args: -perf -mute
+   finished=True total=274.1s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=12.9% hall=23.1% boss=26.6% notes=[]
+== nosound_2: pid 33230, args: -perf -nosound
+   finished=True total=275.4s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=15.4% hall=27.1% boss=24% notes=[]
+== nodecor_2: pid 44123, args: -perf -nodecor
+   finished=True total=274.7s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=6.3% hall=10% boss=21.2% notes=[]
+== base_3: pid 56361, args: -perf 
+   finished=True total=275.4s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=16.7% hall=27.5% boss=28.6% notes=[]
+== nojuice_3: pid 66854, args: -perf -nojuice
+   finished=True total=274.9s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=15.6% hall=26.3% boss=27.5% notes=[]
+== mute_3: pid 77365, args: -perf -mute
+   finished=True total=275.1s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=12.2% hall=27.6% boss=27.1% notes=[]
+== nosound_3: pid 88869, args: -perf -nosound
+   finished=True total=275.5s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=14.4% hall=26.8% boss=25.3% notes=[]
+== nodecor_3: pid 98959, args: -perf -nodecor
+   finished=True total=275.4s levels=[(36, True, 3), (262, True, 3), (260, True, 3)] home=5.3% hall=10.8% boss=25.2% notes=[]
+# Замер производительности «Жуки-реставраторы»
+
+Коммит `3d14afd`, прогон CI 235. Симулятор: iPhone 17 (iPhone18,3), iOS 26.5, экран 402x874@3x 60 Гц, сборка Release.
+
+Каждое число: медиана прогонов одного варианта на одном коммите. CPU: проценты одного ядра, установившийся режим экрана (первые 2 с после открытия считаются отдельно, колонка «открытие»).
+
+| Вариант | Что выключено | Прогонов засчитано |
+|---|---|---|
+| base | как в магазине | 3 из 3 |
+| nojuice | без эффектов «живой игры» (LiveJuice) | 3 из 3 |
+| mute | звук и музыка выключены в настройках, аудиодвижок работает | 3 из 3 |
+| nosound | звук выключен и аудиодвижок остановлен | 3 из 3 |
+| nodecor | декор на паузе (как на горячем телефоне) | 3 из 3 |
+
+## По экранам, вариант base
+
+| Экран | fps | кадры > 33 мс | кадры > 100 мс | самый длинный кадр, мс | открытие: самый длинный кадр, мс | CPU %, медиана (мин–макс) | главный поток % | пик CPU за 1 с | память, МБ |
+|---|---|---|---|---|---|---|---|---|---|
+| launch | 27.5 | 4 | 3 | 1891 | 47 | **43.2** (38.0–43.4) | 11.9 | 113 | 105 |
+| home | 59.6 | 1 | 1 | 147 | 90 | **16.7** (15.3–17.6) | 11.7 | 47 | 122 |
+| reward_flight | 56.6 | 2 | 0 | 83 | 268 | **17.2** (16.6–19.9) | 13.4 | 32 | 120 |
+| golden_hall | 58.4 | 7 | 2 | 245 | 448 | **27.5** (26.9–27.6) | 20.5 | 62 | 135 |
+| level_regular | 25.0 | 150 | 68 | 348 | 501 | **30.2** (28.4–32.3) | 22.9 | 64 | 154 |
+| win_regular | 44.0 | 23 | 9 | 278 | 333 | **36.6** (36.5–37.2) | 25.4 | 71 | 166 |
+| popup_regular_pack_open | 54.1 | 3 | 2 | 201 | 118 | **34.0** (31.3–36.8) | 26.5 | 64 | 170 |
+| level_mech | 23.2 | 226 | 142 | 464 | 306 | **28.7** (23.1–29.9) | 20.8 | 51 | 182 |
+| win_mech | 44.7 | 26 | 7 | 253 | 181 | **33.8** (33.5–35.7) | 30.5 | 53 | 183 |
+| popup_mech_pack_open | 58.6 | 1 | 1 | 104 | 17 | **23.6** (23.6–27.7) | 19.8 | 32 | 183 |
+| level_boss | 24.4 | 290 | 120 | 367 | 381 | **29.6** (28.6–29.9) | 21.6 | 51 | 188 |
+| win_boss | 47.3 | 20 | 9 | 190 | 143 | **31.4** (27.8–32.5) | 26.8 | 56 | 188 |
+| popup_boss_pack_open | 58.2 | 1 | 1 | 112 | 17 | **23.8** (22.0–24.0) | 20.4 | 30 | 187 |
+| pack_open | 57.9 | 3 | 2 | 183 | 87 | **25.6** (24.6–26.0) | 22.6 | 49 | 186 |
+| album | 59.7 | 1 | 0 | 44 | 483 | **21.2** (17.4–26.5) | 11.7 | 67 | 193 |
+| shop | 55.5 | 5 | 3 | 379 | 901 | **30.3** (29.8–34.0) | 22.2 | 81 | 223 |
+| greenhouse | 58.9 | 2 | 1 | 194 | 450 | **8.2** (7.7–10.8) | 4.5 | 38 | 216 |
+| events | 60.0 | 0 | 0 | 17 | 416 | **3.3** (2.9–7.5) | 1.7 | 41 | 238 |
+| home_end | 58.6 | 2 | 1 | 139 | 389 | **16.2** (14.3–17.4) | 12.6 | 37 | 228 |
+
+## Сравнение вариантов: CPU %
+
+В скобках разница с base в процентных пунктах; жирным, когда она больше разброса между прогонами.
+
+| Экран | base CPU % (разброс) | nojuice | mute | nosound | nodecor |
+|---|---|---|---|---|---|
+| launch | 43.2 (±2.7) | 40.1 (-3.1) | 46.7 (+3.5) | 48.7 (+5.5) | 33.7 (**-9.5**) |
+| home | 16.7 (±1.2) | 15.6 (-1.1) | 12.9 (-3.8) | 15.4 (-1.3) | 5.8 (**-10.9**) |
+| reward_flight | 17.2 (±1.6) | 13.7 (-3.5) | 17.3 (+0.1) | 22.4 (+5.2) | 8.7 (**-8.5**) |
+| golden_hall | 27.5 (±0.4) | 26.3 (-1.2) | 25.7 (-1.8) | 26.8 (-0.7) | 10.8 (**-16.7**) |
+| level_regular | 30.2 (±1.9) | 32.9 (+2.7) | 31.5 (+1.3) | 26.5 (-3.7) | 26.1 (**-4.1**) |
+| win_regular | 36.6 (±0.4) | 37.0 (+0.4) | 33.0 (-3.6) | 35.7 (-0.9) | 27.0 (**-9.6**) |
+| popup_regular_pack_open | 34.0 (±2.7) | 27.3 (-6.7) | 32.1 (-1.9) | 36.3 (+2.3) | 25.8 (**-8.2**) |
+| level_mech | 28.7 (±3.4) | 30.3 (+1.6) | 28.2 (-0.5) | 25.7 (-3.0) | 22.7 (-6.0) |
+| win_mech | 33.8 (±1.1) | 39.1 (**+5.3**) | 38.3 (**+4.5**) | 34.8 (+1.0) | 25.8 (**-8.0**) |
+| popup_mech_pack_open | 23.6 (±2.0) | 25.6 (+2.0) | 38.3 (+14.7) | 23.2 (-0.4) | 5.6 (**-18.0**) |
+| level_boss | 29.6 (±0.6) | 27.5 (-2.1) | 26.8 (**-2.8**) | 25.3 (-4.3) | 24.0 (**-5.6**) |
+| win_boss | 31.4 (±2.3) | 30.3 (-1.1) | 28.6 (-2.8) | 28.2 (-3.2) | 18.4 (**-13.0**) |
+| popup_boss_pack_open | 23.8 (±1.0) | 24.1 (+0.3) | 27.1 (+3.3) | 21.6 (**-2.2**) | 7.6 (**-16.2**) |
+| pack_open | 25.6 (±0.7) | 24.6 (-1.0) | 24.8 (-0.8) | 24.1 (-1.5) | 7.2 (**-18.4**) |
+| album | 21.2 (±4.6) | 19.5 (-1.7) | 16.2 (-5.0) | 20.2 (-1.0) | 9.5 (**-11.7**) |
+| shop | 30.3 (±2.1) | 36.9 (+6.6) | 31.8 (+1.5) | 38.6 (+8.3) | 13.7 (**-16.6**) |
+| greenhouse | 8.2 (±1.6) | 9.1 (+0.9) | 9.5 (+1.3) | 13.1 (**+4.9**) | 9.6 (+1.4) |
+| events | 3.3 (±2.3) | 5.2 (+1.9) | 4.7 (+1.4) | 3.2 (-0.1) | 5.4 (+2.1) |
+| home_end | 16.2 (±1.5) | 14.4 (-1.8) | 15.7 (-0.5) | 15.9 (-0.3) | 7.3 (**-8.9**) |
+
+## Сравнение вариантов: главный поток %
+
+| Экран | base главный поток % (разброс) | nojuice | mute | nosound | nodecor |
+|---|---|---|---|---|---|
+| launch | 11.9 (±0.6) | 14.2 (**+2.3**) | 12.6 (+0.7) | 12.9 (+1.0) | 5.0 (**-6.9**) |
+| home | 11.7 (±0.6) | 12.4 (+0.7) | 11.2 (-0.5) | 12.5 (+0.8) | 2.0 (**-9.7**) |
+| reward_flight | 13.4 (±0.2) | 11.6 (**-1.8**) | 14.9 (+1.5) | 14.9 (+1.5) | 5.9 (**-7.5**) |
+| golden_hall | 20.5 (±0.4) | 21.4 (+0.9) | 21.3 (+0.8) | 20.8 (+0.3) | 5.6 (**-14.9**) |
+| level_regular | 22.9 (±1.1) | 24.7 (+1.8) | 24.4 (+1.5) | 21.7 (-1.2) | 18.9 (**-4.0**) |
+| win_regular | 25.4 (±0.8) | 25.8 (+0.4) | 27.1 (**+1.7**) | 25.6 (+0.2) | 13.4 (**-12.0**) |
+| popup_regular_pack_open | 26.5 (±4.4) | 25.0 (-1.5) | 27.7 (+1.2) | 27.6 (+1.1) | 10.7 (**-15.8**) |
+| level_mech | 20.8 (±1.6) | 21.7 (+0.9) | 21.9 (+1.1) | 21.3 (+0.5) | 17.9 (-2.9) |
+| win_mech | 30.5 (±0.2) | 32.0 (+1.5) | 31.4 (+0.9) | 29.6 (-0.9) | 19.6 (**-10.9**) |
+| popup_mech_pack_open | 19.8 (±1.1) | 21.0 (+1.2) | 21.2 (+1.4) | 21.8 (+2.0) | 3.4 (**-16.4**) |
+| level_boss | 21.6 (±0.8) | 22.9 (+1.3) | 23.7 (+2.1) | 23.0 (+1.4) | 18.0 (**-3.6**) |
+| win_boss | 26.8 (±0.8) | 27.8 (+1.0) | 26.8 (+0.0) | 26.0 (-0.8) | 13.8 (**-13.0**) |
+| popup_boss_pack_open | 20.4 (±1.7) | 19.9 (-0.5) | 21.9 (+1.5) | 20.4 (+0.0) | 4.1 (**-16.3**) |
+| pack_open | 22.6 (±0.9) | 20.8 (-1.8) | 23.6 (+1.0) | 23.0 (+0.4) | 4.2 (**-18.4**) |
+| album | 11.7 (±2.0) | 12.3 (+0.6) | 12.4 (+0.7) | 14.2 (+2.5) | 2.3 (**-9.4**) |
+| shop | 22.2 (±1.3) | 19.8 (-2.4) | 19.9 (-2.3) | 17.7 (-4.5) | 7.4 (**-14.8**) |
+| greenhouse | 4.5 (±0.4) | 4.8 (+0.3) | 4.3 (-0.2) | 4.6 (+0.1) | 3.8 (-0.7) |
+| events | 1.7 (±0.2) | 1.8 (+0.1) | 1.9 (+0.2) | 1.7 (+0.0) | 1.6 (-0.1) |
+| home_end | 12.6 (±2.8) | 12.7 (+0.1) | 12.9 (+0.3) | 12.9 (+0.3) | 4.3 (**-8.3**) |
+
+## Бюджет (симулятор)
+
+Покой экрана ≤ 12% CPU, игра ≤ 35%, победа и окна наград ≤ 45%, fps ≥ 57, кадр в покое экрана ≤ 100 мс, открытие экрана ≤ 250 мс, память ≤ 450 МБ.
+
+| Экран | Бюджет CPU | CPU base | Итог |
+|---|---|---|---|
+| launch | – | 43.2 | в бюджете |
+| home | 12 | 16.7 | **вне бюджета:** CPU 16.7% > 12%; подвисание 147 мс в покое экрана |
+| reward_flight | 45 | 17.2 | **вне бюджета:** fps 56.6 < 57; открытие 268 мс > 250 мс |
+| golden_hall | 12 | 27.5 | **вне бюджета:** CPU 27.5% > 12%; подвисание 245 мс в покое экрана; открытие 448 мс > 250 мс |
+| level_regular | 35 | 30.2 | **вне бюджета:** fps 25.0 < 57; подвисание 348 мс в покое экрана; открытие 501 мс > 250 мс |
+| win_regular | 45 | 36.6 | **вне бюджета:** fps 44.0 < 57; подвисание 278 мс в покое экрана; открытие 333 мс > 250 мс |
+| popup_regular_pack_open | 45 | 34.0 | **вне бюджета:** fps 54.1 < 57; подвисание 201 мс в покое экрана |
+| level_mech | 35 | 28.7 | **вне бюджета:** fps 23.2 < 57; подвисание 464 мс в покое экрана; открытие 306 мс > 250 мс |
+| win_mech | 45 | 33.8 | **вне бюджета:** fps 44.7 < 57; подвисание 253 мс в покое экрана |
+| popup_mech_pack_open | 45 | 23.6 | **вне бюджета:** подвисание 104 мс в покое экрана |
+| level_boss | 35 | 29.6 | **вне бюджета:** fps 24.4 < 57; подвисание 367 мс в покое экрана; открытие 381 мс > 250 мс |
+| win_boss | 45 | 31.4 | **вне бюджета:** fps 47.3 < 57; подвисание 190 мс в покое экрана |
+| popup_boss_pack_open | 45 | 23.8 | **вне бюджета:** подвисание 112 мс в покое экрана |
+| pack_open | 12 | 25.6 | **вне бюджета:** CPU 25.6% > 12%; подвисание 183 мс в покое экрана |
+| album | 12 | 21.2 | **вне бюджета:** CPU 21.2% > 12%; открытие 483 мс > 250 мс |
+| shop | 12 | 30.3 | **вне бюджета:** CPU 30.3% > 12%; fps 55.5 < 57; подвисание 379 мс в покое экрана; открытие 901 мс > 250 мс |
+| greenhouse | 12 | 8.2 | **вне бюджета:** подвисание 194 мс в покое экрана; открытие 450 мс > 250 мс |
+| events | 12 | 3.3 | **вне бюджета:** открытие 416 мс > 250 мс |
+| home_end | 12 | 16.2 | **вне бюджета:** CPU 16.2% > 12%; подвисание 139 мс в покое экрана; открытие 389 мс > 250 мс |
+
+## Самые длинные остановки главного потока (base, все прогоны)
+
+| мс | экран | секунда сценария | прогон |
+|---|---|---|---|
+| 1981 | launch | 3.6 | base_2 |
+| 1891 | launch | 3.6 | base_1 |
+| 1672 | launch | 3.5 | base_3 |
+| 1139 | launch | 4.8 | base_1 |
+| 1106 | launch | 4.7 | base_2 |
+| 907 | shop | 227.0 | base_1 |
+| 901 | shop | 228.0 | base_3 |
+| 881 | shop | 227.3 | base_2 |
+| 625 | album | 214.4 | base_1 |
+| 620 | home_end | 265.9 | base_2 |
+| 601 | level_regular | 54.4 | base_1 |
+| 556 | launch | 4.1 | base_3 |
+
+## Уровни бота (base, первый засчитанный прогон)
+
+| уровень | ходов | par | звёзды | секунд | по сохранённому решению |
+|---|---|---|---|---|---|
+| 36 (regular) | 9 | 9 | 3 | 23.4 | да |
+| 262 (mech) | 16 | 16 | 3 | 38.6 | да |
+| 260 (boss) | 16 | 16 | 3 | 39.8 | да |
+
+## По экранам, вариант nojuice
+
+| Экран | fps | кадры > 33 мс | кадры > 100 мс | самый длинный кадр, мс | открытие: самый длинный кадр, мс | CPU %, медиана (мин–макс) | главный поток % | пик CPU за 1 с | память, МБ |
+|---|---|---|---|---|---|---|---|---|---|
+| launch | 27.3 | 4 | 3 | 1987 | 46 | **40.1** (16.3–52.4) | 14.2 | 112 | 105 |
+| home | 59.4 | 1 | 1 | 192 | 102 | **15.6** (15.1–18.1) | 12.4 | 43 | 120 |
+| reward_flight | 60.0 | 0 | 0 | 17 | 206 | **13.7** (12.5–18.2) | 11.6 | 37 | 121 |
+| golden_hall | 58.5 | 5 | 2 | 262 | 515 | **26.3** (24.9–27.7) | 21.4 | 84 | 135 |
+| level_regular | 25.4 | 150 | 64 | 472 | 546 | **32.9** (30.5–33.0) | 24.7 | 68 | 149 |
+| win_regular | 44.0 | 19 | 10 | 376 | 346 | **37.0** (33.4–43.1) | 25.8 | 63 | 170 |
+| popup_regular_pack_open | 53.2 | 3 | 3 | 213 | 162 | **27.3** (26.3–35.7) | 25.0 | 39 | 178 |
+| level_mech | 23.4 | 228 | 139 | 449 | 404 | **30.3** (26.8–30.6) | 21.7 | 67 | 190 |
+| win_mech | 46.4 | 26 | 8 | 226 | 193 | **39.1** (37.8–42.5) | 32.0 | 54 | 185 |
+| popup_mech_pack_open | 58.0 | 1 | 1 | 124 | 17 | **25.6** (20.5–32.7) | 21.0 | 36 | 181 |
+| level_boss | 23.8 | 275 | 125 | 441 | 374 | **27.5** (26.7–35.2) | 22.9 | 55 | 185 |
+| win_boss | 47.6 | 20 | 9 | 234 | 148 | **30.3** (28.3–32.9) | 27.8 | 45 | 188 |
+| popup_boss_pack_open | 58.0 | 1 | 1 | 130 | 17 | **24.1** (21.5–24.7) | 19.9 | 30 | 186 |
+| pack_open | 57.7 | 3 | 3 | 204 | 95 | **24.6** (23.7–24.8) | 20.8 | 44 | 187 |
+| album | 59.8 | 1 | 0 | 43 | 524 | **19.5** (19.2–23.3) | 12.3 | 30 | 197 |
+| shop | 54.9 | 6 | 4 | 345 | 851 | **36.9** (27.3–43.6) | 19.8 | 87 | 227 |
+| greenhouse | 58.7 | 2 | 1 | 184 | 421 | **9.1** (7.0–9.7) | 4.8 | 31 | 220 |
+| events | 59.9 | 1 | 0 | 33 | 513 | **5.2** (4.3–43.5) | 1.8 | 52 | 243 |
+| home_end | 58.3 | 2 | 1 | 178 | 509 | **14.4** (14.3–34.9) | 12.7 | 32 | 235 |
+
+## По экранам, вариант mute
+
+| Экран | fps | кадры > 33 мс | кадры > 100 мс | самый длинный кадр, мс | открытие: самый длинный кадр, мс | CPU %, медиана (мин–макс) | главный поток % | пик CPU за 1 с | память, МБ |
+|---|---|---|---|---|---|---|---|---|---|
+| launch | 34.5 | 4 | 2 | 1541 | 34 | **46.7** (25.2–95.5) | 12.6 | 104 | 107 |
+| home | 59.6 | 1 | 1 | 128 | 102 | **12.9** (12.2–24.3) | 11.2 | 26 | 126 |
+| reward_flight | 55.0 | 2 | 0 | 84 | 230 | **17.3** (13.3–27.7) | 14.9 | 43 | 130 |
+| golden_hall | 58.3 | 8 | 1 | 279 | 536 | **25.7** (23.1–27.6) | 21.3 | 81 | 149 |
+| level_regular | 25.3 | 145 | 62 | 376 | 567 | **31.5** (31.3–36.4) | 24.4 | 67 | 175 |
+| win_regular | 47.6 | 19 | 8 | 303 | 306 | **33.0** (31.1–34.9) | 27.1 | 71 | 197 |
+| popup_regular_pack_open | 53.6 | 3 | 3 | 195 | 119 | **32.1** (26.5–43.7) | 27.7 | 50 | 204 |
+| level_mech | 24.2 | 242 | 125 | 430 | 388 | **28.2** (24.2–31.5) | 21.9 | 58 | 213 |
+| win_mech | 43.1 | 29 | 8 | 375 | 262 | **38.3** (36.3–38.8) | 31.4 | 55 | 192 |
+| popup_mech_pack_open | 58.5 | 1 | 0 | 97 | 17 | **38.3** (23.7–49.2) | 21.2 | 43 | 188 |
+| level_boss | 24.6 | 290 | 115 | 428 | 379 | **26.8** (26.6–27.1) | 23.7 | 53 | 187 |
+| win_boss | 48.1 | 19 | 7 | 235 | 172 | **28.6** (27.7–29.9) | 26.8 | 49 | 191 |
+| popup_boss_pack_open | 58.1 | 1 | 1 | 108 | 17 | **27.1** (22.8–31.3) | 21.9 | 31 | 189 |
+| pack_open | 57.5 | 3 | 2 | 213 | 95 | **24.8** (24.4–25.7) | 23.6 | 53 | 188 |
+| album | 59.9 | 1 | 0 | 34 | 626 | **16.2** (14.9–21.5) | 12.4 | 43 | 196 |
+| shop | 55.4 | 4 | 3 | 444 | 941 | **31.8** (20.6–36.0) | 19.9 | 70 | 228 |
+| greenhouse | 59.0 | 2 | 1 | 177 | 617 | **9.5** (7.1–17.1) | 4.3 | 31 | 221 |
+| events | 60.0 | 0 | 0 | 17 | 482 | **4.7** (3.9–30.4) | 1.9 | 44 | 242 |
+| home_end | 58.8 | 2 | 1 | 139 | 422 | **15.7** (13.2–16.9) | 12.9 | 35 | 230 |
+
+## По экранам, вариант nosound
+
+| Экран | fps | кадры > 33 мс | кадры > 100 мс | самый длинный кадр, мс | открытие: самый длинный кадр, мс | CPU %, медиана (мин–макс) | главный поток % | пик CPU за 1 с | память, МБ |
+|---|---|---|---|---|---|---|---|---|---|
+| launch | 31.3 | 4 | 3 | 1910 | 48 | **48.7** (34.2–51.2) | 12.9 | 114 | 106 |
+| home | 59.4 | 1 | 1 | 170 | 90 | **15.4** (14.4–17.9) | 12.5 | 41 | 120 |
+| reward_flight | 57.2 | 2 | 0 | 85 | 258 | **22.4** (15.8–27.5) | 14.9 | 56 | 119 |
+| golden_hall | 58.5 | 5 | 2 | 258 | 498 | **26.8** (25.2–27.1) | 20.8 | 79 | 134 |
+| level_regular | 24.8 | 136 | 74 | 326 | 467 | **26.5** (26.0–30.3) | 21.7 | 51 | 147 |
+| win_regular | 46.3 | 21 | 9 | 379 | 390 | **35.7** (33.6–49.6) | 25.6 | 55 | 159 |
+| popup_regular_pack_open | 53.9 | 2 | 1 | 201 | 122 | **36.3** (34.3–39.9) | 27.6 | 55 | 167 |
+| level_mech | 23.6 | 225 | 143 | 471 | 349 | **25.7** (25.0–29.0) | 21.3 | 65 | 177 |
+| win_mech | 43.7 | 24 | 8 | 228 | 264 | **34.8** (29.6–36.5) | 29.6 | 49 | 178 |
+| popup_mech_pack_open | 58.3 | 1 | 1 | 108 | 17 | **23.2** (20.3–23.5) | 21.8 | 28 | 177 |
+| level_boss | 22.8 | 270 | 129 | 431 | 381 | **25.3** (24.0–31.0) | 23.0 | 58 | 184 |
+| win_boss | 47.1 | 19 | 9 | 187 | 149 | **28.2** (27.0–28.9) | 26.0 | 43 | 187 |
+| popup_boss_pack_open | 58.2 | 1 | 1 | 110 | 17 | **21.6** (21.3–22.2) | 20.4 | 26 | 186 |
+| pack_open | 57.6 | 3 | 3 | 206 | 102 | **24.1** (21.7–24.4) | 23.0 | 51 | 185 |
+| album | 59.6 | 1 | 0 | 75 | 574 | **20.2** (17.6–24.5) | 14.2 | 49 | 194 |
+| shop | 56.0 | 5 | 3 | 455 | 1015 | **38.6** (30.4–44.8) | 17.7 | 67 | 226 |
+| greenhouse | 58.9 | 2 | 1 | 211 | 484 | **13.1** (9.0–13.2) | 4.6 | 32 | 216 |
+| events | 60.0 | 0 | 0 | 17 | 560 | **3.2** (2.7–7.8) | 1.7 | 41 | 235 |
+| home_end | 58.5 | 2 | 1 | 159 | 479 | **15.9** (15.4–17.8) | 12.9 | 36 | 223 |
+
+## По экранам, вариант nodecor
+
+| Экран | fps | кадры > 33 мс | кадры > 100 мс | самый длинный кадр, мс | открытие: самый длинный кадр, мс | CPU %, медиана (мин–макс) | главный поток % | пик CPU за 1 с | память, МБ |
+|---|---|---|---|---|---|---|---|---|---|
+| launch | 31.9 | 4 | 2 | 1879 | 70 | **33.7** (31.2–39.7) | 5.0 | 117 | 105 |
+| home | 59.6 | 1 | 1 | 126 | 79 | **5.8** (5.3–6.3) | 2.0 | 44 | 119 |
+| reward_flight | 60.0 | 0 | 0 | 17 | 182 | **8.7** (8.1–11.8) | 5.9 | 32 | 118 |
+| golden_hall | 58.7 | 6 | 1 | 163 | 506 | **10.8** (10.0–12.8) | 5.6 | 69 | 138 |
+| level_regular | 24.5 | 130 | 77 | 379 | 558 | **26.1** (24.7–27.5) | 18.9 | 56 | 150 |
+| win_regular | 43.6 | 18 | 9 | 455 | 394 | **27.0** (25.1–28.4) | 13.4 | 53 | 164 |
+| popup_regular_pack_open | 55.6 | 3 | 1 | 160 | 17 | **25.8** (23.4–26.2) | 10.7 | 54 | 168 |
+| level_mech | 25.0 | 258 | 123 | 406 | 326 | **22.7** (22.0–24.9) | 17.9 | 56 | 174 |
+| win_mech | 46.8 | 22 | 6 | 360 | 285 | **25.8** (25.3–26.4) | 19.6 | 53 | 180 |
+| popup_mech_pack_open | 59.1 | 1 | 0 | 60 | 17 | **5.6** (5.5–7.1) | 3.4 | 13 | 178 |
+| level_boss | 24.9 | 278 | 121 | 458 | 302 | **24.0** (21.2–25.2) | 18.0 | 50 | 182 |
+| win_boss | 48.3 | 19 | 8 | 210 | 165 | **18.4** (18.2–18.7) | 13.8 | 41 | 188 |
+| popup_boss_pack_open | 59.1 | 1 | 0 | 66 | 17 | **7.6** (6.5–8.3) | 4.1 | 15 | 184 |
+| pack_open | 58.7 | 3 | 1 | 132 | 84 | **7.2** (6.3–7.5) | 4.2 | 29 | 185 |
+| album | 59.7 | 1 | 0 | 69 | 493 | **9.5** (7.8–10.4) | 2.3 | 44 | 192 |
+| shop | 55.9 | 4 | 3 | 448 | 963 | **13.7** (11.2–20.7) | 7.4 | 64 | 223 |
+| greenhouse | 58.9 | 2 | 1 | 216 | 570 | **9.6** (5.9–10.2) | 3.8 | 29 | 216 |
+| events | 60.0 | 0 | 0 | 17 | 432 | **5.4** (2.6–8.3) | 1.6 | 40 | 236 |
+| home_end | 58.5 | 2 | 1 | 164 | 379 | **7.3** (6.4–8.4) | 4.3 | 26 | 225 |
+
+## Кто занимает главный поток (`sample`, контрольный прогон base)
+
+Выборки стека главного потока. Каждая выборка попадает в одну из трёх корзин: покой (цикл событий спит), ожидание (главный поток заблокирован, пока не ответит отрисовка) и работа. Работа записана на самую глубокую функцию игры в стеке (вместе с тем, что система делает внутри неё), а где кода игры в стеке нет, на вид системной работы. Экран определён по часам самого `sample` (ему нужно от 3 до 20 с, чтобы подключиться). Это один прогон, и `sample` сам тормозит приложение: порядок величин, не точные доли.
+
+### level_boss 100%
+
+Файл `check_0_level_boss.12s.sample.txt`, 32 выборок: покой 56%, ожидание отрисовки 0%, работа 44%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 15.6% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 6.2% | `(система) RenderBox: Canvas и эффекты SwiftUI` |
+| 3.1% | `closure #1 in GameToasts.body.getter` |
+| 3.1% | `BoosterCircle.body.getter` |
+| 3.1% | `(система) SwiftUI: обновление слоёв из DisplayList` |
+| 3.1% | `(система) CoreGraphics: растеризация` |
+| 3.1% | `specialized KeyedDecodingContainer.value<A>(_:_:)` |
+| 3.1% | `PlayerState.encode(to:)` |
+| 3.1% | `objc_msgSend$stringWithFormat:` |
+
+### golden_hall 96%
+
+Файл `check_1_reward_flight.8s.sample.txt`, 457 выборок: покой 73%, ожидание отрисовки 6%, работа 22%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 5% | ожидание: ждёт сервер отрисовки (commit CoreAnimation) |
+| 10.3% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 2.8% | `(система) SwiftUI: обновление слоёв из DisplayList` |
+| 2.2% | `(система) CoreAnimation: commit слоёв` |
+| 1.3% | `(система) AttributeGraph` |
+| 1.1% | `closure #1 in ParticleField.wake(until:)` |
+
+### win_boss 62%, popup_boss_pack_open 38%
+
+Файл `check_1_win_boss.8s.sample.txt`, 1384 выборок: покой 81%, ожидание отрисовки 0%, работа 19%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 6.5% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 2.0% | `(система) CoreAnimation: commit слоёв` |
+| 1.9% | `(система) SwiftUI: обновление слоёв из DisplayList` |
+| 1.2% | `(система) AttributeGraph` |
+| 0.7% | `MuseumContent.rooms.getter` |
+| 0.6% | `specialized RemoteConfigService.json<A>(_:as:)` |
+| 0.6% | `(система) UIKitCore` |
+| 0.5% | `GULOSLogBasic` |
+
+### level_regular 100%
+
+Файл `check_2_level_regular.10s.sample.txt`, 3404 выборок: покой 35%, ожидание отрисовки 43%, работа 22%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 35% | ожидание: RenderBox ждёт свободную поверхность: слой Canvas/эффектов перерисовывается быстрее, чем отрисовка забирает кадры |
+| 4% | ожидание: ждёт ответа XPC |
+| 2% | ожидание: ждёт Metal симулятора (XPC к видеокарте хоста) |
+| 2% | ожидание: ждёт сервер отрисовки (commit CoreAnimation) |
+| 6.1% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 1.8% | `(система) Metal симулятора` |
+| 1.7% | `(система) SwiftUI: обновление слоёв из DisplayList` |
+| 1.5% | `(система) RenderBox: Canvas и эффекты SwiftUI` |
+| 1.5% | `(система) CoreAnimation: commit слоёв` |
+| 0.8% | `(система) AttributeGraph` |
+| 0.7% | `(система) CoreGraphics: растеризация` |
+| 0.7% | `GULOSLogBasic` |
+
+### shop 100%
+
+Файл `check_2_shop.6s.sample.txt`, 2465 выборок: покой 84%, ожидание отрисовки 0%, работа 16%.
+
+| Доля всех выборок | Что это |
+|---|---|
+| 6.7% | `(система) SwiftUI: пересчёт графа (тело видов, анимации)` |
+| 3.4% | `(система) SwiftUI: обновление слоёв из DisplayList` |
+| 1.7% | `(система) CoreAnimation: commit слоёв` |
+| 0.9% | `(система) AttributeGraph` |
+| 0.7% | `(система) RenderBox: Canvas и эффекты SwiftUI` |
+
+
+      18
