@@ -9,10 +9,7 @@
  "6829664688": {
   "version": "1.3.4",
   "steps": [
-   "build 51",
-   "build attached",
-   "what's new filled",
-   "SUBMITTED to App Review"
+   "state WAITING_FOR_REVIEW: nothing to do"
   ],
   "state": "WAITING_FOR_REVIEW"
  },
@@ -54,10 +51,7 @@
  "6836491975": {
   "version": "1.5.1",
   "steps": [
-   "build 14",
-   "build attached",
-   "what's new filled",
-   "SUBMITTED to App Review"
+   "state WAITING_FOR_REVIEW: nothing to do"
   ],
   "state": "WAITING_FOR_REVIEW"
  },
@@ -71,7 +65,11 @@
  "6838479482": {
   "version": "1.1.1",
   "steps": [
-   "no processed build yet: "
-  ]
+   "build 8",
+   "build attached",
+   "what's new filled",
+   "SUBMITTED to App Review"
+  ],
+  "state": "WAITING_FOR_REVIEW"
  }
 }
