@@ -1,0 +1,267 @@
+{
+ "zenhab": {
+  "en-GB": {
+   "name": "ZenHab: Daily Habit Tracker",
+   "subtitle": "Routine Planner, Streaks & Pet",
+   "keywords": "todo,tasks,morning,evening,motivation,discipline,schedule,diary,chores,wellbeing,goals,focus,sleep"
+  },
+  "de-DE": {
+   "name": "ZenHab: Gewohnheiten Tracker",
+   "subtitle": "Habit Tracker & Routine Planer",
+   "keywords": "routinen,ziele,erinnerung,widget,stimmung,timer,wasser,tagebuch,to-do,liste,aufgaben,serie,haustier"
+  },
+  "fr-FR": {
+   "name": "ZenHab : suivi d'habitudes",
+   "subtitle": "Habit tracker, routine, séries",
+   "keywords": "objectifs,rappel,widget,humeur,eau,tâches,liste,planning,quotidien,organisateur,journal,minuteur"
+  },
+  "es-ES": {
+   "name": "ZenHab: hábitos diarios",
+   "subtitle": "Rutina diaria, rachas y metas",
+   "keywords": "tareas,lista,checklist,planificador,recordatorio,agua,widget,ánimo,temporizador,mascota,objetivos"
+  },
+  "ja": {
+   "name": "ZenHab：習慣化アプリ・習慣トラッカー",
+   "subtitle": "ルーティン管理とToDo、育つペット",
+   "keywords": "記録,目標,リマインダー,継続,ウィジェット,気分,水分,早起き,日課,チェック,タイマー,禁煙,健康,ウォッチ,毎日"
+  },
+  "pt-BR": {
+   "name": "ZenHab: hábitos diários",
+   "subtitle": "Rotina diária, metas e pet",
+   "keywords": "tarefas,lista,planner,lembrete,widget,humor,timer,água,sequência,checklist,objetivos,diário,foco"
+  }
+ },
+ "dawnwell": {
+  "da": {
+   "name": "Dawnwell: GLP-1 pille, vægttab",
+   "subtitle": "Påmindelse, ventetid, protein",
+   "keywords": "tablet,tabletter,piller,semaglutid,medicin,vægt,faste,kvalme,bivirkninger,orforglipron,rybelsus"
+  },
+  "en-US": {
+   "name": "Dawnwell: GLP-1 Pill Tracker",
+   "subtitle": "Weight Loss & Pill Reminder",
+   "keywords": "semaglutide,oral,orforglipron,rybelsus,medication,dose,timer,protein,fasting,nausea,side effects"
+  },
+  "en-GB": {
+   "name": "Dawnwell: GLP-1 Pill Tracker",
+   "subtitle": "Tablet Reminder & Weight Loss",
+   "keywords": "semaglutide,oral,orforglipron,rybelsus,meds,medicine,dose,timer,protein,fasted,sickness,diary,jab"
+  },
+  "en-AU": {
+   "name": "Dawnwell: GLP-1 Pill Tracker",
+   "subtitle": "Tablet Reminder & Weight Loss",
+   "keywords": "semaglutide,oral,orforglipron,rybelsus,meds,medicine,dose,timer,protein,fasted,nausea,diary,food"
+  },
+  "de-DE": {
+   "name": "Dawnwell: GLP-1 Tabletten",
+   "subtitle": "Erinnerung, Abnehmen, Protein",
+   "keywords": "semaglutid,orforglipron,rybelsus,medikamente,einnahme,wartezeit,gewicht,nüchtern,übelkeit,pille"
+  },
+  "sv": {
+   "name": "Dawnwell: GLP-1 tabletter",
+   "subtitle": "Påminnelse, vikt och protein",
+   "keywords": "medicin,semaglutid,orforglipron,rybelsus,piller,fasta,illamående,biverkningar,viktnedgång,dagbok"
+  }
+ },
+ "gumption": {
+  "en-US": {
+   "name": "Gumption: ADHD Planner & Timer",
+   "subtitle": "Focus Buddy, To Do List, Tasks",
+   "keywords": "body doubling,procrastination,pomodoro,executive function,routine,cleaning,study,widget,chores,adult"
+  },
+  "en-GB": {
+   "name": "Gumption: ADHD Planner & Timer",
+   "subtitle": "Focus Buddy, To Do List, Tasks",
+   "keywords": "body doubling,add,organiser,brain dump,motivation,checklist,chores,productivity,pomodoro,study,start"
+  },
+  "de-DE": {
+   "name": "Gumption: ADHS Planer & Timer",
+   "subtitle": "Fokus-Timer, To-do, ADHD Buddy",
+   "keywords": "body doubling,aufgaben,liste,prokrastination,aufschieben,pomodoro,routine,konzentration,planner"
+  },
+  "fr-FR": {
+   "name": "Gumption : planner TDAH",
+   "subtitle": "Minuteur concentration, tâches",
+   "keywords": "planificateur,body doubling,procrastination,pomodoro,organisateur,agenda,habitudes,routine,adhd"
+  },
+  "es-ES": {
+   "name": "Gumption: planificador TDAH",
+   "subtitle": "Temporizador, tareas y foco",
+   "keywords": "body doubling,concentración,estudio,procrastinar,pomodoro,checklist,hábitos,rutina,adhd,lista,visual"
+  },
+  "ru": {
+   "name": "Gumption: ежедневник при СДВГ",
+   "subtitle": "Фокус таймер и напарник",
+   "keywords": "планер,список,дел,задачи,помодоро,прокрастинация,концентрация,adhd,рутина,учеба,обратный,отсчет"
+  }
+ },
+ "tidemark": {
+  "en-GB": {
+   "name": "Tidemark: Menopause Tracker",
+   "subtitle": "Perimenopause Symptoms Diary",
+   "keywords": "hot flush,flushes,night sweats,hrt,gp,report,periods,cycle,hormones,anxiety,insomnia,mood,sleep,log"
+  },
+  "de-DE": {
+   "name": "Tidemark: Wechseljahre Tracker",
+   "subtitle": "Perimenopause & Hitzewallungen",
+   "keywords": "menopause,symptome,nachtschweiß,periode,zyklus,hormone,tagebuch,arzt,bericht,schlaf,stimmung,hrt,app"
+  },
+  "sv": {
+   "name": "Tidemark: klimakteriedagbok",
+   "subtitle": "Besvärsrapport till läkaren",
+   "keywords": "perimenopaus,värmevallningar,nattsvettningar,mens,cykel,hormoner,symptom,läkare,rapport,sömn,humör"
+  }
+ },
+ "kinledger": {
+  "ja": {
+   "name": "Kinledger: 介護記録",
+   "subtitle": "親の介護記録とお金の管理",
+   "keywords": "介護,親,高齢者,日記,家計,領収書,家族,レポート,認知症,母,父,通院,在宅介護,見守り,ケア,費用,医療費,共有"
+  },
+  "de-DE": {
+   "name": "Kinledger: Pflegetagebuch",
+   "subtitle": "Pflegetagebuch für Eltern",
+   "keywords": "pflege,angehörige,ausgaben,belege,familie,bericht,demenz,senioren,mama,papa,stunden,pflegegrad"
+  },
+  "nl-NL": {
+   "name": "Kinledger: Mantelzorg dagboek",
+   "subtitle": "Zorgdagboek voor je ouder",
+   "keywords": "mantelzorger,logboek,dementie,ouderen,uitgaven,bonnen,familie,verslag,papa,mama,uren,coördinatie"
+  }
+ },
+ "sortelier": {
+  "en-US": {
+   "name": "Sortelier: Goods Sort Cooking",
+   "subtitle": "Cozy Match 3 & Merge Games",
+   "keywords": "sorting,triple,kitchen,chef,restaurant,recipe,shelf,organize,food,puzzle,offline,no ads,master,tidy"
+  },
+  "de-DE": {
+   "name": "Sortelier: Waren sortieren",
+   "subtitle": "Kochspiele & 3 Gewinnt Spiele",
+   "keywords": "sortierspiele,sortierspiel,kochspiel,kochen,essen,rezepte,regal,küche,restaurant,merge,puzzle,rätsel"
+  },
+  "fr-FR": {
+   "name": "Sortelier: jeu de tri, cuisine",
+   "subtitle": "Match 3, rangement et recettes",
+   "keywords": "chef,puzzle,casse-tête,étagères,restaurant,nourriture,fusion,logique,casual,boulangerie,objets,jeux"
+  },
+  "ja": {
+   "name": "Sortelier：仕分けゲーム＆料理ゲーム",
+   "subtitle": "3マッチパズル・マージ・料理パズル",
+   "keywords": "仕分け,無料,レシピ,キッチン,シェフ,レストラン,ソート,脳トレ,カジュアル,食べ物,整理整頓,ほのぼの,商品,棚,片付け"
+  },
+  "ru": {
+   "name": "Sortelier: сортировка, готовка",
+   "subtitle": "Три в ряд: предметы и продукты",
+   "keywords": "еды,товаров,головоломка,еда,рецепты,полки,кухня,шеф,ресторан,мерж,без,интернета,игра,бесплатно"
+  }
+ },
+ "hearthmend": {
+  "en-US": {
+   "name": "Hearthmend: Merge Village",
+   "subtitle": "Cozy Merge Games & Farm Town",
+   "keywords": "home design,decorate,garden,makeover,renovate,pixel,offline,story,quest,craft,builder,no ads,adults"
+  },
+  "de-DE": {
+   "name": "Hearthmend: Merge Spiele Dorf",
+   "subtitle": "Gemütliche Farm Spiele & Deko",
+   "keywords": "haus,dekorieren,bauernhof,zusammenführen,kombinieren,pixel,puzzle,garten,renovieren,kostenlos"
+  },
+  "ja": {
+   "name": "Hearthmend: マージゲーム 村づくり",
+   "subtitle": "癒しの農場ゲームと箱庭パズル",
+   "keywords": "マージ,デコ,合成,ドット絵,ピクセル,農園,ガーデニング,家,リフォーム,オフライン,ストーリー,島,スローライフ,経営,育成,街"
+  },
+  "ru": {
+   "name": "Hearthmend: мердж игры, ферма",
+   "subtitle": "Уютная игра: деревня и стройка",
+   "keywords": "дизайн,дома,остров,соединять,объединять,пиксель,головоломка,сад,огород,дом,ремонт,без,интернета,мерж"
+  }
+ },
+ "harvesthollow": {
+  "de-DE": {
+   "name": "Harvest Hollow: Farm Spiele",
+   "subtitle": "Gemütliche Farm, Mine & Idle",
+   "keywords": "insel,bauernhof,ernte,dorf,tiere,garten,truhen,simulation,pixel,rpg,landwirtschaft,kostenlos,offline"
+  },
+  "fr-FR": {
+   "name": "Harvest Hollow: jeu de ferme",
+   "subtitle": "Ferme cosy et aventure minière",
+   "keywords": "idle,île,récolte,village,animaux,cultures,mine,coffres,jardin,simulation,pixel,rpg,fermier,gratuit"
+  },
+  "ja": {
+   "name": "Harvest Hollow: 農場ゲーム",
+   "subtitle": "癒しの放置ゲーム・牧場と鉱山の冒険",
+   "keywords": "農場,収穫,村,動物,畑,宝箱,シミュレーション,ペット,ドット絵,rpg,スローライフ,無料,人気,育成"
+  },
+  "ru": {
+   "name": "Harvest Hollow: ферма",
+   "subtitle": "Уютная игра: шахта и питомцы",
+   "keywords": "кликер,остров,фермер,урожай,деревня,животные,огород,сундуки,симулятор,пиксель,рпг,без,интернета,сад"
+  },
+  "es-ES": {
+   "name": "Harvest Hollow: juego granja",
+   "subtitle": "Granja acogedora y minas",
+   "keywords": "relajante,idle,cosecha,pueblo,animales,cultivos,huerto,mina,cofres,simulador,pixel,rpg,gratis"
+  },
+  "pt-BR": {
+   "name": "Harvest Hollow: jogo fazenda",
+   "subtitle": "Fazenda aconchegante e mina",
+   "keywords": "relaxante,idle,colheita,vila,animais,plantação,horta,baús,simulador,pets,pixel,rpg,offline,grátis"
+  },
+  "tr": {
+   "name": "Harvest Hollow: çiftlik oyunu",
+   "subtitle": "Sıcak çiftlik ve maden",
+   "keywords": "rahatlatıcı,idle,ada,hasat,köy,hayvanlar,tarla,bahçe,sandık,simülasyon,evcil,internetsiz,ücretsiz"
+  }
+ },
+ "dustbloom": {
+  "en-US": {
+   "name": "DUSTBLOOM: Cozy Island Games",
+   "subtitle": "Idle Crafting, Mine & Farm",
+   "keywords": "craft,pixel,gather,forge,fishing,adventure,casual,offline,build,survival,relaxing,no ads,clicker"
+  },
+  "de-DE": {
+   "name": "DUSTBLOOM: Insel Spiele",
+   "subtitle": "Idle Spiele: Crafting & Farm",
+   "keywords": "bauernhof,pixel,gemütlich,sammeln,bergbau,schmiede,angeln,abenteuer,offline,kostenlos,überleben"
+  },
+  "ja": {
+   "name": "DUSTBLOOM: 放置ゲーム 島づくり",
+   "subtitle": "癒しのクラフトと農場ゲーム",
+   "keywords": "島,ドット絵,放置,採集,採掘,鍛冶,釣り,冒険,オフライン,農場,無料,育成,スローライフ,箱庭"
+  },
+  "ru": {
+   "name": "DUSTBLOOM: уютная игра",
+   "subtitle": "Остров, крафт и кликер-ферма",
+   "keywords": "пиксель,добыча,кузница,рыбалка,офлайн,без,интернета,выживание,симулятор,приключение,шахта,сад"
+  }
+ },
+ "bugrestorers": {
+  "en-US": {
+   "name": "Bug Restorers: Art Puzzle",
+   "subtitle": "Logic Puzzles & Painting Games",
+   "keywords": "adults,masterpiece,museum,gallery,relaxing,cozy,brain teaser,restore,famous,insect,beetle,monet,free"
+  },
+  "pt-BR": {
+   "name": "Bug Restorers: Quebra-cabeça",
+   "subtitle": "Restaure pinturas famosas",
+   "keywords": "jogo,pintura,arte,museu,quadro,obra-prima,lógica,galeria,inseto,besouro,relaxante,adulto,offline"
+  },
+  "nl-NL": {
+   "name": "Bug Restorers: Kunstpuzzel",
+   "subtitle": "Herstel beroemde schilderijen",
+   "keywords": "puzzel,museum,meesterwerk,restauratie,logica,breinbreker,galerij,insecten,kunst,schilderij"
+  },
+  "ar-SA": {
+   "name": "Bug Restorers: ألغاز فنية",
+   "subtitle": "رمّم أشهر اللوحات العالمية",
+   "keywords": "لوحات,المنطق,ألوان,منطقية,متحف,ترميم,ذكاء,منطق,معرض,خنفساء,تحفة,حشرات,استرخاء,لغز,رسم"
+  },
+  "fr-FR": {
+   "name": "Bug Restorers : Puzzle d'art",
+   "subtitle": "Restaurez des chefs-d'œuvre",
+   "keywords": "casse-tête,jeu,peinture,musée,tableau,célèbre,restauration,logique,galerie,insecte,énigme,relaxant"
+  }
+ }
+}
