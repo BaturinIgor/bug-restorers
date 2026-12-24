@@ -85,3 +85,4 @@ for aid, vs in APPS.items():
 os.makedirs("aso_out", exist_ok=True)
 json.dump(log, open("aso_out/asc_submit2.json", "w"), ensure_ascii=False, indent=1)
 # run 2: builds uploaded later (Bug Restorers, Hearthmend, ZenHab)
+# run 3: Sortelier, Dawnwell
